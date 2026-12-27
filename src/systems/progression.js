@@ -442,19 +442,6 @@ function showVoidWeaponInventory(coreId){
   const equippedId=saveData.equippedVoidWeapons?.[coreId]||null;
   const equipped=equippedId?getVoidWeapon(equippedId):null;
   modal.className='modal void-weapon-inventory-modal';
-  modal.onwheel=event=>{
-   const list=event.target.closest?.('.void-weapon-inventory-list');
-   if(list&&list.scrollHeight>list.clientHeight){
-    event.preventDefault();
-    list.scrollTop+=event.deltaY;
-   }else if(modal.scrollHeight>modal.clientHeight){
-    event.preventDefault();
-    modal.scrollTop+=event.deltaY;
-   }
-   event.stopPropagation();
-  };
-  modal.ontouchstart=null;
-  modal.style.overscrollBehavior='contain';
   modal.innerHTML=`<button type="button" class="world-holo-back" id="voidWeaponInventoryBack" aria-label="Back to core selection" title="Back to core selection">←</button>
    <div class="eyebrow">ARMORY</div><h2>VOID WEAPONS</h2>
    <p>Equip a weapon to <b>${coreName}</b>. Any core can use any weapon, but signature passives only work with their matching core.</p>
@@ -471,14 +458,15 @@ function showVoidWeaponInventory(coreId){
 }
 
 function showCoreSelection(previewCoreId=null){
+ $('overlay').classList.remove('companion-inventory-overlay');
  // Backfill Companion access for existing saves that completed the campaign before this system was added.
  const campaignAlreadyPassedUnlock=(Number(saveData.bestRooms?.[0])||0)>=10||Number(saveData.lastWorld)>0||Number(saveData.campaignCheckpoint?.world)>0||(typeof allWorldsCleared==='function'&&allWorldsCleared());
  if(!saveData.companionSystemUnlocked&&campaignAlreadyPassedUnlock){saveData=normalizeCompanionSave(saveData);saveData.companionSystemUnlocked=true;persist();}
- clearToast();state='coreselect';const modal=$('modal');let selected=Math.max(0,cores.findIndex(c=>c.id===(previewCoreId||player.coreId)));let typeTimer=null;
+ clearToast();state='coreselect';const modal=$('modal');let selected=Math.max(0,cores.findIndex(c=>c.id===(previewCoreId||player.coreId)));
  modal.className='modal world-hologram-modal core-hologram-modal';
  modal.innerHTML=`<button type="button" class="world-holo-back" id="coreHoloBack" aria-label="Back to world select" title="Back to world select">←</button>
  <div class="world-holo-topline"><span class="eyebrow">CORE DATABASE / ORIGIN MATRIX</span><span class="world-holo-signal"><i></i> CORE LINK STABLE</span></div>
- <h2>SELECT YOUR CORE</h2><p class="world-holo-subtitle">Choose your origin. Every core rewrites the way you survive.</p>
+ <h2>SELECT YOUR CORE</h2><p class="world-holo-subtitle">Choose a core and inspect its abilities.</p>
  <div class="world-holo-stage core-holo-stage"><div class="world-holo-scanline"></div>
  <div class="core-holo-side-icons core-holo-abilities" id="coreHoloAbilities" aria-label="Core abilities"></div>
  <div class="core-holo-side-icons core-holo-evolutions" id="coreHoloEvolutions" aria-label="Core evolution ranks"></div><div class="world-holo-planet-wrap core-holo-visual"><div class="world-holo-orbit world-holo-orbit-a"></div><div class="world-holo-orbit world-holo-orbit-b"></div>
@@ -487,13 +475,11 @@ function showCoreSelection(previewCoreId=null){
  <p class="world-holo-description" id="coreHoloDescription" aria-live="polite"></p>
  <div class="world-holo-readouts core-holo-readouts"><div><small>ATTACK</small><b id="coreHoloAttack">—</b></div><div><small>MAX HP</small><b id="coreHoloSpeed">—</b></div><div><small>DEF</small><b id="coreHoloHull">—</b></div><div><small>ELEMENT</small><b id="coreHoloElement">—</b></div><div><small>ATK SPEED</small><b id="coreHoloFireRate">—</b></div><div><small>SIZE</small><b id="coreHoloSize">—</b></div></div>
  <div class="core-loadout-row"><div class="void-weapon-equipment" id="coreVoidWeaponSlot"></div><div class="companion-equipment" id="coreCompanionSlot"></div></div>
- <button class="world-holo-deploy" id="coreHoloDeploy">SELECT CORE <span>↗</span></button></div></div>
+ <button class="world-holo-deploy" id="coreHoloDeploy">SELECT CORE <span>→</span></button></div></div>
  <div class="world-holo-navigation"><button type="button" class="world-holo-step" id="coreHoloPrev" aria-label="Previous core">←</button><div class="world-holo-track" id="coreHoloTrack">${cores.map((c,i)=>`<button type="button" class="world-holo-node" data-holo-core="${i}" style="--world-accent:${c.color}" aria-label="Select ${c.name}"><span>${String(i+1).padStart(2,'0')}</span><b>${c.name.replace(/\s+CORE$/i, '')}</b><i></i></button>`).join('')}</div><button type="button" class="world-holo-step" id="coreHoloNext" aria-label="Next core">→</button></div>
  <div class="world-holo-footer"><span>USE ARROWS TO NAVIGATE CORES</span><span>CORE MASTERY PERSISTS</span></div>`;
  const desc=$('coreHoloDescription');
  const statsFor=c=>{const id=(c.id||'').toLowerCase();const map={ember:['','100','0','FIRE','0.84/s','Large'],frost:['','82','18','FROST','1.00/s','Small'],nova:['','78','0','AETHER','1.00/s','Medium'],flash:['','62','0','LIGHTNING','1.38/s','Small'],remielle:['','88','0','LUMINE','1.12/s','Small'],nature:['','90','0','NATURE','1.00/s','Medium'],elemental:['','86','0','SPECTRUM','1.05/s','Medium'],vengeance:['','96','0','BLOOD','0.58/s','Large']};const stats=map[id]||['','100','0','UNKNOWN','1.00/s','Medium'];return [String(Number((10*(c.dmg??1)).toFixed(1))),...stats.slice(1)];};
-
-function typeCoreText(text){if(typeTimer)clearInterval(typeTimer);desc.textContent='';let pos=0;desc.classList.add('is-typing');typeTimer=setInterval(()=>{if(!desc.isConnected){clearInterval(typeTimer);return;}desc.textContent=text.slice(0,pos++);if(pos>text.length){clearInterval(typeTimer);typeTimer=null;desc.classList.remove('is-typing');}},22);}
 
 function selectCore(index,animate=true){selected=(index+cores.length)%cores.length;const c=cores[selected],unlocked=isCoreUnlocked(c.id),vals=statsFor(c);
  modal.style.setProperty('--world-accent',c.color||'#72f6ff');modal.style.setProperty('--world-secondary',c.color||'#174c78');modal.dataset.selectedCore=String(selected);
@@ -534,23 +520,25 @@ function selectCore(index,animate=true){selected=(index+cores.length)%cores.leng
  $('coreHoloKicker').textContent='ORIGIN '+String(selected+1).padStart(2,'0')+' / '+(unlocked?'ACCESS GRANTED':'ACCESS RESTRICTED');$('coreHoloName').textContent=c.name.toUpperCase();
  $('coreHoloAttack').textContent=vals[0];$('coreHoloSpeed').textContent=vals[1];$('coreHoloHull').textContent=vals[2];$('coreHoloElement').textContent=vals[3];$('coreHoloFireRate').textContent=vals[4];$('coreHoloSize').textContent=vals[5];
  const weaponId=saveData.equippedVoidWeapons?.[c.id],equippedWeapon=weaponId?getVoidWeapon(weaponId):null,weaponSlot=$('coreVoidWeaponSlot');
- if(weaponSlot){const signatureActive=!!equippedWeapon&&equippedWeapon.signatureCoreId===c.id;weaponSlot.innerHTML=equippedWeapon?'<button type="button" class="void-weapon-slot is-equipped '+(signatureActive?'is-signature-active':'')+'" id="manageCoreWeapon" style="--weapon-accent:'+equippedWeapon.color+'"><span class="void-weapon-slot-glyph">'+equippedWeapon.glyph+'</span><span class="void-weapon-slot-copy"><small>VOID WEAPON EQUIPPED</small><b>'+equippedWeapon.name+'</b><em>'+(signatureActive?'✦ SIGNATURE PASSIVE ACTIVE':'GENERAL STATS ACTIVE')+'</em></span><span class="void-weapon-slot-action">MANAGE ↗</span></button>':'<button type="button" class="void-weapon-slot" id="manageCoreWeapon"><span class="void-weapon-slot-glyph">＋</span><span class="void-weapon-slot-copy"><small>VOID WEAPON SLOT</small><b>NO WEAPON EQUIPPED</b><em>Equip a weapon to gain its stat bonuses.</em></span><span class="void-weapon-slot-action">INVENTORY ↗</span></button>';
+ if(weaponSlot){const signatureActive=!!equippedWeapon&&equippedWeapon.signatureCoreId===c.id;weaponSlot.innerHTML=equippedWeapon?'<button type="button" class="void-weapon-slot is-equipped '+(signatureActive?'is-signature-active':'')+'" id="manageCoreWeapon" style="--weapon-accent:'+equippedWeapon.color+'"><span class="void-weapon-slot-glyph">'+equippedWeapon.glyph+'</span><span class="void-weapon-slot-copy"><small>VOID WEAPON EQUIPPED</small><b>'+equippedWeapon.name+'</b><em>'+(signatureActive?'✦ SIGNATURE PASSIVE ACTIVE':'GENERAL STATS ACTIVE')+'</em></span><span class="void-weapon-slot-action">MANAGE →</span></button>':'<button type="button" class="void-weapon-slot" id="manageCoreWeapon"><span class="void-weapon-slot-glyph">＋</span><span class="void-weapon-slot-copy"><small>VOID WEAPON SLOT</small><b>NO WEAPON</b><em>Equip for stat bonuses.</em></span><span class="void-weapon-slot-action">INVENTORY →</span></button>';
   $('manageCoreWeapon')?.addEventListener('click',()=>showVoidWeaponInventory(c.id));
  }
  const companionSlot=$('coreCompanionSlot'),companionId=saveData.equippedCompanionId,companion=companionId?getCompanion(companionId):null,companionUnlocked=!!saveData.companionSystemUnlocked;
- if(companionSlot){companionSlot.innerHTML=companion?'<button type="button" class="companion-equipment-slot is-equipped" id="manageCoreCompanion" style="--companion-accent:'+companion.color+'"><span class="companion-equipment-glyph">'+companion.glyph+'</span><span class="companion-equipment-copy"><small>COMPANION EQUIPPED</small><b>'+companion.name+'</b><em>✦ COMBAT SUPPORT ACTIVE</em></span><span class="companion-equipment-action">MANAGE ↗</span></button>':'<button type="button" class="companion-equipment-slot" id="manageCoreCompanion"><span class="companion-equipment-glyph">◇</span><span class="companion-equipment-copy"><small>COMPANION SYSTEM</small><b>'+(companionUnlocked?'NOT EQUIPPED':'SYSTEM LOCKED')+'</b><em>'+(companionUnlocked?'Equip 1 companion for support.':'Clear World 1, Room 10 to unlock.')+'</em></span><span class="companion-equipment-action">'+(companionUnlocked?'ROSTER ↗':'LOCKED')+'</span></button>';
- $('manageCoreCompanion')?.addEventListener('click',()=>{if(companionUnlocked)showCompanionInventory();else notify('CLEAR WORLD 1, ROOM 10 TO UNLOCK COMPANION EQUIPMENT.');});
+ if(companionSlot){companionSlot.innerHTML=companion?'<button type="button" class="companion-equipment-slot is-equipped" id="manageCoreCompanion" style="--companion-accent:'+companion.color+'"><span class="companion-equipment-glyph">'+companion.glyph+'</span><span class="companion-equipment-copy"><small>COMPANION EQUIPPED</small><b>'+companion.name+'</b><em>✦ COMBAT SUPPORT ACTIVE</em></span><span class="companion-equipment-action">MANAGE →</span></button>':'<button type="button" class="companion-equipment-slot" id="manageCoreCompanion"><span class="companion-equipment-glyph">◇</span><span class="companion-equipment-copy"><small>COMPANION SYSTEM</small><b>'+(companionUnlocked?'NO COMPANION':'COMPANION LOCKED')+'</b><em>'+(companionUnlocked?'Equip 1 companion for support.':'Clear World 1, Room 10 to unlock.')+'</em></span><span class="companion-equipment-action">'+(companionUnlocked?'ROSTER ↗':'LOCKED')+'</span></button>';
+ $('manageCoreCompanion').disabled=!companionUnlocked;
+ $('manageCoreCompanion')?.addEventListener('click',()=>{if(companionUnlocked)showCompanionInventory(c.id);});
  }
- const deploy=$('coreHoloDeploy');deploy.disabled=!unlocked;deploy.innerHTML=unlocked?'SELECT CORE <span>↗</span>':'CORE LOCKED <span>⌁</span>';
+ const deploy=$('coreHoloDeploy');deploy.disabled=!unlocked;deploy.innerHTML=unlocked?'SELECT CORE <span>→</span>':'CORE LOCKED <span>⌁</span>';
  $('coreHoloPrev').disabled=selected===0;$('coreHoloNext').disabled=selected===cores.length-1;
  modal.querySelectorAll('[data-holo-core]').forEach((b,i)=>{b.classList.toggle('active',i===selected);b.classList.toggle('locked',!isCoreUnlocked(cores[i].id));b.classList.remove('has-signature-weapon');const badge=b.querySelector('.signature-weapon-badge');if(badge)badge.remove();b.setAttribute('aria-current',i===selected?'true':'false');});
- modal.querySelector('[data-holo-core="'+selected+'"]')?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
- const text=isCoreUnlocked(c.id)?c.desc:coreUnlockMessage(c.id);if(animate)typeCoreText(text);else desc.textContent=text;
+ revealSelection(modal.querySelector('[data-holo-core="'+selected+'"]'));
+ desc.textContent=unlocked?c.desc:coreUnlockMessage(c.id);
  }
 
 function deployCore(){const c=cores[selected];if(!isCoreUnlocked(c.id)){notify(coreUnlockMessage(c.id));return;}applyCoreDefaults(c);saveRunCheckpoint();notify(c.name+' selected · '+player.shots+' projectile'+(player.shots===1?'':'s'));const enterRun=()=>{hideModal();state='playing';last=performance.now();updateUI();showTutorialTip()};const intro=currentWorld>=0?worldIntroScenes[currentWorld]:null;if(intro)narrative.play(intro,{force:true,markSeen:true,onComplete:enterRun});else enterRun();}
  modal.querySelectorAll('[data-holo-core]').forEach((b,i)=>b.addEventListener('click',()=>selectCore(i)));$('coreHoloPrev').onclick=()=>selectCore(Math.max(0,selected-1));$('coreHoloNext').onclick=()=>selectCore(Math.min(cores.length-1,selected+1));$('coreHoloDeploy').onclick=deployCore;$('coreHoloBack').onclick=showWorldSelect;
- let coreWheelDelta=0;modal.addEventListener('wheel',e=>{if(!modal.classList.contains('core-hologram-modal'))return;e.preventDefault();coreWheelDelta+=e.deltaY;if(Math.abs(coreWheelDelta)>=55){const direction=coreWheelDelta>0?1:-1;coreWheelDelta=0;selectCore(Math.max(0,Math.min(cores.length-1,selected+direction)));}},{passive:false});modal.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();selectCore(Math.min(cores.length-1,selected+1));}else if(e.key==='ArrowLeft'){e.preventDefault();selectCore(Math.max(0,selected-1));}else if(e.key==='Enter'&&!$('coreHoloDeploy').disabled){deployCore();}},{capture:true});selectCore(selected,false);
+ setupSelectorControls('coreHolo');
+ selectCore(selected,false);
 }
 
 function showCoreDetails(id){

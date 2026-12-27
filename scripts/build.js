@@ -13,7 +13,8 @@ const placeholderIndex = bootstrap.indexOf(placeholder);
 if (placeholderIndex < 0) throw new Error(`Build placeholder missing in ${bootstrapPath}`);
 
 const prefix = bootstrap.slice(0, placeholderIndex).trimEnd();
-const runtimePrelude = ``;
+const { version } = JSON.parse(await read('package.json'));
+const runtimePrelude = `const GAME_VERSION=${JSON.stringify(version)};`;
 
 const fragments = [
   'src/systems/combat.js',

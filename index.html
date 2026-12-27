@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Void Protocol</title>
 <style id="void-loader-critical">
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&display=swap');
+
 #voidLoader{font-family:'Rajdhani',ui-monospace,monospace!important}
 
 html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;background:#020207!important}
@@ -25,16 +25,6 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
 .void-loader-percent{font-size:18px;color:#a29aff;margin-left:3px}
 .void-loader-phase{margin-top:3px;font-size:12px;letter-spacing:.18em;color:#b5bfd9}
 .void-loader-details{min-height:15px;font-size:10px;letter-spacing:.08em;color:#667492}
-.void-loader-manifest{width:min(300px,82vw);min-height:20px;overflow:hidden;margin-top:2px;text-align:center;font-size:10px;letter-spacing:.12em;color:#8c9bb8}
-.void-loader-item{display:none;align-items:center;justify-content:center;gap:7px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:voidComponentIn .22s ease-out both}
-.void-loader-item.is-current{display:flex}
-.void-loader-item:before{content:'○';flex:0 0 auto;color:#586581}
-.void-loader-item.is-loaded{color:#8c9bb8}
-.void-loader-item.is-loaded:before{content:'✓';color:#72f6ff;text-shadow:0 0 8px #72f6ff55}
-.void-loader-item.is-failed{color:#ff9baf}
-.void-loader-item.is-failed:before{content:'×';color:#ff718f}
-.void-loader-item.is-loading:before{content:'◌';color:#c2b8ff}
-@keyframes voidComponentIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 .void-loader-track{width:min(260px,78vw);height:2px;background:#1a2036;overflow:hidden;margin-top:4px}
 #voidLoaderBar{height:100%;width:0;background:linear-gradient(90deg,#6d5eff,#8cecff);box-shadow:0 0 10px #8c82ff;transition:width .22s ease}
 .void-loader-retry{display:none;margin-top:7px;padding:9px 14px;background:#0b1021;color:#e8edff;border:1px solid #6560bd;border-radius:3px;font:800 11px monospace;letter-spacing:.12em;cursor:pointer}
@@ -70,7 +60,9 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
 </style>
 
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="src/styles.css?v=417">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="preload" as="style" id="gameStyles" href="src/styles.css?v=418">
+  <link rel="modulepreload" href="src/game.js?v=444">
 </head><body><div id="voidLoader" role="status" aria-live="polite" aria-label="Loading Void Protocol">
  <div class="void-loader-content">
   <div class="void-loader-mark">VOID PROTOCOL</div>
@@ -87,16 +79,16 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
   <div class="void-loader-progress"><span id="voidLoaderPercent">0</span><span class="void-loader-percent">%</span></div>
   <div id="voidLoaderPhase" class="void-loader-phase">LOADING GAME</div>
   <div id="voidLoaderDetails" class="void-loader-details">CHECKING GAME FILES</div>
-  <div id="voidLoaderManifest" class="void-loader-manifest" aria-label="Loading components"></div>
+
   <div class="void-loader-track" aria-hidden="true"><div id="voidLoaderBar"></div></div>
   <button type="button" id="voidLoaderRetry" class="void-loader-retry">TRY AGAIN</button>
  </div>
 </div>
 <div class="wrap">
 <header><div><h1>VOID PROTOCOL</h1><p>A cosmic roguelike. Consume the void. Become the void.</p></div><div class="chip" id="phase">RUN 01 · ROOM 01</div></header>
-<main><section class="screen"><canvas id="game" width="1600" height="1120" aria-label="Void Protocol game arena"></canvas><button class="skill-hud" id="skillHud" title="Core skill · E" aria-label="Use core skill"><span class="skill-core"><b>E</b><small id="skillStatus">READY</small></span></button><button class="dash-hud" id="dashHud" title="Dash · Space" aria-label="Dash toward mouse"><span class="dash-core"><b>SPACE</b><small id="dashStatus">READY</small></span></button><div class="status-hud" id="statusHud" aria-label="Active buffs and debuffs"></div><div class="tutorial-tip" id="tutorialTip" hidden role="status"><b id="tutorialTipTitle"></b><p id="tutorialTipBody"></p><button id="tutorialTipDismiss">CONTINUE</button></div><button class="ultimate-hud" id="ultimateHud" title="Ultimate · Q · consumes all stored energy" aria-label="Cast ultimate"><span class="ult-core"><b>Q</b><small id="ultimatePct">0%</small></span></button><div class="toast" id="toast"></div><div class="overlay" id="overlay"><div class="modal" id="modal"></div></div><button type="button" class="combat-stats-toggle" id="combatStatsToggle" aria-expanded="false" aria-controls="combatStatsPanel" title="Open room combat statistics" aria-label="Open room combat statistics"><span aria-hidden="true">T</span></button><section class="combat-stats-panel" id="combatStatsPanel" aria-label="Room combat statistics" hidden><div class="combat-stats-heading"><b>ROOM STATS</b><span>LIVE</span></div><div class="combat-metric" data-metric="companionDamageDealt"><div class="combat-metric-label"><span>COMPANION DAMAGE</span><b id="companionDamageDealtValue">0</b></div><div class="combat-metric-track"><i id="companionDamageDealtBar"></i></div></div><div class="combat-metric" data-metric="companionHealing"><div class="combat-metric-label"><span>COMPANION HEALING</span><b id="companionHealingValue">0</b></div><div class="combat-metric-track"><i id="companionHealingBar"></i></div></div><div class="combat-metric" data-metric="companionShieldAbsorbed"><div class="combat-metric-label"><span>COMPANION SHIELD ABSORBED</span><b id="companionShieldAbsorbedValue">0</b></div><div class="combat-metric-track"><i id="companionShieldAbsorbedBar"></i></div></div><div class="combat-metric" data-metric="companionDamagePrevented"><div class="combat-metric-label"><span>COMPANION DAMAGE PREVENTED</span><b id="companionDamagePreventedValue">0</b></div><div class="combat-metric-track"><i id="companionDamagePreventedBar"></i></div></div><div class="combat-metric" data-metric="companionExecutions"><div class="combat-metric-label"><span>COMPANION EXECUTIONS</span><b id="companionExecutionsValue">0</b></div><div class="combat-metric-track"><i id="companionExecutionsBar"></i></div></div><div class="combat-metric" data-metric="companionBarrierGranted"><div class="combat-metric-label"><span>COMPANION BARRIER GRANTED</span><b id="companionBarrierGrantedValue">0</b></div><div class="combat-metric-track"><i id="companionBarrierGrantedBar"></i></div></div><div class="combat-metric" data-metric="damageDealt"><div class="combat-metric-label"><span>DAMAGE DEALT</span><b id="damageDealtValue">0</b></div><div class="combat-metric-track"><i id="damageDealtBar"></i></div></div><div class="combat-metric" data-metric="healingReceived"><div class="combat-metric-label"><span>HEALING RECEIVED</span><b id="healingReceivedValue">0</b></div><div class="combat-metric-track"><i id="healingReceivedBar"></i></div></div><div class="combat-metric" data-metric="damageReceived"><div class="combat-metric-label"><span>DAMAGE RECEIVED</span><b id="damageReceivedValue">0</b></div><div class="combat-metric-track"><i id="damageReceivedBar"></i></div></div><p>Resets each room.</p></section><section class="panel particle-panel" id="particlePanel"><h3>RUN STATUS</h3><div class="stat shard-stat"><span>VOID SHARDS</span><b><span class="shard-glyph">⬡</span> <span id="shardCountHud">0</span></b></div><div class="stat"><span>HP</span><b id="hptext">100 / 100</b></div><div class="bar health-bar" id="healthTrack"><i id="hpbar"></i></div><div class="bar shield-track" id="shieldTrack" aria-label="Shield remaining" title="Shield remaining" style="display:none;background:#252b3d"><i id="shieldbar" style="background:linear-gradient(90deg,#f4f7ff,#ffffff);box-shadow:0 0 7px #ffffff88;width:0%"></i></div><div class="stat"><span>CORE LEVEL</span><b id="levelText">LV 1 · 0 / 30 XP</b></div><div class="bar"><i id="xpbar" style="background:linear-gradient(90deg,#ff79b8,#ffd0e7)"></i></div></section></section>
+<main><section class="screen"><section id="roomHud" aria-label="Room objective" hidden><b id="roomTitle"></b><span id="roomDetails"></span><strong id="roomObjective"></strong></section><canvas id="game" width="1600" height="1120" aria-label="Void Protocol game arena"></canvas><button class="skill-hud" id="skillHud" title="Core skill · E" aria-label="Use core skill"><span class="skill-core"><b>E</b><small id="skillStatus">READY</small></span></button><button class="dash-hud" id="dashHud" title="Dash · Space" aria-label="Dash toward mouse"><span class="dash-core"><b>SPACE</b><small id="dashStatus">READY</small></span></button><div class="status-hud" id="statusHud" aria-label="Active buffs and debuffs"></div><div class="tutorial-tip" id="tutorialTip" hidden role="status"><b id="tutorialTipTitle"></b><p id="tutorialTipBody"></p><button id="tutorialTipDismiss">CONTINUE</button></div><button class="ultimate-hud" id="ultimateHud" title="Ultimate · Q · consumes all stored energy" aria-label="Cast ultimate"><span class="ult-core"><b>Q</b><small id="ultimatePct">0%</small></span></button><div class="toast" id="toast"></div><div class="overlay" id="overlay"><div class="modal" id="modal"></div></div><button type="button" class="combat-stats-toggle" id="combatStatsToggle" aria-expanded="false" aria-controls="combatStatsPanel" title="Open room combat statistics" aria-label="Open room combat statistics"><span aria-hidden="true">T</span></button><section class="combat-stats-panel" id="combatStatsPanel" aria-label="Room combat statistics" hidden><div class="combat-stats-heading"><b>ROOM STATS</b><span>LIVE</span></div><div class="combat-metric" data-metric="damageDealt"><div class="combat-metric-label"><span>DAMAGE DEALT</span><b id="damageDealtValue">0</b></div><div class="combat-metric-track"><i id="damageDealtBar"></i></div></div><div class="combat-metric" data-metric="healingReceived"><div class="combat-metric-label"><span>HEALING RECEIVED</span><b id="healingReceivedValue">0</b></div><div class="combat-metric-track"><i id="healingReceivedBar"></i></div></div><div class="combat-metric" data-metric="damageReceived"><div class="combat-metric-label"><span>DAMAGE RECEIVED</span><b id="damageReceivedValue">0</b></div><div class="combat-metric-track"><i id="damageReceivedBar"></i></div></div><div id="companionMetrics"><div class="combat-metric" data-metric="companionDamageDealt"><div class="combat-metric-label"><span>COMPANION DAMAGE</span><b id="companionDamageDealtValue">0</b></div><div class="combat-metric-track"><i id="companionDamageDealtBar"></i></div></div><div class="combat-metric" data-metric="companionHealing"><div class="combat-metric-label"><span>COMPANION HEALING</span><b id="companionHealingValue">0</b></div><div class="combat-metric-track"><i id="companionHealingBar"></i></div></div><div class="combat-metric" data-metric="companionShieldAbsorbed"><div class="combat-metric-label"><span>COMPANION SHIELD ABSORBED</span><b id="companionShieldAbsorbedValue">0</b></div><div class="combat-metric-track"><i id="companionShieldAbsorbedBar"></i></div></div><div class="combat-metric" data-metric="companionDamagePrevented"><div class="combat-metric-label"><span>COMPANION DAMAGE PREVENTED</span><b id="companionDamagePreventedValue">0</b></div><div class="combat-metric-track"><i id="companionDamagePreventedBar"></i></div></div><div class="combat-metric" data-metric="companionExecutions"><div class="combat-metric-label"><span>COMPANION EXECUTIONS</span><b id="companionExecutionsValue">0</b></div><div class="combat-metric-track"><i id="companionExecutionsBar"></i></div></div><div class="combat-metric" data-metric="companionBarrierGranted"><div class="combat-metric-label"><span>COMPANION BARRIER GRANTED</span><b id="companionBarrierGrantedValue">0</b></div><div class="combat-metric-track"><i id="companionBarrierGrantedBar"></i></div></div></div><p>Resets each room.</p></section><section class="panel particle-panel" id="particlePanel"><h3>RUN STATUS</h3><div class="stat shard-stat"><span>VOID SHARDS</span><b><span class="shard-glyph">⬡</span> <span id="shardCountHud">0</span></b></div><div class="stat"><span>HP</span><b id="hptext">100 / 100</b></div><div class="bar health-bar" id="healthTrack"><i id="hpbar"></i></div><div class="bar shield-track" id="shieldTrack" aria-label="Shield remaining" title="Shield remaining" hidden style="background:#252b3d"><i id="shieldbar" style="background:linear-gradient(90deg,#f4f7ff,#ffffff);box-shadow:0 0 7px #ffffff88;width:0%"></i></div><div class="stat"><span>CORE LEVEL</span><b id="levelText">LV 1 · 0 / 30 XP</b></div><div class="bar"><i id="xpbar" style="background:linear-gradient(90deg,#ff79b8,#ffd0e7)"></i></div></section></section>
 <aside class="side" aria-label="In-run panels"></aside></main>
-<div class="bottom"><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn" id="pauseBtn">Ⅱ PAUSE / MENU</button></div></div></div>
+<div class="bottom"><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn" id="pauseBtn" aria-label="Pause game" title="Pause game (Esc or P)"><span aria-hidden="true"></span><span class="pause-label"> PAUSE</span></button></div></div></div>
 <script>
 (function(){
  const loader=document.getElementById('voidLoader');
@@ -106,31 +98,10 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
  const phase=document.getElementById('voidLoaderPhase');
  const details=document.getElementById('voidLoaderDetails');
  const retry=document.getElementById('voidLoaderRetry');
- const manifest=document.getElementById('voidLoaderManifest');
+ const stylesheet=document.createElement('link');
+ stylesheet.rel='stylesheet';
+ stylesheet.href=document.getElementById('gameStyles').href;
  const circumference=2*Math.PI*76;
- const resources=[
-  ['src/styles.css','INTERFACE STYLES'],
-  ['favicon.svg','VOID SIGNATURE'],
-  ['src/game.js','GAME SYSTEMS'],
-  ['src/abilities/ultimateScaling.js','ULTIMATE SCALING'],
-  ['src/abilities/targeting.js','ABILITY TARGETING'],
-  ['src/abilities/autoAttacks/projectiles.js','AUTO-ATTACK PROJECTILES'],
-  ['src/abilities/autoAttacks/execute.js','CORE AUTO-ATTACKS'],
-  ['src/abilities/autoAttacks/elemental.js','ELEMENTAL AUTO-ATTACK'],
-  ['src/abilities/autoAttacks/nature.js','NATURE AUTO-ATTACK'],
-  ['src/abilities/autoAttacks/flash.js','FLASH AUTO-ATTACK'],
-  ['src/abilities/autoAttacks/nova.js','NOVA AUTO-ATTACK'],
-  ['src/abilities/autoAttacks/projectile.js','PROJECTILE AUTO-ATTACK'],
-  ['src/data/worlds.js','WORLD DATABASE'],
-  ['src/data/cores.js','CORE DATABASE'],
-  ['src/data/perks.js','PERK DATABASE'],
-  ['src/utils/geometry.js','COMBAT GEOMETRY'],
-  ['src/systems/ricochet.js','PROJECTILE SYSTEM'],
-  ['src/data/story.js','STORY ARCHIVE'],
-  ['src/systems/narrative.js','NARRATIVE SYSTEM']
- ];
- let resolvePreload;
- window.__voidPreloadPromise=new Promise(resolve=>{resolvePreload=resolve});
  function setProgress(value,label,detail){
   const safe=Math.max(0,Math.min(100,Math.round(value)));
   percent.textContent=String(safe);
@@ -139,69 +110,31 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
   if(label)phase.textContent=label;
   if(detail)details.textContent=detail;
  }
- let manifestCursor=0;
- function renderManifest(statuses,activeIndex=-1){
-  const failedIndex=statuses.findIndex(status=>status==='failed');
-  const currentIndex=failedIndex>=0?failedIndex:(activeIndex>=0?activeIndex:manifestCursor%resources.length);
-  manifest.innerHTML='';
-  const [path,label]=resources[currentIndex];
-  const status=statuses[currentIndex]||'pending';
-  const safeLabel=label.replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
-  const item=document.createElement('div');
-  item.className='void-loader-item is-current is-'+status;
-  item.textContent=label;
-  item.title=path;
-  manifest.appendChild(item);
-  manifest.setAttribute('aria-label','Loading component '+(currentIndex+1)+' of '+resources.length+': '+label);
-  manifestCursor=(currentIndex+1)%resources.length;
+ function fail(message){
+  loader.classList.add('has-error');
+  phase.textContent='LOAD FAILURE';
+  details.textContent=message;
+  retry.focus();
  }
- async function preload(){
-  loader.classList.remove('has-error');
-  retry.disabled=true;
-  setProgress(0,'LOADING GAME FILES','CHECKING FILES');
-  const statuses=resources.map(()=> 'pending');
-  renderManifest(statuses,0);
-  let complete=0;
-  const results=await Promise.allSettled(resources.map(async (resource,index)=>{
-   const [path,label]=resource;
-   statuses[index]='loading';renderManifest(statuses,index);
-   try{
-    const response=await fetch(new URL(path,document.baseURI).href,{cache:'force-cache'});
-    if(!response.ok)throw new Error(path+' · HTTP '+response.status);
-    await response.arrayBuffer();
-    statuses[index]='loaded';
-    renderManifest(statuses,index);
-    complete++;
-    setProgress(complete/resources.length*85,'LOADING GAME FILES',String(complete).padStart(2,'0')+' / '+resources.length+' FILES · '+label);
-    renderManifest(statuses);
-   }catch(error){
-    statuses[index]='failed';renderManifest(statuses,index);throw error;
-   }
-  }));
-  const failed=results.map((result,i)=>result.status==='rejected'?resources[i][0]+': '+String(result.reason?.message||result.reason):null).filter(Boolean);
-  retry.disabled=false;
-  if(failed.length){
-   loader.classList.add('has-error');
-   setProgress(complete/resources.length*85,'LOAD FAILURE',failed.slice(0,2).join(' · '));
-   details.textContent='FAILED FILES ARE MARKED ABOVE';
-   return;
-  }
-  setProgress(90,'INITIALIZING GAME ENGINE','FILES LOADED');
-  try{if(document.fonts?.ready)await document.fonts.ready;}catch(e){}
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  resolvePreload(true);
- }
- window.__voidRetryPreload=preload;
+ retry.addEventListener('click',()=>location.reload());
  window.__voidLoaderReady=function(){
   setProgress(100,'SYSTEMS ONLINE','READY');
-  details.textContent='READY';
-  manifest.querySelectorAll('.void-loader-item').forEach(item=>item.classList.remove('is-loading','is-pending'));
-  requestAnimationFrame(()=>{loader.classList.add('is-hiding');setTimeout(()=>loader.remove(),500);});
+  requestAnimationFrame(()=>{
+   loader.classList.add('is-hiding');
+   setTimeout(()=>loader.remove(),500);
+  });
  };
- retry.addEventListener('click',()=>preload());
- preload();
+ // The module graph is the manifest. A failed dependency rejects the import.
+ setProgress(15,'LOADING GAME','PREPARING INTERFACE');
+ stylesheet.onerror=()=>fail('Could not load the interface. Check your connection and retry.');
+ stylesheet.onload=()=>{
+  setProgress(40,'LOADING GAME','PREPARING SYSTEMS');
+  import('./src/game.js?v=444').catch(error=>{
+   console.error('Void Protocol startup failed',error);
+   fail('Could not start the game. Check your connection and retry.');
+  });
+ };
+ document.head.appendChild(stylesheet);
 })();
 </script>
-<script type="module" src="src/game.js?v=443"></script>
-
 </body></html>
