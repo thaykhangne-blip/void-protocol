@@ -121,6 +121,7 @@ function failDefense(){if(state==='dead')return;state='dead';saveData.bestRooms[
 function clearRoomProjectiles(){bullets.length=0;lasers.length=0;enemyShots.length=0;skillMissiles.length=0;lightningArcs.length=0;particles.length=0;damageTexts.length=0;skillFx=[];ultFx=[];featherTraps=[];}
 
 function enterRoom(){
+ combatVisuals.reset();
  // Start each new room from the edge selected when the core entered the portal.
  if(player){
   const entry=player.portalEntryEdge?{edge:player.portalEntryEdge}:randomCoreEdge(),pad=(player.r||12)+10;

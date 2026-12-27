@@ -8,7 +8,15 @@ function hidePerkTooltip(icon){if(icon&&activePerkIcon!==icon)return;activePerkI
 const coreTipSelector='.core-ability-icon,.core-evo-icon,.core-exclusive-icons>span,.core-holo-mini-icon';
 function showCoreGlobalTip(el){if(!el||!el.matches(coreTipSelector))return;const title=el.dataset.tipTitle||el.querySelector('.core-hover-tip b')?.textContent||el.getAttribute('title')||el.querySelector('small')?.textContent||'Details';const desc=el.dataset.tipDesc||el.querySelector('.core-hover-tip p')?.textContent||el.getAttribute('title')||el.getAttribute('aria-label')||'';if(!desc)return;activeCoreTip=el;coreGlobalTooltip.querySelector('b').textContent=title;coreGlobalTooltip.querySelector('p').textContent=desc;coreGlobalTooltip.classList.add('visible');const r=el.getBoundingClientRect(),w=Math.min(300,window.innerWidth-20);let left=Math.max(10,Math.min(window.innerWidth-w-10,r.left+r.width/2-w/2));coreGlobalTooltip.style.left=left+'px';const h=coreGlobalTooltip.getBoundingClientRect().height;let top=r.top-h-9;if(top<8)top=Math.min(window.innerHeight-h-8,r.bottom+9);coreGlobalTooltip.style.top=Math.max(8,top)+'px'}
 
-function hideCoreGlobalTip(el){if(el&&activeCoreTip!==el)return;activeCoreTip=null;coreGlobalTooltip.classList.remove('visible')}document.addEventListener('mouseover',e=>{const el=e.target.closest?.(coreTipSelector);if(el)showCoreGlobalTip(el)});document.addEventListener('mouseout',e=>{const el=e.target.closest?.(coreTipSelector);if(el&&!el.contains(e.relatedTarget))hideCoreGlobalTip(el)});document.addEventListener('focusin',e=>{const el=e.target.closest?.(coreTipSelector);if(el)showCoreGlobalTip(el)});document.addEventListener('focusout',e=>{const el=e.target.closest?.(coreTipSelector);if(el&&!el.contains(e.relatedTarget))hideCoreGlobalTip(el)});document.addEventListener('keydown',e=>{
+function hideCoreGlobalTip(el){if(el&&activeCoreTip!==el)return;activeCoreTip=null;coreGlobalTooltip.classList.remove('visible')}
+// Replacing the ability icons under a stationary pointer fires mouseover.
+// Require real pointer movement so arrow-key navigation can dismiss the tip.
+document.addEventListener('mousemove',e=>{
+ if(e.target===c)return;
+ const el=e.target.closest?.(coreTipSelector);
+ if(el&&el!==activeCoreTip)showCoreGlobalTip(el);
+});
+document.addEventListener('mouseout',e=>{const el=e.target.closest?.(coreTipSelector);if(el&&!el.contains(e.relatedTarget))hideCoreGlobalTip(el)});document.addEventListener('focusin',e=>{const el=e.target.closest?.(coreTipSelector);if(el)showCoreGlobalTip(el)});document.addEventListener('focusout',e=>{const el=e.target.closest?.(coreTipSelector);if(el&&!el.contains(e.relatedTarget))hideCoreGlobalTip(el)});document.addEventListener('keydown',e=>{
  if(activeCoreTip && ['Escape','ArrowLeft','ArrowRight','Enter'].includes(e.key))hideCoreGlobalTip();
 });
 document.addEventListener('pointerdown',e=>{
