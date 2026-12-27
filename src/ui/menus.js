@@ -72,6 +72,8 @@ function showMainMenu(){
   </div>`;
  $('overlay').scrollTop=0;
  $('startCampaign').onclick=showWorldSelect;
+ const savedCore=coreMedia.art?.get(checkpoint?.runState?.coreId);
+ if(savedCore)$('resumeCampaign').firstElementChild.replaceWith(savedCore.sprite);
  if(checkpoint)$('resumeCampaign').onclick=()=>{
   currentWorld=Math.max(0,Math.min(worlds.length-1,Number(checkpoint.world)||0));
   saveData.lastWorld=currentWorld;
@@ -448,7 +450,7 @@ function showSettings(returnState='paused'){
   button.setAttribute('aria-pressed',String(enabled));
   button.textContent=enabled?'ON':'OFF';
  }
- $('sfxToggle').onclick=()=>{sfxEnabled=!sfxEnabled;saveData.sfxEnabled=sfxEnabled;persist();if(sfxEnabled)sfx('ui');setAudioToggle('sfxToggle',sfxEnabled)};
+ $('sfxToggle').onclick=()=>{sfxEnabled=!sfxEnabled;saveData.sfxEnabled=sfxEnabled;persist();if(sfxEnabled)sfx('ui');else stopCoreSounds();setAudioToggle('sfxToggle',sfxEnabled)};
  $('musicToggle').onclick=()=>{musicEnabled=!musicEnabled;saveData.musicEnabled=musicEnabled;persist();if(musicEnabled)startMusic();else stopMusic();setAudioToggle('musicToggle',musicEnabled)};
  $('uiScale').oninput=e=>{const scale=applyUiScale(Number(e.target.value)/100);saveData.uiScale=scale;persist();$('uiScaleValue').textContent=Math.round(scale*100)+'%';};
  $('musicVolume').oninput=e=>{musicVolume=Math.max(0,Math.min(1,Number(e.target.value)/100));saveData.musicVolume=musicVolume;persist();$('musicVolumeValue').textContent=Math.round(musicVolume*100)+'%';if(musicEnabled){startMusic();updateMusicVolume()}};

@@ -96,6 +96,8 @@ function showCoreEvolution(){
   if(pendingWorldComplete){pendingWorldComplete=false;completeWorld();}
   else if(pendingPortalReveal||pendingTutorialAdvance){continueAfterRoomClear();}
  }}]);
+ const portrait=coreMedia.art?.get(core?.id)?.portrait;
+ if(portrait)$('modal').querySelector('.choice .orb').replaceChildren(portrait);
 }
 
 function playCoreLevelUpEffect(){
@@ -470,7 +472,7 @@ function showCoreSelection(previewCoreId=null){
  <div class="world-holo-stage core-holo-stage"><div class="world-holo-scanline"></div>
  <div class="core-holo-side-icons core-holo-abilities" id="coreHoloAbilities" aria-label="Core abilities"></div>
  <div class="core-holo-side-icons core-holo-evolutions" id="coreHoloEvolutions" aria-label="Core evolution ranks"></div><div class="world-holo-planet-wrap core-holo-visual"><div class="world-holo-orbit world-holo-orbit-a"></div><div class="world-holo-orbit world-holo-orbit-b"></div>
- <div class="world-holo-planet core-holo-planet" id="coreHoloPlanet"><div class="world-holo-planet-surface"></div><div class="world-holo-atmosphere"></div><div class="world-holo-planet-ring"></div><span id="coreHoloGlyph"></span></div></div>
+ <div class="world-holo-planet core-holo-planet" id="coreHoloPlanet"><div class="world-holo-planet-surface"></div><div class="world-holo-atmosphere"></div><div class="world-holo-planet-ring"></div><span id="coreHoloGlyph" aria-hidden="true"></span></div></div>
  <div class="world-holo-data"><div class="world-holo-kicker" id="coreHoloKicker">ORIGIN 01 / CORE MATRIX</div><h3 id="coreHoloName"></h3><div class="world-holo-rule"><span></span></div>
  <p class="world-holo-description" id="coreHoloDescription" aria-live="polite"></p>
  <div class="world-holo-readouts core-holo-readouts"><div><small>ATTACK</small><b id="coreHoloAttack">—</b></div><div><small>MAX HP</small><b id="coreHoloSpeed">—</b></div><div><small>DEF</small><b id="coreHoloHull">—</b></div><div><small>ELEMENT</small><b id="coreHoloElement">—</b></div><div><small>ATK SPEED</small><b id="coreHoloFireRate">—</b></div><div><small>SIZE</small><b id="coreHoloSize">—</b></div></div>
@@ -478,30 +480,20 @@ function showCoreSelection(previewCoreId=null){
  <button class="world-holo-deploy" id="coreHoloDeploy">SELECT CORE <span>→</span></button></div></div>
  <div class="world-holo-navigation"><button type="button" class="world-holo-step" id="coreHoloPrev" aria-label="Previous core">←</button><div class="world-holo-track" id="coreHoloTrack">${cores.map((c,i)=>`<button type="button" class="world-holo-node" data-holo-core="${i}" style="--world-accent:${c.color}" aria-label="Select ${c.name}"><span>${String(i+1).padStart(2,'0')}</span><b>${c.name.replace(/\s+CORE$/i, '')}</b><i></i></button>`).join('')}</div><button type="button" class="world-holo-step" id="coreHoloNext" aria-label="Next core">→</button></div>
  <div class="world-holo-footer"><span>USE ARROWS TO NAVIGATE CORES</span><span>CORE MASTERY PERSISTS</span></div>`;
+ // Reattach cached canvases when returning from inventory or a run.
+ modal.querySelectorAll('[data-holo-core]').forEach((button,i)=>{
+  const sprite=coreMedia.art?.get(cores[i].id)?.sprite;
+  if(sprite)button.querySelector('span').replaceChildren(sprite);
+ });
  const desc=$('coreHoloDescription');
  const statsFor=c=>{const id=(c.id||'').toLowerCase();const map={ember:['','100','0','FIRE','0.84/s','Large'],frost:['','82','18','FROST','1.00/s','Small'],nova:['','78','0','AETHER','1.00/s','Medium'],flash:['','62','0','LIGHTNING','1.38/s','Small'],remielle:['','88','0','LUMINE','1.12/s','Small'],nature:['','90','0','NATURE','1.00/s','Medium'],elemental:['','86','0','SPECTRUM','1.05/s','Medium'],vengeance:['','96','0','BLOOD','0.58/s','Large']};const stats=map[id]||['','100','0','UNKNOWN','1.00/s','Medium'];return [String(Number((10*(c.dmg??1)).toFixed(1))),...stats.slice(1)];};
 
 function selectCore(index,animate=true){selected=(index+cores.length)%cores.length;const c=cores[selected],unlocked=isCoreUnlocked(c.id),vals=statsFor(c);
  modal.style.setProperty('--world-accent',c.color||'#72f6ff');modal.style.setProperty('--world-secondary',c.color||'#174c78');modal.dataset.selectedCore=String(selected);
  $('coreHoloPlanet').className='world-holo-planet core-holo-planet core-holo-'+c.id+(c.id==='elemental'?' elemental-spectrum':'')+(animate?' is-arriving':'');
- // Keep the original glyph as the readable focal point; the CSS effect layers sit behind/around it.
- let coreFx=$('coreHoloFx');
- if(!coreFx){coreFx=document.createElement('div');coreFx.id='coreHoloFx';coreFx.className='core-holo-fx';coreFx.setAttribute('aria-hidden','true');$('coreHoloPlanet').insertBefore(coreFx,$('coreHoloPlanet').firstChild);}
- const coreFxMarkup={
-  ember:'<i class="fx-flame fx-flame-a"></i><i class="fx-flame fx-flame-b"></i><i class="fx-ember"></i><i class="fx-ember fx-ember-b"></i>',
-  frost:'<i class="fx-ice-cube"><b></b><b></b><b></b><b></b></i><i class="fx-ice-glint"></i>',
-  flash:'<i class="fx-lightning-orb"><b class="fx-bolt"></b><b class="fx-bolt fx-bolt-b"></b></i><i class="fx-static"></i>',
-  nature:'<i class="fx-stone"></i><i class="fx-vine fx-vine-a"></i><i class="fx-vine fx-vine-b"></i><i class="fx-leaf fx-leaf-a"></i><i class="fx-leaf fx-leaf-b"></i><i class="fx-leaf fx-leaf-c"></i>',
-  elemental:'<i class="fx-prism"><b></b><b></b><b></b></i><i class="fx-prism-sweep"></i>',
-  vengeance:'<i class="fx-blood-orb"></i><i class="fx-blood-ring"></i><i class="fx-blood-drop"></i>',
-  remielle:'<i class="fx-light-crystal fx-crystal-a"></i><i class="fx-light-crystal fx-crystal-b"></i><i class="fx-light-crystal fx-crystal-c"></i><i class="fx-light-flare"></i>',
-  nova:'<i class="fx-aether-disc"></i><i class="fx-aether-lens"></i><i class="fx-aether-particle"></i>'
- };
- coreFx.innerHTML=coreFxMarkup[c.id]||coreFxMarkup.ember;
- $('coreHoloGlyph').textContent='';
- $('coreHoloGlyph').classList.remove('aether-glyph');
- $('coreHoloGlyph').style.color='';
- $('coreHoloGlyph').style.textShadow='';
+ const portrait=coreMedia.art?.get(c.id)?.portrait;
+ $('coreHoloGlyph').replaceChildren(portrait || c.glyph);
+ if(animate)playCoreSound(c.id,'preview');
  const coreIconInfo={
  ember:{a:[['✦','NORMAL ATTACK','Fire shots ignite enemies, dealing burn damage over time.'],['✧','PASSIVE','Critical hits against burning enemies deal +25% critical damage, gaining another +1% per player level.'],['E','CORE SKILL','RING OF FIRE · Cooldown 14s. Surround yourself with a damaging orange fire ring that burns nearby enemies.'],['Q','ULTIMATE','SOLAR FLARE · Spend 100 energy to scorch all enemies and ignite them, dealing burst damage followed by burn damage over time.']],e:[['♨','LV 5','Burn damage +30% from all sources.'],['✹','LV 10','Burning enemies explode on defeat, damaging and igniting nearby enemies.'],['✦','LV 15','Defeating a burning enemy restores 3 HP.'],['☀','LV 20','Deal 20% more damage to burning enemies.']]},
  frost:{a:[['❄','NORMAL ATTACK','Ice bolts apply chill. At 5 stacks, enemies freeze briefly.'],['✧','PASSIVE','While a shield is active, Frost deals +25% damage, gaining another +0.75% per player level.'],['E','CORE SKILL','Gain a shield and a frost field that chills enemies. Enemies that hit the shield freeze instantly.'],['Q','ULTIMATE','A 5-second blizzard damages enemies, then freezes survivors.']],e:[['❄','LV 5','Ice hits slow enemies for 50% longer.'],['⬡','LV 10','Gain +12 DEF and +12 MAX HP, then restore 12 HP.'],['✧','LV 15','Deal 15% more damage to slowed enemies.'],['❅','LV 20','Chill/slow duration is set to 3.2 seconds.']]},
@@ -535,7 +527,7 @@ function selectCore(index,animate=true){selected=(index+cores.length)%cores.leng
  desc.textContent=unlocked?c.desc:coreUnlockMessage(c.id);
  }
 
-function deployCore(){const c=cores[selected];if(!isCoreUnlocked(c.id)){notify(coreUnlockMessage(c.id));return;}applyCoreDefaults(c);saveRunCheckpoint();notify(c.name+' selected · '+player.shots+' projectile'+(player.shots===1?'':'s'));const enterRun=()=>{hideModal();state='playing';last=performance.now();updateUI();showTutorialTip()};const intro=currentWorld>=0?worldIntroScenes[currentWorld]:null;if(intro)narrative.play(intro,{force:true,markSeen:true,onComplete:enterRun});else enterRun();}
+function deployCore(){const c=cores[selected];if(!isCoreUnlocked(c.id)){notify(coreUnlockMessage(c.id));return;}playCoreSound(c.id,'deploy');applyCoreDefaults(c);saveRunCheckpoint();notify(c.name+' selected · '+player.shots+' projectile'+(player.shots===1?'':'s'));const enterRun=()=>{hideModal();state='playing';last=performance.now();updateUI();showTutorialTip()};const intro=currentWorld>=0?worldIntroScenes[currentWorld]:null;if(intro)narrative.play(intro,{force:true,markSeen:true,onComplete:enterRun});else enterRun();}
  modal.querySelectorAll('[data-holo-core]').forEach((b,i)=>b.addEventListener('click',()=>selectCore(i)));$('coreHoloPrev').onclick=()=>selectCore(Math.max(0,selected-1));$('coreHoloNext').onclick=()=>selectCore(Math.min(cores.length-1,selected+1));$('coreHoloDeploy').onclick=deployCore;$('coreHoloBack').onclick=showWorldSelect;
  setupSelectorControls('coreHolo');
  selectCore(selected,false);
@@ -634,6 +626,9 @@ function showCoreDetails(id){
  };
  const exclusiveItems=exclusiveItemsByCore[id]||[];
  const motifs={ember:'<i class="motif-fire"></i><i class="motif-fire m2"></i><i class="motif-fire m3"></i>',frost:'<i class="motif-ice"></i><i class="motif-ice m2"></i><i class="motif-ice m3"></i>',nova:'<i class="motif-laser"></i><i class="motif-laser m2"></i><i class="motif-star"></i>',remielle:'<i class="motif-feather"></i><i class="motif-feather m2"></i><i class="motif-feather m3"></i>','elemental':'<i class="motif-elemental"></i><i class="motif-elemental m2"></i><i class="motif-elemental m3"></i>',flash:'<i class="motif-lightning"></i><i class="motif-lightning m2"></i><i class="motif-lightning m3"></i>',nature:'<i class="motif-leaf"></i><i class="motif-leaf m2"></i><i class="motif-leaf m3"></i>',vengeance:'<i class="motif-crimson"></i><i class="motif-crimson m2"></i><i class="motif-crimson m3"></i>'}[id];
- modal.innerHTML=`<div class="eyebrow">${data.element} CORE</div><h2 style="color:${data.accent}">${cores.find(c=>c.id===id).glyph} ${name}</h2><div class="core-detail-scroll core-visual-layout"><section class="core-detail-block core-stats-block"><h3>CORE STATS</h3><div class="core-stat-grid">${statMarkup}</div></section><section class="core-detail-block core-visual-block"><h3>CORE PREVIEW</h3><div class="core-visual-stage orb-render-stage ${id}" aria-label="${name} orb render"><div class="orb-render ${id}"><i class="orb-aura"></i><i class="orb-wing wing-left"></i><i class="orb-wing wing-right"></i><i class="orb-core"></i><i class="orb-orbit orbit-one"></i><i class="orb-orbit orbit-two"></i><i class="orb-spark spark-one"></i><i class="orb-spark spark-two"></i></div></div></section><section class="core-detail-block core-abilities-block"><h3>ABILITIES</h3><div class="core-ability-grid">${abilityMarkup}</div></section><section class="core-detail-block core-evolutions-block"><h3>EVOLUTIONS</h3><div class="core-evo-grid">${evoMarkup}</div></section><section class="core-detail-block core-exclusive-block"><h3>EXCLUSIVE CORE PERKS</h3><div class="core-exclusive-icons">${exclusiveItems.map((u,i)=>`<span tabindex="0" role="button" data-tip-title="${u.name.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" data-tip-desc="${u.desc.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" aria-label="${u.name}: ${u.desc.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">${u.glyph}<small>${u.name}</small></span>`).join('')}</div></section></div><div class="menu-actions"><button class="btn" id="coreDetailsBack">← BACK TO ORB SELECTION</button></div>`;$('coreDetailsBack').onclick=showCoreSelection;
+ modal.innerHTML=`<div class="eyebrow">${data.element} CORE</div><h2 style="color:${data.accent}">${cores.find(c=>c.id===id).glyph} ${name}</h2><div class="core-detail-scroll core-visual-layout"><section class="core-detail-block core-stats-block"><h3>CORE STATS</h3><div class="core-stat-grid">${statMarkup}</div></section><section class="core-detail-block core-visual-block"><h3>CORE PREVIEW</h3><div class="core-visual-stage orb-render-stage ${id}" aria-label="${name} orb render"><div class="orb-render ${id}"><i class="orb-aura"></i><i class="orb-wing wing-left"></i><i class="orb-wing wing-right"></i><i class="orb-core"></i><i class="orb-orbit orbit-one"></i><i class="orb-orbit orbit-two"></i><i class="orb-spark spark-one"></i><i class="orb-spark spark-two"></i></div></div></section><section class="core-detail-block core-abilities-block"><h3>ABILITIES</h3><div class="core-ability-grid">${abilityMarkup}</div></section><section class="core-detail-block core-evolutions-block"><h3>EVOLUTIONS</h3><div class="core-evo-grid">${evoMarkup}</div></section><section class="core-detail-block core-exclusive-block"><h3>EXCLUSIVE CORE PERKS</h3><div class="core-exclusive-icons">${exclusiveItems.map((u,i)=>`<span tabindex="0" role="button" data-tip-title="${u.name.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" data-tip-desc="${u.desc.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" aria-label="${u.name}: ${u.desc.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">${u.glyph}<small>${u.name}</small></span>`).join('')}</div></section></div><div class="menu-actions"><button class="btn" id="coreDetailsBack">← BACK TO ORB SELECTION</button></div>`;
+ const portrait=coreMedia.art?.get(id)?.portrait;
+ if(portrait)modal.querySelector('.orb-render-stage').replaceChildren(portrait);
+ $('coreDetailsBack').onclick=()=>showCoreSelection(id);
 }
 

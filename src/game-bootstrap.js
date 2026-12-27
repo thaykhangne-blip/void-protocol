@@ -1,3 +1,4 @@
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js';
 import { canvasSize, shouldSimulate, shouldPaint } from './systems/framePolicy.js';
 import { worlds, tutorialWorld, tutorialTips } from './data/worlds.js';
 import { cores, elements } from './data/cores.js';
@@ -14,6 +15,13 @@ import { getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon,
 import { voidWeapons } from './data/voidWeapons.js';
 import { companions } from './data/companions.js';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, grantCompanion, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js';
+
+window.__voidLoaderMedia?.(0);
+const coreMedia = await preloadCoreMedia(
+ document.getElementById('coreAtlas').href,
+ document.getElementById('coreSounds').href,
+ window.__voidLoaderMedia
+);
 
 const highlightVoidWeaponNumbers = value => String(value ?? '').replace(/(\d+(?:\.\d+)?%?)/g, '<span style="color:#5de8ff;font-weight:700;text-shadow:0 0 8px rgba(93,232,255,.18)">$1</span>');
 

@@ -24,11 +24,11 @@ function setupSelectorControls(prefix){
 }
 
 // Scroll only the horizontal strip. scrollIntoView also moves the surrounding page.
-function revealSelection(button){
+function revealSelection(button,instant=false){
  const track=button.parentElement;
  const bounds=track.getBoundingClientRect(), rect=button.getBoundingClientRect();
  const delta=rect.left<bounds.left?rect.left-bounds.left:Math.max(0,rect.right-bounds.right);
- if(delta)track.scrollBy({left:delta/(saveData.uiScale||1),behavior:reducedMotion.matches?'instant':'smooth'});
+ if(delta)track.scrollBy({left:delta/(saveData.uiScale||1),behavior:instant||reducedMotion.matches?'instant':'smooth'});
 }
 
 function handleGameKey(e){
