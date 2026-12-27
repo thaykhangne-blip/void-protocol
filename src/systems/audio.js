@@ -46,6 +46,59 @@ function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}if
 
 function updateMusicVolume(){if(musicBus&&audioCtx&&musicEnabled)musicBus.gain.setTargetAtTime(musicVolume,audioCtx.currentTime,.04)}
 
+// Keep browsing quiet and interruptible. Short previews and full casts use
+// different envelopes on the same decoded samples, without per-cast decoding.
+const activeCoreSounds = new Set();
+function stopCoreSounds(){
+ for(const {source,gain} of activeCoreSounds){
+  const now=source.context.currentTime;
+  gain.gain.cancelScheduledValues(now);
+  gain.gain.setTargetAtTime(0,now,.005);
+  source.stop(now+.025);
+ }
+ activeCoreSounds.clear();
+}
+
+function playCoreSound(id, action){
+ if(!sfxEnabled)return;
+ const preview=action==='preview';
+ const menu=preview||action==='deploy';
+ const fallback=()=>{
+  if(menu)return sfx('ui');
+  sfx(id==='nova'&&action==='skill' ? 'aether_event_horizon' : 'ultimate');
+ };
+ const cue=coreCue(id);
+ if(!cue||!coreMedia.sounds)return fallback();
+ const ac=ensureAudio();
+ if(!ac)return;
+ try{
+  if(menu)stopCoreSounds();
+  const source=ac.createBufferSource(), gain=ac.createGain();
+  const voice={source,gain};
+  const now=ac.currentTime;
+  const ultimate=action==='ultimate';
+  const rate=preview ? 1.18 : ultimate ? .82 : 1;
+  const duration=preview ? .54 : cue.duration;
+  const end=now+duration/rate;
+  const volume=preview ? .13 : ultimate ? .39 : .27;
+  source.buffer=coreMedia.sounds;
+  source.playbackRate.value=rate;
+  gain.gain.setValueAtTime(volume,now);
+  gain.gain.setValueAtTime(volume,end-(preview ? .12 : .04));
+  gain.gain.linearRampToValueAtTime(0,end);
+  source.connect(gain).connect(ac.destination);
+  source.onended=()=>{
+   activeCoreSounds.delete(voice);
+   source.disconnect();
+   gain.disconnect();
+  };
+  source.start(now,cue.offset,duration);
+  activeCoreSounds.add(voice);
+ }catch{
+  fallback();
+ }
+}
+
 function aetherLayer(ac,frequency,endFrequency,duration,wave,volume,delay=0){
  try{const now=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=wave;o.frequency.setValueAtTime(frequency,now);o.frequency.exponentialRampToValueAtTime(Math.max(28,endFrequency),now+duration);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),now+.008);g.gain.exponentialRampToValueAtTime(.0001,now+duration);o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+duration+.02)}catch(e){}
 }

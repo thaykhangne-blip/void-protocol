@@ -15,6 +15,8 @@ function fitGameScreen(){
  mouse.y=Math.min(H,Math.max(0,mouse.y));
  mouse.lastX=mouse.x;
  mouse.lastY=mouse.y;
+ const selected=document.querySelector('#modal .world-holo-track .active');
+ if(selected)revealSelection(selected,true);
 }
 fitGameScreen();
 window.addEventListener('resize',fitGameScreen);

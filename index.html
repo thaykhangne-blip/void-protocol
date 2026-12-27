@@ -61,8 +61,10 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
 
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-  <link rel="preload" as="style" id="gameStyles" href="src/styles.css?v=418">
-  <link rel="modulepreload" href="src/game.js?v=444">
+  <link rel="preload" as="image" id="coreAtlas" href="assets/cores/cores.webp">
+  <link rel="preload" as="fetch" crossorigin id="coreSounds" href="assets/cores/cores.mp3">
+  <link rel="preload" as="style" id="gameStyles" href="src/styles.css?v=419">
+  <link rel="modulepreload" href="src/game.js?v=445">
 </head><body><div id="voidLoader" role="status" aria-live="polite" aria-label="Loading Void Protocol">
  <div class="void-loader-content">
   <div class="void-loader-mark">VOID PROTOCOL</div>
@@ -117,6 +119,10 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
   retry.focus();
  }
  retry.addEventListener('click',()=>location.reload());
+ window.__voidLoaderMedia=function(count,finished){
+  const detail=count===2?'PREPARING INTERFACE':finished==='graphics'?'DECODING SOUND EFFECTS':finished==='sounds'?'PREPARING CORE ART':'ARTWORK AND SOUND EFFECTS';
+  setProgress(55+count*20,'LOADING CORES',detail);
+ };
  window.__voidLoaderReady=function(){
   setProgress(100,'SYSTEMS ONLINE','READY');
   requestAnimationFrame(()=>{
@@ -129,7 +135,7 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
  stylesheet.onerror=()=>fail('Could not load the interface. Check your connection and retry.');
  stylesheet.onload=()=>{
   setProgress(40,'LOADING GAME','PREPARING SYSTEMS');
-  import('./src/game.js?v=444').catch(error=>{
+  import('./src/game.js?v=445').catch(error=>{
    console.error('Void Protocol startup failed',error);
    fail('Could not start the game. Check your connection and retry.');
   });

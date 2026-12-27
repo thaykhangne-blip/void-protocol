@@ -1,5 +1,6 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and the files in src/systems/ or src/ui/ instead.
 
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js';
 import { canvasSize, shouldSimulate, shouldPaint } from './systems/framePolicy.js';
 import { worlds, tutorialWorld, tutorialTips } from './data/worlds.js';
 import { cores, elements } from './data/cores.js';
@@ -16,6 +17,13 @@ import { getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon,
 import { voidWeapons } from './data/voidWeapons.js';
 import { companions } from './data/companions.js';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, grantCompanion, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js';
+
+window.__voidLoaderMedia?.(0);
+const coreMedia = await preloadCoreMedia(
+ document.getElementById('coreAtlas').href,
+ document.getElementById('coreSounds').href,
+ window.__voidLoaderMedia
+);
 
 const highlightVoidWeaponNumbers = value => String(value ?? '').replace(/(\d+(?:\.\d+)?%?)/g, '<span style="color:#5de8ff;font-weight:700;text-shadow:0 0 8px rgba(93,232,255,.18)">$1</span>');
 
@@ -271,14 +279,15 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false){
 
 function coreSkillCooldown(){return Math.max(5,(core?.id==='vengeance'?16:core?.id==='ember'?14:core?.id==='frost'?16:core?.id==='remielle'?13:core?.id==='elemental'?Math.max(7,16-(player?.elementalCooldownBonus||0)):core?.id==='nova'?13:11)-(player?.skillLevel||0)*1.5)*cooldownFactor()}
 
-function useCoreSkill(){if(state==='paused'&&pausedFrom==='playing'&&player&&core){pendingCoreSkill=true;notify('E SKILL QUEUED · ACTIVATES ON RESUME');return;}if(state!=='playing'||!player||!core)return;if(core.id==='nature'){const droneCap=player.natureDroneCap||2;natureDrones=natureDrones.filter(d=>d.hp>0);if(natureDrones.length&&!natureDrones.some(d=>d.type==='support')){const promoted=natureDrones[0];promoted.type='support';promoted.maxHp=42;promoted.hp=Math.min(promoted.hp,42);}player.natureDrones=natureDrones;if(natureDrones.length>=droneCap){if((player.natureDroneCharges||0)<=0){notify('DRONE CHARGE RECHARGING');return;}player.natureDroneCharges--;player.natureDroneChargeTimer=player.natureDroneCharges<Math.min(2,droneCap)?12:0;const eligible=natureDrones.filter(d=>d.hp>0);eligible.forEach(d=>{d.empowerTimer=12;});burst(player.x,player.y,'#baffc5',24);sfx('ultimate');notify('VERDANT RESONANCE · DRONE DAMAGE +25% · HEALING +25% · 12s');updateUI();return;}if((player.natureDroneCharges||0)<=0){notify('DRONE CHARGE RECHARGING');return;}}if(core.id!=='nature'&&(player.skillCooldown||0)>0){notify(`E SKILL READY IN ${player.skillCooldown.toFixed(1)}s`);return;}if(core.id==='remielle'&&(player.skillActive||0)>0){restorePhaseFlowStats();skillFx=skillFx.filter(fx=>fx.type!=='phaseFlow');}const lv=player.skillLevel||0;if(core.id==='nature'){player.skillCooldown=0;player.natureDroneCooldown=0;}else player.skillCooldown=coreSkillCooldown();player.skillActive=core.id==='nature'?0:core.id==='ember'?5.5+lv*1.25:core.id==='frost'?12:core.id==='remielle'?6.5+lv*1.1+(player.phaseFlowBonus||0)+(player.phaseFlowDuration||0)*.8+(player.remielleSkillRelic||0)*.7:core.id==='elemental'?0:core.id==='flash'?8:core.id==='vengeance'?8:core.id==='nova'?10:0;player.skillRingTick=0;const skillEnergy=15;addEnergy(skillEnergy);notify(`E SKILL · +${skillEnergy} ULTIMATE ENERGY`);
+function useCoreSkill(){if(state==='paused'&&pausedFrom==='playing'&&player&&core){pendingCoreSkill=true;notify('E SKILL QUEUED · ACTIVATES ON RESUME');return;}if(state!=='playing'||!player||!core)return;if(core.id==='nature'){const droneCap=player.natureDroneCap||2;natureDrones=natureDrones.filter(d=>d.hp>0);if(natureDrones.length&&!natureDrones.some(d=>d.type==='support')){const promoted=natureDrones[0];promoted.type='support';promoted.maxHp=42;promoted.hp=Math.min(promoted.hp,42);}player.natureDrones=natureDrones;if(natureDrones.length>=droneCap){if((player.natureDroneCharges||0)<=0){notify('DRONE CHARGE RECHARGING');return;}player.natureDroneCharges--;player.natureDroneChargeTimer=player.natureDroneCharges<Math.min(2,droneCap)?12:0;const eligible=natureDrones.filter(d=>d.hp>0);eligible.forEach(d=>{d.empowerTimer=12;});burst(player.x,player.y,'#baffc5',24);playCoreSound(core.id,'skill');notify('VERDANT RESONANCE · DRONE DAMAGE +25% · HEALING +25% · 12s');updateUI();return;}if((player.natureDroneCharges||0)<=0){notify('DRONE CHARGE RECHARGING');return;}}if(core.id!=='nature'&&(player.skillCooldown||0)>0){notify(`E SKILL READY IN ${player.skillCooldown.toFixed(1)}s`);return;}if(core.id==='remielle'&&(player.skillActive||0)>0){restorePhaseFlowStats();skillFx=skillFx.filter(fx=>fx.type!=='phaseFlow');}const lv=player.skillLevel||0;if(core.id==='nature'){player.skillCooldown=0;player.natureDroneCooldown=0;}else player.skillCooldown=coreSkillCooldown();player.skillActive=core.id==='nature'?0:core.id==='ember'?5.5+lv*1.25:core.id==='frost'?12:core.id==='remielle'?6.5+lv*1.1+(player.phaseFlowBonus||0)+(player.phaseFlowDuration||0)*.8+(player.remielleSkillRelic||0)*.7:core.id==='elemental'?0:core.id==='flash'?8:core.id==='vengeance'?8:core.id==='nova'?10:0;player.skillRingTick=0;const skillEnergy=15;addEnergy(skillEnergy);notify(`E SKILL · +${skillEnergy} ULTIMATE ENERGY`);
+ playCoreSound(core.id,'skill');
  if(core.id==='vengeance'){
   const bloodCost=Math.round(player.hp*.30);player.hp=Math.max(1,player.hp-bloodCost);player.bloodlettingTimer=12;player.skillActive=12;player.skillCooldown=16*cooldownFactor();
   const shieldRequested=Math.round(player.maxHp*.30*1.30);const shieldGain=grantVengeanceShield(shieldRequested);player.vengeanceShieldCap=player.vengeanceShieldHp;player.vengeanceShieldDuration=Math.max(player.vengeanceShieldDuration||0,12);
   burst(player.x,player.y,'#ff304f',28);burst(player.x,player.y,'#ff9baf',14);skillFx.push({type:'bloodletting',x:player.x,y:player.y,life:1,max:1,radius:player.r+48,color:'#ff304f'});notify(`CRIMSON SURGE · -${bloodCost} HP · +${shieldGain} PERMANENT SHIELD · AUTO ATTACK +${Math.round(25+50*(1-player.hp/player.maxHp))}% · 12s`);updateUI();
  }
  else if(core.id==='elemental'){
-  player.elementalEmpowerTimer=10;sfx('ultimate');burst(player.x,player.y,'#ffffff',26);
+  player.elementalEmpowerTimer=10;burst(player.x,player.y,'#ffffff',26);
   for(let i=0;i<ELEMENTAL_CORE_ELEMENTS.length;i++){
    const prism=ELEMENTAL_CORE_ELEMENTS[i],angle=i*Math.PI*2/ELEMENTAL_CORE_ELEMENTS.length;
    burst(player.x+Math.cos(angle)*16,player.y+Math.sin(angle)*16,prism.color,10);
@@ -286,15 +295,15 @@ function useCoreSkill(){if(state==='paused'&&pausedFrom==='playing'&&player&&cor
   }
   notify('ELEMENTAL CONVERGENCE ACTIVE · 10s · ELEMENTAL ATTACKS EMPOWERED');
  }
- else if(core.id==='ember'){sfx('ultimate');skillFx.push({type:'fireRing',x:player.x,y:player.y,life:player.skillActive,max:player.skillActive,radius:90+lv*15,color:'#ff9c65'});burst(player.x,player.y,'#ff9a36',24);notify(`RING OF FIRE · ${player.skillActive.toFixed(1)}s`);}
- else if(core.id==='frost'){sfx('ultimate');player.skillActive=12+(player.frostSkillRelic||0)*.7;player.frostEmpowerTimer=player.skillActive;player.frostBaseFireRate=player.fireRate;player.fireRate*=1.65;skillFx.push({type:'crystalAscendancy',x:player.x,y:player.y,life:player.skillActive,max:player.skillActive,radius:player.r+34+lv*3,color:'#a8f4ff'});burst(player.x,player.y,'#e8fdff',24);notify(`CRYSTAL ASCENDANCY · +65% ATK SPEED · EMPOWERED CRYSTAL ARROWS · ${player.skillActive.toFixed(1)}s`);}
- else if(core.id==='nature'){const droneCap=player.natureDroneCap||2;player.natureDroneCharges--;player.natureDroneChargeTimer=player.natureDroneCharges<Math.min(2,droneCap)?12:0;const haveSupport=natureDrones.some(d=>d.type==='support'&&d.hp>0);const type=haveSupport?'dps':'support';natureDrones.push({type,x:player.x+(type==='support'?-20:20),y:player.y-16,hp:type==='support'?42:34,maxHp:type==='support'?42:34,angle:rand(0,6.28),attackTimer:.25,healTimer:1,life:Infinity,boost:0});player.natureDrones=natureDrones;burst(player.x,player.y,'#70e58a',14);sfx('ultimate');notify(type==='support'?'SUPPORT DRONE DEPLOYED':'DPS DRONE DEPLOYED');}else if(core.id==='flash'){const stunDuration=(2.8+lv*.45)*(1+(player.flashStunDurationBonus||0));const targets=enemies.filter(e=>e.hp>0).sort((a,b)=>dist(player,a)-dist(player,b)).slice(0,3);for(const e of targets){addLightningArc(player,e);e.stunned=Math.max(e.stunned||0,stunDuration);e.stunDamageTaken=1.25;applyDamage(e,player.damage*(.72+lv*.12),'#ffe875',true,'STATIC SHOCK');burst(e.x,e.y,'#fff8c2',12);skillFx.push({type:'flashStun',x:e.x,y:e.y,life:stunDuration,max:stunDuration,radius:e.r+10,color:'#ffe875'});}sfx('ultimate');notify(`STATIC SHOCK · ${targets.length} ENEMIES STUNNED · +35% DAMAGE TAKEN`);}
- else if(core.id==='remielle'){player.phaseFlowTick=.12;player.inv=Math.max(player.inv,.25);player.phaseFlowBaseCrit=null;player.phaseFlowBaseRate=player.fireRate;player.phaseFlowBaseSpeed=null;player.phaseFlowCritBonus=0;player.fireRate*=1.25;player.skillShield=player.skillActive;player.skillShieldMax=Math.round(player.maxHp*.25);player.skillShieldHp=player.skillShieldMax;sfx('ultimate');burst(player.x,player.y,'#ff9ed8',22);skillFx.push({type:'phaseFlow',x:player.x,y:player.y,life:player.skillActive,max:player.skillActive,radius:player.r+24,color:'#ffffff',shieldAura:true});notify(`AURALIS · DAYBREAK WALTZ · ATK Speed +25% · FLY SPEED +25% · SHIELD ${player.skillShieldMax}`,2);}
+ else if(core.id==='ember'){skillFx.push({type:'fireRing',x:player.x,y:player.y,life:player.skillActive,max:player.skillActive,radius:90+lv*15,color:'#ff9c65'});burst(player.x,player.y,'#ff9a36',24);notify(`RING OF FIRE · ${player.skillActive.toFixed(1)}s`);}
+ else if(core.id==='frost'){player.skillActive=12+(player.frostSkillRelic||0)*.7;player.frostEmpowerTimer=player.skillActive;player.frostBaseFireRate=player.fireRate;player.fireRate*=1.65;skillFx.push({type:'crystalAscendancy',x:player.x,y:player.y,life:player.skillActive,max:player.skillActive,radius:player.r+34+lv*3,color:'#a8f4ff'});burst(player.x,player.y,'#e8fdff',24);notify(`CRYSTAL ASCENDANCY · +65% ATK SPEED · EMPOWERED CRYSTAL ARROWS · ${player.skillActive.toFixed(1)}s`);}
+ else if(core.id==='nature'){const droneCap=player.natureDroneCap||2;player.natureDroneCharges--;player.natureDroneChargeTimer=player.natureDroneCharges<Math.min(2,droneCap)?12:0;const haveSupport=natureDrones.some(d=>d.type==='support'&&d.hp>0);const type=haveSupport?'dps':'support';natureDrones.push({type,x:player.x+(type==='support'?-20:20),y:player.y-16,hp:type==='support'?42:34,maxHp:type==='support'?42:34,angle:rand(0,6.28),attackTimer:.25,healTimer:1,life:Infinity,boost:0});player.natureDrones=natureDrones;burst(player.x,player.y,'#70e58a',14);notify(type==='support'?'SUPPORT DRONE DEPLOYED':'DPS DRONE DEPLOYED');}else if(core.id==='flash'){const stunDuration=(2.8+lv*.45)*(1+(player.flashStunDurationBonus||0));const targets=enemies.filter(e=>e.hp>0).sort((a,b)=>dist(player,a)-dist(player,b)).slice(0,3);for(const e of targets){addLightningArc(player,e);e.stunned=Math.max(e.stunned||0,stunDuration);e.stunDamageTaken=1.25;applyDamage(e,player.damage*(.72+lv*.12),'#ffe875',true,'STATIC SHOCK');burst(e.x,e.y,'#fff8c2',12);skillFx.push({type:'flashStun',x:e.x,y:e.y,life:stunDuration,max:stunDuration,radius:e.r+10,color:'#ffe875'});}notify(`STATIC SHOCK · ${targets.length} ENEMIES STUNNED · +35% DAMAGE TAKEN`);}
+ else if(core.id==='remielle'){player.phaseFlowTick=.12;player.inv=Math.max(player.inv,.25);player.phaseFlowBaseCrit=null;player.phaseFlowBaseRate=player.fireRate;player.phaseFlowBaseSpeed=null;player.phaseFlowCritBonus=0;player.fireRate*=1.25;player.skillShield=player.skillActive;player.skillShieldMax=Math.round(player.maxHp*.25);player.skillShieldHp=player.skillShieldMax;burst(player.x,player.y,'#ff9ed8',22);skillFx.push({type:'phaseFlow',x:player.x,y:player.y,life:player.skillActive,max:player.skillActive,radius:player.r+24,color:'#ffffff',shieldAura:true});notify(`AURALIS · DAYBREAK WALTZ · ATK Speed +25% · FLY SPEED +25% · SHIELD ${player.skillShieldMax}`,2);}
  else if(core.id==='nova'){
  const x=player.x,y=player.y;
  const radius=(142+lv*10)*(1+(player.aetherWellRadiusBonus||0));
  const stasisBonus=Math.min(1.8,player.aetherStasisBonus||0),wellDurationBonus=Math.min(2.4,player.aetherWellDurationBonus||0);skillFx.push({type:'aetherStasis',x,y,originX:x,originY:y,vx:0,vy:0,life:10+stasisBonus+wellDurationBonus,max:10+stasisBonus+wellDurationBonus,radius,color:'#fff0a6',damage:player.damage*(.20+lv*.045),collapseDamage:player.damage*(1.15+lv*.20)*(player.aetherCollapseMult||1),tickTimer:.2,phase:'stasis',weaponEnhanced:false,stasisBonus,wellDurationBonus});
- sfx('aether_event_horizon');burst(x,y,'#fff0a6',24);burst(x,y,'#08070a',12);
+ burst(x,y,'#fff0a6',24);burst(x,y,'#08070a',12);
  notify('AETHER · EVENT HORIZON · 5s STASIS → 4s MOVING SINGULARITY → COLLAPSE',2);}
  updateUI();}
 
@@ -493,7 +502,7 @@ function resolveUltimateCast(){
  if(state!=='playing'||!player||!core)return;
  const minimum=100;
  if(energy<minimum){notify(`ULTIMATE REQUIRES 100 ENERGY · ${energy}% CHARGED`);return;}
- sfx('ultimate');const spent=energy;energy=Math.min(100,(player.afterglowCapacitor||0)*8);const lv=ultLevel,energyPower=(.65+spent/100)*(1+lv*.18),center={x:player.x,y:player.y},ultRange=Math.min(520,Math.max(340,Math.min(W,H)*.55));const inUltRange=target=>!!target&&dist(center,target)<=ultRange+(target.r||0);ultCastFlash=.55;
+ playCoreSound(core.id,'ultimate');const spent=energy;energy=Math.min(100,(player.afterglowCapacitor||0)*8);const lv=ultLevel,energyPower=(.65+spent/100)*(1+lv*.18),center={x:player.x,y:player.y},ultRange=Math.min(520,Math.max(340,Math.min(W,H)*.55));const inUltRange=target=>!!target&&dist(center,target)<=ultRange+(target.r||0);ultCastFlash=.55;
  const fxColor=core.id==='ember'?'#ff9c65':core.id==='frost'?'#8cecff':core.id==='remielle'?'#ff9ed8':'#c18aff';
  if(core.id==='ember'){
    const dmg=(55+lv*22)*energyPower*(1+lv*.18);burst(player.x,player.y,'#ff6a2a',35);burst(player.x,player.y,'#d72638',26);
@@ -1061,6 +1070,8 @@ function showCoreEvolution(){
   if(pendingWorldComplete){pendingWorldComplete=false;completeWorld();}
   else if(pendingPortalReveal||pendingTutorialAdvance){continueAfterRoomClear();}
  }}]);
+ const portrait=coreMedia.art?.get(core?.id)?.portrait;
+ if(portrait)$('modal').querySelector('.choice .orb').replaceChildren(portrait);
 }
 
 function playCoreLevelUpEffect(){
@@ -1435,7 +1446,7 @@ function showCoreSelection(previewCoreId=null){
  <div class="world-holo-stage core-holo-stage"><div class="world-holo-scanline"></div>
  <div class="core-holo-side-icons core-holo-abilities" id="coreHoloAbilities" aria-label="Core abilities"></div>
  <div class="core-holo-side-icons core-holo-evolutions" id="coreHoloEvolutions" aria-label="Core evolution ranks"></div><div class="world-holo-planet-wrap core-holo-visual"><div class="world-holo-orbit world-holo-orbit-a"></div><div class="world-holo-orbit world-holo-orbit-b"></div>
- <div class="world-holo-planet core-holo-planet" id="coreHoloPlanet"><div class="world-holo-planet-surface"></div><div class="world-holo-atmosphere"></div><div class="world-holo-planet-ring"></div><span id="coreHoloGlyph"></span></div></div>
+ <div class="world-holo-planet core-holo-planet" id="coreHoloPlanet"><div class="world-holo-planet-surface"></div><div class="world-holo-atmosphere"></div><div class="world-holo-planet-ring"></div><span id="coreHoloGlyph" aria-hidden="true"></span></div></div>
  <div class="world-holo-data"><div class="world-holo-kicker" id="coreHoloKicker">ORIGIN 01 / CORE MATRIX</div><h3 id="coreHoloName"></h3><div class="world-holo-rule"><span></span></div>
  <p class="world-holo-description" id="coreHoloDescription" aria-live="polite"></p>
  <div class="world-holo-readouts core-holo-readouts"><div><small>ATTACK</small><b id="coreHoloAttack">—</b></div><div><small>MAX HP</small><b id="coreHoloSpeed">—</b></div><div><small>DEF</small><b id="coreHoloHull">—</b></div><div><small>ELEMENT</small><b id="coreHoloElement">—</b></div><div><small>ATK SPEED</small><b id="coreHoloFireRate">—</b></div><div><small>SIZE</small><b id="coreHoloSize">—</b></div></div>
@@ -1443,30 +1454,20 @@ function showCoreSelection(previewCoreId=null){
  <button class="world-holo-deploy" id="coreHoloDeploy">SELECT CORE <span>→</span></button></div></div>
  <div class="world-holo-navigation"><button type="button" class="world-holo-step" id="coreHoloPrev" aria-label="Previous core">←</button><div class="world-holo-track" id="coreHoloTrack">${cores.map((c,i)=>`<button type="button" class="world-holo-node" data-holo-core="${i}" style="--world-accent:${c.color}" aria-label="Select ${c.name}"><span>${String(i+1).padStart(2,'0')}</span><b>${c.name.replace(/\s+CORE$/i, '')}</b><i></i></button>`).join('')}</div><button type="button" class="world-holo-step" id="coreHoloNext" aria-label="Next core">→</button></div>
  <div class="world-holo-footer"><span>USE ARROWS TO NAVIGATE CORES</span><span>CORE MASTERY PERSISTS</span></div>`;
+ // Reattach cached canvases when returning from inventory or a run.
+ modal.querySelectorAll('[data-holo-core]').forEach((button,i)=>{
+  const sprite=coreMedia.art?.get(cores[i].id)?.sprite;
+  if(sprite)button.querySelector('span').replaceChildren(sprite);
+ });
  const desc=$('coreHoloDescription');
  const statsFor=c=>{const id=(c.id||'').toLowerCase();const map={ember:['','100','0','FIRE','0.84/s','Large'],frost:['','82','18','FROST','1.00/s','Small'],nova:['','78','0','AETHER','1.00/s','Medium'],flash:['','62','0','LIGHTNING','1.38/s','Small'],remielle:['','88','0','LUMINE','1.12/s','Small'],nature:['','90','0','NATURE','1.00/s','Medium'],elemental:['','86','0','SPECTRUM','1.05/s','Medium'],vengeance:['','96','0','BLOOD','0.58/s','Large']};const stats=map[id]||['','100','0','UNKNOWN','1.00/s','Medium'];return [String(Number((10*(c.dmg??1)).toFixed(1))),...stats.slice(1)];};
 
 function selectCore(index,animate=true){selected=(index+cores.length)%cores.length;const c=cores[selected],unlocked=isCoreUnlocked(c.id),vals=statsFor(c);
  modal.style.setProperty('--world-accent',c.color||'#72f6ff');modal.style.setProperty('--world-secondary',c.color||'#174c78');modal.dataset.selectedCore=String(selected);
  $('coreHoloPlanet').className='world-holo-planet core-holo-planet core-holo-'+c.id+(c.id==='elemental'?' elemental-spectrum':'')+(animate?' is-arriving':'');
- // Keep the original glyph as the readable focal point; the CSS effect layers sit behind/around it.
- let coreFx=$('coreHoloFx');
- if(!coreFx){coreFx=document.createElement('div');coreFx.id='coreHoloFx';coreFx.className='core-holo-fx';coreFx.setAttribute('aria-hidden','true');$('coreHoloPlanet').insertBefore(coreFx,$('coreHoloPlanet').firstChild);}
- const coreFxMarkup={
-  ember:'<i class="fx-flame fx-flame-a"></i><i class="fx-flame fx-flame-b"></i><i class="fx-ember"></i><i class="fx-ember fx-ember-b"></i>',
-  frost:'<i class="fx-ice-cube"><b></b><b></b><b></b><b></b></i><i class="fx-ice-glint"></i>',
-  flash:'<i class="fx-lightning-orb"><b class="fx-bolt"></b><b class="fx-bolt fx-bolt-b"></b></i><i class="fx-static"></i>',
-  nature:'<i class="fx-stone"></i><i class="fx-vine fx-vine-a"></i><i class="fx-vine fx-vine-b"></i><i class="fx-leaf fx-leaf-a"></i><i class="fx-leaf fx-leaf-b"></i><i class="fx-leaf fx-leaf-c"></i>',
-  elemental:'<i class="fx-prism"><b></b><b></b><b></b></i><i class="fx-prism-sweep"></i>',
-  vengeance:'<i class="fx-blood-orb"></i><i class="fx-blood-ring"></i><i class="fx-blood-drop"></i>',
-  remielle:'<i class="fx-light-crystal fx-crystal-a"></i><i class="fx-light-crystal fx-crystal-b"></i><i class="fx-light-crystal fx-crystal-c"></i><i class="fx-light-flare"></i>',
-  nova:'<i class="fx-aether-disc"></i><i class="fx-aether-lens"></i><i class="fx-aether-particle"></i>'
- };
- coreFx.innerHTML=coreFxMarkup[c.id]||coreFxMarkup.ember;
- $('coreHoloGlyph').textContent='';
- $('coreHoloGlyph').classList.remove('aether-glyph');
- $('coreHoloGlyph').style.color='';
- $('coreHoloGlyph').style.textShadow='';
+ const portrait=coreMedia.art?.get(c.id)?.portrait;
+ $('coreHoloGlyph').replaceChildren(portrait || c.glyph);
+ if(animate)playCoreSound(c.id,'preview');
  const coreIconInfo={
  ember:{a:[['✦','NORMAL ATTACK','Fire shots ignite enemies, dealing burn damage over time.'],['✧','PASSIVE','Critical hits against burning enemies deal +25% critical damage, gaining another +1% per player level.'],['E','CORE SKILL','RING OF FIRE · Cooldown 14s. Surround yourself with a damaging orange fire ring that burns nearby enemies.'],['Q','ULTIMATE','SOLAR FLARE · Spend 100 energy to scorch all enemies and ignite them, dealing burst damage followed by burn damage over time.']],e:[['♨','LV 5','Burn damage +30% from all sources.'],['✹','LV 10','Burning enemies explode on defeat, damaging and igniting nearby enemies.'],['✦','LV 15','Defeating a burning enemy restores 3 HP.'],['☀','LV 20','Deal 20% more damage to burning enemies.']]},
  frost:{a:[['❄','NORMAL ATTACK','Ice bolts apply chill. At 5 stacks, enemies freeze briefly.'],['✧','PASSIVE','While a shield is active, Frost deals +25% damage, gaining another +0.75% per player level.'],['E','CORE SKILL','Gain a shield and a frost field that chills enemies. Enemies that hit the shield freeze instantly.'],['Q','ULTIMATE','A 5-second blizzard damages enemies, then freezes survivors.']],e:[['❄','LV 5','Ice hits slow enemies for 50% longer.'],['⬡','LV 10','Gain +12 DEF and +12 MAX HP, then restore 12 HP.'],['✧','LV 15','Deal 15% more damage to slowed enemies.'],['❅','LV 20','Chill/slow duration is set to 3.2 seconds.']]},
@@ -1500,7 +1501,7 @@ function selectCore(index,animate=true){selected=(index+cores.length)%cores.leng
  desc.textContent=unlocked?c.desc:coreUnlockMessage(c.id);
  }
 
-function deployCore(){const c=cores[selected];if(!isCoreUnlocked(c.id)){notify(coreUnlockMessage(c.id));return;}applyCoreDefaults(c);saveRunCheckpoint();notify(c.name+' selected · '+player.shots+' projectile'+(player.shots===1?'':'s'));const enterRun=()=>{hideModal();state='playing';last=performance.now();updateUI();showTutorialTip()};const intro=currentWorld>=0?worldIntroScenes[currentWorld]:null;if(intro)narrative.play(intro,{force:true,markSeen:true,onComplete:enterRun});else enterRun();}
+function deployCore(){const c=cores[selected];if(!isCoreUnlocked(c.id)){notify(coreUnlockMessage(c.id));return;}playCoreSound(c.id,'deploy');applyCoreDefaults(c);saveRunCheckpoint();notify(c.name+' selected · '+player.shots+' projectile'+(player.shots===1?'':'s'));const enterRun=()=>{hideModal();state='playing';last=performance.now();updateUI();showTutorialTip()};const intro=currentWorld>=0?worldIntroScenes[currentWorld]:null;if(intro)narrative.play(intro,{force:true,markSeen:true,onComplete:enterRun});else enterRun();}
  modal.querySelectorAll('[data-holo-core]').forEach((b,i)=>b.addEventListener('click',()=>selectCore(i)));$('coreHoloPrev').onclick=()=>selectCore(Math.max(0,selected-1));$('coreHoloNext').onclick=()=>selectCore(Math.min(cores.length-1,selected+1));$('coreHoloDeploy').onclick=deployCore;$('coreHoloBack').onclick=showWorldSelect;
  setupSelectorControls('coreHolo');
  selectCore(selected,false);
@@ -1599,7 +1600,10 @@ function showCoreDetails(id){
  };
  const exclusiveItems=exclusiveItemsByCore[id]||[];
  const motifs={ember:'<i class="motif-fire"></i><i class="motif-fire m2"></i><i class="motif-fire m3"></i>',frost:'<i class="motif-ice"></i><i class="motif-ice m2"></i><i class="motif-ice m3"></i>',nova:'<i class="motif-laser"></i><i class="motif-laser m2"></i><i class="motif-star"></i>',remielle:'<i class="motif-feather"></i><i class="motif-feather m2"></i><i class="motif-feather m3"></i>','elemental':'<i class="motif-elemental"></i><i class="motif-elemental m2"></i><i class="motif-elemental m3"></i>',flash:'<i class="motif-lightning"></i><i class="motif-lightning m2"></i><i class="motif-lightning m3"></i>',nature:'<i class="motif-leaf"></i><i class="motif-leaf m2"></i><i class="motif-leaf m3"></i>',vengeance:'<i class="motif-crimson"></i><i class="motif-crimson m2"></i><i class="motif-crimson m3"></i>'}[id];
- modal.innerHTML=`<div class="eyebrow">${data.element} CORE</div><h2 style="color:${data.accent}">${cores.find(c=>c.id===id).glyph} ${name}</h2><div class="core-detail-scroll core-visual-layout"><section class="core-detail-block core-stats-block"><h3>CORE STATS</h3><div class="core-stat-grid">${statMarkup}</div></section><section class="core-detail-block core-visual-block"><h3>CORE PREVIEW</h3><div class="core-visual-stage orb-render-stage ${id}" aria-label="${name} orb render"><div class="orb-render ${id}"><i class="orb-aura"></i><i class="orb-wing wing-left"></i><i class="orb-wing wing-right"></i><i class="orb-core"></i><i class="orb-orbit orbit-one"></i><i class="orb-orbit orbit-two"></i><i class="orb-spark spark-one"></i><i class="orb-spark spark-two"></i></div></div></section><section class="core-detail-block core-abilities-block"><h3>ABILITIES</h3><div class="core-ability-grid">${abilityMarkup}</div></section><section class="core-detail-block core-evolutions-block"><h3>EVOLUTIONS</h3><div class="core-evo-grid">${evoMarkup}</div></section><section class="core-detail-block core-exclusive-block"><h3>EXCLUSIVE CORE PERKS</h3><div class="core-exclusive-icons">${exclusiveItems.map((u,i)=>`<span tabindex="0" role="button" data-tip-title="${u.name.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" data-tip-desc="${u.desc.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" aria-label="${u.name}: ${u.desc.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">${u.glyph}<small>${u.name}</small></span>`).join('')}</div></section></div><div class="menu-actions"><button class="btn" id="coreDetailsBack">← BACK TO ORB SELECTION</button></div>`;$('coreDetailsBack').onclick=showCoreSelection;
+ modal.innerHTML=`<div class="eyebrow">${data.element} CORE</div><h2 style="color:${data.accent}">${cores.find(c=>c.id===id).glyph} ${name}</h2><div class="core-detail-scroll core-visual-layout"><section class="core-detail-block core-stats-block"><h3>CORE STATS</h3><div class="core-stat-grid">${statMarkup}</div></section><section class="core-detail-block core-visual-block"><h3>CORE PREVIEW</h3><div class="core-visual-stage orb-render-stage ${id}" aria-label="${name} orb render"><div class="orb-render ${id}"><i class="orb-aura"></i><i class="orb-wing wing-left"></i><i class="orb-wing wing-right"></i><i class="orb-core"></i><i class="orb-orbit orbit-one"></i><i class="orb-orbit orbit-two"></i><i class="orb-spark spark-one"></i><i class="orb-spark spark-two"></i></div></div></section><section class="core-detail-block core-abilities-block"><h3>ABILITIES</h3><div class="core-ability-grid">${abilityMarkup}</div></section><section class="core-detail-block core-evolutions-block"><h3>EVOLUTIONS</h3><div class="core-evo-grid">${evoMarkup}</div></section><section class="core-detail-block core-exclusive-block"><h3>EXCLUSIVE CORE PERKS</h3><div class="core-exclusive-icons">${exclusiveItems.map((u,i)=>`<span tabindex="0" role="button" data-tip-title="${u.name.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" data-tip-desc="${u.desc.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" aria-label="${u.name}: ${u.desc.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">${u.glyph}<small>${u.name}</small></span>`).join('')}</div></section></div><div class="menu-actions"><button class="btn" id="coreDetailsBack">← BACK TO ORB SELECTION</button></div>`;
+ const portrait=coreMedia.art?.get(id)?.portrait;
+ if(portrait)modal.querySelector('.orb-render-stage').replaceChildren(portrait);
+ $('coreDetailsBack').onclick=()=>showCoreSelection(id);
 }
 
 
@@ -1678,6 +1682,8 @@ function showMainMenu(){
   </div>`;
  $('overlay').scrollTop=0;
  $('startCampaign').onclick=showWorldSelect;
+ const savedCore=coreMedia.art?.get(checkpoint?.runState?.coreId);
+ if(savedCore)$('resumeCampaign').firstElementChild.replaceWith(savedCore.sprite);
  if(checkpoint)$('resumeCampaign').onclick=()=>{
   currentWorld=Math.max(0,Math.min(worlds.length-1,Number(checkpoint.world)||0));
   saveData.lastWorld=currentWorld;
@@ -2054,7 +2060,7 @@ function showSettings(returnState='paused'){
   button.setAttribute('aria-pressed',String(enabled));
   button.textContent=enabled?'ON':'OFF';
  }
- $('sfxToggle').onclick=()=>{sfxEnabled=!sfxEnabled;saveData.sfxEnabled=sfxEnabled;persist();if(sfxEnabled)sfx('ui');setAudioToggle('sfxToggle',sfxEnabled)};
+ $('sfxToggle').onclick=()=>{sfxEnabled=!sfxEnabled;saveData.sfxEnabled=sfxEnabled;persist();if(sfxEnabled)sfx('ui');else stopCoreSounds();setAudioToggle('sfxToggle',sfxEnabled)};
  $('musicToggle').onclick=()=>{musicEnabled=!musicEnabled;saveData.musicEnabled=musicEnabled;persist();if(musicEnabled)startMusic();else stopMusic();setAudioToggle('musicToggle',musicEnabled)};
  $('uiScale').oninput=e=>{const scale=applyUiScale(Number(e.target.value)/100);saveData.uiScale=scale;persist();$('uiScaleValue').textContent=Math.round(scale*100)+'%';};
  $('musicVolume').oninput=e=>{musicVolume=Math.max(0,Math.min(1,Number(e.target.value)/100));saveData.musicVolume=musicVolume;persist();$('musicVolumeValue').textContent=Math.round(musicVolume*100)+'%';if(musicEnabled){startMusic();updateMusicVolume()}};
@@ -2331,6 +2337,59 @@ function startMusic(){
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}if(musicBus&&audioCtx){musicBus.gain.setTargetAtTime(0,audioCtx.currentTime,.035)}}
 
 function updateMusicVolume(){if(musicBus&&audioCtx&&musicEnabled)musicBus.gain.setTargetAtTime(musicVolume,audioCtx.currentTime,.04)}
+
+// Keep browsing quiet and interruptible. Short previews and full casts use
+// different envelopes on the same decoded samples, without per-cast decoding.
+const activeCoreSounds = new Set();
+function stopCoreSounds(){
+ for(const {source,gain} of activeCoreSounds){
+  const now=source.context.currentTime;
+  gain.gain.cancelScheduledValues(now);
+  gain.gain.setTargetAtTime(0,now,.005);
+  source.stop(now+.025);
+ }
+ activeCoreSounds.clear();
+}
+
+function playCoreSound(id, action){
+ if(!sfxEnabled)return;
+ const preview=action==='preview';
+ const menu=preview||action==='deploy';
+ const fallback=()=>{
+  if(menu)return sfx('ui');
+  sfx(id==='nova'&&action==='skill' ? 'aether_event_horizon' : 'ultimate');
+ };
+ const cue=coreCue(id);
+ if(!cue||!coreMedia.sounds)return fallback();
+ const ac=ensureAudio();
+ if(!ac)return;
+ try{
+  if(menu)stopCoreSounds();
+  const source=ac.createBufferSource(), gain=ac.createGain();
+  const voice={source,gain};
+  const now=ac.currentTime;
+  const ultimate=action==='ultimate';
+  const rate=preview ? 1.18 : ultimate ? .82 : 1;
+  const duration=preview ? .54 : cue.duration;
+  const end=now+duration/rate;
+  const volume=preview ? .13 : ultimate ? .39 : .27;
+  source.buffer=coreMedia.sounds;
+  source.playbackRate.value=rate;
+  gain.gain.setValueAtTime(volume,now);
+  gain.gain.setValueAtTime(volume,end-(preview ? .12 : .04));
+  gain.gain.linearRampToValueAtTime(0,end);
+  source.connect(gain).connect(ac.destination);
+  source.onended=()=>{
+   activeCoreSounds.delete(voice);
+   source.disconnect();
+   gain.disconnect();
+  };
+  source.start(now,cue.offset,duration);
+  activeCoreSounds.add(voice);
+ }catch{
+  fallback();
+ }
+}
 
 function aetherLayer(ac,frequency,endFrequency,duration,wave,volume,delay=0){
  try{const now=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=wave;o.frequency.setValueAtTime(frequency,now);o.frequency.exponentialRampToValueAtTime(Math.max(28,endFrequency),now+duration);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),now+.008);g.gain.exponentialRampToValueAtTime(.0001,now+duration);o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+duration+.02)}catch(e){}
@@ -2936,7 +2995,8 @@ ctx.restore();
  }
 }
 if(core?.id==='nova'&&(player.evoTier||0)>0){ctx.save();ctx.strokeStyle='#ff9a59';ctx.shadowColor='#ff9a59';ctx.shadowBlur=0;ctx.lineWidth=1+player.evoTier*.25;for(let i=0;i<player.evoTier;i++){ctx.globalAlpha=.6-i*.08;ctx.beginPath();ctx.ellipse(0,0,player.r+7+i*5,player.r+3+i*4,performance.now()*.0007*(i%2?1:-1),0,Math.PI*2);ctx.stroke();}ctx.restore();}if(core?.id==='nature'&&(player.evoTier||0)>0){const tier=Math.min(4,player.evoTier),t=performance.now()*.001;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';const ringR=player.r+7+tier*2.5;ctx.globalAlpha=.58+tier*.07;ctx.strokeStyle='#70e58a';ctx.shadowColor='#4cff82';ctx.shadowBlur=8+tier*4;ctx.lineWidth=1+tier*.35;ctx.setLineDash(tier>=2?[3,4]:[2,5]);ctx.lineDashOffset=-t*12;ctx.beginPath();ctx.arc(0,0,ringR,t*.45,t*.45+Math.PI*1.72);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=.85;for(let i=0;i<2+tier*2;i++){const a=-t*(.45+tier*.08)+i*Math.PI*2/(2+tier*2),inner=player.r+2,outer=player.r+8+tier*3;ctx.save();ctx.rotate(a);ctx.translate((inner+outer)*.5,0);ctx.rotate(Math.PI/2);ctx.fillStyle=i%2?'#b8ff9d':'#55d979';ctx.shadowColor='#70e58a';ctx.shadowBlur=7+tier*2;ctx.beginPath();ctx.moveTo(0,-(4+tier));ctx.quadraticCurveTo(5+tier,-1,0,5+tier);ctx.quadraticCurveTo(-5-tier,-1,0,-(4+tier));ctx.fill();ctx.strokeStyle='#d9ffd0';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(0,-(3+tier));ctx.lineTo(0,3+tier);ctx.stroke();ctx.restore();}if(tier>=2){ctx.globalAlpha=.65;ctx.strokeStyle='#c5ffad';ctx.lineWidth=1.1;for(let i=0;i<4;i++){const a=t*.35+i*Math.PI/2;ctx.beginPath();ctx.moveTo(Math.cos(a)*(player.r+2),Math.sin(a)*(player.r+2));ctx.quadraticCurveTo(Math.cos(a+.35)*(player.r+13+tier*2),Math.sin(a+.35)*(player.r+13+tier*2),Math.cos(a+.55)*(player.r+17+tier*2),Math.sin(a+.55)*(player.r+17+tier*2));ctx.stroke();}}if(tier>=3){for(let i=0;i<tier+2;i++){const a=-t*.8+i*Math.PI*2/(tier+2),rr=player.r+17+Math.sin(t*2+i)*3;ctx.globalAlpha=.55+.35*Math.sin(t*2+i);ctx.fillStyle='#e2ffd1';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(Math.cos(a)*rr,Math.sin(a)*rr,1.2+(tier-2)*.35,0,Math.PI*2);ctx.fill();}}if(tier>=4){ctx.globalAlpha=.8;ctx.strokeStyle='#e0ffc7';ctx.lineWidth=1.2;ctx.shadowBlur=15;for(let i=0;i<8;i++){const a=i*Math.PI/4+t*.18,inner=player.r+8,outer=player.r+20+(i%2)*4;ctx.beginPath();ctx.moveTo(Math.cos(a)*inner,Math.sin(a)*inner);ctx.lineTo(Math.cos(a+.12)*outer,Math.sin(a+.12)*outer);ctx.stroke();}}ctx.restore();}if(core?.id==='elemental'){const spin=performance.now()*.0008;/* Removed the four radial spokes from the Prism core center. */}if(core?.id==='flash'){const t=performance.now()*.006;ctx.save();ctx.rotate(t*.18);ctx.strokeStyle='#ffe875';ctx.shadowColor='#ffe875';ctx.shadowBlur=13;ctx.lineWidth=1.8;for(let i=0;i<3;i++){const a=i*Math.PI*2/3;ctx.beginPath();ctx.moveTo(Math.cos(a)*5,Math.sin(a)*5);ctx.lineTo(Math.cos(a+.18)*15,Math.sin(a+.18)*15);ctx.lineTo(Math.cos(a-.12)*21,Math.sin(a-.12)*21);ctx.stroke();ctx.beginPath();ctx.arc(Math.cos(a)*17,Math.sin(a)*17,2.1,0,Math.PI*2);ctx.fillStyle='#fffbd0';ctx.fill();}ctx.restore();ctx.fillStyle='#fff';ctx.shadowColor='#ffe875';ctx.shadowBlur=20;ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(6,-2);ctx.lineTo(2,1);ctx.lineTo(7,8);ctx.lineTo(-2,3);ctx.lineTo(1,0);ctx.lineTo(-5,-4);ctx.closePath();ctx.fill();}// Ensure Frost and Nature have a solid, colored core beneath their detail effects.
-if(core?.id==='frost'||core?.id==='nature'){
+const playerSprite=coreMedia.art?.get(core?.id)?.sprite;
+if(!playerSprite&&(core?.id==='frost'||core?.id==='nature')){
  const frost=core.id==='frost';
  const fill=ctx.createRadialGradient(-orbSize*.28,-orbSize*.32,orbSize*.08,0,0,orbSize*1.08);
  if(frost){fill.addColorStop(0,'#ffffff');fill.addColorStop(.28,'#e5fdff');fill.addColorStop(.58,'#8deaff');fill.addColorStop(.82,'#42b9e2');fill.addColorStop(1,'#145b91');}
@@ -2945,7 +3005,19 @@ if(core?.id==='frost'||core?.id==='nature'){
  ctx.fillStyle=fill;ctx.beginPath();ctx.arc(0,0,orbSize,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle=frost?'#d7fbff':'#baffad';ctx.lineWidth=1.15;ctx.stroke();ctx.restore();
 }
-ctx.rotate(aim);if(core?.id==='elemental'){const grad=ctx.createLinearGradient(-orbSize,-orbSize,orbSize,orbSize);ELEMENTAL_CORE_ELEMENTS.forEach((prism,i)=>grad.addColorStop(i/(ELEMENTAL_CORE_ELEMENTS.length-1),prism.color));ctx.fillStyle=grad;ctx.shadowColor='#ff71cd';ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(0,-orbSize-2);ctx.lineTo(orbSize*.92,orbSize*.72);ctx.lineTo(-orbSize*.92,orbSize*.72);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=.8;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(0,0,1.4,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}else if(core?.id==='flash'){ctx.fillStyle='#fff8bb';ctx.shadowColor='#ffe875';ctx.shadowBlur=16;ctx.beginPath();ctx.moveTo(0,-orbSize-3);ctx.lineTo(orbSize*.7,-orbSize*.1);ctx.lineTo(orbSize*.1,orbSize*.25);ctx.lineTo(orbSize,orbSize+3);ctx.lineTo(-orbSize*.35,orbSize*.3);ctx.lineTo(-orbSize*.05,0);ctx.lineTo(-orbSize,-orbSize*.5);ctx.closePath();ctx.fill();}else if(core?.id==='remielle'){const t=performance.now()*.001;const evo=Math.max(0,player.evoTier||0),starCount=Math.min(12,2+evo*2),starSize=2.2+Math.min(4,evo*.45),shard=orbSize*(1+Math.min(1.1,evo*.09));ctx.save();ctx.rotate(t*.32);ctx.shadowColor='#ff9ed8';ctx.shadowBlur=18;ctx.fillStyle='#fff0fb';ctx.strokeStyle='#ff9ed8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-shard*1.25);ctx.lineTo(shard*.42,-shard*.24);ctx.lineTo(shard,0);ctx.lineTo(shard*.28,shard*.25);ctx.lineTo(0,shard*1.05);ctx.lineTo(-shard*.3,shard*.28);ctx.lineTo(-shard,0);ctx.lineTo(-shard*.35,-shard*.25);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();for(let si=0;si<starCount;si++){const a=t*(1.05+si%3*.22)+si*Math.PI*2/starCount;const orbit=orbSize*(1.75+((si%2)*.5)+evo*.08);const sx=Math.cos(a)*orbit,sy=Math.sin(a)*orbit*.78;const pulse=.75+.25*Math.sin(t*5+si);ctx.save();ctx.translate(sx,sy);ctx.rotate(-a+t*.4);ctx.globalAlpha=.65+.35*pulse;ctx.fillStyle=si%3===0?'#fff':'#ffd8f0';ctx.shadowColor='#ff9ed8';ctx.shadowBlur=7+evo;ctx.beginPath();ctx.moveTo(0,-starSize*1.7*pulse);ctx.lineTo(starSize*.42,0);ctx.lineTo(0,starSize*1.7*pulse);ctx.lineTo(-starSize*.42,0);ctx.lineTo(0,-starSize*1.7*pulse);ctx.fill();ctx.beginPath();ctx.moveTo(-starSize*1.25*pulse,0);ctx.lineTo(0,-starSize*.38);ctx.lineTo(starSize*1.25*pulse,0);ctx.lineTo(0,starSize*.38);ctx.closePath();ctx.fill();ctx.restore();}}else if(core?.id==='nova'){
+// Keep the portrait upright as aim changes. Preserve the surrounding
+// evolution, shield and ability effects and the original collision radius.
+const useSprite=playerSprite && !(core.id==='nova'&&skillFx.some(fx=>fx.type==='aetherBlackSun'&&fx.life>0));
+if(useSprite){
+ const radius=orbSize+4;
+ ctx.save();
+ ctx.shadowBlur=0;
+ ctx.imageSmoothingEnabled=true;
+ ctx.drawImage(playerSprite,-radius,-radius,radius*2,radius*2);
+ ctx.restore();
+}
+ctx.rotate(aim);
+if(!useSprite&&core?.id==='elemental'){const grad=ctx.createLinearGradient(-orbSize,-orbSize,orbSize,orbSize);ELEMENTAL_CORE_ELEMENTS.forEach((prism,i)=>grad.addColorStop(i/(ELEMENTAL_CORE_ELEMENTS.length-1),prism.color));ctx.fillStyle=grad;ctx.shadowColor='#ff71cd';ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(0,-orbSize-2);ctx.lineTo(orbSize*.92,orbSize*.72);ctx.lineTo(-orbSize*.92,orbSize*.72);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=.8;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(0,0,1.4,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}else if(!useSprite&&core?.id==='flash'){ctx.fillStyle='#fff8bb';ctx.shadowColor='#ffe875';ctx.shadowBlur=16;ctx.beginPath();ctx.moveTo(0,-orbSize-3);ctx.lineTo(orbSize*.7,-orbSize*.1);ctx.lineTo(orbSize*.1,orbSize*.25);ctx.lineTo(orbSize,orbSize+3);ctx.lineTo(-orbSize*.35,orbSize*.3);ctx.lineTo(-orbSize*.05,0);ctx.lineTo(-orbSize,-orbSize*.5);ctx.closePath();ctx.fill();}else if(core?.id==='remielle'){const t=performance.now()*.001;const evo=Math.max(0,player.evoTier||0),starCount=Math.min(12,2+evo*2),starSize=2.2+Math.min(4,evo*.45),shard=orbSize*(1+Math.min(1.1,evo*.09));if(!useSprite){ctx.save();ctx.rotate(t*.32);ctx.shadowColor='#ff9ed8';ctx.shadowBlur=18;ctx.fillStyle='#fff0fb';ctx.strokeStyle='#ff9ed8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-shard*1.25);ctx.lineTo(shard*.42,-shard*.24);ctx.lineTo(shard,0);ctx.lineTo(shard*.28,shard*.25);ctx.lineTo(0,shard*1.05);ctx.lineTo(-shard*.3,shard*.28);ctx.lineTo(-shard,0);ctx.lineTo(-shard*.35,-shard*.25);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}for(let si=0;si<starCount;si++){const a=t*(1.05+si%3*.22)+si*Math.PI*2/starCount;const orbit=orbSize*(1.75+((si%2)*.5)+evo*.08);const sx=Math.cos(a)*orbit,sy=Math.sin(a)*orbit*.78;const pulse=.75+.25*Math.sin(t*5+si);ctx.save();ctx.translate(sx,sy);ctx.rotate(-a+t*.4);ctx.globalAlpha=.65+.35*pulse;ctx.fillStyle=si%3===0?'#fff':'#ffd8f0';ctx.shadowColor='#ff9ed8';ctx.shadowBlur=7+evo;ctx.beginPath();ctx.moveTo(0,-starSize*1.7*pulse);ctx.lineTo(starSize*.42,0);ctx.lineTo(0,starSize*1.7*pulse);ctx.lineTo(-starSize*.42,0);ctx.lineTo(0,-starSize*1.7*pulse);ctx.fill();ctx.beginPath();ctx.moveTo(-starSize*1.25*pulse,0);ctx.lineTo(0,-starSize*.38);ctx.lineTo(starSize*1.25*pulse,0);ctx.lineTo(0,starSize*.38);ctx.closePath();ctx.fill();ctx.restore();}}else if(!useSprite&&core?.id==='nova'){
 const t=performance.now()*.001;
 if(skillFx.some(fx=>fx.type==='aetherBlackSun'&&fx.life>0)){
  ctx.save();const pulse=.5+.5*Math.sin(t*3),r=orbSize+3+player.r*.3;
@@ -2961,9 +3033,9 @@ if(skillFx.some(fx=>fx.type==='aetherBlackSun'&&fx.life>0)){
  ctx.globalAlpha=1;for(let i=0;i<2;i++){const a=t*.72+i*Math.PI,x=Math.cos(a)*sep,y=Math.sin(a)*sep*.4;ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,br,0,Math.PI*2);ctx.fill();ctx.strokeStyle=i===0?'#ffffff':'#fff0a6';ctx.lineWidth=1.25;ctx.beginPath();ctx.arc(x,y,br+.65,0,Math.PI*2);ctx.stroke();}ctx.restore();
 }
 }else if(core?.id==='ember'){
-// Minimal Ember visual: one clean, warm glowing circle, no flame or leaf shapes.
-const pulse=.5+.5*Math.sin(performance.now()*.004);
 ctx.save();ctx.globalCompositeOperation='lighter';
+if(!useSprite){
+const pulse=.5+.5*Math.sin(performance.now()*.004);
 const glow=ctx.createRadialGradient(0,0,orbSize*.12,0,0,orbSize*2.15);
 glow.addColorStop(0,'rgba(255,255,220,1)');
 glow.addColorStop(.22,'rgba(255,194,91,.78)');
@@ -2975,6 +3047,7 @@ ctx.beginPath();ctx.arc(0,0,orbSize*(1.22+pulse*.04),0,Math.PI*2);ctx.stroke();
 ctx.globalAlpha=1;ctx.fillStyle='#ff9c65';ctx.beginPath();ctx.arc(0,0,orbSize,0,Math.PI*2);ctx.fill();
 ctx.fillStyle='#ffe2a0';ctx.beginPath();ctx.arc(-orbSize*.12,-orbSize*.12,orbSize*.72,0,Math.PI*2);ctx.fill();
 ctx.fillStyle='#fffdf0';ctx.beginPath();ctx.arc(-orbSize*.16,-orbSize*.16,orbSize*.4,0,Math.PI*2);ctx.fill();
+}
 // Lightweight cinders: fewer particles, no per-particle canvas shadow blur.
 const emberTime=performance.now()*.001;
 for(let i=0;i<7;i++){
@@ -2989,7 +3062,8 @@ for(let i=0;i<7;i++){
  ctx.beginPath();ctx.arc(px,py,size,0,Math.PI*2);ctx.fill();
 }
 ctx.globalAlpha=1;
-ctx.restore();}if(player.evoTier>0){ctx.strokeStyle=core?.color||'#fff';ctx.lineWidth=1.5;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(0,0,orbSize+4+(player.evoTier%2),0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.font='7px monospace';ctx.textAlign='center';ctx.fillText('+'+player.evoTier,0,-orbSize-7);}const aimStarColor=core?.id==='ember'?'#ffcf78':core?.id==='frost'?'#aaf3ff':core?.id==='nova'?'#ffb477':core?.id==='nature'?'#a7ffb4':core?.id==='elemental'?'#ffffff':core?.id==='vengeance'?'#ff9aaa':core?.id==='flash'?'#fff2a8':'#ffbde9';const tip=orbSize+5,p=.8+.2*Math.sin(performance.now()*.012);ctx.save();ctx.translate(tip,0);ctx.rotate(performance.now()*.003);ctx.globalAlpha=.85+.15*p;ctx.fillStyle='#fff';ctx.strokeStyle=aimStarColor;ctx.lineWidth=.8;ctx.shadowColor=aimStarColor;ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(0,-3.8*p);ctx.lineTo(1.25,0);ctx.lineTo(0,3.8*p);ctx.lineTo(-1.25,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-2.5,0);ctx.lineTo(2.5,0);ctx.moveTo(0,-2.5);ctx.lineTo(0,2.5);ctx.stroke();ctx.restore();ctx.shadowBlur=0;ctx.restore();ctx.strokeStyle=(core?.color||'#5ce9ff')+'77';ctx.beginPath();ctx.arc(player.x,player.y,player.r+5,0,Math.PI*2);ctx.stroke();
+ctx.restore();}
+if(player.evoTier>0){ctx.strokeStyle=core?.color||'#fff';ctx.lineWidth=1.5;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(0,0,orbSize+4+(player.evoTier%2),0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.font='7px monospace';ctx.textAlign='center';ctx.fillText('+'+player.evoTier,0,-orbSize-7);}const aimStarColor=core?.id==='ember'?'#ffcf78':core?.id==='frost'?'#aaf3ff':core?.id==='nova'?'#ffb477':core?.id==='nature'?'#a7ffb4':core?.id==='elemental'?'#ffffff':core?.id==='vengeance'?'#ff9aaa':core?.id==='flash'?'#fff2a8':'#ffbde9';const tip=orbSize+5,p=.8+.2*Math.sin(performance.now()*.012);ctx.save();ctx.translate(tip,0);ctx.rotate(performance.now()*.003);ctx.globalAlpha=.85+.15*p;ctx.fillStyle='#fff';ctx.strokeStyle=aimStarColor;ctx.lineWidth=.8;ctx.shadowColor=aimStarColor;ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(0,-3.8*p);ctx.lineTo(1.25,0);ctx.lineTo(0,3.8*p);ctx.lineTo(-1.25,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-2.5,0);ctx.lineTo(2.5,0);ctx.moveTo(0,-2.5);ctx.lineTo(0,2.5);ctx.stroke();ctx.restore();ctx.shadowBlur=0;ctx.restore();ctx.strokeStyle=(core?.color||'#5ce9ff')+'77';ctx.beginPath();ctx.arc(player.x,player.y,player.r+5,0,Math.PI*2);ctx.stroke();
 // Compact health/shield bars float above the player; no numbers and no circular health indicator.
 const barW=34,barH=4,barX=Math.round(player.x-barW/2),barY=Math.round(player.y-player.r-15);
 ctx.save();ctx.shadowBlur=0;ctx.fillStyle='rgba(5,8,18,.9)';ctx.fillRect(barX-1,barY-1,barW+2,barH+5);ctx.fillStyle='#283044';ctx.fillRect(barX,barY,barW,barH);ctx.fillStyle=hpRatio<.3?'#ff405f':'#ff709d';ctx.fillRect(barX,barY,barW*hpRatio,barH);ctx.fillStyle='#283044';ctx.fillRect(barX,barY+barH+1,barW,2);if(shieldNow>0){ctx.fillStyle='#ffffff';ctx.fillRect(barX,barY+barH+1,barW*shieldRatio,2);if(core?.id==='vengeance'){ctx.save();ctx.font='bold 7px monospace';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#ffd4dc';ctx.shadowColor='#ff304f';ctx.shadowBlur=4;ctx.fillText('+'+Math.ceil(shieldNow),player.x,barY-2);ctx.restore();}}ctx.restore();drawDashChargeDiamonds();}
@@ -3088,11 +3162,11 @@ function setupSelectorControls(prefix){
 }
 
 // Scroll only the horizontal strip. scrollIntoView also moves the surrounding page.
-function revealSelection(button){
+function revealSelection(button,instant=false){
  const track=button.parentElement;
  const bounds=track.getBoundingClientRect(), rect=button.getBoundingClientRect();
  const delta=rect.left<bounds.left?rect.left-bounds.left:Math.max(0,rect.right-bounds.right);
- if(delta)track.scrollBy({left:delta/(saveData.uiScale||1),behavior:reducedMotion.matches?'instant':'smooth'});
+ if(delta)track.scrollBy({left:delta/(saveData.uiScale||1),behavior:instant||reducedMotion.matches?'instant':'smooth'});
 }
 
 function handleGameKey(e){
@@ -3552,6 +3626,8 @@ function fitGameScreen(){
  mouse.y=Math.min(H,Math.max(0,mouse.y));
  mouse.lastX=mouse.x;
  mouse.lastY=mouse.y;
+ const selected=document.querySelector('#modal .world-holo-track .active');
+ if(selected)revealSelection(selected,true);
 }
 fitGameScreen();
 window.addEventListener('resize',fitGameScreen);
