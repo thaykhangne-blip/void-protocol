@@ -1,26 +1,7 @@
 // MENUS MODULE
 // Source fragment consumed by scripts/build.js. Do not import directly.
 
-function markGlobalBackButtons(root=document){
- document.querySelectorAll('#modal button, #modal .menu-actions button, button.global-back-button').forEach(button=>{
-  const raw=button.dataset.backButtonLabel||button.textContent.trim().replace(/\\s+/g,' ');
-  const label=raw.toUpperCase().replace(/^←\\s*/,'');
-  if(button.classList.contains('global-back-button')||label.startsWith('BACK')||label==='MAIN MENU'){
-   button.classList.add('global-back-button');
-   button.dataset.backButtonLabel=raw;
-   button.setAttribute('aria-label',raw);
-   button.title=raw;
-   if(button.textContent.trim()!=='←')button.textContent='←';
-   button.style.display=state==='playing'?'none':'';
-   if(button.parentElement!==document.body)document.body.appendChild(button);
-  }
- });
-}
-const backButtonDockObserver=new MutationObserver(()=>markGlobalBackButtons());
-const backButtonDockStart=()=>{const modalNode=document.getElementById('modal');if(modalNode){markGlobalBackButtons();backButtonDockObserver.observe(modalNode,{childList:true,subtree:true,characterData:true});}};
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',backButtonDockStart,{once:true});else backButtonDockStart();
-
-function showModal(eyebrow,title,desc,choices){$('overlay').classList.remove('hidden','closing');let m=$('modal');m.classList.toggle('upgrade-modal',/EXPERIENCE THRESHOLD|EVOLVE YOUR ORB|EVOLUTION/i.test(eyebrow+' '+title));m.innerHTML=`<div class="eyebrow">${eyebrow}</div><h2>${title}</h2><p>${desc}</p><div class="choices">${choices.map((x,i)=>{const rare=PERK_RARITY[String(x.title||'').trim().toUpperCase()]==='rare';return `<button class="choice ${rare?'rare-choice':''}" data-i="${i}"><span class="orb" style="color:${x.color||'#72f6ff'}">${x.glyph||'✦'}</span><span class="choice-copy"><b>${x.title}${rare?'<em class="rare-tag">RARE</em>':''}</b><small>${String(x.desc||'').replace(/^RARE ·\s*/,'').replace(/\bhull\b/gi,'HP').replace(/\bATK Speed\b/gi,'ATK Speed').replace(/\barmor\b/gi,'DEF')}</small></span></button>`}).join('')}</div>`;m.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{sfx('ui');choices[i].action()});}
+function showModal(eyebrow,title,desc,choices){$('overlay').classList.remove('hidden','closing');let m=$('modal');m.className='modal';m.classList.toggle('upgrade-modal',/EXPERIENCE THRESHOLD|EVOLVE YOUR ORB|EVOLUTION/i.test(eyebrow+' '+title));m.innerHTML=`<div class="eyebrow">${eyebrow}</div><h2>${title}</h2><p>${desc}</p><div class="choices">${choices.map((x,i)=>{const rare=PERK_RARITY[String(x.title||'').trim().toUpperCase()]==='rare';return `<button class="choice ${rare?'rare-choice':''}" data-i="${i}"><span class="orb" style="color:${x.color||'#72f6ff'}">${x.glyph||'✦'}</span><span class="choice-copy"><b>${x.title}${rare?'<em class="rare-tag">RARE</em>':''}</b><small>${String(x.desc||'').replace(/^RARE ·\s*/,'').replace(/\bhull\b/gi,'HP').replace(/\bATK Speed\b/gi,'ATK Speed').replace(/\barmor\b/gi,'DEF')}</small></span></button>`}).join('')}</div>`;m.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{sfx('ui');choices[i].action()});}
 
 function showVoidWeaponDelivery(reward,onDone){
  if(typeof onDone!=='function')return;
@@ -35,14 +16,74 @@ function confirmInGame(title,desc,confirmTitle,onConfirm,onCancel,cancelTitle='C
   {glyph:'⚠',color:'#ffe38a',title:confirmTitle,desc:'Check the details before confirming. This may replace or delete your current checkpoint.',action:onConfirm},
   {glyph:'↩',color:'#72f6ff',title:cancelTitle,desc:'Keep your current checkpoint and go back.',action:onCancel}
  ]);
+ const cancel=$('modal').querySelector('[data-i="1"]');
+ cancel.classList.add('cancel-action');
+ cancel.focus({preventScroll:true});
 }
 
 function showTutorialTip(){const tip=$('tutorialTip');if(currentWorld!==-1||!player||!tutorialTips[room]){tip.hidden=true;tutorialTipVisible=false;return}const data=tutorialTips[room];$('tutorialTipTitle').textContent=data.title;$('tutorialTipBody').textContent=data.body;tip.hidden=false;tutorialTipVisible=true;const dismiss=$('tutorialTipDismiss');dismiss.textContent=room===world().rooms?'GOT IT':'CONTINUE';}
 
 function dismissTutorialTip(){tutorialTipVisible=false;$('tutorialTip').hidden=true;last=performance.now()}$('tutorialTipDismiss').onclick=dismissTutorialTip;
 
-function showMainMenu(){if(window.__voidCodexBackAlign){window.removeEventListener('resize',window.__voidCodexBackAlign);window.__voidCodexBackAlign=null;}document.querySelectorAll('.unified-codex-back').forEach(button=>button.remove());clearToast();hoveredWorldPreview=null;lastWorldPreviewFrame=0;$('overlay').classList.add('cinematic-menu');tutorialTipVisible=false;$('tutorialTip').hidden=true;state='start';$('phase').textContent='CAMPAIGN MENU';$('overlay').classList.remove('hidden','closing');$('modal').className='modal main-menu-modal';$('modal').innerHTML=`<div class="eyebrow">A COSMIC ROGUELIKE</div><h2>VOID PROTOCOL</h2><p>Choose a core, build your loadout, and fight through four worlds. Progress is saved in this browser.</p><div class="menu-actions main-menu-actions"><button class="btn" id="startCampaign" style="padding:12px 20px;font-weight:bold"><span class="menu-icon" aria-hidden="true">▶</span> START CAMPAIGN</button>${saveData.campaignCheckpoint?`<button class="btn" id="resumeCampaign"><span class="menu-icon" aria-hidden="true">⏵</span> RESUME WORLD ${Number(saveData.campaignCheckpoint.world)+1} · ROOM ${saveData.campaignCheckpoint.room}</button>`:""}<button class="btn" id="openCoreUpgrade"><span class="menu-icon" aria-hidden="true">✧</span> VOID SHOP</button><button class="btn" id="openUnifiedCodex"><span class="menu-icon" aria-hidden="true">▦</span> CODEX</button><button class="btn" id="openCredits"><span class="menu-icon" aria-hidden="true">✧</span> CREDITS</button><button class="btn" id="openSettings"><span class="menu-icon" aria-hidden="true">⚙</span> SETTINGS</button></div><p class="save-note">WORLDS UNLOCKED: ${saveData.unlockedWorlds}/4 · TOTAL RUNS: ${saveData.totalRuns}</p><p class="version-note main-version-note">VERSION 0.5</p>`;$('startCampaign').onclick=showWorldSelect;const resumeBtn=$('resumeCampaign');if(resumeBtn)resumeBtn.onclick=()=>{const cp=saveData.campaignCheckpoint;if(!cp){showWorldSelect();return}currentWorld=Math.max(0,Math.min(3,Number(cp.world)||0));saveData.lastWorld=currentWorld;persist();run++;start(true)};$('openCoreUpgrade').onclick=()=>showCoreUpgradeSystem(showMainMenu);$('openUnifiedCodex').onclick=()=>showUnifiedCodex('perks');$('openCredits').onclick=showCredits;$('openSettings').onclick=()=>showSettings('start')}
+const menuIcons={
+ play:'M7 4v16l13-8z',
+ shop:'M3 9l3-6h12l3 6v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z M5 14v7h14v-7 M10 21v-4h4v4',
+ codex:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+ settings:'M3 6h5m4 0h9M3 18h10m4 0h4M10 3a3 3 0 1 0 .01 6A3 3 0 0 0 10 3M15 15a3 3 0 1 0 .01 6A3 3 0 0 0 15 15',
+ credits:'M12 2l2.7 6.8L22 12l-7.3 2.8L12 22l-2.9-7.2L2 12l7.1-3.2z',
+ arrow:'M4 12h16m-7-7 7 7-7 7'
+};
+function menuIcon(name){
+ return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${menuIcons[name]}"/></svg>`;
+}
 
+function showMainMenu(){
+ if(window.__voidCodexBackAlign){
+  window.removeEventListener('resize',window.__voidCodexBackAlign);
+  window.__voidCodexBackAlign=null;
+ }
+ document.querySelectorAll('.unified-codex-back').forEach(button=>button.remove());
+ clearToast();
+ hoveredWorldPreview=null;
+ tutorialTipVisible=false;
+ $('tutorialTip').hidden=true;
+ state='start';
+ $('phase').textContent='CAMPAIGN MENU';
+ $('overlay').classList.remove('hidden','closing');
+ const modal=$('modal'), checkpoint=saveData.campaignCheckpoint;
+ modal.className='modal main-menu-modal';
+ modal.innerHTML=`
+  <div class="launch-menu">
+   <div class="launch-kicker">A COSMIC ROGUELIKE</div>
+   <h2>VOID <span>PROTOCOL</span></h2>
+   <div class="launch-progress">
+    <span><b>${saveData.unlockedWorlds} / ${worlds.length}</b> WORLDS UNLOCKED</span>
+    <span><b>${saveData.totalRuns}</b> ${saveData.totalRuns===1?'RUN':'RUNS'}</span>
+   </div>
+   <nav class="launch-actions" aria-label="Main menu">
+    ${checkpoint?`<button class="launch-primary" id="resumeCampaign">${menuIcon('play')}<span>RESUME RUN<small>WORLD ${Number(checkpoint.world)+1} · ROOM ${Number(checkpoint.room)}</small></span>${menuIcon('arrow')}</button>`:''}
+    <button class="${checkpoint?'launch-new':'launch-primary'}" id="startCampaign">${menuIcon('play')}${checkpoint?'NEW RUN':'START CAMPAIGN'}${menuIcon('arrow')}</button>
+    <button id="openCoreUpgrade">${menuIcon('shop')}VOID SHOP</button>
+    <button id="openUnifiedCodex">${menuIcon('codex')}CODEX</button>
+    <button id="openSettings">${menuIcon('settings')}SETTINGS</button>
+    <button id="openCredits">${menuIcon('credits')}CREDITS</button>
+   </nav>
+   <div class="launch-footer"><span>Saved in this browser</span><span>BETA v${GAME_VERSION}</span></div>
+  </div>`;
+ $('overlay').scrollTop=0;
+ $('startCampaign').onclick=showWorldSelect;
+ if(checkpoint)$('resumeCampaign').onclick=()=>{
+  currentWorld=Math.max(0,Math.min(worlds.length-1,Number(checkpoint.world)||0));
+  saveData.lastWorld=currentWorld;
+  persist();
+  run++;
+  start(true);
+ };
+ $('openCoreUpgrade').onclick=()=>showCoreUpgradeSystem(showMainMenu);
+ $('openUnifiedCodex').onclick=()=>showUnifiedCodex('perks');
+ $('openCredits').onclick=showCredits;
+ $('openSettings').onclick=()=>showSettings('start');
+}
 function showUnifiedCodex(tab='perks'){
  if(tab==='weapons')showVoidWeaponCodex();
  else if(tab==='companions')showCompanionCodex();
@@ -78,7 +119,7 @@ function addUnifiedCodexTabs(active){
  back.onclick=showMainMenu;
 }
 
-function showCredits(){state='credits';$('overlay').classList.remove('hidden','closing');$('modal').className='modal credits-modal';sfx('portal');$('modal').innerHTML=`<div class="eyebrow credits-eyebrow">VOID PROTOCOL · THE PEOPLE BEHIND THE VOID</div><h2 class="credits-title">CREDITS<span class="credits-title-glint"> //</span></h2><p class="credits-typewriter" aria-label="A little universe takes a lot of moving parts. Every category is credited to its creator."></p><div class="credits-terminal-line"><span>ARCHIVE ACCESS GRANTED</span><span>14 RECORDS FOUND</span></div><div class="credits-list"><section class="credits-card"><span class="credits-symbol">✦</span><h3>GAME DESIGN</h3><p>thaykhangne</p></section><section class="credits-card"><span class="credits-symbol">⌘</span><h3>PROGRAMMING &amp; ENGINEERING</h3><p>thaykhangne</p></section><section class="credits-card"><span class="credits-symbol">◈</span><h3>GAMEPLAY &amp; SYSTEMS</h3><p>thaykhangne</p></section><section class="credits-card"><span class="credits-symbol">✧</span><h3>ART DIRECTION &amp; VISUAL DESIGN</h3><p>thaykhangne</p></section><section class="credits-card"><span class="credits-symbol">♫</span><h3>AUDIO &amp; SOUND DESIGN</h3><p>thaykhangne</p></section><section class="credits-card"><span class="credits-symbol">▤</span><h3>STORY &amp; WORLD BUILDING</h3><p>thaykhangne</p></section><section class="credits-card"><span class="credits-symbol">⚙</span><h3>UI/UX DESIGN</h3><p>thaykhangne</p></section><section class="credits-card"><span class="credits-symbol">⌁</span><h3>TESTING &amp; QUALITY ASSURANCE</h3><p>thaykhangne</p></section><section class="credits-card"><span class="credits-symbol">∞</span><h3>PRODUCTION</h3><p>thaykhangne</p></section><section class="credits-card credits-inspired-secret" title="CLASSIFIED · DOUBLE-CLICK TO DECRYPT"><span class="credits-symbol">✧</span><h3>INSPIRED BY</h3><p>A certain company, iykyk.</p></section><section class="credits-card"><span class="credits-symbol">🐾</span><h3>CHIEF NAP OFFICER</h3><p>Mr. Fox</p></section><section class="credits-card"><span class="credits-symbol">🐈</span><h3>PAWDUCTIVITY CONSULTANT</h3><p>Mr. Fox</p></section><section class="credits-card"><span class="credits-symbol">🐟</span><h3>QUALITY ASSURANCE · TREATS</h3><p>Mr. Fox</p></section><section class="credits-card"><span class="credits-symbol">🌙</span><h3>LATE-NIGHT SUPERVISION</h3><p>Mr. Fox</p></section></div><div class="menu-actions"><button class="btn" id="creditsBack">← MAIN MENU</button></div>`;const intro=$('modal').querySelector('.credits-typewriter');if(window.__voidCreditsTypeTimer)clearInterval(window.__voidCreditsTypeTimer);const introText=intro.getAttribute('aria-label');let typeIndex=0;intro.textContent='';window.__voidCreditsTypeTimer=setInterval(()=>{if(state!=='credits'||!intro.isConnected){clearInterval(window.__voidCreditsTypeTimer);return}intro.textContent=introText.slice(0,++typeIndex);if(typeIndex%2===0)sfx('text');if(typeIndex>=introText.length)clearInterval(window.__voidCreditsTypeTimer)},24);$('modal').querySelectorAll('.credits-card').forEach((card,index)=>{card.style.setProperty('--credit-index',index);card.addEventListener('pointerenter',()=>sfx('ui'),{passive:true})});const inspiredSecret=$('modal').querySelector('.credits-inspired-secret');let secretClicks=0;let secretClickTimer=null;if(inspiredSecret){inspiredSecret.addEventListener('dblclick',()=>{sfx('ultimate');const popup=document.createElement('div');popup.className='credits-easter-egg-backdrop';popup.style.cssText='position:fixed!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:16px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:auto!important;z-index:2147483647!important;transform:none!important';popup.innerHTML=`<section class="credits-easter-egg" role="dialog" aria-modal="true" aria-labelledby="vcorpRoastTitle"><div class="credits-easter-egg-tag">UNAUTHORIZED TRANSMISSION · V CORP</div><h3 id="vcorpRoastTitle">A MESSAGE FOR THE “V” COMPANY</h3><p>Dear V: GET YOUR SHIT TOGETHER. You cannot keep cutting staff and shrinking teams, then act baffled when those left behind inherit three people's workloads. A smaller headcount is not a strategy if the work stays the same.</p><p>Stop slashing budgets and calling it “efficiency.” Stop dumping abandoned tasks, spreadsheets, emergencies, and pointless processes on managers. If they spend more time feeding corporate machinery than supporting their teams, the machinery is the problem. Fix it.</p><p>Retire the busywork, performative meetings, and shiny initiatives that solve nothing. Staff are not an infinite resource. Burnout is not an operating model, and “do more with less” is no miracle spell. It is how you lose good people and exhaust everyone who remains.</p><p>Stop prescribing three deep breaths as if inhaling could fix the workplace. “Stop and breathe” does not make impossible workloads reasonable, reverse budget cuts, or remove the causes of stress. Breathing may help in the moment; presenting it as the solution to an organizational problem does not.</p><p>And those “Mindful Green” trips: sending exhausted employees trekking is not automatically wellbeing. For people already drained, hiking until their legs give out is another obligation with nicer scenery. It can look like a cheaper substitute for a genuinely restful hotel retreat, with comfortable accommodation and time to recover. Nature is not the problem; confusing exertion with restoration is.</p><p>Real wellbeing means sustainable workloads, adequate staffing and budgets, supportive managers, and time to recover. Offer breathing exercises if you must, but do not use them to teach employees to tolerate conditions leadership should fix. People do not need cheerful reminders to regulate themselves while more work piles up. They need the workplace to stop making them this stressed.</p><p>Set priorities. Fund what matters. Cut bureaucracy before cutting the people doing the work. Give teams realistic workloads, let managers manage, and own the consequences of your decisions. A green dashboard does not mean a healthy company if everyone behind it is on fire.</p><p>Get your shit together, V. Stop confusing cost-cutting with leadership, exhaustion with commitment, and survival mode with strategy. Your employees should not have to hold the operation together with duct tape while executives congratulate themselves on the budget.</p><p class="credits-easter-egg-signoff">TRANSMISSION ENDS · NO EXECUTIVE SUMMARY PROVIDED</p><button type="button" class="btn" data-dismiss-vcorp>ACKNOWLEDGE THE ROAST</button></section>`; document.body.appendChild(popup);const close=()=>{popup.remove();document.removeEventListener('keydown',onKey);sfx('ui')};popup.querySelector('[data-dismiss-vcorp]').onclick=close;popup.addEventListener('click',event=>{if(event.target===popup)close()});const onKey=event=>{if(event.key==='Escape'&&popup.isConnected){close();document.removeEventListener('keydown',onKey)}};document.addEventListener('keydown',onKey);popup.querySelector('button').focus()})}$('creditsBack').onclick=()=>{sfx('ui');showMainMenu()}}
+function showCredits(){state='credits';$('overlay').classList.remove('hidden','closing');$('modal').className='modal credits-modal';sfx('portal');$('modal').innerHTML=`<div class="eyebrow credits-eyebrow">VOID PROTOCOL · THE PEOPLE BEHIND THE VOID</div><h2 class="credits-title">CREDITS<span class="credits-title-glint"> //</span></h2><p class="credits-typewriter" aria-label="A little universe takes a lot of moving parts. Every category is credited to its creator."></p><div class="credits-terminal-line"><span>ARCHIVE ACCESS GRANTED</span><span>14 RECORDS FOUND</span></div><div class="credits-list"><section class="credits-card"><span class="credits-symbol">✦</span><h3>GAME DESIGN</h3><p>thaykhangne</p></section><section class="credits-card"><span class="credits-symbol">⌘</span><h3>PROGRAMMING &amp; ENGINEERING</h3><p>thaykhangne</p></section><section class="credits-card"><span class="credits-symbol">◈</span><h3>GAMEPLAY &amp; SYSTEMS</h3><p>thaykhangne</p></section><section class="credits-card"><span class="credits-symbol">✧</span><h3>ART DIRECTION &amp; VISUAL DESIGN</h3><p>thaykhangne</p></section><section class="credits-card"><span class="credits-symbol">♫</span><h3>AUDIO &amp; SOUND DESIGN</h3><p>thaykhangne</p></section><section class="credits-card"><span class="credits-symbol">▤</span><h3>STORY &amp; WORLD BUILDING</h3><p>thaykhangne</p></section><section class="credits-card"><span class="credits-symbol">⚙</span><h3>UI/UX DESIGN</h3><p>thaykhangne</p></section><section class="credits-card"><span class="credits-symbol">⌁</span><h3>TESTING &amp; QUALITY ASSURANCE</h3><p>thaykhangne</p></section><section class="credits-card"><span class="credits-symbol">∞</span><h3>PRODUCTION</h3><p>thaykhangne</p></section><section class="credits-card credits-inspired-secret" title="CLASSIFIED · DOUBLE-CLICK TO DECRYPT"><span class="credits-symbol">✧</span><h3>INSPIRED BY</h3><p>A certain company, iykyk.</p></section><section class="credits-card"><span class="credits-symbol">🐾</span><h3>CHIEF NAP OFFICER</h3><p>Mr. Fox</p></section><section class="credits-card"><span class="credits-symbol">🐈</span><h3>PAWDUCTIVITY CONSULTANT</h3><p>Mr. Fox</p></section><section class="credits-card"><span class="credits-symbol">🐟</span><h3>QUALITY ASSURANCE · TREATS</h3><p>Mr. Fox</p></section><section class="credits-card"><span class="credits-symbol">🌙</span><h3>LATE-NIGHT SUPERVISION</h3><p>Mr. Fox</p></section></div><div class="menu-actions"><button class="btn" id="creditsBack">← MAIN MENU</button></div>`;const intro=$('modal').querySelector('.credits-typewriter');if(window.__voidCreditsTypeTimer)clearInterval(window.__voidCreditsTypeTimer);const introText=intro.getAttribute('aria-label');let typeIndex=0;intro.textContent='';window.__voidCreditsTypeTimer=setInterval(()=>{if(state!=='credits'||!intro.isConnected){clearInterval(window.__voidCreditsTypeTimer);return}intro.textContent=introText.slice(0,++typeIndex);if(typeIndex%2===0)sfx('text');if(typeIndex>=introText.length)clearInterval(window.__voidCreditsTypeTimer)},24);$('modal').querySelectorAll('.credits-card').forEach((card,index)=>{card.style.setProperty('--credit-index',index);card.addEventListener('pointerenter',()=>sfx('ui'),{passive:true})});const inspiredSecret=$('modal').querySelector('.credits-inspired-secret');let secretClicks=0;let secretClickTimer=null;if(inspiredSecret){inspiredSecret.addEventListener('dblclick',()=>{sfx('ultimate');const popup=document.createElement('div');popup.className='credits-easter-egg-backdrop';popup.style.cssText='position:fixed!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:16px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:auto!important;z-index:2147483647!important;transform:none!important';popup.innerHTML=`<section class="credits-easter-egg" role="dialog" aria-modal="true" aria-labelledby="vcorpRoastTitle"><div class="credits-easter-egg-tag">UNAUTHORIZED TRANSMISSION · V CORP</div><h3 id="vcorpRoastTitle">A MESSAGE FOR THE “V” COMPANY</h3><p>Dear V: GET YOUR SHIT TOGETHER. You cannot keep cutting staff and shrinking teams, then act baffled when those left behind inherit three people's workloads. A smaller headcount is not a strategy if the work stays the same.</p><p>Stop slashing budgets and calling it “efficiency.” Stop dumping abandoned tasks, spreadsheets, emergencies, and pointless processes on managers. If they spend more time feeding corporate machinery than supporting their teams, the machinery is the problem. Fix it.</p><p>Retire the busywork, performative meetings, and shiny initiatives that solve nothing. Staff are not an infinite resource. Burnout is not an operating model, and “do more with less” is no miracle spell. It is how you lose good people and exhaust everyone who remains.</p><p>Stop prescribing three deep breaths as if inhaling could fix the workplace. “Stop and breathe” does not make impossible workloads reasonable, reverse budget cuts, or remove the causes of stress. Breathing may help in the moment; presenting it as the solution to an organizational problem does not.</p><p>And those “Mindful Green” trips: sending exhausted employees trekking is not automatically wellbeing. For people already drained, hiking until their legs give out is another obligation with nicer scenery. It can look like a cheaper substitute for a genuinely restful hotel retreat, with comfortable accommodation and time to recover. Nature is not the problem; confusing exertion with restoration is.</p><p>Real wellbeing means sustainable workloads, adequate staffing and budgets, supportive managers, and time to recover. Offer breathing exercises if you must, but do not use them to teach employees to tolerate conditions leadership should fix. People do not need cheerful reminders to regulate themselves while more work piles up. They need the workplace to stop making them this stressed.</p><p>Set priorities. Fund what matters. Cut bureaucracy before cutting the people doing the work. Give teams realistic workloads, let managers manage, and own the consequences of your decisions. A green dashboard does not mean a healthy company if everyone behind it is on fire.</p><p>Get your shit together, V. Stop confusing cost-cutting with leadership, exhaustion with commitment, and survival mode with strategy. Your employees should not have to hold the operation together with duct tape while executives congratulate themselves on the budget.</p><p class="credits-easter-egg-signoff">TRANSMISSION ENDS · NO EXECUTIVE SUMMARY PROVIDED</p><button type="button" class="btn" data-dismiss-vcorp>ACKNOWLEDGE THE ROAST</button></section>`; document.body.appendChild(popup);const close=()=>{popup.remove();document.removeEventListener('keydown',onKey);sfx('ui')};popup.querySelector('[data-dismiss-vcorp]').onclick=close;popup.addEventListener('click',event=>{if(event.target===popup)close()});const onKey=event=>{if(event.key==='Escape'&&popup.isConnected){event.preventDefault();close();document.removeEventListener('keydown',onKey)}};document.addEventListener('keydown',onKey);popup.querySelector('button').focus()})}$('creditsBack').onclick=()=>{sfx('ui');showMainMenu()}}
 
 function showStoryArchive(){
  state='storyarchive';const progress=saveData.storyProgress||{seenScenes:[],recoveredFiles:[]};
@@ -142,7 +183,7 @@ function showVoidWeaponCodex(){
 
 
 
-function showCompanionInventory(){
+function showCompanionInventory(previewCoreId){
  state='companion-inventory';
  const modal=$('modal');
  const render=()=>{
@@ -150,11 +191,6 @@ function showCompanionInventory(){
   const owned=getOwnedCompanions(safe);
   const equippedId=safe.equippedCompanionId||null;
   modal.className='modal companion-inventory-modal';$('overlay').classList.add('companion-inventory-overlay');
-  modal.onwheel=event=>{
-   if(modal.scrollHeight>modal.clientHeight){event.preventDefault();modal.scrollTop+=event.deltaY;event.stopPropagation();}
-  };
-  modal.ontouchstart=null;
-  modal.style.overscrollBehavior='contain';
   const cards=companions.map(companion=>{
    const copies=safe.companionInventory?.[companion.id]||0;
    const isOwned=copies>0,equipped=equippedId===companion.id;
@@ -169,7 +205,7 @@ function showCompanionInventory(){
    '<div class="companion-inventory-summary"><div><b>'+owned.length+' / 8</b><small>RECRUITED</small></div><div><b>'+(equippedId?owned.find(item=>item.id===equippedId)?.name||'NONE':'NONE')+'</b><small>EQUIPPED</small></div><div><b>'+(safe.companionSystemUnlocked?'ONLINE':'LOCKED')+'</b><small>SYSTEM STATUS</small></div></div>'+
    (!safe.companionSystemUnlocked?'<div class="companion-codex-unlock">SYSTEM LOCKED · CLEAR WORLD 1, ROOM 10 TO UNLOCK COMPANION EQUIPMENT.</div>':'')+
    '<div class="companion-inventory-grid">'+cards+placeholders+'</div>';
-  $('companionInventoryBack').onclick=()=>showCoreSelection();
+  $('companionInventoryBack').onclick=()=>showCoreSelection(previewCoreId);
   modal.querySelectorAll('[data-companion-inventory-action]').forEach(button=>button.onclick=()=>{
    const id=button.dataset.companionInventoryAction;
    const result=safe.equippedCompanionId===id?unequipCompanion(safe):equipCompanion(safe,id);
@@ -233,7 +269,7 @@ function beginSelectedWorld(idx){currentWorld=idx;saveData.lastWorld=idx;persist
 function showWorldSelect(){
  clearToast();hoveredWorldPreview=null;tutorialTipVisible=false;$('tutorialTip').hidden=true;state='worldselect';$('phase').textContent='WORLD SELECT';$('overlay').classList.remove('hidden','closing');
  const initial=Math.max(0,Math.min(worlds.length-1,Number(saveData.lastWorld)||0));
- let selected=initial,typeTimer=null;
+ let selected=initial;
  const modal=$('modal');
  modal.className='modal world-hologram-modal';
  modal.innerHTML=`<button type="button" class="world-holo-back" id="worldHoloBack" aria-label="Back to main menu" title="Back to main menu">←</button><div class="world-holo-topline"><span class="eyebrow">CAMPAIGN SELECT / PLANETARY DATABASE</span><span class="world-holo-signal"><i></i> HOLO LINK STABLE</span></div>
@@ -249,25 +285,19 @@ function showWorldSelect(){
      <p class="world-holo-description" id="worldHoloDescription" aria-live="polite"></p>
      <div class="world-holo-readouts"><div><small>ROOMS</small><b id="worldHoloRooms">20</b></div><div><small>BEST CLEAR</small><b id="worldHoloBest">0 / 20</b></div><div><small>THREAT</small><b id="worldHoloThreat">MODERATE</b></div></div>
      <div class="world-holo-lock" id="worldHoloLock"></div>
-     <button class="world-holo-deploy" id="worldHoloDeploy">DEPLOY TO WORLD <span>↗</span></button>
+     <button class="world-holo-deploy" id="worldHoloDeploy">DEPLOY TO WORLD <span>→</span></button>
    </div>
  </div>
  <div class="world-holo-navigation"><button type="button" class="world-holo-step" id="worldHoloPrev" aria-label="Previous world">←</button><div class="world-holo-track" id="worldHoloTrack">${worlds.map((w,i)=>`<button type="button" class="world-holo-node" data-holo-world="${i}" style="--world-accent:${w.accent}" aria-label="Select ${w.name}"><span>${String(i+1).padStart(2,'0')}</span><b>${w.name}</b><i></i></button>`).join('')}</div><button type="button" class="world-holo-step" id="worldHoloNext" aria-label="Next world">→</button></div>
- <div class="world-holo-footer"><span>SCROLL OR USE ARROWS TO NAVIGATE</span><span>PROGRESS SAVED LOCALLY</span></div>
- <div class="menu-actions"><button class="btn" id="worldBack">← MAIN MENU</button></div>`;
+ <div class="world-holo-footer"><span>← / →  SWITCH WORLD</span><span>PROGRESS SAVED LOCALLY</span></div>
+`;
  const name=$('worldHoloName'),description=$('worldHoloDescription'),planet=$('worldHoloPlanet');
  const worldThreat=['ELEVATED','HIGH','SEVERE','CRITICAL'];
-
-function typeText(node,text,speed=24){
-  if(typeTimer)clearInterval(typeTimer);
-  node.textContent='';let pos=0;
-  typeTimer=setInterval(()=>{if(!node.isConnected){clearInterval(typeTimer);return;}node.textContent=text.slice(0,pos++);if(pos>text.length){clearInterval(typeTimer);typeTimer=null;}},speed);
- }
 
 function selectWorld(index,animate=true){
   selected=(index+worlds.length)%worlds.length;
   const w=worlds[selected],unlocked=selected<saveData.unlockedWorlds,best=saveData.bestRooms[selected]||0;
-  hoveredWorldPreview=selected;worldPreviewChangedAt=performance.now();lastWorldPreviewFrame=0;
+  hoveredWorldPreview=selected;worldPreviewChangedAt=performance.now();
   modal.style.setProperty('--world-accent',w.accent);modal.style.setProperty('--world-secondary',w.secondary);
   modal.dataset.selectedWorld=String(selected);
   planet.dataset.planet=String(selected);planet.className='world-holo-planet planet-'+selected+(animate?' is-arriving':'');
@@ -281,11 +311,11 @@ function selectWorld(index,animate=true){
   if($('worldHoloThreat'))$('worldHoloThreat').textContent=worldThreat[selected];
   if($('worldHoloLock'))$('worldHoloLock').textContent=unlocked?'● UPLINK READY · DESTINATION STABLE':'▰ LOCKED · CLEAR THE PREVIOUS WORLD TO UNLOCK';
   const worldLock=$('worldHoloLock');if(worldLock)worldLock.classList.toggle('is-locked',!unlocked);
-  const deploy=$('worldHoloDeploy');deploy.disabled=!unlocked;deploy.innerHTML=unlocked?'DEPLOY TO WORLD <span>↗</span>':'DESTINATION LOCKED <span>⌁</span>';
+  const deploy=$('worldHoloDeploy');deploy.disabled=!unlocked;deploy.innerHTML=unlocked?'DEPLOY TO WORLD <span>→</span>':'DESTINATION LOCKED <span>⌁</span>';
   $('worldHoloPrev').disabled=selected===0;$('worldHoloNext').disabled=selected===worlds.length-1;
   modal.querySelectorAll('[data-holo-world]').forEach((b,i)=>{b.classList.toggle('active',i===selected);b.classList.toggle('locked',i>=saveData.unlockedWorlds);b.setAttribute('aria-current',i===selected?'true':'false');});
-  const active=modal.querySelector('[data-holo-world="'+selected+'"]');active?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
-  if(animate){description.classList.add('is-typing');typeText(description,w.desc,24);}else{description.textContent=w.desc;description.classList.remove('is-typing');}
+  const active=modal.querySelector('[data-holo-world="'+selected+'"]');if(active)revealSelection(active);
+  description.textContent=w.desc;
  }
 
 function deploy(){
@@ -299,10 +329,8 @@ function deploy(){
  $('worldHoloPrev').onclick=()=>selectWorld(Math.max(0,selected-1));
  $('worldHoloNext').onclick=()=>selectWorld(Math.min(worlds.length-1,selected+1));
  $('worldHoloDeploy').onclick=deploy;
- modal.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>12){e.preventDefault();selectWorld(Math.max(0,Math.min(worlds.length-1,selected+(e.deltaY>0?1:-1))));}},{passive:false});
- modal.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();selectWorld(Math.min(worlds.length-1,selected+1));}else if(e.key==='ArrowLeft'){e.preventDefault();selectWorld(Math.max(0,selected-1));}else if(e.key==='Enter'&&!$('worldHoloDeploy').disabled){deploy();}},{capture:true});
+ setupSelectorControls('worldHolo');
  $('worldHoloBack').onclick=showMainMenu;
- $('worldBack')?.remove();
  selectWorld(initial,false);
 }
 
@@ -379,22 +407,32 @@ function hideModal(){const overlay=$('overlay'),modal=$('modal');if(overlay.clas
 
 function onEnd(e){if(e.target!==overlay||e.animationName!=='uiOverlayOut')return;overlay.removeEventListener('animationend',onEnd);finish()});setTimeout(()=>{if(overlay.classList.contains('closing'))finish()},320)}
 
-function pauseGame(){if(state==='paused'){restorePausedPage();return;}if(player&&core&&['playing','portal','roomTransition'].includes(state))saveRunCheckpoint();const nonPausable=['start','worldselect','settings','dead','menu','codex','storyarchive','cutscene','worldcomplete'];if(!player||nonPausable.includes(state))return;pausedFrom=state;const overlay=$('overlay'),modal=$('modal');pausedOverlayVisible=!overlay.classList.contains('hidden');pausedModalClassName=modal.className;pausedPageNodes=pausedOverlayVisible?Array.from(modal.childNodes):null;state='paused';showPauseMenu()}
+function pauseGame(){if(state==='paused'){restorePausedPage();return;}if(player&&core&&['playing','portal','roomTransition'].includes(state))saveRunCheckpoint();const nonPausable=['start','worldselect','settings','dead','menu','codex','storyarchive','cutscene','worldcomplete'];if(!player||nonPausable.includes(state))return;pausedFrom=state;const overlay=$('overlay'),modal=$('modal');pausedOverlayVisible=!overlay.classList.contains('hidden')&&!overlay.classList.contains('closing');pausedModalClassName=modal.className;pausedPageNodes=pausedOverlayVisible?Array.from(modal.childNodes):null;state='paused';showPauseMenu()}
 
-function restorePausedPage(){state=pausedFrom;const overlay=$('overlay'),modal=$('modal');if(pausedOverlayVisible&&pausedPageNodes){modal.replaceChildren(...pausedPageNodes);modal.className=pausedModalClassName;overlay.classList.remove('hidden')}else hideModal();pausedPageNodes=null;pausedOverlayVisible=false;pausedModalClassName='';last=performance.now();if(pendingCoreSkill){pendingCoreSkill=false;if(state==='playing')useCoreSkill();}}
+function restorePausedPage(){returnBuildPanelHome();state=pausedFrom;const overlay=$('overlay'),modal=$('modal');if(pausedOverlayVisible&&pausedPageNodes){modal.replaceChildren(...pausedPageNodes);modal.className=pausedModalClassName;overlay.classList.remove('hidden')}else hideModal();pausedPageNodes=null;pausedOverlayVisible=false;pausedModalClassName='';last=performance.now();if(pendingCoreSkill){pendingCoreSkill=false;if(state==='playing')useCoreSkill();}}
 
 function resumeGame(){restorePausedPage()}
 
-function showPauseMenu(){returnBuildPanelHome();showModal('SYSTEM PAUSED','VOID PROTOCOL','Your run is paused. Resume, review your build, or adjust settings.',[{glyph:'▶',color:'#72f6ff',title:'RESUME RUN',desc:'Return to the current room.',action:resumeGame},{glyph:'◈',color:'#ff9ed8',title:'ORBITAL BUILD',desc:'Check your stats and perks. The run stays paused.',action:showOrbitalBuild},{glyph:'⚙',color:'#c29aff',title:'SETTINGS',desc:'Change controls and audio settings.',action:()=>showSettings('paused')},{glyph:'↻',color:'#ffe38a',title:'RESTART RUN',desc:'Erase this run’s checkpoint and restart from Room 1.',action:()=>{confirmInGame('RESTART THIS RUN?','This deletes your current run checkpoint, core, stats, and build. You will restart from Room 1.','DELETE CHECKPOINT & RESTART',()=>{returnBuildPanelHome();saveData.campaignCheckpoint=null;persist();run++;start()},showPauseMenu,'KEEP PLAYING')}},{glyph:'⌂',color:'#72f6ff',title:'CAMPAIGN MENU',desc:'Save your current checkpoint and return to world selection.',action:()=>{confirmInGame('RETURN TO CAMPAIGN MENU?',"Your current checkpoint will be saved. Starting a new run will replace it.",'SAVE & RETURN TO WORLDS',()=>{saveRunCheckpoint();returnBuildPanelHome();showWorldSelect()},showPauseMenu,'STAY IN RUN')}}])}
+function showPauseMenu(){
+ returnBuildPanelHome();
+ showModal('RUN PAUSED',world().name,'Room '+room+' / '+world().rooms+' · '+(core?.name||'Unbound'),[
+  {glyph:menuIcon('play'),color:'#72f6ff',title:'RESUME RUN',desc:'Return to the current room.',action:resumeGame},
+  {glyph:'◈',color:'#ff9ed8',title:'ORBITAL BUILD',desc:'Check your stats and perks. The run stays paused.',action:showOrbitalBuild},
+  {glyph:menuIcon('settings'),color:'#c29aff',title:'SETTINGS',desc:'Adjust audio and interface size.',action:()=>showSettings('paused')},
+  {glyph:'↻',color:'#ffe38a',title:'RESTART RUN',desc:'Erase this run’s checkpoint and restart from Room 1.',action:()=>{confirmInGame('RESTART THIS RUN?','This deletes your current run checkpoint, core, stats, and build. You will restart from Room 1.','DELETE CHECKPOINT & RESTART',()=>{returnBuildPanelHome();saveData.campaignCheckpoint=null;persist();run++;start()},showPauseMenu,'KEEP PLAYING')}},
+  {glyph:'⌂',color:'#72f6ff',title:'CAMPAIGN MENU',desc:'Save your current checkpoint and return to world selection.',action:()=>{confirmInGame('RETURN TO CAMPAIGN MENU?',"Your current checkpoint will be saved. Starting a new run will replace it.",'SAVE & RETURN TO WORLDS',()=>{saveRunCheckpoint();returnBuildPanelHome();showWorldSelect()},showPauseMenu,'STAY IN RUN')}}
+ ]);
+ $('modal').classList.add('pause-menu');
+}
 
 function showSettings(returnState='paused'){
  settingsReturn=returnState;state='settings';$('overlay').classList.remove('hidden','closing');
  const settingsModal=$('modal');settingsModal.className='modal settings-modal';
- settingsModal.innerHTML=`<div class="eyebrow">CONFIGURATION</div><h2>SETTINGS</h2><p>Customize controls, audio, and testing options.</p>
- <div class="setting-row ui-scale-row"><div style="flex:1;min-width:0"><b>UI SIZE</b><br><span>Scale the game interface and play area. Saved on this device.</span><input id="uiScale" aria-label="UI size" type="range" min="80" max="150" step="10" value="${Math.round(saveData.uiScale*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="uiScaleValue">${Math.round(saveData.uiScale*100)}%</b></div>
- <div class="setting-row"><div><b>BACKGROUND MUSIC</b><br><span>Play the arcade soundtrack.</span></div><button class="btn" id="musicToggle">${musicEnabled?'ON':'OFF'}</button></div>
- <div class="setting-row"><div style="flex:1"><b>MUSIC VOLUME</b><br><span>Adjust music volume.</span><input id="musicVolume" aria-label="Music volume" type="range" min="0" max="100" value="${Math.round(musicVolume*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="musicVolumeValue">${Math.round(musicVolume*100)}%</b></div>
- <div class="setting-row"><div><b>SOUND EFFECTS</b><br><span>Toggle combat and menu sounds.</span></div><button class="btn" id="sfxToggle">${sfxEnabled?'ON':'OFF'}</button></div>
+ settingsModal.innerHTML=`<div class="eyebrow">CONFIGURATION</div><h2>SETTINGS</h2>
+ <div class="setting-row ui-scale-row"><div style="flex:1;min-width:0"><b>UI SIZE</b><br><span>Adjust text and controls.</span><input id="uiScale" aria-label="UI size" type="range" min="80" max="150" step="10" value="${Math.round(saveData.uiScale*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="uiScaleValue">${Math.round(saveData.uiScale*100)}%</b></div>
+ <div class="setting-row"><div><b>BACKGROUND MUSIC</b></div><button class="btn" id="musicToggle" aria-label="Background music" aria-pressed="${musicEnabled}">${musicEnabled?'ON':'OFF'}</button></div>
+ <div class="setting-row"><div style="flex:1"><b>MUSIC VOLUME</b><input id="musicVolume" aria-label="Music volume" type="range" min="0" max="100" value="${Math.round(musicVolume*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="musicVolumeValue">${Math.round(musicVolume*100)}%</b></div>
+ <div class="setting-row"><div><b>SOUND EFFECTS</b></div><button class="btn" id="sfxToggle" aria-label="Sound effects" aria-pressed="${sfxEnabled}">${sfxEnabled?'ON':'OFF'}</button></div>
  <div class="setting-row"><div><b>DEVELOPER MODE</b><br><span>${developerMode?'All cores and companions unlocked for this browser session.':'Unlock all cores and companions for testing. Password is required; mode resets on page reload.'}</span></div><button class="btn" id="developerModeToggle">${developerMode?'ON · DISABLE':'OFF · ENABLE'}</button></div>
  ${developerMode?'<div class="setting-row"><div><b>VOID WEAPON TEST LOADOUT</b><br><span>Unlock every Void Weapon at Refinement I and save the loadout to this browser.</span></div><button class="btn" id="grantDeveloperVoidWeapons">GRANT ALL · R1</button></div>':''}
  <div class="setting-row" id="developerPasswordPanel" style="display:none;flex-direction:column;align-items:stretch;gap:8px">
@@ -404,9 +442,14 @@ function showSettings(returnState='paused'){
  </div>
  <div class="setting-row"><div><b>FLIGHT MANUAL</b><br><span>View controls and gameplay tips.</span></div><button class="btn" id="manualOpen">OPEN</button></div>
  <div class="setting-row"><div><b>PAUSE KEY</b><br><span>Escape or P opens the pause menu.</span></div><b>ESC / P</b></div>
- <p class="version-note">VERSION 0.5</p><div class="menu-actions"><button class="btn" id="settingsBack">← BACK</button></div>`;
- $('sfxToggle').onclick=()=>{sfxEnabled=!sfxEnabled;saveData.sfxEnabled=sfxEnabled;persist();if(sfxEnabled)sfx('ui');showSettings(returnState)};
- $('musicToggle').onclick=()=>{musicEnabled=!musicEnabled;saveData.musicEnabled=musicEnabled;persist();if(musicEnabled)startMusic();else stopMusic();showSettings(returnState)};
+ <p class="version-note">BETA v${GAME_VERSION}</p><div class="menu-actions"><button class="btn" id="settingsBack">← BACK</button></div>`;
+ function setAudioToggle(id,enabled){
+  const button=$(id);
+  button.setAttribute('aria-pressed',String(enabled));
+  button.textContent=enabled?'ON':'OFF';
+ }
+ $('sfxToggle').onclick=()=>{sfxEnabled=!sfxEnabled;saveData.sfxEnabled=sfxEnabled;persist();if(sfxEnabled)sfx('ui');setAudioToggle('sfxToggle',sfxEnabled)};
+ $('musicToggle').onclick=()=>{musicEnabled=!musicEnabled;saveData.musicEnabled=musicEnabled;persist();if(musicEnabled)startMusic();else stopMusic();setAudioToggle('musicToggle',musicEnabled)};
  $('uiScale').oninput=e=>{const scale=applyUiScale(Number(e.target.value)/100);saveData.uiScale=scale;persist();$('uiScaleValue').textContent=Math.round(scale*100)+'%';};
  $('musicVolume').oninput=e=>{musicVolume=Math.max(0,Math.min(1,Number(e.target.value)/100));saveData.musicVolume=musicVolume;persist();$('musicVolumeValue').textContent=Math.round(musicVolume*100)+'%';if(musicEnabled){startMusic();updateMusicVolume()}};
  $('manualOpen').onclick=()=>showFlightManual(returnState);

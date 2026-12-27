@@ -1,3 +1,176 @@
+// The arena HUD lives outside the reusable modal. Its nodes survive every room.
+const hud = Object.fromEntries([
+ 'particlePanel', 'pauseBtn', 'roomHud', 'roomTitle', 'roomDetails', 'roomObjective',
+ 'hptext', 'hpbar', 'shieldbar', 'shieldTrack', 'shardCountHud', 'levelText', 'xpbar',
+ 'ultimateHud', 'ultimatePct', 'skillHud', 'skillStatus', 'dashHud', 'dashStatus', 'statusHud',
+ 'combatStatsToggle', 'combatStatsPanel', 'companionMetrics'
+].map(id => [id, $(id)]));
+const metricRows = Object.keys(roomCombatStats).map(key => ({
+ key, value:$(key+'Value'), bar:$(key+'Bar')
+}));
+const metricFormat = new Intl.NumberFormat();
+
+function setHudText(node, text){
+ if(node.textContent !== text)node.textContent = text;
+}
+
+function setHudTitle(node, title){
+ if(node.title !== title)node.title = title;
+}
+
+function setHudWidth(node, percentage){
+ const width = Math.max(0, Math.min(100, percentage)) + '%';
+ if(node.style.width !== width)node.style.width = width;
+}
+
+function setCombatStatsOpen(open){
+ hud.combatStatsPanel.hidden = !open;
+ hud.combatStatsToggle.setAttribute('aria-expanded', String(open));
+ const label = (open ? 'Close' : 'Open') + ' room combat statistics (T)';
+ hud.combatStatsToggle.setAttribute('aria-label', label);
+ hud.combatStatsToggle.title = label;
+ if(open)flushCombatStats();
+}
+
+function toggleCombatStats(){
+ if(state !== 'playing' || !player)return;
+ setCombatStatsOpen(hud.combatStatsPanel.hidden);
+ sfx('ui');
+}
+
 function setupCombatHudHandlers(){
-const combatStatsToggle=$('combatStatsToggle'),combatStatsPanel=$('combatStatsPanel');if(combatStatsToggle&&combatStatsPanel){combatStatsToggle.addEventListener('click',()=>{const open=combatStatsPanel.hidden;combatStatsPanel.hidden=!open;combatStatsToggle.setAttribute('aria-expanded',String(open));sfx('ui');});updateCombatStatsUI();}const statsToggle=$('statsToggle'),statsContent=$('statsContent');if(statsToggle&&statsContent)statsToggle.onclick=()=>{const collapsed=statsContent.classList.toggle('collapsed');statsToggle.textContent=collapsed?'＋ SHOW STATS':'− HIDE STATS';statsToggle.setAttribute('aria-expanded',String(!collapsed));};
+ hud.combatStatsToggle.addEventListener('click', toggleCombatStats);
+ setCombatStatsOpen(false);
+}
+
+// Multiple hits in a frame share one formatting and DOM pass. Keep raw totals at full precision.
+function flushCombatStats(){
+ if(!combatStatsDirty || hud.combatStatsPanel.hidden)return;
+ combatStatsDirty = false;
+ let peak = 1;
+ for(const {key} of metricRows)peak = Math.max(peak, roomCombatStats[key]);
+ hud.companionMetrics.hidden = !activeCompanion() &&
+  !metricRows.some(({key}) => key.startsWith('companion') && roomCombatStats[key] > 0);
+ for(const {key, value, bar} of metricRows){
+  const total = roomCombatStats[key];
+  setHudText(value, metricFormat.format(Math.round(total)));
+  setHudWidth(bar, total / peak * 100);
+ }
+}
+
+function roomObjectiveText(){
+ switch(roomType){
+  case 'horde':
+  case 'ambush': return `ELIMINATED ${roomObjective.kills||0}/${roomObjective.target}`;
+  case 'survival': return `SURVIVE ${Math.max(0,Math.ceil(roomObjective.duration-roomTime))}s`;
+  case 'defense': return `SHIP HP ${Math.ceil(defenseShip?.hp||0)} / ${defenseShip?.maxHp||420} · HOLD ${Math.max(0,Math.ceil(roomObjective.duration-roomTime))}s`;
+  case 'escort': return `WAYPOINT ${escortRoute?.index||0}/${escortRoute?.points?.length||0} · SHIP HP ${Math.ceil(defenseShip?.hp||0)}`;
+  case 'multiObjective': return `BEACONS ${objectiveNodes.filter(n=>n.captured).length}/3 · CAPTURE ALL`;
+  case 'lockdown': return `ACCESS KEYS ${keyNodes.filter(k=>k.collected).length}/3`;
+  case 'challenge': return `ELIMINATED ${roomObjective.kills||0}/${roomObjective.target||0} · BONUS +${challengeModifier?.bonusShards||0} SHARDS`;
+  case 'cargo': return cargoRoute ? `DELIVERIES ${cargoRoute.delivered}/${cargoRoute.total} · ${cargoRoute.picked?'DELIVER TO '+cargoRoute.toLabel:'PICK UP AT '+cargoRoute.fromLabel}` : 'CARGO TRANSFER';
+  case 'miniboss': return 'DEFEAT SINGULARITY + MINI-BOSS';
+  case 'finalboss': return 'DEFEAT THE FINAL BOSS';
+  default: return 'DESTROY THE SINGULARITY';
+ }
+}
+
+function renderRoomHud(){
+ const destination = world();
+ const threat = currentWorld === -1 ? 'TRAINING' : 'THREAT W'+(currentWorld+1);
+ setHudText(hud.roomTitle, `${destination.name.toUpperCase()} · ROOM ${String(room).padStart(2,'0')} / ${destination.rooms}`);
+ setHudText(hud.roomDetails, `LV ${level} · ${enemies.length} HOSTILE${enemies.length===1?'':'S'} · ${roomTypeName()} · ${threat}`);
+ setHudText(hud.roomObjective, roomObjectiveText());
+ hud.roomObjective.classList.toggle('critical', roomType==='defense' && defenseShip?.hp<70);
+}
+
+let hudDirty = true;
+function updateUI(){
+ hudDirty = true;
+}
+
+function renderVitals(){
+ const shieldHp = Math.max(0,player.skillShieldHp||0)+Math.max(0,player.companionShieldHp||0)+
+  Math.max(0,player.companionBarrierHp||0)+(core?.id==='vengeance' ?
+   Math.max(0,player.vengeanceShieldHp||0)+Math.max(0,player.vengeanceHealingShield||0) : 0);
+ const hp = Math.ceil(player.hp);
+ setHudText(hud.hptext,`${hp} / ${player.maxHp}${shieldHp>0?' + '+Math.ceil(shieldHp)+' SHIELD':''}`);
+ setHudWidth(hud.hpbar,player.hp/player.maxHp*100);
+ hud.particlePanel.classList.toggle('low-hp',player.hp < player.maxHp * .3);
+ const shieldVisible = shieldHp > 0;
+ if(hud.shieldTrack.hidden === shieldVisible)hud.shieldTrack.hidden = !shieldVisible;
+ if(shieldVisible){
+  setHudWidth(hud.shieldbar,shieldHp/Math.max(1,player.maxHp)*100);
+  setHudTitle(hud.shieldbar,`Shield ${Math.ceil(shieldHp)} / ${player.skillShieldMax||shieldHp} · ${(player.skillShield||0).toFixed(1)}s remaining`);
+ }
+ setHudText(hud.shardCountHud, String(shards));
+ setHudText(hud.levelText, `LV ${level} · ${xp} / ${xpNext} XP`);
+ setHudWidth(hud.xpbar, xp/xpNext*100);
+ const color = core?.color || '#b28cff';
+ if(hud.ultimatePct.textContent !== energy+'%' || hud.ultimateHud.dataset.color !== color){
+  setHudText(hud.ultimatePct,energy+'%');
+  hud.ultimateHud.dataset.color = color;
+  hud.ultimateHud.style.setProperty('--charge', energy*3.6+'deg');
+  hud.ultimateHud.style.background = `conic-gradient(${color} var(--charge),#151629 0deg)`;
+  hud.ultimateHud.classList.toggle('ready',energy>=100);
+ }
+ setHudTitle(hud.ultimateHud,`${energy}/100 energy · Q to cast · consumes all energy${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);
+}
+
+const skillNames = {
+ ember:'Ring of Fire', frost:'Cryo Shield', remielle:'Daybreak Waltz · Prism Flight',
+ elemental:'Elemental Convergence · 5 effects + 10s elemental empowerment', flash:'Static Shock · Thunderfield'
+};
+
+function renderAbilities(){
+ const cap = dashChargeCapacity(), charges = Math.min(cap,Math.max(0,player.dashCharges??1));
+ const pips = '◆'.repeat(charges)+'◇'.repeat(cap-charges);
+ const cooldown = dashCooldown > 0 ? dashCooldown.toFixed(1)+'s' : '';
+ setHudText(hud.dashStatus,pips+' '+(charges>=cap?'READY':cooldown||'RECHARGING'));
+ hud.dashHud.classList.toggle('ready',charges>0);
+ setHudTitle(hud.dashHud,`Dash toward mouse · SPACE · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
+
+ const skillCd = player.skillCooldown||0;
+ if(core?.id==='nature'){
+  const count = player.natureDroneCharges||0, max = Math.min(2,player.natureDroneCap||2);
+  const time = Math.max(0,player.natureDroneChargeTimer||0).toFixed(1)+'s';
+  const pips = '◆'.repeat(count)+'◇'.repeat(Math.max(0,max-count));
+  setHudText(hud.skillStatus,pips+' '+(count<max?time:'READY'));
+  hud.skillHud.classList.toggle('ready',count>0 && skillCd<=0);
+  setHudTitle(hud.skillHud,`Symbiotic Deployment · E · ${count}/${max} charges · ${count<max?time+' until next charge':'Fully charged'} · ${natureDrones.filter(d=>d.hp>0).length}/${player.natureDroneCap||2} drones`);
+ }else{
+  setHudText(hud.skillStatus,skillCd>0?skillCd.toFixed(1)+'s':player.skillActive>0?'ACTIVE':'READY');
+  hud.skillHud.classList.toggle('ready',skillCd<=0);
+  setHudTitle(hud.skillHud,`${skillNames[core?.id]||'Homing Missiles'} · E · ${skillCd>0?skillCd.toFixed(1)+'s cooldown':'Ready'} · Rank ${player.skillLevel||0}`);
+ }
+}
+
+let hudState;
+function renderHud(){
+ const playing = state==='playing' && !!player;
+ if(state !== hudState){
+  hudState = state;
+  c.tabIndex = playing || state==='portal' ? 0 : -1;
+  hud.roomHud.hidden = !playing;
+  hud.particlePanel.style.display = playing?'block':'none';
+  hud.combatStatsToggle.style.display = playing?'flex':'none';
+  for(const button of [hud.ultimateHud,hud.skillHud,hud.dashHud]){
+   button.style.display = playing?'grid':'none';
+  }
+  hud.pauseBtn.style.display = ['playing','portal','shop','collapse','levelup','upgrade','evolution'].includes(state)?'inline-flex':'none';
+  if(!playing){
+   setCombatStatsOpen(false);
+   hud.statusHud.style.display = 'none';
+  }
+  hudDirty = true;
+ }
+ if(!playing)return;
+ if(hudDirty){
+  hudDirty = false;
+  renderVitals();
+ }
+ renderRoomHud();
+ renderAbilities();
+ renderStatusHud();
+ flushCombatStats();
 }
