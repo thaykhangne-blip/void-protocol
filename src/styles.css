@@ -2295,10 +2295,37 @@ button.global-back-button { transition: opacity .18s ease; }
 #modal #resumeCampaign>canvas{width:34px!important;height:34px!important;flex:none}
 #modal .orb-render-stage>canvas{max-width:180px;max-height:180px}
 #coreHoloTrack .locked:not(.active) canvas{filter:saturate(.45)}
+/* The preview can animate on the compositor while the arena is asleep. */
 @media(prefers-reduced-motion:no-preference){
- #coreHoloGlyph canvas{animation:coreDrift 4s ease-in-out infinite}
+ #coreHoloGlyph{animation:coreDrift 3.8s ease-in-out infinite}
+ #coreHoloGlyph canvas{animation:coreRock 4s ease-in-out infinite}
+ #coreHoloGlyph:has(canvas)::before,#coreHoloGlyph:has(canvas)::after{
+  content:"";
+  position:absolute;
+  inset:-6%;
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 3%,white 0 1%,var(--world-accent) 1.2%,transparent 3%),
+   radial-gradient(circle at 14% 80%,white 0 .6%,var(--world-accent) 1%,transparent 2.5%);
+  animation:coreOrbit 6s linear infinite;
+ }
+ #coreHoloGlyph:has(canvas)::after{
+  inset:7%;
+  opacity:.8;
+  animation:coreOrbit 3.8s linear infinite reverse;
+ }
+ .core-holo-ember #coreHoloGlyph canvas{animation:coreBreathe 1.9s ease-in-out infinite}
+ .core-holo-frost #coreHoloGlyph canvas{animation:coreOrbit 24s linear infinite reverse}
+ .core-holo-flash #coreHoloGlyph canvas{animation:coreBreathe 1.25s ease-in-out infinite}
+ .core-holo-nature #coreHoloGlyph canvas{animation:coreRock 4.6s ease-in-out infinite}
+ .core-holo-elemental #coreHoloGlyph canvas{animation:coreRock 5s ease-in-out infinite reverse}
+ .core-holo-vengeance #coreHoloGlyph canvas{animation:coreOrbit 6.5s linear infinite}
+ .core-holo-remielle #coreHoloGlyph canvas{animation:coreBreathe 3.6s ease-in-out infinite}
+ .core-holo-nova #coreHoloGlyph canvas{animation:coreRock 7s ease-in-out infinite}
 }
-@keyframes coreDrift{0%,100%{translate:0 1.5%}50%{translate:0 -1.5%}}
+@keyframes coreDrift{0%,100%{translate:0 2.5%}50%{translate:0 -2.5%}}
+@keyframes coreOrbit{to{rotate:1turn}}
+@keyframes coreRock{0%,100%{rotate:-7deg}50%{rotate:7deg}}
+@keyframes coreBreathe{0%,100%{scale:.96}50%{scale:1.04}}
 
 /* Companion registry and equipment */
 .companion-codex-modal{width:min(980px,100%);max-height:calc(100vh - 34px);overflow:auto;text-align:left;padding:clamp(14px,2.5vw,26px)}

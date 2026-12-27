@@ -1,4 +1,5 @@
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=2';
+import { CombatVisuals, arenaCursor } from './systems/combatVisuals.js';
 import { canvasSize, shouldSimulate, shouldPaint } from './systems/framePolicy.js';
 import { worlds, tutorialWorld, tutorialTips } from './data/worlds.js';
 import { cores, elements } from './data/cores.js';
@@ -20,6 +21,7 @@ window.__voidLoaderMedia?.(0);
 const coreMedia = await preloadCoreMedia(
  document.getElementById('coreAtlas').href,
  document.getElementById('coreSounds').href,
+ document.getElementById('combatAtlas').href,
  window.__voidLoaderMedia
 );
 
@@ -30,6 +32,7 @@ const highlightVoidWeaponNumbers = value => String(value ?? '').replace(/(\d+(?:
 const c=document.getElementById('game'),ctx=c.getContext('2d');
 const $=id=>document.getElementById(id);
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const combatVisuals=new CombatVisuals(coreMedia.effects);
 let W,H,canvasDirty=true;
 
 function resizeGameCanvas(){

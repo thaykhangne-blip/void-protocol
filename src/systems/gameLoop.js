@@ -139,7 +139,10 @@ function frame(t){
  const dt=Math.max(0,Math.min(.033,(t-last)/1000||0));
  last=t;
  const active=shouldSimulate(state,roomTransition,ultimateCinematic);
- if(active)update(dt);
+ if(active){
+  combatVisuals.advance(dt,player,reducedMotion.matches);
+  update(dt);
+ }
  const changed=canvasDirty||paintedState!==state||paintedPreview!==hoveredWorldPreview;
  if(shouldPaint(state,t-lastPaint,changed,active,reducedMotion.matches)){
   renderHud();
