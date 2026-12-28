@@ -2459,8 +2459,8 @@ button.global-back-button { transition: opacity .18s ease; }
 .companion-inventory-ability>div{min-width:0}
 .companion-inventory-ability small{display:block;color:var(--companion-accent);font-size:9px;font-weight:800;letter-spacing:1px;line-height:1.5}
 .companion-inventory-ability p{margin:4px 0 0;color:#c5d0e5;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
-#shieldTrack{box-sizing:border-box;height:6px;margin-top:3px;margin-bottom:5px;border:1px solid #f4f7ff55;background:#20283a;border-radius:2px;overflow:hidden}
-#shieldTrack #shieldbar{display:block;height:100%;min-width:0;background:linear-gradient(90deg,#dfe8ff,#fff)!important;box-shadow:0 0 8px #fff9;transition:width .15s}
+#shieldTrack{box-sizing:border-box;border:1px solid #847ace;overflow:hidden}
+#shieldTrack #shieldbar{display:block;height:100%;min-width:0;transition:width .15s}
 @media(max-width:680px){.overlay.companion-inventory-overlay{padding:8px}.companion-inventory-grid{grid-template-columns:minmax(0,1fr)}.companion-inventory-modal{width:100%}}
 
 
@@ -2799,7 +2799,7 @@ button.global-back-button { transition: opacity .18s ease; }
 }
 .screen > .particle-panel#particlePanel .stat,.screen > .particle-panel#particlePanel .stat b{font-size:12px!important}
 .screen > .particle-panel#particlePanel .bar{height:6px!important}
-.screen > .particle-panel#particlePanel #shieldTrack[hidden]{display:none!important}
+
 .screen > .particle-panel#particlePanel h3{display:none}
 .screen .combat-stats-toggle{width:32px!important;height:46px!important;right:0;opacity:1}
 .screen .combat-stats-toggle>span{font-size:14px!important}
@@ -3004,7 +3004,12 @@ button.global-back-button { transition: opacity .18s ease; }
 .screen :is(.bar,.combat-metric-track)>i{border-radius:0!important;box-shadow:none!important}
 .screen #hpbar{background:#ff5e83!important}
 .screen #xpbar{background:#63e3ff!important}
-.screen #shieldbar{background:#9e98ff!important}
+.screen #shieldbar{background:linear-gradient(90deg,#9985ff,#c8cfff)!important}
+.screen #particlePanel .shield-stat{color:#c2baff}
+.screen #particlePanel .shield-stat b{display:inline-flex;align-items:center;gap:4px}
+.screen #particlePanel .shield-glyph{color:#b6a9ff;line-height:1}
+.screen #particlePanel .shield-glyph .pixel-icon{--icon-size:1em;vertical-align:top}
+@media(prefers-reduced-motion:reduce){#shieldTrack #shieldbar{transition:none}}
 .screen :is(.bar,.combat-metric-track)::after{
  content:"";position:absolute;inset:0;
  background:repeating-linear-gradient(90deg,transparent 0 10px,#080820ad 10px 12px);

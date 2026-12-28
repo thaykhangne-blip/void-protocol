@@ -1,11 +1,12 @@
 // The arena HUD lives outside the reusable modal. Its nodes survive every room.
 const hud = Object.fromEntries([
  'particlePanel', 'pauseBtn', 'radar', 'minimap', 'roomHud', 'roomTitle', 'roomDetails', 'roomObjective',
- 'hptext', 'hpbar', 'shieldbar', 'shieldTrack', 'shardCountHud', 'levelText', 'xpbar',
+ 'hptext', 'hpbar', 'shieldbar', 'shieldValue', 'shieldTrack', 'shardCountHud', 'levelText', 'xpbar',
  'ultimateHud', 'ultimatePct', 'skillHud', 'skillStatus', 'dashHud', 'dashStatus', 'statusHud',
  'combatStatsToggle', 'combatStatsPanel', 'companionMetrics'
 ].map(id => [id, $(id)]));
 hud.particlePanel.querySelector('.shard-glyph').innerHTML=icon('shards','⬡');
+hud.particlePanel.querySelector('.shield-glyph').innerHTML=icon('shield','◇');
 if(coreMedia.icons){
  hud.ultimateHud.querySelector('b').insertAdjacentHTML('afterbegin',icon('sun'));
 }
@@ -95,20 +96,26 @@ function updateUI(){
  hudDirty = true;
 }
 
-function renderVitals(){
- const shieldHp = Math.max(0,player.skillShieldHp||0)+Math.max(0,player.companionShieldHp||0)+
-  Math.max(0,player.companionBarrierHp||0)+(core?.id==='vengeance' ?
+function currentShieldHp(){
+ return Math.max(0,player.skillShieldHp||0)+Math.max(0,player.companionShieldHp||0)+
+  Math.max(0,player.companionBarrierHp||0)+
+  (core?.id==='frost' && player.frostEmergencyTimer>0 ? Math.max(0,player.frostEmergencyShield||0) : 0)+(core?.id==='vengeance' ?
    Math.max(0,player.vengeanceShieldHp||0)+Math.max(0,player.vengeanceHealingShield||0) : 0);
- const hp = Math.ceil(player.hp);
- setHudText(hud.hptext,`${hp} / ${player.maxHp}${shieldHp>0?' + '+Math.ceil(shieldHp)+' SHIELD':''}`);
+}
+
+let lastShieldHp;
+function renderVitals(shieldHp=currentShieldHp()){
+ lastShieldHp=shieldHp;
+ const shield = String(Math.ceil(shieldHp));
+ setHudText(hud.hptext,`${Math.ceil(player.hp)} / ${player.maxHp}`);
  setHudWidth(hud.hpbar,player.hp/player.maxHp*100);
  hud.particlePanel.classList.toggle('low-hp',player.hp < player.maxHp * .3);
- const shieldVisible = shieldHp > 0;
- if(hud.shieldTrack.hidden === shieldVisible)hud.shieldTrack.hidden = !shieldVisible;
- if(shieldVisible){
-  setHudWidth(hud.shieldbar,shieldHp/Math.max(1,player.maxHp)*100);
-  setHudTitle(hud.shieldbar,`Shield ${Math.ceil(shieldHp)} / ${player.skillShieldMax||shieldHp} · ${(player.skillShield||0).toFixed(1)}s remaining`);
- }
+ setHudText(hud.shieldValue,shield);
+ setHudWidth(hud.shieldbar,shieldHp/Math.max(1,player.maxHp)*100);
+ const track = hud.shieldTrack;
+ const max = String(Math.max(player.maxHp,Math.ceil(shieldHp)));
+ if(track.getAttribute('aria-valuemax')!==max)track.setAttribute('aria-valuemax',max);
+ if(track.getAttribute('aria-valuenow')!==shield)track.setAttribute('aria-valuenow',shield);
  setHudText(hud.shardCountHud, String(shards));
  setHudText(hud.levelText, `LV ${level} · ${xp} / ${xpNext} XP`);
  setHudWidth(hud.xpbar, xp/xpNext*100);
@@ -206,9 +213,11 @@ function renderHud(){
   drawMinimap(radarContext,W,H,camera,player,movement,enemies,blackHole,environmentHazards,
    defenseShip,cargoRoute,objectiveNodes,keyNodes,roomType==='lockdown'?keyMaze:null);
  }
- if(hudDirty){
+ // Ward and companion timers may expire without any other HUD event.
+ const shieldHp=currentShieldHp();
+ if(hudDirty||shieldHp!==lastShieldHp){
   hudDirty = false;
-  renderVitals();
+  renderVitals(shieldHp);
  }
  renderRoomHud();
  renderAbilities();

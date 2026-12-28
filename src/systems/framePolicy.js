@@ -89,7 +89,7 @@ export function shouldSimulate(state, roomTransition, cinematic) {
 export function shouldPaint(state, elapsed, changed, active, reducedMotion) {
  if (active || changed) return true;
  if (reducedMotion) return false;
- if (state === 'worldselect') return elapsed >= 100;
+ if (state === 'worldselect' || state === 'worldloading' || state === 'cutscene') return elapsed >= 1000 / 20 - .5;
  if (state === 'start') return elapsed >= 1000 / 30 - .5;
  return false;
 }

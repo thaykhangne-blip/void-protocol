@@ -35,8 +35,32 @@ function angleFor(id,t){
  }
 }
 
+// One 80px halo per element. The same texture stretches into a beam or
+// a projectile wake without a blur filter or a per-shot gradient allocation.
+export function buildGlows(cores){
+ const glows=new Map();
+ for(const {id,color} of cores){
+  const image=document.createElement('canvas');
+  image.width=image.height=80;
+  const g=image.getContext('2d');
+  if(!g)continue;
+  const tint=id==='nova'?'#b082ff':color;
+  const light=g.createRadialGradient(40,40,0,40,40,40);
+  light.addColorStop(0,'#fffbe7');
+  light.addColorStop(.12,tint+'ef');
+  light.addColorStop(.36,tint+'80');
+  light.addColorStop(.69,tint+'28');
+  light.addColorStop(1,tint+'00');
+  g.fillStyle=light;
+  g.fillRect(0,0,80,80);
+  glows.set(id,image);
+ }
+ return glows;
+}
+
 export class CombatVisuals {
- constructor(effects){
+ constructor(effects,glows){
+  this.glows=glows;
   this.effects=effects;
   this.pool=Array.from({length:maxImpacts},()=>({}));
   this.reset();
@@ -96,6 +120,7 @@ export class CombatVisuals {
   // Keep a cast visible even if a large volley filled the pool.
   const e=this.pool[this.count<maxImpacts?this.count++:0];
   e.image=image;
+  e.id=id;
   e.x=x;
   e.y=y;
   e.age=0;
@@ -103,6 +128,16 @@ export class CombatVisuals {
   e.size=size;
   e.cast=cast;
   e.angle=(this.serial++%12)*tau/12;
+ }
+
+ glow(ctx,id,x,y,w,h,alpha){
+  const light=this.glows?.get(id);
+  if(!light||alpha<=0||w<=0||h<=0)return;
+  ctx.save();
+  ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha*=alpha*(this.reduced ? .38 : 1);
+  ctx.drawImage(light,x-w/2,y-h/2,w,h);
+  ctx.restore();
  }
 
  drawHits(ctx){
@@ -116,6 +151,8 @@ export class CombatVisuals {
    ctx.translate(e.x,e.y);
    ctx.imageSmoothingEnabled=size<e.image.height;
    ctx.globalAlpha*=(1-u*u)*(this.reduced ? .38 : e.cast ? .79 : .96);
+   const halo=size*(e.cast?1.68:1.4);
+   this.glow(ctx,e.id,0,0,halo,halo,.86*(1-u));
    if(!this.reduced)ctx.rotate(e.angle+u*(e.cast ? .78 : .32));
    drawFrame(ctx,e.image,this.reduced ? 3 : Math.min(effectFrames-1,Math.floor(u*effectFrames)),-size/2,-size/2,size);
    ctx.restore();
@@ -168,6 +205,7 @@ export class CombatVisuals {
   ctx.globalAlpha*=opacity;
   const shimmer=this.reduced ? 1 : 1+.055*Math.sin(this.time*19+x*.017);
   const h=width*shimmer;
+  this.glow(ctx,id,-width*.16,0,width*1.65,h*.88,.84);
   drawFrame(ctx,sprite,frameNumber(this.time,24,this.reduced,effectFrames),-width*effect.anchor,-h*.5,width,h);
   ctx.restore();
   return true;
@@ -210,6 +248,7 @@ export class CombatVisuals {
   ctx.rotate(Math.atan2(dy,dx));
   ctx.imageSmoothingEnabled=false;
   ctx.globalAlpha*=Math.min(1,fade*2);
+  this.glow(ctx,id,length*.5,0,length*1.48,width,.67);
   ctx.fillStyle=id==='nature'?'#6dfdac':id==='remielle'?'#ffa9db':id==='flash'?'#ffe27c':'#cbb3ff';
   ctx.fillRect(0,-1,length,2);
   ctx.fillStyle='#fffbea';

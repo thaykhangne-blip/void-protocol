@@ -25,7 +25,7 @@ test('active rooms and transitions advance and paint even with reduced motion', 
 });
 
 test('suspended screens never tick combat and repaint upon invalidation only', () => {
- for (const state of ['paused','settings','shop','levelup','evolution','cutscene','coreselect','dead']) {
+ for (const state of ['paused','settings','shop','levelup','evolution','coreselect','dead']) {
   assert.equal(shouldSimulate(state, null, null), false, state);
   assert.equal(shouldPaint(state, 10000, false, false, false), false, state);
   assert.equal(shouldPaint(state, 0, true, false, true), true, state);
@@ -35,7 +35,7 @@ test('suspended screens never tick combat and repaint upon invalidation only', (
 });
 
 test('decorative menu animations are paced separately from gameplay', () => {
- for (const [state, interval] of [['start', 1000 / 30], ['worldselect', 100]]) {
+ for (const [state, interval] of [['start', 1000 / 30], ['worldselect', 50], ['worldloading', 50], ['cutscene', 50]]) {
   assert.equal(shouldSimulate(state, null, null), false);
   assert.equal(shouldPaint(state, 16, false, false, false), false);
   assert.equal(shouldPaint(state, interval, false, false, false), true);

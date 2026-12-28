@@ -8,8 +8,8 @@ import { createIconSet } from '../src/ui/icons.js';
 import { cores } from '../src/data/cores.js';
 import { coreCue, coreSlots, preloadCoreMedia } from '../src/systems/coreMedia.js';
 
-const urls={art:'art',effects:'effects',sounds:'sfx',hazards:'hazards',drones:'drones',bosses:'bosses',horizon:'horizon',worlds:'worlds',items:'items',icons:'icons'};
-const dimensions={art:[512,256],effects:[320,320],items:[384,384],icons:[288,288],hazards:[384,144],drones:[128,64],bosses:[256,128],worlds:[256,256],horizon:[640,360]};
+const urls={casts:'casts',art:'art',effects:'effects',sounds:'sfx',hazards:'hazards',drones:'drones',bosses:'bosses',horizon:'horizon',worlds:'worlds',items:'items',icons:'icons'};
+const dimensions={casts:[512,512],art:[512,256],effects:[320,320],items:[384,384],icons:[288,288],hazards:[384,144],drones:[128,64],bosses:[256,128],worlds:[256,256],horizon:[640,360]};
 
 test('each playable core has its own atlas tile and isolated cue', () => {
  assert.deepEqual([...coreSlots].sort(), cores.map(c=>c.id).sort());
@@ -28,7 +28,7 @@ test('the static page preloads the core art, combat sprites and audio', async ()
  const html = (await read('index.html')).toString();
  const paths={coreAtlas:'cores/cores.webp',combatAtlas:'cores/combat.webp',coreSounds:'cores/cores.mp3',
   itemAtlas:'pixel/items.webp',iconAtlas:'pixel/icons.webp',
-  titleArt:'pixel/horizon.webp',worldAtlas:'pixel/worlds.webp',hazardAtlas:'pixel/hazards.webp',droneAtlas:'pixel/drones.webp',bossAtlas:'pixel/bosses.webp'};
+  titleArt:'pixel/horizon.webp',worldAtlas:'pixel/worlds.webp',castAtlas:'pixel/casts.webp',hazardAtlas:'pixel/hazards.webp',droneAtlas:'pixel/drones.webp',bossAtlas:'pixel/bosses.webp'};
  for(const [id,file] of Object.entries(paths)){
   const path='assets/'+file;
   assert.ok(html.includes('id="'+id+'" href="'+path));
@@ -81,11 +81,12 @@ test('preload waits for sound and caches every portrait, body, projectile and im
  const progress=[];
  const ready=preloadCoreMedia(urls,(n, name)=>progress.push([n,name]));
  await new Promise(resolve=>setImmediate(resolve));
- assert.deepEqual(progress.map(p=>p[1]).sort(),['bosses','drones','effects','graphics','hazards','horizon','icons','items','worlds']);
+ assert.deepEqual(progress.map(p=>p[1]).sort(),['bosses','casts','drones','effects','graphics','hazards','horizon','icons','items','worlds']);
  release(audio);
  const bank=await ready;
  assert.equal(bank.sounds,audio);
- assert.deepEqual(progress[9],[10,'sounds']);
+ assert.deepEqual(progress[10],[11,'sounds']);
+ assert.equal(bank.casts.naturalWidth,512);
  assert.equal(bank.hazards.naturalWidth,384);
  assert.equal(bank.drones.size,8);
  assert.equal(bank.bosses.length,8);

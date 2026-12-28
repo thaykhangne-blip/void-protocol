@@ -48,7 +48,7 @@ function start(resumeSavedRun=false){
  if(!resumeSavedRun)saveData.totalRuns=(saveData.totalRuns||0)+1;
  persist();player=newPlayer();resetCompanionCombatRuntime();bullets=[];lasers=[];lightningArcs=[];enemyShots=[];enemies=[];particles=[];damageTexts=[];xpDrops=[];portals=[];blackHole=null;
  room=checkpoint?Math.max(1,Math.min(world().rooms,Number(checkpoint.room)||1)):1;cleared=checkpoint?Math.max(0,Number(checkpoint.cleared)||room-1):0;
- kills=0;energy=0;shards=0;level=1;xp=0;xpNext=30;levelUpsPending=0;coreEvolutionQueue=[];pendingPortalReveal=false;pendingWorldComplete=false;pendingTutorialAdvance=false;stageXpEarned=0;stageXpCap=24;dash=0;dashCooldown=0;dashTrails=[];shopVisits=0;ultFx=[];skillMissiles=[];skillFx=[];ultLevel=0;ultCastFlash=0;build=[];core=null;element=null;
+ kills=0;energy=0;shards=0;level=1;xp=0;xpNext=30;levelUpsPending=0;coreEvolutionQueue=[];pendingPortalReveal=false;pendingWorldComplete=false;pendingTutorialAdvance=false;stageXpEarned=0;stageXpCap=24;dash=0;dashCooldown=0;dashTrails=[];shopVisits=0;ultFx=[];skillMissiles=[];skillFx=[];ultLevel=0;build=[];core=null;element=null;
  roomPlan=checkpoint?.runState?.roomPlan?.length?checkpoint.runState.roomPlan:makeRoomPlan();
  const saved=checkpoint?.runState;
  if(saved&&saved.coreId&&Array.isArray(saved.build)&&saved.player&&typeof saved.player==='object'){

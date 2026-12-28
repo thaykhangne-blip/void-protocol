@@ -235,19 +235,18 @@ function useCoreSkill(){if(state==='paused'&&pausedFrom==='playing'&&player&&cor
  if(core.id==='vengeance'){
   const bloodCost=Math.round(player.hp*.30);player.hp=Math.max(1,player.hp-bloodCost);player.bloodlettingTimer=12;player.skillActive=12;player.skillCooldown=16*cooldownFactor();
   const shieldRequested=Math.round(player.maxHp*.30*1.30);const shieldGain=grantVengeanceShield(shieldRequested);player.vengeanceShieldCap=player.vengeanceShieldHp;player.vengeanceShieldDuration=Math.max(player.vengeanceShieldDuration||0,12);
-  burst(player.x,player.y,'#ff304f',28);burst(player.x,player.y,'#ff9baf',14);skillFx.push({type:'bloodletting',x:player.x,y:player.y,life:1,max:1,radius:player.r+48,color:'#ff304f'});notify(`CRIMSON SURGE · -${bloodCost} HP · +${shieldGain} PERMANENT SHIELD · AUTO ATTACK +${Math.round(25+50*(1-player.hp/player.maxHp))}% · 12s`);updateUI();
+  burst(player.x,player.y,'#ff304f',28);burst(player.x,player.y,'#ff9baf',14);notify(`CRIMSON SURGE · -${bloodCost} HP · +${shieldGain} PERMANENT SHIELD · AUTO ATTACK +${Math.round(25+50*(1-player.hp/player.maxHp))}% · 12s`);updateUI();
  }
  else if(core.id==='elemental'){
   player.elementalEmpowerTimer=10;burst(player.x,player.y,'#ffffff',26);
   for(let i=0;i<ELEMENTAL_CORE_ELEMENTS.length;i++){
    const prism=ELEMENTAL_CORE_ELEMENTS[i],angle=i*Math.PI*2/ELEMENTAL_CORE_ELEMENTS.length;
    burst(player.x+Math.cos(angle)*16,player.y+Math.sin(angle)*16,prism.color,10);
-   skillFx.push({type:'prismConvergence',x:player.x,y:player.y,life:.62,max:.62,radius:38+i*10,color:prism.color,elementIndex:i});
   }
   notify('ELEMENTAL CONVERGENCE ACTIVE · 10s · ELEMENTAL ATTACKS EMPOWERED');
  }
  else if(core.id==='ember'){burst(player.x,player.y,'#ff9a36',24);notify(`RING OF FIRE · ${player.skillActive.toFixed(1)}s`);}
- else if(core.id==='frost'){player.skillActive=12+(player.frostSkillRelic||0)*.7;player.frostEmpowerTimer=player.skillActive;player.frostBaseFireRate=player.fireRate;player.fireRate*=1.65;skillFx.push({type:'crystalAscendancy',x:player.x,y:player.y,life:player.skillActive,max:player.skillActive,radius:player.r+34+lv*3,color:'#a8f4ff'});burst(player.x,player.y,'#e8fdff',24);notify(`CRYSTAL ASCENDANCY · +65% ATK SPEED · EMPOWERED CRYSTAL ARROWS · ${player.skillActive.toFixed(1)}s`);}
+ else if(core.id==='frost'){player.skillActive=12+(player.frostSkillRelic||0)*.7;player.frostEmpowerTimer=player.skillActive;player.frostBaseFireRate=player.fireRate;player.fireRate*=1.65;burst(player.x,player.y,'#e8fdff',24);notify(`CRYSTAL ASCENDANCY · +65% ATK SPEED · EMPOWERED CRYSTAL ARROWS · ${player.skillActive.toFixed(1)}s`);}
  else if(core.id==='nature'){const droneCap=player.natureDroneCap||2;player.natureDroneCharges--;player.natureDroneChargeTimer=player.natureDroneCharges<Math.min(2,droneCap)?12:0;const haveSupport=natureDrones.some(d=>d.type==='support'&&d.hp>0);const type=haveSupport?'dps':'support';natureDrones.push({type,x:player.x+(type==='support'?-20:20),y:player.y-16,hp:type==='support'?42:34,maxHp:type==='support'?42:34,angle:rand(0,6.28),attackTimer:.25,healTimer:1,life:Infinity,boost:0});player.natureDrones=natureDrones;burst(player.x,player.y,'#70e58a',14);notify(type==='support'?'SUPPORT DRONE DEPLOYED':'DPS DRONE DEPLOYED');}else if(core.id==='flash'){const stunDuration=(2.8+lv*.45)*(1+(player.flashStunDurationBonus||0));const targets=enemies.filter(e=>e.hp>0).sort((a,b)=>dist(player,a)-dist(player,b)).slice(0,3);for(const e of targets){addLightningArc(player,e);e.stunned=Math.max(e.stunned||0,stunDuration);e.stunDamageTaken=1.25;applyDamage(e,player.damage*(.72+lv*.12),'#ffe875',true,'STATIC SHOCK');burst(e.x,e.y,'#fff8c2',12);skillFx.push({type:'flashStun',x:e.x,y:e.y,life:stunDuration,max:stunDuration,radius:e.r+10,color:'#ffe875'});}notify(`STATIC SHOCK · ${targets.length} ENEMIES STUNNED · +35% DAMAGE TAKEN`);}
  else if(core.id==='remielle'){player.phaseFlowTick=.12;player.inv=Math.max(player.inv,.25);player.phaseFlowBaseCrit=null;player.phaseFlowBaseRate=player.fireRate;player.phaseFlowBaseSpeed=null;player.phaseFlowCritBonus=0;player.fireRate*=1.25;player.skillShield=player.skillActive;player.skillShieldMax=Math.round(player.maxHp*.25);player.skillShieldHp=player.skillShieldMax;burst(player.x,player.y,'#ff9ed8',22);notify(`AURALIS · DAYBREAK WALTZ · ATK Speed +25% · FLY SPEED +25% · SHIELD ${player.skillShieldMax}`,2);}
  else if(core.id==='nova'){
@@ -258,15 +257,13 @@ function useCoreSkill(){if(state==='paused'&&pausedFrom==='playing'&&player&&cor
  notify('AETHER · EVENT HORIZON · 5s STASIS → 4s MOVING SINGULARITY → COLLAPSE',2);}
  updateUI();}
 
-function updateCoreSkill(dt){if(!player||!core)return;clampVengeanceShields();player.frostEmergencyCooldown=Math.max(0,(player.frostEmergencyCooldown||0)-dt);player.frostEmergencyTimer=Math.max(0,(player.frostEmergencyTimer||0)-dt);if(player.frostEmergencyTimer<=0)player.frostEmergencyShield=0;player.frostEmpowerTimer=Math.max(0,(player.frostEmpowerTimer||0)-dt);if(player.skillCooldown>0)player.skillCooldown=Math.max(0,player.skillCooldown-dt);if(core.id==='elemental'&&(player.elementalEmpowerTimer||0)>0)player.elementalEmpowerTimer=Math.max(0,player.elementalEmpowerTimer-dt);if(player.skillActive>0){player.skillActive=Math.max(0,player.skillActive-dt);if(player.skillActive===0&&core.id==='vengeance'&&(player.bloodlettingMaxHpPenalty||0)>0){player.maxHp+=player.bloodlettingMaxHpPenalty;player.bloodlettingMaxHpPenalty=0;player.bloodlettingTimer=0;player.hp=Math.min(player.hp,player.maxHp);burst(player.x,player.y,'#ff304f',12);notify('BLOODLETTING ENDED · Max HP RESTORED');updateUI();}if(player.skillActive===0&&player.phaseFlowBaseRate!==null&&player.phaseFlowBaseRate!==undefined){restorePhaseFlowStats();updateUI();}if(player.skillActive===0&&core.id==='frost'&&player.frostBaseFireRate!==undefined){player.fireRate=player.frostBaseFireRate;delete player.frostBaseFireRate;updateUI();}if(core.id==='ember'){player.skillRingTick-=dt;if(player.skillRingTick<=0){player.skillRingTick=.48;const radius=emberRadius(player);for(const e of enemies){if(e.hp>0&&dist(player,e)<radius+e.r){applyDamage(e,player.damage*(.62+(player.skillLevel||0)*.20)*(1+(player.emberSkillRelic||0)*.22),'#ff9c65',false,'FIRE RING');e.burn=Math.max(e.burn||0,1.5);e.burnDps=Math.max(e.burnDps||0,(8+(player.skillLevel||0)*3+(player.emberSkillRelic||0)*4)*(player.burnMult||1));e.burnFx=0;e.burnTick=0;}}if(blackHole&&dist(player,blackHole)<radius+blackHole.r)applyDamage(blackHole,player.damage*(.42+(player.skillLevel||0)*.12)*(1+(player.emberSkillRelic||0)*.22),'#ff9c65',false,'FIRE RING');}}else if(core.id==='remielle'){player.phaseFlowTick=(player.phaseFlowTick||0)-dt;if(player.phaseFlowTick<=0){const baseInterval=Math.max(.20,.42-(player.skillLevel||0)*.035);const upgradedInterval=baseInterval*(1-(player.phaseFlowCadence||0)*.12);player.phaseFlowTick=upgradedInterval;const strikes=1+Math.min(3,player.phaseFlowExtraStrikes||0);for(let strike=0;strike<strikes;strike++)firePhaseFlowAttack(strikes>1?`PRISM FLIGHT ${strike+1}/${strikes}`:'PRISM FLIGHT');}}}if(core.id==='frost'&&(player.skillActive||0)>0){player.frostFieldTick=(player.frostFieldTick||0)-dt;if(player.frostFieldTick<=0){player.frostFieldTick=.45;const radius=92+(player.skillLevel||0)*10+(player.frostSkillRelic||0)*8;for(const e of enemies){if(e.hp>0&&dist(player,e)<radius+e.r){e.frostStacks=Math.min(4,(e.frostStacks||0)+1);e.slow=Math.max(e.slow||0,player.frostSlowDuration||1.6);e.iced=true;burst(e.x,e.y,'#8cecff',3);}}skillFx.push({type:'frostPulse',x:player.x,y:player.y,life:.22,max:.22,radius,color:'#8cecff'});}}if(core.id==='flash'&&(player.skillActive||0)>0){player.flashLinkTimer=Math.max(0,(player.flashLinkTimer||0)-dt);for(const e of enemies){if(e.flashLinkedUntil>0)e.flashLinkedUntil=Math.max(0,e.flashLinkedUntil-dt)}if(player.flashLinkTimer<=0)player.flashLinkTargets=[];}if((player.flashFieldTimer||0)>0){player.flashFieldTimer=Math.max(0,player.flashFieldTimer-dt);player.flashFieldTick=(player.flashFieldTick||0)-dt;if(player.flashFieldTick<=0){player.flashFieldTick=.62/(player.flashQSpeed||1);const target=pick(enemies.filter(e=>e.hp>0));if(target){const strikeDmg=player.damage*(.72+(player.ultLevel||0)*.12)*(player.flashFieldPower||1);addLightningArc({x:target.x,y:0},{x:target.x,y:target.y});applyDamage(target,strikeDmg,'#ffe875',true,'THUNDERFIELD');burst(target.x,target.y,'#fff6a8',9);const nearby=enemies.filter(e=>e!==target&&e.hp>0&&dist(e,target)<155).sort((a,b)=>dist(a,target)-dist(b,target)).slice(0,2);for(const e of nearby){addLightningArc(target,e);applyDamage(e,strikeDmg*.48,'#ffe875',false,'THUNDERFIELD CHAIN');burst(e.x,e.y,'#fff6a8',5)}}}}if((player.frostStormTimer||0)>0){
+function updateCoreSkill(dt){if(!player||!core)return;clampVengeanceShields();player.frostEmergencyCooldown=Math.max(0,(player.frostEmergencyCooldown||0)-dt);player.frostEmergencyTimer=Math.max(0,(player.frostEmergencyTimer||0)-dt);if(player.frostEmergencyTimer<=0)player.frostEmergencyShield=0;player.frostEmpowerTimer=Math.max(0,(player.frostEmpowerTimer||0)-dt);if(player.skillCooldown>0)player.skillCooldown=Math.max(0,player.skillCooldown-dt);if(core.id==='elemental'&&(player.elementalEmpowerTimer||0)>0)player.elementalEmpowerTimer=Math.max(0,player.elementalEmpowerTimer-dt);if(player.skillActive>0){player.skillActive=Math.max(0,player.skillActive-dt);if(player.skillActive===0&&core.id==='vengeance'&&(player.bloodlettingMaxHpPenalty||0)>0){player.maxHp+=player.bloodlettingMaxHpPenalty;player.bloodlettingMaxHpPenalty=0;player.bloodlettingTimer=0;player.hp=Math.min(player.hp,player.maxHp);burst(player.x,player.y,'#ff304f',12);notify('BLOODLETTING ENDED · Max HP RESTORED');updateUI();}if(player.skillActive===0&&player.phaseFlowBaseRate!==null&&player.phaseFlowBaseRate!==undefined){restorePhaseFlowStats();updateUI();}if(player.skillActive===0&&core.id==='frost'&&player.frostBaseFireRate!==undefined){player.fireRate=player.frostBaseFireRate;delete player.frostBaseFireRate;updateUI();}if(core.id==='ember'){player.skillRingTick-=dt;if(player.skillRingTick<=0){player.skillRingTick=.48;const radius=emberRadius(player);for(const e of enemies){if(e.hp>0&&dist(player,e)<radius+e.r){applyDamage(e,player.damage*(.62+(player.skillLevel||0)*.20)*(1+(player.emberSkillRelic||0)*.22),'#ff9c65',false,'FIRE RING');e.burn=Math.max(e.burn||0,1.5);e.burnDps=Math.max(e.burnDps||0,(8+(player.skillLevel||0)*3+(player.emberSkillRelic||0)*4)*(player.burnMult||1));e.burnFx=0;e.burnTick=0;}}if(blackHole&&dist(player,blackHole)<radius+blackHole.r)applyDamage(blackHole,player.damage*(.42+(player.skillLevel||0)*.12)*(1+(player.emberSkillRelic||0)*.22),'#ff9c65',false,'FIRE RING');}}else if(core.id==='remielle'){player.phaseFlowTick=(player.phaseFlowTick||0)-dt;if(player.phaseFlowTick<=0){const baseInterval=Math.max(.20,.42-(player.skillLevel||0)*.035);const upgradedInterval=baseInterval*(1-(player.phaseFlowCadence||0)*.12);player.phaseFlowTick=upgradedInterval;const strikes=1+Math.min(3,player.phaseFlowExtraStrikes||0);for(let strike=0;strike<strikes;strike++)firePhaseFlowAttack(strikes>1?`PRISM FLIGHT ${strike+1}/${strikes}`:'PRISM FLIGHT');}}}if(core.id==='frost'&&(player.skillActive||0)>0){player.frostFieldTick=(player.frostFieldTick||0)-dt;if(player.frostFieldTick<=0){player.frostFieldTick=.45;const radius=92+(player.skillLevel||0)*10+(player.frostSkillRelic||0)*8;for(const e of enemies){if(e.hp>0&&dist(player,e)<radius+e.r){e.frostStacks=Math.min(4,(e.frostStacks||0)+1);e.slow=Math.max(e.slow||0,player.frostSlowDuration||1.6);e.iced=true;burst(e.x,e.y,'#8cecff',3);}}skillFx.push({type:'frostPulse',x:player.x,y:player.y,life:.22,max:.22,radius,color:'#8cecff'});}}if(core.id==='flash'&&(player.skillActive||0)>0){player.flashLinkTimer=Math.max(0,(player.flashLinkTimer||0)-dt);for(const e of enemies){if(e.flashLinkedUntil>0)e.flashLinkedUntil=Math.max(0,e.flashLinkedUntil-dt)}if(player.flashLinkTimer<=0)player.flashLinkTargets=[];}if((player.flashFieldTimer||0)>0){player.flashFieldTimer=Math.max(0,player.flashFieldTimer-dt);player.flashFieldTick=(player.flashFieldTick||0)-dt;if(player.flashFieldTick<=0){player.flashFieldTick=.62/(player.flashQSpeed||1);const target=pick(enemies.filter(e=>e.hp>0));if(target){const strikeDmg=player.damage*(.72+(player.ultLevel||0)*.12)*(player.flashFieldPower||1);skillFx.push({type:'thunderStrike',x:target.x,y:target.y,life:.36,max:.36});addLightningArc({x:target.x,y:0},{x:target.x,y:target.y});applyDamage(target,strikeDmg,'#ffe875',true,'THUNDERFIELD');burst(target.x,target.y,'#fff6a8',9);const nearby=enemies.filter(e=>e!==target&&e.hp>0&&dist(e,target)<155).sort((a,b)=>dist(a,target)-dist(b,target)).slice(0,2);for(const e of nearby){addLightningArc(target,e);applyDamage(e,strikeDmg*.48,'#ffe875',false,'THUNDERFIELD CHAIN');burst(e.x,e.y,'#fff6a8',5)}}}}if((player.frostStormTimer||0)>0){
  const frostUltRange=Math.max(W,H)*.8;
  player.frostStormTimer=Math.max(0,player.frostStormTimer-dt);
  player.frostIcicleAngle=(player.frostIcicleAngle||0)+dt*3.8;
- const orbit=[];
  for(let i=0;i<6;i++){
   const angle=player.frostIcicleAngle+i*Math.PI/3;
   const ix=player.x+Math.cos(angle)*82,iy=player.y+Math.sin(angle)*62;
-  orbit.push({x:ix,y:iy});
   for(const e of enemies){
    if(e.hp>0&&dist({x:ix,y:iy},e)<=(e.r||8)+15){
     e.frostQMarked=true;e.frozen=Math.max(e.frozen||0,8);e.slow=Math.max(e.slow||0,8);e.iced=true;
@@ -276,7 +273,6 @@ function updateCoreSkill(dt){if(!player||!core)return;clampVengeanceShields();pl
    blackHole.frostQMarked=true;blackHole.frozen=Math.max(blackHole.frozen||0,8);
   }
  }
- skillFx.push({type:'frostIcicleOrbit',x:player.x,y:player.y,angle:player.frostIcicleAngle,life:.06,max:.06,radius:82});
  if(player.frostStormTimer<=0){
   const finisher=player.damage*(2.2+(player.ultLevel||0)*.35)*(player.frostStormPower||1);
   let hitCount=0;
@@ -292,7 +288,7 @@ function updateCoreSkill(dt){if(!player||!core)return;clampVengeanceShields();pl
    applyDamage(blackHole,finisher*(frozen?1.5:1),'#e8fdff',false,'GLACIAL CATASTROPHE');
    blackHole.frostQMarked=false;burst(blackHole.x,blackHole.y,'#e8fdff',32);
   }
-  skillFx.push({type:'snowstorm',x:player.x,y:player.y,life:.9,max:.9,radius:frostUltRange,color:'#8cecff'});
+  skillFx.push({type:'frostShatter',x:player.x,y:player.y,life:.9,max:.9,radius:Math.min(380,frostUltRange)});
   burst(player.x,player.y,'#e8fdff',64);
   notify(`GLACIAL CATASTROPHE · GLOBAL BURST · ${hitCount} ENEMIES HIT`);
  }
@@ -368,91 +364,19 @@ compactEffectsByLife(skillFx);
  for(const m of skillMissiles){m.life-=dt;let target=m.targetCore&&blackHole&&!blackHole.inactive&&blackHole.hp>0?blackHole:(m.targetRef&&m.targetRef.hp>0?m.targetRef:(m.targetId!=null?enemies.find(e=>e.hp>0&&e.id===m.targetId):null));if(!target&&!m.targetCore){let nearest=null,nearestDistance=Infinity;for(const e of enemies){if(e.hp<=0)continue;const d=dist(m,e);if(d<nearestDistance){nearestDistance=d;nearest=e;}}target=nearest;if(target){m.targetId=target.id??null;m.targetRef=target;}}if(!target&&blackHole&&!blackHole.inactive&&blackHole.hp>0)target=blackHole;if(target){const dx=target.x-m.x,dy=target.y-m.y,d=Math.hypot(dx,dy)||1,turn=Math.min(1,dt*6.5);const tx=dx/d*m.speed,ty=dy/d*m.speed;m.vx+=(tx-m.vx)*turn;m.vy+=(ty-m.vy)*turn;m.x+=m.vx*dt;m.y+=m.vy*dt;if(d<target.r+m.r+5){const crit=!m.voidWeaponSeed&&!m.lightFeather&&Math.random()<(m.critChance??0.25);const missileDamage=m.damage*(crit?Math.max(1.8,player.critDamage||1.8):1);applyDamage(target,missileDamage,m.color||'#ffb84d',false,crit?(m.elementalMissile?'ELEMENTAL NOVA CRIT':m.lightFeather?'DAWN FEATHER CRIT':'HOMING CRIT'):(m.elementalMissile?'ELEMENTAL NOVA':m.lightFeather?'DAWN FEATHER':m.voidWeaponSeed?'PREDATORY BLOOM':'HOMING'));burst(m.x,m.y,crit?'#fff0a8':(m.color||'#ffb84d'),crit?12:7);if(m.voidWeaponSeed&&m.voidWeaponSeedSplash){for(const nearby of enemies){if(nearby!==target&&nearby.hp>0&&dist(nearby,target)<=76){applyDamage(nearby,missileDamage*.5,'#70e58a',false,'PREDATORY BLOOM SPLASH');burst(nearby.x,nearby.y,'#aaffb2',5);}}if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&target!==blackHole&&dist(blackHole,target)<=76)applyDamage(blackHole,missileDamage*.5,'#70e58a',false,'PREDATORY BLOOM SPLASH');}if(m.lightFeather&&(m.extraPierce||0)>0){m.hitTargets=m.hitTargets||[];m.hitTargets.push(target===blackHole?'core':(target.id??target));let next=null,nextDistance=220;for(const e of enemies){if(e.hp<=0||m.hitTargets.includes(e.id)||e===target)continue;const d=dist(e,m);if(d<nextDistance){nextDistance=d;next=e;}}if(next){m.targetRef=next;m.targetId=next.id??null;m.targetCore=next===blackHole;m.x=target.x;m.y=target.y;m.life=Math.max(m.life,.1);m.extraPierce--;continue;}}m.life=0;}}else{m.x+=m.vx*dt;m.y+=m.vy*dt;}}
  skillMissiles=skillMissiles.filter(m=>m.life>0&&m.x>-20&&m.x<W+20&&m.y>-20&&m.y<H+20);if(core.id==='frost'||core.id==='remielle')updateUI();}
 
-let ultimateCinematic=null,ultimateCosmicRaf=0;
-function startUltimateCosmicParticles(overlay,accent){
- let canvas=overlay.querySelector('canvas');
- if(!canvas){canvas=document.createElement('canvas');Object.assign(canvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%'});overlay.appendChild(canvas);}
- const ctx=canvas.getContext('2d');if(!ctx)return;
- const size=canvasSize(innerWidth,innerHeight,1);
- if(canvas.width!==size.width||canvas.height!==size.height){
-  canvas.width=size.width;
-  canvas.height=size.height;
- }
- ctx.setTransform(size.width/innerWidth,0,0,size.height/innerHeight,0,0);
- const w=()=>innerWidth,h=()=>innerHeight,cx=()=>w()/2,cy=()=>h()/2;
- const particles=Array.from({length:155},()=>({x:Math.random()*w(),y:Math.random()*h(),vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,size:.35+Math.random()*1.35,tw:Math.random()*Math.PI*2,alpha:.25+Math.random()*.65,streak:Math.random()<.14}));
- const nebula=Array.from({length:7},()=>({x:Math.random()*w(),y:Math.random()*h(),r:45+Math.random()*120,a:.018+Math.random()*.035,phase:Math.random()*6.28}));
- let start=performance.now(),last=start;
- const frame=now=>{
-  if(!ultimateCinematic||!overlay.isConnected){ultimateCosmicRaf=0;return;}
-  const elapsed=now-start,dt=Math.min(2,(now-last)/16.67);last=now;
-  ctx.clearRect(0,0,w(),h());
-  // Narrow, restrained edge bloom; most of the frame stays dark and readable.
-  const edge=ctx.createRadialGradient(cx(),cy(),Math.min(w(),h())*.34,cx(),cy(),Math.max(w(),h())*.78);
-  edge.addColorStop(0,'rgba(0,0,0,0)');edge.addColorStop(.72,accent+'08');edge.addColorStop(1,accent+'20');
-  ctx.fillStyle=edge;ctx.fillRect(0,0,w(),h());
-  // Faint nebula clouds, blurred and slow-moving rather than a solid colored wash.
-  for(const n of nebula){
-   n.phase+=.002*dt;
-   const g=ctx.createRadialGradient(n.x+Math.sin(n.phase)*10,n.y+Math.cos(n.phase)*8,0,n.x,n.y,n.r);
-   g.addColorStop(0,accent+'0a');g.addColorStop(1,accent+'00');
-   ctx.fillStyle=g;ctx.fillRect(n.x-n.r,n.y-n.r,n.r*2,n.r*2);
-  }
-  for(const p of particles){
-   p.x+=p.vx*dt;p.y+=p.vy*dt;
-   if(p.x<0)p.x=w();if(p.x>w())p.x=0;if(p.y<0)p.y=h();if(p.y>h())p.y=0;
-   const twinkle=.45+.55*(.5+.5*Math.sin(elapsed*.004+p.tw));
-   ctx.globalAlpha=p.alpha*twinkle;
-   if(p.streak){
-    ctx.strokeStyle=accent;ctx.lineWidth=.45;
-    ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*26,p.y-p.vy*26);ctx.stroke();
-   }
-   // White-hot stars with only a subtle accent tint.
-   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
-   if(p.size>1.25&&twinkle>.82){
-    ctx.globalAlpha*=.45;ctx.strokeStyle=accent;ctx.lineWidth=.45;
-    ctx.beginPath();ctx.moveTo(p.x-p.size*2.4,p.y);ctx.lineTo(p.x+p.size*2.4,p.y);ctx.moveTo(p.x,p.y-p.size*2.4);ctx.lineTo(p.x,p.y+p.size*2.4);ctx.stroke();
-   }
-  }
-  // Sparse, hairline orbital traces instead of large graphic ellipses.
-  ctx.globalAlpha=.09;ctx.strokeStyle=accent;ctx.lineWidth=.65;
-  ctx.beginPath();ctx.ellipse(cx(),cy(),w()*.2,h()*.145,-.16+Math.sin(elapsed*.0003)*.025,.15,Math.PI*1.55);ctx.stroke();
-  ctx.beginPath();ctx.ellipse(cx(),cy(),w()*.27,h()*.19,.24+Math.sin(elapsed*.00025)*.02,3.4,Math.PI*2.02);ctx.stroke();
-  ctx.globalAlpha=1;
-  if(elapsed<1900)ultimateCosmicRaf=requestAnimationFrame(frame);else{ctx.clearRect(0,0,w(),h());ultimateCosmicRaf=0;}
- };
- if(ultimateCosmicRaf)cancelAnimationFrame(ultimateCosmicRaf);
- ultimateCosmicRaf=requestAnimationFrame(frame);
-}
+let ultimateCinematic=null;
 function castUltimate(){
  if(state!=='playing'||!player||!core)return;
  if(energy<100){indicateUnavailable(hud.ultimateHud);return;}
  if(ultimateCinematic)return;
- const accent=core.color||'#72f6ff';
- ultimateCinematic={timer:1.7,duration:1.7,color:accent};
- if(reducedMotion.matches)return;
- let overlay=$('ultimateCinematicOverlay');
- if(!overlay){
-  overlay=document.createElement('div');overlay.id='ultimateCinematicOverlay';
-  Object.assign(overlay.style,{position:'fixed',inset:'0',zIndex:'9999',pointerEvents:'none',opacity:'0',overflow:'hidden',transition:'opacity 1.7s ease',boxShadow:'inset 0 0 0 0 '+accent});
-  document.body.appendChild(overlay);
- }
- overlay.style.background='radial-gradient(ellipse at center, '+accent+'12 0%, transparent 58%)';
- overlay.style.boxShadow='inset 0 0 48px 8px '+accent+'88, inset 0 0 92px 18px '+accent+'22';
- overlay.style.opacity='1';
- startUltimateCosmicParticles(overlay,accent);
+ ultimateCinematic={timer:1.7,duration:1.7};
 }
-function endUltimateCinematic(){
- const overlay=$('ultimateCinematicOverlay');
- if(overlay){overlay.style.opacity='0';overlay.style.boxShadow='inset 0 0 0 0 transparent';overlay.style.background='';const particleCanvas=overlay.querySelector('canvas');if(particleCanvas){const pctx=particleCanvas.getContext('2d');pctx&&pctx.clearRect(0,0,particleCanvas.width,particleCanvas.height);}}
- if(ultimateCosmicRaf){cancelAnimationFrame(ultimateCosmicRaf);ultimateCosmicRaf=0;}
- ultimateCinematic=null;
-}
+function endUltimateCinematic(){ultimateCinematic=null;}
 function resolveUltimateCast(){
  if(state!=='playing'||!player||!core)return;
  const minimum=100;
  if(energy<minimum){indicateUnavailable(hud.ultimateHud);return;}
- playCoreSound(core.id,'ultimate');const spent=energy;energy=Math.min(100,(player.afterglowCapacitor||0)*8);const lv=ultLevel,energyPower=(.65+spent/100)*(1+lv*.18),center={x:player.x,y:player.y},ultRange=Math.min(520,Math.max(340,Math.min(W,H)*.55));const inUltRange=target=>!!target&&dist(center,target)<=ultRange+(target.r||0);ultCastFlash=reducedMotion.matches?0:.55;
+ playCoreSound(core.id,'ultimate');const spent=energy;energy=Math.min(100,(player.afterglowCapacitor||0)*8);const lv=ultLevel,energyPower=(.65+spent/100)*(1+lv*.18),center={x:player.x,y:player.y},ultRange=Math.min(520,Math.max(340,Math.min(W,H)*.55));const inUltRange=target=>!!target&&dist(center,target)<=ultRange+(target.r||0);
  combatVisuals.cast(core.id,player,true,ultRange);
  const fxColor=core.id==='ember'?'#ff9c65':core.id==='frost'?'#8cecff':core.id==='remielle'?'#ff9ed8':'#c18aff';
  if(core.id==='ember'){
@@ -461,7 +385,7 @@ function resolveUltimateCast(){
    if(blackHole&&inUltRange(blackHole)){applyDamage(blackHole,dmg*.8,'#ff9c65',true,'FLARE');burst(blackHole.x,blackHole.y,'#ff9a36',22)}
    notify(`SOLAR FLARE · ${spent} ENERGY CONSUMED`);
  }else if(core.id==='frost'){
-   const tickDmg=player.damage*(.34+lv*.08)*energyPower;player.frostStormTimer=8;player.frostStormTick=0;player.frostQMarkedIds=[];player.frostIcicleTick=0;player.frostIcicleAngle=0;player.frostStormPower=energyPower;player.ultLevel=lv;player.inv=Math.max(player.inv,.45);burst(player.x,player.y,'#8cecff',42);burst(player.x,player.y,'#e8fdff',24);skillFx.push({type:'snowstorm',x:player.x,y:player.y,life:8,max:8,radius:ultRange,color:'#8cecff'});
+   const tickDmg=player.damage*(.34+lv*.08)*energyPower;player.frostStormTimer=8;player.frostStormTick=0;player.frostQMarkedIds=[];player.frostIcicleTick=0;player.frostIcicleAngle=0;player.frostStormPower=energyPower;player.ultLevel=lv;player.inv=Math.max(player.inv,.45);burst(player.x,player.y,'#8cecff',42);burst(player.x,player.y,'#e8fdff',24);
    // A separate immediate instance makes the singular core/boss feel the storm's heavier impact.
    if(blackHole&&!blackHole.inactive&&blackHole.hp>0)applyDamage(blackHole,tickDmg,'#dffbff',true,'SNOWSTORM IMPACT');
    notify(`SNOWSTORM · 8s DAMAGE OVER TIME · THEN GLOBAL FREEZE · ${spent} ENERGY CONSUMED`);
@@ -483,12 +407,12 @@ function resolveUltimateCast(){
    if((player.natureUltBuffTimer||0)>0){player.damage/=player.natureUltDamageMult||1;player.fireRate/=player.natureUltRateMult||1;}player.natureOverdrive=12+(player.natureOverdriveBonus||0);player.natureUltBuffTimer=12;player.natureUltDamageMult=1.30;player.natureUltRateMult=1.25;player.natureUltHealMult=1.75;player.damage*=player.natureUltDamageMult;player.fireRate*=player.natureUltRateMult;
    notify(`VERDANT OVERDRIVE · GLOBAL DAMAGE ·  +30% ATK · +25% ATK Speed · +75% HEALING · 12s`);
  }else if(core.id==='vengeance'){
-   const missing=1-Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp)));const shieldRequested=Math.round(player.maxHp*(.50+.50*missing)*1.30);const shieldGain=grantVengeanceShield(shieldRequested);player.vengeanceShieldCap=player.vengeanceShieldHp;player.vengeanceShieldDuration=Math.max(player.vengeanceShieldDuration||0,14);player.vengeanceUltTimer=14;player.vengeanceShieldRegenTimer=1;burst(player.x,player.y,'#ff304f',34);burst(player.x,player.y,'#ffb3c0',18);skillFx.push({type:'vengeanceRampage',x:player.x,y:player.y,life:14,max:14,radius:player.r+36,color:'#ff304f'});notify(`SANGUINE RAMPAGE · +${shieldGain} PERMANENT SHIELD ·  +6.5% MAX HP SHIELD / SECOND · 14s`);updateUI();
+   const missing=1-Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp)));const shieldRequested=Math.round(player.maxHp*(.50+.50*missing)*1.30);const shieldGain=grantVengeanceShield(shieldRequested);player.vengeanceShieldCap=player.vengeanceShieldHp;player.vengeanceShieldDuration=Math.max(player.vengeanceShieldDuration||0,14);player.vengeanceUltTimer=14;player.vengeanceShieldRegenTimer=1;burst(player.x,player.y,'#ff304f',34);burst(player.x,player.y,'#ffb3c0',18);notify(`SANGUINE RAMPAGE · +${shieldGain} PERMANENT SHIELD ·  +6.5% MAX HP SHIELD / SECOND · 14s`);updateUI();
  }else if(core.id==='flash'){player.flashFieldTimer=10;player.flashFieldTick=0;player.flashFieldPower=energyPower;player.inv=Math.max(player.inv,.35);burst(player.x,player.y,'#fff6a8',34);notify(`THUNDERFIELD · PERIODIC LIGHTNING STRIKES · 10s · ${spent} ENERGY CONSUMED`);
  }else if(core.id==='elemental'){
    // Every cast deals the direct elemental burst. Mini-cores are limited by mastery rank.
    const summonCap=getElementalSummonCount(lv),allowedSummonCoreIds=['ember','frost','nature','flash','nova'],available=cores.filter(c=>allowedSummonCoreIds.includes(c.id));
-   const burstDamage=(48+lv*18)*energyPower*(1+lv*.15);skillFx.push({type:'prismCataclysm',x:player.x,y:player.y,life:.78,max:.78,radius:Math.min(ultRange+90,220+lv*24+spent*.25),color:'#ff71cd'});
+   const burstDamage=(48+lv*18)*energyPower*(1+lv*.15);
    let hitCount=0;
    for(const target of enemies){if(target.hp<=0||!inUltRange(target))continue;applyDamage(target,burstDamage,'#ff71cd',true,'PRISMATIC CATACLYSM');hitCount++;burst(target.x,target.y,pick(ELEMENTAL_CORE_ELEMENTS).color,8);}
    if(blackHole&&blackHole.hp>0&&!blackHole.inactive&&inUltRange(blackHole)){applyDamage(blackHole,burstDamage,'#ff71cd',true,'PRISMATIC CATACLYSM');hitCount++;}
