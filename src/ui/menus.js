@@ -353,6 +353,7 @@ function showWorldSelect(){
  const worldThreat=['ELEVATED','HIGH','SEVERE','CRITICAL'];
 
 function selectWorld(index,animate=true){
+  if(animate)sfx('ui');
   selected=(index+worlds.length)%worlds.length;
   const w=worlds[selected],unlocked=selected<saveData.unlockedWorlds,best=saveData.bestRooms[selected]||0;
   hoveredWorldPreview=selected;worldPreviewChangedAt=performance.now();
@@ -415,6 +416,7 @@ function completeWorld(){
  }
  persist();
  const showWorldResult=()=>{
+  sfx('clear');
   if(completedIndex<3){
    const next=worlds[completedIndex+1];state='worldcomplete';
    showModal('WORLD CLEARED',w.name+' CONQUERED','All '+w.rooms+' rooms cleared. '+next.name+' unlocked. Your build resets when you enter a new world.',[{glyph:next.symbol,color:next.accent,title:'ENTER '+next.name,desc:'Start '+next.name+' · '+next.rooms+' rooms.',action:()=>{currentWorld=completedIndex+1;saveData.lastWorld=currentWorld;persist();run++;start()}},{glyph:'⌂',color:'#72f6ff',title:'CAMPAIGN MAP',desc:'Return to world select.',action:showWorldSelect}]);
@@ -534,6 +536,7 @@ function showSettings(returnState='paused'){
  <div class="setting-row"><div><b>BACKGROUND MUSIC</b></div><button class="btn" id="musicToggle" aria-label="Background music" aria-pressed="${musicEnabled}">${musicEnabled?'ON':'OFF'}</button></div>
  <div class="setting-row"><div style="flex:1"><b>MUSIC VOLUME</b><input id="musicVolume" aria-label="Music volume" type="range" min="0" max="100" value="${Math.round(musicVolume*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="musicVolumeValue">${Math.round(musicVolume*100)}%</b></div>
  <div class="setting-row"><div><b>SOUND EFFECTS</b></div><button class="btn" id="sfxToggle" aria-label="Sound effects" aria-pressed="${sfxEnabled}">${sfxEnabled?'ON':'OFF'}</button></div>
+ <div class="setting-row"><div style="flex:1;min-width:0"><b>SFX VOLUME</b><input id="sfxVolume" aria-label="Sound effects volume" type="range" min="0" max="100" value="${Math.round(sfxVolume*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="sfxVolumeValue">${Math.round(sfxVolume*100)}%</b></div>
  </section><section><h3>CONTROLS</h3>
  <div class="setting-row"><div><b>FLIGHT MANUAL</b><br><span>Keyboard, touch and radar</span></div><button class="btn" id="manualOpen">OPEN</button></div>
  <h3>ADVANCED</h3>
@@ -550,10 +553,32 @@ function showSettings(returnState='paused'){
   button.setAttribute('aria-pressed',String(enabled));
   button.textContent=enabled?'ON':'OFF';
  }
- $('sfxToggle').onclick=()=>{sfxEnabled=!sfxEnabled;saveData.sfxEnabled=sfxEnabled;persist();if(sfxEnabled)sfx('ui');else stopCoreSounds();setAudioToggle('sfxToggle',sfxEnabled)};
- $('musicToggle').onclick=()=>{musicEnabled=!musicEnabled;saveData.musicEnabled=musicEnabled;persist();if(musicEnabled)startMusic();else stopMusic();setAudioToggle('musicToggle',musicEnabled)};
+ $('sfxToggle').onclick=()=>{
+  saveData.sfxEnabled=sfxEnabled=!sfxEnabled;
+  persist();
+  applyAudioSettings();
+  setAudioToggle('sfxToggle',sfxEnabled);
+  if(sfxEnabled)sfx('ui');
+ };
+ $('musicToggle').onclick=()=>{
+  saveData.musicEnabled=musicEnabled=!musicEnabled;
+  persist();
+  applyAudioSettings();
+  setAudioToggle('musicToggle',musicEnabled);
+ };
  $('uiScale').oninput=e=>{const scale=applyUiScale(Number(e.target.value)/100);saveData.uiScale=scale;persist();$('uiScaleValue').textContent=Math.round(scale*100)+'%';};
- $('musicVolume').oninput=e=>{musicVolume=Math.max(0,Math.min(1,Number(e.target.value)/100));saveData.musicVolume=musicVolume;persist();$('musicVolumeValue').textContent=Math.round(musicVolume*100)+'%';if(musicEnabled){startMusic();updateMusicVolume()}};
+ for(const id of ['musicVolume','sfxVolume']){
+  $(id).oninput=e=>{
+   const percent=e.target.valueAsNumber;
+   saveData[id]=percent/100;
+   if(id==='musicVolume')musicVolume=saveData[id];
+   else sfxVolume=saveData[id];
+   $(id+'Value').textContent=percent+'%';
+   persist();
+   applyAudioSettings();
+  };
+ }
+ $('sfxVolume').onchange=()=>sfx('dash');
  $('manualOpen').onclick=()=>showFlightManual(returnState);
  $('developerModeToggle').onclick=()=>{if(developerMode){developerMode=false;showSettings(returnState);return;}const panel=$('developerPasswordPanel');if(panel)panel.style.display='flex';const input=$('developerPassword');const error=$('developerPasswordError');if(error)error.textContent='';if(input){input.value='';input.focus();}};
  const grantDeveloperVoidWeapons=$('grantDeveloperVoidWeapons');if(grantDeveloperVoidWeapons)grantDeveloperVoidWeapons.onclick=()=>{for(const weapon of voidWeapons){saveData.voidWeaponInventory[weapon.id]=Math.max(1,Number(saveData.voidWeaponInventory[weapon.id])||0);saveData.voidWeaponRefinements[weapon.id]=1;}saveData=normalizeVoidWeaponSave(saveData);persist();sfx('ui');notify('ALL VOID WEAPONS UNLOCKED · REFINEMENT I');showSettings(returnState);};

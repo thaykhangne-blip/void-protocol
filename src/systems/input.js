@@ -142,13 +142,17 @@ function setupInputHandlers(){
   const {x,y}=point(e);
   return portals.find(p=>Math.hypot(x-p.x,y-p.y)<=p.r+16);
  }
- function startEnabledMusic(){if(musicEnabled)startMusic();}
- document.addEventListener('pointerdown',startEnabledMusic);
- document.addEventListener('keydown',startEnabledMusic);
+ document.addEventListener('pointerdown',unlockAudio);
+ // Touch browsers may only allow playback at the end of a tap.
+ document.addEventListener('pointerup',unlockAudio);
+ document.addEventListener('keydown',unlockAudio);
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden)movement.clear();
-  else startEnabledMusic();
+  if(mixer)applyAudioSettings();
  });
+ $('modal').addEventListener('click',event=>{
+  if(event.target.closest('.launch-actions button,.deck-back,.world-holo-back,#worldHoloDeploy,.unified-codex-tab'))sfx('ui');
+ },true);
  c.style.touchAction='none';
  c.addEventListener('pointermove',e=>{
   if(state==='portal'){

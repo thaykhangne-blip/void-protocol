@@ -133,6 +133,7 @@ function playCoreLevelUpEffect(){
 }
 
 function gainXP(amount){
+ if(amount>0)sfx('xp');
  xp+=amount;
  while(xp>=xpNext){
   xp-=xpNext;level++;xpNext=xpRequired(level);levelUpsPending++;
