@@ -5,7 +5,7 @@ import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeat
 import { createMovement, movementKey, nextPortal } from './systems/controls.js';
 import {createIconSet} from './ui/icons.js?v=3';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=2';
-import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js';
+import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=2';
 import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=8';
 import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js';
 import { SignatureFx } from './systems/signatureFx.js';
