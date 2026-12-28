@@ -1,5 +1,6 @@
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=2';
-import { CombatVisuals, arenaCursor } from './systems/combatVisuals.js';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=3';
+import { CombatVisuals, arenaCursor } from './systems/combatVisuals.js?v=2';
+import {buildWell, drawFrame, frameNumber} from './systems/pixelSprites.js';
 import { canvasSize, shouldSimulate, shouldPaint } from './systems/framePolicy.js';
 import { worlds, tutorialWorld, tutorialTips } from './data/worlds.js';
 import { cores, elements } from './data/cores.js';
@@ -18,12 +19,15 @@ import { companions } from './data/companions.js';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, grantCompanion, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js';
 
 window.__voidLoaderMedia?.(0);
-const coreMedia = await preloadCoreMedia(
- document.getElementById('coreAtlas').href,
- document.getElementById('coreSounds').href,
- document.getElementById('combatAtlas').href,
- window.__voidLoaderMedia
-);
+const coreMedia = await preloadCoreMedia({
+ art: document.getElementById('coreAtlas').href,
+ sounds: document.getElementById('coreSounds').href,
+ effects: document.getElementById('combatAtlas').href,
+ drones: document.getElementById('droneAtlas').href,
+ bosses: document.getElementById('bossAtlas').href,
+ worlds: document.getElementById('worldAtlas').href,
+ horizon: document.getElementById('titleArt').href
+},window.__voidLoaderMedia);
 
 const highlightVoidWeaponNumbers = value => String(value ?? '').replace(/(\d+(?:\.\d+)?%?)/g, '<span style="color:#5de8ff;font-weight:700;text-shadow:0 0 8px rgba(93,232,255,.18)">$1</span>');
 

@@ -1,3 +1,5 @@
+import {drawFrame, frameNumber, frames} from './pixelSprites.js';
+
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal){
  if(state==='playing'||state==='roomTransition'||state==='portalTransition')return 'none';
@@ -103,16 +105,16 @@ export class CombatVisuals {
  drawHits(ctx){
   if(!this.count)return;
   ctx.save();
-  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingEnabled=false;
   ctx.shadowBlur=0;
   for(let i=0;i<this.count;i++){
    const e=this.pool[i], u=e.age/e.life;
-   const size=e.size*(this.reduced ? .64 : 1-.7*(1-u)**3);
+   const size=e.size*(this.reduced ? .64 : 1);
    ctx.save();
    ctx.translate(e.x,e.y);
-   ctx.globalAlpha=(1-u)*(this.reduced ? .38 : e.cast ? .73 : .96);
+   ctx.globalAlpha=(1-u*u)*(this.reduced ? .38 : e.cast ? .73 : .96);
    if(!this.reduced)ctx.rotate(e.angle+u*(e.cast ? .78 : .32));
-   ctx.drawImage(e.image,-size/2,-size/2,size,size);
+   drawFrame(ctx,e.image,this.reduced ? 3 : Math.min(frames-1,Math.floor(u*frames)),-size/2,-size/2,size);
    ctx.restore();
   }
   ctx.restore();
@@ -121,7 +123,7 @@ export class CombatVisuals {
  drawBody(ctx,sprite,core,radius,dashing){
   ctx.save();
   ctx.shadowBlur=0;
-  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingEnabled=false;
   const t=this.time;
   if(!this.reduced){
    const energy=this.kick+(dashing ? .64 : 0);
@@ -133,7 +135,7 @@ export class CombatVisuals {
     ctx.save();
     ctx.rotate(t*(core.id==='vengeance'?-.88:.42));
     ctx.globalAlpha*=.23+.11*strength+.2*energy;
-    ctx.drawImage(halo,-extent,-extent,extent*2,extent*2);
+    drawFrame(ctx,halo,4,-extent,-extent,extent*2);
     ctx.restore();
    }
    // The sparks trace a tilted ellipse behind the core.
@@ -147,7 +149,7 @@ export class CombatVisuals {
    ctx.rotate(angleFor(core.id,t)+.23*this.bank);
    radius*=1+.036*(strength-.5)+.095*energy;
   }
-  ctx.drawImage(sprite,-radius,-radius,radius*2,radius*2);
+  drawFrame(ctx,sprite,frameNumber(t,12,this.reduced),-radius,-radius,radius*2);
   ctx.restore();
  }
 
@@ -159,12 +161,12 @@ export class CombatVisuals {
   ctx.save();
   ctx.translate(x,y);
   ctx.rotate(Math.atan2(dy,dx));
-  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingEnabled=false;
   ctx.shadowBlur=0;
   ctx.globalAlpha*=opacity;
   const shimmer=this.reduced ? 1 : 1+.055*Math.sin(this.time*19+x*.017);
   const h=width*shimmer;
-  ctx.drawImage(sprite,-width*.76,-h*.5,width,h);
+  drawFrame(ctx,sprite,frameNumber(this.time,20,this.reduced),-width*.76,-h*.5,width,h);
   ctx.restore();
   return true;
  }

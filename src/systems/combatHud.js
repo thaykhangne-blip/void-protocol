@@ -110,8 +110,8 @@ function renderVitals(){
  if(hud.ultimatePct.textContent !== energy+'%' || hud.ultimateHud.dataset.color !== color){
   setHudText(hud.ultimatePct,energy+'%');
   hud.ultimateHud.dataset.color = color;
-  hud.ultimateHud.style.setProperty('--charge', energy*3.6+'deg');
-  hud.ultimateHud.style.background = `conic-gradient(${color} var(--charge),#151629 0deg)`;
+  hud.ultimateHud.style.setProperty('--energy',Math.min(100,energy)+'%');
+  hud.ultimateHud.style.setProperty('--core-color',color);
   hud.ultimateHud.classList.toggle('ready',energy>=100);
  }
  setHudTitle(hud.ultimateHud,`${energy}/100 energy · Q to cast · consumes all energy${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);
