@@ -1,4 +1,4 @@
-import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=3';
+import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=4';
 
 // Each set of eight sprites and the MP3 use the same row-major order,
 // with silence at each boundary so adjacent effects never bleed through.
@@ -26,9 +26,9 @@ async function loadCores(url,signal){
  return new Map(coreSlots.map((id,i)=>[id,buildCore(image,i)]));
 }
 
-async function loadEffects(url,signal){
+async function loadEffects(url,signal,signature=false){
  const image=await loadImage(url,signal,320,320);
- return new Map(coreSlots.map((id,i)=>[id,buildEffects(image,i)]));
+ return new Map(coreSlots.map((id,i)=>[id,buildEffects(image,i,signature)]));
 }
 
 async function loadSounds(url, signal){
@@ -66,8 +66,10 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
    onProgress(++completed, name);
   }
  }
- const [art,sounds,effects,drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons]=await Promise.all([
+ const [art,evolved,signatures,sounds,effects,drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons]=await Promise.all([
   prepare('graphics',loadCores,urls.art),
+  prepare('evolved',loadCores,urls.evolved),
+  prepare('signatures',(url,signal)=>loadEffects(url,signal,true),urls.signatures),
   prepare('sounds',loadSounds,urls.sounds),
   prepare('effects',loadEffects,urls.effects),
   prepare('drones',async (url,signal)=>buildDrones(await loadImage(url,signal,128,64)),urls.drones),
@@ -80,5 +82,5 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
   prepare('items',(url,signal)=>loadImage(url,signal,384,384),urls.items),
   prepare('icons',(url,signal)=>loadImage(url,signal,288,288),urls.icons)
  ]);
- return {art,sounds,effects,drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons};
+ return {art,evolved,signatures,sounds,effects,drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons};
 }

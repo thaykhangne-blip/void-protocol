@@ -1,4 +1,4 @@
-import {coreFrames, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=3';
+import {coreFrames, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=4';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal){

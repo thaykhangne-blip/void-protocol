@@ -194,7 +194,19 @@ export function buildCore(image,index){
 // Centers of the bright leading facets in the eight 80px projectile tiles.
 // Movement bends only the wakes. The leading point stays on the hit position.
 const heads=[66,66,65,67,64,65,61,66];
-export function buildEffects(image,index){
+// Separate each impact into eight transparent sectors at load time. Combat
+// animates them independently around the contact point, without per-frame clips.
+function splitImpact(impact){
+ return strip(80,(g,i,angle)=>{
+  g.beginPath();
+  g.moveTo(40,40);
+  g.arc(40,40,58,angle-turn/16,angle+turn/16);
+  g.clip();
+  g.drawImage(impact,0,0);
+ },8);
+}
+
+export function buildEffects(image,index,signature=false){
  const projectile=tile(image,index),impact=tile(image,index+8);
  const color=colors[index],head=heads[index];
  const wake=strip(80,(g,i,t)=>{
@@ -214,6 +226,7 @@ export function buildEffects(image,index){
   if(index===7)shine(g,head+7*Math.cos(t),40+7*Math.sin(t),color,2.3);
   else shine(g,head,40,'#fffade',1.7+1.6*Math.sin(t));
  },effectFrames);
+ if(signature)return {shot:minify(wake,48),pieces:splitImpact(impact),anchor:head/80};
  const hit=strip(80,(g,i)=>{
   const u=i/(effectFrames-1);
   // Open quickly and let individual fragments outlive the bright center.
