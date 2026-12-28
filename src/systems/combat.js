@@ -325,7 +325,12 @@ function updateCoreSkill(dt){if(!player||!core)return;clampVengeanceShields();pl
     const aimLength=Math.hypot(aimX,aimY)||1;fx.vx=aimX/aimLength;fx.vy=aimY/aimLength;
     burst(fx.x,fx.y,'#fff7cf',14);
    }
-   fx.x=Math.max(32,Math.min(W-32,fx.x+fx.vx*185*dt));fx.y=Math.max(32,Math.min(H-32,fx.y+fx.vy*185*dt));
+   fx.x+=fx.vx*185*dt;
+   fx.y+=fx.vy*185*dt;
+   if(!roamingSector()){
+    fx.x=Math.max(32,Math.min(W-32,fx.x));
+    fx.y=Math.max(32,Math.min(H-32,fx.y));
+   }
    fx.tickTimer=(fx.tickTimer||0)-dt;
    for(const e of enemies){if(e.hp<=0)continue;const dx=fx.x-e.x,dy=fx.y-e.y,d=Math.hypot(dx,dy)||1;if(d>=fx.radius)continue;const boss=e.isMiniBoss||e.isFinalBoss||e.role==='miniboss'||e.role==='warden',pull=(boss?64:285*(1+(player.aetherPullStrengthBonus||0)))*(1-d/fx.radius)*dt;e.x+=dx/d*pull;e.y+=dy/d*pull;if(fx.tickTimer<=0)applyDamage(e,fx.damage*(boss?.65:1),'#fff0a6',false,'AETHER EVENT HORIZON GRAVITY');if(player.aetherSlowFieldRank>0&&!boss){e.slow=Math.max(e.slow||0,1.2);e.aetherFieldSlowTimer=Math.max(e.aetherFieldSlowTimer||0,1.2);}if(player.aetherSlowFieldRank>0&&!boss){e.slow=Math.max(e.slow||0,1.2);e.aetherFieldSlowTimer=Math.max(e.aetherFieldSlowTimer||0,1.2);}}
    if(fx.tickTimer<=0)fx.tickTimer=.32;

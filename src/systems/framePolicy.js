@@ -29,10 +29,10 @@ export function reflowArena(oldWidth,oldHeight,width,height,groups,maze,player){
  function move(item){
   if(!item||seen.has(item))return;
   seen.add(item);
-  for(const key of ['x','x1','x2','tx','startX','targetX','originX']){
+  for(const key of ['x','x1','x2','tx','startX','targetX','originX','destinationX','aimX','chargeX']){
    if(Number.isFinite(item[key]))item[key]*=sx;
   }
-  for(const key of ['y','y1','y2','ty','startY','targetY','originY']){
+  for(const key of ['y','y1','y2','ty','startY','targetY','originY','destinationY','aimY','chargeY']){
    if(Number.isFinite(item[key]))item[key]*=sy;
   }
   if(item.pts)for(const point of item.pts)move(point);

@@ -92,7 +92,8 @@ function showMainMenu(){
    <div class="launch-kicker">A COSMIC ROGUELIKE</div>
    <h2 aria-label="Void Protocol">${titleMark}</h2>
    <div class="launch-progress">
-    <span><b>${saveData.unlockedWorlds} / ${worlds.length}</b> WORLDS UNLOCKED</span>
+    <span><b>${saveData.unlockedWorlds} / ${worlds.length}</b> WORLDS</span>
+    <i class="launch-sectors" aria-hidden="true">${worlds.map((_,i)=>'<i class="'+(i<saveData.unlockedWorlds?'open':'')+'"></i>').join('')}</i>
     <span><b>${saveData.totalRuns}</b> ${saveData.totalRuns===1?'RUN':'RUNS'}</span>
    </div>
    <nav class="launch-actions" aria-label="Main menu">
@@ -307,9 +308,9 @@ function showWorldSelect(){
  let selected=initial;
  const modal=$('modal');
  modal.className='modal world-hologram-modal';
- modal.innerHTML=`<button type="button" class="world-holo-back" id="worldHoloBack" aria-label="Back to main menu" title="Back to main menu">←</button><div class="world-holo-topline"><span class="eyebrow">CAMPAIGN SELECT / PLANETARY DATABASE</span><span class="world-holo-signal"><i></i> HOLO LINK STABLE</span></div>
+ modal.innerHTML=`<button type="button" class="world-holo-back" id="worldHoloBack" aria-label="Back to main menu" title="Back to main menu">←</button><div class="world-holo-topline"><span class="eyebrow">CAMPAIGN &nbsp; / &nbsp; 01</span><span class="world-holo-signal"><i></i> WORLD SELECT</span></div>
  <h2>CHOOSE YOUR WORLD</h2>
- <p class="world-holo-subtitle">Choose a destination. Each world brings new threats.</p>
+
  <div class="world-holo-stage">
    <div class="world-holo-scanline"></div>
    <div class="world-holo-planet-wrap"><div class="world-holo-orbit world-holo-orbit-a"></div><div class="world-holo-orbit world-holo-orbit-b"></div><div class="world-holo-planet" id="worldHoloPlanet"><div class="world-holo-planet-surface"></div><div class="world-holo-atmosphere"></div><div class="world-holo-planet-ring"></div></div><div class="world-holo-planet-shadow"></div><div class="world-holo-coordinate" id="worldHoloCoords">SECTOR 01 / 04</div></div>
@@ -323,8 +324,8 @@ function showWorldSelect(){
      <button class="world-holo-deploy" id="worldHoloDeploy">DEPLOY TO WORLD <span>→</span></button>
    </div>
  </div>
- <div class="world-holo-navigation"><button type="button" class="world-holo-step" id="worldHoloPrev" aria-label="Previous world">←</button><div class="world-holo-track" id="worldHoloTrack">${worlds.map((w,i)=>`<button type="button" class="world-holo-node" data-holo-world="${i}" style="--world-accent:${w.accent}" aria-label="Select ${w.name}"><span>${String(i+1).padStart(2,'0')}</span><b>${w.name}</b><i></i></button>`).join('')}</div><button type="button" class="world-holo-step" id="worldHoloNext" aria-label="Next world">→</button></div>
- <div class="world-holo-footer"><span>← / →  SWITCH WORLD</span><span>PROGRESS SAVED LOCALLY</span></div>
+ <div class="world-holo-navigation"><button type="button" class="world-holo-step" id="worldHoloPrev" aria-label="Previous world">←</button><div class="world-holo-track" id="worldHoloTrack">${worlds.map((w,i)=>`<button type="button" class="world-holo-node" data-holo-world="${i}" style="--world-accent:${w.accent}" aria-label="Select ${w.name}">${coreMedia.worlds?'<i class="nav-planet" aria-hidden="true" style="background-position:'+(i%2*100)+'% '+(i>1?100:0)+'%"></i>':'<span>'+String(i+1).padStart(2,'0')+'</span>'}<b>${w.name}</b><i></i></button>`).join('')}</div><button type="button" class="world-holo-step" id="worldHoloNext" aria-label="Next world">→</button></div>
+
 `;
  const name=$('worldHoloName'),description=$('worldHoloDescription'),planet=$('worldHoloPlanet');
  const worldThreat=['ELEVATED','HIGH','SEVERE','CRITICAL'];
@@ -348,7 +349,7 @@ function selectWorld(index,animate=true){
    g.drawImage(coreMedia.worlds,(selected%2)*128,Math.floor(selected/2)*128,128,128,0,0,128,128);
   }
   planet.dataset.planet=String(selected);planet.className='world-holo-planet planet-'+selected+(animate?' is-arriving':'');
-  if($('worldHoloKicker'))$('worldHoloKicker').textContent='DESTINATION '+String(selected+1).padStart(2,'0')+' / '+String(worlds.length).padStart(2,'0')+(unlocked?' · ACCESS GRANTED':' · ACCESS RESTRICTED');
+  if($('worldHoloKicker'))$('worldHoloKicker').textContent='DESTINATION '+String(selected+1).padStart(2,'0')+' / '+String(worlds.length).padStart(2,'0')+(unlocked?'':' · LOCKED');
   if($('worldHoloCoords'))$('worldHoloCoords').textContent=['ASH BELT / 04.19.8','CRYO SECTOR / 11.02.4','VERDANT ZONE / 07.28.1','EVENT EDGE / 00.00.0'][selected];
   if(name)name.textContent=w.name;
   const difficultyToggle=$('worldDifficultyToggle'),hardUnlocked=allWorldsCleared(),hardSelected=!!saveData.hardModeByWorld?.[selected];
@@ -356,7 +357,7 @@ function selectWorld(index,animate=true){
   if($('worldHoloRooms'))$('worldHoloRooms').textContent=String(w.rooms).padStart(2,'0');
   if($('worldHoloBest'))$('worldHoloBest').textContent=best+' / '+w.rooms;
   if($('worldHoloThreat'))$('worldHoloThreat').textContent=worldThreat[selected];
-  if($('worldHoloLock'))$('worldHoloLock').textContent=unlocked?'● UPLINK READY · DESTINATION STABLE':'▰ LOCKED · CLEAR THE PREVIOUS WORLD TO UNLOCK';
+  if($('worldHoloLock'))$('worldHoloLock').textContent=unlocked?'':'CLEAR THE PREVIOUS WORLD TO UNLOCK';
   const worldLock=$('worldHoloLock');if(worldLock)worldLock.classList.toggle('is-locked',!unlocked);
   const deploy=$('worldHoloDeploy');deploy.disabled=!unlocked;deploy.innerHTML=unlocked?'DEPLOY TO WORLD <span>→</span>':'DESTINATION LOCKED <span>⌁</span>';
   $('worldHoloPrev').disabled=selected===0;$('worldHoloNext').disabled=selected===worlds.length-1;
@@ -448,7 +449,7 @@ let earned=$('orbitalEarnedPerks');if(!earned){earned=document.createElement('se
 const list=earned.querySelector('#orbitalEarnedPerksList');if(list){list.innerHTML=typeof perkRankMarkup==='function'?perkRankMarkup():'<div class="upgrade" style="color:#72819e">Perk details unavailable.</div>';const grid=list.querySelector('.perk-icon-grid');if(grid){grid.style.gridTemplateColumns='repeat(auto-fill,minmax(46px,1fr))';grid.style.gap='9px';grid.style.padding='8px 2px 12px';}earned.querySelector('h3').textContent='PERKS ACQUIRED THIS RUN';}
 if(!earned.isConnected)modal.appendChild(earned);}
 
-function showFlightManual(returnState='paused'){settingsReturn=returnState;state='settings';$('overlay').classList.remove('hidden','closing');const modal=$('modal');modal.className='modal manual-modal';modal.innerHTML=`<div class="eyebrow">PILOT REFERENCE</div><h2>FLIGHT MANUAL</h2><p>Controls at a glance.</p><div class="manual-content"><strong>WASD</strong> · Move your core. Drag on touchscreens.<br><strong>E</strong> · Use your core skill<br><strong>Q</strong> · Cast your ultimate at 100 energy<br><strong>SPACE</strong> · Dash in your current or last movement direction<br><strong>PRIMARY ATTACK</strong> · Aims and fires automatically at targets in range<br><strong>PORTALS</strong> · Select with WASD and enter with E, or click a gate<br><strong>ESC / P</strong> · Pause or resume<br><strong>T</strong> · Toggle combat stats<br><br>Black holes pull you in. Stay outside the glowing danger ring.</div><div class="menu-actions"><button class="btn" id="manualBack">← BACK TO SETTINGS</button></div>`;$('manualBack').onclick=()=>showSettings(returnState);}
+function showFlightManual(returnState='paused'){settingsReturn=returnState;state='settings';$('overlay').classList.remove('hidden','closing');const modal=$('modal');modal.className='modal manual-modal';modal.innerHTML=`<div class="eyebrow">PILOT REFERENCE</div><h2>FLIGHT MANUAL</h2><p>Controls at a glance.</p><div class="manual-content"><strong>WASD</strong> · Move your core. Drag on touchscreens.<br><strong>E</strong> · Use your core skill<br><strong>Q</strong> · Cast your ultimate at 100 energy<br><strong>SPACE</strong> · Dash in your current or last movement direction<br><strong>PRIMARY ATTACK</strong> · Aims and fires automatically at targets in range<br><strong>PORTALS</strong> · Select with WASD and enter with E, or click a gate<br><strong>ESC / P</strong> · Pause or resume<br><strong>T</strong> · Toggle combat stats<br><br><strong>SECTOR MAP</strong> · Your cyan arrow points in your last flight direction. Red contacts are hostiles, purple dots are hazards and gold diamonds are objectives. Follow gold arrows to distant targets.<br><br>Black holes pull you in. Stay outside the glowing danger ring.</div><div class="menu-actions"><button class="btn" id="manualBack">← BACK TO SETTINGS</button></div>`;$('manualBack').onclick=()=>showSettings(returnState);}
 
 function hideModal(){const overlay=$('overlay'),modal=$('modal');if(overlay.classList.contains('hidden'))return;overlay.classList.remove('closing');void overlay.offsetWidth;overlay.classList.add('closing');const finish=()=>{if(overlay.classList.contains('closing')){overlay.classList.add('hidden');overlay.classList.remove('closing')}modal.style.animation='';};overlay.addEventListener('animationend',
 

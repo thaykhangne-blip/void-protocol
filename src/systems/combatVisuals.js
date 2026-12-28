@@ -176,7 +176,7 @@ export class CombatVisuals {
  projectile(ctx,b,cubeSizeBonus=0){
   const id=projectileCore(b);
   if(!id)return false;
-  const size=id==='vengeance'?Math.max(25,b.r*3.6):22+b.r*2.8;
+  const size=id==='vengeance'?Math.max(34,b.r*4.1):32+b.r*3;
   if(id!=='elemental')return this.drawShot(ctx,id,b.x,b.y,b.vx,b.vy,size);
   // Prism shots share a tail, but the crystal tip identifies each rolled element.
   const scale=1+Math.min(.25,cubeSizeBonus);
@@ -190,6 +190,36 @@ export class CombatVisuals {
   ctx.strokeStyle='#fff';
   ctx.lineWidth=.9;
   ctx.strokeRect(-r,-r,r*2,r*2);
+  ctx.restore();
+  return true;
+ }
+
+ // Tile the animated wake along continuous weapons. Keep a bright tip
+ // at the advancing front. Short lightning links share the same sheet.
+ beam(ctx,id,x,y,tx,ty,fade,wide=false){
+  const effect=this.effects?.get(id);
+  if(!effect?.shot||fade<=0)return false;
+  const dx=tx-x,dy=ty-y,length=Math.hypot(dx,dy);
+  if(length<1)return false;
+  const sheet=effect.shot;
+  const frame=frameNumber(this.time,24,this.reduced,effectFrames);
+  const side=sheet.height,span=Math.min(66,length);
+  const width=wide?48:id==='flash'?32:40;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(Math.atan2(dy,dx));
+  ctx.imageSmoothingEnabled=false;
+  ctx.globalAlpha*=Math.min(1,fade*2);
+  ctx.fillStyle=id==='nature'?'#6dfdac':id==='remielle'?'#ffa9db':id==='flash'?'#ffe27c':'#cbb3ff';
+  ctx.fillRect(0,-1,length,2);
+  ctx.fillStyle='#fffbea';
+  ctx.fillRect(0,0,length,1);
+  // Portion behind the head contains the elemental strands and flecks.
+  const sourceWidth=Math.floor(side*effect.anchor)-4;
+  const n=Math.min(24,Math.ceil(length/span)),tile=length/n;
+  for(let i=0;i<n;i++){
+   ctx.drawImage(sheet,side*frame,0,sourceWidth,side,tile*i,-width/2,tile+1,width);
+  }
   ctx.restore();
   return true;
  }

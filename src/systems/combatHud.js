@@ -1,6 +1,6 @@
 // The arena HUD lives outside the reusable modal. Its nodes survive every room.
 const hud = Object.fromEntries([
- 'particlePanel', 'pauseBtn', 'roomHud', 'roomTitle', 'roomDetails', 'roomObjective',
+ 'particlePanel', 'pauseBtn', 'radar', 'minimap', 'roomHud', 'roomTitle', 'roomDetails', 'roomObjective',
  'hptext', 'hpbar', 'shieldbar', 'shieldTrack', 'shardCountHud', 'levelText', 'xpbar',
  'ultimateHud', 'ultimatePct', 'skillHud', 'skillStatus', 'dashHud', 'dashStatus', 'statusHud',
  'combatStatsToggle', 'combatStatsPanel', 'companionMetrics'
@@ -82,9 +82,10 @@ function roomObjectiveText(){
 
 function renderRoomHud(){
  const destination = world();
- const threat = currentWorld === -1 ? 'TRAINING' : 'THREAT W'+(currentWorld+1);
+ const mission = currentWorld === -1 ? 'TRAINING' : roomTypeName();
+ const count = enemies.length+(blackHole&&!blackHole.inactive&&blackHole.hp>0?1:0);
  setHudText(hud.roomTitle, `${destination.name.toUpperCase()} · ROOM ${String(room).padStart(2,'0')} / ${destination.rooms}`);
- setHudText(hud.roomDetails, `LV ${level} · ${enemies.length} HOSTILE${enemies.length===1?'':'S'} · ${roomTypeName()} · ${threat}`);
+ setHudText(hud.roomDetails, `${mission} · ${count} HOSTILE${count===1?'':'S'}`);
  setHudText(hud.roomObjective, roomObjectiveText());
  hud.roomObjective.classList.toggle('critical', roomType==='defense' && defenseShip?.hp<70);
 }
@@ -168,6 +169,8 @@ function renderAbilities(){
  }
 }
 
+const radarContext=hud.minimap.getContext('2d');
+let radarTime=-Infinity;
 let hudState;
 function renderHud(){
  const playing = state==='playing' && !!player;
@@ -175,6 +178,8 @@ function renderHud(){
   hudState = state;
   if(!playing)movement.clear();
   c.tabIndex = playing || state==='portal' ? 0 : -1;
+  hud.radar.hidden=!playing;
+  radarTime=-Infinity;
   hud.roomHud.hidden = !playing && state!=='portal';
   hud.particlePanel.style.display = playing?'block':'none';
   hud.combatStatsToggle.style.display = playing?'flex':'none';
@@ -196,6 +201,11 @@ function renderHud(){
   setHudText(hud.roomObjective,'WASD  SELECT   ·   E  ENTER');
  }
  if(!playing)return;
+ if(combatVisuals.time<radarTime||combatVisuals.time-radarTime>=.05){
+  radarTime=combatVisuals.time;
+  drawMinimap(radarContext,W,H,camera,player,movement,enemies,blackHole,environmentHazards,
+   defenseShip,cargoRoute,objectiveNodes,keyNodes,roomType==='lockdown'?keyMaze:null);
+ }
  if(hudDirty){
   hudDirty = false;
   renderVitals();

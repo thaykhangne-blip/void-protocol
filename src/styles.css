@@ -2483,12 +2483,15 @@ button.global-back-button { transition: opacity .18s ease; }
 :root{
  --font-ui:system-ui,sans-serif;
  --display:Relay,ui-monospace,monospace;
- --ink:#080821;
- --deck:#121636;
- --edge:#515a90;
+ --ink:#050d1b;
+ --deck:#0c192b;
+ --edge:#324d68;
+ --flight-panel:linear-gradient(115deg,#142b43,#0c192e 68%);
+ --selected:linear-gradient(105deg,#154055,#102c42);
+ --cut:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
  --ice:#70edfe;
  --warm:#ffcc54;
- --cap:inset 0 2px #ffffff21,inset 0 -4px #08092191,0 3px #050420;
+ --cap:inset 0 1px #daeaff12,inset 0 -2px #0207126e,0 2px 0 #0209196e;
 }
 .screen canvas,#modal canvas{image-rendering:pixelated!important}
 .screen>#overlay{backdrop-filter:none!important}
@@ -2537,8 +2540,9 @@ button.global-back-button { transition: opacity .18s ease; }
 }
 #modal .launch-actions button{
  display:flex;align-items:center;gap:12px;
- background:#171c43;
- border:2px solid #535e99;
+ background:linear-gradient(118deg,#10233df5,#101932e8);
+ border:1px solid #46687c;
+ clip-path:var(--cut);
  border-radius:0;
  padding:0 clamp(10px,1.4vw,20px) 2px;
  color:#f0f6ff;
@@ -2560,10 +2564,10 @@ button.global-back-button { transition: opacity .18s ease; }
 #modal .launch-actions button:is(:hover,:focus-visible){background:#303675;border-color:var(--ice);transform:translateY(-2px)}
 #modal .launch-actions .launch-primary,#modal .launch-actions .launch-new{grid-column:1/-1}
 #modal .launch-actions .launch-primary{
- background:#ffca54;
- color:#221539;
- border-color:#ffe48b;
- box-shadow:inset 0 3px #ffef9d,inset 0 -5px #ef7a36,0 3px #7f3450,0 6px #06041b;
+ background:linear-gradient(105deg,#ffe793,#ffbd58 68%,#ff9d57);
+ color:#151835;
+ border-color:#ffe799;
+ box-shadow:inset 0 2px #fff2aa,inset 0 -3px #cf612d;
  font-size:21px;
  min-height:62px;
  margin-bottom:3px;
@@ -2843,14 +2847,17 @@ button.global-back-button { transition: opacity .18s ease; }
 /* Pixel UI shared across loadout, story, pause, inventory, settings and codex. */
 #voidLoader.is-hiding,#voidLoader.is-hiding::before,#voidLoader.is-hiding::after{animation:none!important}
 #overlay:not(:has(.main-menu-modal)){
- background-color:#03051bc7!important;
+ background-color:#020918c9!important;
  background-image:repeating-linear-gradient(0deg,#151b3a24 0 2px,transparent 2px 5px)!important;
 }
 #overlay #modal:not(.main-menu-modal){
  --accent:var(--world-accent,var(--ice));
- background:#101334!important;
- border:2px solid #59669a!important;
- box-shadow:inset 0 3px #343e74,inset 0 -4px #070720,0 0 0 4px #060720,0 7px #020315!important;
+ background:
+  linear-gradient(90deg,var(--accent) 0 9%,transparent 9% 10%,var(--accent) 10% 11%,transparent 11%) top left/100% 3px no-repeat,
+  radial-gradient(ellipse at top left,#1833528c,transparent 65%),
+  linear-gradient(130deg,#081322f7,#090e20fc)!important;
+ border:1px solid #405f7b!important;
+ box-shadow:inset 0 1px #7ee2ff30,0 0 0 4px #050b18a1,0 18px 50px #01040c99!important;
  border-radius:0!important;
  scrollbar-color:#5e73ad #0d112b;
 }
@@ -2861,15 +2868,15 @@ button.global-back-button { transition: opacity .18s ease; }
 }
 #overlay #modal:not(.main-menu-modal) h2{
  color:#f3fbff!important;
- text-shadow:0 3px #474393!important;
+ text-shadow:0 2px #254864!important;
  letter-spacing:.065em!important;
 }
 #overlay #modal .eyebrow{color:var(--ice);letter-spacing:.12em;font-size:12px}
 #overlay #modal:not(.main-menu-modal) :is(button,.choice,.setting-row,.world-holo-readouts>div,.codex-entry,.credits-card,.companion-codex-card,.void-weapon-codex-card,.companion-inventory-card,.void-weapon-card,.build-panel,.core-upgrade-card,.void-ten-pull-card,.orb-render-stage),
 #pauseBtn,.screen :is(#combatStatsToggle,#combatStatsPanel,#particlePanel,#roomHud,#tutorialTip,.toast),#coreGlobalTooltip,#perkGlobalTooltip,.global-back-button{
  border-radius:0!important;
- background:#191f45!important;
- border:2px solid var(--edge)!important;
+ background:var(--flight-panel)!important;
+ border:1px solid var(--edge)!important;
  box-shadow:var(--cap)!important;
  backdrop-filter:none!important;
  text-shadow:none!important;
@@ -2882,11 +2889,11 @@ button.global-back-button { transition: opacity .18s ease; }
 }
 #overlay #modal:not(.main-menu-modal) :is(button,.choice):not(:disabled):is(:hover,:focus-visible),#pauseBtn:hover,.global-back-button:hover{
  color:#fff!important;
- background:#303c74!important;
+ background:#1c415b!important;
  border-color:var(--ice)!important;
 }
 #overlay #modal:not(.main-menu-modal) :is(button.active,button[aria-current=page],button[aria-selected=true],button[aria-pressed=true],.choice:first-child:only-child,.is-equipped){
- background:#193c55!important;
+ background:var(--selected)!important;
  color:#98ffff!important;
  border-color:var(--ice)!important;
 }
@@ -2904,7 +2911,7 @@ button.global-back-button { transition: opacity .18s ease; }
  color:#c5cfee;
 }
 #overlay #modal :is(.difficulty-toggle-track,.difficulty-toggle-track i,.companion-equipment-glyph,.void-weapon-slot-glyph,.world-holo-signal i,.companion-codex-glyph,.companion-inventory-glyph,.world-holo-navigation,.world-holo-node i,.world-holo-rule,.world-holo-rule span,.setting-row input){border-radius:0!important;box-shadow:none!important}
-#overlay #modal :is(.setting-row,.codex-entry,.world-holo-readouts>div){background:#0b102b!important;border-color:#343e70!important;box-shadow:inset 0 2px #06081d!important}
+#overlay #modal :is(.setting-row,.codex-entry,.world-holo-readouts>div){background:#091729dc!important;border-color:#253c58!important;box-shadow:inset 0 1px #3a5d7526!important}
 #overlay #modal .setting-row input[type=range]{accent-color:#6ce6ff}
 #overlay #modal.pause-menu .choice:first-child{border-color:var(--ice)!important;background:#1b3559!important}
 #overlay #modal.pause-menu .choice:nth-child(4){border-color:#ad516f!important}
@@ -2914,10 +2921,12 @@ button.global-back-button { transition: opacity .18s ease; }
 /* The selector uses a star chart, corner sights and an animated sprite. */
 #overlay #modal.world-hologram-modal{border-color:color-mix(in srgb,var(--accent) 58%,#383c73)!important}
 #overlay #modal .world-holo-stage{
- border:2px solid #394673!important;
+ border:1px solid #29415a!important;
  border-radius:0!important;
- box-shadow:inset 0 3px #050722!important;
- background:#090d28!important;
+ box-shadow:inset 0 0 30px #040a1790!important;
+ background:
+  radial-gradient(ellipse 45% 80% at 23% 50%,color-mix(in srgb,var(--accent) 14%,transparent),transparent),
+  linear-gradient(116deg,#0b182a52,#050e1e 70%)!important;
 }
 #modal .world-holo-scanline,#modal .world-holo-orbit,#modal .world-holo-planet-shadow,#modal .world-holo-stage::before,
 #modal .world-holo-planet:has(canvas)::before,#modal .world-holo-planet:has(canvas)::after,#modal .core-holo-planet:has(canvas)>div{display:none!important}
@@ -2952,9 +2961,9 @@ button.global-back-button { transition: opacity .18s ease; }
 #overlay #modal .world-holo-rule{background:#313961!important}
 #overlay #modal .world-holo-rule span{background:var(--accent)!important}
 #overlay #modal .world-holo-readouts b{font-size:14px}
-#overlay #modal .world-holo-navigation{background:#101334}
+#overlay #modal .world-holo-navigation{background:#091425}
 #overlay #modal .world-holo-track .world-holo-node b{font-size:11px;color:#b7c3ea!important}
-#overlay #modal .world-holo-track button.active{background:#28315b!important;border-color:var(--world-accent)!important}
+#overlay #modal .world-holo-track button.active{background:color-mix(in srgb,var(--world-accent) 14%,#081326)!important;border-color:var(--world-accent)!important}
 #overlay #modal .world-holo-track button.active b{color:#fff!important}
 #overlay #modal .world-holo-planet-wrap .world-holo-coordinate{z-index:3;background:var(--ink);padding:3px 6px}
 #overlay #modal :is(#coreHoloDeploy,#worldHoloDeploy):enabled{
@@ -2975,8 +2984,8 @@ button.global-back-button { transition: opacity .18s ease; }
 
 /* Panel edges, segmented health and experience, and keycaps. */
 .screen #roomHud,.screen>.particle-panel#particlePanel,.screen #combatStatsPanel{
- background:#0c102cf2!important;
- border-color:#4b5588!important;
+ background:linear-gradient(115deg,#0c1e32f5,#061123da)!important;
+ border-color:#35516b!important;
 }
 .screen #roomHud{border-left:4px solid var(--ice)!important}
 .screen #roomTitle,.screen #roomObjective,.screen #particlePanel .stat,
@@ -3002,9 +3011,9 @@ button.global-back-button { transition: opacity .18s ease; }
 }
 .screen :is(#dashHud,#skillHud,#ultimateHud){
  border-radius:0!important;
- background:#161d40!important;
+ background:var(--flight-panel)!important;
  color:#c4d2fe!important;
- border:2px solid #5a6493!important;
+ border:1px solid var(--edge)!important;
  box-shadow:var(--cap)!important;
  font-family:var(--display)!important;
  backdrop-filter:none!important;
@@ -3322,4 +3331,136 @@ button.global-back-button { transition: opacity .18s ease; }
  #modal .launch-actions{margin:9px 0 4px;gap:6px}
  #modal .launch-actions button{min-height:39px;gap:6px;font-size:12px}
  #modal .launch-actions .launch-primary{min-height:44px;font-size:15px;margin:0}
+}
+
+/* Sector radar is independent of the arena's backing resolution. */
+.screen #radar{
+ position:absolute;
+ pointer-events:none;
+ z-index:5;
+ top:62px;
+ right:12px;
+ width:clamp(72px,min(15cqw,20cqh),136px);
+ aspect-ratio:1;
+ filter:drop-shadow(0 2px 6px #02081688);
+}
+.screen #radar[hidden]{display:none}
+.screen #radar #minimap{
+ display:block;
+ position:static;
+ transform:none;
+ width:100%!important;
+ height:100%!important;
+ aspect-ratio:1;
+ image-rendering:auto!important;
+}
+@container arena (max-width:700px){
+ .screen #radar{top:56px;right:8px}
+ .screen #roomHud{max-width:calc(100% - 116px)}
+}
+@container arena (max-height:440px){
+ .screen #radar{top:54px;width:60px}
+ .screen #combatStatsToggle{top:50%}
+}
+
+/* Navigation, ship systems and inventory share the same lit focus edge. */
+.launch-sectors{display:flex;gap:3px;transform:skew(-17deg)}
+.launch-sectors i{width:10px;height:10px;background:#25304e;box-shadow:inset 0 0 0 1px #415072}
+.launch-sectors i.open{background:#61f9dd;box-shadow:0 0 8px #4effdc66}
+.launch-progress{gap:12px}
+.launch-footer span:first-child::before{
+ content:"";display:inline-block;width:6px;height:6px;background:#62f3c6;margin-right:8px
+}
+#modal.main-menu-modal .launch-new{border-color:#6ad8f7;background:linear-gradient(100deg,#12324bea,#0a172fee)}
+#modal.main-menu-modal .launch-actions button:focus-visible{outline:2px solid #fff;outline-offset:-5px}
+#modal.main-menu-modal .launch-actions .pixel-icon{--icon-size:24px}
+#overlay #modal:not(.main-menu-modal) :is(button,.choice):focus-visible{outline:2px solid #fff;outline-offset:-4px}
+#overlay #modal:not(.main-menu-modal) :is(.unified-codex-tabs,.void-shop-tabs) button[aria-current=page]{
+ color:#a4fff2!important;
+ border-color:#345977!important;
+ box-shadow:inset 0 -3px #61f1cf!important;
+}
+#overlay #modal:not(.main-menu-modal) :is(.companion-inventory-card,.companion-codex-card,.void-weapon-card,.void-weapon-codex-card,.core-upgrade-card,.choice){
+ border-top-color:#527491!important;
+ background:linear-gradient(120deg,#112740,#0b192c 74%)!important;
+}
+#overlay #modal:not(.main-menu-modal) :is(.companion-inventory-card,.void-weapon-card).is-equipped,
+#overlay #modal.pause-menu .choice:first-child{
+ background:var(--selected)!important;
+ border-color:#4edfc6!important;
+ box-shadow:inset 4px 0 #4edfc6!important;
+}
+#overlay #modal.pause-menu .choice:nth-child(4){border-left:4px solid #ff7188!important}
+#overlay #modal.pause-menu .choice:first-child b{color:#8dffe1!important}
+#overlay #modal .choice.rare-choice,#overlay #modal .codex-entry.codex-featured{border-left:3px solid var(--warm)!important}
+#overlay #modal .choices .orb{display:grid;place-items:center;background:#05102280;box-shadow:inset 0 0 0 1px #6386b34c}
+#overlay #modal .setting-row{border-width:0 0 1px!important;padding:14px!important}
+#overlay #modal .setting-row:focus-within{background:#122c41!important}
+#overlay #modal .setting-row small,#overlay #modal .core-upgrade-card small{
+ font:13px/1.4 var(--font-ui)!important;
+ color:#b6cada!important;
+}
+#overlay #modal .core-upgrade-card{padding:14px;gap:8px;clip-path:var(--cut)}
+#overlay #modal .core-upgrade-card>b{font:15px/1.25 var(--display);color:#e3f4ff}
+#overlay #modal .core-upgrade-icon{--icon-size:29px}
+#overlay #modal .core-upgrade-rank{display:flex;align-items:center;gap:12px;color:#aad1f0;font:12px var(--display)}
+.core-upgrade-rank progress{flex:1;min-width:0;width:0;height:6px;border:0;background:#243b54;accent-color:var(--ice)}
+.core-upgrade-rank progress::-webkit-progress-bar{background:#243b54}
+.core-upgrade-rank progress::-webkit-progress-value{background:#65efd7}
+#overlay #modal .core-upgrade-card .btn{font-size:12px}
+#overlay #modal .core-upgrade-grid{gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,268px),1fr))}
+#overlay #modal .currency-banner{border-color:#2e4b63!important;background:#0a2034!important}
+#overlay #modal .world-holo-planet-wrap{
+ background:
+  radial-gradient(circle closest-side,transparent 77%,color-mix(in srgb,var(--accent) 26%,transparent) 78%,transparent 79% 92%,#9ccbf92e 93%,transparent 94%),
+  radial-gradient(1px 1px at 15px 15px,#779bc4 99%,transparent) 0 0/31px 31px,
+  radial-gradient(1px 1px at 14px 12px,#846e9e 99%,transparent) 0 0/47px 43px;
+}
+#overlay #modal .world-holo-navigation .world-holo-node .nav-planet{
+ display:block;position:static;flex:none;margin:0;
+ width:24px;height:24px;
+ background:url(../assets/pixel/worlds.webp) 0 0/200% 200% no-repeat;
+ image-rendering:pixelated;opacity:1;box-shadow:none;
+}
+#overlay #modal .world-holo-node:not(.active) .nav-planet{filter:saturate(.65)}
+#overlay #modal .world-holo-stage .world-holo-readouts>div{
+ background:#0e2035!important;
+ border-width:0 0 2px!important;
+ border-color:#2b4a62!important;
+}
+#overlay #modal .world-holo-stage .world-holo-readouts small{color:#a4bcce!important}
+#overlay #modal .world-holo-stage .world-holo-deploy:enabled{
+ background:linear-gradient(110deg,color-mix(in srgb,var(--accent),white 28%),var(--accent))!important;
+ clip-path:var(--cut);
+}
+#overlay #modal.world-hologram-modal>h2{margin:4px auto 14px!important}
+#overlay #modal .world-holo-lock:empty{display:none}
+#overlay #modal .world-holo-navigation{border-radius:0;padding-block:4px}
+@container (min-width:891px){
+ #overlay #modal .world-holo-data{text-align:left!important}
+ #overlay #modal .world-holo-data .world-holo-description{text-align:left!important;font-size:15px!important}
+ #overlay #modal .world-holo-stage .world-holo-readouts>div{text-align:left!important;padding:12px 14px!important}
+ #overlay #modal .world-holo-stage .world-holo-readouts b{font-size:17px}
+ #overlay #modal .world-holo-data .world-holo-kicker{font-size:12px!important}
+ #overlay #modal .world-holo-stage .core-holo-mini-icon{--icon-size:25px}
+}
+@container (max-width:320px){
+ .launch-sectors{display:none}
+ #modal.main-menu-modal .launch-actions .pixel-icon{--icon-size:17px}
+}
+.screen #roomHud,.screen #particlePanel,.screen :is(#skillHud,#dashHud,#ultimateHud),#pauseBtn{clip-path:var(--cut)}
+.screen #particlePanel{border-left:3px solid #5488aa!important}
+.screen #particlePanel.low-hp{border-left-color:#ff6b7e!important}
+.screen #roomObjective:not(.critical){color:#ffda86}
+.screen #combatStatsToggle{border-right:2px solid var(--ice)!important}
+.screen :is(#dashHud,#skillHud,#ultimateHud).ready{
+ background:linear-gradient(110deg,#0a213c,#123341)!important;
+ border-color:#497a94!important;box-shadow:inset 0 -3px #63ebdd!important;
+}
+.screen #ultimateHud.ready{box-shadow:inset 0 -3px #ffce63!important;border-color:#ad804c!important}
+@media(prefers-reduced-motion:no-preference){
+ #modal .launch-actions button,#overlay #modal:not(.main-menu-modal) button{
+  transition:color .12s,border-color .12s,box-shadow .12s,filter .12s!important;
+ }
+ #modal button:enabled:hover{filter:brightness(1.15)}
 }

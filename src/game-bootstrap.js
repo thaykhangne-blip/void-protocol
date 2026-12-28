@@ -1,10 +1,13 @@
+import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
+import {drawMinimap, drawHazard, drawSectorSky} from './systems/sectorArt.js';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js';
 import {createIconSet} from './ui/icons.js';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=4';
-import { CombatVisuals, arenaCursor } from './systems/combatVisuals.js?v=4';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=5';
+import { CombatVisuals, arenaCursor } from './systems/combatVisuals.js?v=5';
 import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abilitySprites.js';
+import {buildCompanionSprites, drawCompanionEffects} from './systems/companionSprites.js';
 import {buildWell, coreFrames, drawFrame, frameNumber} from './systems/pixelSprites.js?v=2';
-import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=2';
+import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=3';
 import { worlds, tutorialWorld, tutorialTips } from './data/worlds.js?v=2';
 import { cores, elements } from './data/cores.js';
 import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY } from './data/perks.js';
@@ -26,6 +29,7 @@ const coreMedia = await preloadCoreMedia({
  art: document.getElementById('coreAtlas').href,
  sounds: document.getElementById('coreSounds').href,
  effects: document.getElementById('combatAtlas').href,
+ hazards: document.getElementById('hazardAtlas').href,
  drones: document.getElementById('droneAtlas').href,
  items: document.getElementById('itemAtlas').href,
  icons: document.getElementById('iconAtlas').href,
@@ -43,6 +47,7 @@ const $=id=>document.getElementById(id);
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const combatVisuals=new CombatVisuals(coreMedia.effects);
 const abilitySprites=buildAbilitySprites(cores);
+const companionSprites=buildCompanionSprites();
 const {icon,itemIcon,perkIcon,abilityIcon,drawIcon}=createIconSet(coreMedia);
 let W,H,canvasDirty=true,uiScale=1;
 
@@ -62,6 +67,7 @@ function resizeGameCanvas(){
 resizeGameCanvas();
 
 const movement=createMovement();
+const camera={x:0,y:0};
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,shopStock=null,shopPurchased=[],ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,ultCastFlash=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,pendingTutorialAdvance=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
