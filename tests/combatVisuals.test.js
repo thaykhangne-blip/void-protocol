@@ -1,3 +1,4 @@
+import {drawBleed,drawCrimsonImpact,drawBloodGuard} from '../src/systems/crimsonFx.js';
 import {drawFlashArc,drawShockCage} from '../src/systems/flashFx.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -123,7 +124,7 @@ test('all eight cores show E, Q charge and Q release even without the hit atlas'
  const sprites=buildAbilitySprites(cores);
  assert.equal(sprites.size,8);
  const draws=[],rings=[];
- const g={save(){},restore(){},translate(){},rotate(){},ellipse(){},beginPath(){},stroke(){},moveTo(){},lineTo(){},fillRect(){},
+ const g={save(){},restore(){},translate(){},rotate(){},ellipse(){},scale(){},fill(){},bezierCurveTo(){},quadraticCurveTo(){},beginPath(){},stroke(){},moveTo(){},lineTo(){},fillRect(){},
   drawImage(image){draws.push(image);},arc(x,y,r){rings.push(r);}};
  for(const {id} of cores){
   const v=new CombatVisuals(null);
@@ -232,7 +233,7 @@ test('each core uses two distinct atlas cells and its own light for shots, beams
   globalAlpha:1,globalCompositeOperation:'source-over',
   save(){stack.push([this.globalAlpha,this.globalCompositeOperation]);},
   restore(){[this.globalAlpha,this.globalCompositeOperation]=stack.pop();},
-  translate(){},rotate(){},ellipse(){},arc(){},beginPath(){},moveTo(){},lineTo(){},fillRect(){},stroke(){},
+  translate(){},rotate(){},ellipse(){},scale(){},fill(){},bezierCurveTo(){},quadraticCurveTo(){},arc(){},beginPath(){},moveTo(){},lineTo(){},fillRect(){},stroke(){},
   drawImage(image,...args){
    assert.ok(args.every(Number.isFinite));
    assert.ok(this.globalAlpha>=0&&this.globalAlpha<=1);
@@ -536,4 +537,96 @@ test('Flash stun markers track a moving enemy and the field responds to the stri
  assert.deepEqual(steady,paint());
  pilot.flashFieldTimer=0;
  assert.equal(paint().filter(([op])=>op==='arc').length,3);
+});
+
+test('Crimson blades follow velocity, distinguish bonus and Surge shots, and retain the signature trail',()=>{
+ const {g,v,ops,fx}=combatFixture();
+ const b=Object.freeze({x:40,y:10,vx:0,vy:-200,r:13,type:'crimson',vengeanceBlade:true});
+ const p=Object.freeze({...player,bloodlettingTimer:12,voidWeaponPassive:'blood-dividend'});
+ const blades=()=>ops.filter(([op])=>op==='bezierCurveTo');
+ assert.equal(v.projectile(g,b,0,player),true); // no Crimson atlas in this fixture
+ const basic=blades();
+ assert.ok(basic.length>0);
+ assert.ok(ops.some(([op,a])=>op==='rotate'&&a===-Math.PI/2));
+ assert.ok(ops.some(([op,x,y])=>op==='translate'&&x===b.x&&y===b.y));
+ ops.length=0;
+ v.projectile(g,{...b,r:2.5,vengeanceBonusProjectile:true},0,player);
+ assert.ok(blades().length>basic.length);
+ assert.ok(Math.abs(blades()[0][6])<Math.abs(basic[0][6]));
+ ops.length=0;
+ v.projectile(g,b,0,p);
+ const surge=blades();
+ assert.ok(surge.length>basic.length);
+ ops.length=0;
+ assert.equal(fx.projectile(g,p,'vengeance',b,{x:2,y:5}),true);
+ assert.deepEqual(blades(),surge);
+ assert.ok(ops.some(([op])=>op==='lineTo'));
+ assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
+});
+
+test('Crimson displays live Bleed stacks and only arcs out to actual cleave contacts',()=>{
+ const {g,ops,v}=combatFixture();
+ const e={x:87,y:19,r:14,hp:70,bleedTick:.35,bleedDuration:2.3};
+ for(let stacks=0;stacks<=3;stacks++){
+  ops.length=0;
+  drawBleed(g,Object.freeze({...e,bleedStacks:stacks}),v);
+  assert.equal(ops.filter(([op])=>op==='translate').length,stacks);
+ }
+ ops.length=0;
+ drawBleed(g,{...e,bleedStacks:3,bleedDuration:0},v);
+ drawBleed(g,{...e,bleedStacks:3,hp:0},v);
+ assert.equal(ops.length,0);
+ const impact={x:22,y:33,radius:27,angle:.5,life:.14,max:.3};
+ drawCrimsonImpact(g,impact,v);
+ const count=ops.length;
+ ops.length=0;
+ drawCrimsonImpact(g,{...impact,cleaves:[{dx:30,dy:40}]},v);
+ assert.ok(ops.length>count);
+ assert.ok(ops.some(([op,,,x,y])=>op==='quadraticCurveTo'&&x===50&&y===0));
+});
+
+test('Crimson guard follows both shield pools, 12s Surge and 14s Rampage with one pulse per regen tick',()=>{
+ const {g,v,ops}=combatFixture();
+ function paint(overrides){
+  ops.length=0;
+  drawBloodGuard(g,Object.freeze({hp:64,maxHp:100,...overrides}),v,21);
+  return ops.slice();
+ }
+ const arcs=rows=>rows.filter(([op])=>op==='arc');
+ const shield=arcs(paint({vengeanceShieldHp:25,vengeanceHealingShield:50}));
+ assert.deepEqual(shield,arcs(paint({vengeanceShieldHp:75})));
+ assert.equal(shield[2][4],0); // exactly half of the 150% cap
+ assert.equal(arcs(paint({})).length,0);
+ const surge=t=>paint({bloodlettingTimer:t}).find(([op])=>op==='bezierCurveTo');
+ assert.ok(surge(12)[6]>surge(9)[6]&&surge(9)[6]>surge(3)[6]);
+ assert.equal(surge(0),undefined);
+ const rampage={vengeanceUltTimer:7,vengeanceShieldRegenTimer:1};
+ const pulse=arcs(paint(rampage));
+ assert.equal(pulse[1][5],0); // seven seconds remaining, halfway around the rim
+ assert.ok(pulse.length>arcs(paint({...rampage,vengeanceShieldRegenTimer:.1})).length);
+ assert.equal(arcs(paint({...rampage,vengeanceUltTimer:0})).length,0);
+ v.advance(.12,player,true);
+ const steady=paint({...rampage,bloodlettingTimer:8});
+ v.advance(.25,player,true);
+ assert.deepEqual(steady,paint({...rampage,bloodlettingTimer:8,vengeanceShieldRegenTimer:.5}));
+});
+
+test('Crimson charge scales with missing HP and a new Surge remains visible during Q release',()=>{
+ const {g,v,ops}=combatFixture();
+ const sprites=buildAbilitySprites(cores,{});
+ function paint(hp,cinematic){
+  ops.length=0;
+  drawAbilities(g,sprites,'vengeance',{...player,hp,maxHp:100},v,cinematic);
+  return ops.slice();
+ }
+ const size=hp=>paint(hp,{timer:.5,duration:1.7}).find(([op])=>op==='arc')[3];
+ assert.ok(size(15)>size(100));
+ v.cast('vengeance',player,true);
+ v.advance(.4,player,false);
+ const release=paint(70);
+ v.cast('vengeance',player);
+ v.advance(.15,player,false);
+ assert.ok(paint(49).length>release.length);
+ v.advance(1.3,player,false);
+ assert.ok(!paint(49).some(([op])=>op==='drawImage'||op==='arc'));
 });

@@ -1,5 +1,6 @@
+import {drawCrimsonBlade} from './crimsonFx.js';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
-import {drawFrame, frameNumber, effectFrames} from './pixelSprites.js?v=5';
+import {drawFrame, frameNumber, effectFrames} from './pixelSprites.js?v=7';
 
 const weapons=new Map(voidWeapons.filter(w=>w.signatureCoreId).map(w=>[w.signatureCoreId,w]));
 const spectrum=['#ff6075','#ffa53e','#fff988','#8aff8d','#54efff','#65a4ff','#b385ff','#ff87d4'];
@@ -305,7 +306,7 @@ export class SignatureFx{
        id==='nature'&&b.voidWeaponSeed||id==='remielle'&&b.lightFeather||
        id==='vengeance'&&b.vengeanceBlade))return false;
   const {time,reduced}=this.visuals;
-  const size=b.vengeanceBonusProjectile?22:b.vengeanceBlade||b.frostEmpowered?46:b.lightFeather?32:37;
+  const size=b.frostEmpowered?46:b.lightFeather?32:37;
   g.save();
   g.shadowBlur=0;
   if(!reduced){
@@ -315,6 +316,11 @@ export class SignatureFx{
     this.trails.set(b,trail);
    }
    ribbon(g,trail,b,camera,time,weapons.get(id).color,id);
+  }
+  if(id==='vengeance'){
+   drawCrimsonBlade(g,b,p,this.visuals,true);
+   g.restore();
+   return true;
   }
   g.translate(b.x,b.y);
   g.rotate(Math.atan2(b.vy,b.vx));
