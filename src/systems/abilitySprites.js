@@ -1,4 +1,4 @@
-import {coreSlots} from './coreMedia.js?v=11';
+import {coreSlots} from './coreMedia.js?v=12';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.
@@ -501,11 +501,6 @@ function lingering(g,s,id,p,t,reduced,fxs){
   for(let i=0;i<6;i++){
    const a=(p.frostIcicleAngle||0)+i*Math.PI/3;
    stamp(g,s,true,Math.cos(a)*82,Math.sin(a)*62,46,a+Math.PI/2,1);
-  }
- }
- if(id==='nature'&&p.natureDrones){
-  for(const drone of p.natureDrones){
-   if(drone.empowerTimer>0)stamp(g,s,false,drone.x-p.x,drone.y-p.y,50,0,.65);
   }
  }
  if(id==='nova'||id==='flash'){

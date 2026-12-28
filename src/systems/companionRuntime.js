@@ -45,7 +45,9 @@ function updateCompanionCombat(dt){if(drill||!player||state!=='playing'||!saveDa
 function drawCompanionCombat(ctx){
  if(!player||state!=='playing'||!saveData?.companionSystemUnlocked)return;
  const c=activeCompanion();if(!c)return;
- const now=performance.now()*.001,position=companionWorldPosition(now),x=position.x,y=position.y,pulse=.5+.5*Math.sin(now*4);
+ const clock=performance.now(),position=companionWorldPosition(clock*.001),x=position.x,y=position.y;
+ const now=reducedMotion.matches?0:combatVisuals.time,pulse=.5+.5*Math.sin(now*4);
+ drawCompanionAura(ctx,combatVisuals,c.id,x,y,player,companionCombatState,skillFx);
  ctx.save();ctx.translate(x,y);ctx.scale(.5,.5);ctx.translate(-x,-y);
  if(c.id==='solace'){ctx.translate(x,y);ctx.scale(2,2);ctx.translate(-x,-y);}
  // Keep the inventory silhouette visible in orbit. The procedural bodies
@@ -90,11 +92,10 @@ function drawCompanionCombat(ctx){
   ctx.globalAlpha=.22+pulse*.16;ctx.fillStyle=c.color;ctx.shadowColor=c.color;ctx.shadowBlur=24;ctx.beginPath();ctx.arc(x,y,13.5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
   for(let i=0;i<3;i++){const a=now*.8+i*Math.PI*2/3;ctx.save();ctx.translate(x+Math.cos(a)*8,y+Math.sin(a)*8);ctx.rotate(a);ctx.fillStyle=c.color;ctx.strokeStyle='#ffe7bf';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(3,0);ctx.lineTo(0,3.5);ctx.lineTo(-3,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
  }
- // Shared orbit arc and label keep the companion readable at gameplay scale.
- ctx.globalAlpha=.9;ctx.strokeStyle=c.id==='ruin'?'#ff526d':c.id==='bastion'?'#ffe0a0':c.color;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,c.id==='bastion'?21: c.id==='ruin'?20:12,now*.7,now*.7+Math.PI*1.25);ctx.stroke();
+ // Keep the name above the companion's silhouette.
  ctx.globalAlpha=.95;ctx.fillStyle=c.color;ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillText(c.name.toUpperCase(),x,y-27);
  ctx.restore();
  // Draw in arena coordinates after restoring the companion portrait scale.
  drawCompanionEffects(ctx,companionSprites,c.id,player,companionCombatState,skillFx,
-  enemies,blackHole,now*1000,reducedMotion.matches);
+  enemies,blackHole,clock,reducedMotion.matches);
 }

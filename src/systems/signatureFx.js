@@ -180,12 +180,13 @@ function scatter(g,e,pieces,u){
 }
 
 // Angular speed, inclination and foreshortening in the portrait and arena.
-// Direction follows the artwork. Eventide stays upright.
+// Direction follows the artwork. Prism and Eventide stay upright.
 const orbits={
  ember:     {speed:1.46,tilt:-.24,aspect:.83},
  frost:     {speed:1.02,tilt: .34,aspect:.88},
  flash:     {speed:2.02,tilt:-.56,aspect:.84},
  nature:    {speed: .93,tilt: .24,aspect:.89},
+ elemental: {speed:1.26,tilt:-.16,aspect:.87},
  vengeance: {speed:1.77,tilt:-.38,aspect:.85},
  remielle:  {speed:1.08,tilt: .19,aspect:.9},
  nova:      {speed:1.12,tilt:-.28,aspect:.76}
@@ -390,34 +391,26 @@ export class SignatureFx{
  }
 
  satellite(g,weapon,drawIcon,cx,cy,radius,size,time,reduced){
-  const id=weapon.signatureCoreId;
+  const id=weapon.signatureCoreId,crystal=id==='elemental';
+  const {speed,tilt,aspect}=orbits[id];
+  const phase=reduced?-.82-tilt:time*speed;
+  const minor=radius*aspect;
   g.save();
   g.shadowBlur=0;
-  if(id==='elemental'){
-   // Float just clear of the core. Keep the cut upright and the outline
-   // crisp, with no orbit, halo or trail behind the crystal.
-   const lift=reduced?0:Math.sin(time*2.4)*size*.14;
-   g.translate(cx+radius*.82,cy-radius*.52+lift);
-   g.imageSmoothingEnabled=false;
-  }else{
-   const {speed,tilt,aspect}=orbits[id];
-   const phase=reduced?-.82-tilt:time*speed;
-   const minor=radius*aspect;
-   const x=radius*Math.cos(phase),y=minor*Math.sin(phase);
-   g.translate(cx,cy);
-   g.rotate(tilt);
-   if(!reduced)wake(g,id,weapon.color,radius,minor,phase,time);
-   g.translate(x,y);
-   const tangent=Math.atan2(minor*Math.cos(phase),-radius*Math.sin(phase));
-   g.rotate(id==='nova'||reduced?-tilt:tangent);
-   g.globalAlpha=1;
-   this.visuals.glow(g,id,0,0,size*1.7,size*1.4,.52);
-   if(id==='nova'){
-    g.fillStyle='#04040a';
-    g.beginPath();g.arc(0,0,size*.183,0,tau);g.fill();
-   }
-   g.imageSmoothingEnabled=true;
+  g.translate(cx,cy);
+  g.rotate(tilt);
+  if(!reduced&&!crystal)wake(g,id,weapon.color,radius,minor,phase,time);
+  g.translate(radius*Math.cos(phase),minor*Math.sin(phase));
+  const tangent=Math.atan2(minor*Math.cos(phase),-radius*Math.sin(phase));
+  g.rotate(crystal||id==='nova'||reduced?-tilt:tangent);
+  g.globalAlpha=1;
+  // Prism keeps its upright cut and transparent silhouette through the orbit.
+  if(!crystal)this.visuals.glow(g,id,0,0,size*1.7,size*1.4,.52);
+  if(id==='nova'){
+   g.fillStyle='#04040a';
+   g.beginPath();g.arc(0,0,size*.183,0,tau);g.fill();
   }
+  g.imageSmoothingEnabled=!crystal;
   if(!drawIcon(g,weapon.id,0,0,size)){
    // A failed atlas still leaves a distinct, core-colored glyph.
    g.textAlign='center';g.textBaseline='middle';

@@ -1,4 +1,4 @@
-import {coreSlots} from '../systems/coreMedia.js?v=11';
+import {coreSlots} from '../systems/coreMedia.js?v=12';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
 
 // Row-major atlas slots. Use stable IDs so sorting the catalog or adding an
