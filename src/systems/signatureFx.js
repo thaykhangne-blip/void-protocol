@@ -320,7 +320,55 @@ export class SignatureFx{
   g.restore();
  }
 
+ // The selector and arena share the same satellite, inclination and wake.
+ // Keep the art upright while its center follows the projected ellipse.
+ eventideOrbit(g,drawIcon,cx,cy,radius,size,time,reduced){
+  const phase=reduced?-.82:time*1.12;
+  const tilt=-.28,minor=radius*.76;
+  const x=radius*Math.cos(phase),y=minor*Math.sin(phase);
+  g.save();
+  g.translate(cx,cy);
+  g.rotate(tilt);
+  g.shadowBlur=0;
+  if(!reduced){
+   for(let i=0;i<9;i++){
+    const a=phase-i*.105;
+    g.globalAlpha=.7*(1-i/9);
+    g.lineWidth=1.5-i*.11;
+    g.strokeStyle=i<3?'#fffbea':'#edc16a';
+    g.beginPath();
+    g.ellipse(0,0,radius,minor,0,a-.11,a);
+    g.stroke();
+   }
+  }
+  g.translate(x,y);
+  g.rotate(-tilt);
+  g.globalAlpha=1;
+  this.visuals.glow(g,'nova',0,0,size*1.7,size*1.4,.52);
+  // Gold rim around an opaque shadow remains legible over bright planets.
+  g.fillStyle='#04040a';
+  g.beginPath();
+  g.arc(0,0,size*.183,0,tau);
+  g.fill();
+  g.imageSmoothingEnabled=true;
+  if(!drawIcon(g,'eventide-array',0,0,size)){
+   g.strokeStyle='#fff0a6';
+   g.lineWidth=1.5;
+   g.stroke();
+   g.beginPath();
+   g.ellipse(0,0,size*.44,size*.1,-.32,0,tau);
+   g.stroke();
+  }
+  g.restore();
+ }
+
  orbit(g,p,id,drawIcon){
+  if(id==='nova'&&p?.voidWeaponPassive==='eventide-array'){
+   // The larger evolved core needs clearance at the back of the orbit.
+   const radius=46+Math.min(4,p.evoTier||0)*2;
+   this.eventideOrbit(g,drawIcon,p.x,p.y,radius,24,this.visuals.time,this.visuals.reduced);
+   return;
+  }
   if(!this.enabled(p,id))return;
   const {time,reduced}=this.visuals;
   const a=reduced ? .55 : time*1.55,weapon=weapons.get(id);

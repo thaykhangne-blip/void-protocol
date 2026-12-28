@@ -3,14 +3,14 @@
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js';
-import {createIconSet} from './ui/icons.js?v=3';
+import {createIconSet} from './ui/icons.js?v=4';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=2';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=8';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=9';
 import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js';
-import { SignatureFx } from './systems/signatureFx.js';
+import { SignatureFx } from './systems/signatureFx.js?v=2';
 import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=8';
-import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abilitySprites.js?v=4';
+import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abilitySprites.js?v=5';
 import {buildCompanionSprites, drawCompanionEffects} from './systems/companionSprites.js';
 import {buildWell, drawFrame, frameNumber} from './systems/pixelSprites.js?v=4';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
@@ -4232,7 +4232,13 @@ function frame(t){
    const choosing=state==='coreselect';
    const id=choosing?cores[$('modal').dataset.selectedCore]?.id:core?.id;
    const canvas=choosing?coreMedia.art.get(id)?.portrait:$('evolutionPreview');
-   if(canvas?.isConnected)paintEvolution(canvas,coreMedia,id,choosing?portraitTier:Number(canvas.dataset.tier),t*.001,reducedMotion.matches);
+   if(canvas?.isConnected){
+    paintEvolution(canvas,coreMedia,id,choosing?portraitTier:Number(canvas.dataset.tier),t*.001,reducedMotion.matches);
+    if(choosing&&id==='nova'&&saveData.equippedVoidWeapons?.nova==='eventide-array'){
+     const half=canvas.width/2;
+     signatures.eventideOrbit(canvas.getContext('2d'),drawIcon,half,half,half*.75,half*.47,t*.001,reducedMotion.matches);
+    }
+   }
    portraitFrame=tick;
   }
  }

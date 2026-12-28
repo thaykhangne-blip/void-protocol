@@ -399,3 +399,26 @@ test('signature feedback is bounded, reuses slots and does not duplicate rapid h
  fx.emit('nature',player,26);
  assert.ok(previous.has(fx.pool[0]));
 });
+
+test('only equipped Aether gets the Eventide satellite, with a stationary reduced-motion orbit',()=>{
+ for(const reduced of [true,false]){
+  const {fx,v,g,ops}=combatFixture(reduced);
+  const p={x:100,y:140,evoTier:4,voidWeaponPassive:'eventide-array'};
+  const draws=[];
+  const icon=(ctx,...args)=>{draws.push(args);return true;};
+  fx.orbit(g,p,'ember',icon);
+  fx.orbit(g,player,'nova',icon);
+  assert.equal(draws.length,0);
+  fx.orbit(g,p,'nova',icon);
+  assert.deepEqual(draws,[['eventide-array',0,0,24]]);
+  assert.equal(ops.some(([key])=>key==='ellipse'),!reduced);
+  const first=ops.findLast(([key])=>key==='translate');
+  assert.ok(Math.hypot(first[1],first[2])>40);
+  ops.length=0;
+  v.advance(.2,p,reduced);
+  fx.orbit(g,p,'nova',icon);
+  const second=ops.findLast(([key])=>key==='translate');
+  if(reduced)assert.deepEqual(first,second);
+  else assert.notDeepEqual(first,second);
+ }
+});
