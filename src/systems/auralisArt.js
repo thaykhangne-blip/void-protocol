@@ -17,65 +17,64 @@ const palette={
  p:'#ff91cc',l:'#ffbcee',a:'#ffe0fa',w:'#fffef7',s:'#d48dff',
  b:'#9c552f',o:'#ea9644',y:'#ffda81',h:'#ffefbe'
 };
+// A narrow, 33-pixel cut with a single bright spine. Keep odd row
+// widths so the two tips stay on the same pixel through the whole cut.
 const gem=[
-           'k',
-          'kak',
-          'kwd',
-         'kawpk',
-        'klwwprk',
-        'kwwlpmk',
-       'kawalprdk',
-      'kawpwlrrmdk',
-     'kwwplwlpprmdk',
-     'kwplawapprmdk',
-    'kwllawwappprmdk',
-   'kawpplwwalprrprvk',
-  'kwwwwaawwwllpppprdk',
- 'kallppawwwwwaprrrppdk',
-'kwpppplwwwwwwwllppppplk',
- 'kdmmrplwwwwwalrrrmvvk',
-  'kvrppplwwwlppprmvvk',
-   'kdrrrplwlpprrmvvk',
-    'kvmrplwlpprmvsk',
-    'kvmrplwlprrmvdk',
-     'kvmrlwlprmvdk',
-     'kvmrlwlprmvdk',
-      'kdrplprmvdk',
-      'kdvrlprmvdk',
-       'kvmplrvdk',
-       'kdvplrvdk',
-        'kdslmvk',
-        'kdslmvk',
-         'kdlvk',
-         'kdlvk',
-          'ksk',
-          'ksk',
-           'k'
+      'd',
+      'a',
+     'dwd',
+     'dwp',
+     'dwl',
+    'dawrd',
+    'dlwpd',
+    'dawrm',
+   'dwlwprd',
+   'dwpwprd',
+   'dapwlmv',
+  'dwlpalrmd',
+  'dapawapmv',
+ 'dawllwalrmv',
+'kallpawapplvk',
+ 'dmrpawlrsvk',
+  'dvrlwprvk',
+  'dvrpalrvk',
+   'dmlwprv',
+   'dmparvk',
+   'dvlarvk',
+    'drwlv',
+    'dmlsv',
+    'dvplv',
+    'kvlvk',
+     'dsv',
+     'dlv',
+     'kld',
+     'ksd',
+      'v',
+      's',
+      'l',
+      'd'
 ];
-// Left wing. Mirror it around the gemstone to frame Radiant Finale.
+// Leave space between the three feather tips on each side of Finale.
 const wing=[
- 'k',
- 'kyk',
- 'khwk',
- 'kowwk',
- 'kyaawk',
- 'kbplwwk',
- ' krlawwhk',
- ' kokplawwk',
- ' khwprlawwk',
- '  klawwplwhk',
- '  kplllwwlawk',
- '   kvrplllwwhk',
- '  khwammpllawwk',
- '   klawwwrrplaok',
- '    kvpllaaalrmyk',
- '     kdvrplllpvbk',
- '    khyawmrrmdok',
- '     klawwlrvyk',
- '      kdrplmyk',
- '      kyarmok',
- '       krbbk',
- '       kbk'
+ 'y',
+ 'hw',
+ ' law',
+ '  paw',
+ '  mlaa',
+ '   dlww',
+ '    vlaw',
+ '  h  mpla',
+ '  aw  mpla',
+ '   law  rpa',
+ '    plaw rph',
+ '     mpllawyo',
+ '      drmpla',
+ '    y    rpoh',
+ '     wal  mo',
+ '      plwwh',
+ '       rplh',
+ '        vyo',
+ '        ob'
 ];
 
 function sprite(size){
@@ -93,8 +92,8 @@ export function buildCrystalSprites(){
   }
   if(finale)wing.forEach((row,y)=>{
    for(let x=0;x<row.length;x++)if(row[x]!==' '){
-    pixel(x+1,y+8,row[x]);
-    pixel(47-x,y+8,row[x]);
+    pixel(x+7,y+11,row[x]);
+    pixel(41-x,y+11,row[x]);
    }
   });
   gem.forEach((row,y)=>{
@@ -107,22 +106,19 @@ export function buildCrystalSprites(){
     pixel(24,24+sign*16,'y');
     pixel(24,24+sign*17,'w');
     pixel(24,24+sign*18,'o');
-    for(const dx of [-1,1]){
-     pixel(24+dx,24+sign*16,'o');
-     pixel(24+2*dx,24+sign*16,'b');
-    }
+    for(const dx of [-1,1])pixel(24+dx,24+sign*16,'o');
    }
   }
   return image;
  }
  const tail=sprite(49),g=tail.getContext('2d');
  for(let y=0;y<46;y++){
-  const half=Math.floor(5*(1-y/46)**2);
-  g.fillStyle='#ff8cdc99';
+  const half=Math.floor(3*(1-y/46)**2);
+  g.fillStyle='#ff8cdc70';
   g.fillRect(24-half,y,2*half+1,1);
   if(y<27)g.fillStyle='#ffedfdd9';
   g.fillRect(24,y,1,1);
-  if(y%7===2)g.fillRect(24+(y%2?1:-1)*(half+3),y,1,2);
+  if(y%11===2)g.fillRect(24+(y%2?1:-1)*(half+3),y,1,2);
  }
  return {drop:cut(false),finale:cut(true),tail};
 }
@@ -132,7 +128,6 @@ function glint(g,x,y,size){
  g.fillStyle='#fff9ff';
  g.fillRect(x,y-r,1,2*r+1);
  g.fillRect(x-r,y,2*r+1,1);
- g.fillRect(x-1,y-1,3,3);
 }
 
 function field(g,c,v){
@@ -144,12 +139,12 @@ function field(g,c,v){
   for(const wave of c.waveRings||[]){
    g.save();
    g.globalAlpha*=wave.life/wave.maxLife*.62;
-   circle(g,wave.radius,'#ffd2ed',1.6);
+   circle(g,wave.radius,'#ffd2ed',1);
    g.restore();
   }
   g.rotate(c.zoneAge*.56);
  }
- circle(g,r,'#ffb7df80',1.25);
+ circle(g,r,'#ffb7df80',1);
  // The five petals open on landing. Their tips sit on the real zone edge.
  const bloom=v.reduced?1:Math.min(1,c.zoneAge*4);
  for(let i=0;i<finaleCount;i++){
@@ -159,7 +154,7 @@ function field(g,c,v){
   g.beginPath();
   g.ellipse(0,-r*.52,12*bloom,r*.46*bloom,0,0,turn);
   g.stroke();
-  glint(g,0,-r,3);
+  glint(g,0,-r,2);
  }
  g.restore();
 }
@@ -170,7 +165,7 @@ function flight(g,c,v,launching,target,sprites){
  g.rotate(Math.atan2(dy,dx)+Math.PI/2);
  if(v.reduced)return;
  const length=launching?32+50*(1-c.launchElapsed/c.launchDuration):47;
- v.glow(g,'remielle',0,length*.45,32,length*2,.77);
+ v.glow(g,'remielle',0,length*.45,20,length*2,.56);
  g.drawImage(sprites.tail,-24,6,49,Math.round(length));
 }
 
@@ -198,9 +193,9 @@ export function drawLightCrystals(g,sprites,crystals,well,v,width,height){
     const lift=v.reduced?1:Math.min(1,age*5,(1-charge)*10);
     g.translate(0,-Math.round(34*lift));
    }
-   const radius=c.fromUltimate?26:21;
-   circle(g,radius,'#361932',3);
-   circle(g,radius,c.fromUltimate?'#ffdf9e':'#ff9ed8',2,charge);
+   const radius=c.fromUltimate?23:20;
+   circle(g,radius,'#361932bb',2);
+   circle(g,radius,c.fromUltimate?'#ffdf9e':'#ff9ed8',1.25,charge);
    if(!v.reduced){
     const spawn=Math.min(1,age/.28);
     const size=.5+.5*spawn+.18*Math.sin(spawn*Math.PI);
@@ -208,11 +203,11 @@ export function drawLightCrystals(g,sprites,crystals,well,v,width,height){
     g.scale(size,size);
    }
   }
-  v.glow(g,'remielle',0,0,56,68,.42+.47*charge);
+  v.glow(g,'remielle',0,0,36,62,.32+.36*charge);
   g.drawImage(c.fromUltimate?sprites.finale:sprites.drop,-24,-24);
   if(!launching&&!target&&!v.reduced){
    const shine=Math.sin(age*Math.PI*2);
-   if(shine>.25)glint(g,-5,-9,5*shine);
+   if(shine>.25)glint(g,-2,-7,3*shine);
   }
   g.restore();
  }
@@ -233,10 +228,10 @@ export function drawFinaleCharge(g,sprites,p,cinematic,v,width,height){
   g.rotate(turn/finaleCount);
   g.save();
   g.translate(0,-radius);
-  v.glow(g,'remielle',0,0,76,86,.85);
-  g.scale(1.3,1.3);
+  v.glow(g,'remielle',0,0,52,76,.68);
+  g.scale(1.15,1.15);
   g.drawImage(sprites.finale,-24,-24);
-  glint(g,0,-17,4);
+  glint(g,0,-17,3);
   g.restore();
  }
  g.restore();

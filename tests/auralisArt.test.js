@@ -32,7 +32,7 @@ function render(crystals,reduced=false,cast=null){
  return {images,arcs};
 }
 
-test('Auralis pixel art is built once from integer pixels, with a wider winged version',t=>{
+test('Auralis crystals have slim, centered pixel silhouettes and a fine trail',t=>{
  globalThis.document={createElement(){
   const paint={
    fillRect(x,y,w,h){
@@ -40,15 +40,22 @@ test('Auralis pixel art is built once from integer pixels, with a wider winged v
     assert.ok([x,y,w,h].every(Number.isInteger));
     assert.ok(x>=0&&y>=0&&x+w<=canvas.width&&y+h<=canvas.height);
     canvas.left=Math.min(canvas.left,x);
+    canvas.right=Math.max(canvas.right,x+w-1);
+    canvas.top=Math.min(canvas.top,y);
+    canvas.bottom=Math.max(canvas.bottom,y+h-1);
    }
   };
-  const canvas={left:Infinity,getContext:()=>paint};
+  const canvas={left:Infinity,right:0,top:Infinity,bottom:0,getContext:()=>paint};
   return canvas;
  }};
  t.after(()=>{delete globalThis.document;});
  const {drop,finale,tail}=buildCrystalSprites();
- assert.ok(finale.left<drop.left);
- assert.ok(Number.isFinite(tail.left));
+ for(const sprite of [drop,finale])assert.equal(sprite.left+sprite.right,sprite.width-1);
+ assert.equal(drop.right-drop.left+1,13);
+ assert.equal(drop.bottom-drop.top+1,33);
+ assert.equal(finale.right-finale.left+1,35);
+ assert.equal(finale.bottom-finale.top+1,37);
+ assert.ok(tail.right-tail.left<drop.right-drop.left);
 });
 
 test('kill drops show charge and Finale petals match the live radius and wave',()=>{
