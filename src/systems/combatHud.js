@@ -1,6 +1,6 @@
 // The arena HUD lives outside the reusable modal. Its nodes survive every room.
 const hud = Object.fromEntries([
- 'particlePanel', 'pauseBtn', 'radar', 'minimap', 'roomHud', 'roomTitle', 'roomDetails', 'roomObjective',
+ 'particlePanel', 'pauseBtn', 'radar', 'minimap', 'roomHud', 'roomTitle', 'roomDetails', 'roomObjective', 'taskMeter',
  'hptext', 'hpbar', 'shieldbar', 'shieldValue', 'shieldTrack', 'shardCountHud', 'levelText', 'xpbar',
  'ultimateHud', 'ultimatePct', 'skillHud', 'skillStatus', 'dashHud', 'dashStatus', 'statusHud',
  'combatStatsToggle', 'combatStatsPanel', 'companionMetrics'
@@ -22,7 +22,8 @@ function setHudTitle(node, title){
 }
 
 function setHudWidth(node, percentage){
- const width = Math.max(0, Math.min(100, percentage)) + '%';
+ if(!Number.isFinite(percentage))return;
+ const width = Math.round(Math.max(0, Math.min(100, percentage))*10)/10 + '%';
  if(node.style.width !== width)node.style.width = width;
 }
 
@@ -42,6 +43,7 @@ function toggleCombatStats(){
 }
 
 function setupCombatHudHandlers(){
+ hud.dashHud.querySelector('b').innerHTML=icon('speed','')+'<span>'+(touchPrompts.matches?'DASH':'SPACE')+'</span>';
  hud.combatStatsToggle.addEventListener('click', toggleCombatStats);
  setCombatStatsOpen(false);
 }
@@ -64,29 +66,72 @@ function flushCombatStats(){
 function roomObjectiveText(){
  switch(roomType){
   case 'horde':
-  case 'ambush': return `ELIMINATED ${roomObjective.kills||0}/${roomObjective.target}`;
-  case 'survival': return `SURVIVE ${Math.max(0,Math.ceil(roomObjective.duration-roomTime))}s`;
-  case 'defense': return `SHIP HP ${Math.ceil(defenseShip?.hp||0)} / ${defenseShip?.maxHp||420} · HOLD ${Math.max(0,Math.ceil(roomObjective.duration-roomTime))}s`;
-  case 'escort': return `WAYPOINT ${escortRoute?.index||0}/${escortRoute?.points?.length||0} · SHIP HP ${Math.ceil(defenseShip?.hp||0)}`;
-  case 'multiObjective': return `BEACONS ${objectiveNodes.filter(n=>n.captured).length}/3 · CAPTURE ALL`;
-  case 'lockdown': return `ACCESS KEYS ${keyNodes.filter(k=>k.collected).length}/3`;
-  case 'challenge': return `ELIMINATED ${roomObjective.kills||0}/${roomObjective.target||0} · BONUS +${challengeModifier?.bonusShards||0} SHARDS`;
-  case 'cargo': return cargoRoute ? `DELIVERIES ${cargoRoute.delivered}/${cargoRoute.total} · ${cargoRoute.picked?'DELIVER TO '+cargoRoute.toLabel:'PICK UP AT '+cargoRoute.fromLabel}` : 'CARGO TRANSFER';
-  case 'miniboss': return 'DEFEAT SINGULARITY + MINI-BOSS';
-  case 'finalboss': return 'DEFEAT THE FINAL BOSS';
-  default: return 'DESTROY THE SINGULARITY';
+  case 'ambush': return `Defeat enemies  ${roomObjective.kills||0}/${roomObjective.target}`;
+  case 'survival': return `Survive  ${Math.max(0,Math.ceil(roomObjective.duration-roomTime))}s`;
+  case 'defense': return `Ship ${Math.ceil(defenseShip?.hp||0)} HP  ·  Hold ${Math.max(0,Math.ceil(roomObjective.duration-roomTime))}s`;
+  case 'escort': return `Escort  ${escortRoute?.index||0}/${escortRoute?.points?.length||0}  ·  ${Math.ceil(defenseShip?.hp||0)} HP`;
+  case 'multiObjective': return `Capture beacons  ${objectiveNodes.filter(n=>n.captured).length}/3`;
+  case 'lockdown': return `Collect keys  ${keyNodes.filter(k=>k.collected).length}/3`;
+  case 'challenge': return `Defeat enemies  ${roomObjective.kills||0}/${roomObjective.target||0}  ·  +${challengeModifier?.bonusShards||0} shards`;
+  case 'cargo': return cargoRoute ? `${cargoRoute.picked?'Deliver to '+cargoRoute.toLabel:'Pick up at '+cargoRoute.fromLabel}  ·  ${cargoRoute.delivered}/${cargoRoute.total}` : 'CARGO TRANSFER';
+  case 'miniboss': return blackHole?.hp>0?(enemies.some(e=>e.isMiniBoss&&e.hp>0)?'Destroy both targets':'Destroy the singularity'):'Defeat the miniboss';
+  case 'finalboss': return 'Defeat the final boss';
+  default: return 'Destroy the singularity';
  }
 }
 
-function renderRoomHud(){
- const destination = world();
- const mission = currentWorld === -1 ? 'TRAINING' : roomTypeName();
- const count = enemies.length+(blackHole&&!blackHole.inactive&&blackHole.hp>0?1:0);
- setHudText(hud.roomTitle, `${destination.name.toUpperCase()} · ROOM ${String(room).padStart(2,'0')} / ${destination.rooms}`);
- setHudText(hud.roomDetails, `${mission} · ${count} HOSTILE${count===1?'':'S'}`);
- setHudText(hud.roomObjective, roomObjectiveText());
- hud.roomObjective.classList.toggle('critical', roomType==='defense' && defenseShip?.hp<70);
+function renderTaskMeter(value,total){
+ const track=hud.taskMeter;
+ track.hidden=!(total>0);
+ if(!track.hidden)setHudWidth(track.firstElementChild,value/total*100);
 }
+
+function renderRoomHud(){
+ const destination=world();
+ const count=enemies.length+(blackHole&&!blackHole.inactive&&blackHole.hp>0?1:0);
+ setHudText(hud.roomTitle,destination.name+'  ·  ROOM '+String(room).padStart(2,'0')+' / '+destination.rooms);
+ setHudText(hud.roomDetails,roomTypeName()+'  ·  '+count+' HOSTILE'+(count===1?'':'S'));
+ setHudText(hud.roomObjective,roomObjectiveText());
+ hud.roomObjective.classList.toggle('critical',roomType==='defense'&&defenseShip?.hp<70);
+ switch(roomType){
+  case 'horde':case 'ambush':case 'challenge':
+   return renderTaskMeter(roomObjective.kills||0,roomObjective.target);
+  case 'multiObjective':return renderTaskMeter(objectiveNodes.filter(n=>n.captured).length,objectiveNodes.length);
+  case 'lockdown':return renderTaskMeter(keyNodes.filter(k=>k.collected).length,keyNodes.length);
+  case 'cargo': return renderTaskMeter(cargoRoute?.delivered,cargoRoute?.total);
+  case 'escort':return renderTaskMeter(escortRoute?.index,escortRoute?.points?.length);
+  case 'defense':case 'survival':return renderTaskMeter(roomTime,roomObjective.duration);
+  default:return renderTaskMeter(0,0);
+ }
+}
+
+function renderDrillHud(){
+ const touch=touchPrompts.matches;
+ const complete=drill.done;
+ const key=touch?'':drill.key+'  ·  ';
+ const step=drill.index+1;
+ const progress=drill.goal>1?'  '+drill.count+'/'+drill.goal:'';
+ setHudText(hud.roomTitle,'TRAINING  '+step+' / '+drills.length);
+ setHudText(hud.roomDetails,drill.title+progress);
+ setHudText(hud.roomObjective,complete?'COMPLETE':key+(touch?drill.touch:drill.hint));
+ hud.roomHud.classList.toggle('task-done',complete);
+ renderTaskMeter(drill.index+drill.count/drill.goal,drills.length);
+}
+
+const touchPrompts=matchMedia('(pointer:coarse)');
+function focusDrillControls(){
+ hud.roomHud.classList.toggle('training',!!drill);
+ hud.roomHud.classList.remove('task-done');
+ hud.roomObjective.classList.remove('critical');
+ hud.taskMeter.style.setProperty('--steps',drills.length);
+ if(drill)hud.roomHud.setAttribute('role','status');
+ else hud.roomHud.removeAttribute('role');
+ for(const [button,action] of [[hud.dashHud,'dash'],[hud.skillHud,'skill'],[hud.ultimateHud,'ultimate']]){
+  button.disabled=!!drill&&drill.id!==action;
+  button.classList.toggle('task-control',!!drill&&drill.id===action);
+ }
+}
+
 
 let hudDirty = true;
 function updateUI(){
@@ -155,7 +200,7 @@ function renderAbilities(){
  const cap = dashChargeCapacity(), charges = Math.min(cap,Math.max(0,player.dashCharges??1));
  const pips = '◆'.repeat(charges)+'◇'.repeat(cap-charges);
  const cooldown = dashCooldown > 0 ? dashCooldown.toFixed(1)+'s' : '';
- setHudText(hud.dashStatus,pips+' '+(charges>=cap?'READY':cooldown||'RECHARGING'));
+ setHudText(hud.dashStatus,hud.dashHud.disabled?'—':(cap>1?pips+' ':'')+(charges>=cap?'READY':cooldown||'WAIT'));
  hud.dashHud.classList.toggle('ready',charges>0);
  setHudTitle(hud.dashHud,`Dash along your last movement direction · SPACE · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
 
@@ -168,7 +213,7 @@ function renderAbilities(){
   hud.skillHud.classList.toggle('ready',count>0 && skillCd<=0);
   setHudTitle(hud.skillHud,`Symbiotic Deployment · E · ${count}/${max} charges · ${count<max?time+' until next charge':'Fully charged'} · ${natureDrones.filter(d=>d.hp>0).length}/${player.natureDroneCap||2} drones`);
  }else{
-  setHudText(hud.skillStatus,skillCd>0?skillCd.toFixed(1)+'s':player.skillActive>0?'ACTIVE':'READY');
+  setHudText(hud.skillStatus,hud.skillHud.disabled?'—':skillCd>0?skillCd.toFixed(1)+'s':player.skillActive>0?'ACTIVE':'READY');
   hud.skillHud.classList.toggle('ready',skillCd<=0);
   setHudTitle(hud.skillHud,`${skillNames[core?.id]||'Core skill'} · E · ${skillCd>0?skillCd.toFixed(1)+'s cooldown':'Ready'} · Rank ${player.skillLevel||0}`);
  }
@@ -176,10 +221,11 @@ function renderAbilities(){
 
 const radarContext=hud.minimap.getContext('2d');
 let radarTime=-Infinity;
-let hudState;
+let hudState,hudDrill;
 function renderHud(){
  const playing = state==='playing' && !!player;
- if(state !== hudState){
+ if(state!==hudState||drill!==hudDrill){
+  hudDrill=drill;focusDrillControls();
   hudState = state;
   if(!playing)movement.clear();
   c.tabIndex = playing || state==='portal' ? 0 : -1;
@@ -191,19 +237,21 @@ function renderHud(){
   for(const button of [hud.ultimateHud,hud.skillHud,hud.dashHud]){
    button.style.display = playing?'grid':'none';
   }
-  hud.pauseBtn.style.display = ['playing','portal','shop','collapse','levelup','upgrade','evolution'].includes(state)?'inline-flex':'none';
+  hud.pauseBtn.style.display = ['playing','portal','collapse'].includes(state)?'inline-flex':'none';
   if(!playing){
    setCombatStatsOpen(false);
    hud.statusHud.style.display = 'none';
   }
   hudDirty = true;
  }
- if(state==='portal' && portals.length){
+ if(drill&&(playing||state==='portal'))renderDrillHud();
+ else if(state==='portal' && portals.length){
+  renderTaskMeter(0,0);
   const gate=selectedPortal||portals[0];
   setHudText(hud.roomTitle,gate.label);
   setHudText(hud.roomDetails,gate.desc);
   hud.roomObjective.classList.remove('critical');
-  setHudText(hud.roomObjective,'WASD  SELECT   ·   E  ENTER');
+  setHudText(hud.roomObjective,touchPrompts.matches?'Tap a gate to enter':'WASD  SELECT   ·   E  ENTER');
  }
  if(!playing)return;
  if(combatVisuals.time<radarTime||combatVisuals.time-radarTime>=.05){
@@ -217,7 +265,7 @@ function renderHud(){
   hudDirty = false;
   renderVitals(shieldHp);
  }
- renderRoomHud();
+ if(!drill)renderRoomHud();
  renderAbilities();
  renderStatusHud();
  flushCombatStats();

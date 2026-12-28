@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMovement, movementKey, nextPortal } from '../src/systems/controls.js';
+import { fireNovaAutoAttack, nextAetherBeam, inAetherBeam } from '../src/abilities/autoAttacks/nova.js';
+import { createDrill, drills } from '../src/systems/training.js';
 
 test('WASD moves at constant speed, cancels opposing keys and stops on release',()=>{
  const input=createMovement();
@@ -61,4 +63,71 @@ test('WASD reaches every portal in each room layout and respects edges',()=>{
  const bottom={x:50,y:70};
  assert.equal(nextPortal([a,b,bottom],b,'KeyS'),bottom);
  assert.equal(nextPortal([a,b,bottom],bottom,'KeyD'),b);
+});
+
+test('Aether fires twice, tracking both player and target from the current emitter',()=>{
+ const player={x:0,y:0,r:14,damage:25};
+ const target={x:201,y:0,r:10,hp:100};
+ let locks=0;
+ const acquire=()=>{locks++;return target};
+ fireNovaAutoAttack({player},{target});
+ const first=nextAetherBeam(player,0,0,acquire);
+ assert.ok(inAetherBeam(first,target));
+ assert.equal(first.damage,18);
+ assert.equal(nextAetherBeam(player,.29,.29,acquire),undefined);
+ assert.equal(locks,1);
+ player.y=140;
+ target.y=-110;
+ const second=nextAetherBeam(player,.01,.30,acquire);
+ assert.equal(locks,2);
+ assert.ok(Math.abs(second.y-player.y)<=player.r+2.5);
+ assert.ok(!inAetherBeam(first,target));
+ assert.ok(inAetherBeam(second,target));
+ assert.equal(second.damage,first.damage);
+ assert.equal(player.aetherBeamQueue.length,0);
+});
+
+test('Aether reselects after a kill, pierces, and drops shots with no valid target',()=>{
+ const player={x:5,y:10,r:10,damage:10,sideCannons:1};
+ const target={x:145,y:10,hp:4};
+ fireNovaAutoAttack({player},{target});
+ const beam=nextAetherBeam(player,0,0,()=>target);
+ assert.ok(inAetherBeam(beam,{x:300,y:10,hp:1}));
+ assert.ok(!inAetherBeam(beam,{x:880,y:10,hp:1}));
+ assert.ok(!inAetherBeam(beam,{x:-10,y:10,hp:1}));
+ target.hp=0;
+ const replacement={x:5,y:160,hp:10};
+ const next=nextAetherBeam(player,.3,.3,()=>replacement);
+ assert.ok(inAetherBeam(next,replacement));
+ assert.ok(!inAetherBeam(next,target));
+ assert.ok(!inAetherBeam(next,{...replacement,inactive:true}));
+ assert.equal(nextAetherBeam(player,.3,.6,()=>null),undefined);
+ assert.equal(player.aetherBeamQueue.length,0);
+});
+
+test('Aether ignores stale aim and hit lists restored from a checkpoint',()=>{
+ const player={x:35,y:60,r:15,aetherBeamQueue:[{angle:0,used:['enemy'],beamIndex:1,delay:.12,damage:8}]};
+ const target={id:'enemy',x:35,y:-180,hp:40};
+ assert.ok(inAetherBeam(nextAetherBeam(player,.12,1,()=>target),target));
+});
+
+test('training waits for each distinct action and acknowledges completion once',()=>{
+ assert.deepEqual(drills.map(task=>task.id),['move','dash','attack','skill','ultimate','portal']);
+ for(const [index,task] of drills.entries()){
+  const drill=createDrill(index);
+  for(const {id} of drills)if(id!==task.id)assert.equal(drill.record(id),false);
+  assert.equal(drill.advance(120),false);
+  assert.equal(drill.record(task.id),true);
+  if(task.id==='attack'){
+   assert.equal(drill.done,false);
+   assert.equal(drill.advance(120),false);
+   drill.record(task.id);
+  }
+  assert.equal(drill.done,true);
+  assert.equal(drill.record(task.id),false);
+  assert.equal(drill.advance(.1),false);
+  assert.equal(drill.advance(2),true);
+  assert.equal(drill.advance(2),false);
+  assert.equal(createDrill(index).count,0);
+ }
 });

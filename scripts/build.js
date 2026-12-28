@@ -19,6 +19,7 @@ const runtimePrelude = `const GAME_VERSION=${JSON.stringify(version)};`;
 const fragments = [
   'src/systems/combat.js',
   'src/systems/companionRuntime.js',
+  'src/systems/trainingRun.js',
   'src/systems/campaign.js',
   'src/systems/progression.js',
   'src/ui/menus.js',
