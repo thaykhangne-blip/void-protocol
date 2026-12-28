@@ -14,6 +14,10 @@ function applyUiScale(value=saveData.uiScale){
 
 function reflowRoom(oldWidth,oldHeight){
  if(oldWidth===W&&oldHeight===H)return;
+ if(oldWidth&&oldHeight){
+  camera.x*=W/oldWidth;
+  camera.y*=H/oldHeight;
+ }
  const activeMaze=roomType==='lockdown'?keyMaze:null;
  reflowArena(oldWidth,oldHeight,W,H,[
   [player,blackHole,defenseShip,cargoRoute?.from,cargoRoute?.to,portalTransition,
@@ -26,6 +30,47 @@ function reflowRoom(oldWidth,oldHeight){
  if(activeMaze&&player?.roomEntry){
   player.roomEntry.targetX=activeMaze.start.x;
   player.roomEntry.targetY=activeMaze.start.y;
+ }
+}
+
+function roamingSector(){
+ return currentWorld>=0&&roomType!=='lockdown';
+}
+
+function followCore(dt){
+ const dx=followAxis(player.x,W,dt),dy=followAxis(player.y,H,dt);
+ if(!dx&&!dy)return;
+ camera.x+=dx;
+ camera.y+=dy;
+ panPoint(player,dx,dy);
+ if(!blackHole?.inactive)panPoint(blackHole,dx,dy);
+ panPoint(defenseShip,dx,dy);
+ panPoint(cargoRoute?.from,dx,dy);
+ panPoint(cargoRoute?.to,dx,dy);
+ if(escortRoute)panGroup(escortRoute.points,dx,dy);
+ panGroup(objectiveNodes,dx,dy);
+ panGroup(enemies,dx,dy);
+ panGroup(environmentHazards,dx,dy);
+ panGroup(enemyShots,dx,dy);
+ panGroup(bullets,dx,dy);
+ panGroup(lasers,dx,dy);
+ panGroup(lightningArcs,dx,dy);
+ panGroup(skillMissiles,dx,dy);
+ panGroup(skillFx,dx,dy);
+ panGroup(ultFx,dx,dy);
+ panGroup(featherTraps,dx,dy);
+ panGroup(elementalSummons,dx,dy);
+ panGroup(natureDrones,dx,dy);
+ panGroup(companionCombatState.projectiles,dx,dy);
+ panGroup(particles,dx,dy);
+ panGroup(damageTexts,dx,dy);
+ panGroup(dashTrails,dx,dy);
+ panGroup(xpDrops,dx,dy);
+ panPoint(combatVisuals.ultimateCast,dx,dy);
+ panGroup(combatVisuals.pool,dx,dy,combatVisuals.count);
+ if(combatVisuals.lastX!==null){
+  combatVisuals.lastX-=dx;
+  combatVisuals.lastY-=dy;
  }
 }
 

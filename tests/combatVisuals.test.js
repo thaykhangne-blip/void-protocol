@@ -162,3 +162,20 @@ test('Ember renders the damage radius including relic bonuses for the whole skil
  drawAbilities(g,sprites,'ember',p,v);
  assert.equal(rings.length,2);
 });
+
+test('continuous normal attacks use animated elemental wakes with a bounded tile count',()=>{
+ const draws=[];
+ const ctx={save(){},restore(){},translate(){},rotate(){},fillRect(){},drawImage(...args){draws.push(args);}};
+ for(const id of ['flash','nova','remielle','nature']){
+  const v=new CombatVisuals(new Map([[id,{shot,anchor:.8}]]));
+  draws.length=0;
+  assert.ok(v.beam(ctx,id,0,0,5000,0,1));
+  assert.equal(draws.length,24);
+  assert.equal(draws[0][0],shot);
+  v.advance(.1,player,false);
+  assert.ok(v.beam(ctx,id,0,0,32,8,.6));
+  assert.notEqual(draws.at(-1)[1],draws[0][1]);
+  assert.equal(v.beam(ctx,id,0,0,0,0,1),false);
+  assert.equal(new CombatVisuals(null).beam(ctx,id,0,0,30,0,1),false);
+ }
+});
