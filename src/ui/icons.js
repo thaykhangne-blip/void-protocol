@@ -1,3 +1,5 @@
+import {coreSlots} from '../systems/coreMedia.js?v=7';
+
 // Row-major atlas slots. Use stable IDs so sorting the catalog or adding an
 // item cannot silently reassign another item's picture.
 const items=[
@@ -37,6 +39,24 @@ const titles=new Map(Object.entries({
 }));
 const elements={ember:'fire',frost:'frost',nature:'nature',flash:'lightning',elemental:'cube',vengeance:'crimson',remielle:'wing',nova:'void'};
 
+// The first four columns are normal, passive, E and Q. Columns 4–7
+// correspond to levels 5–20. Keep legacy Codex and save labels working.
+const milestones={
+ ember:['Cinderheart','Ashfall','Phoenix Furnace','Inferno Crown'],
+ frost:['Permafrost','Glacial Bastion','Shatterglass','Absolute Zero'],
+ flash:['Arc Conductor','Static Charge','Capacitor Surge','Thunderfield Overdrive'],
+ nature:['Root Network','Symbiosis','Predator Bloom','Worldtree Protocol'],
+ elemental:['Spectrum Calibration','Chromatic Tempest','Convergence','Fourfold Cataclysm'],
+ vengeance:['Crimson Momentum','Blood Frenzy','Ruthless Pursuit','Last Rites'],
+ remielle:['Prismatic Snare','Prism Flight','Prismatic','Luminous Armory'],
+ nova:['Event Horizon','Singularity Amplifier','Gravitational Resonance','Black Sun Aftershock']
+};
+const evolutionByName=new Map();
+for(const [id,names] of Object.entries(milestones)){
+ names.forEach((name,i)=>evolutionByName.set(name.toUpperCase(),[id,i]));
+}
+evolutionByName.set('LUMINOUS WINGS',['remielle',3]);
+
 export function createIconSet(media){
  const slots=new Map();
  for(const [sheet,names] of [['items',items],['icons',icons]]){
@@ -55,12 +75,23 @@ export function createIconSet(media){
  function itemIcon(item,hidden=false){
   return hidden?icon('lock','?'):icon(item.id,item.glyph);
  }
+ function coreTile(id,column){
+  const row=coreSlots.indexOf(id);
+  if(!media.abilities||row<0||!Number.isInteger(column)||column<0||column>=8)return null;
+  return '<span aria-hidden="true" class="pixel-icon pixel-abilities" style="background-position:'+column*100/7+'% '+row*100/7+'%"></span>';
+ }
  function perkIcon(glyph,title=''){
-  return icon(titles.get(String(title).trim().toUpperCase())||glyphs.get(glyph),glyph);
+  const key=String(title).trim().toUpperCase();
+  const milestone=evolutionByName.get(key.replace(/^(AETHER|NATURE|CRIMSON|PRISM|AURALIS|FLASH|FROST|EMBER):\s*/,''));
+  if(milestone)return evolutionIcon(milestone[0],milestone[1],glyph);
+  return icon(titles.get(key)||glyphs.get(glyph),glyph);
  }
  function abilityIcon(id,index,glyph){
   const names=['attack','star',elements[id],'sun'];
-  return icon(names[index],glyph);
+  return (index>=0&&index<4?coreTile(id,index):null)??icon(names[index],glyph);
+ }
+ function evolutionIcon(id,index,glyph){
+  return (index>=0&&index<4?coreTile(id,index+4):null)??icon(glyphs.get(glyph),glyph);
  }
  // Portal, status and pickup marks use the same decoded images as the menus.
  function drawIcon(ctx,name,x,y,size){
@@ -69,5 +100,5 @@ export function createIconSet(media){
   ctx.drawImage(tile.image,tile.x,tile.y,tile.size,tile.size,x-size/2,y-size/2,size,size);
   return true;
  }
- return {icon,itemIcon,perkIcon,abilityIcon,drawIcon};
+ return {icon,itemIcon,perkIcon,abilityIcon,evolutionIcon,drawIcon};
 }

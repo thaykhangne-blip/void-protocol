@@ -1203,7 +1203,7 @@ button.global-back-button:hover{
 #modal.core-hologram-modal .core-holo-planet #coreHoloGlyph{position:absolute;z-index:5;font-size:clamp(60px,8vw,100px);font-weight:700;line-height:1;color:var(--world-accent);text-shadow:0 0 14px color-mix(in srgb,var(--world-accent) 80%,transparent),0 0 40px color-mix(in srgb,var(--world-accent) 50%,transparent)}
 #modal.core-hologram-modal .core-holo-planet #coreHoloGlyph.aether-glyph{color:#fff!important;-webkit-text-fill-color:#fff!important;-webkit-text-stroke:0!important;text-shadow:0 0 8px rgba(255,255,255,.85),0 0 20px rgba(255,255,255,.6)!important;filter:none!important;}
 #modal.core-hologram-modal .core-holo-readouts{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-#modal.core-hologram-modal .core-holo-details{display:block;width:100%;margin-top:8px;padding:10px 12px;border:1px solid rgba(111,190,232,.2);border-radius:6px;background:rgba(6,15,29,.75);color:#91aac7;font:10px/1.3 monospace;letter-spacing:.12em;cursor:pointer}
+#modal.core-hologram-modal .core-holo-details{display:block;width:100%;margin-top:8px;padding:10px 12px;border:1px solid rgba(111,190,232,.2);border-radius:6px;background:rgba(6,15,29,.75);color:#91aac7;font:10px/1.3 var(--display);letter-spacing:.12em;cursor:pointer}
 #modal.core-hologram-modal .core-holo-details:hover{border-color:var(--world-accent);color:var(--world-accent)}
 #modal.core-hologram-modal .world-holo-node{flex:1 1 0;min-width:0}
 #modal.core-hologram-modal .world-holo-node b{font-size:10px}
@@ -2479,9 +2479,9 @@ button.global-back-button { transition: opacity .18s ease; }
  outline:2px solid #b1f8ff!important;
  outline-offset:3px;
 }
-/* Arcade palette. Reserve the bitmap face for headings, numbers and labels. */
+/* Relay for display lettering, Signal for mixed-case pixel text. */
 :root{
- --font-ui:system-ui,sans-serif;
+ --font-ui:Signal,system-ui,sans-serif;
  --display:Relay,ui-monospace,monospace;
  --ink:#050d1b;
  --deck:#0c192b;
@@ -2669,7 +2669,7 @@ button.global-back-button { transition: opacity .18s ease; }
  line-height:1.4!important;
 }
 #modal.core-hologram-modal .core-holo-icon-heading{
- font:10px/1.3 monospace;
+ font:10px/1.3 var(--display);
  letter-spacing:.06em;
  color:#abbfdf;
 }
@@ -3100,7 +3100,7 @@ button.global-back-button { transition: opacity .18s ease; }
  .launch-footer{font-size:11px}
 }
 
-/* Both UI sheets use six columns and rows. The slot coordinates come from icons.js. */
+/* Inventory and UI use six columns. Core abilities have their own 8 × 8 grid. */
 .pixel-icon{
  display:inline-block;
  flex:none;
@@ -3112,6 +3112,7 @@ button.global-back-button { transition: opacity .18s ease; }
  vertical-align:middle;
  pointer-events:none;
 }
+.pixel-abilities{background-image:url('../assets/pixel/abilities.webp');background-size:800% 800%;image-rendering:auto}
 .pixel-icons{background-image:url('../assets/pixel/icons.webp')}
 .pixel-items{background-image:url('../assets/pixel/items.webp')}
 .launch-actions button{--icon-size:26px}
@@ -3468,4 +3469,50 @@ button.global-back-button { transition: opacity .18s ease; }
   transition:color .12s,border-color .12s,box-shadow .12s,filter .12s!important;
  }
  #modal button:enabled:hover{filter:brightness(1.15)}
+}
+
+/* Descriptions keep lowercase and enough leading for tails and punctuation. */
+#overlay #modal :is(p,.choice-copy small,.world-holo-description,.codex-entry small,.setting-row small,.core-upgrade-card small,.credits-typewriter,.dialogue-field-line,.dialogue-field-scene-subtitle,.companion-equipment-copy em,.void-weapon-slot-copy em),
+#perkGlobalTooltip,#coreGlobalTooltip,.perk-hover-card,.toast{
+ font-family:var(--font-ui)!important;
+ font-weight:400!important;
+ font-synthesis:none;
+ letter-spacing:normal!important;
+}
+#overlay #modal .world-holo-stage .world-holo-description{
+ font-size:16px!important;
+ line-height:1.52!important;
+ color:#cbdcf1;
+}
+#overlay #modal .world-holo-stage .core-holo-mini-icon>small{letter-spacing:0}
+#overlay #modal :is(.codex-entry,.choice-copy,.setting-row) small{
+ font-size:14px!important;
+ line-height:1.45!important;
+}
+#overlay #modal .dialogue-field-line{font-size:clamp(15px,2cqi,18px)!important;line-height:1.55!important}
+#coreGlobalTooltip,#perkGlobalTooltip{
+ transition:none!important;
+ width:min(360px,calc(100vw - 20px));
+ max-height:calc(100dvh - 16px);
+ padding:13px 15px;
+ border-radius:0;
+ border:1px solid #527494;
+ box-shadow:inset 0 2px #8bcdff32,0 5px 20px #000c;
+}
+#coreGlobalTooltip b,#perkGlobalTooltip b{font:13px/1.4 var(--display);color:#86efff;margin-bottom:7px}
+#coreGlobalTooltip p,#perkGlobalTooltip span{font:15px/1.45 var(--font-ui);color:#dcecff;margin:0}
+@container (max-width:890px){
+ #overlay #modal .world-holo-stage .world-holo-description{font-size:14px!important;line-height:1.4!important}
+}
+@container (max-height:540px){
+ #overlay #modal .world-holo-stage .world-holo-description{font-size:13px!important;line-height:1.35!important}
+}
+@media(max-width:480px),(max-height:430px){
+ #coreGlobalTooltip p,#perkGlobalTooltip span{font-size:14px}
+}
+
+@container (max-width:480px){
+ #overlay #modal.core-hologram-modal .core-loadout-row{min-height:90px}
+ #overlay #modal.core-hologram-modal .core-loadout-row button{min-height:86px!important;padding:5px!important;gap:2px!important}
+ #overlay #modal.core-hologram-modal .core-holo-mini-icon{height:45px;min-height:44px}
 }

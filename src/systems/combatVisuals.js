@@ -1,4 +1,4 @@
-import {coreFrames, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=2';
+import {coreFrames, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=3';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal){
@@ -44,7 +44,7 @@ export function buildGlows(cores){
   image.width=image.height=80;
   const g=image.getContext('2d');
   if(!g)continue;
-  const tint=id==='nova'?'#b082ff':color;
+  const tint=id==='nova'?'#dfcf7b':color;
   const light=g.createRadialGradient(40,40,0,40,40,40);
   light.addColorStop(0,'#fffbe7');
   light.addColorStop(.12,tint+'ef');
@@ -249,7 +249,7 @@ export class CombatVisuals {
   ctx.imageSmoothingEnabled=false;
   ctx.globalAlpha*=Math.min(1,fade*2);
   this.glow(ctx,id,length*.5,0,length*1.48,width,.67);
-  ctx.fillStyle=id==='nature'?'#6dfdac':id==='remielle'?'#ffa9db':id==='flash'?'#ffe27c':'#cbb3ff';
+  ctx.fillStyle=id==='nature'?'#6dfdac':id==='remielle'?'#ffa9db':id==='flash'?'#ffe27c':'#e9dc93';
   ctx.fillRect(0,-1,length,2);
   ctx.fillStyle='#fffbea';
   ctx.fillRect(0,0,length,1);
@@ -258,6 +258,18 @@ export class CombatVisuals {
   const n=Math.min(24,Math.ceil(length/span)),tile=length/n;
   for(let i=0;i<n;i++){
    ctx.drawImage(sheet,side*frame,0,sourceWidth,side,tile*i,-width/2,tile+1,width);
+  }
+  if(id==='nova'){
+   // A dark channel between luminous rails, with a moving burst of matter.
+   ctx.fillStyle='#0c0a05';
+   ctx.fillRect(0,-1,length,2);
+   ctx.fillStyle='#fff6bc';
+   ctx.fillRect(0,-2,length,1);
+   ctx.fillRect(0,1,length,1);
+   if(!this.reduced){
+    const head=length*(1-fade*fade);
+    this.glow(ctx,id,head,0,Math.min(132,length),24,.92);
+   }
   }
   ctx.restore();
   return true;
