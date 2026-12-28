@@ -97,6 +97,7 @@ function setup(t){
   getContext:()=>({
    drawImage(image,x,y){if(image.src)draws[image.src].push([x,y]);},
    save(){},restore(){},beginPath(){},moveTo(){},arc(){},translate(){},rect(){},clip(){},clearRect(){},
+   globalAlpha:1,rotate(){},ellipse(){},fill(){},stroke(){},
    fillRect(){},createLinearGradient(){return {addColorStop(){}}},createRadialGradient(){return {addColorStop(){}}}
   })
  })});
@@ -130,8 +131,11 @@ test('preload waits for sound and caches every portrait, body, projectile and im
   assert.equal(body.width,48*16);
   assert.equal(preview.width,128*16);
   const origin=size=>[index%4*size,Math.floor(index/4)*size];
-  assert.deepEqual(draws.evolved[index],origin(128));
-  assert.deepEqual(draws.art[index],origin(128));
+  // Aether builds both filmstrips directly, without reading a portrait tile.
+  const tile=id==='nova'?undefined:origin(128);
+  assert.deepEqual(draws.evolved[index],tile);
+  assert.deepEqual(draws.art[index],tile);
+  assert.equal(bank.evolved.get(id).body.width,48*16);
   assert.equal(bank.bosses[index].width,64*8);
   assert.deepEqual(draws.bosses[index],origin(64));
   assert.deepEqual(draws.drones[index],origin(32));
@@ -170,14 +174,15 @@ test('a corrupt or stalled download only disables that asset',async t=>{
 });
 
 test('catalogs have artwork, locked items stay secret, and failed sheets fall back to glyphs',()=>{
- const signatures=new Map([['nova',{emblem:{image:{naturalWidth:320},index:7}}]]);
+ const image={naturalWidth:320};
+ const signatures=new Map(coreSlots.map((id,index)=>[id,{emblem:{image,index}}]));
  const {icon,itemIcon,perkIcon}=createIconSet({items:{naturalWidth:384},icons:{naturalWidth:288},signatures});
  const fallback=createIconSet({});
  for(const [catalog,sheet] of [[voidWeapons,'pixel-items'],[companions,'pixel-icons']]){
   const seen=new Set();
   for(const item of catalog){
    const markup=itemIcon(item);
-   assert.ok(markup.includes(item.id==='eventide-array'?'pixel-signatures':sheet),item.id);
+   assert.ok(markup.includes(item.signatureCoreId?'pixel-signatures':sheet),item.id);
    seen.add(markup);
    assert.equal(itemIcon(item,true),icon('lock'));
    assert.equal(fallback.itemIcon(item),item.glyph);
@@ -215,4 +220,23 @@ test('Eventide Array uses the same gold horizon in the loadout and orbit, separa
  const fallback=createIconSet({items,icons});
  assert.equal(fallback.itemIcon(weapon),fallback.icon('void'));
  assert.notEqual(fallback.itemIcon(weapon),fallback.perkIcon('','SIDE CANNONS'));
+});
+
+test('each weapon uses its own core tile in the menu and arena regardless of catalog order',()=>{
+ const image={naturalWidth:320};
+ const signatures=new Map(coreSlots.map((id,index)=>[id,{emblem:{image,index}}]).reverse());
+ const {itemIcon,drawIcon}=createIconSet({signatures});
+ const draws=[];
+ const g={drawImage(...args){draws.push(args);}};
+ for(const [i,id] of coreSlots.entries()){
+  const w=voidWeapons.find(item=>item.signatureCoreId===id);
+  const html=itemIcon(w);
+  assert.match(html,/pixel-signatures/);
+  assert.ok(html.includes(w.color));
+  const [,x,y]=html.match(/background-position:([\d.]+)% ([\d.]+)%/);
+  assert.ok(Math.abs(+x-100*(i%4)/3)<1e-8);
+  assert.ok(Math.abs(+y-100*Math.floor(i/4)/3)<1e-8);
+  assert.equal(drawIcon(g,w.id,0,0,24),true);
+  assert.deepEqual(draws.pop(),[image,80*(i%4),80*Math.floor(i/4),80,80,-12,-12,24,24]);
+ }
 });

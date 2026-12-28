@@ -193,9 +193,10 @@ function showStoryArchive(){
 
 // Both screens receive the same owned entry, including its refinement and passive bonuses.
 function weaponStatMarkup({stats}){
- return '<span>ATK <b>+'+stats.atkFlat.toFixed(1)+'</b></span>'+
-  '<span>MAX HP <b>+'+Math.round(stats.hpPct*100)+'%</b></span>'+
-  '<span>DEF <b>+'+Math.round(stats.armorPct*100)+'%</b></span>';
+ // Express flat weapon ATK as a share of the standard 10 ATK before core modifiers.
+ const atkPct=stats.atkFlat/10;
+ const stat=(label,ratio)=>'<span>'+label+' <b>+'+Math.round(ratio*100)+'%</b></span>';
+ return stat('ATK',atkPct)+stat('MAX HP',stats.hpPct)+stat('DEF',stats.armorPct);
 }
 
 function showVoidWeaponCodex(){

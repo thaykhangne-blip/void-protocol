@@ -1,4 +1,4 @@
-import {coreFrames, drawFrame, frameNumber} from './pixelSprites.js?v=4';
+import {coreFrames, drawFrame, frameNumber} from './pixelSprites.js?v=5';
 
 const tau=Math.PI*2;
 const spectrum=['#ff678e','#ffb340','#fff697','#84ff9c','#79fbff','#6d8dff','#ca7aff','#ff90d7'];
@@ -47,8 +47,25 @@ export function drawCrest(g,id,tier,r,t){
  g.shadowBlur=0;
  g.scale(r/50,r/50);
  if(id==='nova'){
-  g.rotate(-.27+.11*Math.sin(t*1.8));
-  g.scale(1,.35);
+  // Fine orbital segments replace the heavy blades around Aether. Keep
+  // the center clear so the bright disk reads at small combat sizes.
+  g.rotate(-.26+.04*Math.sin(t*1.4));
+  const rx=53+tier*1.5,ry=17+tier*2;
+  for(let i=0;i<tier*2;i++){
+   const a=phase+i*Math.PI/tier;
+   g.beginPath();
+   g.strokeStyle=i%2?'#fff4cacf':'#d7ac61cd';
+   g.lineWidth=1.25;
+   g.ellipse(0,0,rx,ry,0,a-.48,a-.08);
+   g.stroke();
+   g.save();
+   g.translate(rx*Math.cos(a),ry*Math.sin(a));
+   g.rotate(Math.PI*.5);
+   facet(g,4,1.65,0,colors[i%2],'#fffdf3');
+   g.restore();
+  }
+  g.restore();
+  return;
  }
  for(let i=0;i<count;i++){
   const wave=Math.sin(t*3+i*1.4),side=i%2?-1:1;
@@ -68,7 +85,7 @@ export function drawCrest(g,id,tier,r,t){
    g.lineTo(2,1);
    g.lineTo(10+tier*2,-9-wave*5);
    g.stroke();
-  }else if(id==='nova'||id==='vengeance'){
+  }else if(id==='vengeance'){
    g.fillStyle=colors[0];
    g.beginPath();
    g.moveTo(-7,-19);
