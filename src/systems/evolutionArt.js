@@ -1,4 +1,4 @@
-import {coreFrames, drawFrame, frameNumber} from './pixelSprites.js?v=7';
+import {coreFrames, drawFrame, frameNumber} from './pixelSprites.js?v=8';
 
 const tau=Math.PI*2;
 const spectrum=['#ff678e','#ffb340','#fff697','#84ff9c','#79fbff','#6d8dff','#ca7aff','#ff90d7'];
@@ -91,8 +91,8 @@ export function drawCrest(g,id,tier,r,t){
    g.fillStyle=colors[0];
    g.beginPath();
    g.moveTo(-7,-19);
-   g.quadraticCurveTo(13+tier*1.7,0,-9,31);
-   g.quadraticCurveTo(4,0,-7,-19);
+   g.quadraticCurveTo(10+tier*1.3,0,-9,27);
+   g.quadraticCurveTo(6,0,-7,-19);
    g.fill();
    if(tier>=2){
     g.strokeStyle=tier>=3?'#ffcd84':colors[1];g.lineWidth=1.1;
@@ -133,6 +133,7 @@ export function paintEvolution(canvas,media,id,tier,time,reduced){
  g.save();
  g.translate(half,half);
  drawCrest(g,id,tier,r,reduced?0:time);
+ if(id==='vengeance')g.imageSmoothingEnabled=false;
  drawFrame(g,art.preview,frameNumber(time,16,reduced,coreFrames),-r,-r,r*2);
  g.restore();
 }

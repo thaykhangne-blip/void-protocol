@@ -3,7 +3,7 @@ export const PERKCODEXDATA=[
 ['PRISM: SPECTRUM CALIBRATION','◈','Level 5 · Elemental attacks deal 10% more damage.'],
 ['PRISM: CHROMATIC TEMPEST','✺','Level 10 · Elemental Convergence recharges 2 seconds faster.'],
 ['PRISM: CONVERGENCE','✦','Level 15 · Elemental attacks deal another 12% damage.'],
-['PRISM: FOURFOLD CATACLYSM','◈','Level 20 · Prismatic Cataclysm deals 25% more damage.'],
+['PRISM: FOURFOLD CATACLYSM','◈','Level 20 · Prismatic Cataclysm’s initial burst deals 25% more damage.'],
 ['OVERCHARGED PHOTONS','✦','ATK +2.2.'],['HOMING GUIDANCE','◎','Primary auto-attack and side-cannon projectiles steer toward a living target.'],['PREDICTIVE TARGETING','◎','Crit Chance +5%.'],['REACTIVE PLATING','⬡','Max HP +18 and restore 18 HP.'],['ACCELERATED CYCLE','»','ATK Speed +15%.'],['KINETIC DRIVE','➤','Move 10% faster; ATK Speed +8%.'],['ULTIMATE MASTERY','✹','Ultimate damage +18% per rank (max 5).'],['PIERCING PHOTONS','↠','Shots pierce more enemies.'],['VOID SIPHON','♥','Restore HP when you defeat an enemy.'],['RICOCHET CIRCUIT','↗','Shots and beams bounce to extra enemies.'],['CHAIN LIGHTNING','ϟ','Hits chain to nearby enemies. Higher ranks add targets.'],['CRITICAL PAYLOAD','✹','Crit Damage +25%.'],['SALVAGE PROTOCOL','⬡','Gain 1 extra Void Shard per kill.'],['CAPACITOR KILLCHAIN','ϟ','Gain more Ultimate Energy per kill.'],['MAGNETAR FIELD','◎','Collect XP from farther away.'],['PULSE REACTOR','✺','Every 2.25s, pulse nearby enemies for 38% of your ATK. Pulse range and damage increase with rank.'],
 ['PHASE RESERVE','◇','Gain one extra dash charge. Charges recharge one at a time.'],
 ['AFTERGLOW CAPACITOR','✹','Your ultimate refunds 8 energy per rank after use.'],

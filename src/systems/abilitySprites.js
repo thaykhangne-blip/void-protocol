@@ -1,5 +1,5 @@
-import {drawCrimsonCast} from './crimsonFx.js';
-import {coreSlots} from './coreMedia.js?v=14';
+import {drawCrimsonCast} from './crimsonFx.js?v=2';
+import {coreSlots} from './coreMedia.js?v=15';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.

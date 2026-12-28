@@ -1,5 +1,5 @@
-import {drawCrimsonBlade} from './crimsonFx.js';
-import {coreFrames, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=7';
+import {drawCrimsonBlade} from './crimsonFx.js?v=2';
+import {coreFrames, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=8';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal){
@@ -164,7 +164,7 @@ export class CombatVisuals {
  drawBody(ctx,sprite,core,radius,dashing){
   ctx.save();
   ctx.shadowBlur=0;
-  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingEnabled=core.id!=='vengeance';
   const t=this.time;
   if(!this.reduced){
    const energy=this.kick+(dashing ? .64 : 0);

@@ -1,4 +1,4 @@
-import {drawCrimsonFrame} from './crimsonArt.js';
+import {drawCrimsonFrame} from './crimsonArt.js?v=2';
 import {drawFlashFrame} from './flashArt.js';
 import {drawAetherFrame} from './aetherArt.js';
 

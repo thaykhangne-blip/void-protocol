@@ -225,6 +225,7 @@ let radarTime=-Infinity;
 let hudState,hudDrill;
 function renderHud(){
  const playing = state==='playing' && !!player;
+ renderFieldMarket(playing);
  if(state!==hudState||drill!==hudDrill){
   hudDrill=drill;focusDrillControls();
   hudState = state;
@@ -266,7 +267,8 @@ function renderHud(){
   hudDirty = false;
   renderVitals(shieldHp);
  }
- if(!drill)renderRoomHud();
+ if(survival)renderSurvivalHud();
+ else if(!drill)renderRoomHud();
  renderAbilities();
  renderStatusHud();
  flushCombatStats();
