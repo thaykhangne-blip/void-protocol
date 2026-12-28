@@ -1,0 +1,119 @@
+import {coreFrames, drawFrame, frameNumber} from './pixelSprites.js?v=4';
+
+const tau=Math.PI*2;
+const spectrum=['#ff678e','#ffb340','#fff697','#84ff9c','#79fbff','#6d8dff','#ca7aff','#ff90d7'];
+const palettes={
+ ember:['#ff501a','#ffcb55'],frost:['#339dff','#adffff'],flash:['#ffa128','#fff58a'],
+ nature:['#10ce71','#d5ff7a'],elemental:spectrum,vengeance:['#ec123a','#ff849d'],
+ remielle:['#ff97c6','#fff7cc'],nova:['#bb984d','#fff3ad']
+};
+
+export function evolutionTier(id,p){
+ if(!p)return 0;
+ if(id!=='vengeance')return Math.min(4,p.evoTier||0);
+ // Crimson gains exclusive perks in place of the four level rewards.
+ const perks=Number(!!p.vengeanceCrimsonMomentum)+Number(!!p.vengeanceBloodFrenzy)+
+  Number(!!p.vengeanceRuthlessPursuit)+Number(!!p.vengeanceBloodConversion)+Number(!!p.vengeanceSanguineReservoir);
+ return Math.min(4,perks+(p.vengeanceRedHarvest||0)+(p.vengeanceLastRites||0));
+}
+
+function facet(g,length,width,bend,color,edge){
+ g.fillStyle=color;
+ g.beginPath();
+ g.moveTo(-length*.52,0);
+ g.lineTo(0,-width);
+ if(bend)g.quadraticCurveTo(length*.64,-width*.5,length,bend);
+ else g.lineTo(length,0);
+ g.lineTo(0,width);
+ g.fill();
+ g.fillStyle=edge;
+ g.beginPath();
+ g.moveTo(-length*.4,0);
+ g.lineTo(0,-width*.7);
+ g.lineTo(length,bend);
+ g.fill();
+ g.fillStyle='#fff7cf';
+ g.fillRect(-.8,-.8,1.6,1.6);
+}
+
+// Local space around the jewel. The first two tiers grow a mantle, the third
+// changes the jewel and the fourth adds a second, counter-moving layer.
+export function drawCrest(g,id,tier,r,t){
+ if(!tier||!palettes[id])return;
+ const colors=palettes[id],pair=id==='ember'||id==='nature'||id==='remielle';
+ const count=pair?2*Math.min(4,tier+1):id==='frost'?6:id==='elemental'?8:4;
+ const phase=t*(id==='flash'?1.7:id==='vengeance'?-1.65:.7);
+ g.save();
+ g.shadowBlur=0;
+ g.scale(r/50,r/50);
+ if(id==='nova'){
+  g.rotate(-.27+.11*Math.sin(t*1.8));
+  g.scale(1,.35);
+ }
+ for(let i=0;i<count;i++){
+  const wave=Math.sin(t*3+i*1.4),side=i%2?-1:1;
+  const color=colors[i%colors.length],light=colors[(i+1)%colors.length];
+  g.save();
+  if(pair){
+   g.scale(side,1);
+   g.rotate(-.84+(i>>1)*.46+Math.sin(t*3.6)*.13);
+  }else g.rotate(i*tau/count+phase);
+  g.translate(41+tier*1.5+wave*1.6,0);
+  if(id==='flash'){
+   g.strokeStyle=light;
+   g.lineWidth=1.8;
+   g.beginPath();
+   g.moveTo(-16,0);
+   g.lineTo(6,-5+wave*4);
+   g.lineTo(2,1);
+   g.lineTo(10+tier*2,-9-wave*5);
+   g.stroke();
+  }else if(id==='nova'||id==='vengeance'){
+   g.fillStyle=colors[0];
+   g.beginPath();
+   g.moveTo(-7,-19);
+   g.quadraticCurveTo(13+tier*1.7,0,-9,31);
+   g.quadraticCurveTo(4,0,-7,-19);
+   g.fill();
+   if(tier>=2){
+    g.strokeStyle=colors[1];g.lineWidth=1.1;
+    g.beginPath();g.arc(-47,0,57,-.24,.5+wave*.12);g.stroke();
+   }
+   g.translate(5,3);
+   g.rotate(Math.PI/2);
+   facet(g,10,3,0,colors[1],'#fff');
+  }else{
+   const bend=id==='ember'?-13-wave*5:id==='remielle'?7+wave*4:id==='nature'?wave*8:0;
+   facet(g,6+tier*1.8+wave,2+tier*.58,bend,id==='elemental'?color:colors[0],id==='elemental'?'#fff':colors[1]);
+   if(tier>=2){
+    g.translate(-4,7);
+    g.rotate(.46);
+    facet(g,6,2,bend*.5,light,'#fff');
+   }
+  }
+  g.restore();
+ }
+ if(tier===4){
+  for(let i=0;i<8;i++){
+   g.save();
+   g.rotate(i*tau/8-phase*.93);
+   g.translate(57+2*Math.sin(i+t*3),0);
+   facet(g,4+2*Math.cos(t*4+i),2,0,colors[i%colors.length],'#fff');
+   g.restore();
+  }
+ }
+ g.restore();
+}
+
+export function paintEvolution(canvas,media,id,tier,time,reduced){
+ const art=(tier>=3&&media.evolved?.get(id))||media.art?.get(id);
+ if(!art)return;
+ const g=canvas.getContext('2d'),half=canvas.width*.5;
+ const r=half*(tier ? .76-.012*tier : 1);
+ g.clearRect(0,0,canvas.width,canvas.height);
+ g.save();
+ g.translate(half,half);
+ drawCrest(g,id,tier,r,reduced?0:time);
+ drawFrame(g,art.preview,frameNumber(time,16,reduced,coreFrames),-r,-r,r*2);
+ g.restore();
+}

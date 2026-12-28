@@ -15,6 +15,7 @@ function applyUiScale(value=saveData.uiScale){
 function reflowRoom(oldWidth,oldHeight){
  if(oldWidth===W&&oldHeight===H)return;
  if(oldWidth&&oldHeight){
+  signatures.resetTrails();
   camera.x*=W/oldWidth;
   camera.y*=H/oldHeight;
  }
@@ -23,7 +24,7 @@ function reflowRoom(oldWidth,oldHeight){
   [player,blackHole,defenseShip,cargoRoute?.from,cargoRoute?.to,portalTransition,
    player?.roomEntry,player?.portalDeparture,player?.portalArrival,movement.touch,combatVisuals.ultimateCast],
   escortRoute?.points,objectiveNodes,keyNodes,portals,enemies,environmentHazards,enemyShots,
-  bullets,lasers,lightningArcs,skillMissiles,skillFx,ultFx,featherTraps,elementalSummons,natureDrones,
+  bullets,lasers,lightningArcs,skillMissiles,skillFx,signatures.pool,ultFx,featherTraps,elementalSummons,natureDrones,
   companionCombatState.projectiles,particles,damageTexts,dashTrails,xpDrops,stars
  ],activeMaze,player);
  combatVisuals.lastX=combatVisuals.lastY=null;
@@ -67,6 +68,7 @@ function followCore(dt){
  panGroup(dashTrails,dx,dy);
  panGroup(xpDrops,dx,dy);
  panPoint(combatVisuals.ultimateCast,dx,dy);
+ panGroup(signatures.pool,dx,dy,signatures.count);
  panGroup(combatVisuals.pool,dx,dy,combatVisuals.count);
  if(combatVisuals.lastX!==null){
   combatVisuals.lastX-=dx;

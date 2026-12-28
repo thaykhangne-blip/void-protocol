@@ -4,6 +4,10 @@ import { buildAbilitySprites, drawAbilities, emberRadius } from '../src/systems/
 import { cores } from '../src/data/cores.js';
 import { arenaCursor, CombatVisuals, maxImpacts, projectileCore } from '../src/systems/combatVisuals.js';
 
+import {voidWeapons} from '../src/data/voidWeapons.js';
+import {drawCrest,evolutionTier} from '../src/systems/evolutionArt.js';
+import {SignatureFx} from '../src/systems/signatureFx.js';
+import {panGroup} from '../src/systems/sector.js';
 import {frameNumber,frames,coreFrames,effectFrames} from '../src/systems/pixelSprites.js';
 
 const shot={height:48},hit={height:80},body={height:48};
@@ -287,4 +291,111 @@ test('Frost traces its collision orbit and the Aether field follows its moving c
  const fx={type:'aetherStasis',phase:'moving',life:2,x:100,y:150,radius:160};
  drawAbilities(g,sprites,'nova',player,v,null,[fx]);
  assert.deepEqual(positions[1],[100,140]);
+});
+
+const signatures=new Map(cores.map(c=>[c.id,{shot,pieces:hit,anchor:.8}]));
+function combatFixture(reduced=false){
+ const v=new CombatVisuals(effects);
+ v.advance(.01,player,reduced);
+ const fx=new SignatureFx(signatures,v);
+ const ops=[];
+ const g=new Proxy({},{
+  get(obj,key){return obj[key]??((...args)=>ops.push([key,...args]));}
+ });
+ return {fx,v,g,ops};
+}
+
+test('the four crests move independently of the body and Crimson grows with exclusive perks',()=>{
+ for(const {id} of cores){
+  const {g,ops}=combatFixture();
+  drawCrest(g,id,0,22,.1);
+  assert.equal(ops.length,0);
+  const frames=new Set();
+  for(let n=1;n<=4;n++){
+   const p=id==='vengeance'?{vengeanceLastRites:n-1,vengeanceBloodConversion:true}:{evoTier:n};
+   assert.equal(evolutionTier(id,p),n);
+   for(const time of [.1,.35]){
+    drawCrest(g,id,n,22,time);
+    frames.add(JSON.stringify(ops));
+    ops.length=0;
+   }
+  }
+  assert.equal(frames.size,8,id);
+ }
+ assert.equal(evolutionTier('vengeance',{vengeanceRedHarvest:3,vengeanceBloodFrenzy:true,vengeanceLastRites:3}),4);
+});
+
+test('only live matching passives use signature effects, with independent fragment trajectories',()=>{
+ for(const w of voidWeapons.filter(w=>w.signatureCoreId)){
+  const id=w.signatureCoreId;
+  const {g,ops,fx,v}=combatFixture();
+  const p={voidWeaponPassive:w.passive.effectId};
+  for(const c of cores)assert.equal(fx.enabled(p,c.id),id===c.id);
+  assert.equal(fx.enabled({},id),false);
+  assert.equal(new SignatureFx(null,v).enabled(p,id),false);
+  fx.emit(id,{x:44,y:51},33);
+  const frames=[];
+  for(const t of [.12,.1]){
+   fx.advance(t);
+   fx.draw(g);
+   const paths=ops.filter(([op])=>op==='translate').slice(1);
+   assert.equal(new Set(paths.map(p=>JSON.stringify(p))).size,8,id);
+   assert.equal(ops.filter(([op])=>op==='drawImage').length,8);
+   frames.push(paths);
+   ops.length=0;
+  }
+  assert.notDeepEqual(frames[0],frames[1]);
+  fx.advance(1);
+  assert.equal(fx.count,0);
+ }
+});
+
+test('a chain follows the sector and makes contact in hit order after the moving front',()=>{
+ const {g,ops,fx}=combatFixture();
+ const a={x:10,y:11},b={x:60,y:11},c={x:60,y:61};
+ fx.emit('flash',b,31,a);
+ fx.emit('flash',c,25,b,.065);
+ panGroup(fx.pool,6,9,fx.count);
+ b.x+=400;
+ fx.advance(.0325);
+ fx.draw(g);
+ assert.deepEqual(ops.filter(([op])=>op==='translate'),[['translate',4,2],['translate',25,0]]);
+ assert.equal(ops.filter(([,img])=>img===hit).length,0);
+ ops.length=0;
+ fx.advance(.06);
+ fx.draw(g);
+ assert.ok(ops.some(([op,x,y])=>op==='translate'&&x===54&&y===2));
+ assert.ok(ops.some(([,img])=>img===hit));
+ assert.equal(ops.filter(([,img])=>img===shot).length,1);
+});
+
+test('a homing wake stays in world coordinates, reset clears history and reduced motion skips trails',()=>{
+ for(const reduced of [true,false]){
+  const {g,ops,fx,v}=combatFixture(reduced);
+  const p={voidWeaponPassive:'cinder-oath'},b={x:60,y:50,vx:120,vy:12};
+  assert.equal(fx.projectile(g,p,'ember',b,{x:0,y:0}),false);
+  b.fromVoidWeapon=true;
+  assert.equal(fx.projectile(g,p,'ember',b,{x:0,y:0}),true);
+  v.advance(.04,player,reduced);
+  b.x+=12;b.y+=2;
+  fx.projectile(g,p,'ember',b,{x:6,y:8});
+  assert.equal(ops.some(([op,x,y])=>op==='lineTo'&&x===54&&y===42),!reduced);
+  fx.reset();
+  assert.equal(fx.trails.has(b),false);
+ }
+});
+
+test('signature feedback is bounded, reuses slots and does not duplicate rapid hits',()=>{
+ const {fx}=combatFixture();
+ const p={voidWeaponPassive:'stillpoint'};
+ assert.equal(fx.hit(p,'frost',player,'BURN'),false);
+ for(let i=0;i<12;i++)assert.equal(fx.hit(p,'frost',player,'GLACIAL SHATTER'),true);
+ assert.equal(fx.count,1);
+ for(let i=0;i<200;i++)fx.emit('nova',player,120);
+ assert.equal(fx.count,32);
+ const previous=new Set(fx.pool);
+ fx.advance(1);
+ assert.equal(fx.count,0);
+ fx.emit('nature',player,26);
+ assert.ok(previous.has(fx.pool[0]));
 });

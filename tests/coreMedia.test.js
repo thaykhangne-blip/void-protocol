@@ -8,8 +8,8 @@ import { createIconSet } from '../src/ui/icons.js';
 import { cores } from '../src/data/cores.js';
 import { coreCue, coreSlots, preloadCoreMedia } from '../src/systems/coreMedia.js';
 
-const urls={abilities:'abilities',casts:'casts',art:'art',effects:'effects',sounds:'sfx',hazards:'hazards',drones:'drones',bosses:'bosses',horizon:'horizon',worlds:'worlds',items:'items',icons:'icons'};
-const dimensions={abilities:[384,384],casts:[512,512],art:[512,256],effects:[320,320],items:[384,384],icons:[288,288],hazards:[384,144],drones:[128,64],bosses:[256,128],worlds:[256,256],horizon:[640,360]};
+const urls={evolved:'evolved',signatures:'signatures',abilities:'abilities',casts:'casts',art:'art',effects:'effects',sounds:'sfx',hazards:'hazards',drones:'drones',bosses:'bosses',horizon:'horizon',worlds:'worlds',items:'items',icons:'icons'};
+const dimensions={evolved:[512,256],signatures:[320,320],abilities:[384,384],casts:[512,512],art:[512,256],effects:[320,320],items:[384,384],icons:[288,288],hazards:[384,144],drones:[128,64],bosses:[256,128],worlds:[256,256],horizon:[640,360]};
 
 test('each playable core has its own atlas tile and isolated cue', () => {
  assert.deepEqual([...coreSlots].sort(), cores.map(c=>c.id).sort());
@@ -55,7 +55,7 @@ test('every core ability and evolution has a distinct tile shared with its perk 
 test('the static page preloads the core art, combat sprites and audio', async () => {
  const read = path => readFile(new URL('../'+path, import.meta.url));
  const html = (await read('index.html')).toString();
- const paths={coreAtlas:'cores/cores.webp',combatAtlas:'cores/combat.webp',coreSounds:'cores/cores.mp3',
+ const paths={evolvedAtlas:'cores/evolved.webp',signatureAtlas:'cores/signatures.webp',coreAtlas:'cores/cores.webp',combatAtlas:'cores/combat.webp',coreSounds:'cores/cores.mp3',
   itemAtlas:'pixel/items.webp',iconAtlas:'pixel/icons.webp',
   titleArt:'pixel/horizon.webp',worldAtlas:'pixel/worlds.webp',abilityAtlas:'pixel/abilities.webp',castAtlas:'pixel/casts.webp',hazardAtlas:'pixel/hazards.webp',droneAtlas:'pixel/drones.webp',bossAtlas:'pixel/bosses.webp'};
  for(const [id,file] of Object.entries(paths)){
@@ -82,7 +82,7 @@ function setup(t){
    else delete globalThis[name];
   }
  });
- const draws = {art:[],effects:[],drones:[],bosses:[]};
+ const draws = {evolved:[],signatures:[],art:[],effects:[],drones:[],bosses:[]};
  const audio = {duration:9.6};
  const mocks = {decode:async()=>audio, image:async()=>{}};
  install('window', {OfflineAudioContext:class {decodeAudioData(){return mocks.decode();}}});
@@ -96,7 +96,7 @@ function setup(t){
   setAttribute(){},
   getContext:()=>({
    drawImage(image,x,y){if(image.src)draws[image.src].push([x,y]);},
-   save(){},restore(){},beginPath(){},translate(){},rect(){},clip(){},clearRect(){},
+   save(){},restore(){},beginPath(){},moveTo(){},arc(){},translate(){},rect(){},clip(){},clearRect(){},
    fillRect(){},createLinearGradient(){return {addColorStop(){}}},createRadialGradient(){return {addColorStop(){}}}
   })
  })});
@@ -111,11 +111,11 @@ test('preload waits for sound and caches every portrait, body, projectile and im
  const progress=[];
  const ready=preloadCoreMedia(urls,(n, name)=>progress.push([n,name]));
  await new Promise(resolve=>setImmediate(resolve));
- assert.deepEqual(progress.map(p=>p[1]).sort(),['abilities','bosses','casts','drones','effects','graphics','hazards','horizon','icons','items','worlds']);
+ assert.deepEqual(progress.map(p=>p[1]).sort(),['abilities','bosses','casts','drones','effects','evolved','graphics','hazards','horizon','icons','items','signatures','worlds']);
  release(audio);
  const bank=await ready;
  assert.equal(bank.sounds,audio);
- assert.deepEqual(progress[11],[12,'sounds']);
+ assert.deepEqual(progress[13],[14,'sounds']);
  assert.equal(bank.abilities.naturalWidth,384);
  assert.equal(bank.casts.naturalWidth,512);
  assert.equal(bank.hazards.naturalWidth,384);
@@ -130,6 +130,7 @@ test('preload waits for sound and caches every portrait, body, projectile and im
   assert.equal(body.width,48*16);
   assert.equal(preview.width,128*16);
   const origin=size=>[index%4*size,Math.floor(index/4)*size];
+  assert.deepEqual(draws.evolved[index],origin(128));
   assert.deepEqual(draws.art[index],origin(128));
   assert.equal(bank.bosses[index].width,64*8);
   assert.deepEqual(draws.bosses[index],origin(64));
@@ -139,6 +140,8 @@ test('preload waits for sound and caches every portrait, body, projectile and im
   assert.equal(shot.width,48*12);
   assert.equal(hit.width,80*12);
   const [x,y]=origin(80);
+  assert.equal(bank.signatures.get(id).pieces.width,80*8);
+  assert.deepEqual(draws.signatures.slice(index*2,index*2+2),[[x,y],[x,y+160]]);
   assert.deepEqual(draws.effects.slice(index*2,index*2+2),[[x,y],[x,y+160]]);
  }
 });

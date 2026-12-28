@@ -154,6 +154,7 @@ function enterRoom(){
  camera.x=camera.y=0;
  movement.clear();
  combatVisuals.reset();
+ signatures.reset();
  // Start each new room from the edge selected when the core entered the portal.
  if(player){
   const entry=player.portalEntryEdge?{edge:player.portalEntryEdge}:randomCoreEdge(),pad=(player.r||12)+10;

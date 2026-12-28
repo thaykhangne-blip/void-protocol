@@ -23,7 +23,7 @@ function applyCoreEvolution(lv){
   if(lv===20){player.infernoCrown=true;name='INFERNO CROWN';desc='Deal 20% more damage to burning enemies.'}
  }else if(id==='frost'){
   if(lv===5){player.frostSlowDuration=2.4;name='PERMAFROST';desc='Ice hits slow enemies for 50% longer.'}
-  if(lv===10){player.armor+=12;player.maxHp+=12;restoreHull(12);name='GLACIAL BASTION';desc:'+12 DEF, +12 Max HP, and restore 12 HP.'}
+  if(lv===10){player.armor+=12;player.maxHp+=12;restoreHull(12);name='GLACIAL BASTION';desc='+12 DEF, +12 Max HP, and restore 12 HP.'}
   if(lv===15){player.shatterglass=true;name='SHATTERGLASS';desc='Deal 15% more damage to slowed enemies.'}
   if(lv===20){player.absoluteZero=true;player.frostSlowDuration=3.2;name='ABSOLUTE ZERO';desc='Slow lasts 3.2s.'}
  }else if(id==='nova'){
@@ -73,7 +73,7 @@ function applyCoreEvolution(lv){
   growthDesc='Core growth: +0.8 ATK, +7 Max HP (restore 7 HP).';
  }else if(id==='elemental'){
   player.damage*=1.10;player.maxHp+=8;restoreHull(8);
-  growthDesc='Core growth: +1 ATK, +8 Max HP (heal 8).';
+  growthDesc='Core growth: +10% ATK, +8 Max HP (restore 8 HP).';
  }
  desc += ' ' + growthDesc;
  const evo={level:lv,name,desc,core:id,color:core?.color||'#fff',growth:growthDesc};
@@ -87,7 +87,7 @@ function applyCoreEvolution(lv){
 function showCoreEvolution(){
  if(!coreEvolutionQueue.length)return;
  const evo=coreEvolutionQueue[0];state='evolution';sfx('level');
- showModal('CORE EVOLUTION · LEVEL '+evo.level,evo.name,evo.desc,[{glyph:core?.glyph||'✦',color:evo.color,evolution:evo,title:'CONTINUE',action:()=>{
+ showModal('CORE EVOLUTION · LEVEL '+evo.level,evo.name.replace(/^AETHER: /,''),evo.desc.replace(evo.growth||'','').trim(),[{glyph:core?.glyph||'✦',color:evo.color,evolution:evo,title:'CONTINUE',action:()=>{
   coreEvolutionQueue.shift();
   if(coreEvolutionQueue.length){showCoreEvolution();return;}
   state='playing';updateUI();
@@ -96,8 +96,29 @@ function showCoreEvolution(){
   if(pendingWorldComplete){pendingWorldComplete=false;completeWorld();}
   else if(pendingPortalReveal){continueAfterRoomClear();}
  }}]);
- const portrait=coreMedia.art?.get(core?.id)?.portrait;
- if(!coreMedia.abilities&&portrait)$('modal').querySelector('.choice .orb').replaceChildren(portrait);
+ const modal=$('modal'),tier=evo.level/5;
+ modal.classList.add('evolution-modal');
+ modal.style.setProperty('--evo',evo.color);
+ const stage=document.createElement('div');
+ stage.className='evolution-stage';
+ if(coreMedia.art){
+  const canvas=document.createElement('canvas');
+  canvas.id='evolutionPreview';
+  canvas.width=canvas.height=224;
+  canvas.dataset.tier=tier;
+  canvas.setAttribute('aria-label',core.name+' · Level '+evo.level);
+  stage.append(canvas);
+  portraitFrame=-1;
+ }
+ const track=document.createElement('ol');
+ track.innerHTML=[5,10,15,20].map((lv,i)=>'<li '+(lv===evo.level?'aria-current="step"':lv<evo.level?'class="attained"':'')+'>'+evolutionIcon(evo.core,i,'✦')+'<span>LV '+lv+'</span></li>').join('');
+ stage.append(track);
+ modal.querySelector('.deck-heading').after(stage);
+ if(!evo.growth||!modal.querySelector('.choice-summary'))return;
+ const growth=document.createElement('span');
+ growth.className='evolution-growth';
+ growth.textContent=evo.growth.replace(/^Core growth: /,'');
+ modal.querySelector('.choice-summary').append(growth);
 }
 
 function playCoreLevelUpEffect(){
@@ -505,7 +526,7 @@ function selectCore(index,animate=true){selected=(index+cores.length)%cores.leng
  $('coreHoloPlanet').className='world-holo-planet core-holo-planet core-holo-'+c.id+(c.id==='elemental'?' elemental-spectrum':'')+(animate?' is-arriving':'');
  const portrait=coreMedia.art?.get(c.id)?.portrait;
  $('coreHoloGlyph').replaceChildren(portrait || c.glyph);
- portraitFrame=-1;
+ portraitFrame=-1;portraitTier=0;
  if(animate)playCoreSound(c.id,'preview');
  const coreIconInfo={
  ember:{a:[['✦','NORMAL ATTACK','Fire shots ignite enemies, dealing burn damage over time.'],['✧','PASSIVE','Critical hits against burning enemies deal +25% critical damage, gaining another +1% per player level.'],['E','CORE SKILL','RING OF FIRE · Cooldown 14s. Surround yourself with a damaging orange fire ring that burns nearby enemies.'],['Q','ULTIMATE','SOLAR FLARE · Spend 100 energy to scorch all enemies and ignite them, dealing burst damage followed by burn damage over time.']],e:[['♨','LV 5','Burn damage +30% from all sources.'],['✹','LV 10','Burning enemies explode on defeat, damaging and igniting nearby enemies.'],['✦','LV 15','Defeating a burning enemy restores 3 HP.'],['☀','LV 20','Deal 20% more damage to burning enemies.']]},
@@ -518,7 +539,7 @@ function selectCore(index,animate=true){selected=(index+cores.length)%cores.leng
  vengeance:{a:[['⟡','NORMAL ATTACK','Fire piercing crimson crescent blades. Every second hit fires a bonus blade that cleaves nearby enemies and applies stacking Bleed.'],['✦','PASSIVE · DEFIANCE','For each 1% of MAX HP missing, gain +0.75% damage reduction, up to 75%.'],['E','CORE SKILL · CRIMSON SURGE','Sacrifice current HP to gain a shield and stronger attacks for 12 seconds.'],['Q','ULTIMATE · SANGUINE RAMPAGE','Gain a powerful shield that regenerates over 14 seconds, gaining 6.5% MAX HP shield per second.']],e:[['⟡','CRIMSON MOMENTUM','ATK increased by 12%.','MOMENTUM'],['♥','BLOOD FRENZY','Deal 18% more damage below 50% HP.','FRENZY'],['☠','RUTHLESS PURSUIT','Deal 20% more damage to enemies below 30% HP.','PURSUIT'],['✦','LAST RITES','Gain more missing-HP damage reduction and a stronger starting shield.']]}
  };
  const safeAttr=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- const iconStrip=(items,ability=false)=>items.map(([glyph,title,tip,label],i)=>'<button type="button" class="core-holo-mini-icon" data-tip-title="'+safeAttr(title)+'" data-tip-desc="'+safeAttr(tip)+'" aria-label="'+safeAttr(title+': '+tip)+'">'+(ability?abilityIcon(c.id,i,glyph):evolutionIcon(c.id,i,glyph))+'<small>'+safeAttr(label||title.split(' · ')[0])+'</small></button>').join('');
+ const iconStrip=(items,ability=false)=>items.map(([glyph,title,tip,label],i)=>'<button type="button" class="core-holo-mini-icon" data-tier="'+(ability?0:i+1)+'" data-tip-title="'+safeAttr(title)+'" data-tip-desc="'+safeAttr(tip)+'" aria-label="'+safeAttr(title+': '+tip)+'">'+(ability?abilityIcon(c.id,i,glyph):evolutionIcon(c.id,i,glyph))+'<small>'+safeAttr(label||title.split(' · ')[0])+'</small></button>').join('');
  const iconInfo=coreIconInfo[c.id]||coreIconInfo.ember;
  $('coreHoloAbilities').innerHTML='<div class="core-holo-icon-heading">ABILITIES</div>'+iconStrip(iconInfo.a,true);
  $('coreHoloEvolutions').innerHTML='<div class="core-holo-icon-heading">'+(c.id==='vengeance'?'PERKS':'EVOLUTION')+'</div>'+iconStrip(iconInfo.e);

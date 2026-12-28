@@ -70,11 +70,13 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
   <link rel="preload" as="image" id="itemAtlas" href="assets/pixel/items.webp">
   <link rel="preload" as="image" id="iconAtlas" href="assets/pixel/icons.webp">
   <link rel="preload" as="image" id="bossAtlas" href="assets/pixel/bosses.webp">
+  <link rel="preload" as="image" id="evolvedAtlas" href="assets/cores/evolved.webp">
+  <link rel="preload" as="image" id="signatureAtlas" href="assets/cores/signatures.webp">
   <link rel="preload" as="image" id="coreAtlas" href="assets/cores/cores.webp?v=4">
   <link rel="preload" as="image" id="combatAtlas" href="assets/cores/combat.webp?v=4">
   <link rel="preload" as="fetch" crossorigin id="coreSounds" href="assets/cores/cores.mp3">
-  <link rel="preload" as="style" id="gameStyles" href="src/styles.css?v=429">
-  <link rel="modulepreload" href="src/game.js?v=455">
+  <link rel="preload" as="style" id="gameStyles" href="src/styles.css?v=430">
+  <link rel="modulepreload" href="src/game.js?v=456">
 </head><body><div id="voidLoader" role="status" aria-live="polite" aria-label="Loading Void Protocol">
  <div class="void-loader-content">
   <div class="void-loader-mark">VOID PROTOCOL</div>
@@ -126,7 +128,7 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
  retry.addEventListener('click',()=>location.reload());
  window.__voidLoaderMedia=function(count){
   const steps=['LOADING ART AND SOUND','LOADING ART AND SOUND','PREPARING SPRITES','PREPARING SPRITES','BUILDING ANIMATIONS','BUILDING ANIMATIONS','FINISHING ASSET LOAD','PREPARING INTERFACE'];
-  const progress=count/12;
+  const progress=count/14;
   setProgress(Math.round(46+progress*49),'VOID PROTOCOL',steps[Math.floor(progress*(steps.length-1))]);
  };
  window.__voidLoaderReady=function(){
@@ -141,7 +143,7 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
  stylesheet.onerror=()=>fail('Could not load the interface. Check your connection and retry.');
  stylesheet.onload=()=>{
   setProgress(40,'LOADING GAME','PREPARING SYSTEMS');
-  import('./src/game.js?v=455').catch(error=>{
+  import('./src/game.js?v=456').catch(error=>{
    console.error('Void Protocol startup failed',error);
    fail('Could not start the game. Check your connection and retry.');
   });

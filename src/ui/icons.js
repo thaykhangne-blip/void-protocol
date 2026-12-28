@@ -1,4 +1,4 @@
-import {coreSlots} from '../systems/coreMedia.js?v=7';
+import {coreSlots} from '../systems/coreMedia.js?v=8';
 
 // Row-major atlas slots. Use stable IDs so sorting the catalog or adding an
 // item cannot silently reassign another item's picture.

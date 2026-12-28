@@ -1,12 +1,14 @@
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js';
-import {createIconSet} from './ui/icons.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=7';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=7';
-import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abilitySprites.js?v=3';
+import {createIconSet} from './ui/icons.js?v=3';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=8';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js';
+import { SignatureFx } from './systems/signatureFx.js';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=8';
+import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abilitySprites.js?v=4';
 import {buildCompanionSprites, drawCompanionEffects} from './systems/companionSprites.js';
-import {buildWell, coreFrames, drawFrame, frameNumber} from './systems/pixelSprites.js?v=3';
+import {buildWell, drawFrame, frameNumber} from './systems/pixelSprites.js?v=4';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
 import { worlds, tutorialWorld } from './data/worlds.js?v=3';
 import { cores, elements } from './data/cores.js?v=2';
@@ -28,6 +30,8 @@ import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, nor
 
 window.__voidLoaderMedia?.(0);
 const coreMedia = await preloadCoreMedia({
+ evolved: document.getElementById('evolvedAtlas').href,
+ signatures: document.getElementById('signatureAtlas').href,
  art: document.getElementById('coreAtlas').href,
  sounds: document.getElementById('coreSounds').href,
  effects: document.getElementById('combatAtlas').href,
@@ -50,6 +54,7 @@ const c=document.getElementById('game'),ctx=c.getContext('2d');
 const $=id=>document.getElementById(id);
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const combatVisuals=new CombatVisuals(coreMedia.effects,buildGlows(cores));
+const signatures=new SignatureFx(coreMedia.signatures,combatVisuals);
 const abilitySprites=buildAbilitySprites(cores,coreMedia.casts);
 const companionSprites=buildCompanionSprites();
 const {icon,itemIcon,perkIcon,abilityIcon,evolutionIcon,drawIcon}=createIconSet(coreMedia);
