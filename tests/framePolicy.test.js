@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canvasSize, shouldSimulate, shouldPaint } from '../src/systems/framePolicy.js';
+import { arenaSize, canvasSize, mazeCellSize, reflowArena, shouldSimulate, shouldPaint, uiZoom } from '../src/systems/framePolicy.js';
 
 test('standard displays use native pixels and small HiDPI displays get up to 2x', () => {
  assert.deepEqual(canvasSize(1280, 720, 1), { width: 1280, height: 720 });
@@ -42,4 +42,44 @@ test('decorative menu animations are paced separately from gameplay', () => {
   assert.equal(shouldPaint(state, 500, false, false, true), false);
   assert.equal(shouldPaint(state, 0, true, false, true), true);
  }
+});
+
+test('world scaling preserves proportions and fits a playable maze across rotations and 4K',()=>{
+ for(const [w,h] of [[320,568],[844,390],[768,1024],[1366,768],[3440,1440],[3840,2160]]){
+  const {width,height}=arenaSize(w,h);
+  assert.ok(Math.abs((width/height)/(w/h)-1)<.002);
+  const cell=mazeCellSize(width,height,15,9);
+  assert.ok(15*cell<=width-48&&9*cell<=height-110&&cell>24);
+  const zoom=uiZoom(w,h,1.5);
+  assert.ok(w/zoom>=320&&h/zoom>=320);
+ }
+ assert.deepEqual(arenaSize(1280,720),{width:1280,height:720});
+ assert.deepEqual(arenaSize(3840,2160),arenaSize(1920,1080));
+ assert.equal(uiZoom(1280,720,1.2),1.2);
+ assert.ok(uiZoom(3840,2160,1)>1);
+});
+
+test('resize moves shared positions and travel endpoints once and preserves speed and time',()=>{
+ const target={x:100,y:150,vx:2,vy:-4,life:2};
+ const path={startX:640,startY:360,targetX:200,targetY:30};
+ const lightning={pts:[target,{x:256,y:300}]};
+ reflowArena(1280,720,640,1440,[[target,path],[target,lightning]]);
+ assert.deepEqual(target,{x:50,y:300,vx:2,vy:-4,life:2});
+ assert.deepEqual(path,{startX:320,startY:720,targetX:100,targetY:60});
+ assert.deepEqual(lightning.pts[1],{x:128,y:600});
+});
+
+test('shrinking a maze preserves collected keys and keeps the largest core clear of walls',()=>{
+ const key={x:376,y:228,collected:true};
+ const maze={ox:310,oy:162,cell:44,cols:15,rows:9,keys:[key],start:{x:376,y:228},
+  walls:[{x:310,y:206,w:44,h:44}]};
+ const pilot={x:367,y:228,r:11};
+ reflowArena(1280,720,540,960,[[pilot,key]],maze,pilot);
+ assert.equal(key.collected,true);
+ assert.equal(key.x,maze.start.x);
+ assert.equal(key.y,maze.start.y);
+ const wall=maze.walls[0];
+ assert.ok(pilot.x-wall.x-wall.w>pilot.r+1);
+ assert.equal(wall.w,wall.h);
+ assert.equal(maze.cell,32);
 });

@@ -1,9 +1,10 @@
 import { createMovement, movementKey, nextPortal } from './systems/controls.js';
 import {createIconSet} from './ui/icons.js';
 import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=4';
-import { CombatVisuals, arenaCursor } from './systems/combatVisuals.js?v=3';
+import { CombatVisuals, arenaCursor } from './systems/combatVisuals.js?v=4';
+import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abilitySprites.js';
 import {buildWell, coreFrames, drawFrame, frameNumber} from './systems/pixelSprites.js?v=2';
-import { canvasSize, shouldSimulate, shouldPaint } from './systems/framePolicy.js';
+import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=2';
 import { worlds, tutorialWorld, tutorialTips } from './data/worlds.js?v=2';
 import { cores, elements } from './data/cores.js';
 import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY } from './data/perks.js';
@@ -41,13 +42,14 @@ const c=document.getElementById('game'),ctx=c.getContext('2d');
 const $=id=>document.getElementById(id);
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const combatVisuals=new CombatVisuals(coreMedia.effects);
+const abilitySprites=buildAbilitySprites(cores);
 const {icon,itemIcon,perkIcon,abilityIcon,drawIcon}=createIconSet(coreMedia);
-let W,H,canvasDirty=true;
+let W,H,canvasDirty=true,uiScale=1;
 
 function resizeGameCanvas(){
- const width=Math.max(320,Math.round(window.innerWidth));
- const height=Math.max(240,Math.round(window.innerHeight));
- const size=canvasSize(width,height,window.devicePixelRatio);
+ const viewportWidth=Math.max(1,window.innerWidth),viewportHeight=Math.max(1,window.innerHeight);
+ const {width,height}=arenaSize(viewportWidth,viewportHeight);
+ const size=canvasSize(viewportWidth,viewportHeight,window.devicePixelRatio);
  if(W===width&&H===height&&c.width===size.width&&c.height===size.height)return;
  W=width;
  H=height;
