@@ -141,6 +141,8 @@ test('preload waits for sound and caches every portrait, body, projectile and im
   assert.equal(hit.width,80*12);
   const [x,y]=origin(80);
   assert.equal(bank.signatures.get(id).pieces.width,80*8);
+  assert.equal(bank.signatures.get(id).emblem.image.src,'signatures');
+  assert.equal(bank.signatures.get(id).emblem.index,index);
   assert.deepEqual(draws.signatures.slice(index*2,index*2+2),[[x,y],[x,y+160]]);
   assert.deepEqual(draws.effects.slice(index*2,index*2+2),[[x,y],[x,y+160]]);
  }
@@ -168,13 +170,14 @@ test('a corrupt or stalled download only disables that asset',async t=>{
 });
 
 test('catalogs have artwork, locked items stay secret, and failed sheets fall back to glyphs',()=>{
- const {icon,itemIcon,perkIcon}=createIconSet({items:{naturalWidth:384},icons:{naturalWidth:288}});
+ const signatures=new Map([['nova',{emblem:{image:{naturalWidth:320},index:7}}]]);
+ const {icon,itemIcon,perkIcon}=createIconSet({items:{naturalWidth:384},icons:{naturalWidth:288},signatures});
  const fallback=createIconSet({});
  for(const [catalog,sheet] of [[voidWeapons,'pixel-items'],[companions,'pixel-icons']]){
   const seen=new Set();
   for(const item of catalog){
    const markup=itemIcon(item);
-   assert.ok(markup.includes(sheet),item.id);
+   assert.ok(markup.includes(item.id==='eventide-array'?'pixel-signatures':sheet),item.id);
    seen.add(markup);
    assert.equal(itemIcon(item,true),icon('lock'));
    assert.equal(fallback.itemIcon(item),item.glyph);
@@ -195,4 +198,21 @@ test('a pickup and a shop portal use the correct centered tiles on the arena can
  assert.equal(drawIcon(ctx,'shop',56,80,32),true);
  assert.equal(drawIcon(ctx,'unknown-id',0,0,12),false);
  assert.deepEqual(draws,[[icons,96,240,48,48,26,42,12,12],[icons,96,192,48,48,40,64,32,32]]);
+});
+
+test('Eventide Array uses the same gold horizon in the loadout and orbit, separate from Side Cannons',()=>{
+ const image={naturalWidth:320},items={naturalWidth:384},icons={naturalWidth:288};
+ const signatures=new Map([['nova',{emblem:{image,index:7}}]]);
+ const {icon,itemIcon,perkIcon,drawIcon}=createIconSet({items,icons,signatures});
+ const weapon=voidWeapons.find(w=>w.id==='eventide-array');
+ assert.match(itemIcon(weapon),/pixel-signatures.*100% 33\.333/);
+ assert.equal(itemIcon(weapon,true),icon('lock'));
+ assert.match(perkIcon('','SIDE CANNONS'),/pixel-items.*20% 20%/);
+ const draws=[];
+ const g={drawImage(...args){draws.push(args);}};
+ assert.equal(drawIcon(g,weapon.id,0,0,24),true);
+ assert.deepEqual(draws,[[image,240,80,80,80,-12,-12,24,24]]);
+ const fallback=createIconSet({items,icons});
+ assert.equal(fallback.itemIcon(weapon),fallback.icon('void'));
+ assert.notEqual(fallback.itemIcon(weapon),fallback.perkIcon('','SIDE CANNONS'));
 });

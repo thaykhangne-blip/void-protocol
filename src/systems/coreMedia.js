@@ -28,7 +28,13 @@ async function loadCores(url,signal){
 
 async function loadEffects(url,signal,signature=false){
  const image=await loadImage(url,signal,320,320);
- return new Map(coreSlots.map((id,i)=>[id,buildEffects(image,i,signature)]));
+ return new Map(coreSlots.map((id,i)=>{
+  const effect=buildEffects(image,i,signature);
+  // Keep the unwarped signature tile for icons. The animated shot strip
+  // bends the trailing half and is anchored at the leading edge.
+  if(signature)effect.emblem={image,index:i};
+  return [id,effect];
+ }));
 }
 
 async function loadSounds(url, signal){

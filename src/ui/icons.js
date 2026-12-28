@@ -1,10 +1,10 @@
-import {coreSlots} from '../systems/coreMedia.js?v=8';
+import {coreSlots} from '../systems/coreMedia.js?v=9';
 
 // Row-major atlas slots. Use stable IDs so sorting the catalog or adding an
 // item cannot silently reassign another item's picture.
 const items=[
  'cinder-oath','stillpoint','thunderclap-protocol','verdant-covenant','prism-paradox','blood-dividend',
- 'last-light-first-dawn','eventide-array','fracture-drive','pale-orbit','bastion-weave','parallax-crown',
+ 'last-light-first-dawn','side-cannons','fracture-drive','pale-orbit','bastion-weave','parallax-crown',
  'chrono-spindle','singularity-compass','ashen-vector','glass-comet','iron-psalm','afterburn-coil',
  'blue-shift-lens','deepwell-plating','kinetic-lattice','ghost-frequency','nullstone-heart','redline-prism',
  'eclipse-regulator','paradox-battery','starfall-mandrel','event-horizon-shell','axiom-engine','fractured-crown',
@@ -34,7 +34,7 @@ const titles=new Map(Object.entries({
  'ATK SPEED CONTROL':'rapid','OVERCHARGED PHOTONS':'starfall-mandrel','ARMOR MATRIX':'deepwell-plating',
  'REACTIVE PLATING':'iron-psalm','PHASE RESERVE':'wing','ORBITAL BUILD':'singularity-compass',
  'ORBITAL RESONANCE':'pale-orbit','ULTIMATE MASTERY':'crown','LIGHT FIELD':'sun',
- 'SIDE CANNONS':'eventide-array','CHAIN LIGHTNING':'lightning','AETHER':'void',
+ 'SIDE CANNONS':'side-cannons','CHAIN LIGHTNING':'lightning','AETHER':'void',
  'HOMING GUIDANCE':'target','LAST STAND':'heart','PULSE REACTOR':'axiom-engine','TEMPORAL COMPRESSION':'clock'
 }));
 const elements={ember:'fire',frost:'frost',nature:'nature',flash:'lightning',elemental:'cube',vengeance:'crimson',remielle:'wing',nova:'void'};
@@ -59,16 +59,20 @@ evolutionByName.set('LUMINOUS WINGS',['remielle',3]);
 
 export function createIconSet(media){
  const slots=new Map();
- for(const [sheet,names] of [['items',items],['icons',icons]]){
-  const image=media[sheet];
-  if(!image)continue;
-  const size=image.naturalWidth/6;
-  names.forEach((name,i)=>{
-   const x=i%6,y=Math.floor(i/6);
-   const markup='<span aria-hidden="true" class="pixel-icon pixel-'+sheet+'" style="background-position:'+x*20+'% '+y*20+'%"></span>';
-   slots.set(name,{image,size,x:x*size,y:y*size,markup});
-  });
+ function register(name,sheet,image,index,columns){
+  const x=index%columns,y=Math.floor(index/columns),size=image.naturalWidth/columns;
+  const step=100/(columns-1);
+  const markup='<span aria-hidden="true" class="pixel-icon pixel-'+sheet+'" style="background-position:'+x*step+'% '+y*step+'%"></span>';
+  slots.set(name,{image,size,x:x*size,y:y*size,markup});
  }
+ for(const [sheet,names] of [['items',items],['icons',icons]]){
+  if(media[sheet])names.forEach((name,i)=>register(name,sheet,media[sheet],i,6));
+ }
+ // The twin barrels belong to Side Cannons. Eventide uses the inclined
+ // golden singularity from Aether's own signature art on both surfaces.
+ const eventide=media.signatures?.get('nova')?.emblem;
+ if(eventide)register('eventide-array','signatures',eventide.image,eventide.index,4);
+ else if(slots.has('void'))slots.set('eventide-array',slots.get('void'));
  function icon(name,fallback='✦'){
   return slots.get(name)?.markup??fallback;
  }
