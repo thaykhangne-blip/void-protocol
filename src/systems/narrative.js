@@ -22,12 +22,12 @@ export function createNarrativeSystem({dialog,getProgress,saveProgress,getCoreId
   session.lineNode.textContent=session.currentLine.text;
   session.lineNode.classList.remove('is-typing');
   session.lineNode.removeAttribute('aria-busy');
-  session.hintNode.textContent='ENTER  /  SPACE  /  CLICK  ·  CONTINUE';
+  session.hintNode.textContent='ENTER / SPACE';
   session.nextButton.firstElementChild.textContent=session.nextButton.dataset.next;
  }
  function startTyping(){
   stopTyping();if(!session||session.presentation!=='field')return;
-  session.typing=true;session.charIndex=0;session.lineNode.textContent='';session.lineNode.classList.add('is-typing');session.hintNode.textContent='TEXT INCOMING · ENTER TO REVEAL';
+  session.typing=true;session.charIndex=0;session.lineNode.textContent='';session.lineNode.classList.add('is-typing');session.hintNode.textContent='ENTER / SPACE';
   typingTimer=setInterval(()=>{
    if(!session||session.presentation!=='field'){stopTyping();return;}
    const current=session.currentLine;
@@ -77,12 +77,12 @@ export function createNarrativeSystem({dialog,getProgress,saveProgress,getCoreId
    const orb=el('div','orb-render '+coreId);orb.append(el('i','orb-aura'),el('i','orb-wing wing-left'),el('i','orb-wing wing-right'),el('i','orb-core'),el('i','orb-orbit orbit-one'),el('i','orb-orbit orbit-two'),el('i','orb-spark spark-one'),el('i','orb-spark spark-two'));avatar.append(orb);
    const message=el('div','dialogue-field-message-row');message.append(avatar,text);copy.append(message);
   }else copy.append(text);
-  const footer=el('div','dialogue-field-footer'),hint=el('span','dialogue-field-hint','TEXT INCOMING · ENTER TO REVEAL'),actions=el('div','dialogue-field-actions');
+  const footer=el('div','dialogue-field-footer'),hint=el('span','dialogue-field-hint','ENTER / SPACE'),actions=el('div','dialogue-field-actions');
   const skipButton=el('button','narrative-button narrative-skip','SKIP');skipButton.type='button';skipButton.addEventListener('click',skip);
   const nextButton=el('button','narrative-button narrative-next');
   nextButton.type='button';
   nextButton.dataset.next=index===scene.lines.length-1?(scene.cta||'CONTINUE →'):'NEXT LINE →';
-  nextButton.append(el('span',null,'REVEAL TEXT'));
+  nextButton.append(el('span',null,'SHOW TEXT'));
   nextButton.addEventListener('click',advance);
   actions.append(skipButton,nextButton);footer.append(hint,actions);frame.append(footer);
   frame.addEventListener('click',event=>{if(!event.target.closest('button'))advance();});

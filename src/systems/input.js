@@ -37,11 +37,23 @@ function handleGameKey(e){
  if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey)return;
  const target=e.target;
  const editing=target?.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName);
+ if(e.code==='Tab'&&keepMenuFocus(e))return;
  if(editing && e.code!=='Escape')return;
+ if(/^[1-3]$/.test(e.key)&&!$('overlay').matches('.hidden,.closing')){
+  const choice=$('modal').querySelector('[aria-keyshortcuts="'+e.key+'"]');
+  if(choice){
+   e.preventDefault();
+   if(!e.repeat)choice.click();
+   return;
+  }
+ }
  if(state==='portalTransition'||state==='roomTransition'||state==='worldloading')return;
 
+ if(e.code==='Escape'&&!hud.combatStatsPanel.hidden){
+  e.preventDefault();setCombatStatsOpen(false);return;
+ }
  if(e.code==='Escape'){
-  const back=document.querySelector('#modal .cancel-action, #modal.build-modal [data-i="0"], #manualBack, #settingsBack, #creditsBack, #coreUpgradeBack, #voidWeaponInventoryBack, #companionInventoryBack, #coreDetailsBack, #coreHoloBack, #worldHoloBack, .unified-codex-back');
+  const back=document.querySelector('#modal .cancel-action, #buildBack, #manualBack, #settingsBack, #creditsBack, #coreUpgradeBack, #voidWeaponInventoryBack, #companionInventoryBack, #coreDetailsBack, #coreHoloBack, #worldHoloBack, .unified-codex-back');
   if(back && !$('overlay').classList.contains('hidden') && !$('overlay').classList.contains('closing')){
    e.preventDefault();
    if(!e.repeat)back.click();
@@ -78,15 +90,6 @@ function handleGameKey(e){
  }
  if(e.code==='KeyE'&&state==='paused'&&!e.repeat){useCoreSkill();return;}
  if(state!=='playing')return;
- if(tutorialTipVisible){
-  if(e.code==='Enter'||e.code==='Space'){
-   e.preventDefault();
-   if(!e.repeat)dismissTutorialTip();
-   return;
-  }
-  if(!movementKey(e.code)||e.repeat)return;
-  dismissTutorialTip();
- }
  if(movementKey(e.code)){
   e.preventDefault();
   if(!e.repeat)movement.key(e.code,true);
@@ -103,7 +106,34 @@ function handleGameKey(e){
  if(e.code==='Space')performDash();
 }
 
+function keepMenuFocus(e){
+ if($('overlay').matches('.hidden,.closing')||$('storyDialog').open)return false;
+ const modal=$('modal');
+ const controls=Array.from(modal.querySelectorAll('button:enabled,input:enabled,[tabindex="0"],a[href]'))
+  .filter(node=>node.getClientRects().length);
+ if(!controls.length)return false;
+ const first=controls[0],last=controls[controls.length-1];
+ if(!controls.includes(e.target)||e.target===(e.shiftKey?first:last)){
+  e.preventDefault();
+  (e.shiftKey?last:first).focus();
+ }
+ return true;
+}
+
 function setupInputHandlers(){
+ // The shell stays mounted, but its children change with each screen.
+ const modal=$('modal');
+ let previous='';
+ new MutationObserver(()=>{
+  const heading=modal.querySelector('h2');
+  if(!heading||$('overlay').matches('.hidden,.closing'))return;
+  heading.id='menuHeading';
+  modal.setAttribute('aria-labelledby',heading.id);
+  const page=modal.className+'|'+heading.textContent;
+  if(page!==previous)modal.scrollTop=0;
+  previous=page;
+  if(!modal.contains(document.activeElement)&&!$('storyDialog').open)modal.focus({preventScroll:true});
+ }).observe(modal,{childList:true});
  function point(e){
   const r=c.getBoundingClientRect();
   return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};
@@ -136,7 +166,7 @@ function setupInputHandlers(){
   if(state==='portal'){
    const target=portalAt(e);
    if(target)beginPortalTransition(target);
-  }else if(state==='playing'&&player&&!tutorialTipVisible&&['touch','pen'].includes(e.pointerType)){
+  }else if(state==='playing'&&player&&['touch','pen'].includes(e.pointerType)){
    const {x,y}=point(e);
    movement.touchAt(e.pointerId,x,y,player);
    c.setPointerCapture(e.pointerId);

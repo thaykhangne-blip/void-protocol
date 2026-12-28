@@ -46,6 +46,7 @@ The game is still in beta. Things will break, balance will change, and some idea
 
 ## What you can do
 
+- **Practice in Training.** From the main menu or world selection, try movement, dashing, automatic attacks, E, Q and portals with Ember. Retry a task from Pause. Training leaves your campaign checkpoint untouched.
 - **Explore four worlds.** Each one has its own look, threats, and slice of V Corp’s increasingly indefensible decisions.
 - **Choose your core.** Eight cores bring different strengths, weaknesses, attacks, and abilities. The later cores are earned through campaign progress, including Vengeance, the Blood Reaver, unlocked by clearing World 2.
 - **Explore the sector.** Fly beyond the initial view in open encounters. The top-right radar follows your core. Gold arrows point to distant objectives, red dots show hostiles and purple dots warn of debris and comets. The tutorial and key maze keep their boundaries.
@@ -67,6 +68,8 @@ Move with **WASD** or drag on a touchscreen. Primary attacks fire automatically 
 | WASD, then E | Choose and enter a portal after a room clears |
 | Esc or P | Pause or resume |
 | T | Toggle combat stats |
+| 1–3 | Pick the corresponding upgrade card |
+| Esc | Go back or cancel a confirmation |
 
 ## The mess V Corp made
 
