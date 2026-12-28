@@ -97,7 +97,10 @@ function finishSurvival(){
 
 function spawnSurvivalPack(count,threat,boss=false){
  const wave=survival.wave;
- const direction=Math.random()*Math.PI*2;
+ // Later packs increasingly cut across a moving pilot's path. Keep the
+ // same approach distance and random spread, including during Frenzy.
+ const intercept=!boss&&(movement.x||movement.y)&&Math.random()<threat.interceptChance;
+ const direction=intercept?Math.atan2(movement.y,movement.x)+rand(-.72,.72):Math.random()*Math.PI*2;
  for(let i=0;i<count&&enemies.length<fleetSlots(blackHole);i++){
   // Packs alternate flanks. Larger screens should not buy extra seconds
   // of safety, so use a fixed approach distance with a brief warp shimmer.
@@ -106,13 +109,13 @@ function spawnSurvivalPack(count,threat,boss=false){
   const pool=worlds[Math.floor(Math.random()*Math.min(4,wave))].enemies;
   const roles=pool.filter(s=>({chaser:1,runner:1,shooter:2,tank:3,hunter:3,rammer:4,artillery:5,warden:6}[s.role]||1)<=wave);
   const spec=pick(roles);
-  const elite=!boss&&wave>=3&&Math.random()<Math.min(.23,wave*.017);
-  const hp=Math.round(threat.hp*(boss?14:spec.hp*(elite?2.3:1)));
+  const elite=!boss&&threat.eliteChance>0&&Math.random()<threat.eliteChance;
+  const hp=Math.round(threat.hp*(boss?threat.wardenHull:spec.hp*(elite?2.3:1)));
   const e={...spec,id:'horde-'+Math.random().toString(36).slice(2),
    x:player.x+Math.cos(a)*distance,y:player.y+Math.sin(a)*distance,
    role:boss?'miniboss':spec.role,type:boss?'DREAD WARDEN':spec.type,
    r:boss?24:elite?15:spec.role==='tank'?13:10,color:boss?'#ff9572':elite?'#ffd168':spec.color,
-   hp,maxHp:hp,isMiniBoss:boss,isElite:elite,cd:rand(1.1,1.9),
+   hp,maxHp:hp,scaledAt:roomTime,isMiniBoss:boss,isElite:elite,cd:rand(1.1,1.9),
    speed:threat.speed*(boss?.86:spec.speed),
    damage:threat.damage*(boss?1.35:spec.damage)*(elite?1.3:1),
    slow:0,burn:0,frozen:0,frostStacks:0,telegraph:0,shieldHp:0,shieldMax:0,
@@ -176,8 +179,12 @@ function tickSurvival(dt){
   survival.wave=wave;
   if(wave%3===0)survival.bossPending=true;
   // A full screen of early enemies cannot freeze the difficulty curve.
-  const before=pressure(Math.max(0,roomTime-waveSeconds)),now=pressure(roomTime);
+  const now=pressure(roomTime);
   for(const e of enemies){
+   // A fresh spawn just before the wave changes has already received
+   // most of this increase. Older checkpoints lack the sample time.
+   const before=pressure(e.scaledAt??Math.max(0,roomTime-waveSeconds));
+   e.scaledAt=roomTime;
    e.speed*=now.speed/before.speed;
    e.damage*=now.damage/before.damage;
   }

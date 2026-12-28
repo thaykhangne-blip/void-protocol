@@ -21,6 +21,28 @@ test('wave pressure rises past campaign length while density and speed stay boun
  assert.equal(rules.pressure(3600).speed,late.speed);
 });
 
+test('hull and damage accelerate even after pack size and projectile tempo plateau',()=>{
+ for(let t=0;t<1200;t+=rules.waveSeconds){
+  const p=rules.pressure(t),next=rules.pressure(t+rules.waveSeconds);
+  assert.ok(next.hp>p.hp&&next.damage>p.damage);
+  assert.ok(next.batch>=p.batch&&next.batch<=6);
+  assert.ok(next.interval<=p.interval&&next.interval>=.65);
+  assert.ok(next.cap>=p.cap&&next.cap<=hostileLimit);
+  assert.ok(next.eliteChance>=p.eliteChance&&next.eliteChance<=.36);
+  assert.ok(next.interceptChance>=p.interceptChance&&next.interceptChance<=.65);
+  assert.ok(next.wardenHull>=p.wardenHull&&next.wardenHull<=24);
+ }
+ for(const key of ['hp','damage']){
+  assert.ok(rules.pressure(240)[key]-rules.pressure(180)[key]>
+            rules.pressure(120)[key]-rules.pressure(60)[key]);
+ }
+ const volley=rules.survivalVolley;
+ assert.deepEqual(volley(1),{speed:1,tempo:1,shots:5});
+ assert.deepEqual([3,6,9,12].map(w=>volley(w).shots),[5,7,9,9]);
+ assert.ok(volley(6).speed>1&&volley(6).tempo>1);
+ assert.deepEqual(volley(15),volley(120));
+});
+
 test('kill chains expire on game time and frenzy doubles kill points only',()=>{
  const r=rules.newSurvival();
  rules.creditKill(r,1,{});
@@ -99,6 +121,46 @@ function arena(){
  runInNewContext(fragment+'\nsurvival=newSurvival();this.runState=()=>survival;',env);
  return env;
 }
+
+test('intercepting packs approach from ahead without shortening the warp distance',()=>{
+ const a=arena();
+ a.Math=Object.create(Math);
+ a.Math.random=()=>.1;
+ Object.assign(a.movement,{x:1,y:0});
+ a.roomTime=240;
+ a.runState().wave=rules.waveAt(a.roomTime);
+ const threat=rules.pressure(a.roomTime);
+ a.spawnSurvivalPack(1,threat);
+ const enemy=a.enemies[0];
+ assert.equal(enemy.isElite,true);
+ assert.equal(enemy.x,a.player.x+385);
+ assert.equal(enemy.y,a.player.y);
+ a.spawnSurvivalPack(1,threat,true);
+ const boss=a.enemies[1];
+ assert.equal(boss.isElite,false);
+ assert.equal(boss.maxHp,Math.round(threat.hp*threat.wardenHull));
+ assert.notEqual(boss.y,a.player.y);
+});
+
+test('late spawns scale only once across wave boundaries and checkpoint reloads',()=>{
+ const a=arena();
+ a.runState().nextEvent=999;
+ a.roomTime=29.9;
+ a.tickSurvival(.1);
+ const initial=rules.pressure(a.roomTime);
+ const {speed,damage}=a.enemies[0];
+ for(const t of [30,60,90]){
+  a.roomTime=t;
+  a.tickSurvival(.1);
+  const enemy=a.enemies[0],now=rules.pressure(t);
+  assert.equal(enemy.scaledAt,t);
+  assert.ok(Math.abs(enemy.speed-speed*now.speed/initial.speed)<1e-8);
+  assert.ok(Math.abs(enemy.damage-damage*now.damage/initial.damage)<1e-8);
+  if(t===60)delete enemy.scaledAt; // Simulate an older Survival checkpoint.
+  assert.equal(a.saveSurvival(),true);
+  a.startSurvival(true);
+ }
+});
 
 test('live trades check range, price and sold state, including after a checkpoint reload',()=>{
  const a=arena();

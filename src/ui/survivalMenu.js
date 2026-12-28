@@ -21,7 +21,7 @@ function showSurvivalMenu(error=''){
    <div>${icon('clock','◷')}<span>LONGEST RUN<b>${clockText(longest)}</b></span></div>
   </div>
   <div class="endless-rules">
-   <p>${icon('attack','⚔')}<span><b>Hold out against the horde.</b> Threat rises every 30 seconds. A Dread Warden hunts you every third wave.</span></p>
+   <p>${icon('attack','⚔')}<span><b>Hold out against the horde.</b> Tougher waves every 30s. Watch for flanking packs and a Dread Warden every third wave.</span></p>
    <p>${icon('star','✦')}<span>Earn 10 points per second. Chain kills within 4 seconds for up to 2× points. Collect XP for perks.</span></p>
    <p>${icon('shop','▣')}<span>Follow the gold markers. Markets last ${shopSeconds} seconds. Enter the ring and tap a perk or press 1–3 while fighting.</span></p>
   </div>

@@ -1,5 +1,5 @@
 import {drawPrismFrame} from './prismArt.js';
-import {drawCrimsonFrame} from './crimsonArt.js?v=3';
+import {drawCrimsonFrame} from './crimsonArt.js?v=4';
 import {drawFlashFrame} from './flashArt.js';
 import {drawAetherFrame} from './aetherArt.js';
 
