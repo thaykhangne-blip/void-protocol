@@ -137,7 +137,7 @@ function renderAbilities(){
  const cooldown = dashCooldown > 0 ? dashCooldown.toFixed(1)+'s' : '';
  setHudText(hud.dashStatus,pips+' '+(charges>=cap?'READY':cooldown||'RECHARGING'));
  hud.dashHud.classList.toggle('ready',charges>0);
- setHudTitle(hud.dashHud,`Dash toward mouse · SPACE · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
+ setHudTitle(hud.dashHud,`Dash along your last movement direction · SPACE · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
 
  const skillCd = player.skillCooldown||0;
  if(core?.id==='nature'){
@@ -159,8 +159,9 @@ function renderHud(){
  const playing = state==='playing' && !!player;
  if(state !== hudState){
   hudState = state;
+  if(!playing)movement.clear();
   c.tabIndex = playing || state==='portal' ? 0 : -1;
-  hud.roomHud.hidden = !playing;
+  hud.roomHud.hidden = !playing && state!=='portal';
   hud.particlePanel.style.display = playing?'block':'none';
   hud.combatStatsToggle.style.display = playing?'flex':'none';
   for(const button of [hud.ultimateHud,hud.skillHud,hud.dashHud]){
@@ -172,6 +173,13 @@ function renderHud(){
    hud.statusHud.style.display = 'none';
   }
   hudDirty = true;
+ }
+ if(state==='portal' && portals.length){
+  const gate=selectedPortal||portals[0];
+  setHudText(hud.roomTitle,gate.label);
+  setHudText(hud.roomDetails,gate.desc);
+  hud.roomObjective.classList.remove('critical');
+  setHudText(hud.roomObjective,'WASD  SELECT   ·   E  ENTER');
  }
  if(!playing)return;
  if(hudDirty){

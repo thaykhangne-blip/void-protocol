@@ -3084,3 +3084,97 @@ button.global-back-button { transition: opacity .18s ease; }
  }
  @keyframes pixelIconLift{50%{translate:0 -3px;filter:brightness(1.28)}}
 }
+
+/* One frame for every game dialog. Base the dimensions on the scaled
+   overlay so changing UI zoom or rotating a phone never crops the frame. */
+.screen > #overlay:has(> #modal:not(.main-menu-modal)){
+ padding:10px!important;
+ align-items:center!important;
+ justify-content:center!important;
+ overflow:hidden!important;
+}
+.screen > #overlay > #modal.modal:not(.main-menu-modal){
+ box-sizing:border-box!important;
+ flex:0 0 auto!important;
+ width:min(1120px,100%)!important;
+ height:min(800px,100%)!important;
+ min-width:0!important;
+ min-height:0!important;
+ max-width:100%!important;
+ max-height:100%!important;
+ margin:0!important;
+ /* Keep the border stationary during the scan-in, including on story screens. */
+ transform:none!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain;
+ scrollbar-width:thin;
+ scrollbar-gutter:stable both-edges;
+}
+.screen > #overlay > #modal.modal.unified-codex-modal{
+ overflow:hidden!important;
+ scrollbar-gutter:auto;
+}
+#overlay #modal .unified-codex-tabs button.unified-codex-back{
+ position:static!important;
+ flex:0 0 36px!important;
+ width:36px!important;
+ height:40px!important;
+ min-width:0!important;
+ padding:0!important;
+ transform:none!important;
+ font-size:20px!important;
+}
+#overlay #modal .unified-codex-tabs button{min-width:0;overflow-wrap:anywhere}
+#overlay #modal.world-hologram-modal{
+ display:flex!important;
+ flex-direction:column!important;
+}
+#overlay #modal.world-hologram-modal > *{flex-shrink:0}
+#overlay #modal.world-hologram-modal .world-holo-stage{flex:1 0 auto}
+#overlay #modal.core-hologram-modal .world-holo-footer{justify-content:flex-end}
+#overlay #modal.core-hologram-modal #coreHoloDescription{
+ height:3lh;
+ scrollbar-color:#687bbf #0d1334;
+ overflow-y:auto;
+ scrollbar-width:thin;
+ overscroll-behavior:auto;
+}
+#overlay #modal.core-hologram-modal .core-loadout-row{min-height:110px}
+#overlay #modal.core-hologram-modal .core-holo-mini-icon{height:62px}
+@container (max-width:890px){
+ #overlay #modal.core-hologram-modal .core-holo-mini-icon{height:48px}
+ #overlay #modal.core-hologram-modal .core-loadout-row{min-height:105px}
+}
+@container (max-width:340px){
+ #overlay #modal.core-hologram-modal .core-loadout-row{min-height:122px}
+ #overlay #modal.core-hologram-modal .core-holo-readouts b{min-height:2lh;display:grid;align-items:center}
+}
+
+.screen > #overlay > #modal.modal:is(.choice-modal,.manual-modal,.void-delivery-modal,.trade-modal):not(.build-modal){
+ display:flex;
+ flex-direction:column;
+ padding:clamp(14px,2.5vw,28px)!important;
+}
+#overlay #modal:is(.choice-modal,.manual-modal,.void-delivery-modal,.trade-modal):not(.build-modal)>*{flex-shrink:0}
+#overlay #modal:is(.choice-modal,.manual-modal,.void-delivery-modal,.trade-modal):not(.build-modal)>:first-child{margin-top:auto}
+#overlay #modal:is(.choice-modal,.manual-modal,.void-delivery-modal,.trade-modal):not(.build-modal)>:last-child{margin-bottom:auto}
+#overlay #modal.choice-modal .choices:has(>.cancel-action){grid-template-columns:repeat(2,minmax(0,1fr))}
+#overlay #modal.choice-modal .choices:has(>.choice:only-child){grid-template-columns:minmax(0,520px);justify-content:center}
+#overlay #modal.manual-modal .manual-content{width:min(720px,100%);align-self:center;line-height:2}
+#overlay #modal.narrative-modal{padding:0!important;scrollbar-gutter:auto}
+#overlay #modal.narrative-modal :is(.narrative-frame,.dialogue-field-frame){
+ min-height:100%;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ padding:clamp(14px,4vw,58px);
+}
+#overlay #modal.narrative-modal :is(.narrative-dialogue,.dialogue-field-line){min-height:7lh}
+#overlay #modal #coreHoloDescription:focus-visible{outline:1px solid var(--ice);outline-offset:2px}
+@container (max-width:270px){
+ #overlay #modal.core-hologram-modal .core-loadout-row{min-height:144px}
+}
+@media(max-width:640px){
+ #overlay #modal.choice-modal .choices:has(>.cancel-action){grid-template-columns:minmax(0,1fr)}
+}

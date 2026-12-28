@@ -2,7 +2,7 @@ import { getProjectileDamageMultiplier } from './projectiles.js';
 
 // nature primary auto-attack implementation. Mutable game state is supplied by the engine.
 export function fireNatureAutoAttack(context, locals) {
- const { player, blackHole, enemies, core, CORE_TARGET_RANGE, mouse, sfx, pick, ELEMENTAL_CORE_ELEMENTS, bullets, launchElementalNovaSalvo, natureDrones, withinCoreRange, dist, skillFx, rand, applyDamage, triggerRicochetChain, burst, pointSegmentDistance, W, H, lasers, RICOCHET_LINK_RANGE, addLightningArc, element, energy, firePhaseFlowAttack } = context;
+ const { player, blackHole, enemies, core, CORE_TARGET_RANGE, sfx, pick, ELEMENTAL_CORE_ELEMENTS, bullets, launchElementalNovaSalvo, natureDrones, withinCoreRange, dist, skillFx, rand, applyDamage, triggerRicochetChain, burst, pointSegmentDistance, W, H, lasers, RICOCHET_LINK_RANGE, addLightningArc, element, energy, firePhaseFlowAttack } = context;
  const { coreId, target, angle, extendedProjectileCore, attackProjectileRange } = locals;
 
   const natureDronePairActive=natureDrones.filter(d=>(d.hp||0)>0).length>=2;

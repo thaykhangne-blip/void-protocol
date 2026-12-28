@@ -53,6 +53,19 @@ The game is still in beta. Things will break, balance will change, and some idea
 - **Take on tougher enemies and bosses.** Some rooms are a breather. Others are a reminder that the universe has a deeply personal issue with you.
 - **Follow the story.** The Story Archive lets you revisit transmissions and internal memos as the bigger picture comes together.
 
+## Controls
+
+Move with **WASD** or drag on a touchscreen. Primary attacks fire automatically at targets in range.
+
+| Key | Action |
+| --- | --- |
+| E | Use the core skill |
+| Q | Cast the ultimate at 100 energy |
+| Space | Dash in the current or last movement direction |
+| WASD, then E | Choose and enter a portal after a room clears |
+| Esc or P | Pause or resume |
+| T | Toggle combat stats |
+
 ## The mess V Corp made
 
 V Corp invested its future in the Singularity Core, a supposedly limitless energy source that would make operating costs practically disappear. The launch went catastrophically wrong. Instead of owning the mistake, the company starts cutting the very people, tools, and support needed to contain it.
