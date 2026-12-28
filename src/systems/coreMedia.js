@@ -1,5 +1,5 @@
 import {buildPrismCrystal} from './prismCrystal.js?v=2';
-import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=5';
+import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=6';
 
 // Each set of eight sprites and the MP3 use the same row-major order,
 // with silence at each boundary so adjacent effects never bleed through.
@@ -73,7 +73,7 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
    onProgress(++completed, name);
   }
  }
- const [art,evolved,signatures,sounds,effects,drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons]=await Promise.all([
+ const [art,evolved,signatures,sounds,effects,drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons,perks]=await Promise.all([
   prepare('graphics',loadCores,urls.art),
   prepare('evolved',(url,signal)=>loadCores(url,signal,true),urls.evolved),
   prepare('signatures',(url,signal)=>loadEffects(url,signal,true),urls.signatures),
@@ -87,7 +87,11 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
   prepare('worlds',(url,signal)=>loadImage(url,signal,256,256),urls.worlds),
   prepare('horizon',(url,signal)=>loadImage(url,signal,640,360),urls.horizon),
   prepare('items',(url,signal)=>loadImage(url,signal,384,384),urls.items),
-  prepare('icons',(url,signal)=>loadImage(url,signal,288,288),urls.icons)
+  prepare('icons',(url,signal)=>loadImage(url,signal,288,288),urls.icons),
+  prepare('perks',(url,signal)=>loadImage(url,signal,384,768),urls.perks)
  ]);
- return {art,evolved,signatures,sounds,effects,drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons,prismCrystal:buildPrismCrystal()};
+ // Flash needs no texture atlas. Keep the same art on a failed download.
+ const flashIndex=coreSlots.indexOf('flash');
+ const fallback=tier=>new Map([['flash',buildCore(null,flashIndex,tier)]]);
+ return {art:art??fallback(false),evolved:evolved??fallback(true),signatures,sounds,effects,drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons,perks,prismCrystal:buildPrismCrystal()};
 }

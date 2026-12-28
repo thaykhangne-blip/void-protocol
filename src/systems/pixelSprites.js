@@ -1,3 +1,4 @@
+import {drawFlashFrame} from './flashArt.js';
 import {drawAetherFrame} from './aetherArt.js';
 
 // Build small horizontal filmstrips once, while the loader is visible.
@@ -123,13 +124,6 @@ function coreFrame(g,base,k,t){
    const r=23+phase*34;
    shine(g,64+Math.sin(a)*r,64-Math.cos(a)*r,accent,5*Math.sin(phase*Math.PI));
   }
- }else if(k===2){
-  for(const side of [-1,1]){
-   const u=(t/turn+(side===1?.5:0))%1;
-   const a=(u-.5)*1.5;
-   shine(g,64+side*51*Math.cos(a),64+51*Math.sin(a),'#ffe37d',5*Math.sin(u*Math.PI));
-  }
-  shine(g,65+wave*15,62-wave*13,'#ffe990',4+2*Math.sin(t*2));
  }else if(k===3){
   // Fireflies emerge between the leaves, then fade at the edge.
   for(let n=0;n<5;n++){
@@ -169,10 +163,10 @@ function minify(sheet,side){
 }
 
 export function buildCore(image,index,evolved=false){
- const aether=index===7;
- const base=aether?null:tile(image,index);
+ const painter=index===7?drawAetherFrame:index===2?drawFlashFrame:null;
+ const base=painter?null:tile(image,index);
  const preview=strip(128,(g,i,t)=>{
-  if(aether)drawAetherFrame(g,t,evolved);
+  if(painter)painter(g,t,evolved);
   else coreFrame(g,base,index,t);
  },coreFrames);
  const body=minify(preview,48);

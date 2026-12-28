@@ -146,7 +146,7 @@ function clearAuralisRoomEffects(){if(core?.id!=='remielle'||!player)return;rest
 
 function roomTypeName(){return ({singularity:'SINGULARITY HUNT',miniboss:'MINI-BOSS ENCOUNTER',finalboss:'FINAL BOSS',horde:'HOSTILE SWARM',defense:'SHIP DEFENSE',cargo:'CARGO RUN',survival:'SURVIVAL',ambush:'AMBUSH WAVES',escort:'SHIP ESCORT',multiObjective:'BEACON CONTROL',lockdown:'KEY HUNT',challenge:'HIGH-RISK CHALLENGE'})[roomType]||'COMBAT'}
 
-function clearFlashRoomEffects(){if(player){player.flashFieldTimer=0;player.flashFieldTick=0;player.flashLinkTimer=0;player.flashLinkTargets=[];}for(const e of enemies){e.flashLinkedUntil=0;e.flashLinkGroup=[];e.stunned=0;}lightningArcs=[];skillFx=skillFx.filter(fx=>!['flashLinkPulse','flashStun'].includes(fx.type));}
+function clearFlashRoomEffects(){if(player){player.flashFieldTimer=0;player.flashFieldTick=0;player.flashLinkTimer=0;player.flashLinkTargets=[];}for(const e of enemies){e.flashLinkedUntil=0;e.flashLinkGroup=[];e.stunned=0;}lightningArcs=[];skillFx=skillFx.filter(fx=>fx.type!=='flashLinkPulse');}
 
 function clearNatureRoomEffects(){skillFx=skillFx.filter(fx=>!['natureVine','natureRay','vineLeaf','vineImpact','natureHeal','natureMuzzle','natureDroneVine','natureOverdrive','natureOverdrivePulse'].includes(fx.type));bullets=bullets.filter(b=>!b.natureDroneShot&&!b.natureDroneVine);damageTexts=damageTexts.filter(d=>!String(d.text||'').includes('HP'));}
 

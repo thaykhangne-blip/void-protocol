@@ -1,4 +1,4 @@
-import {coreSlots} from '../systems/coreMedia.js?v=12';
+import {coreSlots} from '../systems/coreMedia.js?v=13';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
 
 // Row-major atlas slots. Use stable IDs so sorting the catalog or adding an
@@ -58,6 +58,27 @@ for(const [id,names] of Object.entries(milestones)){
 }
 evolutionByName.set('LUMINOUS WINGS',['remielle',3]);
 
+// Exclusive relics have stable cells independent of card order or rarity.
+// Each row of perks.webp has six 64px tiles. The last row is for legacy
+// Aether labels that still appear in core details and older builds.
+const perkTiles=[
+ 'ASHEN APPETITE','CINDER MARK','CROWN OF CINDERS','IGNITION CASCADE','INFERNAL CONFLUX','KINDLED ENGINE',
+ 'LAST SPARK','PYRE CASCADE','SCORCHING WAKE','SUNFIRE RESERVOIR','ABSOLUTE AEGIS','BLUE HOUR',
+ 'CRYSTAL RESONANCE','GLACIER HEART','RIME PLATING','SHARDSTORM','SHATTER PROTOCOL','STILLWATER FOCUS',
+ 'WINTER PULSE','ZERO-POINT FRACTURE','ARC FLASH','CAPACITOR CASCADE','LIVE WIRE','NERVOUS SYSTEM',
+ 'OVERLOAD WINDOW','STATIC OVERLOAD','STORM CHASER','STORM CIRCUIT','THUNDER GOD','VOLTAGE SPIKE',
+ 'DEEP ROOTS','EVERGREEN COVENANT','HUNTER BLOOM','LIVING CANOPY','POLLEN ARMOR','SEEDLING RESERVE',
+ 'BURNING CONSTELLATION','CHAIN REACTION','CHROMATIC SHELL','CUBIC OVERLOAD','ELEMENTAL AFTERSHOCK','FOURFOLD RESONANCE',
+ 'FROST LATTICE','SPECTRAL FOCUS','SPECTRUM MASTERY','VERDANT SWARM','BLOOD CONVERSION','BLOOD MOON',
+ 'IRON OATH','RED HARVEST','REDLINE INSTINCT','SANGUINE RESERVOIR','CORE RESONANCE','DAYBREAK CHORUS',
+ 'LASTING RADIANCE','MULTIPLICITY','PRISM ECHO','SWIFT CURRENT','AURALIS CORE · LUMINE',null,
+ 'BLACK SUN CATALYST','COLLAPSING STAR','GRAVITATIONAL LENS','GRAVITY WELL','LUMINAL OVERDRIVE','ORBITAL RESONANCE',
+ 'SUPERNOVA GUIDANCE','PRISMATIC OVERDRIVE','AETHER: PRISM ECHO','PRISM FOCUS','OVERCLOCK','SPECTRUM BURN'
+];
+const perkByName=new Map(perkTiles.map((name,index)=>[name,index]));
+perkByName.set('ABSOLUTE AEGIS RELIC',perkByName.get('ABSOLUTE AEGIS'));
+perkByName.set('SINGULARITY FOCUS',perkByName.get('BLACK SUN CATALYST'));
+
 export function createIconSet(media){
  const slots=new Map();
  function register(name,sheet,image,index,columns,color){
@@ -97,10 +118,19 @@ export function createIconSet(media){
   if(!media.abilities||row<0||!Number.isInteger(column)||column<0||column>=8)return null;
   return '<span aria-hidden="true" class="pixel-icon pixel-abilities" style="background-position:'+column*100/7+'% '+row*100/7+'%"></span>';
  }
- function perkIcon(glyph,title=''){
-  const key=String(title).trim().toUpperCase();
-  const milestone=evolutionByName.get(key.replace(/^(AETHER|NATURE|CRIMSON|PRISM|AURALIS|FLASH|FROST|EMBER):\s*/,''));
+ function perkIcon(glyph,title='',coreId){
+  // Exchange and saved builds include market/level prefixes and rank suffixes.
+  const key=String(title).trim().toUpperCase().replace(/\s+/g,' ')
+   .replace(/^MARKET:\s*/,'').replace(/^LV\s*\d+\s*[·:]\s*/,'').replace(/ \d+$/,'');
+  const name=key.replace(/^(AETHER|NOVA|NATURE|CRIMSON|PRISM|PRISM FLIGHT|AURALIS|FLASH|FROST|EMBER):\s*/,'');
+  const milestone=evolutionByName.get(name);
   if(milestone)return evolutionIcon(milestone[0],milestone[1],glyph);
+  const legacyEcho=name==='PRISM ECHO'&&(/^(AETHER|NOVA):/.test(key)||(key===name&&coreId==='nova'));
+  const slot=perkByName.get(legacyEcho?'AETHER: PRISM ECHO':name);
+  if(media.perks&&slot!==undefined){
+   const x=slot%6,y=Math.floor(slot/6);
+   return '<span aria-hidden="true" class="pixel-icon pixel-perks" style="background-position:'+x*20+'% '+y*100/11+'%"></span>';
+  }
   return icon(titles.get(key)||glyphs.get(glyph),glyph);
  }
  function abilityIcon(id,index,glyph){

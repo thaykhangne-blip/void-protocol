@@ -1,3 +1,4 @@
+import {drawFlashArc,drawShockCage} from '../src/systems/flashFx.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildAbilitySprites, drawAbilities, emberRadius } from '../src/systems/abilitySprites.js';
@@ -476,4 +477,63 @@ test('Prism Paradox orbits on both screens as one upright crystal, with reduced 
   }
   assert.deepEqual(sample(0,true),sample(4,true));
  }
+});
+
+test('Flash special arcs follow the original hits, animate between them, pan once and expire',()=>{
+ const v=new CombatVisuals(new Map([['flash',{shot,hit,anchor:.8}]]));
+ v.advance(.3,player,false);
+ const arc={pts:[{x:5,y:12},{x:48,y:2},{x:76,y:5},{x:98,y:30}],life:.31,maxLife:.36};
+ function paint(){
+  const {g,ops}=combatFixture();
+  g.globalAlpha=1;
+  drawFlashArc(g,arc,v);
+  assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
+  for(const [, ...args] of ops)assert.ok(args.every(x=>typeof x!=='number'||Number.isFinite(x)));
+  return ops;
+ }
+ for(const kind of ['shock','chain','thunder']){
+  Object.assign(arc,{kind,life:.31});
+  const points=structuredClone(arc.pts);
+  const first=paint();
+  assert.deepEqual(first,paint());
+  assert.ok(first.some(([op,img])=>op==='drawImage'&&img===shot));
+  assert.ok(first.some(([op,x,y])=>op==='lineTo'&&x===98&&y===30));
+  arc.life-=1/120;
+  assert.notDeepEqual(first,paint());
+  assert.deepEqual(arc.pts,points);
+ }
+ panGroup([arc],8,-5);
+ assert.ok(paint().some(([op,x,y])=>op==='ellipse'&&x===90&&y===35));
+ v.reduced=true;
+ const reduced=paint();
+ assert.ok(!reduced.some(([op])=>op==='drawImage'||op==='ellipse'));
+ assert.equal(reduced.filter(([op])=>op==='lineTo').length,3);
+ arc.life=0;
+ assert.deepEqual(paint(),[]);
+});
+
+test('Flash stun markers track a moving enemy and the field responds to the strike timer',()=>{
+ const v=new CombatVisuals(null);
+ const sprites=buildAbilitySprites(cores,{});
+ const enemy={x:80,y:70,r:10,stunned:1},pilot={...player,flashFieldTimer:7,flashFieldTick:.62};
+ function paint(){
+  const {g,ops}=combatFixture();
+  g.globalAlpha=1;
+  drawShockCage(g,enemy,v);
+  drawAbilities(g,sprites,'flash',pilot,v);
+  return ops;
+ }
+ v.advance(.1,pilot,false);
+ const a=paint();
+ assert.deepEqual(a,paint());
+ pilot.flashFieldTick=.1;
+ assert.notDeepEqual(a,paint());
+ enemy.x=130;
+ assert.ok(paint().some(([op,x,y])=>op==='translate'&&x===130&&y===70));
+ v.advance(.1,pilot,true);
+ const steady=paint();
+ v.advance(.3,pilot,true);
+ assert.deepEqual(steady,paint());
+ pilot.flashFieldTimer=0;
+ assert.equal(paint().filter(([op])=>op==='arc').length,3);
 });
