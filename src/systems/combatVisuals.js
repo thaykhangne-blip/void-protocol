@@ -1,5 +1,6 @@
-import {drawCrimsonBlade} from './crimsonFx.js?v=2';
-import {coreFrames, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=8';
+import {drawPrismShot,drawPrismImpact} from './prismFx.js';
+import {drawCrimsonBlade} from './crimsonFx.js?v=3';
+import {coreFrames, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=9';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal){
@@ -55,6 +56,25 @@ export function buildGlows(cores){
   g.fillStyle=light;
   g.fillRect(0,0,80,80);
   glows.set(id,image);
+  if(id==='vengeance'){
+   // Keep the centre clear for the player and enemies. Reuse the same
+   // feathered annulus for the crown, eclipse and expanding shield pulse.
+   const halo=document.createElement('canvas');
+   halo.width=halo.height=256;
+   const h=halo.getContext('2d');
+   const ring=h.createRadialGradient(128,128,0,128,128,128);
+   ring.addColorStop(0,'#ff184000');
+   ring.addColorStop(.49,'#c00a3e00');
+   ring.addColorStop(.66,'#fa0a431c');
+   ring.addColorStop(.75,'#ff164954');
+   ring.addColorStop(.79,'#ff427585');
+   ring.addColorStop(.80,'#ff95aaac');
+   ring.addColorStop(.82,'#ff38647c');
+   ring.addColorStop(.89,'#fa23472a');
+   ring.addColorStop(1,'#ef184000');
+   h.fillStyle=ring;h.fillRect(0,0,256,256);
+   glows.set('bloodHalo',halo);
+  }
  }
  return glows;
 }
@@ -99,28 +119,29 @@ export class CombatVisuals {
   }
  }
 
- hit(id,target,critical){
+ hit(id,target,critical,tag=''){
   if(!this.effects||!target||this.count>=maxImpacts)return;
   // Multi-hit beams and damage over time can resolve several times per frame.
   if(this.time-(this.recent.get(target)??-1)<.1)return;
   this.recent.set(target,this.time);
   const radius=Math.max(9,Math.min(22,target.r||10));
-  this.emit(id,target.x,target.y,radius*(critical?4.7:3.6),critical ? .3 : .23,false);
+  this.emit(id,target.x,target.y,radius*(critical?4.7:3.6),critical ? .3 : .23,false,id==='elemental'?String(tag).split(' · ').at(-1):null);
  }
 
  cast(id,player,ultimate=false,range=340){
   if(ultimate)this.ultimateCast={start:this.time,x:player.x,y:player.y,range};
   else this.skillCast={start:this.time};
   this.kick=ultimate?1.8:1.2;
-  this.emit(id,player.x,player.y,id==='vengeance'?52:ultimate?162:98,ultimate ? .54 : .38,true);
+  this.emit(id,player.x,player.y,id==='elemental'||id==='vengeance'?40:ultimate?162:98,ultimate ? .54 : .38,true);
  }
 
- emit(id,x,y,size,life,cast){
+ emit(id,x,y,size,life,cast,element=null){
   const image=this.effects?.get(id)?.hit;
   if(!image||!Number.isFinite(x)||!Number.isFinite(y))return;
   // Keep a cast visible even if a large volley filled the pool.
   const e=this.pool[this.count<maxImpacts?this.count++:0];
   e.image=image;
+  e.element=element;
   e.id=id;
   e.x=x;
   e.y=y;
@@ -155,7 +176,8 @@ export class CombatVisuals {
    const halo=size*(e.cast?1.68:1.4);
    this.glow(ctx,e.id,0,0,halo,halo,.86*(1-u));
    if(!this.reduced)ctx.rotate(e.angle+u*(e.cast ? .78 : .32));
-   drawFrame(ctx,e.image,this.reduced ? 3 : Math.min(effectFrames-1,Math.floor(u*effectFrames)),-size/2,-size/2,size);
+   if(e.id==='elemental')drawPrismImpact(ctx,e,this);
+   else drawFrame(ctx,e.image,this.reduced ? 3 : Math.min(effectFrames-1,Math.floor(u*effectFrames)),-size/2,-size/2,size);
    ctx.restore();
   }
   ctx.restore();
@@ -164,7 +186,7 @@ export class CombatVisuals {
  drawBody(ctx,sprite,core,radius,dashing){
   ctx.save();
   ctx.shadowBlur=0;
-  ctx.imageSmoothingEnabled=core.id!=='vengeance';
+  ctx.imageSmoothingEnabled=core.id!=='vengeance'&&core.id!=='elemental';
   const t=this.time;
   if(!this.reduced){
    const energy=this.kick+(dashing ? .64 : 0);
@@ -219,21 +241,9 @@ export class CombatVisuals {
    drawCrimsonBlade(ctx,b,player,this);
    return true;
   }
-  const size=32+b.r*3;
+  const size=b.elementalSummon?27:32+b.r*3;
   if(id!=='elemental')return this.drawShot(ctx,id,b.x,b.y,b.vx,b.vy,size);
-  // Prism shots share a tail, but the crystal tip identifies each rolled element.
-  const scale=1+Math.min(.25,cubeSizeBonus);
-  if(!this.drawShot(ctx,id,b.x,b.y,b.vx,b.vy,size*scale))return false;
-  const r=b.r*scale*.55;
-  ctx.save();
-  ctx.translate(b.x,b.y);
-  ctx.rotate(Math.PI/4);
-  ctx.fillStyle=b.color;
-  ctx.fillRect(-r,-r,r*2,r*2);
-  ctx.strokeStyle='#fff';
-  ctx.lineWidth=.9;
-  ctx.strokeRect(-r,-r,r*2,r*2);
-  ctx.restore();
+  drawPrismShot(ctx,b,player,this,cubeSizeBonus);
   return true;
  }
 

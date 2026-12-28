@@ -1,5 +1,6 @@
-import {drawCrimsonCast} from './crimsonFx.js?v=2';
-import {coreSlots} from './coreMedia.js?v=15';
+import {drawPrismCast} from './prismFx.js';
+import {drawCrimsonCast} from './crimsonFx.js?v=3';
+import {coreSlots} from './coreMedia.js?v=16';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.
@@ -109,7 +110,7 @@ const art={
   '      #+     ',
   '      +      ']
 };
-const prism=['#ff8153','#74e9ff','#ffe064','#76ff9c','#e296ff'];
+const prism=['#ff8153','#74e9ff','#ffe064','#76ff9c'];
 const tau=Math.PI*2;
 
 // Each pair of atlas rows contains four emblems followed by their moving parts.
@@ -212,13 +213,12 @@ function sparks(g,s,u,r,count,inward){
 }
 
 function emblem(g,s,id,size,t,alpha,lift){
- // Wings rise from the pilot. Ice and prism facets spin in opposite directions.
+ // Wings rise from the pilot.
  let angle=0,y=0;
  switch(id){
   case 'ember': y=-lift;angle=.075*Math.sin(5*t);break;
   case 'frost': angle=-t*.85;break;
   case 'nature': y=-lift*.42;break;
-  case 'elemental': angle=t*1.45;break;
   case 'remielle': y=-lift*.72;break;
  }
  stamp(g,s,false,0,y,size,angle,alpha);
@@ -258,17 +258,6 @@ function wave(g,s,id,u,r,large,vfx,second=false){
     rotation=a+2.06;
     size*=1.32;
     if(large&&v>.35)stamp(g,s,false,x,y,size*.61,0,fade*ease((v-.35)*3));
-    break;
-   case 'elemental':
-    a+=v*.65;
-    if(!large)d=r*(1-v);
-    x=Math.cos(a)*d;y=Math.sin(a)*d;rotation=a+Math.PI/2;
-    g.save();
-    g.globalAlpha*=fade*.7;
-    g.strokeStyle=prism[i%prism.length];
-    g.lineWidth=2.4;
-    g.beginPath();g.moveTo(x*.36,y*.36);g.lineTo(x,y);g.stroke();
-    g.restore();
     break;
    case 'remielle':
     x=lane*d*1.95+Math.sin(9*v+i)*18;
@@ -573,7 +562,6 @@ function lingering(g,s,id,p,t,reduced,fxs){
  let count=0;
  if(id==='frost'&&p.frostEmpowerTimer>0)count=3;
  if(id==='nature'&&p.natureUltBuffTimer>0)count=4;
- if(id==='elemental'&&p.elementalEmpowerTimer>0)count=5;
  if(id==='remielle'&&p.skillActive>0)count=4;
  for(let i=0;i<count;i++){
   const a=i*tau/count+t*1.7;
@@ -600,6 +588,11 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
   g.restore();
  }
  g.translate(p.x,p.y);
+ if(id==='elemental'){
+  drawPrismCast(g,p,v,cinematic,e,q,scale,s,stamp);
+  g.restore();
+  return;
+ }
  if(id==='vengeance'){
   drawCrimsonCast(g,p,v,cinematic,e,q,scale,s,stamp);
   g.restore();
