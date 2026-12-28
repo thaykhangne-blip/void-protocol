@@ -1,15 +1,12 @@
+import {coreSounds} from './coreSounds.js';
 import {createSoundtrack} from './soundtrack.js';
 
 // Each layer is [start Hz, end Hz, seconds, waveform, peak, optional delay].
 // Noise sweeps move a bandpass filter over a single shared buffer.
 const effects={
- shoot_ember:[[228,54,.24,'triangle',.104],[1550,260,.19,'noise',.17],[96,48,.23,'sine',.055,.025]],
- shoot_frost:[[990,610,.14,'sine',.052],[1985,1440,.23,'sine',.022,.018],[6400,2900,.09,'noise',.068]],
- shoot_flash:[[1350,185,.095,'sawtooth',.038],[5800,1200,.09,'noise',.115],[1810,510,.065,'triangle',.022,.034]],
- shoot_nature:[[460,206,.14,'triangle',.057],[1340,2800,.16,'noise',.095],[310,545,.105,'sine',.04,.042]],
- shoot_elemental:[[660,250,.16,'triangle',.051],[990,370,.175,'sine',.034,.014],[1320,495,.19,'sine',.025,.028]],
- shoot_vengeance:[[115,42,.33,'sine',.12],[280,62,.21,'sawtooth',.045],[850,4500,.16,'noise',.16,.012]],
- shoot_remielle:[[740,1110,.135,'sine',.046],[1480,1660,.22,'sine',.023,.022],[440,290,.17,'triangle',.04]],
+ crystal_spawn:[[1175,1175,.25,'sine',.034,.053],[1760,1760,.3,'sine',.02,.094]],
+ crystal_strike:[[1480,740,.15,'triangle',.027],[2220,1110,.19,'sine',.016,.024]],
+ finale_land:[[587,587,.44,'triangle',.047],[880,880,.45,'sine',.039,.055],[1318,1318,.55,'sine',.032,.11]],
  hit:[[250,88,.094,'triangle',.046],[2900,740,.055,'noise',.076]],
  crit:[[360,110,.145,'triangle',.068],[5400,1600,.086,'noise',.096],[1320,920,.144,'sine',.038,.012]],
  kill:[[350,66,.24,'triangle',.065],[1900,310,.21,'noise',.105],[710,990,.145,'sine',.025,.034]],
@@ -34,15 +31,14 @@ const effects={
  companion_bastion_barrier:[[180,420,.34,'sine',.035],[520,1040,.3,'triangle',.022,.035],[1250,760,.2,'sine',.012,.11]],
  companion_echo_pulse:[[520,180,.18,'sine',.032],[1040,520,.14,'triangle',.018,.025]],
  companion_echo_burst:[[260,70,.42,'sine',.055],[520,1040,.3,'triangle',.03,.035],[1560,780,.24,'sine',.018,.09]],
- aether_beam:[[980,260,.105,'sawtooth',.025],[185,72,.09,'sine',.035,.012],[1500,720,.045,'triangle',.012,.018]],
  aether_black_sun_start:[[190,34,.9,'sine',.065],[420,58,.72,'sawtooth',.025,.04],[980,150,.62,'triangle',.018,.12]],
  aether_black_sun_pulse:[[105,48,.42,'sine',.035],[340,120,.34,'triangle',.016,.025],[760,260,.22,'sawtooth',.009,.06]],
  aether_black_sun_collapse:[[220,30,.78,'sine',.075],[680,55,.56,'sawtooth',.035,.025],[1250,180,.42,'triangle',.026,.055],[90,38,.65,'square',.018,.08]],
- aether_event_horizon:[[520,80,.42,'sine',.045],[1150,240,.28,'triangle',.02,.035]],
 };
 
 // Limit bursts of simultaneous hits, pickups and repeated passive effects.
 const gaps={
+ crystal_spawn:.15,crystal_strike:.11,finale_land:.45,
  hit:.085,crit:.12,kill:.09,xp:.075,damage:.18,shield:.15,ui:.044,text:.052,ultimate:.15,portal:.13,clear:.5,defeat:.5,
  aether_beam:.115,aether_black_sun_pulse:.72,
  companion_ruin_fire:.42,companion_ruin_hit:.11,companion_solace_heal:.7,companion_sanctuary:2.5,
@@ -86,7 +82,7 @@ function createVoices(ac){
   gain.gain.setValueAtTime(0,when);
   gain.gain.linearRampToValueAtTime(peak,when+attack);
   // Sustain the slow pads, let short plucks and impacts decay immediately.
-  if(attack>.1)gain.gain.linearRampToValueAtTime(peak*.66,when+duration*.71);
+  if(attack>.1&&attack<duration*.71)gain.gain.linearRampToValueAtTime(peak*.66,when+duration*.71);
   gain.gain.exponentialRampToValueAtTime(.0001,end);
   tone.connect(gain);
   if(pan&&ac.createStereoPanner){
@@ -118,6 +114,12 @@ function createMixer(ac,scene){
  const voices=createVoices(ac);
  const soundtrack=createSoundtrack(ac,music,voices,scene);
  const play=voices(fx), last=new Map(), samples=new Set();
+ let charge=null;
+ function stopCharge(){
+  if(!charge)return;
+  charge.gain.setTargetAtTime(0,ac.currentTime,.008);
+  charge=null;
+ }
 
  function stopSamples(){
   for(const {source,gain} of samples){
@@ -136,22 +138,39 @@ function createMixer(ac,scene){
   if(musicLevel)soundtrack.start();
   else soundtrack.stop();
   if(!fxLevel){
+   stopCharge();
    stopSamples();
    last.clear();
   }
  }
+ function layers(notes,output=play,pitch=1,pan=0){
+  const now=ac.currentTime;
+  for(const [from,to,duration,wave,peak,delay=0,attack=.004,offset=0] of notes){
+   output(now+delay,from*pitch,to*pitch,duration,wave,peak,attack,pan+offset);
+  }
+ }
+ function cast(id,action){
+  const notes=coreSounds[id]?.[action];
+  if(!notes)return;
+  if(action==='charge'){
+   stopCharge();
+   charge=ac.createGain();
+   charge.connect(fx);
+   layers(notes,voices(charge));
+  }else layers(notes);
+ }
  function effect(type,pan){
-  const layers=effects[type];
-  if(!layers)return;
-  const now=ac.currentTime, shot=type.startsWith('shoot_');
+  const shot=type.startsWith('shoot_');
+  const coreId=shot?type.slice(6):type==='aether_beam'?'nova':null;
+  const notes=coreId?coreSounds[coreId]?.attack:effects[type];
+  if(!notes)return;
+  const now=ac.currentTime;
   const gap=shot ? .09 : gaps[type];
   if(gap&&now-(last.get(type)??-Infinity)<gap)return;
   last.set(type,now);
   const vary=shot||type==='hit'||type==='kill'||type==='xp';
   const pitch=vary ? .97+Math.random()*.06 : 1;
-  for(const [from,to,duration,wave,peak,delay=0] of layers){
-   play(now+delay,from*pitch,to*pitch,duration,wave,peak,.004,pan);
-  }
+  layers(notes,play,pitch,pan);
  }
  function sample(buffer,cue,action){
   const preview=action==='preview', ultimate=action==='ultimate';
@@ -161,7 +180,7 @@ function createMixer(ac,scene){
   const rate=preview ? 1.18 : ultimate ? .82 : 1;
   const duration=preview ? .54 : cue.duration;
   const now=ac.currentTime, end=now+duration/rate;
-  const volume=preview ? .13 : ultimate ? .39 : .27;
+  const volume=preview ? .13 : ultimate ? .24 : action==='skill' ? .16 : .27;
   source.buffer=buffer;
   source.playbackRate.value=rate;
   gain.gain.setValueAtTime(volume,now);
@@ -176,7 +195,7 @@ function createMixer(ac,scene){
   source.start(now,cue.offset,duration);
   samples.add(voice);
  }
- return {update,effect,sample};
+ return {update,effect,sample,cast,stopCharge};
 }
 
 // Only a gesture creates the output context. Settings and visibility changes
@@ -212,17 +231,19 @@ export function createGameAudio({sounds,coreCue,scene,preferences}){
  }
  function playCoreSound(id,action){
   if(!canPlay())return;
+  const menu=action==='preview'||action==='deploy';
+  if(!menu)mixer.cast(id,action);
+  if(action==='charge')return;
   const cue=coreCue(id);
   if(cue&&sounds){
    try{
     mixer.sample(sounds,cue,action);
     return;
    }catch{
-    // Fall back to synthesis if the browser rejects the decoded sample.
+    // The synthesized cast is complete without the extra sample layer.
    }
   }
-  if(action==='preview'||action==='deploy')sfx('ui');
-  else sfx(id==='nova'&&action==='skill'?'aether_event_horizon':'ultimate');
+  if(menu)sfx('ui');
  }
- return {activate,update,sfx,playCoreSound};
+ return {activate,update,sfx,playCoreSound,stopCharge:()=>mixer?.stopCharge()};
 }

@@ -3536,8 +3536,7 @@ button.global-back-button { transition: opacity .18s ease; }
  position:sticky;top:0;z-index:12;
  margin:0 auto clamp(14px,2.5vh,26px);padding:10px 0 16px;
  width:100%;min-width:0;flex:none;border-bottom:1px solid #36536e;
- background:linear-gradient(90deg,#0d2035,#081427 72%);
- box-shadow:0 -32px #0a192d;
+ background:var(--deck-surface);
 }
 #overlay #modal .deck-heading::after{
  position:absolute;content:"";left:0;bottom:-2px;height:3px;width:min(32%,152px);
@@ -3564,6 +3563,10 @@ button.global-back-button { transition: opacity .18s ease; }
 }
 #overlay #modal .deck-emblem .pixel-icon{--icon-size:38px}
 .screen>#overlay>#modal.modal:has(>.deck-heading){
+ /* Extend the sticky header surface to both edges. Its rule below the
+    title replaces the extra accent stripe on the modal's top border. */
+ --deck-surface:#0b192d;
+ background:linear-gradient(var(--deck-surface) 140px,#080f20 72%)!important;
  padding:clamp(14px,2.5vw,28px)!important;
  scroll-padding-block:95px 16px;
 }
@@ -3710,7 +3713,7 @@ button.global-back-button { transition: opacity .18s ease; }
  #overlay #modal .unified-codex-tabs button{padding-inline:3px!important}
 }
 @container (max-height:440px){
- #overlay #modal .deck-heading{position:static;box-shadow:none;margin-bottom:12px}
+ #overlay #modal .deck-heading{position:relative;margin-bottom:12px}
  #overlay #modal .deck-label .eyebrow{display:none}
  #overlay #modal.choice-modal:not(.pause-menu) .choices{padding-block:0}
  #overlay #modal .choice-summary{margin:0 auto 12px!important;font-size:15px!important}

@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildCrystalSprites,drawLightCrystals,drawFinaleCharge} from '../src/systems/auralisArt.js';
+
+const sprites={drop:{},finale:{},tail:{}};
+const player=Object.freeze({x:300,y:200});
+const drop=Object.freeze({x:100,y:100,age:1.5,life:6.5,fromKillCrystal:true});
+const finale=Object.freeze({...player,life:8,age:0,fromUltimate:true,crystalZone:true,
+ zoneAge:1,zoneRadius:58,launchElapsed:.4,launchDuration:.38,
+ originX:100,originY:100,destinationX:300,destinationY:200,
+ waveRings:[{life:.25,maxLife:.48,radius:63}]});
+
+function render(crystals,reduced=false,cast=null){
+ const images=[],arcs=[],stack=[];
+ const v={reduced,glow(){}};
+ const g={
+  globalAlpha:1,imageSmoothingEnabled:true,
+  save(){stack.push([this.globalAlpha,this.imageSmoothingEnabled]);},
+  restore(){[this.globalAlpha,this.imageSmoothingEnabled]=stack.pop();},
+  drawImage(sprite){
+   assert.equal(this.imageSmoothingEnabled,false);
+   images.push(sprite);
+  },
+  arc(x,y,r,a,b){arcs.push({r,sweep:b-a});},
+  beginPath(){},stroke(){},fillRect(){},rotate(){},translate(){},scale(){},ellipse(){}
+ };
+ drawLightCrystals(g,sprites,crystals,null,v,640,480);
+ if(cast)drawFinaleCharge(g,sprites,player,cast,v,640,480);
+ assert.equal(stack.length,0);
+ assert.equal(g.globalAlpha,1);
+ assert.equal(g.imageSmoothingEnabled,true);
+ return {images,arcs};
+}
+
+test('Auralis pixel art is built once from integer pixels, with a wider winged version',t=>{
+ globalThis.document={createElement(){
+  const paint={
+   fillRect(x,y,w,h){
+    assert.match(this.fillStyle,/^#[0-9a-f]{6}([0-9a-f]{2})?$/i);
+    assert.ok([x,y,w,h].every(Number.isInteger));
+    assert.ok(x>=0&&y>=0&&x+w<=canvas.width&&y+h<=canvas.height);
+    canvas.left=Math.min(canvas.left,x);
+   }
+  };
+  const canvas={left:Infinity,getContext:()=>paint};
+  return canvas;
+ }};
+ t.after(()=>{delete globalThis.document;});
+ const {drop,finale,tail}=buildCrystalSprites();
+ assert.ok(finale.left<drop.left);
+ assert.ok(Number.isFinite(tail.left));
+});
+
+test('kill drops show charge and Finale petals match the live radius and wave',()=>{
+ const {images,arcs}=render([drop,finale]);
+ assert.deepEqual(images,[sprites.drop,sprites.finale]);
+ assert.ok(arcs.some(a=>a.sweep===Math.PI));
+ assert.ok(arcs.some(a=>a.r===58));
+ assert.ok(arcs.some(a=>a.r===63));
+ const still=render([drop,finale],true);
+ assert.deepEqual(still.images,images);
+ assert.ok(still.arcs.some(a=>a.r===58));
+ assert.ok(!still.arcs.some(a=>a.r===63));
+});
+
+test('five crystals converge on Q and flight trails respect reduced motion',()=>{
+ const cast=render([],false,{timer:.85,duration:1.7});
+ assert.deepEqual(cast.images,Array(5).fill(sprites.finale));
+ const moving=[{...finale,launchElapsed:.19},{...drop,homing:true,targetRef:player}];
+ assert.deepEqual(render(moving).images,[sprites.tail,sprites.finale,sprites.tail,sprites.drop]);
+ assert.deepEqual(render(moving,true).images,[sprites.finale,sprites.drop]);
+ assert.deepEqual(render([{...drop,x:-300}]).images,[]);
+});

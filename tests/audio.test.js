@@ -4,6 +4,7 @@ import {audioPreferences, createGameAudio} from '../src/systems/audio.js';
 import {createSoundtrack, musicMode, playStep} from '../src/systems/soundtrack.js';
 import {executeAutoAttack} from '../src/abilities/autoAttacks/execute.js';
 import {cores} from '../src/data/cores.js';
+import {coreSounds} from '../src/systems/coreSounds.js';
 import {coreCue} from '../src/systems/coreMedia.js';
 
 test('older saves keep independent toggles and a deliberately silent volume',()=>{
@@ -97,6 +98,23 @@ test('primary fire plays one cue per volley and leaves Aether to its delayed bea
  }
 });
 
+test('every core has distinct attack, E, Q charge and Q release voices',()=>{
+ const heard=new Set();
+ for(const {id} of cores){
+  for(const action of ['attack','skill','charge','ultimate']){
+   const notes=coreSounds[id][action];
+   const key=JSON.stringify(notes);
+   assert.ok(notes.length&&!heard.has(key),id+' '+action);
+   heard.add(key);
+   for(const [from,to,length,wave,peak,delay=0,attack=.004,pan=0] of notes){
+    assert.ok(from>0&&to>0&&length>attack&&attack>0&&peak>0&&delay>=0&&Math.abs(pan)<=1);
+    assert.ok(['sine','triangle','sawtooth','noise'].includes(wave));
+    if(action==='charge')assert.ok(length+delay<=1.7);
+   }
+  }
+ }
+});
+
 test('synths and samples share the effects bus and obey mute, visibility and burst limits',t=>{
  const sources=[],gains=[];
  const param=()=>({setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){},
@@ -153,8 +171,30 @@ test('synths and samples share the effects bus and obey mute, visibility and bur
  for(const {id} of cores){
   const before=sources.length;
   audio.sfx(id==='nova'?'aether_beam':'shoot_'+id);
-  assert.ok(sources.length>before,id);
+  assert.equal(sources.length-before,coreSounds[id].attack.length,id);
  }
+ // All three cast phases still work when the sample atlas failed to load.
+ const fallback=createGameAudio({preferences:()=>prefs,coreCue,sounds:null});
+ fallback.activate();
+ for(const {id} of cores){
+  for(const action of ['skill','charge','ultimate']){
+   const before=sources.length;
+   const gainIndex=gains.length;
+   fallback.playCoreSound(id,action);
+   assert.equal(sources.length-before,coreSounds[id][action].length,id+' '+action);
+   if(action==='charge'){
+    fallback.stopCharge();
+    assert.equal(gains[gainIndex].gain.value,0);
+   }
+  }
+ }
+ const before=sources.length;
+ prefs.sfxVolume=0;
+ fallback.update();
+ fallback.playCoreSound('nature','charge');
+ fallback.playCoreSound('nature','ultimate');
+ fallback.sfx('shoot_nature');
+ assert.equal(sources.length,before);
 });
 
 test('unavailable audio does not prevent input or core actions',t=>{
