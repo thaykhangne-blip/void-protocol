@@ -75,16 +75,18 @@ export function drawCrest(g,id,tier,r,t){
    g.scale(side,1);
    g.rotate(-.84+(i>>1)*.46+Math.sin(t*3.6)*.13);
   }else g.rotate(i*tau/count+phase);
-  g.translate(41+tier*1.5+wave*1.6,0);
+  if(id!=='flash')g.translate(41+tier*1.5+wave*1.6,0);
   if(id==='flash'){
-   g.strokeStyle=light;
-   g.lineWidth=1.8;
+   // Segmented rails carry a pulse around the fins, with open sight lines.
+   const radius=49+tier*1.6;
    g.beginPath();
-   g.moveTo(-16,0);
-   g.lineTo(6,-5+wave*4);
-   g.lineTo(2,1);
-   g.lineTo(10+tier*2,-9-wave*5);
+   g.arc(0,0,radius,-.36-tier*.12,0);
+   g.strokeStyle=tier>=3&&i%2?'#9beaff':light;
+   g.lineWidth=1.15;
    g.stroke();
+   g.translate(radius,0);
+   g.rotate(Math.PI/2);
+   facet(g,5+tier+wave,2+tier*.33,0,color,'#fffde4');
   }else if(id==='vengeance'){
    g.fillStyle=colors[0];
    g.beginPath();

@@ -1,4 +1,4 @@
-import {coreSlots} from './coreMedia.js?v=12';
+import {coreSlots} from './coreMedia.js?v=13';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.
@@ -216,7 +216,6 @@ function emblem(g,s,id,size,t,alpha,lift){
  switch(id){
   case 'ember': y=-lift;angle=.075*Math.sin(5*t);break;
   case 'frost': angle=-t*.85;break;
-  case 'flash': angle=.13*Math.sin(16*t);break;
   case 'nature': y=-lift*.42;break;
   case 'elemental': angle=t*1.45;break;
   case 'vengeance': y=-lift*.52;break;
@@ -253,17 +252,6 @@ function wave(g,s,id,u,r,large,vfx,second=false){
     x=Math.cos(a)*d;y=Math.sin(a)*d;
     rotation=a+Math.PI/2;
     break;
-   case 'flash': {
-    // Strike the ground in successive columns rather than orbiting the core.
-    const bolt=clamp(v*2.2-Math.abs(lane)*1.25);
-    if(!bolt)continue;
-    size*=1.65;
-    x=lane*r*1.86;
-    y=(i%2?.18:-.17)*r-size*.38-(1-bolt)*r*.65;
-    rotation=lane*.65;
-    if(bolt===1&&v<.68)glint(g,x,y+size*.4,5,s.color);
-    break;
-   }
    case 'nature':
     a+=k*1.08;
     x=Math.cos(a)*d*.79;y=Math.sin(a)*d*.79;
@@ -471,6 +459,91 @@ function gravity(g,s,p,fx,t,reduced){
  g.restore();
 }
 
+// Small conductor tips follow current around an open circuit. Fold the
+// charge into the player, then unwind the release from the cast position.
+function circuit(g,s,r,count,phase,alpha,power){
+ g.save();
+ g.globalAlpha*=alpha;
+ for(let i=0;i<count;i++){
+  const a=phase+i*tau/count;
+  const length=(.58+.15*Math.sin(3*phase+i))*tau/count;
+  const x=r*Math.cos(a),y=r*Math.sin(a);
+  g.beginPath();
+  g.arc(0,0,r,a-length,a);
+  g.strokeStyle='#ffb22350';g.lineWidth=4;g.stroke();
+  g.strokeStyle=i%2?'#fff8ba':'#ffcf35';g.lineWidth=1.3;g.stroke();
+  // A branching filament skips across the gap between neighboring rails.
+  const gap=(.42-.15*Math.sin(3*phase+(i+1)%count))*tau/count;
+  g.beginPath();g.moveTo(x,y);
+  for(let j=1;j<=6;j++){
+   const b=a+gap*j/6;
+   const offset=j===6?0:power*Math.sin(3*phase+j*4+i);
+   g.lineTo(Math.cos(b)*(r+offset),Math.sin(b)*(r+offset));
+  }
+  g.strokeStyle='#fff8cfac';g.lineWidth=1;g.stroke();
+  glint(g,x,y,2.5,s.color);
+ }
+ g.restore();
+}
+
+function flashPulse(g,s,v,u,r,large,charging=false){
+ const energy=charging?ease(u*3):clamp((1-u)*1.65);
+ const phase=charging?u*3+5*u*u:ease(u)*2.4;
+ const front=charging?18+r*(1-u*u):15+r*ease(u*.87);
+ const count=large?6:3;
+ if(!charging){
+  const halo=large?162:94;
+  v.glow(g,'flash',0,0,halo,halo,.56*energy);
+ }
+ circuit(g,s,front,count,phase,energy,large?8:4);
+ if(large)circuit(g,s,front*.74,3,-phase,energy*.68,5);
+ sparks(g,s,u,r*(charging?1.55:1.16),large?28:12,charging);
+ for(let i=0;i<count;i++){
+  const a=phase+i*tau/count;
+  const d=front+(large?7:4)*Math.sin(8*u+i);
+  const x=Math.cos(a)*d,y=Math.sin(a)*d;
+  const size=(large?31:22)*(.8+.2*Math.cos(7*u+i));
+  stamp(g,s,i%2!==0,x,y,size,a+Math.PI/2,energy*.88);
+  if(!large||i%2)continue;
+  // Three live channels wind inward, then detach from the widening ring.
+  const strength=energy*(charging ? .42+.48*u : clamp(1-2*u));
+  if(strength<=0)continue;
+  g.save();
+  g.globalAlpha*=strength;
+  g.beginPath();g.moveTo(x,y);
+  for(let j=1;j<=12;j++){
+   const f=j/12,b=a-f*.67;
+   const span=d*(1-f)+f*14+Math.sin(j*4.3+u*26)*7;
+   g.lineTo(span*Math.cos(b),span*Math.sin(b));
+  }
+  g.strokeStyle='#ffae2655';g.lineWidth=5;g.stroke();
+  g.strokeStyle='#fffab4';g.lineWidth=1.45;g.stroke();
+  if(charging){
+   // Stagger the three pulses and taper each one at both terminals.
+   const f=(u*3+i/6)%1,b=a-f*.67;
+   const span=d*(1-f)+f*14;
+   const px=span*Math.cos(b),py=span*Math.sin(b);
+   g.globalAlpha*=Math.sin(f*Math.PI);
+   v.glow(g,'flash',px,py,48,48,.9);
+   glint(g,px,py,5,'#bcf6ff');
+  }
+  g.restore();
+ }
+}
+
+function thunderfield(g,s,p,v){
+ if(!(p.flashFieldTimer>0))return;
+ const level=clamp(p.flashFieldTimer*3);
+ if(v.reduced){
+  rim(g,29,s.color,1.2,.6*level);
+  return;
+ }
+ // The strike resets this timer. Its afterglow follows haste upgrades.
+ const pulse=clamp((p.flashFieldTick||0)*(p.flashQSpeed||1)/.62)**4;
+ circuit(g,s,30+6*pulse,3,-v.time*2,level*(.67+.28*pulse),2+3*pulse);
+ v.glow(g,'flash',0,0,88,88,level*(.3+.45*pulse));
+}
+
 function lingering(g,s,id,p,t,reduced,fxs){
  if(id==='ember'&&p.skillActive>0){
   const r=emberRadius(p);
@@ -503,15 +576,9 @@ function lingering(g,s,id,p,t,reduced,fxs){
    stamp(g,s,true,Math.cos(a)*82,Math.sin(a)*62,46,a+Math.PI/2,1);
   }
  }
- if(id==='nova'||id==='flash'){
-  for(const fx of fxs){
-   if(id==='nova')gravity(g,s,p,fx,t,reduced);
-   else if(fx.type==='thunderStrike')stamp(g,s,true,fx.x-p.x,fx.y-p.y-69,162,0,fx.life/fx.max);
-  }
- }
+ if(id==='nova')for(const fx of fxs)gravity(g,s,p,fx,t,reduced);
  let count=0;
  if(id==='frost'&&p.frostEmpowerTimer>0)count=3;
- if(id==='flash'&&(p.flashFieldTimer>0||p.skillActive>0))count=p.flashFieldTimer>0?5:2;
  if(id==='nature'&&p.natureUltBuffTimer>0)count=4;
  if(id==='elemental'&&p.elementalEmpowerTimer>0)count=5;
  if(id==='vengeance'&&(p.bloodlettingTimer>0||p.vengeanceUltTimer>0))count=p.vengeanceUltTimer>0?4:2;
@@ -541,23 +608,33 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
   g.restore();
  }
  g.translate(p.x,p.y);
- lingering(g,s,id,p,reduced?0:v.time,reduced,fxs);
+ if(id==='flash'){
+  g.imageSmoothingEnabled=true;
+  thunderfield(g,s,p,v);
+ }
+ else lingering(g,s,id,p,reduced?0:v.time,reduced,fxs);
  if(reduced){
-  if(cinematic||q<1||e<1)stamp(g,s,id==='nova'&&!!cinematic,0,-25,cinematic||q<1?126:90,0,cinematic ? .55 : .72*(1-Math.min(e,q)));
+  if(cinematic||q<1||e<1){
+   const size=id==='flash'?38:cinematic||q<1?126:90;
+   stamp(g,s,id==='nova'&&!!cinematic,0,id==='flash'?-42:-25,size,0,cinematic ? .55 : .72*(1-Math.min(e,q)));
+  }
  }else if(cinematic){
   const u=clamp(1-cinematic.timer/cinematic.duration);
   const diameter=scale*(195+180*ease(u*2)+20*Math.sin(15*u));
   v.glow(g,id,0,0,diameter,diameter,clamp(u*4)*.73);
-  if(id==='nova')chargeSun(g,s,u,scale);
+  if(id==='flash')flashPulse(g,s,v,u,164*scale,true,true);
+  else if(id==='nova')chargeSun(g,s,u,scale);
   else charge(g,s,id,u,scale);
  }else{
   if(e<1){
-   if(id==='nova')releaseSun(g,s,e,(142+(p.skillLevel||0)*10)*(1+(p.aetherWellRadiusBonus||0)),false,v);
+   if(id==='flash')flashPulse(g,s,v,e,74*scale,false);
+   else if(id==='nova')releaseSun(g,s,e,(142+(p.skillLevel||0)*10)*(1+(p.aetherWellRadiusBonus||0)),false,v);
    else release(g,s,id,e,id==='ember'?emberRadius(p):105,false,v);
   }
   if(q<1){
    g.translate(v.ultimateCast.x-p.x,v.ultimateCast.y-p.y);
-   if(id==='nova')releaseSun(g,s,q,v.ultimateCast.range,true,v);
+   if(id==='flash')flashPulse(g,s,v,q,Math.min(245*scale,v.ultimateCast.range),true);
+   else if(id==='nova')releaseSun(g,s,q,v.ultimateCast.range,true,v);
    else release(g,s,id,q,v.ultimateCast.range,true,v);
   }
  }

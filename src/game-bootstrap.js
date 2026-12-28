@@ -1,18 +1,19 @@
+import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js';
-import {createIconSet} from './ui/icons.js?v=7';
+import {createIconSet} from './ui/icons.js?v=8';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=2';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=12';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=2';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=13';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=3';
 import { SignatureFx } from './systems/signatureFx.js?v=5';
 import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=9';
-import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abilitySprites.js?v=8';
+import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abilitySprites.js?v=9';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=2';
 import {drawAetherFrame} from './systems/aetherArt.js';
-import {buildWell, drawFrame, frameNumber} from './systems/pixelSprites.js?v=5';
+import {buildWell, drawFrame, frameNumber} from './systems/pixelSprites.js?v=6';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
 import { worlds, tutorialWorld } from './data/worlds.js?v=3';
 import { cores, elements } from './data/cores.js?v=2';
@@ -39,6 +40,7 @@ const coreMedia = await preloadCoreMedia({
  art: document.getElementById('coreAtlas').href,
  sounds: document.getElementById('coreSounds').href,
  effects: document.getElementById('combatAtlas').href,
+ perks: document.getElementById('perkAtlas').href,
  abilities: document.getElementById('abilityAtlas').href,
  casts: document.getElementById('castAtlas').href,
  hazards: document.getElementById('hazardAtlas').href,

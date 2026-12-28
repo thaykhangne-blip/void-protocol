@@ -8,8 +8,8 @@ import { createIconSet } from '../src/ui/icons.js';
 import { cores } from '../src/data/cores.js';
 import { coreCue, coreSlots, preloadCoreMedia } from '../src/systems/coreMedia.js';
 
-const urls={evolved:'evolved',signatures:'signatures',abilities:'abilities',casts:'casts',art:'art',effects:'effects',sounds:'sfx',hazards:'hazards',drones:'drones',bosses:'bosses',horizon:'horizon',worlds:'worlds',items:'items',icons:'icons'};
-const dimensions={evolved:[512,256],signatures:[320,320],abilities:[384,384],casts:[512,512],art:[512,256],effects:[320,320],items:[384,384],icons:[288,288],hazards:[384,144],drones:[128,64],bosses:[256,128],worlds:[256,256],horizon:[640,360]};
+const urls={perks:'perks',evolved:'evolved',signatures:'signatures',abilities:'abilities',casts:'casts',art:'art',effects:'effects',sounds:'sfx',hazards:'hazards',drones:'drones',bosses:'bosses',horizon:'horizon',worlds:'worlds',items:'items',icons:'icons'};
+const dimensions={perks:[384,768],evolved:[512,256],signatures:[320,320],abilities:[384,384],casts:[512,512],art:[512,256],effects:[320,320],items:[384,384],icons:[288,288],hazards:[384,144],drones:[128,64],bosses:[256,128],worlds:[256,256],horizon:[640,360]};
 
 test('each playable core has its own atlas tile and isolated cue', () => {
  assert.deepEqual([...coreSlots].sort(), cores.map(c=>c.id).sort());
@@ -55,7 +55,7 @@ test('every core ability and evolution has a distinct tile shared with its perk 
 test('the static page preloads the core art, combat sprites and audio', async () => {
  const read = path => readFile(new URL('../'+path, import.meta.url));
  const html = (await read('index.html')).toString();
- const paths={evolvedAtlas:'cores/evolved.webp',signatureAtlas:'cores/signatures.webp',coreAtlas:'cores/cores.webp',combatAtlas:'cores/combat.webp',coreSounds:'cores/cores.mp3',
+ const paths={perkAtlas:'pixel/perks.webp',evolvedAtlas:'cores/evolved.webp',signatureAtlas:'cores/signatures.webp',coreAtlas:'cores/cores.webp',combatAtlas:'cores/combat.webp',coreSounds:'cores/cores.mp3',
   itemAtlas:'pixel/items.webp',iconAtlas:'pixel/icons.webp',
   titleArt:'pixel/horizon.webp',worldAtlas:'pixel/worlds.webp',abilityAtlas:'pixel/abilities.webp',castAtlas:'pixel/casts.webp',hazardAtlas:'pixel/hazards.webp',droneAtlas:'pixel/drones.webp',bossAtlas:'pixel/bosses.webp'};
  for(const [id,file] of Object.entries(paths)){
@@ -96,7 +96,7 @@ function setup(t){
   setAttribute(){},
   getContext:()=>({
    drawImage(image,x,y){if(image.src)draws[image.src].push([x,y]);},
-   save(){},restore(){},beginPath(){},moveTo(){},arc(){},translate(){},rect(){},clip(){},clearRect(){},
+   save(){},restore(){},beginPath(){},moveTo(){},scale(){},lineTo(){},arc(){},translate(){},rect(){},clip(){},clearRect(){},
    globalAlpha:1,rotate(){},ellipse(){},fill(){},stroke(){},
    fillRect(){},createLinearGradient(){return {addColorStop(){}}},createRadialGradient(){return {addColorStop(){}}}
   })
@@ -112,12 +112,13 @@ test('preload waits for sound and caches every portrait, body, projectile and im
  const progress=[];
  const ready=preloadCoreMedia(urls,(n, name)=>progress.push([n,name]));
  await new Promise(resolve=>setImmediate(resolve));
- assert.deepEqual(progress.map(p=>p[1]).sort(),['abilities','bosses','casts','drones','effects','evolved','graphics','hazards','horizon','icons','items','signatures','worlds']);
+ assert.deepEqual(progress.map(p=>p[1]).sort(),['abilities','bosses','casts','drones','effects','evolved','graphics','hazards','horizon','icons','items','perks','signatures','worlds']);
  release(audio);
  const bank=await ready;
  assert.equal(bank.sounds,audio);
- assert.deepEqual(progress[13],[14,'sounds']);
+ assert.deepEqual(progress[14],[15,'sounds']);
  assert.equal(bank.abilities.naturalWidth,384);
+ assert.equal(bank.perks.naturalHeight,768);
  assert.equal(bank.casts.naturalWidth,512);
  assert.equal(bank.hazards.naturalWidth,384);
  assert.equal(bank.drones.size,8);
@@ -131,10 +132,10 @@ test('preload waits for sound and caches every portrait, body, projectile and im
   assert.equal(body.width,48*16);
   assert.equal(preview.width,128*16);
   const origin=size=>[index%4*size,Math.floor(index/4)*size];
-  // Aether builds both filmstrips directly, without reading a portrait tile.
-  const tile=id==='nova'?undefined:origin(128);
-  assert.deepEqual(draws.evolved[index],tile);
-  assert.deepEqual(draws.art[index],tile);
+  // Flash and Aether paint both strips directly without reading a tile.
+  for(const sheet of [draws.art,draws.evolved]){
+   assert.equal(sheet.some(([x,y])=>x===origin(128)[0]&&y===origin(128)[1]),id!=='nova'&&id!=='flash');
+  }
   assert.equal(bank.evolved.get(id).body.width,48*16);
   assert.equal(bank.bosses[index].width,64*8);
   assert.deepEqual(draws.bosses[index],origin(64));
@@ -162,7 +163,8 @@ test('a corrupt or stalled download only disables that asset',async t=>{
  assert.equal(corrupt.sounds,audio);
  mocks.image=src=>src==='art'?new Promise(()=>{}):Promise.resolve();
  const stalled=await preloadCoreMedia(urls,undefined,20);
- assert.equal(stalled.art,null);
+ assert.deepEqual([...stalled.art.keys()],['flash']);
+ assert.equal(stalled.art.get('flash').preview.width,128*16);
  assert.equal(stalled.effects.size,8);
  assert.equal(stalled.sounds,audio);
  mocks.image=async()=>{};
@@ -259,4 +261,31 @@ test('Prism Paradox uses the same standalone crystal in cards and on canvas, wit
  assert.equal(drawIcon(ctx,weapon.id,12,12,24),true);
  assert.deepEqual(draws,[[crystal,0,0,24,24,0,0,24,24]]);
  assert.equal(encoded,1);
+});
+
+test('every distinct exclusive perk has its own tile across the codex, choices and saved build labels',()=>{
+ const {perkIcon}=createIconSet({perks:{naturalWidth:384},abilities:{naturalWidth:384}});
+ const byTile=new Map();
+ // Aether repeats four milestones in the source catalog. Count each title once.
+ for(const [title,glyph] of PERKCODEXDATA){
+  const markup=perkIcon(glyph,title);
+  if(!title.includes(':')&&!markup.includes('pixel-abilities'))continue;
+  const [,sheet,x,y]=markup.match(/pixel-(perks|abilities)" style="background-position:([\d.]+)% ([\d.]+)%/)||[];
+  assert.ok(sheet,title);
+  assert.ok(+x<=100&&+y<=100,title);
+  const tile=sheet+' '+x+' '+y;
+  if(byTile.has(tile))assert.equal(byTile.get(tile),title);
+  byTile.set(tile,title);
+  assert.equal(perkIcon('?',title.split(': ').at(-1).toLowerCase()),markup,title);
+  assert.equal(perkIcon('?',title+' 2'),markup,title);
+  assert.equal(perkIcon('?','LV 5 · '+title),markup,title);
+ }
+ assert.equal(byTile.size,96);
+ assert.equal(perkIcon('','Absolute Aegis Relic'),perkIcon('','Frost: Absolute Aegis'));
+ assert.equal(perkIcon('','Singularity Focus'),perkIcon('','Aether: Black Sun Catalyst'));
+ assert.equal(perkIcon('','MARKET: Core Resonance'),perkIcon('','Auralis: Core Resonance'));
+ assert.equal(perkIcon('','Prism Echo','remielle'),perkIcon('','Prism Flight: Prism Echo'));
+ assert.notEqual(perkIcon('','Prism Echo','nova'),perkIcon('','Prism Echo','remielle'));
+ assert.equal(perkIcon('','Prism Echo','nova'),perkIcon('','Aether: Prism Echo'));
+ assert.equal(createIconSet({}).perkIcon('ϟ','FLASH: LIVE WIRE'),'ϟ');
 });
