@@ -3159,7 +3159,7 @@ button.global-back-button { transition: opacity .18s ease; }
  @keyframes pixelIconLift{50%{translate:0 -3px;filter:brightness(1.28)}}
 }
 
-/* One frame for every game dialog. Base the dimensions on the scaled
+/* One frame for every game menu. Base the dimensions on the scaled
    overlay so changing UI zoom or rotating a phone never crops the frame. */
 .screen > #overlay:has(> #modal:not(.main-menu-modal)){
  padding:10px!important;
@@ -3177,7 +3177,7 @@ button.global-back-button { transition: opacity .18s ease; }
  max-width:100%!important;
  max-height:100%!important;
  margin:0!important;
- /* Keep the border stationary during the scan-in, including on story screens. */
+ /* Keep the border stationary during the scan-in. */
  transform:none!important;
  overflow-x:hidden!important;
  overflow-y:auto!important;
@@ -3242,4 +3242,84 @@ button.global-back-button { transition: opacity .18s ease; }
 }
 @media(max-width:640px){
  #overlay #modal.choice-modal .choices:has(>.cancel-action){grid-template-columns:minmax(0,1fr)}
+}
+
+/* Fit the HUD to the space left after the player's UI zoom. */
+.screen{container:arena / size}
+.screen>#overlay,.screen>#overlay>#modal{transition-property:opacity,filter!important}
+@container arena (max-width:700px){
+ .screen #roomHud{left:8px;top:8px;padding:6px 8px;max-width:calc(100% - 128px);font-size:11px}
+ .screen #roomTitle{font-size:12px}
+ .screen #roomDetails,.screen #roomObjective{font-size:10px!important}
+ .screen #statusHud{left:auto;right:8px;bottom:68px;transform:none;width:156px;gap:3px;grid-template-rows:repeat(2,27px)}
+ .screen > .particle-panel#particlePanel{
+  left:8px!important;bottom:8px!important;width:184px!important;max-width:calc(100% - 180px)!important;
+  padding:6px 7px!important;
+ }
+ .screen > .particle-panel#particlePanel .stat,
+ .screen > .particle-panel#particlePanel .stat b{font:10px/1.25 var(--font-ui)!important}
+ .screen > .particle-panel#particlePanel .stat{flex-wrap:wrap;gap:2px!important;overflow-wrap:anywhere}
+ .screen > .particle-panel#particlePanel .stat b{min-width:0}
+ .screen :is(#dashHud,#skillHud,#ultimateHud){width:46px!important;height:48px!important;bottom:9px!important;padding:0!important}
+ .screen #dashHud{right:111px!important}
+ .screen #skillHud{right:60px!important}
+ .screen #ultimateHud{right:9px!important}
+ .screen #dashHud .dash-core>b{font-size:11px!important}
+ .screen :is(#skillHud,#ultimateHud) b .pixel-icon{--icon-size:15px;margin-right:2px}
+ .screen :is(#dashHud,#skillHud) small{margin:0;overflow-wrap:anywhere}
+ .screen #combatStatsToggle{height:40px!important}
+}
+@container arena (max-width:480px){
+ .screen #roomHud{max-width:calc(100% - 70px)}
+ .screen .particle-panel#particlePanel .stat:not(.shard-stat)>span{display:none}
+}
+@container arena (max-height:390px){
+ .screen #roomHud{padding:5px 8px}
+ .screen #roomTitle{font-size:12px}
+ .screen #roomDetails,.screen #roomObjective{font-size:10px!important;line-height:1.3}
+ .screen #statusHud{grid-template-rows:repeat(2,22px)}
+ .screen #combatStatsToggle{top:43%}
+ .screen > .particle-panel#particlePanel{padding-block:4px!important}
+ .screen > .particle-panel#particlePanel .stat{margin:2px 0!important}
+}
+@container arena (max-width:700px) and (max-height:390px){
+ .screen #statusHud{bottom:62px}
+}
+@container arena (max-width:480px) and (max-height:390px){
+ .screen #roomHud{max-width:calc(100% - 122px)}
+}
+.screen :is(#skillHud,#ultimateHud).unavailable{
+ border-color:#ff9b86!important;
+ background:#522039!important;
+ color:#fff1c7!important;
+}
+.screen :is(#skillHud,#ultimateHud).unavailable small{color:#fff1c7!important}
+
+/* Reserve space for Resume as well as New Run at high UI zoom. */
+@container arena (max-height:760px) and (orientation:portrait){
+ .screen>#overlay:has(.main-menu-modal){padding-top:min(31cqh,45cqw)!important}
+ #modal.main-menu-modal h2{width:min(80%,32cqh);margin:10px auto}
+ #modal .launch-actions{margin:14px 0;gap:7px}
+ #modal .launch-actions button{min-height:42px;font-size:13px;padding:5px 9px}
+ #modal .launch-actions .launch-primary{min-height:50px;font-size:16px}
+}
+@container arena (max-height:600px) and (orientation:portrait){
+ .screen>#overlay:has(.main-menu-modal){padding-top:min(32cqh,50cqw)!important;padding-bottom:12px!important}
+ .launch-kicker{display:none}
+}
+@container arena (max-height:580px) and (orientation:landscape){
+ .screen>#overlay:has(.main-menu-modal){padding:10px 5%!important}
+ #modal.main-menu-modal{width:min(430px,max(44%,288px))}
+ #modal.main-menu-modal h2{width:min(75%,46cqh);margin:0 0 10px}
+ #modal .launch-actions{margin:14px 0;gap:7px}
+ #modal .launch-actions button{min-height:40px;padding:4px 8px;font-size:13px}
+ #modal .launch-actions .launch-primary{min-height:48px;font-size:16px}
+ .launch-kicker{display:none}
+}
+@container arena (max-height:410px){
+ .launch-footer{display:none}
+ #modal.main-menu-modal h2{width:min(62%,38cqh);margin:0 0 7px}
+ #modal .launch-actions{margin:9px 0 4px;gap:6px}
+ #modal .launch-actions button{min-height:39px;gap:6px;font-size:12px}
+ #modal .launch-actions .launch-primary{min-height:44px;font-size:15px;margin:0}
 }

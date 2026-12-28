@@ -47,6 +47,7 @@ export class CombatVisuals {
   this.lastX=this.lastY=null;
   this.bank=this.speed=this.kick=0;
   this.count=this.serial=0;
+  this.skillCast=this.ultimateCast=null;
   this.recent=new WeakMap();
  }
 
@@ -82,7 +83,9 @@ export class CombatVisuals {
   this.emit(id,target.x,target.y,radius*(critical?4.7:3.6),critical ? .3 : .23,false);
  }
 
- cast(id,player,ultimate=false){
+ cast(id,player,ultimate=false,range=340){
+  if(ultimate)this.ultimateCast={start:this.time,x:player.x,y:player.y,range};
+  else this.skillCast={start:this.time};
   this.kick=ultimate?1.8:1.2;
   this.emit(id,player.x,player.y,ultimate?162:98,ultimate ? .54 : .38,true);
  }

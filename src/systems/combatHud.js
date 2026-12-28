@@ -119,13 +119,27 @@ function renderVitals(){
   hud.ultimateHud.style.setProperty('--core-color',color);
   hud.ultimateHud.classList.toggle('ready',energy>=100);
  }
- setHudTitle(hud.ultimateHud,`${energy}/100 energy · Q to cast · consumes all energy${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);
+ setHudTitle(hud.ultimateHud,`${ultimateNames[core?.id]||'Ultimate'} · ${energy}/100 energy · Q to cast · consumes all energy${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);
 }
 
 const skillNames = {
- ember:'Ring of Fire', frost:'Cryo Shield', remielle:'Daybreak Waltz · Prism Flight',
- elemental:'Elemental Convergence · 5 effects + 10s elemental empowerment', flash:'Static Shock · Thunderfield'
+ ember:'Ring of Fire', frost:'Crystal Ascendancy', remielle:'Daybreak Waltz',
+ elemental:'Elemental Convergence', flash:'Static Shock', nature:'Symbiotic Deployment',
+ vengeance:'Crimson Surge', nova:'Event Horizon'
 };
+const ultimateNames = {
+ ember:'Solar Flare', frost:'Snowstorm', remielle:'Radiant Finale',
+ elemental:'Prismatic Cataclysm', flash:'Thunderfield', nature:'Verdant Overdrive',
+ vengeance:'Sanguine Rampage', nova:'Black Sun'
+};
+
+// Failed casts highlight the existing energy or cooldown readout.
+const unavailableTimers=new WeakMap();
+function indicateUnavailable(button){
+ clearTimeout(unavailableTimers.get(button));
+ button.classList.add('unavailable');
+ unavailableTimers.set(button,setTimeout(()=>button.classList.remove('unavailable'),520));
+}
 
 function renderAbilities(){
  if(coreMedia.icons&&core&&skillIconCore!==core.id){
@@ -150,7 +164,7 @@ function renderAbilities(){
  }else{
   setHudText(hud.skillStatus,skillCd>0?skillCd.toFixed(1)+'s':player.skillActive>0?'ACTIVE':'READY');
   hud.skillHud.classList.toggle('ready',skillCd<=0);
-  setHudTitle(hud.skillHud,`${skillNames[core?.id]||'Homing Missiles'} · E · ${skillCd>0?skillCd.toFixed(1)+'s cooldown':'Ready'} · Rank ${player.skillLevel||0}`);
+  setHudTitle(hud.skillHud,`${skillNames[core?.id]||'Core skill'} · E · ${skillCd>0?skillCd.toFixed(1)+'s cooldown':'Ready'} · Rank ${player.skillLevel||0}`);
  }
 }
 
