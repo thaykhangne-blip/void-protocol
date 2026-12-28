@@ -2,7 +2,7 @@ import { getProjectileDamageMultiplier } from './projectiles.js';
 
 // elemental primary auto-attack implementation. Mutable game state is supplied by the engine.
 export function fireElementalAutoAttack(context, locals) {
- const { player, blackHole, enemies, core, CORE_TARGET_RANGE, mouse, sfx, pick, ELEMENTAL_CORE_ELEMENTS, bullets, launchElementalNovaSalvo, natureDrones, withinCoreRange, dist, skillFx, rand, applyDamage, triggerRicochetChain, burst, pointSegmentDistance, W, H, lasers, RICOCHET_LINK_RANGE, addLightningArc, element, energy, firePhaseFlowAttack } = context;
+ const { player, blackHole, enemies, core, CORE_TARGET_RANGE, sfx, pick, ELEMENTAL_CORE_ELEMENTS, bullets, launchElementalNovaSalvo, natureDrones, withinCoreRange, dist, skillFx, rand, applyDamage, triggerRicochetChain, burst, pointSegmentDistance, W, H, lasers, RICOCHET_LINK_RANGE, addLightningArc, element, energy, firePhaseFlowAttack } = context;
  const { coreId, target, angle, extendedProjectileCore, attackProjectileRange } = locals;
 
   const total=Math.max(1,Math.min(5,player.shots||1));if(target)sfx('shoot_nova');

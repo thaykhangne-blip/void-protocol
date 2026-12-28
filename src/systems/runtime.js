@@ -11,10 +11,6 @@ function fitGameScreen(){
  const target=Math.max(145,Math.ceil(W*H/6200));
  while(stars.length<target)stars.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()<.85?1:2,a:rand(.15,.8),p:rand(0,6)});
  stars.length=target;
- mouse.x=Math.min(W,Math.max(0,mouse.x));
- mouse.y=Math.min(H,Math.max(0,mouse.y));
- mouse.lastX=mouse.x;
- mouse.lastY=mouse.y;
  const selected=document.querySelector('#modal .world-holo-track .active');
  if(selected)revealSelection(selected,true);
 }

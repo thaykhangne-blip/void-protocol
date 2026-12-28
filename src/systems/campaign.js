@@ -26,6 +26,7 @@ function saveRunCheckpoint(){
 }
 
 function start(resumeSavedRun=false){
+ movement.clear(true);
  const unshownDelivery=(saveData.pendingVoidWeaponRewards||[])[0];if(unshownDelivery){showVoidWeaponDelivery(unshownDelivery,()=>start(resumeSavedRun));return;}
  // Release the world-selection preview as soon as gameplay starts; previews are procedural canvas effects, not reusable run assets.
  hoveredWorldPreview=null;
@@ -121,6 +122,7 @@ function failDefense(){if(state==='dead')return;state='dead';saveData.bestRooms[
 function clearRoomProjectiles(){bullets.length=0;lasers.length=0;enemyShots.length=0;skillMissiles.length=0;lightningArcs.length=0;particles.length=0;damageTexts.length=0;skillFx=[];ultFx=[];featherTraps=[];}
 
 function enterRoom(){
+ movement.clear();
  combatVisuals.reset();
  // Start each new room from the edge selected when the core entered the portal.
  if(player){
@@ -235,7 +237,9 @@ function showPortals(){
  ];
  const count=Math.floor(rand(2,5)),chosen=[];while(chosen.length<count){const i=Math.floor(Math.random()*pool.length);if(!chosen.includes(pool[i]))chosen.push(pool[i])}
  const portalSpreadX=Math.min(W*.13,190),portalSpreadY=Math.min(H*.14,115);const spots=count===2?[{x:W/2-portalSpreadX*.8,y:H/2},{x:W/2+portalSpreadX*.8,y:H/2}]:count===3?[{x:W/2-portalSpreadX,y:H/2-portalSpreadY},{x:W/2+portalSpreadX,y:H/2-portalSpreadY},{x:W/2,y:H/2+portalSpreadY}]:[{x:W/2-portalSpreadX,y:H/2-portalSpreadY},{x:W/2+portalSpreadX,y:H/2-portalSpreadY},{x:W/2-portalSpreadX,y:H/2+portalSpreadY},{x:W/2+portalSpreadX,y:H/2+portalSpreadY}];
- portals=chosen.map((p,i)=>({...p,...spots[i],r:25,pulse:rand(0,6),age:0}));player.x=W/2;player.y=H/2;player.inv=0;notify(`${count} DESTINATIONS AVAILABLE · CLICK A PORTAL TO CHOOSE`);$('phase').textContent=`W${currentWorld+1} · ${world().name} · PORTAL SELECT`;updateUI()
+ portals=chosen.map((p,i)=>({...p,...spots[i],r:25,pulse:rand(0,6),age:0}));player.x=W/2;player.y=H/2;player.inv=0;
+ selectedPortal=portals[0];hoveredPortal=null;
+ $('phase').textContent=`W${currentWorld+1} · ${world().name} · PORTAL SELECT`;updateUI()
 }
 
 function beginCoreCollapse(){if(state!=='playing')return;clearFxType='singularity';clearAuralisRoomEffects();clearFlashRoomEffects();clearNatureRoomEffects();state='collapse';collapseTimer=2.45;collapseAge=0;pendingPortalReveal=false;const coreShardReward=blackHole?.isFinalBoss?160:blackHole?.elite?30:18;addShards(coreShardReward);notify(blackHole?.isFinalBoss?`FINAL BOSS DEFEATED · +${coreShardReward} VOID SHARDS`:`SINGULARITY DESTROYED · +${coreShardReward} VOID SHARDS`);for(const orb of xpDrops){orb.life=999;orb.corePull=true;}addEnergy(25);if(blackHole?.elite)kills++;bullets=[];enemyShots=[];supernovaBurst(blackHole.x,blackHole.y,blackHole.r||34,blackHole.isFinalBoss?'#ff79b8':'#bd92ff',!!blackHole.isFinalBoss);notify('SINGULARITY COLLAPSE IMMINENT');}

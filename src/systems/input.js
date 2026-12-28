@@ -8,6 +8,8 @@ function setupSelectorControls(prefix){
  let wheelDelta=0, lastStep=-Infinity;
  function step(event){
   if(event.ctrlKey || Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+  const description=event.target.closest('#coreHoloDescription');
+  if(description&&description.scrollHeight>description.clientHeight)return;
   // Let short viewports scroll to the loadout and deploy button.
   if(modal.scrollHeight>modal.clientHeight+1 || $('overlay').scrollHeight>$('overlay').clientHeight+1)return;
   event.preventDefault();
@@ -65,49 +67,85 @@ function handleGameKey(e){
   if(!e.repeat)pauseGame();
   return;
  }
- if(e.code==='KeyE'&&state==='paused'&&!e.repeat){useCoreSkill();return;}
- if(state!=='playing')return;
- if(e.code==='KeyT'){
+ if(state==='portal'&&portals.length){
+  const enter=e.code==='KeyE'||(e.code==='Enter'&&!target?.closest('button'));
+  if(!enter&&!movementKey(e.code))return;
   e.preventDefault();
-  if(!e.repeat)toggleCombatStats();
+  if(e.repeat)return;
+  if(enter)beginPortalTransition(selectedPortal||portals[0]);
+  else selectedPortal=nextPortal(portals,selectedPortal,e.code);
   return;
  }
+ if(e.code==='KeyE'&&state==='paused'&&!e.repeat){useCoreSkill();return;}
+ if(state!=='playing')return;
+ if(tutorialTipVisible){
+  if(e.code==='Enter'||e.code==='Space'){
+   e.preventDefault();
+   if(!e.repeat)dismissTutorialTip();
+   return;
+  }
+  if(!movementKey(e.code)||e.repeat)return;
+  dismissTutorialTip();
+ }
+ if(movementKey(e.code)){
+  e.preventDefault();
+  if(!e.repeat)movement.key(e.code,true);
+  return;
+ }
+ if(!['KeyT','Space','KeyQ','KeyE'].includes(e.code))return;
+ // Retain native Space activation for keyboard-focused HUD buttons.
  if(e.code==='Space'&&target?.closest('button')?.matches(':focus-visible'))return;
- keys[e.code]=true;
- if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyQ','KeyE'].includes(e.code))e.preventDefault();
+ e.preventDefault();
  if(e.repeat)return;
+ if(e.code==='KeyT')toggleCombatStats();
  if(e.code==='KeyQ')castUltimate();
  if(e.code==='KeyE')useCoreSkill();
  if(e.code==='Space')performDash();
 }
 
 function setupInputHandlers(){
- function pos(e){
+ function point(e){
   const r=c.getBoundingClientRect();
-  const nx=(e.clientX-r.left)/r.width*W, ny=(e.clientY-r.top)/r.height*H;
-  const dx=nx-mouse.lastX, dy=ny-mouse.lastY, length=Math.hypot(dx,dy);
-  if(length>0.5){mouse.dx=dx/length;mouse.dy=dy/length;}
-  mouse.x=mouse.lastX=nx;
-  mouse.y=mouse.lastY=ny;
+  return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};
+ }
+ function portalAt(e){
+  const {x,y}=point(e);
+  return portals.find(p=>Math.hypot(x-p.x,y-p.y)<=p.r+16);
  }
  function startEnabledMusic(){if(musicEnabled)startMusic();}
  document.addEventListener('pointerdown',startEnabledMusic);
  document.addEventListener('keydown',startEnabledMusic);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)startEnabledMusic();});
- c.style.touchAction='none';
- c.addEventListener('pointermove',pos);
- c.addEventListener('pointerdown',e=>{
-  if(e.button!==0&&e.pointerType==='mouse')return;
-  pos(e);
-  c.focus({preventScroll:true});
-  if(e.button===0&&state==='portal'){
-   const target=portals.find(p=>Math.hypot(mouse.x-p.x,mouse.y-p.y)<=p.r+16);
-   if(target)beginPortalTransition(target);
-   return;
-  }
-  if(e.button===0&&!autoShoot&&state==='playing'&&shootCd<=0)shoot();
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)movement.clear();
+  else startEnabledMusic();
  });
+ c.style.touchAction='none';
+ c.addEventListener('pointermove',e=>{
+  if(state==='portal'){
+   hoveredPortal=portalAt(e);
+   if(hoveredPortal)selectedPortal=hoveredPortal;
+  }else if(state==='playing'&&movement.touch?.id===e.pointerId){
+   const {x,y}=point(e);
+   movement.touchAt(e.pointerId,x,y,player);
+  }
+ });
+ c.addEventListener('pointerleave',()=>{hoveredPortal=null;});
+ c.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;
+  c.focus({preventScroll:true});
+  if(state==='portal'){
+   const target=portalAt(e);
+   if(target)beginPortalTransition(target);
+  }else if(state==='playing'&&player&&!tutorialTipVisible&&['touch','pen'].includes(e.pointerType)){
+   const {x,y}=point(e);
+   movement.touchAt(e.pointerId,x,y,player);
+   c.setPointerCapture(e.pointerId);
+  }
+ });
+ for(const event of ['pointerup','pointercancel','lostpointercapture']){
+  c.addEventListener(event,e=>movement.releaseTouch(e.pointerId));
+ }
  window.addEventListener('keydown',handleGameKey);
- window.addEventListener('keyup',e=>keys[e.code]=false);
- window.addEventListener('blur',()=>{keys={};});
+ window.addEventListener('keyup',e=>movement.key(e.code,false));
+ window.addEventListener('blur',()=>movement.clear());
 }

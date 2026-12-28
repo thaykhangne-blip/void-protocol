@@ -2,7 +2,7 @@ import { getProjectileDamageMultiplier } from './projectiles.js';
 
 // flash primary auto-attack implementation. Mutable game state is supplied by the engine.
 export function fireFlashAutoAttack(context, locals) {
- const { player, blackHole, enemies, core, CORE_TARGET_RANGE, getPrimaryAttackTarget, mouse, sfx, pick, ELEMENTAL_CORE_ELEMENTS, bullets, launchElementalNovaSalvo, natureDrones, withinCoreRange, dist, skillFx, rand, applyDamage, triggerRicochetChain, burst, pointSegmentDistance, W, H, lasers, RICOCHET_LINK_RANGE, addLightningArc, element, energy, firePhaseFlowAttack } = context;
+ const { player, blackHole, enemies, core, CORE_TARGET_RANGE, getPrimaryAttackTarget, sfx, pick, ELEMENTAL_CORE_ELEMENTS, bullets, launchElementalNovaSalvo, natureDrones, withinCoreRange, dist, skillFx, rand, applyDamage, triggerRicochetChain, burst, pointSegmentDistance, W, H, lasers, RICOCHET_LINK_RANGE, addLightningArc, element, energy, firePhaseFlowAttack } = context;
  const { coreId, target, angle, extendedProjectileCore, attackProjectileRange } = locals;
 
   // Flash's default weapon is an instant lightning ray that chains through nearby enemies.
