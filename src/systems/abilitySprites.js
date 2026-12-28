@@ -1,4 +1,4 @@
-import {coreSlots} from './coreMedia.js?v=10';
+import {coreSlots} from './coreMedia.js?v=11';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.

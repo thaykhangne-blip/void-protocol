@@ -1,4 +1,4 @@
-import {coreSlots} from '../systems/coreMedia.js?v=10';
+import {coreSlots} from '../systems/coreMedia.js?v=11';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
 
 // Row-major atlas slots. Use stable IDs so sorting the catalog or adding an
@@ -75,6 +75,14 @@ export function createIconSet(media){
  if(slots.has('void'))slots.set('eventide-array',slots.get('void'));
  for(const {id,signatureCoreId,color} of voidWeapons){
   if(!signatureCoreId)continue;
+  if(id==='prism-paradox'&&media.prismCrystal){
+   // Cache a single sprite for HTML cards and canvas rendering. It has
+   // no equipment frame, ribbon, or other signature atlas decorations.
+   const image=media.prismCrystal;
+   const markup='<span aria-hidden="true" class="pixel-icon pixel-prism" style="background-image:url('+image.toDataURL()+');background-size:100% 100%"></span>';
+   slots.set(id,{image,size:image.width,x:0,y:0,markup});
+   continue;
+  }
   const tile=media.signatures?.get(signatureCoreId)?.emblem;
   if(tile)register(id,'signatures',tile.image,tile.index,4,color);
  }

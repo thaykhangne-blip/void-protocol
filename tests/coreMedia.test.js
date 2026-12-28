@@ -240,3 +240,23 @@ test('each weapon uses its own core tile in the menu and arena regardless of cat
   assert.deepEqual(draws.pop(),[image,80*(i%4),80*Math.floor(i/4),80,80,-12,-12,24,24]);
  }
 });
+
+test('Prism Paradox uses the same standalone crystal in cards and on canvas, without exposing locked art', async t=>{
+ setup(t);
+ const media=await preloadCoreMedia(urls);
+ const crystal=media.prismCrystal;
+ assert.deepEqual([crystal.width,crystal.height],[24,24]);
+ let encoded=0;
+ crystal.toDataURL=()=>{encoded++;return 'data:image/png;base64,crystal';};
+ const {itemIcon,drawIcon,icon}=createIconSet(media);
+ const weapon=voidWeapons.find(w=>w.id==='prism-paradox');
+ const html=itemIcon(weapon);
+ assert.match(html,/pixel-prism.*data:image\/png;base64,crystal/);
+ assert.doesNotMatch(html,/pixel-signatures|pixel-items/);
+ assert.equal(itemIcon(weapon,true),icon('lock'));
+ const draws=[];
+ const ctx={drawImage(...args){draws.push(args);}};
+ assert.equal(drawIcon(ctx,weapon.id,12,12,24),true);
+ assert.deepEqual(draws,[[crystal,0,0,24,24,0,0,24,24]]);
+ assert.equal(encoded,1);
+});

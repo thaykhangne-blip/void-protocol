@@ -1,3 +1,4 @@
+import {buildPrismCrystal} from './prismCrystal.js';
 import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=5';
 
 // Each set of eight sprites and the MP3 use the same row-major order,
@@ -88,5 +89,5 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
   prepare('items',(url,signal)=>loadImage(url,signal,384,384),urls.items),
   prepare('icons',(url,signal)=>loadImage(url,signal,288,288),urls.icons)
  ]);
- return {art,evolved,signatures,sounds,effects,drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons};
+ return {art,evolved,signatures,sounds,effects,drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons,prismCrystal:buildPrismCrystal()};
 }
