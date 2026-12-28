@@ -37,6 +37,12 @@ function saveRunCheckpoint(){
  saveData.lastWorld=currentWorld;persist();
 }
 
+function restoreRunPlayer(snapshot){
+ player=Object.assign(newPlayer(),snapshot);
+ player.core=core;player.element=element;
+ applyVoidWeaponStats(player,getVoidWeaponBonuses(saveData,core.id),{restoring:true});
+}
+
 function start(resumeSavedRun=false){
  movement.clear(true);
  const unshownDelivery=currentWorld>=0&&(saveData.pendingVoidWeaponRewards||[])[0];if(unshownDelivery){showVoidWeaponDelivery(unshownDelivery,()=>start(resumeSavedRun));return;}
@@ -62,12 +68,12 @@ function start(resumeSavedRun=false){
  const saved=checkpoint?.runState;
  if(saved&&saved.coreId&&Array.isArray(saved.build)&&saved.player&&typeof saved.player==='object'){
   const savedCore=cores.find(item=>item.id===saved.coreId);
-  if(savedCore){core=savedCore;element=nativeElementForCore(savedCore.id);player=Object.assign(newPlayer(),saved.player);player.core=core;player.element=element;const restoredWeaponBonus=getVoidWeaponBonuses(saveData,core.id);player.voidWeaponPassive=restoredWeaponBonus.signaturePassive?.effectId||null;player.voidWeaponRefinementLevel=restoredWeaponBonus.refinementLevel||0;player.voidWeaponRank=restoredWeaponBonus.signaturePassive?.rank||0;player.voidWeaponDamageBonus=restoredWeaponBonus.stats.damage||0;if(!player.voidWeaponStatBonusesApplied){player.damage*=1+(restoredWeaponBonus.stats.atkPct||0)+(restoredWeaponBonus.stats.damage||0);player.critChance=Math.min(.95,(player.critChance||0)+(restoredWeaponBonus.stats.critChance||0));player.critDamage=(player.critDamage||1.8)+(restoredWeaponBonus.stats.critDamage||0);player.fireRate=(player.fireRate||1)*(1+(restoredWeaponBonus.stats.fireRate||0));player.maxHp=Math.round((player.maxHp||100)*(1+(restoredWeaponBonus.stats.hpPct||0)));player.hp=Math.min(player.hp||player.maxHp,player.maxHp);player.armor=Math.round((player.armor||0)*(1+(restoredWeaponBonus.stats.armorPct||0)));player.voidWeaponStatBonusesApplied=true;}build=saved.build;level=Math.max(1,Number(saved.level)||1);xp=Math.max(0,Number(saved.xp)||0);xpNext=Math.max(30,Number(saved.xpNext)||30);shards=Math.max(0,Number(saved.shards)||0);energy=Math.max(0,Number(saved.energy)||0);kills=Math.max(0,Number(saved.kills)||0);ultLevel=Math.max(0,Number(saved.ultLevel)||0);shopVisits=Math.max(0,Number(saved.shopVisits)||0);stageXpEarned=Math.max(0,Number(saved.stageXpEarned)||0);stageXpCap=Math.max(1,Number(saved.stageXpCap)||24);}
+  if(savedCore){core=savedCore;element=nativeElementForCore(savedCore.id);restoreRunPlayer(saved.player);build=saved.build;level=Math.max(1,Number(saved.level)||1);xp=Math.max(0,Number(saved.xp)||0);xpNext=Math.max(30,Number(saved.xpNext)||30);shards=Math.max(0,Number(saved.shards)||0);energy=Math.max(0,Number(saved.energy)||0);kills=Math.max(0,Number(saved.kills)||0);ultLevel=Math.max(0,Number(saved.ultLevel)||0);shopVisits=Math.max(0,Number(saved.shopVisits)||0);stageXpEarned=Math.max(0,Number(saved.stageXpEarned)||0);stageXpCap=Math.max(1,Number(saved.stageXpCap)||24);}
  }
  enterRoom();
  if(saved&&core){
   // enterRoom initializes a fresh encounter and clears temporary effects, so reapply the exact saved player state afterward.
-  player=Object.assign(newPlayer(),saved.player);player.core=core;player.element=element;const restoredWeaponBonus=getVoidWeaponBonuses(saveData,core.id);player.voidWeaponPassive=restoredWeaponBonus.signaturePassive?.effectId||null;player.voidWeaponRefinementLevel=restoredWeaponBonus.refinementLevel||0;player.voidWeaponRank=restoredWeaponBonus.signaturePassive?.rank||0;player.voidWeaponDamageBonus=restoredWeaponBonus.stats.damage||0;if(!player.voidWeaponStatBonusesApplied){player.damage*=1+(restoredWeaponBonus.stats.atkPct||0)+(restoredWeaponBonus.stats.damage||0);player.critChance=Math.min(.95,(player.critChance||0)+(restoredWeaponBonus.stats.critChance||0));player.critDamage=(player.critDamage||1.8)+(restoredWeaponBonus.stats.critDamage||0);player.fireRate=(player.fireRate||1)*(1+(restoredWeaponBonus.stats.fireRate||0));player.maxHp=Math.round((player.maxHp||100)*(1+(restoredWeaponBonus.stats.hpPct||0)));player.hp=Math.min(player.hp||player.maxHp,player.maxHp);player.armor=Math.round((player.armor||0)*(1+(restoredWeaponBonus.stats.armorPct||0)));player.voidWeaponStatBonusesApplied=true;}
+  restoreRunPlayer(saved.player);
   const ws=saved.worldState;
   if(ws&&typeof ws==='object'){
    roomTime=Number(ws.roomTime)||0;spawnTimer=Number(ws.spawnTimer)||.8;roomKills=Number(ws.roomKills)||0;

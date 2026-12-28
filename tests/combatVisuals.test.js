@@ -448,3 +448,32 @@ test('matching signatures share their orbit art across the selector and arena',(
   assert.deepEqual(ops,first);
  }
 });
+
+test('Prism Paradox floats upright without a trail or extra shapes, and stays still with reduced motion',()=>{
+ const {fx,g,ops,v}=combatFixture();
+ const canvas={width:128,getContext:()=>g};
+ const p={x:64,y:64,voidWeaponPassive:'prism-paradox'};
+ v.glow=()=>assert.fail('Prism should only draw the crystal');
+ for(const portrait of [true,false]){
+  const positions=[];
+  for(const time of [0,.6]){
+   v.time=time;
+   const icon=(_g,id,x,y,size)=>{ops.push(['crystal',id,x,y,size]);return true;};
+   if(portrait)fx.portrait(canvas,'elemental','prism-paradox',icon,time,false);
+   else fx.orbit(g,p,'elemental',icon);
+   assert.deepEqual(ops.map(op=>op[0]),['save','translate','crystal','restore']);
+   assert.equal(ops[2][1],'prism-paradox');
+   positions.push(ops[1]);
+   ops.length=0;
+  }
+  assert.equal(positions[0][1],positions[1][1]);
+  assert.ok(positions[1][2]>positions[0][2]);
+ }
+ v.reduced=true;
+ const draw=()=>true;
+ fx.orbit(g,p,'elemental',draw);
+ const first=ops.splice(0);
+ v.time+=2;
+ fx.orbit(g,p,'elemental',draw);
+ assert.deepEqual(ops,first);
+});

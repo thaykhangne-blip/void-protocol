@@ -2,6 +2,7 @@ import test from 'node:test';
 import { voidWeapons } from '../src/data/voidWeapons.js';
 import assert from 'node:assert/strict';
 import {
+  applyVoidWeaponStats,
   claimVoidWeaponMilestone,
   equipVoidWeapon,
   getVoidWeaponBonuses,
@@ -102,7 +103,7 @@ test('equipping a weapon exposes its stats and only its signature passive on the
   };
   const offSignature = equipVoidWeapon(owned, 'frost', 'cinder-oath');
   assert.equal(offSignature.equipped, true);
-  assert.equal(getVoidWeaponBonuses(offSignature.saveData, 'frost').stats.atkPct, 0);
+  assert.equal(getVoidWeaponBonuses(offSignature.saveData, 'frost').stats.atkFlat, 1);
   assert.equal(getVoidWeaponBonuses(offSignature.saveData, 'frost').stats.critChance, 0);
   assert.equal(getVoidWeaponBonuses(offSignature.saveData, 'frost').signaturePassive, null);
   const onSignature = equipVoidWeapon(offSignature.saveData, 'ember', 'cinder-oath');
@@ -118,7 +119,7 @@ test('signature weapon passives expose the requested rank I-V stat progression',
   const cases = [
     ['cinder-oath', 'ember', 'critChance', [0.12, 0.14, 0.16, 0.18, 0.20]],
     ['stillpoint', 'frost', 'critChance', [0.08, 0.10, 0.12, 0.14, 0.16]],
-    ['eventide-array', 'nova', 'fireRate', [0.10, 0.12, 0.14, 0.16, 0.18]],
+    ['eventide-array', 'nova', 'fireRate', [0.15, 0.20, 0.25, 0.30, 0.35]],
     ['thunderclap-protocol', 'flash', 'fireRate', [0.12, 0.14, 0.16, 0.18, 0.20]],
     ['verdant-covenant', 'nature', 'critDamage', [0.20, 0.24, 0.28, 0.32, 0.36]],
     ['prism-paradox', 'elemental', 'critDamage', [0.20, 0.25, 0.30, 0.35, 0.40]],
@@ -126,14 +127,24 @@ test('signature weapon passives expose the requested rank I-V stat progression',
     ['last-light-first-dawn', 'remielle', 'critChance', [0.10, 0.12, 0.14, 0.16, 0.18]]
   ];
   for (const [weaponId, coreId, statKey, values] of cases) {
-    let save = { ...baseSave(), voidWeaponInventory: { [weaponId]: 6 } };
-    const equipped = equipVoidWeapon(save, coreId, weaponId);
-    save = equipped.saveData;
-    for (let refinement = 0; refinement <= 4; refinement++) {
-      if (refinement > 0) save = refineVoidWeapon(save, weaponId).saveData;
+    let save = grantVoidWeapon(baseSave(), weaponId).saveData;
+    save = equipVoidWeapon(save, coreId, weaponId).saveData;
+    for (let refinement = 0; refinement <= 5; refinement++) {
+      if (refinement > 0) {
+        const grant = grantVoidWeapon(save, weaponId);
+        assert.equal(grant.convertedCopies, 0, weaponId);
+        const result = refineVoidWeapon(grant.saveData, weaponId);
+        assert.equal(result.level, refinement, weaponId);
+        save = result.saveData;
+      }
       const bonuses = getVoidWeaponBonuses(save, coreId);
-      assert.equal(bonuses.signaturePassive.rank, refinement + 1, weaponId + ' rank');
-      assert.equal(bonuses.stats[statKey], values[refinement], weaponId + ' ' + statKey);
+      const rank = Math.max(1, refinement);
+      const value = values[rank - 1];
+      assert.equal(bonuses.signaturePassive.rank, rank, weaponId + ' rank');
+      assert.equal(bonuses.signaturePassive.statBonus, value, weaponId + ' passive');
+      const total = statKey === 'hpPct' ? 0.14 + 0.02 * refinement + value : value;
+      assert.equal(bonuses.stats[statKey], total, weaponId + ' ' + statKey);
+      assert.deepEqual(getOwnedVoidWeapons(save)[0].stats, bonuses.stats);
     }
   }
 });
@@ -176,7 +187,7 @@ test('weapon bonuses reject unowned weapons and invalid core equipment', () => {
   const empty = baseSave();
   assert.equal(equipVoidWeapon(empty, 'ember', 'cinder-oath').reason, 'not-owned');
   assert.equal(equipVoidWeapon(empty, 'unknown-core', 'cinder-oath').reason, 'invalid-core');
-  assert.equal(getVoidWeaponBonuses(empty, 'ember').stats.atkPct, 0);
+  assert.equal(getVoidWeaponBonuses(empty, 'ember').stats.atkFlat, 0);
 });
 
 
@@ -190,11 +201,15 @@ test('refinement consumes one duplicate and permanently improves weapon stats', 
   const equipped = equipVoidWeapon(first.saveData, 'ember', 'cinder-oath');
   const bonuses = getVoidWeaponBonuses(equipped.saveData, 'ember');
   assert.equal(bonuses.refinementLevel, 1);
-  assert.equal(bonuses.stats.atkPct, 0);
-  assert.equal(bonuses.stats.hpPct, 0);
-  assert.equal(bonuses.signaturePassive.rank, 2);
-  assert.equal(bonuses.stats.critChance, 0.14);
-  assert.equal(bonuses.stats.critChance, 0.14);
+  assert.equal(bonuses.stats.atkFlat, 1.2);
+  assert.equal(bonuses.stats.hpPct, 0.15);
+  assert.equal(Math.round(bonuses.stats.armorPct * 100), 14);
+  assert.equal(bonuses.signaturePassive.rank, 1);
+  assert.equal(bonuses.stats.critChance, 0.12);
+  const second = refineVoidWeapon(equipped.saveData, 'cinder-oath');
+  const upgraded = getVoidWeaponBonuses(second.saveData, 'ember');
+  assert.equal(upgraded.signaturePassive.rank, 2);
+  assert.equal(upgraded.stats.critChance, 0.14);
 });
 
 test('refinement requires a duplicate and stops at rank five', () => {
@@ -225,26 +240,26 @@ test('normalization safely clamps refinement ranks and drops unknown weapon keys
 
 test('Void Weapon descriptions show only values for the current rank', () => {
   const cinder = getVoidWeapon('cinder-oath');
-  assert.match(cinder.passive.description, /Critical Rate: \\+12%\\./);
+  assert.match(cinder.passive.description, /Crit Chance: \+12%\./);
   assert.match(cinder.passive.description, /Burning enemies take 25% more damage/);
   assert.match(cinder.passive.description, /spawn 1 additional smaller homing fireball/);
   assert.doesNotMatch(cinder.passive.description, /12% \/ 14%|25% \/ 30%|1 \/ 2 \/ 3/);
 
-  const rankThree = getVoidWeapon('cinder-oath', 2);
-  assert.match(rankThree.passive.description, /Critical Rate: \\+16%\\./);
+  const rankThree = getVoidWeapon('cinder-oath', 3);
+  assert.match(rankThree.passive.description, /Crit Chance: \+16%\./);
   assert.match(rankThree.passive.description, /Burning enemies take 35% more damage/);
   assert.match(rankThree.passive.description, /spawn 2 additional smaller homing fireballs/);
 
   const owned = {
     ...baseSave(),
     voidWeaponInventory: { 'cinder-oath': 2 },
-    voidWeaponRefinements: { 'cinder-oath': 1 }
+    voidWeaponRefinements: { 'cinder-oath': 2 }
   };
-  assert.match(getOwnedVoidWeapons(owned)[0].passive.description, /Critical Rate: \\+14%\\./);
+  assert.match(getOwnedVoidWeapons(owned)[0].passive.description, /Crit Chance: \+14%\./);
   assert.match(getVoidWeaponBonuses(
     equipVoidWeapon(owned, 'ember', 'cinder-oath').saveData,
     'ember'
-  ).signaturePassive.description, /Critical Rate: \\+14%\\./);
+  ).signaturePassive.description, /Crit Chance: \+14%\./);
 
   assert.equal(
     getRankedVoidWeaponDescription('Test 1 / 2 / 3 / 4 / 5 and 10% / 20% / 30% / 40% / 50%', 5),
@@ -276,13 +291,24 @@ test('general weapons expose their passive stats on any equipped core', () => {
 
   const nature = equipVoidWeapon(ember.saveData, 'nature', 'bastion-weave');
   assert.equal(nature.equipped, true);
-  assert.equal(getVoidWeaponBonuses(nature.saveData, 'nature').stats.hpPct, 0.12);
+  const bastion = getVoidWeaponBonuses(nature.saveData, 'nature');
+  assert.equal(bastion.signaturePassive.statBonus, 0.12);
+  assert.equal(bastion.stats.hpPct, 0.21);
   assert.equal(getVoidWeaponBonuses(nature.saveData, 'nature').signaturePassive.effectId, 'general-bastion-weave');
 });
 
-test('general weapon catalog contains three rare and three unique stat sticks', () => {
-  assert.equal(voidWeapons.filter(weapon => weapon.category === 'general' && weapon.rarity === 'rare').length, 3);
-  assert.equal(voidWeapons.filter(weapon => weapon.category === 'general' && weapon.rarity === 'unique').length, 3);
+test('the six original general weapons keep their IDs, rarity and passive stats', () => {
+  for (const [rarity, entries] of [
+    ['rare', { 'fracture-drive': 'damage', 'pale-orbit': 'critChance', 'bastion-weave': 'hpPct' }],
+    ['unique', { 'parallax-crown': 'critDamage', 'chrono-spindle': 'fireRate', 'singularity-compass': 'damage' }]
+  ]) {
+    for (const [id, stat] of Object.entries(entries)) {
+      const weapon = getVoidWeapon(id);
+      assert.equal(weapon.category, 'general');
+      assert.equal(weapon.rarity, rarity);
+      assert.equal(weapon.passive.statKey, stat);
+    }
+  }
 });
 
 test('every world grants exactly one milestone delivery at rooms 5, 10, 15, and 20', () => {
@@ -303,7 +329,7 @@ test('every world grants exactly one milestone delivery at rooms 5, 10, 15, and 
 });
 
 
-test('automatic duplicate conversion is independent of refinement and caps inventory at five', () => {
+test('unrefined weapons cap inventory at five and convert surplus copies at their rarity rate', () => {
   for (const [weaponId, rate] of [
     ['fracture-drive', 100],
     ['cinder-oath', 250],
@@ -360,7 +386,7 @@ test('R5 weapons convert every new duplicate even when inventory only has one or
   }
 });
 
-test('refinement ranks count toward the duplicate conversion threshold', () => {
+test('refinement reserves the final duplicate needed for R5 and converts the surplus', () => {
   const starting = {
     ...baseSave(),
     coreCurrency: 0,
@@ -372,4 +398,63 @@ test('refinement ranks count toward the duplicate conversion threshold', () => {
   assert.equal(grant.convertedCopies, 0);
   assert.equal(grant.saveData.voidWeaponInventory['cinder-oath'], 3);
   assert.equal(grant.saveData.coreCurrency, 0);
+  const surplus = grantVoidWeapon(grant.saveData, 'cinder-oath');
+  assert.equal(surplus.convertedCopies, 1);
+  assert.equal(surplus.saveData.coreCurrency, 250);
+  const r4 = refineVoidWeapon(surplus.saveData, 'cinder-oath');
+  const r5 = refineVoidWeapon(r4.saveData, 'cinder-oath');
+  assert.equal(r5.level, 5);
+  assert.equal(r5.copiesRemaining, 1);
+});
+
+const atkWeapons = [
+  // Expected combined card percentages for ranks 0 to 5.
+  ['ashen-vector', [14, 16, 20, 24, 28, 32]],
+  ['kinetic-lattice', [10, 12, 16, 20, 24, 28]],
+  ['paradox-battery', [22, 24, 28, 32, 36, 40]]
+];
+
+test('passive ATK matches the card and reaches the player on every core at every rank', () => {
+  const cores = voidWeapons.filter(w => w.signatureCoreId).map(w => w.signatureCoreId);
+  for (const [id, percentages] of atkWeapons) {
+    for (const [rank, pct] of percentages.entries()) {
+      const save = { ...baseSave(), voidWeaponInventory: { [id]: 1 }, voidWeaponRefinements: { [id]: rank } };
+      const [card] = getOwnedVoidWeapons(save);
+      assert.equal(Math.round(card.stats.atkFlat * 10), pct, id);
+      for (const core of cores) {
+        const equipped = equipVoidWeapon(save, core, id);
+        const bonus = getVoidWeaponBonuses(equipped.saveData, core);
+        assert.deepEqual(bonus.stats, card.stats);
+        const player = { damage: 13.5 };
+        applyVoidWeaponStats(player, bonus);
+        assert.equal(player.damage, 13.5 + pct / 10, id + ' on ' + core);
+        const checkpoint = structuredClone(player);
+        applyVoidWeaponStats(player, bonus, { restoring: true });
+        assert.deepEqual(player, checkpoint);
+      }
+    }
+  }
+});
+
+test('legacy checkpoints get only the missing passive ATK once and retain other upgrades', () => {
+  for (const [id, percentages] of atkWeapons) {
+    for (const [rank, pct] of percentages.entries()) {
+      const save = { voidWeaponInventory: { [id]: 1 }, voidWeaponRefinements: { [id]: rank }, equippedVoidWeapons: { nature: id } };
+      const bonus = getVoidWeaponBonuses(save, 'nature');
+      const legacy = {
+        damage: 14 + bonus.weapon.stats.atkFlat + rank * 0.2,
+        hp: 31, maxHp: 182, armor: 19, fireRate: 2, critChance: 0.4, critDamage: 2.3,
+        voidWeaponPassive: bonus.signaturePassive.effectId, voidWeaponStatBonusesApplied: true
+      };
+      for (let i = 0; i < 3; i++) {
+        applyVoidWeaponStats(legacy, bonus, { restoring: true });
+        assert.ok(Math.abs(legacy.damage - (14 + pct / 10)) < 1e-9, id);
+        assert.deepEqual([legacy.hp, legacy.maxHp, legacy.armor, legacy.fireRate, legacy.critChance, legacy.critDamage], [31, 182, 19, 2, 0.4, 2.3]);
+      }
+      const uninitialized = { damage: 14, hp: 31, maxHp: 100 };
+      applyVoidWeaponStats(uninitialized, bonus, { restoring: true });
+      assert.ok(Math.abs(uninitialized.damage - (14 + pct / 10)) < 1e-9);
+      assert.equal(uninitialized.hp, 31);
+    }
+  }
 });

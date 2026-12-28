@@ -3,6 +3,9 @@ import { voidWeapons, VOID_WEAPON_BY_ID } from '../data/voidWeapons.js?v=2';
 import { companions, COMPANION_BY_ID } from '../data/companions.js';
 import { grantCompanion, normalizeCompanionSave } from './companions.js';
 
+export const MAX_VOID_WEAPON_REFINEMENT = 5;
+export const BASE_ATK = 10;
+
 export const VOID_WEAPON_SAVE_DEFAULTS = Object.freeze({
   voidWeaponInventory: {},
   voidWeaponRefinements: {},
@@ -44,7 +47,7 @@ export function normalizeVoidWeaponSave(saveData = {}) {
   for (const [id, level] of Object.entries(refinements)) {
     if (Object.prototype.hasOwnProperty.call(VOID_WEAPON_BY_ID, id)) {
       const safeLevel = Math.floor(Number(level));
-      if (Number.isFinite(safeLevel) && safeLevel > 0) normalized.voidWeaponRefinements[id] = Math.min(5, safeLevel);
+      if (Number.isFinite(safeLevel) && safeLevel > 0) normalized.voidWeaponRefinements[id] = Math.min(MAX_VOID_WEAPON_REFINEMENT, safeLevel);
     }
   }
 
@@ -105,35 +108,38 @@ function withPassiveRank(weapon, rank = 1) {
 
 export function getVoidWeapon(weaponId, refinementLevel = 0) {
   const weapon = VOID_WEAPON_BY_ID[weaponId] || null;
-  const rank = Math.max(1, Math.min(5, Math.floor(Number(refinementLevel) || 1)));
+  const rank = Math.max(1, Math.min(MAX_VOID_WEAPON_REFINEMENT, Math.floor(Number(refinementLevel) || 1)));
   return withPassiveRank(weapon, rank);
+}
+
+// Resolve the card and the equipped stats together. Only a mismatched
+// signature loses its passive. General passives work on every core.
+function resolveWeapon(weapon, refinementLevel, active = true) {
+  const refinement = refinementLevel * 0.02;
+  const passive = active ? getVoidWeapon(weapon.id, refinementLevel).passive : null;
+  const statBonus = passive?.values?.[passive.rank - 1] || 0;
+  const bonus = key => passive?.statKey === key ? statBonus : 0;
+  const stats = {
+    atkFlat: (weapon.stats.atkFlat ?? (weapon.stats.atkPct || 0) * BASE_ATK) + refinement * BASE_ATK + bonus('atkFlat') * BASE_ATK,
+    hpPct: weapon.stats.hpPct + refinement + bonus('hpPct'),
+    armorPct: weapon.stats.armorPct + refinement,
+    critChance: bonus('critChance'),
+    critDamage: bonus('critDamage'),
+    fireRate: bonus('fireRate'),
+    damage: bonus('damage')
+  };
+  return { stats, passive: passive ? { ...passive, statBonus } : null, refinementLevel };
 }
 
 export function getOwnedVoidWeapons(saveData) {
   const safe = normalizeVoidWeaponSave(saveData);
   return voidWeapons
     .filter(weapon => safe.voidWeaponInventory[weapon.id] > 0)
-    .map(weapon => {
-      const refinementLevel = safe.voidWeaponRefinements[weapon.id] || 0;
-      const refinementBonus = refinementLevel * 0.02;
-      const passiveRank = Math.max(1, Math.min(5, refinementLevel || 1));
-      const passiveStatBonus = weapon.passive?.values?.[passiveRank - 1] || 0;
-      return {
-        ...weapon,
-        stats: {
-          atkFlat: (weapon.stats.atkFlat ?? (weapon.stats.atkPct || 0) * 10) + refinementBonus * 10 + (weapon.passive?.statKey === 'atkFlat' ? passiveStatBonus * 10 : 0),
-          hpPct: weapon.stats.hpPct + (weapon.stats.hpPct > 0 ? refinementBonus : 0) + (weapon.passive?.statKey === 'hpPct' ? passiveStatBonus : 0),
-          armorPct: weapon.stats.armorPct + refinementBonus,
-          critChance: weapon.passive?.statKey === 'critChance' ? passiveStatBonus : 0,
-          critDamage: weapon.passive?.statKey === 'critDamage' ? passiveStatBonus : 0,
-          fireRate: weapon.passive?.statKey === 'fireRate' ? passiveStatBonus : 0,
-          damage: weapon.passive?.statKey === 'damage' ? passiveStatBonus : 0
-        },
-        passive: { ...withPassiveRank(weapon, passiveRank).passive, statBonus: passiveStatBonus },
-        refinementLevel,
-        copies: safe.voidWeaponInventory[weapon.id]
-      };
-    });
+    .map(weapon => ({
+      ...weapon,
+      ...resolveWeapon(weapon, safe.voidWeaponRefinements[weapon.id] || 0),
+      copies: safe.voidWeaponInventory[weapon.id]
+    }));
 }
 
 export function grantVoidWeapon(saveData, weaponId, copies = 1) {
@@ -144,10 +150,11 @@ export function grantVoidWeapon(saveData, weaponId, copies = 1) {
   }
   const existingCopies = safe.voidWeaponInventory[weaponId] || 0;
   const refinementLevel = safe.voidWeaponRefinements[weaponId] || 0;
-  const totalCopyProgress = existingCopies + refinementLevel;
   const conversionRate = VOID_WEAPON_BY_ID[weaponId].rarity === 'legendary' ? 250 : VOID_WEAPON_BY_ID[weaponId].rarity === 'unique' ? 150 : 100;
-  // Refinement consumes duplicate copies, so include refinement ranks in the five-copy threshold.
-  const remainingCapacity = Math.max(0, 5 - totalCopyProgress);
+  // One copy stays equipped. Five more are consumed to reach R5.
+  // Keep at most five in inventory, converting only surplus duplicates.
+  const copyLimit = Math.min(5, 1 + MAX_VOID_WEAPON_REFINEMENT - refinementLevel);
+  const remainingCapacity = Math.max(0, copyLimit - existingCopies);
   const storedCopies = Math.min(amount, remainingCapacity);
   const convertedCopies = Math.max(0, amount - storedCopies);
   safe.voidWeaponInventory[weaponId] = existingCopies + storedCopies;
@@ -179,8 +186,6 @@ export function unequipVoidWeapon(saveData, coreId) {
   return { saveData: safe, unequipped: true, coreId };
 }
 
-export const MAX_VOID_WEAPON_REFINEMENT = 5;
-
 /** Consume one duplicate copy to permanently refine a weapon, up to rank V. */
 export function refineVoidWeapon(saveData, weaponId) {
   const safe = normalizeVoidWeaponSave(saveData);
@@ -199,25 +204,33 @@ export function getVoidWeaponBonuses(saveData, coreId) {
   const weaponId = safe.equippedVoidWeapons[coreId];
   const weapon = weaponId ? VOID_WEAPON_BY_ID[weaponId] : null;
   if (!weapon) return { weapon: null, stats: { atkFlat: 0, hpPct: 0, armorPct: 0, critChance: 0, critDamage: 0, fireRate: 0, damage: 0 }, signaturePassive: null, refinementLevel: 0 };
-  const refinementLevel = safe.voidWeaponRefinements[weaponId] || 0;
-  const refinementBonus = refinementLevel * 0.02;
-  const passive = weapon.category === 'general' || weapon.signatureCoreId === coreId ? weapon.passive : null;
-  const passiveRank = Math.max(1, Math.min(5, refinementLevel || 1));
-  const passiveStatBonus = passive?.values?.[passiveRank - 1] || 0;
-  return {
-    weapon,
-    stats: {
-      atkFlat: (weapon.stats.atkFlat ?? (weapon.stats.atkPct || 0) * 10) + refinementBonus * 10,
-      hpPct: weapon.stats.hpPct + refinementBonus + (passive?.statKey === 'hpPct' ? passiveStatBonus : 0),
-      armorPct: weapon.stats.armorPct + refinementBonus,
-      critChance: passive?.statKey === 'critChance' ? passiveStatBonus : 0,
-      critDamage: passive?.statKey === 'critDamage' ? passiveStatBonus : 0,
-      fireRate: passive?.statKey === 'fireRate' ? passiveStatBonus : 0,
-      damage: passive?.statKey === 'damage' ? passiveStatBonus : 0
-    },
-    signaturePassive: passive ? { ...withPassiveRank(weapon, passiveRank).passive, statBonus: passiveStatBonus } : null,
-    refinementLevel
-  };
+  const active = weapon.category === 'general' || weapon.signatureCoreId === coreId;
+  const { stats, passive, refinementLevel } = resolveWeapon(weapon, safe.voidWeaponRefinements[weaponId] || 0, active);
+  return { weapon, stats, signaturePassive: passive, refinementLevel };
+}
+
+// Fresh runs reset their base stats. A restored player already contains all
+// permanent bonuses, except for older checkpoints made before passive ATK.
+export function applyVoidWeaponStats(player, bonuses, { restoring = false } = {}) {
+  const { stats, signaturePassive: passive, refinementLevel } = bonuses;
+  if (!restoring || !player.voidWeaponStatBonusesApplied) {
+    player.damage += stats.atkFlat + stats.damage;
+    player.critChance = Math.min(.95, (player.critChance || 0) + stats.critChance);
+    player.critDamage = (player.critDamage ?? 1.8) + stats.critDamage;
+    player.fireRate = (player.fireRate ?? 1) * (1 + stats.fireRate);
+    player.maxHp = Math.round((player.maxHp ?? 100) * (1 + stats.hpPct));
+    player.hp = restoring ? Math.min(player.hp ?? player.maxHp, player.maxHp) : player.maxHp;
+    player.armor = Math.round((player.armor || 0) * (1 + stats.armorPct));
+  } else if (!player.voidWeaponPassiveAtkApplied && passive?.statKey === 'atkFlat' &&
+             player.voidWeaponPassive === passive.effectId) {
+    player.damage += passive.statBonus * BASE_ATK;
+  }
+  player.voidWeaponStatBonusesApplied = true;
+  player.voidWeaponPassiveAtkApplied = true;
+  player.voidWeaponPassive = passive?.effectId || null;
+  player.voidWeaponRefinementLevel = refinementLevel;
+  player.voidWeaponRank = passive?.rank || 0;
+  player.voidWeaponDamageBonus = stats.damage;
 }
 
 export function claimVoidWeaponMilestone(saveData, worldId, roomNumber) {
