@@ -41,7 +41,16 @@ function drawCompanionCombat(ctx){
  const now=performance.now()*.001,position=companionWorldPosition(now),x=position.x,y=position.y,pulse=.5+.5*Math.sin(now*4);
  ctx.save();ctx.translate(x,y);ctx.scale(.5,.5);ctx.translate(-x,-y);
  if(c.id==='solace'){ctx.translate(x,y);ctx.scale(2,2);ctx.translate(-x,-y);}
- if(c.id==='ruin'){
+ // Keep the inventory silhouette visible in orbit. The procedural bodies
+ // below are also used when the icon sheet fails to load.
+ const size=c.id==='solace'?26:38;
+ const breath=reducedMotion.matches?1:1+.07*pulse;
+ if(coreMedia.icons){
+  ctx.save();
+  ctx.imageSmoothingEnabled=true;
+  drawIcon(ctx,c.id,x,y,size*breath);
+  ctx.restore();
+ }else if(c.id==='ruin'){
   // Ruin: a predatory void relic, with a jagged crown, orbiting blades, and a glaring core.
   ctx.globalAlpha=.22+pulse*.18;ctx.fillStyle='#7e43ff';ctx.shadowColor='#b68aff';ctx.shadowBlur=30;
   ctx.beginPath();ctx.arc(x,y,17+pulse*2,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;

@@ -1,4 +1,4 @@
-import {drawFrame, frameNumber, frames} from './pixelSprites.js';
+import {coreFrames, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=2';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal){
@@ -105,16 +105,16 @@ export class CombatVisuals {
  drawHits(ctx){
   if(!this.count)return;
   ctx.save();
-  ctx.imageSmoothingEnabled=false;
   ctx.shadowBlur=0;
   for(let i=0;i<this.count;i++){
    const e=this.pool[i], u=e.age/e.life;
    const size=e.size*(this.reduced ? .64 : 1);
    ctx.save();
    ctx.translate(e.x,e.y);
-   ctx.globalAlpha=(1-u*u)*(this.reduced ? .38 : e.cast ? .73 : .96);
+   ctx.imageSmoothingEnabled=size<e.image.height;
+   ctx.globalAlpha*=(1-u*u)*(this.reduced ? .38 : e.cast ? .79 : .96);
    if(!this.reduced)ctx.rotate(e.angle+u*(e.cast ? .78 : .32));
-   drawFrame(ctx,e.image,this.reduced ? 3 : Math.min(frames-1,Math.floor(u*frames)),-size/2,-size/2,size);
+   drawFrame(ctx,e.image,this.reduced ? 3 : Math.min(effectFrames-1,Math.floor(u*effectFrames)),-size/2,-size/2,size);
    ctx.restore();
   }
   ctx.restore();
@@ -123,50 +123,49 @@ export class CombatVisuals {
  drawBody(ctx,sprite,core,radius,dashing){
   ctx.save();
   ctx.shadowBlur=0;
-  ctx.imageSmoothingEnabled=false;
+  ctx.imageSmoothingEnabled=true;
   const t=this.time;
   if(!this.reduced){
    const energy=this.kick+(dashing ? .64 : 0);
    const flutter=core.id==='flash'?7:core.id==='ember'?5:3;
    const strength=.5+.5*Math.sin(t*flutter);
-   const halo=this.effects?.get(core.id)?.hit;
-   if(halo){
-    const extent=radius*(1.44+.24*strength+energy*.45);
+   // Leave the facets clear at rest. A cast or dash releases two short
+   // arcs outside the jewel, shrinking as the impulse dissipates.
+   if(energy>.025){
     ctx.save();
-    ctx.rotate(t*(core.id==='vengeance'?-.88:.42));
-    ctx.globalAlpha*=.23+.11*strength+.2*energy;
-    drawFrame(ctx,halo,4,-extent,-extent,extent*2);
+    ctx.strokeStyle=core.color;
+    ctx.lineWidth=1;
+    ctx.globalAlpha*=Math.min(.78,energy*.67);
+    for(let i=0;i<2;i++){
+     const a=t*2+i*Math.PI;
+     ctx.beginPath();
+     ctx.arc(0,0,radius*(1.1+energy*.23),a,a+1.1*energy);
+     ctx.stroke();
+    }
     ctx.restore();
-   }
-   // The sparks trace a tilted ellipse behind the core.
-   ctx.fillStyle=core.color;
-   for(let i=0;i<3;i++){
-    const phase=t*(2.5+this.speed)+i*tau/3;
-    const x=radius*1.18*Math.cos(phase), y=radius*.78*Math.sin(phase)-x*.33;
-    const r=.95+.32*Math.sin(phase);
-    ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();
    }
    ctx.rotate(angleFor(core.id,t)+.23*this.bank);
    radius*=1+.036*(strength-.5)+.095*energy;
   }
-  drawFrame(ctx,sprite,frameNumber(t,12,this.reduced),-radius,-radius,radius*2);
+  drawFrame(ctx,sprite,frameNumber(t,16,this.reduced,coreFrames),-radius,-radius,radius*2);
   ctx.restore();
  }
 
  // Place the bright leading edge at the projectile's real position. The
  // longer side of each transparent tile trails behind the velocity vector.
  drawShot(ctx,id,x,y,dx,dy,width,opacity=1){
-  const sprite=this.effects?.get(id)?.shot;
-  if(!sprite)return false;
+  const effect=this.effects?.get(id);
+  if(!effect?.shot)return false;
+  const sprite=effect.shot;
   ctx.save();
   ctx.translate(x,y);
   ctx.rotate(Math.atan2(dy,dx));
-  ctx.imageSmoothingEnabled=false;
+  ctx.imageSmoothingEnabled=width<sprite.height;
   ctx.shadowBlur=0;
   ctx.globalAlpha*=opacity;
   const shimmer=this.reduced ? 1 : 1+.055*Math.sin(this.time*19+x*.017);
   const h=width*shimmer;
-  drawFrame(ctx,sprite,frameNumber(this.time,20,this.reduced),-width*.76,-h*.5,width,h);
+  drawFrame(ctx,sprite,frameNumber(this.time,24,this.reduced,effectFrames),-width*effect.anchor,-h*.5,width,h);
   ctx.restore();
   return true;
  }
@@ -174,12 +173,12 @@ export class CombatVisuals {
  projectile(ctx,b,cubeSizeBonus=0){
   const id=projectileCore(b);
   if(!id)return false;
-  const size=id==='vengeance'?Math.max(19,b.r*3.2):18+b.r*2.5;
+  const size=id==='vengeance'?Math.max(25,b.r*3.6):22+b.r*2.8;
   if(id!=='elemental')return this.drawShot(ctx,id,b.x,b.y,b.vx,b.vy,size);
   // Prism shots share a tail, but the crystal tip identifies each rolled element.
   const scale=1+Math.min(.25,cubeSizeBonus);
   if(!this.drawShot(ctx,id,b.x,b.y,b.vx,b.vy,size*scale))return false;
-  const r=b.r*scale*.8;
+  const r=b.r*scale*.55;
   ctx.save();
   ctx.translate(b.x,b.y);
   ctx.rotate(Math.PI/4);

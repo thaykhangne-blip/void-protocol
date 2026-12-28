@@ -1,6 +1,7 @@
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=3';
-import { CombatVisuals, arenaCursor } from './systems/combatVisuals.js?v=2';
-import {buildWell, drawFrame, frameNumber} from './systems/pixelSprites.js';
+import {createIconSet} from './ui/icons.js';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=4';
+import { CombatVisuals, arenaCursor } from './systems/combatVisuals.js?v=3';
+import {buildWell, coreFrames, drawFrame, frameNumber} from './systems/pixelSprites.js?v=2';
 import { canvasSize, shouldSimulate, shouldPaint } from './systems/framePolicy.js';
 import { worlds, tutorialWorld, tutorialTips } from './data/worlds.js';
 import { cores, elements } from './data/cores.js';
@@ -24,6 +25,8 @@ const coreMedia = await preloadCoreMedia({
  sounds: document.getElementById('coreSounds').href,
  effects: document.getElementById('combatAtlas').href,
  drones: document.getElementById('droneAtlas').href,
+ items: document.getElementById('itemAtlas').href,
+ icons: document.getElementById('iconAtlas').href,
  bosses: document.getElementById('bossAtlas').href,
  worlds: document.getElementById('worldAtlas').href,
  horizon: document.getElementById('titleArt').href
@@ -37,6 +40,7 @@ const c=document.getElementById('game'),ctx=c.getContext('2d');
 const $=id=>document.getElementById(id);
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const combatVisuals=new CombatVisuals(coreMedia.effects);
+const {icon,itemIcon,perkIcon,abilityIcon,drawIcon}=createIconSet(coreMedia);
 let W,H,canvasDirty=true;
 
 function resizeGameCanvas(){
