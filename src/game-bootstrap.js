@@ -1,16 +1,16 @@
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js';
-import {createIconSet} from './ui/icons.js';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=6';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=6';
-import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abilitySprites.js?v=2';
+import {createIconSet} from './ui/icons.js?v=2';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=7';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=7';
+import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abilitySprites.js?v=3';
 import {buildCompanionSprites, drawCompanionEffects} from './systems/companionSprites.js';
-import {buildWell, coreFrames, drawFrame, frameNumber} from './systems/pixelSprites.js?v=2';
+import {buildWell, coreFrames, drawFrame, frameNumber} from './systems/pixelSprites.js?v=3';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
 import { worlds, tutorialWorld, tutorialTips } from './data/worlds.js?v=2';
-import { cores, elements } from './data/cores.js';
-import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY } from './data/perks.js';
+import { cores, elements } from './data/cores.js?v=2';
+import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY } from './data/perks.js?v=2';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
 import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene } from './data/story.js';
@@ -29,6 +29,7 @@ const coreMedia = await preloadCoreMedia({
  art: document.getElementById('coreAtlas').href,
  sounds: document.getElementById('coreSounds').href,
  effects: document.getElementById('combatAtlas').href,
+ abilities: document.getElementById('abilityAtlas').href,
  casts: document.getElementById('castAtlas').href,
  hazards: document.getElementById('hazardAtlas').href,
  drones: document.getElementById('droneAtlas').href,
@@ -49,7 +50,7 @@ const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const combatVisuals=new CombatVisuals(coreMedia.effects,buildGlows(cores));
 const abilitySprites=buildAbilitySprites(cores,coreMedia.casts);
 const companionSprites=buildCompanionSprites();
-const {icon,itemIcon,perkIcon,abilityIcon,drawIcon}=createIconSet(coreMedia);
+const {icon,itemIcon,perkIcon,abilityIcon,evolutionIcon,drawIcon}=createIconSet(coreMedia);
 let W,H,canvasDirty=true,uiScale=1;
 
 function resizeGameCanvas(){

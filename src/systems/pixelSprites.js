@@ -2,7 +2,7 @@
 // The game loop only selects source rectangles. Downsample small moving sprites during preload.
 export const frames = 8;
 const turn = Math.PI*2;
-const colors = ['#ff7628','#65edff','#ffdf38','#73f251','#ff7bd9','#ff304b','#ffc1ea','#ffd472'];
+const colors = ['#ff7628','#65edff','#ffdf38','#73f251','#ff7bd9','#ff304b','#ffc1ea','#ede3a0'];
 
 function surface(width,height){
  const c=document.createElement('canvas');
@@ -95,17 +95,19 @@ function coreFrame(g,base,k,t){
   g.drawImage(base,0,0);
  }
  // A narrow moving reflection follows the facets, never crossing empty space.
- g.save();
- g.globalCompositeOperation='source-atop';
- const sweep=Math.round(190*t/turn)-16;
- const reflection=g.createLinearGradient(sweep-8,0,sweep+6.4,4.8);
- reflection.addColorStop(0,'#fffbe500');
- reflection.addColorStop(.5,'#fffbe5');
- reflection.addColorStop(1,'#fffbe500');
- g.fillStyle=reflection;
- g.globalAlpha=k===7?.08:.22;
- g.fillRect(0,0,128,128);
- g.restore();
+ if(k!==7){
+  g.save();
+  g.globalCompositeOperation='source-atop';
+  const sweep=Math.round(190*t/turn)-16;
+  const reflection=g.createLinearGradient(sweep-8,0,sweep+6.4,4.8);
+  reflection.addColorStop(0,'#fffbe500');
+  reflection.addColorStop(.5,'#fffbe5');
+  reflection.addColorStop(1,'#fffbe500');
+  g.fillStyle=reflection;
+  g.globalAlpha=.22;
+  g.fillRect(0,0,128,128);
+  g.restore();
+ }
 
  if(k===0){
   for(let n=0;n<4;n++){
@@ -155,12 +157,17 @@ function coreFrame(g,base,k,t){
   shine(g,64,111,'#ffc5fa',3+2.5*wave);
   shine(g,64,59,accent,4-3*wave);
  }else{
-  // Trace both inclined rings, with the far halves occulted by the void.
-  for(const side of [-1,1]){
-   const angle=side*t+.55;
-   const x=52*Math.cos(angle),y=12*Math.sin(angle);
-   if(y<0&&Math.abs(x)<27)continue;
-   shine(g,64+x*.84-side*y*.54,64+side*x*.54+y*.84,'#ffe599',4+y*.16);
+  // Aether's black center stays dark as the foreground disk rotates.
+  for(let i=0;i<8;i++){
+   const a=t*(i%2?1:2)+i*turn/8;
+   const x=53*Math.cos(a),y=7*Math.sin(a);
+   if(y<0&&Math.abs(x)<32)continue;
+   shine(g,64+x,79+y-.13*x,'#ffeeb0',2.7+.9*Math.sin(t+i));
+  }
+  for(let i=0;i<12;i++){
+   const phase=(t/turn+i/12)%1;
+   const a=i*2.4+phase*2.7,r=55-19*phase;
+   pixel(g,64+Math.cos(a)*r,64+Math.sin(a)*r,i%3?'#c3b15d':'#fffde4',i%4?1:2);
   }
  }
 }
@@ -204,7 +211,8 @@ export function buildEffects(image,index){
    const y=40+(n%2?-1:1)*(4+u*8+Math.cos(t+n)*3);
    shine(g,head-u*51,y,color,2*Math.sin(u*Math.PI));
   }
-  shine(g,head,40,'#fffade',1.7+1.6*Math.sin(t));
+  if(index===7)shine(g,head+7*Math.cos(t),40+7*Math.sin(t),color,2.3);
+  else shine(g,head,40,'#fffade',1.7+1.6*Math.sin(t));
  },effectFrames);
  const hit=strip(80,(g,i)=>{
   const u=i/(effectFrames-1);
@@ -213,7 +221,7 @@ export function buildEffects(image,index){
   const offset=40-size/2;
   g.imageSmoothingEnabled=true;
   g.drawImage(impact,offset,offset,size,size);
-  if(i<4)shine(g,40,40,'#fff6cb',8-i);
+  if(i<4&&index!==7)shine(g,40,40,'#fff6cb',8-i);
   if(i>=3){
    const edge=(u-.2)*53;
    const fade=g.createRadialGradient(40,40,0,40,40,edge+6);

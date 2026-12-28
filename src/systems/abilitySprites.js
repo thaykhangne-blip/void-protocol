@@ -1,4 +1,4 @@
-import {coreSlots} from './coreMedia.js?v=6';
+import {coreSlots} from './coreMedia.js?v=7';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.
@@ -221,7 +221,6 @@ function emblem(g,s,id,size,t,alpha,lift){
   case 'elemental': angle=t*1.45;break;
   case 'vengeance': y=-lift*.52;break;
   case 'remielle': y=-lift*.72;break;
-  case 'nova': angle=-t*2.6;break;
  }
  stamp(g,s,false,0,y,size,angle,alpha);
 }
@@ -296,12 +295,6 @@ function wave(g,s,id,u,r,large,vfx,second=false){
     rotation=lane*2+Math.sin(7*v+i);
     size*=.8;
     break;
-   case 'nova':
-    a-=v*3;
-    d*=1-.88*v;
-    x=Math.cos(a)*d;y=Math.sin(a)*d;rotation=a+.75;
-    size*=1.34;
-    break;
   }
   if(!second&&i%2===0)vfx.glow(g,id,x,y,size*1.43,size*1.43,fade*.56);
   if(large&&i%2===0)stamp(g,s,true,x*.88,y*.88,size*.94,rotation-.14,fade*.34);
@@ -340,6 +333,103 @@ function release(g,s,id,u,r,large,vfx){
  if(u<.32)glint(g,0,0,(1-u/.32)*(large?36:14),s.color);
 }
 
+// Aether uses one inclined disk with a dark center. Material on inner orbits
+// travels faster. Particles brighten on the approaching side and disappear
+// behind the shadow before crossing the front of the disk.
+const paleGold='#f2e6a8';
+function accretion(g,r,t,alpha,streams){
+ g.save();
+ g.rotate(-.15+.09*Math.sin(t*.82));
+ for(let i=0;i<streams;i++){
+  const distance=1.3+i*.31;
+  const rate=6.2/Math.pow(distance,1.5);
+  const a=i*goldenAngle+t*rate;
+  const major=r*distance,minor=major*.175;
+  const band=r*(.2+.035*i);
+  const x=major*Math.cos(a),y=minor*Math.sin(a)+band;
+  const opacity=alpha*(.67+.28*Math.cos(a));
+  g.globalAlpha=opacity;
+  g.lineWidth=Math.max(1,r*.075);
+  g.strokeStyle=i%2?paleGold:'#c9ad61';
+  g.beginPath();
+  // Clip the rear arc so the actual horizon remains opaque.
+  const gap=Math.acos(1/distance);
+  g.ellipse(0,band,major,minor,0,-gap,Math.PI+gap);
+  g.stroke();
+  if(Math.sin(a)<0&&Math.abs(x)<r)continue;
+  for(let j=0;j<11;j++){
+   const b=a-j*.036,px=major*Math.cos(b),py=band+minor*Math.sin(b);
+   if(Math.sin(b)<0&&Math.abs(px)<r)break;
+   g.globalAlpha=opacity*(1-j/11);
+   g.fillStyle=j<4?'#fffdeb':paleGold;
+   g.fillRect(Math.round(px),Math.round(py),Math.max(2,r*.11),2);
+  }
+  if(i%3===0)glint(g,x,y,3,'#fff6b0');
+ }
+ g.restore();
+}
+
+function horizon(g,s,r,t,alpha,streams){
+ // The eclipse tile has a black center 38% of its width.
+ stamp(g,s,true,0,0,r*5.2,t*.17,alpha);
+ accretion(g,r,t,alpha,streams);
+}
+
+function infall(g,t,outer,inner,count,opacity){
+ g.save();
+ for(let i=0;i<count;i++){
+  const age=(i*.618+t*(.31+i%4*.047))%1;
+  const distance=outer-(outer-inner)*age*age;
+  const speed=1+age*age*6;
+  const a=i*goldenAngle+age*(2+age*age*2);
+  const fade=Math.sin(age*Math.PI)*opacity;
+  for(let j=0;j<4;j++){
+   const b=a-j*.013*speed,d=distance+j*age*1.5;
+   g.globalAlpha=fade*(1-j*.24);
+   g.fillStyle=j?'#d5b567':'#fffbe0';
+   g.fillRect(Math.round(Math.cos(b)*d),Math.round(Math.sin(b)*d),i%3?2:3,2);
+  }
+ }
+ g.restore();
+}
+
+function chargeSun(g,s,u,scale){
+ const t=1.7*u,opening=ease(u*2.4),pinch=ease((u-.8)*5);
+ const r=scale*(10+44*opening)*(1-.78*pinch);
+ stamp(g,s,false,0,0,r*7.3,-t*.96,.52*opening);
+ stamp(g,s,false,0,0,r*5.4,t*.57,.35*opening);
+ infall(g,t+u*u,scale*327,r,48,opening);
+ horizon(g,s,r,t*1.4,opening,10);
+ // Launch opposed, needle-thin jets from the poles as the disk compresses.
+ g.save();
+ g.rotate(-.15+.09*Math.sin(t*.82));
+ for(let i=0;i<18;i++){
+  const v=(u*3+i*.21)%1;
+  const x=Math.sin(i*2.1)*(1+v*v*12)*scale;
+  const y=(i%2?1:-1)*(r+v*scale*(85+130*u));
+  g.globalAlpha=opening*(1-v);
+  g.fillStyle=i%3?'#fff8c8':'#bb9f4c';
+  g.fillRect(Math.round(x),Math.round(y),2,scale*(7+14*pinch));
+ }
+ g.restore();
+}
+
+function releaseSun(g,s,u,r,large,vfx){
+ const radius=large?61:30,fade=clamp((1-u)*1.8);
+ const d=radius*(.37+ease(u*4))*(1-u*.55);
+ vfx.glow(g,'nova',0,0,d*8,d*6,.65*fade);
+ const front=r*ease(u);
+ rim(g,front,paleGold,large?2:1,fade*.63);
+ if(large){
+  rim(g,front*.94,'#d4c37b',1,.43*fade);
+  sparks(g,s,u,r,32,false);
+  infall(g,u*2,r,d,33,fade);
+  stamp(g,s,false,0,0,front*1.28,u*2.35,fade*.47);
+ }
+ stamp(g,s,false,0,0,front*1.82,-u*2,fade*.47);
+ horizon(g,s,d,u*3,fade,large?11:6);
+}
+
 function gravity(g,s,p,fx,t,reduced){
  const sun=fx.type==='aetherBlackSun';
  const collapse=fx.type==='aetherCollapse';
@@ -349,19 +439,34 @@ function gravity(g,s,p,fx,t,reduced){
  g.save();
  g.translate(fx.x-p.x,fx.y-p.y);
  if(collapse){
-  const u=1-fx.life/fx.max;
-  stamp(g,s,false,0,0,r*(reduced?1:2*(1-u)),reduced?0:-6*u,1-u);
-  if(!reduced)sparks(g,s,u,r,24,false);
- }else{
-  rim(g,r,'#e1a3ff',1.5,.52);
-  stamp(g,s,false,0,0,r*1.9,-t*(sun?1.8:1.12),sun?.65:.51);
+  const u=clamp(1-fx.life/fx.max);
+  const shrink=1-ease(u*2.5);
+  stamp(g,s,false,0,0,r*(reduced?1:.15+shrink*1.77),reduced?0:-u*4,1-u);
   if(!reduced){
-   for(let i=0;i<7;i++){
-    const v=(t*.6+i/7)%1,a=i*goldenAngle-v*4;
-    const d=r*(1-v);
-    stamp(g,s,true,Math.cos(a)*d,Math.sin(a)*d,r*.46,a+.8,Math.sin(Math.PI*v)*.8);
+   const shock=clamp((u-.22)/.78);
+   stamp(g,s,true,0,0,Math.min(300,r)*(shrink+.9*ease(shock)),u,.9*(1-shock));
+   if(shock>0){
+    const size=r*ease(shock);
+    rim(g,size,'#fffbe1',2,1-shock);
+    sparks(g,s,shock,r,32,false);
    }
   }
+ }else{
+  // The quiet edge always marks the true capture radius, even when moving.
+  const moving=fx.phase==='moving';
+  const power=sun?Math.min(1,(fx.capturedEnemies?.size||0)/10):0;
+  const disk=sun?42+power*9:moving?28:20;
+  const phase=t*(moving?1.8:sun?1.2:.78);
+  rim(g,r,paleGold,1.35,.46);
+  stamp(g,s,false,0,0,r*1.96,-phase,sun?.32:.39);
+  if(!reduced){
+   infall(g,phase,r,disk,sun?44:23,.83);
+   for(let i=0;i<6;i++){
+    const a=phase*.34+i*tau/6;
+    glint(g,Math.cos(a)*r,Math.sin(a)*r,2,paleGold);
+   }
+  }
+  horizon(g,s,disk,phase,sun?.95:.85,sun?10:6);
  }
  g.restore();
 }
@@ -443,17 +548,22 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
  g.translate(p.x,p.y);
  lingering(g,s,id,p,reduced?0:v.time,reduced,fxs);
  if(reduced){
-  if(cinematic||q<1||e<1)stamp(g,s,false,0,-25,cinematic||q<1?126:90,0,cinematic ? .55 : .72*(1-Math.min(e,q)));
+  if(cinematic||q<1||e<1)stamp(g,s,id==='nova'&&!!cinematic,0,-25,cinematic||q<1?126:90,0,cinematic ? .55 : .72*(1-Math.min(e,q)));
  }else if(cinematic){
   const u=clamp(1-cinematic.timer/cinematic.duration);
   const diameter=scale*(195+180*ease(u*2)+20*Math.sin(15*u));
   v.glow(g,id,0,0,diameter,diameter,clamp(u*4)*.73);
-  charge(g,s,id,u,scale);
+  if(id==='nova')chargeSun(g,s,u,scale);
+  else charge(g,s,id,u,scale);
  }else{
-  if(e<1)release(g,s,id,e,id==='ember'?emberRadius(p):105,false,v);
+  if(e<1){
+   if(id==='nova')releaseSun(g,s,e,(142+(p.skillLevel||0)*10)*(1+(p.aetherWellRadiusBonus||0)),false,v);
+   else release(g,s,id,e,id==='ember'?emberRadius(p):105,false,v);
+  }
   if(q<1){
    g.translate(v.ultimateCast.x-p.x,v.ultimateCast.y-p.y);
-   release(g,s,id,q,v.ultimateCast.range,true,v);
+   if(id==='nova')releaseSun(g,s,q,v.ultimateCast.range,true,v);
+   else release(g,s,id,q,v.ultimateCast.range,true,v);
   }
  }
  g.restore();

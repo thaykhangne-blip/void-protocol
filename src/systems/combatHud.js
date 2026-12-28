@@ -7,9 +7,6 @@ const hud = Object.fromEntries([
 ].map(id => [id, $(id)]));
 hud.particlePanel.querySelector('.shard-glyph').innerHTML=icon('shards','⬡');
 hud.particlePanel.querySelector('.shield-glyph').innerHTML=icon('shield','◇');
-if(coreMedia.icons){
- hud.ultimateHud.querySelector('b').insertAdjacentHTML('afterbegin',icon('sun'));
-}
 let skillIconCore;
 const metricRows = Object.keys(roomCombatStats).map(key => ({
  key, value:$(key+'Value'), bar:$(key+'Bar')
@@ -150,9 +147,10 @@ function indicateUnavailable(button){
 }
 
 function renderAbilities(){
- if(coreMedia.icons&&core&&skillIconCore!==core.id){
+ if(core&&skillIconCore!==core.id){
   skillIconCore=core.id;
   hud.skillHud.querySelector('b').innerHTML=abilityIcon(core.id,2,'')+'E';
+  hud.ultimateHud.querySelector('b').innerHTML=abilityIcon(core.id,3,'')+'Q';
  }
  const cap = dashChargeCapacity(), charges = Math.min(cap,Math.max(0,player.dashCharges??1));
  const pips = '◆'.repeat(charges)+'◇'.repeat(cap-charges);

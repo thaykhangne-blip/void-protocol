@@ -118,7 +118,7 @@ test('all eight cores show E, Q charge and Q release even without the hit atlas'
  const sprites=buildAbilitySprites(cores);
  assert.equal(sprites.size,8);
  const draws=[],rings=[];
- const g={save(){},restore(){},translate(){},rotate(){},beginPath(){},stroke(){},moveTo(){},lineTo(){},fillRect(){},
+ const g={save(){},restore(){},translate(){},rotate(){},ellipse(){},beginPath(){},stroke(){},moveTo(){},lineTo(){},fillRect(){},
   drawImage(image){draws.push(image);},arc(x,y,r){rings.push(r);}};
  for(const {id} of cores){
   const v=new CombatVisuals(null);
@@ -163,6 +163,44 @@ test('Ember renders the damage radius including relic bonuses for the whole skil
  assert.equal(rings.length,2);
 });
 
+test('Aether keeps the capture boundary accurate as the disk grows and motion is reduced',()=>{
+ const sprites=buildAbilitySprites(cores,{});
+ const v=new CombatVisuals(null);
+ const p={...player,aetherBlackSunRadiusBonus:.25};
+ const fx={type:'aetherBlackSun',x:30,y:50,radius:200,life:4,max:10,capturedEnemies:new Set()};
+ function paint(reduced){
+  const rings=[],disk=[],rotations=[],moves=[];
+  const g={globalAlpha:1,save(){},restore(){},beginPath(){},stroke(){},fillRect(){},
+   translate(x,y){moves.push([x,y]);},rotate(a){rotations.push(a);},
+   drawImage(sheet,...args){assert.ok(args.every(Number.isFinite));},
+   ellipse(...args){assert.ok(args.every(Number.isFinite));disk.push(args[2]);},
+   arc(x,y,r){rings.push(r);}
+  };
+  v.advance(.15,p,reduced);
+  drawAbilities(g,sprites,'nova',p,v,null,[fx]);
+  return {rings,disk,rotations,moves};
+ }
+ const start=paint(false);
+ assert.deepEqual(start.rings,[250]);
+ assert.ok(start.disk[0]>0);
+ fx.capturedEnemies.add(1);
+ const growing=paint(false);
+ assert.ok(growing.disk[0]>start.disk[0]);
+ assert.deepEqual(growing.rings,start.rings);
+ assert.notDeepEqual(start.rotations,growing.rotations);
+ assert.deepEqual(paint(true),paint(true));
+ Object.assign(fx,{type:'aetherStasis',phase:'moving'});
+ const moving=paint(false);
+ assert.deepEqual(moving.rings,[200]);
+ assert.deepEqual(moving.moves[1],[30,40]);
+ Object.assign(fx,{type:'aetherCollapse',life:.35,max:.72});
+ const collapse=paint(false);
+ assert.equal(collapse.disk.length,0);
+ assert.ok(collapse.rings[0]>0&&collapse.rings[0]<=200);
+ fx.life=0;
+ assert.deepEqual(paint(false).rings,[]);
+});
+
 test('continuous normal attacks use animated elemental wakes with a bounded tile count',()=>{
  const draws=[];
  const ctx={save(){},restore(){},translate(){},rotate(){},fillRect(){},drawImage(...args){draws.push(args);}};
@@ -189,7 +227,7 @@ test('each core uses two distinct atlas cells and its own light for shots, beams
   globalAlpha:1,globalCompositeOperation:'source-over',
   save(){stack.push([this.globalAlpha,this.globalCompositeOperation]);},
   restore(){[this.globalAlpha,this.globalCompositeOperation]=stack.pop();},
-  translate(){},rotate(){},beginPath(){},moveTo(){},lineTo(){},fillRect(){},stroke(){},
+  translate(){},rotate(){},ellipse(){},arc(){},beginPath(){},moveTo(){},lineTo(){},fillRect(){},stroke(){},
   drawImage(image,...args){
    assert.ok(args.every(Number.isFinite));
    assert.ok(this.globalAlpha>=0&&this.globalAlpha<=1);
@@ -239,7 +277,7 @@ test('Frost traces its collision orbit and the Aether field follows its moving c
  const atlas={},sprites=buildAbilitySprites(cores,atlas),v=new CombatVisuals(null);
  const positions=[];
  const g={save(){},restore(){},translate(x,y){positions.push([x,y]);},rotate(){},
-  beginPath(){},arc(){},stroke(){},drawImage(){}};
+  beginPath(){},ellipse(){},arc(){},fillRect(){},stroke(){},drawImage(){}};
  v.advance(.2,player,true);
  drawAbilities(g,sprites,'frost',{...player,frostStormTimer:4,frostIcicleAngle:0},v);
  assert.equal(positions.length,7);
