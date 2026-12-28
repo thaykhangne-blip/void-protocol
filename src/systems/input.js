@@ -142,12 +142,14 @@ function setupInputHandlers(){
   const {x,y}=point(e);
   return portals.find(p=>Math.hypot(x-p.x,y-p.y)<=p.r+16);
  }
- function startEnabledMusic(){if(musicEnabled)startMusic();}
- document.addEventListener('pointerdown',startEnabledMusic);
- document.addEventListener('keydown',startEnabledMusic);
+ // A touch gesture can unlock audio on release. Keyboard and mouse can
+ // start immediately, including when the player only enabled effects.
+ document.addEventListener('pointerdown',audio.activate,true);
+ document.addEventListener('pointerup',audio.activate,true);
+ document.addEventListener('keydown',audio.activate,true);
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden)movement.clear();
-  else startEnabledMusic();
+  audio.update();
  });
  c.style.touchAction='none';
  c.addEventListener('pointermove',e=>{

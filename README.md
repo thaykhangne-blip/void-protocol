@@ -56,6 +56,12 @@ The game is still in beta. Things will break, balance will change, and some idea
 - **Take on tougher enemies and bosses.** Some rooms are a breather. Others are a reminder that the universe has a deeply personal issue with you.
 - **Follow the story.** The Story Archive lets you revisit transmissions and internal memos as the bigger picture comes together.
 
+## Sound
+
+Click, tap or press a key to start audio. Each world has its own synth theme. The music thins out between encounters and adds percussion and an extra pulse during boss fights. Listen for the rising chime when your ultimate is ready.
+
+Open **Settings** from the main menu or pause menu to adjust music and sound effects separately. Both levels and mute switches are saved in this browser. Switching tabs silences the game.
+
 ## Controls
 
 Move with **WASD** or drag on a touchscreen. Primary attacks fire automatically at targets in range.
@@ -141,6 +147,7 @@ The browser entry point is the generated `src/game.js` bundle. Edit the authored
 - `src/systems/campaign.js`: world/run setup, encounter flow, rooms, objectives, and portals
 - `src/systems/progression.js`: leveling, evolutions, perks, core setup, and upgrades
 - `src/ui/menus.js`: menus, codex, pause/settings screens, shops, and upgrade dialogs
-- `src/systems/runtime.js`: save/audio helpers, game updates, rendering, input, and tooltips
+- `src/systems/runtime.js`: save helpers, layout and startup
+- `src/systems/audio.js` and `src/systems/soundtrack.js`: imported Web Audio mixer, sound effects and adaptive world music
 
 After editing the source fragments, run `npm run build` to regenerate `src/game.js`. Run `npm run check` to rebuild and check the generated bundle and source files. The fragments share the existing runtime closure; this keeps current game-state behavior intact while making feature ownership clearer.
