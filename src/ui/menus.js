@@ -5,7 +5,7 @@
 function menuHeading(section,title,symbol,backId='',destination=''){
  const back=backId?`<button type="button" class="deck-back" id="${backId}" title="Back to ${destination} (Esc)" aria-label="Back to ${destination}">←</button>`:'';
  return `<div class="deck-heading">${back}<div class="deck-label"><div class="eyebrow">${section}</div><h2>${title}</h2></div>
-  <span class="deck-emblem" aria-hidden="true">${icon(symbol,'✦')}</span></div>`;
+  ${symbol?`<span class="deck-emblem" aria-hidden="true">${icon(symbol,'✦')}</span>`:''}</div>`;
 }
 
 function showModal(eyebrow,title,desc,choices){
@@ -14,7 +14,7 @@ function showModal(eyebrow,title,desc,choices){
  const upgrade=/CHOOSE AN UPGRADE|EVOLUTION/i.test(title+' '+eyebrow);
  const numbered=upgrade&&choices.length>1;
  m.className='modal choice-modal'+(upgrade?' upgrade-modal':'');
- m.innerHTML=menuHeading(eyebrow,title,upgrade?'star':'launch')+
+ m.innerHTML=menuHeading(eyebrow,title,upgrade?'star':null)+
   (desc?`<p class="choice-summary">${desc}</p>`:'')+
   '<div class="choices">'+choices.map((item,i)=>{
    const rare=PERK_RARITY[String(item.title||'').trim().toUpperCase()]==='rare';

@@ -2,7 +2,8 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js';
 import {createIconSet} from './ui/icons.js?v=3';
-import { createGameAudio, audioPreferences } from './systems/audio.js';
+import { createGameAudio, audioPreferences } from './systems/audio.js?v=2';
+import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js';
 import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=8';
 import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js';
 import { SignatureFx } from './systems/signatureFx.js';
@@ -56,6 +57,7 @@ const $=id=>document.getElementById(id);
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const combatVisuals=new CombatVisuals(coreMedia.effects,buildGlows(cores));
 const signatures=new SignatureFx(coreMedia.signatures,combatVisuals);
+const crystalSprites=buildCrystalSprites();
 const abilitySprites=buildAbilitySprites(cores,coreMedia.casts);
 const companionSprites=buildCompanionSprites();
 const {icon,itemIcon,perkIcon,abilityIcon,evolutionIcon,drawIcon}=createIconSet(coreMedia);
