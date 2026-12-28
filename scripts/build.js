@@ -20,6 +20,8 @@ const fragments = [
   'src/systems/combat.js',
   'src/systems/companionRuntime.js',
   'src/systems/trainingRun.js',
+  'src/systems/survivalRun.js',
+  'src/ui/survivalMenu.js',
   'src/systems/campaign.js',
   'src/systems/progression.js',
   'src/ui/menus.js',

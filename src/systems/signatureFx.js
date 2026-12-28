@@ -1,6 +1,6 @@
-import {drawCrimsonBlade} from './crimsonFx.js';
+import {drawCrimsonBlade} from './crimsonFx.js?v=2';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
-import {drawFrame, frameNumber, effectFrames} from './pixelSprites.js?v=7';
+import {drawFrame, frameNumber, effectFrames} from './pixelSprites.js?v=8';
 
 const weapons=new Map(voidWeapons.filter(w=>w.signatureCoreId).map(w=>[w.signatureCoreId,w]));
 const spectrum=['#ff6075','#ffa53e','#fff988','#8aff8d','#54efff','#65a4ff','#b385ff','#ff87d4'];

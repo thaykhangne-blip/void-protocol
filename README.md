@@ -56,6 +56,19 @@ The game is still in beta. Things will break, balance will change, and some idea
 - **Take on tougher enemies and bosses.** Some rooms are a breather. Others are a reminder that the universe has a deeply personal issue with you.
 - **Follow the story.** The Story Archive lets you revisit transmissions and internal memos as the bigger picture comes together.
 
+## Survival
+
+Choose **Survival** below Campaign to start an endless run with your unlocked cores and equipment. Waves last 30 seconds. Every third wave brings a Dread Warden. Collect XP and choose perks as usual. Repair Matrix triggers between waves.
+
+Earn 10 points per second and chain kills within four seconds for up to double points. Watch the radar for gold markers.
+
+- **Void Market** stays open for 18 seconds. Enter its ring and use **1–3** or tap an offer to spend shards. Combat continues while you shop.
+- **Rescue Beacon** awards 450 points, healing, energy and shards for holding the ring for four seconds.
+- **Salvage Drop** awards 200 points, shards and energy, and pulls in loose XP.
+- **Frenzy** speeds up the horde and doubles kill points.
+
+Survival keeps a separate browser checkpoint, high score, longest time and five recent results. Pause and choose **Save & Leave** to switch modes. Death closes only the active Survival run.
+
 ## Sound
 
 Click, tap or press a key to start audio. Each world has its own synth theme. The music thins out between encounters and adds percussion and an extra pulse during boss fights. Listen for the rising chime when your ultimate is ready.

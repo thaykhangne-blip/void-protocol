@@ -53,7 +53,7 @@ function handleGameKey(e){
   e.preventDefault();setCombatStatsOpen(false);return;
  }
  if(e.code==='Escape'){
-  const back=document.querySelector('#modal .cancel-action, #buildBack, #manualBack, #settingsBack, #creditsBack, #coreUpgradeBack, #voidWeaponInventoryBack, #companionInventoryBack, #coreDetailsBack, #coreHoloBack, #worldHoloBack, .unified-codex-back');
+  const back=document.querySelector('#modal .cancel-action, #survivalBack, #buildBack, #manualBack, #settingsBack, #creditsBack, #coreUpgradeBack, #voidWeaponInventoryBack, #companionInventoryBack, #coreDetailsBack, #coreHoloBack, #worldHoloBack, .unified-codex-back');
   if(back && !$('overlay').classList.contains('hidden') && !$('overlay').classList.contains('closing')){
    e.preventDefault();
    if(!e.repeat)back.click();
@@ -90,6 +90,11 @@ function handleGameKey(e){
  }
  if(e.code==='KeyE'&&state==='paused'&&!e.repeat){useCoreSkill();return;}
  if(state!=='playing')return;
+ if(survival&&/^[1-3]$/.test(e.key)&&canTrade(survival.event,player,ultimateCinematic)){
+  e.preventDefault();
+  if(!e.repeat)buySurvivalItem(Number(e.key)-1);
+  return;
+ }
  if(movementKey(e.code)){
   e.preventDefault();
   if(!e.repeat)movement.key(e.code,true);
@@ -148,7 +153,10 @@ function setupInputHandlers(){
  document.addEventListener('pointerup',audio.activate,true);
  document.addEventListener('keydown',audio.activate,true);
  document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)movement.clear();
+  if(document.hidden){
+   movement.clear();
+   if(survival&&state==='playing')pauseGame();
+  }
   audio.update();
  });
  c.style.touchAction='none';

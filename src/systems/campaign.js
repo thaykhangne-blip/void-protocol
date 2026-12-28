@@ -21,7 +21,7 @@ function world(){return currentWorld===-1?tutorialWorld:(worlds[currentWorld]||w
 
 function allWorldsCleared(){return worlds.length===4&&worlds.every((w,i)=>(Number(saveData.bestRooms?.[i])||0)>=w.rooms)}
 
-function hardModeActive(){return currentWorld>=0&&!!saveData.hardModeByWorld?.[currentWorld]&&allWorldsCleared()}
+function hardModeActive(){return !survival&&currentWorld>=0&&!!saveData.hardModeByWorld?.[currentWorld]&&allWorldsCleared()}
 
 function setWorldHardMode(index,enabled){if(index<0||index>=worlds.length||!allWorldsCleared())return;saveData.hardModeByWorld=saveData.hardModeByWorld||{};saveData.hardModeByWorld[index]=!!enabled;persist()}
 
@@ -32,8 +32,9 @@ function randomCargoDock(exclude){let pt={x:W/2,y:H/2};for(let i=0;i<40;i++){pt=
 function createCargoRoute(delivered=0,total=10){const from=randomCargoDock(),to=randomCargoDock(from),swap=Math.random()<.5;return{from:swap?to:from,to:swap?from:to,fromLabel:swap?'B':'A',toLabel:swap?'A':'B',picked:false,delivered,total};}
 
 function saveRunCheckpoint(){
+ if(survival)return saveSurvival();
  if(currentWorld<0||!player||!core)return;
- saveData.campaignCheckpoint={world:currentWorld,room:Math.max(1,Math.min(world().rooms,room||1)),cleared:cleared||0,updatedAt:Date.now(),runState:{coreId:core.id,player:JSON.parse(JSON.stringify(player)),build:JSON.parse(JSON.stringify(build||[])),level,xp,xpNext,shards,energy,kills,ultLevel,shopVisits,stageXpEarned,stageXpCap,roomPlan:JSON.parse(JSON.stringify(roomPlan||[])),worldState:{width:W,height:H,camera:{...camera},roomTime,spawnTimer,roomKills,roomType,roomObjective:JSON.parse(JSON.stringify(roomObjective||{})),blackHole:blackHole?(()=>{const savedHole=JSON.parse(JSON.stringify(blackHole));for(const key of ['hp','maxHp','fire','gravityTick'])if(savedHole[key]===null&&blackHole[key]===Infinity)savedHole[key]=Infinity;return savedHole})():null,enemies:JSON.parse(JSON.stringify(enemies||[])),natureDrones:JSON.parse(JSON.stringify(natureDrones||[])),enemyShots:JSON.parse(JSON.stringify(enemyShots||[])),bullets:JSON.parse(JSON.stringify(bullets||[])),lasers:JSON.parse(JSON.stringify(lasers||[])),xpDrops:JSON.parse(JSON.stringify(xpDrops||[])),portals:JSON.parse(JSON.stringify(portals||[])),environmentHazards:JSON.parse(JSON.stringify(environmentHazards||[])),defenseShip:defenseShip?JSON.parse(JSON.stringify(defenseShip)):null,cargoRoute:cargoRoute?JSON.parse(JSON.stringify(cargoRoute)):null,escortRoute:escortRoute?JSON.parse(JSON.stringify(escortRoute)):null,objectiveNodes:JSON.parse(JSON.stringify(objectiveNodes||[])),keyNodes:JSON.parse(JSON.stringify(keyNodes||[])),keyMaze:keyMaze?JSON.parse(JSON.stringify(keyMaze)):null,challengeModifier:challengeModifier?JSON.parse(JSON.stringify(challengeModifier)):null,hazardSpawnTimer,hazardHitCooldown,objectiveClearing,collapseTimer,collapseAge,roomTypeName:roomType,checkpointState:state}}};
+ saveData.campaignCheckpoint={world:currentWorld,room:Math.max(1,Math.min(world().rooms,room||1)),cleared:cleared||0,updatedAt:Date.now(),runState:{coreId:core.id,player:JSON.parse(JSON.stringify(player)),build:JSON.parse(JSON.stringify(build||[])),level,xp,xpNext,shards,energy,kills,ultLevel,shopVisits,stageXpEarned,stageXpCap,roomPlan:JSON.parse(JSON.stringify(roomPlan||[])),worldState:{width:W,height:H,camera:{...camera},roomTime,spawnTimer,roomKills,roomType,roomObjective:JSON.parse(JSON.stringify(roomObjective||{})),blackHole:blackHole?(()=>{const savedHole=JSON.parse(JSON.stringify(blackHole));for(const key of ['hp','maxHp','fire','gravityTick'])if(savedHole[key]===null&&blackHole[key]===Infinity)savedHole[key]=Infinity;return savedHole})():null,enemies:JSON.parse(JSON.stringify(enemies||[])),natureDrones:JSON.parse(JSON.stringify(natureDrones||[])),elementalSummons:activePrismSummons(elementalSummons,core.id,ultLevel),enemyShots:JSON.parse(JSON.stringify(enemyShots||[])),bullets:JSON.parse(JSON.stringify(bullets||[])),lasers:JSON.parse(JSON.stringify(lasers||[])),xpDrops:JSON.parse(JSON.stringify(xpDrops||[])),portals:JSON.parse(JSON.stringify(portals||[])),environmentHazards:JSON.parse(JSON.stringify(environmentHazards||[])),defenseShip:defenseShip?JSON.parse(JSON.stringify(defenseShip)):null,cargoRoute:cargoRoute?JSON.parse(JSON.stringify(cargoRoute)):null,escortRoute:escortRoute?JSON.parse(JSON.stringify(escortRoute)):null,objectiveNodes:JSON.parse(JSON.stringify(objectiveNodes||[])),keyNodes:JSON.parse(JSON.stringify(keyNodes||[])),keyMaze:keyMaze?JSON.parse(JSON.stringify(keyMaze)):null,challengeModifier:challengeModifier?JSON.parse(JSON.stringify(challengeModifier)):null,hazardSpawnTimer,hazardHitCooldown,objectiveClearing,collapseTimer,collapseAge,roomTypeName:roomType,checkpointState:state}}};
  saveData.lastWorld=currentWorld;persist();
 }
 
@@ -45,20 +46,22 @@ function restoreRunPlayer(snapshot){
 
 function start(resumeSavedRun=false){
  movement.clear(true);
- const unshownDelivery=currentWorld>=0&&(saveData.pendingVoidWeaponRewards||[])[0];if(unshownDelivery){showVoidWeaponDelivery(unshownDelivery,()=>start(resumeSavedRun));return;}
+ const unshownDelivery=!survival&&currentWorld>=0&&(saveData.pendingVoidWeaponRewards||[])[0];if(unshownDelivery){showVoidWeaponDelivery(unshownDelivery,()=>start(resumeSavedRun));return;}
  // Release the world-selection preview as soon as gameplay starts; previews are procedural canvas effects, not reusable run assets.
  hoveredWorldPreview=null;
  environmentHazards=[];hazardSpawnTimer=3.5;hazardHitCooldown=0;escortRoute=null;objectiveNodes=[];keyNodes=[];keyMaze=null;challengeModifier=null;featherTraps=[];roomDialogueShown=new Set();
- const checkpoint=resumeSavedRun&&saveData.campaignCheckpoint&&Number(saveData.campaignCheckpoint.world)===currentWorld?saveData.campaignCheckpoint:null;
- if(currentWorld>=0&&!resumeSavedRun){
+ const checkpoint=!survival&&resumeSavedRun&&saveData.campaignCheckpoint&&Number(saveData.campaignCheckpoint.world)===currentWorld?saveData.campaignCheckpoint:null;
+ if(!survival&&currentWorld>=0&&!resumeSavedRun){
   saveData.campaignCheckpoint=null;
   saveData.totalRuns=(saveData.totalRuns||0)+1;
   persist();
  }
+ // Summons can cross room boundaries, but never a new run or a different save.
+ elementalSummons=[];natureDrones=[];
  player=newPlayer();resetCompanionCombatRuntime();bullets=[];lasers=[];lightningArcs=[];enemyShots=[];enemies=[];particles=[];damageTexts=[];xpDrops=[];portals=[];blackHole=null;
  room=checkpoint?Math.max(1,Math.min(world().rooms,Number(checkpoint.room)||1)):1;cleared=checkpoint?Math.max(0,Number(checkpoint.cleared)||room-1):0;
  kills=0;energy=0;shards=0;level=1;xp=0;xpNext=30;levelUpsPending=0;coreEvolutionQueue=[];pendingPortalReveal=false;pendingWorldComplete=false;stageXpEarned=0;stageXpCap=24;dash=0;dashCooldown=0;dashTrails=[];shopVisits=0;ultFx=[];skillMissiles=[];skillFx=[];ultLevel=0;build=[];core=null;element=null;
- roomPlan=checkpoint?.runState?.roomPlan?.length?checkpoint.runState.roomPlan:makeRoomPlan();
+ roomPlan=survival?['','endless']:checkpoint?.runState?.roomPlan?.length?checkpoint.runState.roomPlan:makeRoomPlan();
  if(currentWorld===-1){
   applyCoreDefaults(cores.find(c=>c.id==='ember'),{});
   beginDrill(0);
@@ -71,6 +74,13 @@ function start(resumeSavedRun=false){
   if(savedCore){core=savedCore;element=nativeElementForCore(savedCore.id);restoreRunPlayer(saved.player);build=saved.build;level=Math.max(1,Number(saved.level)||1);xp=Math.max(0,Number(saved.xp)||0);xpNext=Math.max(30,Number(saved.xpNext)||30);shards=Math.max(0,Number(saved.shards)||0);energy=Math.max(0,Number(saved.energy)||0);kills=Math.max(0,Number(saved.kills)||0);ultLevel=Math.max(0,Number(saved.ultLevel)||0);shopVisits=Math.max(0,Number(saved.shopVisits)||0);stageXpEarned=Math.max(0,Number(saved.stageXpEarned)||0);stageXpCap=Math.max(1,Number(saved.stageXpCap)||24);}
  }
  enterRoom();
+ if(survival){
+  player.roomEntry=null;player.x=W/2;player.y=H/2;
+  spawnTimer=.3;
+  $('phase').textContent='SURVIVAL';
+  if(!resumeSavedRun)showCoreSelection();
+  return;
+ }
  if(saved&&core){
   // enterRoom initializes a fresh encounter and clears temporary effects, so reapply the exact saved player state afterward.
   restoreRunPlayer(saved.player);
@@ -84,6 +94,7 @@ function start(resumeSavedRun=false){
    camera.x=Number.isFinite(ws.camera?.x)?ws.camera.x:0;
    camera.y=Number.isFinite(ws.camera?.y)?ws.camera.y:0;
    natureDrones=Array.isArray(ws.natureDrones)?JSON.parse(JSON.stringify(ws.natureDrones)):[];player.natureDrones=natureDrones;
+   elementalSummons=activePrismSummons(ws.elementalSummons,core.id,ultLevel);
    enemyShots=Array.isArray(ws.enemyShots)?JSON.parse(JSON.stringify(ws.enemyShots)):[];
    bullets=Array.isArray(ws.bullets)?JSON.parse(JSON.stringify(ws.bullets)):[];
    lasers=Array.isArray(ws.lasers)?JSON.parse(JSON.stringify(ws.lasers)):[];

@@ -1,11 +1,11 @@
-import { fireElementalAutoAttack } from './elemental.js?v=2';
+import { fireElementalAutoAttack } from './elemental.js?v=3';
 import { fireNatureAutoAttack } from './nature.js?v=2';
 import { fireFlashAutoAttack } from './flash.js?v=2';
 import { fireNovaAutoAttack } from './nova.js?v=2';
 import { fireProjectileAutoAttack } from './projectile.js?v=2';
 // Core-specific primary auto-attack dispatch. Runtime state and callbacks are injected from game.js.
 export function executeAutoAttack(context) {
- const { player, blackHole, enemies, addEnergy, core, CORE_TARGET_RANGE, getPrimaryAttackTarget, sfx, pick, ELEMENTAL_CORE_ELEMENTS, bullets, launchElementalNovaSalvo, natureDrones, withinCoreRange, dist, skillFx, rand, applyDamage, triggerRicochetChain, burst, pointSegmentDistance, W, H, lasers, RICOCHET_LINK_RANGE, addLightningArc, element, energy, firePhaseFlowAttack } = context;
+ const { player, blackHole, enemies, addEnergy, core, CORE_TARGET_RANGE, getPrimaryAttackTarget, sfx, pick, ELEMENTAL_CORE_ELEMENTS, bullets, natureDrones, withinCoreRange, dist, skillFx, rand, applyDamage, triggerRicochetChain, burst, pointSegmentDistance, W, H, lasers, RICOCHET_LINK_RANGE, addLightningArc, element, energy, firePhaseFlowAttack } = context;
 const coreId=core?.id||'ember';const target=getPrimaryAttackTarget();if(!target)return null;if(typeof player.voidWeaponOnPrimaryAttack==='function')player.voidWeaponOnPrimaryAttack(target);addEnergy(1);const extendedProjectileCore=['ember','frost','remielle','elemental'].includes(coreId),attackProjectileRange=extendedProjectileCore?CORE_TARGET_RANGE*1.5:CORE_TARGET_RANGE,tx=target.x,ty=target.y,dx=tx-player.x,dy=ty-player.y,l=Math.hypot(dx,dy)||1,angle=Math.atan2(dy,dx);
  if(coreId==='elemental'){fireElementalAutoAttack(context,{coreId,target,angle,extendedProjectileCore,attackProjectileRange});}else if(coreId==='nature'){fireNatureAutoAttack(context,{coreId,target,angle,extendedProjectileCore,attackProjectileRange});}else if(coreId==='flash'){fireFlashAutoAttack(context,{coreId,target,angle,extendedProjectileCore,attackProjectileRange});}else if(coreId==='nova'){fireNovaAutoAttack(context,{coreId,target,angle,extendedProjectileCore,attackProjectileRange});}else{fireProjectileAutoAttack(context,{coreId,target,angle,extendedProjectileCore,attackProjectileRange});}
  if(coreId==='remielle'){player.phaseFlowAttackCount=(player.phaseFlowAttackCount||0)+1;if(player.phaseFlowAttackCount>=3){player.phaseFlowAttackCount=0;firePhaseFlowAttack('ELEMENTAL AUTO ATTACK FLIGHT');}}
