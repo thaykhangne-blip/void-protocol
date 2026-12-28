@@ -27,43 +27,48 @@ function polygon(g,color,...points){
 }
 
 function wing(g,t,evolved){
- const lift=Math.round(3*Math.sin(t)),tip=-20+lift,elbow=-12+Math.round(lift*.6);
- const edge=evolved?'#ffc074':pink;
- // Hooked thumb and three long fingers. Each valley exposes the sky.
- polygon(g,ink, 8,-4,20,elbow,24,elbow-6,24,elbow-2,31,tip,27,tip+11,32,6+lift,26,3,23,13,19,7,13,19);
- polygon(g,blood, 11,-1,22,elbow,30,tip+2,26,tip+11,31,4+lift,26,1,23,10,19,5,14,16);
- polygon(g,'#641035', 13,-1,23,elbow+1,29,tip+5,25,tip+11,29,1+lift,25,-1,22,7,19,3,14,14);
- polygon(g,red, 9,-1,21,elbow-1,30,tip+1,25,tip+8,21,elbow+3);
- polygon(g,edge, 12,-2,23,elbow-5,22,elbow,31,tip,24,elbow+1,21,elbow+1);
- polygon(g,silver, 21,elbow,24,elbow-7,23,elbow-1);
- polygon(g,ink, 15,2,23,elbow+2,19,5,13,16);
- polygon(g,ink, 22,elbow+2,24,elbow+2,23,11,21,4);
- polygon(g,red, 24,elbow+3,26,0,24,5);
- polygon(g,pink, 27,tip+11,31,5+lift,28,0);
- pixel(g,21,elbow+1,silver,2,2);
+ // Thin, swept spars open around the moon. Preserve sky between the ribs.
+ const lift=Math.round(3*Math.sin(t)),tip=-17+lift;
+ const bend=-8+Math.round(1.5*Math.sin(t-.65));
+ const edge=evolved?'#ffd494':'#ff91aa';
+ polygon(g,ink,10,4,21,bend,24,bend-6,24,bend-2,32,tip-3,28,tip+9,32,2+lift,27,0,24,10,21,5,15,16);
+ polygon(g,'#5e0e39',13,1,22,bend,30,tip,27,tip+9,31,1+lift,26,-2,23,8,20,4,15,14);
+ polygon(g,blood,14,0,22,bend-1,31,tip-1,26,tip+8,25,bend,20,4,16,10);
+ polygon(g,red,11,6,22,bend-2,31,tip-2,25,bend,21,bend+3,15,10);
+ polygon(g,edge,12,4,22,bend-3,23,bend-7,24,bend-3,32,tip-3,26,bend,22,bend-1);
+ polygon(g,ink,14,6,23,bend,20,3,16,12);
+ polygon(g,velvet,23,bend+1,26,bend,23,7,20,3);
+ polygon(g,pink,22,bend,23,8,24,bend+2);
+ polygon(g,edge,26,bend-1,31,1+lift,27,bend+1);
+ polygon(g,silver,20,bend+1,23,bend-6,22,bend);
+ pixel(g,21,bend,silver,2);
+ // A drop hangs below each wing, moving in counterphase.
+ const y=13+Math.round(2*Math.sin(t-.85));
+ pixel(g,22,8,'#b57281',1,y-7);
+ polygon(g,red,22,y-2,24,y+1,22,y+4,20,y+1);
+ pixel(g,21,y,edge);
  if(evolved){
-  polygon(g,'#ee854a',14,12,21,9,18,17,11,21,9,26);
-  polygon(g,'#ffe9a1',13,16,21,9,18,15);
-  polygon(g,red,12,16,18,15,9,26);
+  polygon(g,'#ff9f4d',12,12,18,8,16,15,7,22);
+  polygon(g,'#ffedbe',10,15,18,8,15,14);
+  polygon(g,red,10,17,16,15,7,22);
+  pixel(g,17,17,silver);
  }
 }
 
 function moon(g,t){
- const pulse=Math.round(2*Math.sin(t));
- for(let y=-19;y<=13;y++)for(let x=-16;x<=16;x++){
-  const r=Math.hypot(x+.5,y+3);
+ // A narrow illuminated limb, dark garnet glass and two moving stars.
+ for(let y=-20;y<=13;y++)for(let x=-16;x<16;x++){
+  const r=Math.hypot(x+.5,y+3.5);
   if(r>16)continue;
-  const shadow=Math.hypot(x-4,y+6);
-  const crater=(x*13+y*7+x*y*3)&15;
-  let c=r>15?ink:r>14?pink:r>13?red:shadow>14?pink:shadow>12?red:shadow>10?blood:'#4a0a2d';
-  if(r<=14&&shadow>13&&x<0)c=shadow>16+pulse*.4?silver:'#ff9a88';
-  if(r<=13&&shadow<12)c=crater<3?'#78102e':shadow<8?'#390c29':'#610c30';
-  if(r<=12&&shadow>13&&crater<3)c='#ed334d';
+  const shadow=Math.hypot(x-3,y+5.5);
+  const d=(x*3+y*11+x*y)&15;
+  let c=r>15?'#8f1b47':r>14?pink:shadow>15?'#fff1cc':shadow>14?'#ffad98':shadow>13?red:shadow>12?blood:shadow>9?'#5d0c30':'#2a0b2c';
+  if(r<13&&shadow<13&&d<3)c=shadow>10?'#92102f':'#450a2e';
+  if(r<14&&shadow>14&&d<3)c='#ff735c';
   pixel(g,x,y,c);
  }
- // Tiny lunar maria visible in the bright crescent.
- pixel(g,-11,-9,'#ff7367',2,2);pixel(g,-12,-7,pink);
- pixel(g,-8,5,red,2);pixel(g,-6,6,pink,2,2);
+ glint(g,4,-11,Math.max(0,Math.round(1.3*Math.sin(t))));
+ pixel(g,-4,-8,silver);pixel(g,9,-6,pink);
 }
 
 function glint(g,x,y,n){
@@ -79,39 +84,39 @@ export function drawCrimsonFrame(g,t,evolved){
  for(const side of [-1,1]){
   g.save();g.scale(side,1);
   wing(g,t,evolved);
-  polygon(g,ink,0,12,16,3,12,15,5,19,0,26);
-  polygon(g,blood,0,14,16,4,10,16,0,23);
-  polygon(g,trim,0,17,14,9,9,16,0,23);
-  polygon(g,velvet,0,17,11,13,0,21);
-  polygon(g,trim,5,-16,14,-25,12,-15,9,-10);
-  polygon(g,blood,6,-15,13,-22,10,-11);
+  // A tapered gold or silver chain runs from each horn to the pendant.
+  polygon(g,ink,0,18,20,0,13,14,0,24);
+  polygon(g,blood,0,18,18,3,12,14,0,22);
+  polygon(g,trim,0,20,12,13,18,4,12,15,0,22);
+  polygon(g,trim,6,-16,13,-23,10,-14);
+  polygon(g,red,7,-16,12,-21,9,-14);
   g.restore();
  }
  moon(g,t);
  for(const side of [-1,1]){
   g.save();g.scale(side,1);
-  // Raised collar, pointed ears, and a pair of long enamel fangs.
-  polygon(g,ink,0,0,7,-11,7,-5,14,-7,9,4,4,6,0,12);
-  polygon(g,'#602142',0,0,6,-9,4,-2,12,-6,7,0);
-  polygon(g,trim,1,1,10,-4,7,1,3,3);
-  polygon(g,red,1,2,8,-1,4,4,2,4);
-  pixel(g,3,1,silver,2,1+Math.round(beat));
-  polygon(g,ink,0,6,9,3,4,17,3,9,0,10);
-  polygon(g,steel,3,6,8,4,4,15);
-  polygon(g,silver,4,6,7,5,4,13);
-  polygon(g,trim,0,-19,6,-20,9,-27,9,-20,5,-16);
-  polygon(g,red,0,-20,4,-24,5,-19);
+  // Velvet half-mask with a fine eyelid, ivory fangs and a high collar.
+  polygon(g,ink,0,3,5,-3,6,0,16,-5,11,5,5,10,0,16);
+  polygon(g,'#68133b',0,4,8,0,15,-4,8,3,3,6);
+  polygon(g,trim,1,4,13,-2,8,2);
+  polygon(g,red,1,5,8,2,5,6);
+  pixel(g,3,4,silver,2,1+Math.round(beat));
+  polygon(g,steel,3,8,7,6,4,15);
+  polygon(g,silver,4,8,6,7,4,13);
+  polygon(g,trim,0,-19,5,-20,9,-26,7,-20,5,-17);
+  pixel(g,8,-25,silver);
+  pixel(g,13,16,trim);pixel(g,10,19,trim);
   g.restore();
  }
- polygon(g,trim,0,-30,4,-23,0,-17,-4,-23);
- polygon(g,red,0,-28,3,-23,0,-18,-3,-23);
+ polygon(g,trim,0,-31,4,-23,0,-18,-4,-23);
+ polygon(g,red,0,-29,3,-23,0,-19,-3,-23);
  pixel(g,-1,-25,silver,1,3);
  const dy=Math.round(Math.sin(t));
- polygon(g,ink,0,16,5,22+dy,0,30+dy,-5,22+dy);
- polygon(g,red,0,16,4,22+dy,0,28+dy,-4,22+dy);
- polygon(g,pink,0,18,0,26+dy,-3,22+dy);
- pixel(g,-1,21+dy,silver,1,2);
- glint(g,-12,-10+Math.round(3*Math.sin(t)),1+Math.round(beat*2));
- if(evolved)glint(g,15,14,1+Math.round(beat));
+ polygon(g,ink,0,15,5,21+dy,0,31+dy,-5,21+dy);
+ polygon(g,trim,0,16,4,21+dy,0,30+dy,-4,21+dy);
+ polygon(g,red,0,17,3,21+dy,0,28+dy,-3,21+dy);
+ pixel(g,-1,20+dy,silver,1,3);
+ glint(g,-13,-9+Math.round(3*Math.sin(t)),1+Math.round(beat*2));
+ if(evolved)glint(g,16,14,1+Math.round(beat));
  g.restore();
 }

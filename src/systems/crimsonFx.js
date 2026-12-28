@@ -2,11 +2,29 @@
 const tau=Math.PI*2;
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>1-(1-clamp(x))**3;
-const ivory='#fff4db',rose='#ff94a6',red='#ff1745';
+const ivory='#fff4df',rose='#ffafbd',red='#ff2357';
+
+function glint(g,v,x,y,size){
+ v.glow(g,'vengeance',x,y,size*12,size*8,.76);
+ const n=Math.max(1,Math.round(size));
+ x=Math.round(x);y=Math.round(y);
+ g.fillStyle=rose;g.fillRect(x-n,y,n*2+1,1);
+ g.fillStyle=ivory;g.fillRect(x,y-n-1,1,2*n+3);
+ g.fillRect(x-1,y,3,1);
+}
+
+// Stroke a single path in translucent layers. This keeps long curves
+// luminous without allocating a blur surface for every moving segment.
+function thread(g,color,width=1){
+ g.lineWidth=width+5;g.strokeStyle='#f6083519';g.stroke();
+ g.lineWidth=width+2;g.strokeStyle='#ff265b48';g.stroke();
+ g.lineWidth=width;g.strokeStyle=color;g.stroke();
+}
 
 function band(g,r,from,to,width,color){
  g.beginPath();g.arc(0,0,r,from,to);
- g.lineWidth=width;g.strokeStyle=color;g.stroke();
+ if(width<=1.3)thread(g,color,width);
+ else{g.lineWidth=width;g.strokeStyle=color;g.stroke();}
 }
 
 // Small screen-aligned pixel silhouettes keep their details at combat scale.
@@ -64,7 +82,7 @@ export function drawCrimsonBlade(g,b,p,v,signature=false){
  g.translate(b.x,b.y);
  g.rotate(Math.atan2(b.vy,b.vx));
  g.shadowBlur=0;
- v.glow(g,'vengeance',-r*.4,0,r*3,r*2.6,empowered?.53:.34);
+ v.glow(g,'vengeance',-r*.4,0,r*3.5,r*2.9,empowered?.62:.36);
  if(!v.reduced){
   // Two tapered streams leave the cutting tips. Their phase follows the blade.
   for(let side=-1;side<=1;side+=2){
@@ -73,7 +91,8 @@ export function drawCrimsonBlade(g,b,p,v,signature=false){
    g.beginPath();g.moveTo(0,y*.38);
    g.quadraticCurveTo(-r*.55,y*1.08,-r*length,y*(.8+.16*wave));
    g.quadraticCurveTo(-r*.83,y*.98,-r*.14,y*.34);
-   g.fillStyle=empowered?'#ff617899':'#ed1e5166';g.fill();
+   g.fillStyle=empowered?'#ff6588b0':'#f3326466';g.fill();
+   v.glow(g,'vengeance',-r*.65,y*.81,r*1.66,r*.64,empowered?.5:.31);
    g.fillStyle=rose;
    g.fillRect(-r*length*.74,y*(.84+.13*wave),2,1);
   }
@@ -83,13 +102,13 @@ export function drawCrimsonBlade(g,b,p,v,signature=false){
   crescent(g,r*.82,.22,empowered?'#ffbf7f':'#ff7993');
   g.restore();
  }
- crescent(g,r,.63,'#85062b');
- crescent(g,r,.47,red);
- crescent(g,r,.23,signature?'#ffc965':bonus?'#ffc2cd':rose);
+ crescent(g,r,.47,'#b316477d');
+ crescent(g,r,.32,red);
+ crescent(g,r,.18,signature?'#ffc965':bonus?'#ffc2cd':rose);
  crescent(g,r,.1,ivory);
  if(bonus||empowered||signature){
   g.rotate(-Math.atan2(b.vy,b.vx));
-  bat(g,0,0,t*18,bonus?.72:1);
+  bat(g,-3,0,t*16,bonus?.62:.79);
  }
  g.restore();
 }
@@ -106,7 +125,7 @@ export function drawCrimsonImpact(g,fx,v){
  // A cut across the struck enemy.
  g.save();
  g.translate(-r*.27,0);
- crescent(g,r,.34,red);
+ crescent(g,r,.23,red);
  crescent(g,r,.13,ivory);
  g.restore();
  g.restore();
@@ -126,7 +145,7 @@ export function drawCrimsonImpact(g,fx,v){
   g.fillStyle=red;g.fill();
   g.beginPath();g.moveTo(0,0);
   g.quadraticCurveTo(reach*.5,-reach*.48,reach,0);
-  g.strokeStyle=ivory;g.lineWidth=1;g.stroke();
+  thread(g,ivory,.86);
   g.restore();
  }
  g.restore();
@@ -155,33 +174,40 @@ export function drawBloodGuard(g,p,v,radius){
  const r=radius+5;
  g.save();
  g.shadowBlur=0;
- v.glow(g,'vengeance',0,0,r*3,r*3,.13+.32*heat+.16*beat);
+ v.glow(g,'vengeance',0,0,r*3,r*3,.21+.27*heat+.15*beat);
+ if(rampage||surge||shield){
+  const d=(r+5*beat)*2.5;
+  v.glow(g,'bloodHalo',0,0,d,d,.27+.39*beat+.15*surge);
+ }
  for(let side=-1;side<=1;side+=2){
   g.save();
   g.scale(side,1);
   if(shield){
    g.save();
    g.globalAlpha*=.64+shield*.24;
-   band(g,r,-1.15,1.15,2.5,'#5b0a29');
-   band(g,r,-1.15,1.15,1.1,'#ff657b');
-   band(g,r,1.15-2.3*shield,1.15,2.3,red);
-   band(g,r+1,1.15-2.3*shield,1.15,.9,ivory);
+   band(g,r,-1.15,1.15,2,'#650f367a');
+   band(g,r,-1.15,1.15,.67,'#ff657b9e');
+   band(g,r,1.15-2.3*shield,1.15,1.7,red);
+   band(g,r+1,1.15-2.3*shield,1.15,.72,ivory);
    g.restore();
   }
   if(surge){
    g.save();
    g.rotate(.18*Math.sin(t*5));
    g.translate(r-2,0);
-   crescent(g,8+8*surge,.29,red);
+   v.glow(g,'vengeance',0,0,21,54,.38+.27*surge);
+   glint(g,v,-2,-7*surge,1.4);
+   crescent(g,8+8*surge,.22,red);
    crescent(g,8+8*surge,.11,ivory);
    g.restore();
   }
   if(rampage){
    const d=r+5+beat*3;
    band(g,d,-1.06,1.06,1,'#ff879664');
-   band(g,d,-1.06,-1.06+2.12*rampage,1+beat*.5,rose);
+   band(g,d,-1.06,-1.06+2.12*rampage,.84+beat*.38,rose);
    const a=-1.06+2.12*rampage;
-   bead(g,d*Math.cos(a),d*Math.sin(a),2.3+beat,a);
+   v.glow(g,'vengeance',d*Math.cos(a),d*Math.sin(a),21,21,.8);
+   bead(g,d*Math.cos(a),d*Math.sin(a),2+beat,a);
    if(beat>.02){
     g.globalAlpha*=beat;
     band(g,r+5+(1-beat)*13,-1.08,1.08,1,ivory);
@@ -192,76 +218,84 @@ export function drawBloodGuard(g,p,v,radius){
  g.restore();
 }
 
-// Each stream traces its own curved route. Surge spends health outwards,
-// while Rampage pulls motes from the arena into a protective shell.
-function streams(g,u,outer,inner,count,inward){
+// Moving beads peel off the cast and trace a spiral. The daggers fly
+// outward on Surge and draw inward to feed the shield during Rampage.
+function streams(g,v,u,outer,inner,count,inward){
  for(let i=0;i<count;i++){
-  const f=clamp((u-(i%3)*.065)/.84);
+  const f=clamp((u-(i%3)*.056)/.86);
   if(f<=0||f>=1)continue;
-  const start=i*tau/count;
-  const end=inward?inner:outer;
-  const d=end+((inward?outer:inner)-end)*(1-f)**2;
-  const a=start+(inward?-1:1)*f*1.85;
+  const spin=inward?-1:1;
+  const d=inward?inner+(outer-inner)*(1-f)**2:inner+(outer-inner)*ease(f);
+  const a=i*tau/count+spin*f*1.65;
   const x=d*Math.cos(a),y=d*Math.sin(a);
-  const tail=d+(inward?1:-1)*Math.min(outer*.55,f*outer);
-  const b=a+(inward?1:-1)*Math.min(.85,f*2.4);
+  const tail=d-spin*Math.min(outer*.34,f*outer);
+  const b=a-spin*Math.min(.64,f*1.6);
   g.save();
-  g.globalAlpha*=Math.sin(f*Math.PI)**.6;
+  g.globalAlpha*=Math.sin(f*Math.PI)**.65;
   g.beginPath();g.moveTo(tail*Math.cos(b),tail*Math.sin(b));
   g.quadraticCurveTo(d*Math.cos(b),d*Math.sin(b),x,y);
-  g.quadraticCurveTo((d-3)*Math.cos(b),(d-3)*Math.sin(b),tail*Math.cos(b),tail*Math.sin(b));
-  g.fillStyle='#fa073eae';g.fill();
-  if(i%2===0)bat(g,x,y,f*21+i,inward?1.1:.9);
-  else bead(g,x,y,2.7,a+(inward?Math.PI/2:-Math.PI/2));
+  thread(g,'#ff879e8c',.7);
+  v.glow(g,'vengeance',x,y,29,27,.61);
+  if(i%3===0)bat(g,x,y,f*19+i,inward?.94:.83);
+  else bead(g,x,y,2.2,a-spin*Math.PI/2);
   g.restore();
  }
 }
 
-// The two arcs describe a lunar eclipse. A filigree wing on each side folds
-// into the point of the shield as the charge resolves.
-function eclipse(g,r,alpha,phase){
+// The crown's two fine wings frame the lunar disc. Their inner arches
+// fold into the shield, leaving the combat area visible through the centre.
+function eclipse(g,v,r,alpha,phase){
  g.save();
  g.globalAlpha*=clamp(alpha);
- g.beginPath();g.arc(0,0,r,0,tau);g.fillStyle='#b3113921';g.fill();
- band(g,r,0,tau,3,'#db164564');
- band(g,r,0,tau,1,rose);
- // Thin illuminated limb of the blood moon.
+ v.glow(g,'bloodHalo',0,0,r*2.5,r*2.5,.95);
+ g.beginPath();g.arc(0,0,r,0,tau);g.fillStyle='#bb123615';g.fill();
+ band(g,r,0,tau,.95,'#ffb7b5');
+ // A second, offset curve defines the illuminated crescent.
  g.beginPath();g.moveTo(0,-r);
- g.bezierCurveTo(-r*1.32,-r,-r*1.32,r,0,r);
- g.bezierCurveTo(-r*1.16,r*.93,-r*1.16,-r*.93,0,-r);
- g.fillStyle='#d71c464d';g.fill();
- for(let i=0;i<32;i++){
-  const a=tau*i/32-phase*.075;
-  const d=r*(i%4?1.04:1.065);
-  g.fillStyle=i%4?'#ff809591':ivory;
-  g.fillRect(Math.round(d*Math.cos(a)),Math.round(d*Math.sin(a)),i%4?1:2,i%4?1:2);
+ g.bezierCurveTo(-r*1.33,-r,-r*1.33,r,0,r);
+ g.bezierCurveTo(-r*1.16,r*.95,-r*1.16,-r*.95,0,-r);
+ g.fillStyle='#ff325b49';g.fill();
+ g.beginPath();g.moveTo(0,r);
+ g.bezierCurveTo(-r*1.16,r*.95,-r*1.16,-r*.95,0,-r);
+ thread(g,'#ff92a2bc',.74);
+ for(let i=0;i<40;i++){
+  const a=tau*i/40-phase*.1;
+  const d=r*(i%5?1.046:1.065);
+  const x=d*Math.cos(a),y=d*Math.sin(a);
+  if(i%5===0)glint(g,v,x,y,1.5+Math.sin(phase+i));
+  else{g.fillStyle='#ffb4b9ab';g.fillRect(Math.round(x),Math.round(y),1,1);}
  }
  for(let side=-1;side<=1;side+=2){
   g.save();g.scale(side,1);
-  const x=r*.72,y=r*(.53+.08*Math.sin(phase));
-  g.beginPath();g.moveTo(0,r*.91);
-  g.quadraticCurveTo(x*1.12,r*.52,x,-y*.36);
-  g.lineTo(x*.68,-y*.18);
-  g.quadraticCurveTo(x*.56,r*.48,0,r*.91);
-  g.fillStyle='#fb144638';g.fill();
-  g.beginPath();g.moveTo(0,r*.91);
-  g.quadraticCurveTo(x*1.12,r*.52,x,-y*.36);
-  g.quadraticCurveTo(x*.38,-y*.18,0,-r*.64);
-  g.strokeStyle='#ff6586';g.lineWidth=1.25;g.stroke();
-  // A silver inner edge leaves the centre of each fang translucent.
-  g.beginPath();g.moveTo(x*.59,-y*.37);
-  g.quadraticCurveTo(x*.54,-y*.07,x*.45,r*.14);
-  g.lineTo(x*.48,-y*.46);
-  g.fillStyle='#b7375966';g.fill();
-  g.strokeStyle='#ffcbbf';g.lineWidth=1;g.stroke();
-  g.fillStyle=ivory;g.fillRect(x*.48-1,-y*.46-1,3,3);
-  band(g,r*.94,-1.49,-.32,1,'#ff6384');
-  band(g,r*.95,.44,1.28,1,'#ffd0c4');
-  bead(g,x,-y*.36,Math.max(2,r*.032),-.4);
+  const x=r*(.79+.035*Math.sin(phase)),y=-r*(.43+.08*Math.sin(phase));
+  g.beginPath();g.moveTo(0,r*.84);
+  g.bezierCurveTo(x*.68,r*.49,x*.45,r*.04,x,y);
+  g.quadraticCurveTo(x*.58,y*.32,0,-r*.72);
+  thread(g,'#ff9caabf',.87);
+  g.beginPath();g.moveTo(x,y);
+  g.quadraticCurveTo(x*.72,y*.64,x*.8,r*.07);
+  g.quadraticCurveTo(x*.54,-r*.1,x*.48,r*.35);
+  g.quadraticCurveTo(x*.25,r*.2,0,r*.84);
+  thread(g,'#ff4e807f',.78);
+  // Each fang ends at a moving ruby suspended from the bat-wing arch.
+  const drop=r*(.12+.042*Math.cos(phase));
+  // Use points on the moving quadratic arch as the fang's two roots.
+  const root=(t)=>[x*(1-t)*(1+.16*t),y*(1-t)*(1-.36*t)-r*.72*t*t];
+  g.beginPath();g.moveTo(...root(.6));
+  g.quadraticCurveTo(x*.45,-r*.15,x*.34,drop);
+  g.lineTo(...root(.67));g.fillStyle='#ff899442';g.fill();
+  thread(g,'#ffdbca9e',.73);
+  v.glow(g,'vengeance',x*.34,drop,24,30,.69);
+  bead(g,x*.34,drop,2.2,0);
+  band(g,r*.92,-1.4,-.66,.7,'#ff6d88ab');
+  band(g,r*.92,.55,1.28,.86,'#ffd5c0ae');
+  glint(g,v,x,y,3.6);
   g.restore();
  }
- bat(g,0,-r*.64,phase*2,Math.max(1,r*.016));
- bead(g,0,r*.91,Math.max(2,r*.041),0);
+ glint(g,v,0,-r*.72,4);
+ bat(g,0,-r*.72,phase*2,Math.max(.8,r*.012));
+ v.glow(g,'vengeance',0,r*.84,43,51,.8);
+ bead(g,0,r*.84,Math.max(2,r*.034),0);
  g.restore();
 }
 
@@ -281,17 +315,28 @@ export function drawCrimsonCast(g,p,v,cinematic,e,q,scale,s,stamp){
 function cast(g,p,v,s,stamp,scale,u,large,charge){
  const strength=charge?ease(u*3):clamp((1-u)*2);
  const missing=1-clamp((p.hp??1)/(p.maxHp||1));
- const size=(large?112+missing*28:62)*scale;
+ const size=(large?104+missing*24:57)*scale;
  const r=charge?size*(1.28-.28*ease(u)):large?size*(1-.8*ease(u)):24+(size-24)*Math.sin(Math.PI*u);
  g.imageSmoothingEnabled=false;
- v.glow(g,'vengeance',0,0,r*3,r*3,strength*.31);
+ v.glow(g,'vengeance',0,0,r*3,r*3,strength*.35);
  if(large){
   // The charge and release share a silhouette which closes around the player.
-  if(charge)streams(g,u,size*1.7,37,10,true);
-  else streams(g,u,size,31,8,true);
-  eclipse(g,r,strength,charge?u*tau:u*tau*1.5);
+  if(charge)streams(g,v,u,size*1.63,38,9,true);
+  else streams(g,v,u,size,31,6,true);
+  eclipse(g,v,r,strength,charge?u*tau:u*tau*1.5);
  }else{
-  streams(g,u,r+9,12,6,false);
+  streams(g,v,u,r+12,12,6,false);
+  // A travelling halo turns into a thin double crescent on either side.
+  v.glow(g,'bloodHalo',0,0,r*2.5,r*2.5,.66*strength);
+  g.save();g.globalAlpha*=strength;
+  for(let i=0;i<2;i++){
+   g.rotate(Math.PI);
+   const theta=.48*Math.sin(u*Math.PI);
+   band(g,r,theta-1.22,theta+.49,.92,'#ffe1d8');
+   band(g,r*.89,-theta-.34,-theta+.79,.72,'#ff7199');
+   glint(g,v,r*Math.cos(theta+.49),r*Math.sin(theta+.49),3);
+  }
+  g.restore();
  }
  const count=large?4:2;
  for(let i=0;i<count;i++){
@@ -299,16 +344,16 @@ function cast(g,p,v,s,stamp,scale,u,large,charge){
   g.save();
   g.rotate(a);
   g.globalAlpha*=strength;
-  band(g,r*1.13,-2/count,.18,1.1,rose);
+  band(g,r*1.13,-2/count,.18,.78,rose);
   g.translate(r*1.13,0);
-  const length=r*(large?.3:.62);
-  crescent(g,length,.22,red);
-  crescent(g,length,.09,ivory);
+  const length=r*(large?.24:.51);
+  v.glow(g,'vengeance',0,0,length*1.32,length*3,.84);
+  crescent(g,length,.16,red);
+  crescent(g,length,.075,ivory);
   stamp(g,s,i%2,0,0,9+r*.085,Math.PI*.5,.48);
   // Keep a screen-aligned glint as the fine blades sweep past.
   g.rotate(-a);
-  g.fillStyle=ivory;
-  g.fillRect(-3,0,7,1);g.fillRect(0,-4,1,9);
+  glint(g,v,0,0,3.5);
   g.fillStyle=rose;g.fillRect(-6,3,2,2);g.fillRect(4,-7,1,1);
   g.restore();
  }

@@ -128,13 +128,14 @@ test('preload waits for sound and caches every portrait, body, projectile and im
  for(const [index,id] of coreSlots.entries()){
   const {portrait,sprite,body,preview}=bank.art.get(id);
   assert.equal(portrait.width,128);
+  if(index<4)assert.equal(bank.art.get(id).mini.width,24*16);
   assert.equal(sprite.width,40);
   assert.equal(body.width,48*16);
   assert.equal(preview.width,128*16);
   const origin=size=>[index%4*size,Math.floor(index/4)*size];
-  // Flash and Aether paint both strips directly without reading a tile.
+  // Procedural cores paint both strips directly without reading a tile.
   for(const sheet of [draws.art,draws.evolved]){
-   assert.equal(sheet.some(([x,y])=>x===origin(128)[0]&&y===origin(128)[1]),id!=='nova'&&id!=='flash'&&id!=='vengeance');
+   assert.equal(sheet.some(([x,y])=>x===origin(128)[0]&&y===origin(128)[1]),!['nova','flash','elemental','vengeance'].includes(id));
   }
   assert.equal(bank.evolved.get(id).body.width,48*16);
   assert.equal(bank.bosses[index].width,64*8);
@@ -163,7 +164,7 @@ test('a corrupt or stalled download only disables that asset',async t=>{
  assert.equal(corrupt.sounds,audio);
  mocks.image=src=>src==='art'?new Promise(()=>{}):Promise.resolve();
  const stalled=await preloadCoreMedia(urls,undefined,20);
- assert.deepEqual([...stalled.art.keys()],['flash','vengeance']);
+ assert.deepEqual([...stalled.art.keys()],['flash','elemental','vengeance']);
  assert.equal(stalled.art.get('flash').preview.width,128*16);
  assert.equal(stalled.art.get('vengeance').body.width,48*16);
  assert.equal(stalled.evolved.get('vengeance').preview.width,128*16);

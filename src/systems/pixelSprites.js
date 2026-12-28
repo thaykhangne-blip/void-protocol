@@ -1,4 +1,5 @@
-import {drawCrimsonFrame} from './crimsonArt.js?v=2';
+import {drawPrismFrame} from './prismArt.js';
+import {drawCrimsonFrame} from './crimsonArt.js?v=3';
 import {drawFlashFrame} from './flashArt.js';
 import {drawAetherFrame} from './aetherArt.js';
 
@@ -132,14 +133,6 @@ function coreFrame(g,base,k,t){
    const r=38+20*u;
    shine(g,64+Math.cos(a)*r,64+Math.sin(a)*r,accent,3.5*Math.sin(u*Math.PI));
   }
- }else if(k===4){
-  const hues=['#ffb2f7','#a0fffa','#ffc17d','#b5ffbc'];
-  for(let n=0;n<4;n++){
-   const a=n*turn/4,phase=(t/turn+n/4)%1;
-   const dx=11+29*phase,dy=dx-51;
-   shine(g,64+dx*Math.cos(a)-dy*Math.sin(a),64+dy*Math.cos(a)+dx*Math.sin(a),hues[n],5*Math.sin(phase*Math.PI));
-  }
-  shine(g,64,64,'#ffb8ef',5+4*wave);
  }else if(k===6){
   shine(g,64+24*Math.cos(t),23+5*Math.sin(t),'#ffcf80',4);
   shine(g,64,111,'#ffc5fa',3+2.5*wave);
@@ -157,7 +150,7 @@ function minify(sheet,side){
 }
 
 export function buildCore(image,index,evolved=false){
- const painter=index===7?drawAetherFrame:index===2?drawFlashFrame:index===5?drawCrimsonFrame:null;
+ const painter=index===7?drawAetherFrame:index===2?drawFlashFrame:index===5?drawCrimsonFrame:index===4?drawPrismFrame:null;
  const base=painter?null:tile(image,index);
  const preview=strip(128,(g,i,t)=>{
   if(painter)painter(g,t,evolved);
@@ -167,7 +160,8 @@ export function buildCore(image,index,evolved=false){
  const portrait=surface(128,128);
  drawFrame(portrait.getContext('2d'),preview,0,0,0,portrait.width);
  const sprite=minify(base||portrait,40);
- return {sprite,portrait,body,preview};
+ const mini=!evolved&&index<4?minify(preview,24):null;
+ return {sprite,portrait,body,preview,mini};
 }
 
 // Centers of the bright leading facets in the eight 80px projectile tiles.

@@ -1,3 +1,4 @@
+import {drawPrismAllies} from '../src/systems/prismFx.js';
 import {drawBleed,drawCrimsonImpact,drawBloodGuard} from '../src/systems/crimsonFx.js';
 import {drawFlashArc,drawShockCage} from '../src/systems/flashFx.js';
 import test from 'node:test';
@@ -629,4 +630,93 @@ test('Crimson charge scales with missing HP and a new Surge remains visible duri
  assert.ok(paint(49).length>release.length);
  v.advance(1.3,player,false);
  assert.ok(!paint(49).some(([op])=>op==='drawImage'||op==='arc'));
+});
+
+test('Prism casts draw the correct miniature strip at each living ally and drop expired or invalid allies',()=>{
+ const {g,ops,v}=combatFixture();
+ const ids=['frost','ember','flash','nature'];
+ const art=new Map(ids.map(id=>[id,{mini:{id,height:24,width:384}}]));
+ const allies=[...ids,'nova','frost'].map((coreId,i)=>Object.freeze({
+  coreId,x:18*i,y:32+i,lifeTimer:i===5?0:9
+ }));
+ function paint(){
+  ops.length=0;
+  drawPrismAllies(g,allies,player,art,v);
+  assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
+  const frames=ops.filter(([op])=>op==='drawImage');
+  assert.deepEqual(frames.map(([,sheet])=>sheet.id),ids);
+  for(const [i,frame] of frames.entries()){
+   assert.equal(frame[1],art.get(ids[i]).mini);
+   assert.deepEqual(frame.slice(3),[0,24,24,-12,-12,24,24]);
+   assert.ok(ops.some(([op,x,y])=>op==='translate'&&x===allies[i].x&&y===allies[i].y));
+  }
+  return frames[0][2];
+ }
+ const first=paint();
+ v.advance(.2,player,false);
+ assert.notEqual(paint(),first);
+ v.advance(.2,player,true);
+ assert.equal(paint(),0);
+ ops.length=0;
+ drawPrismAllies(g,allies,player,null,v);
+ assert.ok(ops.some(([op])=>op==='fillRect'));
+ assert.ok(!ops.some(([op])=>op==='drawImage'||op==='arc'));
+});
+
+test('Prism cubes have distinct elemental trails and extra facets only while empowered',()=>{
+ const {g,ops,v}=combatFixture();
+ const trails=new Set();
+ for(const name of ['FIRE','FROST','LIGHTNING','NATURE']){
+  const b=Object.freeze({type:'prism',prismElement:name,x:80,y:127,vx:-220,vy:80,r:4.5});
+  function paint(duration){
+   ops.length=0;
+   assert.ok(v.projectile(g,b,.1,{elementalEmpowerTimer:duration}));
+   assert.ok(ops.some(([op,x,y])=>op==='translate'&&x===80&&y===127));
+   assert.ok(ops.flat().every(x=>typeof x!=='number'||Number.isFinite(x)));
+   return ops.slice();
+  }
+  v.advance(.1,player,false);
+  const baseline=paint(0);
+  trails.add(JSON.stringify(baseline.map(([op])=>op)));
+  assert.ok(paint(10).length>baseline.length);
+  v.advance(.1,player,true);
+  const still=paint(9);
+  v.advance(.7,player,true);
+  assert.deepEqual(paint(9),still);
+ }
+ assert.equal(trails.size,4);
+});
+
+test('Prism E follows its saved buff timer and Q stays at the cast centre',()=>{
+ const {g,v,ops}=combatFixture();
+ const sprites=buildAbilitySprites(cores,{});
+ drawAbilities(g,sprites,'elemental',{...player,elementalEmpowerTimer:6},v);
+ assert.equal(ops.filter(([op])=>op==='arc').length,8);
+ ops.length=0;
+ drawAbilities(g,sprites,'elemental',player,v);
+ assert.ok(!ops.some(([op])=>op==='arc'));
+ v.cast('elemental',player,true,371);
+ v.advance(.88,player,false);
+ drawAbilities(g,sprites,'elemental',{x:33,y:81},v);
+ assert.ok(ops.some(([op,x,y])=>op==='translate'&&x===-33&&y===-71));
+ assert.ok(ops.some(([op,,,r])=>op==='arc'&&r===371));
+});
+
+test('Crimson lights the rim of both skills and the live guard with a reusable hollow glow',()=>{
+ const {g,v,ops}=combatFixture();
+ const sprites=buildAbilitySprites(cores,{}),halo={};
+ v.glows=new Map([['bloodHalo',halo]]);
+ const pilot={...player,hp:60,maxHp:90,bloodlettingTimer:10,vengeanceShieldHp:30};
+ const hasHalo=()=>ops.some(([op,image])=>op==='drawImage'&&image===halo);
+ v.cast('vengeance',pilot);
+ v.advance(.22,pilot,false);
+ drawAbilities(g,sprites,'vengeance',pilot,v);
+ assert.ok(hasHalo());
+ ops.length=0;
+ v.advance(1,pilot,false);
+ drawAbilities(g,sprites,'vengeance',pilot,v,{timer:1,duration:1.7});
+ assert.ok(hasHalo());
+ ops.length=0;
+ drawBloodGuard(g,pilot,v,22);
+ assert.ok(hasHalo());
 });
