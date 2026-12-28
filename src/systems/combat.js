@@ -256,7 +256,7 @@ function useCoreSkill(){if(!trainingAction("skill")||(drill&&state!=="playing"))
  if(core.id==='vengeance'){
   const bloodCost=Math.round(player.hp*.30);player.hp=Math.max(1,player.hp-bloodCost);player.bloodlettingTimer=12;player.skillActive=12;player.skillCooldown=16*cooldownFactor();
   const shieldRequested=Math.round(player.maxHp*.30*1.30);const shieldGain=grantVengeanceShield(shieldRequested);player.vengeanceShieldCap=player.vengeanceShieldHp;player.vengeanceShieldDuration=Math.max(player.vengeanceShieldDuration||0,12);
-  burst(player.x,player.y,'#ff304f',28);burst(player.x,player.y,'#ff9baf',14);notify(`CRIMSON SURGE · -${bloodCost} HP · +${shieldGain} PERMANENT SHIELD · AUTO ATTACK +${Math.round(25+50*(1-player.hp/player.maxHp))}% · 12s`);updateUI();
+  burst(player.x,player.y,'#ff304f',28);burst(player.x,player.y,'#ff9baf',14);notify(`CRIMSON SURGE · -${bloodCost} HP · +${shieldGain} SHIELD · AUTO ATTACK +${Math.round(25+50*(1-player.hp/player.maxHp))}% · 12s`);updateUI();
  }
  else if(core.id==='elemental'){
   player.elementalEmpowerTimer=10;burst(player.x,player.y,'#ffffff',26);
@@ -433,7 +433,7 @@ function resolveUltimateCast(){
    if((player.natureUltBuffTimer||0)>0){player.damage/=player.natureUltDamageMult||1;player.fireRate/=player.natureUltRateMult||1;}player.natureOverdrive=12+(player.natureOverdriveBonus||0);player.natureUltBuffTimer=12;player.natureUltDamageMult=1.30;player.natureUltRateMult=1.25;player.natureUltHealMult=1.75;player.damage*=player.natureUltDamageMult;player.fireRate*=player.natureUltRateMult;
    notify(`VERDANT OVERDRIVE · GLOBAL DAMAGE ·  +30% ATK · +25% ATK Speed · +75% HEALING · 12s`);
  }else if(core.id==='vengeance'){
-   const missing=1-Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp)));const shieldRequested=Math.round(player.maxHp*(.50+.50*missing)*1.30);const shieldGain=grantVengeanceShield(shieldRequested);player.vengeanceShieldCap=player.vengeanceShieldHp;player.vengeanceShieldDuration=Math.max(player.vengeanceShieldDuration||0,14);player.vengeanceUltTimer=14;player.vengeanceShieldRegenTimer=1;burst(player.x,player.y,'#ff304f',34);burst(player.x,player.y,'#ffb3c0',18);notify(`SANGUINE RAMPAGE · +${shieldGain} PERMANENT SHIELD ·  +6.5% MAX HP SHIELD / SECOND · 14s`);updateUI();
+   const missing=1-Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp)));const shieldRequested=Math.round(player.maxHp*(.50+.50*missing)*1.30);const shieldGain=grantVengeanceShield(shieldRequested);player.vengeanceShieldCap=player.vengeanceShieldHp;player.vengeanceShieldDuration=Math.max(player.vengeanceShieldDuration||0,14);player.vengeanceUltTimer=14;player.vengeanceShieldRegenTimer=1;burst(player.x,player.y,'#ff304f',34);burst(player.x,player.y,'#ffb3c0',18);notify(`SANGUINE RAMPAGE · +${shieldGain} SHIELD · +6.5% MAX HP SHIELD / SECOND · 14s`);updateUI();
  }else if(core.id==='flash'){player.flashFieldTimer=10;player.flashFieldTick=0;player.flashFieldPower=energyPower;player.inv=Math.max(player.inv,.35);burst(player.x,player.y,'#fff6a8',34);notify(`THUNDERFIELD · PERIODIC LIGHTNING STRIKES · 10s · ${spent} ENERGY CONSUMED`);
  }else if(core.id==='elemental'){
    // Every cast deals the direct elemental burst. Mini-cores are limited by mastery rank.

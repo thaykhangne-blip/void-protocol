@@ -1,4 +1,4 @@
-import {coreFrames, drawFrame, frameNumber} from './pixelSprites.js?v=5';
+import {coreFrames, drawFrame, frameNumber} from './pixelSprites.js?v=7';
 
 const tau=Math.PI*2;
 const spectrum=['#ff678e','#ffb340','#fff697','#84ff9c','#79fbff','#6d8dff','#ca7aff','#ff90d7'];
@@ -41,8 +41,8 @@ function facet(g,length,width,bend,color,edge){
 export function drawCrest(g,id,tier,r,t){
  if(!tier||!palettes[id])return;
  const colors=palettes[id],pair=id==='ember'||id==='nature'||id==='remielle';
- const count=pair?2*Math.min(4,tier+1):id==='frost'?6:id==='elemental'?8:4;
- const phase=t*(id==='flash'?1.7:id==='vengeance'?-1.65:.7);
+ const count=pair?2*Math.min(4,tier+1):id==='frost'?6:id==='elemental'?8:id==='vengeance'&&tier===1?2:4;
+ const phase=t*(id==='flash'?1.7:id==='vengeance'?-.88:.7);
  g.save();
  g.shadowBlur=0;
  g.scale(r/50,r/50);
@@ -95,12 +95,12 @@ export function drawCrest(g,id,tier,r,t){
    g.quadraticCurveTo(4,0,-7,-19);
    g.fill();
    if(tier>=2){
-    g.strokeStyle=colors[1];g.lineWidth=1.1;
+    g.strokeStyle=tier>=3?'#ffcd84':colors[1];g.lineWidth=1.1;
     g.beginPath();g.arc(-47,0,57,-.24,.5+wave*.12);g.stroke();
    }
    g.translate(5,3);
    g.rotate(Math.PI/2);
-   facet(g,10,3,0,colors[1],'#fff');
+   facet(g,10,3,0,tier>=3?'#ffbf6d':colors[1],'#fff');
   }else{
    const bend=id==='ember'?-13-wave*5:id==='remielle'?7+wave*4:id==='nature'?wave*8:0;
    facet(g,6+tier*1.8+wave,2+tier*.58,bend,id==='elemental'?color:colors[0],id==='elemental'?'#fff':colors[1]);

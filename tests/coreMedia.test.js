@@ -96,7 +96,7 @@ function setup(t){
   setAttribute(){},
   getContext:()=>({
    drawImage(image,x,y){if(image.src)draws[image.src].push([x,y]);},
-   save(){},restore(){},beginPath(){},moveTo(){},scale(){},lineTo(){},arc(){},translate(){},rect(){},clip(){},clearRect(){},
+   save(){},restore(){},beginPath(){},quadraticCurveTo(){},bezierCurveTo(){},moveTo(){},scale(){},lineTo(){},arc(){},translate(){},rect(){},clip(){},clearRect(){},
    globalAlpha:1,rotate(){},ellipse(){},fill(){},stroke(){},
    fillRect(){},createLinearGradient(){return {addColorStop(){}}},createRadialGradient(){return {addColorStop(){}}}
   })
@@ -134,7 +134,7 @@ test('preload waits for sound and caches every portrait, body, projectile and im
   const origin=size=>[index%4*size,Math.floor(index/4)*size];
   // Flash and Aether paint both strips directly without reading a tile.
   for(const sheet of [draws.art,draws.evolved]){
-   assert.equal(sheet.some(([x,y])=>x===origin(128)[0]&&y===origin(128)[1]),id!=='nova'&&id!=='flash');
+   assert.equal(sheet.some(([x,y])=>x===origin(128)[0]&&y===origin(128)[1]),id!=='nova'&&id!=='flash'&&id!=='vengeance');
   }
   assert.equal(bank.evolved.get(id).body.width,48*16);
   assert.equal(bank.bosses[index].width,64*8);
@@ -163,8 +163,10 @@ test('a corrupt or stalled download only disables that asset',async t=>{
  assert.equal(corrupt.sounds,audio);
  mocks.image=src=>src==='art'?new Promise(()=>{}):Promise.resolve();
  const stalled=await preloadCoreMedia(urls,undefined,20);
- assert.deepEqual([...stalled.art.keys()],['flash']);
+ assert.deepEqual([...stalled.art.keys()],['flash','vengeance']);
  assert.equal(stalled.art.get('flash').preview.width,128*16);
+ assert.equal(stalled.art.get('vengeance').body.width,48*16);
+ assert.equal(stalled.evolved.get('vengeance').preview.width,128*16);
  assert.equal(stalled.effects.size,8);
  assert.equal(stalled.sounds,audio);
  mocks.image=async()=>{};

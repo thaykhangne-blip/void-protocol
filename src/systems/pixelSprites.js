@@ -1,3 +1,4 @@
+import {drawCrimsonFrame} from './crimsonArt.js';
 import {drawFlashFrame} from './flashArt.js';
 import {drawAetherFrame} from './aetherArt.js';
 
@@ -139,13 +140,6 @@ function coreFrame(g,base,k,t){
    shine(g,64+dx*Math.cos(a)-dy*Math.sin(a),64+dy*Math.cos(a)+dx*Math.sin(a),hues[n],5*Math.sin(phase*Math.PI));
   }
   shine(g,64,64,'#ffb8ef',5+4*wave);
- }else if(k===5){
-  // A sharp pupil and red glints on the four blade edges.
-  for(let n=0;n<4;n++){
-   const a=n*turn/4-.55+.35*wave;
-   shine(g,64+47*Math.cos(a),64+47*Math.sin(a),accent,2+1.8*Math.sin(t+n));
-  }
-  shine(g,64,64,'#ff963e',5+3*wave);
  }else if(k===6){
   shine(g,64+24*Math.cos(t),23+5*Math.sin(t),'#ffcf80',4);
   shine(g,64,111,'#ffc5fa',3+2.5*wave);
@@ -163,7 +157,7 @@ function minify(sheet,side){
 }
 
 export function buildCore(image,index,evolved=false){
- const painter=index===7?drawAetherFrame:index===2?drawFlashFrame:null;
+ const painter=index===7?drawAetherFrame:index===2?drawFlashFrame:index===5?drawCrimsonFrame:null;
  const base=painter?null:tile(image,index);
  const preview=strip(128,(g,i,t)=>{
   if(painter)painter(g,t,evolved);

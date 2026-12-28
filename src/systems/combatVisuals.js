@@ -1,4 +1,5 @@
-import {coreFrames, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=5';
+import {drawCrimsonBlade} from './crimsonFx.js';
+import {coreFrames, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=7';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal){
@@ -24,7 +25,7 @@ const tau = 2*Math.PI;
 // Symmetrical cores can turn continuously. Asymmetric ones bank or rock.
 function angleFor(id,t){
  switch(id){
-  case 'vengeance':return t*1.6;
+  case 'vengeance':return .055*Math.sin(t*3.2);
   case 'frost':return -t*.32;
   case 'flash':return .07*Math.sin(t*6.4);
   case 'nature':return .13*Math.sin(t*2.4);
@@ -111,7 +112,7 @@ export class CombatVisuals {
   if(ultimate)this.ultimateCast={start:this.time,x:player.x,y:player.y,range};
   else this.skillCast={start:this.time};
   this.kick=ultimate?1.8:1.2;
-  this.emit(id,player.x,player.y,ultimate?162:98,ultimate ? .54 : .38,true);
+  this.emit(id,player.x,player.y,id==='vengeance'?52:ultimate?162:98,ultimate ? .54 : .38,true);
  }
 
  emit(id,x,y,size,life,cast){
@@ -211,10 +212,14 @@ export class CombatVisuals {
   return true;
  }
 
- projectile(ctx,b,cubeSizeBonus=0){
+ projectile(ctx,b,cubeSizeBonus=0,player){
   const id=projectileCore(b);
   if(!id)return false;
-  const size=id==='vengeance'?Math.max(34,b.r*4.1):32+b.r*3;
+  if(id==='vengeance'){
+   drawCrimsonBlade(ctx,b,player,this);
+   return true;
+  }
+  const size=32+b.r*3;
   if(id!=='elemental')return this.drawShot(ctx,id,b.x,b.y,b.vx,b.vy,size);
   // Prism shots share a tail, but the crystal tip identifies each rolled element.
   const scale=1+Math.min(.25,cubeSizeBonus);

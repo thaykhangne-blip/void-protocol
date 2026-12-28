@@ -1,4 +1,5 @@
-import {coreSlots} from './coreMedia.js?v=13';
+import {drawCrimsonCast} from './crimsonFx.js';
+import {coreSlots} from './coreMedia.js?v=14';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.
@@ -218,7 +219,6 @@ function emblem(g,s,id,size,t,alpha,lift){
   case 'frost': angle=-t*.85;break;
   case 'nature': y=-lift*.42;break;
   case 'elemental': angle=t*1.45;break;
-  case 'vengeance': y=-lift*.52;break;
   case 'remielle': y=-lift*.72;break;
  }
  stamp(g,s,false,0,y,size,angle,alpha);
@@ -269,13 +269,6 @@ function wave(g,s,id,u,r,large,vfx,second=false){
     g.lineWidth=2.4;
     g.beginPath();g.moveTo(x*.36,y*.36);g.lineTo(x,y);g.stroke();
     g.restore();
-    break;
-   case 'vengeance':
-    a+=v*(i%2?2.7:-2.7);
-    d*=i%2?.8:.54;
-    x=Math.cos(a)*d;y=Math.sin(a)*d;
-    rotation=a+Math.PI+(i%2?.85:-.85);
-    size*=1.65;
     break;
    case 'remielle':
     x=lane*d*1.95+Math.sin(9*v+i)*18;
@@ -581,12 +574,11 @@ function lingering(g,s,id,p,t,reduced,fxs){
  if(id==='frost'&&p.frostEmpowerTimer>0)count=3;
  if(id==='nature'&&p.natureUltBuffTimer>0)count=4;
  if(id==='elemental'&&p.elementalEmpowerTimer>0)count=5;
- if(id==='vengeance'&&(p.bloodlettingTimer>0||p.vengeanceUltTimer>0))count=p.vengeanceUltTimer>0?4:2;
  if(id==='remielle'&&p.skillActive>0)count=4;
  for(let i=0;i<count;i++){
-  const a=i*tau/count+t*(id==='vengeance'?3.8:1.7);
+  const a=i*tau/count+t*1.7;
   const r=35+4*Math.sin(4*t+i);
-  stamp(g,s,true,Math.cos(a)*r,Math.sin(a)*r*.85,id==='vengeance'?47:28,a+Math.PI/2,.8);
+  stamp(g,s,true,Math.cos(a)*r,Math.sin(a)*r*.85,28,a+Math.PI/2,.8);
  }
 }
 
@@ -608,6 +600,11 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
   g.restore();
  }
  g.translate(p.x,p.y);
+ if(id==='vengeance'){
+  drawCrimsonCast(g,p,v,cinematic,e,q,scale,s,stamp);
+  g.restore();
+  return;
+ }
  if(id==='flash'){
   g.imageSmoothingEnabled=true;
   thunderfield(g,s,p,v);
