@@ -66,11 +66,12 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
    onProgress(++completed, name);
   }
  }
- const [art,sounds,effects,drones,hazards,bosses,worlds,horizon,items,icons]=await Promise.all([
+ const [art,sounds,effects,drones,casts,hazards,bosses,worlds,horizon,items,icons]=await Promise.all([
   prepare('graphics',loadCores,urls.art),
   prepare('sounds',loadSounds,urls.sounds),
   prepare('effects',loadEffects,urls.effects),
   prepare('drones',async (url,signal)=>buildDrones(await loadImage(url,signal,128,64)),urls.drones),
+  prepare('casts',(url,signal)=>loadImage(url,signal,512,512),urls.casts),
   prepare('hazards',(url,signal)=>loadImage(url,signal,384,144),urls.hazards),
   prepare('bosses',async (url,signal)=>buildBosses(await loadImage(url,signal,256,128)),urls.bosses),
   prepare('worlds',(url,signal)=>loadImage(url,signal,256,256),urls.worlds),
@@ -78,5 +79,5 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
   prepare('items',(url,signal)=>loadImage(url,signal,384,384),urls.items),
   prepare('icons',(url,signal)=>loadImage(url,signal,288,288),urls.icons)
  ]);
- return {art,sounds,effects,drones,hazards,bosses,worlds,horizon,items,icons};
+ return {art,sounds,effects,drones,casts,hazards,bosses,worlds,horizon,items,icons};
 }

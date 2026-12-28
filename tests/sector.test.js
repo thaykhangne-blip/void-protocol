@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {approachPoint, fleetSlots, followAxis, hostileLimit, panGroup, restoreFleet, wrapSector} from '../src/systems/sector.js';
-import {mapPosition,drawHazard} from '../src/systems/sectorArt.js';
+import {mapPosition,drawHazard,drawHorizonRings,drawPlanetWeather,drawAtmosphere} from '../src/systems/sectorArt.js';
 import {reflowArena} from '../src/systems/framePolicy.js';
 import {buildCompanionSprites,drawCompanionEffects} from '../src/systems/companionSprites.js';
 
@@ -100,4 +100,31 @@ test('all companion actions draw cached sprites independently of the core atlas'
   drawCompanionEffects(g,art,id,pilot,{projectiles:[]},[fx],[],null,500,reduced);
   assert.ok(draws.length>0,name);
  }
+});
+
+test('title rings and each planet have independent, deterministic animated layers',()=>{
+ function trace(fn,t){
+  const marks=[];
+  let depth=0;
+  const g={globalAlpha:1,save(){depth++;},restore(){depth--;},beginPath(){},
+   translate(){},rotate(){},rect(){},arc(){},stroke(){},clip(){},moveTo(){},
+   lineTo(...args){marks.push(args);},ellipse(...args){marks.push(args);},fillRect(...args){marks.push(args);}};
+  fn(g,t);
+  assert.ok(marks.length>0&&marks.flat().every(Number.isFinite));
+  assert.equal(depth,0);
+  return marks;
+ }
+ const planets=new Set();
+ for(const id of [0,1,2,3]){
+  const draw=(g,t)=>drawPlanetWeather(g,id,t);
+  const frame=trace(draw,1);
+  assert.deepEqual(trace(draw,1),frame);
+  assert.notDeepEqual(trace(draw,1.4),frame);
+  planets.add(JSON.stringify(frame));
+  const sky=(g,t)=>drawAtmosphere(g,900,500,id,-123456,987654,t);
+  assert.notDeepEqual(trace(sky,1),trace(sky,2));
+  assert.ok(trace(sky,1).every(([x,y])=>x>=0&&x<900&&y>=0&&y<500));
+ }
+ assert.equal(planets.size,4);
+ assert.notDeepEqual(trace(drawHorizonRings,.1),trace(drawHorizonRings,.9));
 });

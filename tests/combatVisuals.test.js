@@ -179,3 +179,74 @@ test('continuous normal attacks use animated elemental wakes with a bounded tile
   assert.equal(new CombatVisuals(null).beam(ctx,id,0,0,30,0,1),false);
  }
 });
+
+test('each core uses two distinct atlas cells and its own light for shots, beams, E and Q',()=>{
+ const atlas={},sprites=buildAbilitySprites(cores,atlas);
+ const tiles=new Set(),lights=new Map(cores.map(({id})=>[id,{id}]));
+ const v=new CombatVisuals(new Map(cores.map(({id})=>[id,{shot,hit,anchor:.8}])),lights);
+ const calls=[],stack=[];
+ const ctx={
+  globalAlpha:1,globalCompositeOperation:'source-over',
+  save(){stack.push([this.globalAlpha,this.globalCompositeOperation]);},
+  restore(){[this.globalAlpha,this.globalCompositeOperation]=stack.pop();},
+  translate(){},rotate(){},beginPath(){},moveTo(){},lineTo(){},fillRect(){},stroke(){},
+  drawImage(image,...args){
+   assert.ok(args.every(Number.isFinite));
+   assert.ok(this.globalAlpha>=0&&this.globalAlpha<=1);
+   if(image===atlas){
+    const [x,y,w,h]=args;
+    assert.ok(x>=0&&x+w<=512&&y>=0&&y+h<=512);
+    tiles.add(x+','+y);
+   }
+   if(image.id)assert.equal(this.globalCompositeOperation,'lighter');
+   calls.push([image,...args]);
+  }
+ };
+ for(const {id} of cores){
+  v.reset();
+  function check(draw){
+   calls.length=0;
+   draw();
+   assert.ok(calls.some(([image])=>image===lights.get(id)),id);
+   assert.equal(stack.length,0);
+   assert.equal(ctx.globalCompositeOperation,'source-over');
+   return calls.filter(([image])=>image===atlas);
+  }
+  check(()=>v.drawShot(ctx,id,10,20,1,0,40));
+  check(()=>v.beam(ctx,id,10,20,180,20,.6));
+  v.cast(id,player);
+  v.advance(.12,player,false);
+  check(()=>v.drawHits(ctx));
+  const paint=()=>drawAbilities(ctx,sprites,id,player,v);
+  const e=check(paint);
+  v.advance(.15,player,false);
+  assert.notDeepEqual(check(paint),e);
+  check(()=>drawAbilities(ctx,sprites,id,player,v,{timer:.85,duration:1.7}));
+  v.cast(id,player,true,370);
+  v.advance(.38,player,false);
+  const q=check(paint);
+  assert.ok(q.length>e.length);
+  v.advance(.1,player,true);
+  calls.length=0;
+  paint();
+  assert.equal(calls.length,1);
+  assert.equal(calls[0][0],atlas);
+ }
+ assert.equal(tiles.size,16);
+});
+
+test('Frost traces its collision orbit and the Aether field follows its moving center',()=>{
+ const atlas={},sprites=buildAbilitySprites(cores,atlas),v=new CombatVisuals(null);
+ const positions=[];
+ const g={save(){},restore(){},translate(x,y){positions.push([x,y]);},rotate(){},
+  beginPath(){},arc(){},stroke(){},drawImage(){}};
+ v.advance(.2,player,true);
+ drawAbilities(g,sprites,'frost',{...player,frostStormTimer:4,frostIcicleAngle:0},v);
+ assert.equal(positions.length,7);
+ assert.deepEqual(positions[1],[82,0]);
+ assert.ok(Math.abs(positions[2][1]-62*Math.sin(Math.PI/3))<1e-9);
+ positions.length=0;
+ const fx={type:'aetherStasis',phase:'moving',life:2,x:100,y:150,radius:160};
+ drawAbilities(g,sprites,'nova',player,v,null,[fx]);
+ assert.deepEqual(positions[1],[100,140]);
+});
