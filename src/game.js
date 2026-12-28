@@ -4,6 +4,7 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js';
 import {createIconSet} from './ui/icons.js?v=3';
+import { createGameAudio, audioPreferences } from './systems/audio.js';
 import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=8';
 import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js';
 import { SignatureFx } from './systems/signatureFx.js';
@@ -22,7 +23,7 @@ import { createNarrativeSystem } from './systems/narrative.js?v=3';
 import { getElementalSummonCount, getUltimateMasteryRank } from './abilities/ultimateScaling.js';
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js';
 import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectiles.js';
-import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=2';
+import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=3';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=2';
 import {createDrill,drills} from './systems/training.js';
 import { getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, grantVoidWeapon as grantVoidWeaponToSave, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js';
@@ -77,6 +78,12 @@ function resizeGameCanvas(){
 }
 resizeGameCanvas();
 
+const audio=createGameAudio({
+ sounds:coreMedia.sounds, coreCue,
+ preferences:()=>saveData,
+ scene:()=>({world:currentWorld,state,roomType})
+});
+const {sfx,playCoreSound}=audio;
 const movement=createMovement();
 const camera={x:0,y:0};
 let selectedPortal=null,hoveredPortal=null;
@@ -104,7 +111,9 @@ function triggerChainAttack(source,damage){let from=source;const hit=new Set([so
 
 
 
-const SAVE_KEY='void_orb_save_v1';let saveData={unlockedWorlds:1,totalRuns:0,bestRooms:[0,0,0,0],hardModeByWorld:{},sfxEnabled:true,musicEnabled:true,musicVolume:0.32,uiScale:1,lastWorld:0,coreCurrency:0,coreUpgrades:{},voidWeaponInventory:{},equippedVoidWeapons:{},voidWeaponClaims:[],pendingVoidWeaponRewards:[],storyProgress:{seenScenes:[],recoveredFiles:[]}};try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const parsed=JSON.parse(raw);saveData={...saveData,...parsed};saveData.coreCurrency=Math.max(0,Number(saveData.coreCurrency)||0);saveData.coreUpgrades=saveData.coreUpgrades&&typeof saveData.coreUpgrades==='object'?saveData.coreUpgrades:{};saveData.unlockedWorlds=Math.max(1,Math.min(4,Number(saveData.unlockedWorlds)||1));saveData.bestRooms=Array.isArray(saveData.bestRooms)?[0,1,2,3].map(i=>Number(saveData.bestRooms[i])||0):[0,0,0,0];saveData.hardModeByWorld=saveData.hardModeByWorld&&typeof saveData.hardModeByWorld==='object'?saveData.hardModeByWorld:{}}}catch(e){}saveData=normalizeVoidWeaponSave(saveData);persist();try{const legacy=saveData.coreUpgrades||{};if(Object.values(legacy).some(v=>v&&typeof v==='object')){const shared={};for(const value of Object.values(legacy)){if(value&&typeof value==='object')for(const [key,rank] of Object.entries(value))shared[key]=Math.max(Number(shared[key])||0,Number(rank)||0)}for(const key of ['atk','crit','rate','hull','armor','speed'])if(Number.isFinite(Number(legacy[key])))shared[key]=Math.max(Number(shared[key])||0,Number(legacy[key])||0);saveData.coreUpgrades=shared;localStorage.setItem(SAVE_KEY,JSON.stringify(saveData))}}catch(e){}saveData.storyProgress=saveData.storyProgress&&typeof saveData.storyProgress==='object'?saveData.storyProgress:{seenScenes:[],recoveredFiles:[]};saveData.storyProgress.seenScenes=Array.isArray(saveData.storyProgress.seenScenes)?saveData.storyProgress.seenScenes:[];saveData.storyProgress.recoveredFiles=Array.isArray(saveData.storyProgress.recoveredFiles)?saveData.storyProgress.recoveredFiles:[];const DEV_MODE_PASSWORD_SHA256='4a1c5ba9bab4ffbd545fc0e59e31ffa673a1c7dd06e6bccccc432245d922ba14';let developerMode=false;const CORE_UNLOCK_REQUIREMENTS={remielle:{worldIndex:2,label:'WORLD 3'},nature:{worldIndex:0,label:'WORLD 1'},elemental:{worldIndex:1,label:'WORLD 2'},vengeance:{worldIndex:2,label:'WORLD 3'},nova:{worldIndex:2,label:'WORLD 3'}};let currentWorld=Math.max(0,Math.min(3,saveData.lastWorld||0)),settingsReturn='paused',pausedPageNodes=null,pausedOverlayVisible=false,pausedModalClassName='';let sfxEnabled=saveData.sfxEnabled!==false,musicEnabled=saveData.musicEnabled!==false,musicVolume=Math.max(0,Math.min(1,Number(saveData.musicVolume??0.32))),audioCtx=null,sfxLast={},musicTimer=null,musicStep=0,musicBus=null,musicTrackIndex=-1;
+const SAVE_KEY='void_orb_save_v1';let saveData={unlockedWorlds:1,totalRuns:0,bestRooms:[0,0,0,0],hardModeByWorld:{},uiScale:1,lastWorld:0,coreCurrency:0,coreUpgrades:{},voidWeaponInventory:{},equippedVoidWeapons:{},voidWeaponClaims:[],pendingVoidWeaponRewards:[],storyProgress:{seenScenes:[],recoveredFiles:[]}};try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const parsed=JSON.parse(raw);saveData={...saveData,...parsed};saveData.coreCurrency=Math.max(0,Number(saveData.coreCurrency)||0);saveData.coreUpgrades=saveData.coreUpgrades&&typeof saveData.coreUpgrades==='object'?saveData.coreUpgrades:{};saveData.unlockedWorlds=Math.max(1,Math.min(4,Number(saveData.unlockedWorlds)||1));saveData.bestRooms=Array.isArray(saveData.bestRooms)?[0,1,2,3].map(i=>Number(saveData.bestRooms[i])||0):[0,0,0,0];saveData.hardModeByWorld=saveData.hardModeByWorld&&typeof saveData.hardModeByWorld==='object'?saveData.hardModeByWorld:{}}}catch(e){}saveData=normalizeVoidWeaponSave(saveData);
+Object.assign(saveData,audioPreferences(saveData));
+persist();try{const legacy=saveData.coreUpgrades||{};if(Object.values(legacy).some(v=>v&&typeof v==='object')){const shared={};for(const value of Object.values(legacy)){if(value&&typeof value==='object')for(const [key,rank] of Object.entries(value))shared[key]=Math.max(Number(shared[key])||0,Number(rank)||0)}for(const key of ['atk','crit','rate','hull','armor','speed'])if(Number.isFinite(Number(legacy[key])))shared[key]=Math.max(Number(shared[key])||0,Number(legacy[key])||0);saveData.coreUpgrades=shared;localStorage.setItem(SAVE_KEY,JSON.stringify(saveData))}}catch(e){}saveData.storyProgress=saveData.storyProgress&&typeof saveData.storyProgress==='object'?saveData.storyProgress:{seenScenes:[],recoveredFiles:[]};saveData.storyProgress.seenScenes=Array.isArray(saveData.storyProgress.seenScenes)?saveData.storyProgress.seenScenes:[];saveData.storyProgress.recoveredFiles=Array.isArray(saveData.storyProgress.recoveredFiles)?saveData.storyProgress.recoveredFiles:[];const DEV_MODE_PASSWORD_SHA256='4a1c5ba9bab4ffbd545fc0e59e31ffa673a1c7dd06e6bccccc432245d922ba14';let developerMode=false;const CORE_UNLOCK_REQUIREMENTS={remielle:{worldIndex:2,label:'WORLD 3'},nature:{worldIndex:0,label:'WORLD 1'},elemental:{worldIndex:1,label:'WORLD 2'},vengeance:{worldIndex:2,label:'WORLD 3'},nova:{worldIndex:2,label:'WORLD 3'}};let currentWorld=Math.max(0,Math.min(3,saveData.lastWorld||0)),settingsReturn='paused',pausedPageNodes=null,pausedOverlayVisible=false,pausedModalClassName='';
 
 function getPriorityTarget(origin,maxRange=Infinity,excluded=[]){if(blackHole&&blackHole.hp>0&&!blackHole.inactive&&!excluded.includes(blackHole)&&dist(origin,blackHole)<=maxRange)return blackHole;let objective=null,objectiveDistance=Infinity,target=null,best=maxRange;for(const e of enemies){if(!e||e.hp<=0||e.inactive||excluded.includes(e))continue;const d=dist(origin,e);if(d>maxRange)continue;if(e.isMiniBoss||e.isFinalBoss||e.isBoss||e.role==='miniboss'||e.role==='boss'){if(d<objectiveDistance){objectiveDistance=d;objective=e;}}else if(d<best){best=d;target=e;}}return objective||target;}
 
@@ -311,7 +320,10 @@ function supernovaBurst(x,y,r,color='#aabaff',boss=false){const palette=boss?['#
 function floatDamage(x,y,amount,color,crit=false,tag=''){const value=Math.max(1,Math.round(amount));damageTexts.push({x:x+rand(-5,5),y:y-7,vx:rand(-10,10),vy:crit?-42:-28,life:crit?1.05:.78,max:crit?1.05:.78,text:(crit?'CRIT ':'')+value,color,crit});}
 
 function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false){if(!target||amount<=0)return 0;const appliesAetherRend=/AETHER|BLACK SUN|SINGULARITY SHARD|EVENTIDE ARRAY/i.test(String(tag||''))||(core?.id==='nova'&&target===blackHole);if(appliesAetherRend){target.aetherRendStacks=Math.min(10,(target.aetherRendStacks||0)+((player?.aetherRendPulseBonus&&/GRAVITY|STASIS|BLACK SUN/i.test(String(tag||'')))?2:1));if(Number.isFinite(target.damage)){if(!Number.isFinite(target.aetherBaseDamage))target.aetherBaseDamage=target.damage;target.damage=target.aetherBaseDamage*(1-target.aetherRendStacks*.05);}}let multiplier=getCompanionDamageAmplification(target,performance.now());const isCompanionDamage=String(tag||'').startsWith('COMPANION ');if(!isCompanionDamage){if((target.echoMarkUntil||0)>performance.now())multiplier*=1.10;if(activeCompanion()?.id==='echo'&&(companionCombatState.signatureTimer||0)>0)multiplier*=1.15;}if(core?.id==='vengeance'&&player?.vengeanceCrimsonMomentum)multiplier*=1.12;if((target.aetherRendStacks||0)>0)multiplier*=1+(target.aetherRendStacks||0)*.05;if(player?.voidWeaponPassive==='blood-dividend'){const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1)),healthPct=100*Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp))),lowHealthBonus=healthPct<50?[.20,.25,.30,.35,.40][rank-1]:0,perPoint=[.005,.006,.007,.008,.009][rank-1],cap=[.50,.60,.70,.80,.90][rank-1],highHealthBonus=Math.min(cap,Math.max(0,healthPct-50)*perPoint);multiplier*=1+lowHealthBonus+highHealthBonus;}if(player?.voidWeaponPassive==='verdant-covenant'){const activeDrones=Math.min(5,natureDrones.filter(d=>d.hp>0).length);multiplier*=1+activeDrones*([.05,.06,.07,.08,.09][(player.voidWeaponRank||1)-1]||.05);}if(player?.voidWeaponPassive==='stillpoint'&&(target.frozen||0)>0)multiplier*=1+([.25,.30,.35,.40,.45][(player.voidWeaponRank||1)-1]||.25);if(player?.voidWeaponPassive==='cinder-oath'&&(target.burn||0)>0)multiplier*=1+([.25,.30,.35,.40,.45][(player.voidWeaponRank||1)-1]||.25);if(player?.voidWeaponPassive==='prism-paradox'){const effectNames=Object.entries(target.elementalEffects||{}).filter(([name,remaining])=>remaining>0).map(([name])=>name);const effectCount=Math.min(3,new Set(effectNames).size);if(effectCount)multiplier*=1+effectCount*([.08,.10,.12,.14,.16][(player.voidWeaponRank||1)-1]||.08);}if(core?.id==='vengeance'&&player?.vengeanceBloodFrenzy&&player.hp<player.maxHp*.5)multiplier*=1.18;if(core?.id==='vengeance'&&player?.vengeanceRuthlessPursuit&&target.hp/Math.max(1,target.maxHp||target.hp)<.3)multiplier*=1.2;if(target===blackHole&&target.isFinalBoss&&(target.bossPhase||1)===2&&(target.breakStun||0)<=0)multiplier*=.20;if((target.stunned||0)>0)multiplier*=(target.stunDamageTaken||1.25)*(core?.id==='flash'?1+(player?.flashStunDamageBonus||0):1);const activeElementCount=core?.id==='elemental'?Object.values(target.elementalEffects||{}).filter(remaining=>remaining>0).length:0;if(core?.id==='frost'&&(player?.skillShield||0)>0&&(player?.skillShieldHp||0)>0)multiplier*=1.25+Math.max(1,level)*.0075;if(core?.id==='nature'){const activeDrones=natureDrones.filter(d=>d.hp>0).length;if(activeDrones)multiplier*=1+.10*activeDrones;if(player?.natureEvergreenCovenant&&activeDrones)multiplier*=1+.10*activeDrones;}if(core?.id==='ember'&&player?.emberLastSpark&&player.hp<player.maxHp*.35)multiplier*=1.15;if(core?.id==='flash'&&(target.flashUltVulnerabilityUntil||0)>performance.now()&&/(SOLAR|FLARE|SNOWSTORM|RADIANT FINALE|VERDANT OVERDRIVE|THUNDERFIELD|PRISMATIC CATACLYSM|BLACK SUN|PHASE NOVA|VOIDFLARE|VOID BURST)/i.test(String(tag)))multiplier*=1.25;if(core?.id==='frost'&&player?.shatterglass&&target.slow>0)multiplier*=1.15;if(core?.id==='ember'&&player?.infernoCrown&&target.burn>0)multiplier*=1.2;if((core?.id==='nova'||core?.id==='elemental')&&target.novaVuln>0)multiplier*=1.2;if(core?.id==='nova'&&player?.aetherOrbitalResonance&&skillFx.some(fx=>fx.type==='aetherWell'&&dist(target,fx)<(fx.radius||0)))multiplier*=1.15;if(core?.id==='ember'&&player?.cinderMark&&(target.burn||0)>0)multiplier*=1.18;if(core?.id==='frost'&&player?.shatterProtocol){if((target.frozen||0)>0)multiplier*=1.25;else if((target.slow||0)>0)multiplier*=1.10;}if(core?.id==='frost'&&player?.frostFractureBonus&&(target.frozen||0)>0)multiplier*=1+player.frostFractureBonus;if(core?.id==='remielle'&&player?.prismatic&&(target.lumineStacks||0)>0)multiplier*=1.15;if(player?.lastStand>0&&player.hp<=player.maxHp*.35)multiplier*=1+.15*Math.min(2,player.lastStand);if((player?.dashMomentumTimer||0)>0&&(player?.phaseMomentumRank||0)>0)multiplier*=1+.10*Math.min(2,player.phaseMomentumRank);if((player?.singularityHunter||0)>0&&(target===blackHole||target.isMiniBoss||target.isFinalBoss))multiplier*=1+.12*Math.min(3,player.singularityHunter);if(core?.id==='vengeance'&&(player.bloodlettingTimer||0)>0&&String(tag).startsWith('CRIMSON REAVER')){const missing=1-Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp)));multiplier*=1.25+.5*missing;}let prismEffectNames=player?.voidWeaponPassive==='prism-paradox'?Object.entries(target.elementalEffects||{}).filter(([name,remaining])=>remaining>0).map(([name])=>name):[];const prismEffectCount=new Set(prismEffectNames).size;const prismThreshold=[3,3,2,2,2][Math.max(1,Math.min(5,player?.voidWeaponRank||1))-1];let prismDetonation=player?.voidWeaponPassive==='prism-paradox'&&prismEffectCount>=prismThreshold&&!String(tag).includes('PRISMATIC DETONATION');const crit=!!forceCrit||(allowCrit&&Math.random()<(player?.critChance??.12));target.lastHitWasCrit=crit;if(crit&&(player?.criticalBattery||0)>0)energy=Math.min(100,energy+2*Math.min(3,player.criticalBattery));let critDamageMultiplier=player?.critDamage??1.8;if(crit&&core?.id==='frost'){const frozenCount=enemies.filter(enemy=>enemy.hp>0&&(enemy.frozen||0)>0).length+(blackHole&&!blackHole.inactive&&blackHole.hp>0&&(blackHole.frozen||0)>0?1:0);critDamageMultiplier+=frozenCount*.12;}if(crit&&core?.id==='ember'&&(target.burn||0)>0)critDamageMultiplier+=.25+Math.max(1,level)*.01;if(crit&&player?.voidWeaponPassive==='prism-paradox')critDamageMultiplier+=([.20,.25,.30,.35,.40][(player.voidWeaponRank||1)-1]||.20);if(crit&&core?.id==='elemental'&&activeElementCount>0)critDamageMultiplier*=1+.08*Math.min(5,activeElementCount);if(crit&&core?.id==='nova'&&tag==='AETHER')critDamageMultiplier+=player?.novaLaserCritBonus||0;const dealt=amount*multiplier*(crit?critDamageMultiplier:1);let remaining=dealt;if(target===blackHole&&target.isFinalBoss&&(target.bossPhase||1)===2&&(target.breakStun||0)<=0){target.breakHp=Math.max(0,(target.breakHp??target.breakMaxHp)-amount*(crit?(player?.critDamage??1.8):1));if(target.breakHp<=0){target.breakStun=4.5;target.breakFlash=1.2;target.breakHp=0;target.stunned=4.5;target.stunDamageTaken=1;burst(target.x,target.y,'#ffffff',46);skillFx.push({type:'bossShieldPulse',x:target.x,y:target.y,life:1.1,max:1.1,radius:112,color:'#ffffff'});sfx('ultimate');notify('BREAK STUN · BOSS VULNERABLE');}}const bossBroken=target===blackHole&&target.isFinalBoss&&(target.bossPhase||1)===2&&(target.breakStun||0)>0;if((target.shieldHp||0)>0&&!bossBroken){const absorbed=Math.min(target.shieldHp,remaining);target.shieldHp-=absorbed;remaining-=absorbed;if(absorbed>0)floatDamage(target.x,target.y,absorbed,'#9f9cff',false,'SHIELD');}const actualHpDamage=Math.max(0,Math.min(Math.max(0,target.hp),remaining));recordCombatMetric('damageDealt',actualHpDamage+Math.max(0,dealt-remaining));if(String(tag).startsWith('COMPANION '))recordCombatMetric('companionDamageDealt',Math.max(0,actualHpDamage+Math.max(0,dealt-remaining)));target.hp-=remaining;
- if(!isCompanionDamage&&dealt>0&&!signatures.hit(player,core?.id,target,tag))combatVisuals.hit(core?.id,target,crit);
+ if(!isCompanionDamage&&dealt>0){
+  if(allowCrit||crit)sfx(crit?'crit':'hit',(target.x-player.x)/CORE_TARGET_RANGE);
+  if(!signatures.hit(player,core?.id,target,tag))combatVisuals.hit(core?.id,target,crit);
+ }
  floatDamage(target.x,target.y,dealt,color||core?.color||'#eaf5ff',crit,tag);if(crit)burst(target.x,target.y,color||core?.color||'#fff',5);if(core?.id==='flash'&&player?.flashLinkTimer>0&&!String(tag).startsWith('LINK SHARE')){const group=target.flashLinkGroup||[];for(const linked of enemies){if(linked!==target&&linked.hp>0&&linked.flashLinkedUntil>0&&group.includes(linked.id??linked.flashLinkId)){const share=Math.min(linked.hp,dealt*.42);linked.hp-=share;floatDamage(linked.x,linked.y,share,'#ffe875',false,'LINK SHARE');addLightningArc(target,linked);}}}if(prismDetonation){const rank=Math.max(1,Math.min(5,player?.voidWeaponRank||1));const detonationDamage=player.damage*([1.5,1.75,2,2.25,2.5][rank-1]);const spreadRange=82;const spreadTargets=enemies.filter(nearby=>nearby!==target&&nearby.hp>0&&dist(nearby,target)<=spreadRange);if(coreMedia.signatures){
  signatures.emit('elemental',target,46);
  for(let i=0;i<Math.min(6,spreadTargets.length);i++)signatures.emit('elemental',spreadTargets[i],19,target);
@@ -593,15 +605,17 @@ function hasAetherBlackHoleField(){return !!((skillFx||[]).some(fx=>['aetherWell
 
 function hasAetherEventideSingularity(){return !!((skillFx||[]).some(fx=>(fx.type==='aetherWell'&&fx.weaponEnhanced||fx.type==='aetherCollapse'&&fx.weaponEnhanced)&&fx.life>0));}
 
-function damagePlayer(d){if(drill)return;if((skillFx||[]).some(fx=>fx.type==='aetherBlackSun'&&fx.life>0))return;if(player.inv>0)return;sfx('damage');const incomingDamage=Math.max(0,Number(d)||0);beginCompanionIncomingDamage(incomingDamage);if(core?.id==='nova'&&player?.voidWeaponPassive==='eventide-array'&&hasAetherEventideSingularity()){const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));d=incomingDamage*(1-[.15,.20,.25,.30,.35][rank-1]);}else if(core?.id==='vengeance'){const missingHpRatio=1-Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp)));const vengeanceReduction=Math.min(.75,missingHpRatio*.75);d=incomingDamage*(1-vengeanceReduction);}else d=incomingDamage;const companionMultiplier=companionDamageTakenMultiplier();recordCombatMetric('companionDamagePrevented',Math.max(0,d*(1-companionMultiplier)));d*=companionMultiplier;const hasSkillShield=(core?.id==='frost'||core?.id==='remielle')&&(player.skillShield||0)>0&&(player.skillShieldHp||0)>0;if(hasSkillShield){const frostShieldHit=core?.id==='frost';const absorbed=Math.min(Math.max(0,d),player.skillShieldHp);recordCombatMetric('damageReceived',absorbed);if(frostShieldHit){const attacker=enemies.filter(e=>e.hp>0&&dist(player,e)<player.r+42+e.r).sort((a,b)=>dist(player,a)-dist(player,b))[0];if(attacker){attacker.frostStacks=0;attacker.frozen=Math.max(attacker.frozen||0,2.2);attacker.slow=Math.max(attacker.slow||0,2.2);attacker.iced=true;burst(attacker.x,attacker.y,'#e8fdff',16);notify('CRYO SHIELD COUNTER · ATTACKER FROZEN');}}player.skillShieldHp=Math.max(0,player.skillShieldHp-absorbed);d-=absorbed;floatDamage(player.x,player.y-8,absorbed,'#8cecff',false,'SHIELD');burst(player.x,player.y,'#8cecff',5);if(player.skillShieldHp<=0){player.skillShield=0;notify('CRYO SHIELD BROKEN');burst(player.x,player.y,'#e1ffff',16)}}if(d>0)d=Math.max(.5,d*(1-Math.min(.7,((player.armor||0)+companionDefenseBonus())/100))*(1-Math.min(.24,(player.aegisCircuit||0)*.08))*(core?.id==='frost'&&player.frostGlacierHeart?0.92:1)*(core?.id==='nature'&&player.natureEvergreenCovenant?1-Math.min(.30,natureDrones.filter(drone=>drone.hp>0).length*.06):1));if(d>0)d=absorbCompanionShields(d);if(core?.id==='vengeance'&&(player.vengeanceHealingShield||0)>0&&d>0){const absorbed=Math.min(d,player.vengeanceHealingShield);recordCombatMetric('damageReceived',absorbed);player.vengeanceHealingShield-=absorbed;d-=absorbed;floatDamage(player.x,player.y-8,absorbed,'#ff7189',false,'BLOOD CONVERSION');burst(player.x,player.y,'#ff304f',4);}if(core?.id==='vengeance'&&(player.vengeanceShieldHp||0)>0&&d>0){const absorbed=Math.min(d,player.vengeanceShieldHp);recordCombatMetric('damageReceived',absorbed);player.vengeanceShieldHp-=absorbed;d-=absorbed;floatDamage(player.x,player.y-8,absorbed,'#ff526b',false,'BLOOD SHIELD');burst(player.x,player.y,'#ff304f',4);}if(d>0){if(core?.id==='frost'&&(player.frostEmergencyShield||0)>0&&(player.frostEmergencyTimer||0)>0){const wardAbsorb=Math.min(d,player.frostEmergencyShield);player.frostEmergencyShield-=wardAbsorb;d-=wardAbsorb;recordCombatMetric('damageReceived',wardAbsorb);floatDamage(player.x,player.y-10,wardAbsorb,'#baf6ff',false,'WARD');}if(d>0){recordCombatMetric('damageReceived',d);player.hp-=d;floatDamage(player.x,player.y,d,'#ff709d',false,'-');player.inv=.65;}if(core?.id==='frost'&&player.hp>0&&player.hp<=player.maxHp*.5&&(player.frostEmergencyCooldown||0)<=0&&(player.frostEmergencyTimer||0)<=0){player.frostEmergencyShield=Math.round(player.maxHp*.30);player.frostEmergencyTimer=8;player.frostEmergencyCooldown=14;skillFx.push({type:'frostEmergencyWard',x:player.x,y:player.y,life:8,max:8,radius:player.r+24});burst(player.x,player.y,'#e8fdff',22);notify('EMERGENCY WARD · 30% MAX HP · 8s');}}burst(player.x,player.y,core?.id==='frost'&&(player.skillShield||0)>0?'#8cecff':core?.id==='remielle'&&(player.skillShield||0)>0?'#ff9ed8':'#ff6c9d',12);updateUI();if(player.hp<=0){player.hp=0;saveData.bestRooms[currentWorld]=Math.max(saveData.bestRooms[currentWorld]||0,cleared);persist();state='dead';showModal('SIGNAL LOST',`YOU REACHED ROOM ${room}`,'',[{glyph:'↻',title:'NEW RUN',desc:'Start a new run with a fresh core.',action:()=>{run++;start()}}]);}updateUI()}
+function damagePlayer(d){if(drill)return;if((skillFx||[]).some(fx=>fx.type==='aetherBlackSun'&&fx.life>0))return;if(player.inv>0)return;const incomingDamage=Math.max(0,Number(d)||0);beginCompanionIncomingDamage(incomingDamage);if(core?.id==='nova'&&player?.voidWeaponPassive==='eventide-array'&&hasAetherEventideSingularity()){const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));d=incomingDamage*(1-[.15,.20,.25,.30,.35][rank-1]);}else if(core?.id==='vengeance'){const missingHpRatio=1-Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp)));const vengeanceReduction=Math.min(.75,missingHpRatio*.75);d=incomingDamage*(1-vengeanceReduction);}else d=incomingDamage;const companionMultiplier=companionDamageTakenMultiplier();recordCombatMetric('companionDamagePrevented',Math.max(0,d*(1-companionMultiplier)));d*=companionMultiplier;const hasSkillShield=(core?.id==='frost'||core?.id==='remielle')&&(player.skillShield||0)>0&&(player.skillShieldHp||0)>0;if(hasSkillShield){const frostShieldHit=core?.id==='frost';const absorbed=Math.min(Math.max(0,d),player.skillShieldHp);recordCombatMetric('damageReceived',absorbed);if(frostShieldHit){const attacker=enemies.filter(e=>e.hp>0&&dist(player,e)<player.r+42+e.r).sort((a,b)=>dist(player,a)-dist(player,b))[0];if(attacker){attacker.frostStacks=0;attacker.frozen=Math.max(attacker.frozen||0,2.2);attacker.slow=Math.max(attacker.slow||0,2.2);attacker.iced=true;burst(attacker.x,attacker.y,'#e8fdff',16);notify('CRYO SHIELD COUNTER · ATTACKER FROZEN');}}player.skillShieldHp=Math.max(0,player.skillShieldHp-absorbed);d-=absorbed;floatDamage(player.x,player.y-8,absorbed,'#8cecff',false,'SHIELD');burst(player.x,player.y,'#8cecff',5);if(player.skillShieldHp<=0){player.skillShield=0;notify('CRYO SHIELD BROKEN');burst(player.x,player.y,'#e1ffff',16)}}if(d>0)d=Math.max(.5,d*(1-Math.min(.7,((player.armor||0)+companionDefenseBonus())/100))*(1-Math.min(.24,(player.aegisCircuit||0)*.08))*(core?.id==='frost'&&player.frostGlacierHeart?0.92:1)*(core?.id==='nature'&&player.natureEvergreenCovenant?1-Math.min(.30,natureDrones.filter(drone=>drone.hp>0).length*.06):1));if(d>0)d=absorbCompanionShields(d);if(core?.id==='vengeance'&&(player.vengeanceHealingShield||0)>0&&d>0){const absorbed=Math.min(d,player.vengeanceHealingShield);recordCombatMetric('damageReceived',absorbed);player.vengeanceHealingShield-=absorbed;d-=absorbed;floatDamage(player.x,player.y-8,absorbed,'#ff7189',false,'BLOOD CONVERSION');burst(player.x,player.y,'#ff304f',4);}if(core?.id==='vengeance'&&(player.vengeanceShieldHp||0)>0&&d>0){const absorbed=Math.min(d,player.vengeanceShieldHp);recordCombatMetric('damageReceived',absorbed);player.vengeanceShieldHp-=absorbed;d-=absorbed;floatDamage(player.x,player.y-8,absorbed,'#ff526b',false,'BLOOD SHIELD');burst(player.x,player.y,'#ff304f',4);}if(d>0){if(core?.id==='frost'&&(player.frostEmergencyShield||0)>0&&(player.frostEmergencyTimer||0)>0){const wardAbsorb=Math.min(d,player.frostEmergencyShield);player.frostEmergencyShield-=wardAbsorb;d-=wardAbsorb;recordCombatMetric('damageReceived',wardAbsorb);floatDamage(player.x,player.y-10,wardAbsorb,'#baf6ff',false,'WARD');}if(d>0){recordCombatMetric('damageReceived',d);player.hp-=d;floatDamage(player.x,player.y,d,'#ff709d',false,'-');player.inv=.65;}if(core?.id==='frost'&&player.hp>0&&player.hp<=player.maxHp*.5&&(player.frostEmergencyCooldown||0)<=0&&(player.frostEmergencyTimer||0)<=0){player.frostEmergencyShield=Math.round(player.maxHp*.30);player.frostEmergencyTimer=8;player.frostEmergencyCooldown=14;skillFx.push({type:'frostEmergencyWard',x:player.x,y:player.y,life:8,max:8,radius:player.r+24});burst(player.x,player.y,'#e8fdff',22);notify('EMERGENCY WARD · 30% MAX HP · 8s');}}
+ if(incomingDamage>0&&player.hp>0)sfx(d>0?'damage':'shield');
+ burst(player.x,player.y,core?.id==='frost'&&(player.skillShield||0)>0?'#8cecff':core?.id==='remielle'&&(player.skillShield||0)>0?'#ff9ed8':'#ff6c9d',12);updateUI();if(player.hp<=0){player.hp=0;saveData.bestRooms[currentWorld]=Math.max(saveData.bestRooms[currentWorld]||0,cleared);persist();state='dead';sfx('defeat');showModal('SIGNAL LOST',`YOU REACHED ROOM ${room}`,'',[{glyph:'↻',title:'NEW RUN',desc:'Start a new run with a fresh core.',action:()=>{run++;start()}}]);}updateUI()}
 
 function killEnemy(e){
  if(drill){
   drill.record('attack');
-  burst(e.x,e.y,e.color,12);sfx('kill');
+  burst(e.x,e.y,e.color,12);sfx('kill',(e.x-player.x)/CORE_TARGET_RANGE);
   return;
  }
- if(core?.id==='remielle'&&featherTraps.filter(f=>f.fromKillCrystal&&!f.hit&&f.life>0).length<5){featherTraps.push({x:e.x,y:e.y,age:0,life:8,damage:player.damage*.65,homing:false,targetId:null,targetCore:false,targetRef:null,hit:false,fromKillCrystal:true});burst(e.x,e.y,'#ffd8f0',5);}sfx('kill');addEnergy(3+(player.energyOnKill||0));addShards(Math.floor(rand(3,7)+(player.shardBonus||0)));if(e.isMiniBoss){const bonusShards=55+room*2;addShards(bonusShards);gainXP(70+room*7);notify(`MINI-BOSS DEFEATED · +${bonusShards} SHARDS · BONUS XP`);supernovaBurst(e.x,e.y,e.r||22,e.color||'#fff',true);}if(player.lifeSiphon)restoreHull(player.lifeSiphon);if(core?.id==='ember'&&e.burn>0&&player.phoenixHeal)restoreHull(player.phoenixHeal);if(core?.id==='ember'&&e.burn>0&&player.burnSplash){for(const other of enemies){if(other!==e&&other.hp>0&&dist(e,other)<78){applyDamage(other,player.damage*.45,'#ff9c65',false,'ASHFALL');other.burn=Math.max(other.burn||0,1.8);other.burnDps=Math.max(other.burnDps||0,6*(player.burnMult||1));other.burnFx=0;other.burnTick=0;other.burnPending=0;}}}kills++;if(blackHole&&!blackHole.inactive){blackHole.kills=(blackHole.kills||0)+1;}if(['horde','ambush','challenge'].includes(roomType)&&!e.isMiniBoss){roomObjective.kills=(roomObjective.kills||0)+1;roomKills=roomObjective.kills;if(roomType==='challenge'&&roomObjective.kills>=roomObjective.target){completeObjectiveRoom();}}const rawValue=Math.round(9+room*1.4+level*.8);const remaining=Math.max(0,stageXpCap-stageXpEarned);const taper=Math.pow(Math.max(0,1-stageXpEarned/Math.max(1,stageXpCap)),0.65);const value=Math.min(remaining,Math.max(0,Math.round(rawValue*taper)));if(value>0){stageXpEarned+=value;xpDrops.push({x:e.x,y:e.y,vx:rand(-28,28),vy:rand(-35,5),r:4,value,life:12,pulse:rand(0,6)})}if(e.isFinalBoss||e.isBoss||e.role==='boss')supernovaBurst(e.x,e.y,e.r||30,e.color||'#bd92ff',true);else if(e.isMiniBoss||e.role==='miniboss')supernovaBurst(e.x,e.y,e.r||22,e.color||'#aabaff',false);else burst(e.x,e.y,e.color||'#9cb5ff',7)}
+ if(core?.id==='remielle'&&featherTraps.filter(f=>f.fromKillCrystal&&!f.hit&&f.life>0).length<5){featherTraps.push({x:e.x,y:e.y,age:0,life:8,damage:player.damage*.65,homing:false,targetId:null,targetCore:false,targetRef:null,hit:false,fromKillCrystal:true});burst(e.x,e.y,'#ffd8f0',5);}sfx('kill',(e.x-player.x)/CORE_TARGET_RANGE);addEnergy(3+(player.energyOnKill||0));addShards(Math.floor(rand(3,7)+(player.shardBonus||0)));if(e.isMiniBoss){const bonusShards=55+room*2;addShards(bonusShards);gainXP(70+room*7);notify(`MINI-BOSS DEFEATED · +${bonusShards} SHARDS · BONUS XP`);supernovaBurst(e.x,e.y,e.r||22,e.color||'#fff',true);}if(player.lifeSiphon)restoreHull(player.lifeSiphon);if(core?.id==='ember'&&e.burn>0&&player.phoenixHeal)restoreHull(player.phoenixHeal);if(core?.id==='ember'&&e.burn>0&&player.burnSplash){for(const other of enemies){if(other!==e&&other.hp>0&&dist(e,other)<78){applyDamage(other,player.damage*.45,'#ff9c65',false,'ASHFALL');other.burn=Math.max(other.burn||0,1.8);other.burnDps=Math.max(other.burnDps||0,6*(player.burnMult||1));other.burnFx=0;other.burnTick=0;other.burnPending=0;}}}kills++;if(blackHole&&!blackHole.inactive){blackHole.kills=(blackHole.kills||0)+1;}if(['horde','ambush','challenge'].includes(roomType)&&!e.isMiniBoss){roomObjective.kills=(roomObjective.kills||0)+1;roomKills=roomObjective.kills;if(roomType==='challenge'&&roomObjective.kills>=roomObjective.target){completeObjectiveRoom();}}const rawValue=Math.round(9+room*1.4+level*.8);const remaining=Math.max(0,stageXpCap-stageXpEarned);const taper=Math.pow(Math.max(0,1-stageXpEarned/Math.max(1,stageXpCap)),0.65);const value=Math.min(remaining,Math.max(0,Math.round(rawValue*taper)));if(value>0){stageXpEarned+=value;xpDrops.push({x:e.x,y:e.y,vx:rand(-28,28),vy:rand(-35,5),r:4,value,life:12,pulse:rand(0,6)})}if(e.isFinalBoss||e.isBoss||e.role==='boss')supernovaBurst(e.x,e.y,e.r||30,e.color||'#bd92ff',true);else if(e.isMiniBoss||e.role==='miniboss')supernovaBurst(e.x,e.y,e.r||22,e.color||'#aabaff',false);else burst(e.x,e.y,e.color||'#9cb5ff',7)}
 
 
 
@@ -987,9 +1001,9 @@ function clearFlashRoomEffects(){if(player){player.flashFieldTimer=0;player.flas
 
 function clearNatureRoomEffects(){skillFx=skillFx.filter(fx=>!['natureVine','natureRay','vineLeaf','vineImpact','natureHeal','natureMuzzle','natureDroneVine','natureOverdrive','natureOverdrivePulse'].includes(fx.type));bullets=bullets.filter(b=>!b.natureDroneShot&&!b.natureDroneVine);damageTexts=damageTexts.filter(d=>!String(d.text||'').includes('HP'));}
 
-function completeObjectiveRoom(){if(state!=='playing'||objectiveClearing)return;if(roomType==='challenge'&&challengeModifier){addShards(challengeModifier.bonusShards);notify(`CONTRACT CLEARED · +${challengeModifier.bonusShards} BONUS SHARDS`);}objectiveClearing=true;clearFxType=roomType;clearAuralisRoomEffects();clearFlashRoomEffects();clearNatureRoomEffects();state='collapse';collapseTimer=1.15;collapseAge=0;pendingPortalReveal=false;enemies=[];enemyShots=[];bullets=[];lasers=[];addEnergy(15);blackHole={x:W/2,y:H/2,r:8,baseR:8,hp:Infinity,maxHp:Infinity,spin:0,elite:false,isFinalBoss:false,isObjectiveClear:true,inactive:true,fire:Infinity,gravityTick:Infinity,age:0,kills:0,dangerRadius:0};notify('OBJECTIVE COMPLETE · +15 ENERGY');for(let i=0;i<32;i++)burst(W/2+rand(-50,50),H/2+rand(-40,40),pick(['#72f6ff','#83ffc5','#ffe38a']),2)}
+function completeObjectiveRoom(){if(state!=='playing'||objectiveClearing)return;if(roomType==='challenge'&&challengeModifier){addShards(challengeModifier.bonusShards);notify(`CONTRACT CLEARED · +${challengeModifier.bonusShards} BONUS SHARDS`);}objectiveClearing=true;clearFxType=roomType;clearAuralisRoomEffects();clearFlashRoomEffects();clearNatureRoomEffects();state='collapse';sfx('clear');collapseTimer=1.15;collapseAge=0;pendingPortalReveal=false;enemies=[];enemyShots=[];bullets=[];lasers=[];addEnergy(15);blackHole={x:W/2,y:H/2,r:8,baseR:8,hp:Infinity,maxHp:Infinity,spin:0,elite:false,isFinalBoss:false,isObjectiveClear:true,inactive:true,fire:Infinity,gravityTick:Infinity,age:0,kills:0,dangerRadius:0};notify('OBJECTIVE COMPLETE · +15 ENERGY');for(let i=0;i<32;i++)burst(W/2+rand(-50,50),H/2+rand(-40,40),pick(['#72f6ff','#83ffc5','#ffe38a']),2)}
 
-function failDefense(){if(state==='dead')return;state='dead';saveData.bestRooms[currentWorld]=Math.max(saveData.bestRooms[currentWorld]||0,cleared);persist();showModal('ESCORT DESTROYED','SHIP LOST','Protect the ship until the timer runs out.',[{glyph:'↻',title:'NEW RUN',desc:'Start a new run with a fresh core and build.',action:()=>{run++;start()}}])}
+function failDefense(){if(state==='dead')return;state='dead';sfx('defeat');saveData.bestRooms[currentWorld]=Math.max(saveData.bestRooms[currentWorld]||0,cleared);persist();showModal('ESCORT DESTROYED','SHIP LOST','Protect the ship until the timer runs out.',[{glyph:'↻',title:'NEW RUN',desc:'Start a new run with a fresh core and build.',action:()=>{run++;start()}}])}
 
 function clearRoomProjectiles(){bullets.length=0;lasers.length=0;enemyShots.length=0;skillMissiles.length=0;lightningArcs.length=0;particles.length=0;damageTexts.length=0;skillFx=[];ultFx=[];featherTraps=[];}
 
@@ -1143,7 +1157,7 @@ function showPortals(){
  $('phase').textContent=`W${currentWorld+1} · ${world().name} · PORTAL SELECT`;updateUI()
 }
 
-function beginCoreCollapse(){if(state!=='playing')return;clearFxType='singularity';clearAuralisRoomEffects();clearFlashRoomEffects();clearNatureRoomEffects();state='collapse';collapseTimer=2.45;collapseAge=0;pendingPortalReveal=false;const coreShardReward=blackHole?.isFinalBoss?160:blackHole?.elite?30:18;addShards(coreShardReward);notify(blackHole?.isFinalBoss?`FINAL BOSS DEFEATED · +${coreShardReward} VOID SHARDS`:`SINGULARITY DESTROYED · +${coreShardReward} VOID SHARDS`);for(const orb of xpDrops){orb.life=999;orb.corePull=true;}addEnergy(25);if(blackHole?.elite)kills++;bullets=[];enemyShots=[];supernovaBurst(blackHole.x,blackHole.y,blackHole.r||34,blackHole.isFinalBoss?'#ff79b8':'#bd92ff',!!blackHole.isFinalBoss);notify('SINGULARITY COLLAPSE IMMINENT');}
+function beginCoreCollapse(){if(state!=='playing')return;clearFxType='singularity';clearAuralisRoomEffects();clearFlashRoomEffects();clearNatureRoomEffects();state='collapse';sfx('clear');collapseTimer=2.45;collapseAge=0;pendingPortalReveal=false;const coreShardReward=blackHole?.isFinalBoss?160:blackHole?.elite?30:18;addShards(coreShardReward);notify(blackHole?.isFinalBoss?`FINAL BOSS DEFEATED · +${coreShardReward} VOID SHARDS`:`SINGULARITY DESTROYED · +${coreShardReward} VOID SHARDS`);for(const orb of xpDrops){orb.life=999;orb.corePull=true;}addEnergy(25);if(blackHole?.elite)kills++;bullets=[];enemyShots=[];supernovaBurst(blackHole.x,blackHole.y,blackHole.r||34,blackHole.isFinalBoss?'#ff79b8':'#bd92ff',!!blackHole.isFinalBoss);notify('SINGULARITY COLLAPSE IMMINENT');}
 
 function beginPortalTransition(portal){
  if(state!=='portal'||portalTransition||roomTransition||!player||!portal)return;
@@ -2360,12 +2374,14 @@ function showPauseMenu(){
 function showSettings(returnState='paused'){
  settingsReturn=returnState;state='settings';$('overlay').classList.remove('hidden','closing');
  const settingsModal=$('modal');settingsModal.className='modal settings-modal';
+ const {musicEnabled,sfxEnabled,musicVolume,sfxVolume}=saveData;
  settingsModal.innerHTML=`${menuHeading('VOID PROTOCOL','SETTINGS','settings','settingsBack',returnState==='paused'?'pause menu':'main menu')}
  <div class="settings-grid"><section><h3>DISPLAY &amp; AUDIO</h3>
  <div class="setting-row ui-scale-row"><div style="flex:1;min-width:0"><b>UI SIZE</b><input id="uiScale" aria-label="UI size" type="range" min="80" max="150" step="10" value="${Math.round(saveData.uiScale*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="uiScaleValue">${Math.round(saveData.uiScale*100)}%</b></div>
  <div class="setting-row"><div><b>BACKGROUND MUSIC</b></div><button class="btn" id="musicToggle" aria-label="Background music" aria-pressed="${musicEnabled}">${musicEnabled?'ON':'OFF'}</button></div>
  <div class="setting-row"><div style="flex:1"><b>MUSIC VOLUME</b><input id="musicVolume" aria-label="Music volume" type="range" min="0" max="100" value="${Math.round(musicVolume*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="musicVolumeValue">${Math.round(musicVolume*100)}%</b></div>
  <div class="setting-row"><div><b>SOUND EFFECTS</b></div><button class="btn" id="sfxToggle" aria-label="Sound effects" aria-pressed="${sfxEnabled}">${sfxEnabled?'ON':'OFF'}</button></div>
+ <div class="setting-row"><div style="flex:1"><b>SFX VOLUME</b><input id="sfxVolume" aria-label="Sound effects volume" type="range" min="0" max="100" value="${Math.round(sfxVolume*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="sfxVolumeValue">${Math.round(sfxVolume*100)}%</b></div>
  </section><section><h3>CONTROLS</h3>
  <div class="setting-row"><div><b>FLIGHT MANUAL</b><br><span>Keyboard, touch and radar</span></div><button class="btn" id="manualOpen">OPEN</button></div>
  <h3>ADVANCED</h3>
@@ -2377,15 +2393,28 @@ function showSettings(returnState='paused'){
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><button class="btn" id="developerPasswordSubmit">UNLOCK DEVELOPER MODE</button><small id="developerPasswordError" role="status" style="color:#ff9b9b"></small></div>
  </div>
  </section></div>`;
- function setAudioToggle(id,enabled){
-  const button=$(id);
-  button.setAttribute('aria-pressed',String(enabled));
-  button.textContent=enabled?'ON':'OFF';
+ function saveAudio(){
+  persist();
+  audio.activate();
+  audio.update();
  }
- $('sfxToggle').onclick=()=>{sfxEnabled=!sfxEnabled;saveData.sfxEnabled=sfxEnabled;persist();if(sfxEnabled)sfx('ui');else stopCoreSounds();setAudioToggle('sfxToggle',sfxEnabled)};
- $('musicToggle').onclick=()=>{musicEnabled=!musicEnabled;saveData.musicEnabled=musicEnabled;persist();if(musicEnabled)startMusic();else stopMusic();setAudioToggle('musicToggle',musicEnabled)};
+ for(const channel of ['music','sfx']){
+  const toggle=$(channel+'Toggle'), enabled=channel+'Enabled', volume=channel+'Volume';
+  toggle.onclick=()=>{
+   saveData[enabled]=!saveData[enabled];
+   toggle.setAttribute('aria-pressed',String(saveData[enabled]));
+   toggle.textContent=saveData[enabled]?'ON':'OFF';
+   saveAudio();
+   if(channel==='sfx'&&saveData[enabled])sfx('ui');
+  };
+  $(volume).oninput=e=>{
+   saveData[volume]=e.target.valueAsNumber/100;
+   $(volume+'Value').textContent=e.target.value+'%';
+   saveAudio();
+  };
+ }
+ $('sfxVolume').onchange=()=>sfx('ui');
  $('uiScale').oninput=e=>{const scale=applyUiScale(Number(e.target.value)/100);saveData.uiScale=scale;persist();$('uiScaleValue').textContent=Math.round(scale*100)+'%';};
- $('musicVolume').oninput=e=>{musicVolume=Math.max(0,Math.min(1,Number(e.target.value)/100));saveData.musicVolume=musicVolume;persist();$('musicVolumeValue').textContent=Math.round(musicVolume*100)+'%';if(musicEnabled){startMusic();updateMusicVolume()}};
  $('manualOpen').onclick=()=>showFlightManual(returnState);
  $('developerModeToggle').onclick=()=>{if(developerMode){developerMode=false;showSettings(returnState);return;}const panel=$('developerPasswordPanel');if(panel)panel.style.display='flex';const input=$('developerPassword');const error=$('developerPasswordError');if(error)error.textContent='';if(input){input.value='';input.focus();}};
  const grantDeveloperVoidWeapons=$('grantDeveloperVoidWeapons');if(grantDeveloperVoidWeapons)grantDeveloperVoidWeapons.onclick=()=>{for(const weapon of voidWeapons){saveData.voidWeaponInventory[weapon.id]=Math.max(1,Number(saveData.voidWeaponInventory[weapon.id])||0);saveData.voidWeaponRefinements[weapon.id]=1;}saveData=normalizeVoidWeaponSave(saveData);persist();sfx('ui');notify('ALL VOID WEAPONS UNLOCKED · REFINEMENT I');showSettings(returnState);};
@@ -2610,136 +2639,6 @@ elementalFrost:{title:'PRISM: FROST LATTICE',glyph:'❄',color:'#52dcff',rarity:
 elementalVerdant:{title:'PRISM: VERDANT SWARM',glyph:'❧',color:'#70e58a',rarity:'rare',desc:`RARE · During Elemental Convergence, every Nature cube launches a salvo of 3 homing seed missiles; Verdant Swarm adds +1 missile and +5% missile damage per rank (rank ${player.elementalVerdantSwarm||0} → ${Math.min(2,(player.elementalVerdantSwarm||0)+1)}). Missiles retain 40% crit chance.`,action:()=>{player.elementalVerdantSwarm=Math.min(2,(player.elementalVerdantSwarm||0)+1);player.elementalMissileBonus=player.elementalVerdantSwarm;player.elementalMissilePower=(player.elementalMissilePower||1)*1.05;build.push('Prism: Verdant Swarm '+player.elementalVerdantSwarm)}},
 elementalBurn:{title:'PRISM: BURNING CONSTELLATION',glyph:'♨',color:'#ff4358',rarity:'rare',desc:`RARE · Fire burn damage +20% per rank (rank ${player.elementalBurningConstellation||0} → ${Math.min(2,(player.elementalBurningConstellation||0)+1)}).`,action:()=>{player.elementalBurningConstellation=Math.min(2,(player.elementalBurningConstellation||0)+1);player.elementalBurnPower=(player.elementalBurnPower||1)*1.20;build.push('Prism: Burning Constellation '+player.elementalBurningConstellation)}}};const exclusiveCore=exclusiveCorePerks[core?.id];if(exclusiveCore&&perkAvailable(exclusiveCore))options.push(exclusiveCore);if(core?.id==='elemental'){for(const key of ['elementalCube','elementalChain','elementalFrost','elementalNova','elementalBurn']){const perk=exclusiveCorePerks[key];if(perk&&perkAvailable(perk))options.push(perk);}}const rareSkillPerks={ember:{title:'EMBER: INFERNAL CONFLUX',glyph:'♨',color:'#ff9c65',desc:`RARE · Ring of Fire deals +22% damage and burn DPS +4 per rank; radius +8 (rank ${player.emberSkillRelic||0} → ${Math.min(3,(player.emberSkillRelic||0)+1)}).`,action:()=>{player.emberSkillRelic=Math.min(3,(player.emberSkillRelic||0)+1);build.push('Ember: Infernal Conflux '+player.emberSkillRelic)}},frost:{title:'FROST: ABSOLUTE AEGIS',glyph:'❄',color:'#8cecff',desc:`RARE · Cryo Shield gains +14% Max HP capacity and +0.7s duration per rank (rank ${player.frostSkillRelic||0} → ${Math.min(3,(player.frostSkillRelic||0)+1)}).`,action:()=>{player.frostSkillRelic=Math.min(3,(player.frostSkillRelic||0)+1);build.push('Frost: Absolute Aegis '+player.frostSkillRelic)}},nova:{title:'AETHER: BLACK SUN CATALYST',glyph:'◉',color:'#fff7cf',rarity:'rare',desc:`RARE · Black Sun lasts +0.35s per rank; singularity radius +8% and capped detonation damage +10% per rank (rank ${player.novaSkillRelic||0} → ${Math.min(3,(player.novaSkillRelic||0)+1)}).`,action:()=>{player.novaSkillRelic=Math.min(3,(player.novaSkillRelic||0)+1);player.aetherWellRadiusBonus=(player.aetherWellRadiusBonus||0)+.08;player.aetherCollapseMult=(player.aetherCollapseMult||1)*1.10;build.push('Aether: Black Sun Catalyst '+player.novaSkillRelic)}},remielle:{title:'AURALIS: DAYBREAK CHORUS',glyph:'✧',color:'#ff9ed8',desc:`RARE · Prism Flight strikes deal +22% damage and Daybreak Waltz lasts +0.7s per rank (rank ${player.remielleSkillRelic||0} → ${Math.min(3,(player.remielleSkillRelic||0)+1)}).`,action:()=>{player.remielleSkillRelic=Math.min(3,(player.remielleSkillRelic||0)+1);build.push('Auralis: Daybreak Chorus '+player.remielleSkillRelic)}}};const rareCoreSkill=rareSkillPerks[core?.id];if(rareCoreSkill&&perkAvailable(rareCoreSkill))options.push({...rareCoreSkill,rarity:'rare'});if(core?.id==='nature'){options.push({title:'NATURE: WORLDTREE PROTOCOL',glyph:'❧',color:'#70e58a',rarity:'rare',desc:`RARE · Verdant Overdrive lasts 3s longer and boosts drone healing and damage by 20%.`,action:()=>{player.natureWorldtreeProtocol=Math.min(3,(player.natureWorldtreeProtocol||0)+1);player.natureOverdriveBonus=(player.natureOverdriveBonus||0)+3;build.push('Nature: Worldtree Protocol '+player.natureWorldtreeProtocol)}},{title:'NATURE: EVERGREEN COVENANT',glyph:'✧',color:'#70e58a',rarity:'rare',desc:'RARE · Each living drone grants +10% damage and 6% damage reduction.',action:()=>{player.natureEvergreenCovenant=true;build.push('Nature: Evergreen Covenant')}});}if(core?.id==='remielle'){options.push({title:'PRISM FLIGHT: SWIFT CURRENT',glyph:'✧',rarity:'rare',color:'#ff9ed8',desc:'Prism Flight strikes 12% faster per rank.',action:()=>{player.phaseFlowCadence=Math.min(3,(player.phaseFlowCadence||0)+1);build.push('Prism Flight: Swift Current '+player.phaseFlowCadence)}},{title:'PRISM FLIGHT: LASTING RADIANCE',glyph:'✧',rarity:'rare',color:'#ffe3f4',desc:'Daybreak Waltz lasts 0.8 seconds longer per rank.',action:()=>{player.phaseFlowDuration=Math.min(3,(player.phaseFlowDuration||0)+1);build.push('Prism Flight: Lasting Radiance '+player.phaseFlowDuration)}},{title:'PRISM FLIGHT: PRISM ECHO',glyph:'✧',rarity:'rare',color:'#ffd8f0',desc:'Prism Flight attacks deal 18% more damage per rank.',action:()=>{player.phaseFlowPower=Math.min(3,(player.phaseFlowPower||0)+1);build.push('Prism Flight: Prism Echo '+player.phaseFlowPower)}},{title:'PRISM FLIGHT: MULTIPLICITY',glyph:'✧',color:'#ffb7e7',rarity:'rare',desc:`RARE · Each Prism Flight pulse launches one additional strike per rank (rank ${player.phaseFlowExtraStrikes||0} → ${Math.min(3,(player.phaseFlowExtraStrikes||0)+1)}), up to 4 strikes per pulse.`,action:()=>{player.phaseFlowExtraStrikes=Math.min(3,(player.phaseFlowExtraStrikes||0)+1);build.push('Prism Flight: Multiplicity '+player.phaseFlowExtraStrikes)}})}options.push(...createGeneralPerks().map(({id,cost,rank,maxRank,...perk})=>perk));if(player.sideCannons>=2){for(let i=options.length-1;i>=0;i--)if(options[i].title==='SIDE CANNONS')options.splice(i,1)}let picks=randomPerks(options,3);if(!picks.length){notify('ALL PERKS MAXED · CONTINUING');finishPortalRoom();return}showModal('ROOM REWARD','CHOOSE AN UPGRADE','',picks.map(o=>({title:o.title,glyph:o.glyph,color:o.color,desc:o.desc,rarity:o.rarity,action:()=>{o.action();build.push(o.title);updateUI();finishPortalRoom()}})))}
 
-
-
-// AUDIO MODULE
-// Source fragment consumed by scripts/build.js. Do not import directly.
-// Audio synthesis, sound effects, and procedural world music.
-
-function getAudioContext(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!audioCtx)audioCtx=new AC();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}catch(e){return null}}
-
-function ensureAudio(){return sfxEnabled?getAudioContext():null}
-
-function musicTone(freq,when,duration,wave='square',volume=.045,detune=0){const ac=getAudioContext();if(!ac||!musicBus||!musicEnabled)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=wave;o.frequency.setValueAtTime(freq,when);if(detune)o.detune.setValueAtTime(detune,when);g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),when+.012);g.gain.exponentialRampToValueAtTime(.0001,when+duration);o.connect(g);g.connect(musicBus);o.start(when);o.stop(when+duration+.025)}catch(e){}}
-
-function musicKick(when){const ac=getAudioContext();if(!ac||!musicBus||!musicEnabled)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(125,when);o.frequency.exponentialRampToValueAtTime(42,when+.11);g.gain.setValueAtTime(.08,when);g.gain.exponentialRampToValueAtTime(.0001,when+.13);o.connect(g);g.connect(musicBus);o.start(when);o.stop(when+.14)}catch(e){}}
-
-function startMusic(){
- if(!musicEnabled)return;
- const ac=getAudioContext();if(!ac)return;
- if(!musicBus){musicBus=ac.createGain();musicBus.gain.value=musicVolume;musicBus.connect(ac.destination)}else musicBus.gain.setTargetAtTime(musicVolume,ac.currentTime,.04);
- const trackIndex=Math.max(0,Math.min(3,currentWorld<0?0:currentWorld));
- if(musicTimer&&musicTrackIndex===trackIndex)return;
- if(musicTimer){clearInterval(musicTimer);musicTimer=null}
- musicTrackIndex=trackIndex;musicStep=0;
- // Four original, procedurally synthesized world themes. Each has its own tempo,
- // tonal palette, melody, bass movement, and percussion character.
- const tracks=[
-  {name:'THE ABYSSAL FRONTIER',tempo:138,root:110,scale:[0,3,5,7,10,12,15,17],melody:[0,7,12,10,7,3,5,7,0,7,15,12,10,7,5,3],bass:[0,0,0,0,-5,-5,-5,-5,-3,-3,-3,-3,-7,-7,-7,-7],wave:'triangle',lead:'square',leadVol:.027,bassVol:.078,beat:4,drum:118},
-  {name:'FROSTBOUND SILENCE',tempo:116,root:82.41,scale:[0,2,5,7,9,12,14,17],melody:[12,9,7,5,2,5,9,12,14,12,9,7,5,2,0,5],bass:[0,0,-3,-3,-5,-5,-3,-3,-7,-7,-5,-5,-3,-3,0,0],wave:'sine',lead:'triangle',leadVol:.031,bassVol:.065,beat:8,drum:92},
-  {name:'NEON SUPERNOVA',tempo:156,root:98,scale:[0,2,4,7,9,12,14,16],melody:[0,4,7,12,9,7,4,2,0,7,12,16,14,12,9,4],bass:[0,0,0,7,-5,-5,-3,-3,-7,-7,-5,-5,-3,-3,0,0],wave:'sawtooth',lead:'square',leadVol:.022,bassVol:.07,beat:4,drum:145},
-  {name:'THE VERDANT CIRCUIT',tempo:126,root:92.5,scale:[0,2,5,7,9,12,14,17],melody:[0,5,9,12,9,7,5,2,0,5,12,14,12,9,7,5],bass:[0,0,-5,-5,-3,-3,0,0,-7,-7,-5,-5,-3,-3,0,0],wave:'sine',lead:'triangle',leadVol:.03,bassVol:.073,beat:6,drum:108}
- ];
- const track=tracks[trackIndex],stepMs=60000/track.tempo/2;
- musicTimer=setInterval(()=>{
-  if(!musicEnabled||!audioCtx||audioCtx.state!=='running')return;
-  // If the player enters another world, switch to its soundtrack without restarting the app.
-  const liveIndex=Math.max(0,Math.min(3,currentWorld<0?0:currentWorld));
-  if(liveIndex!==musicTrackIndex){startMusic();return}
-  const now=audioCtx.currentTime+.015,step=musicStep%16,semi=track.melody[step];
-  musicTone(track.root*2*Math.pow(2/1,semi/12),now,stepMs/1000*.78,track.lead,track.leadVol);
-  if(step%2===0){const b=track.bass[step];musicTone(track.root*Math.pow(2,b/12),now,stepMs/1000*1.45,track.wave,track.bassVol)}
-  if(step%track.beat===0)musicKick(now);
-  else if(step%4===2)musicTone(track.drum*9,now,.03,'square',trackIndex===2?.013:.008);
-  if(step===7||step===15)musicTone(track.root*6,now,.05,'sine',.014,trackIndex===1?-8:5);
-  musicStep=(musicStep+1)%16;
- },stepMs);
-}
-
-function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}if(musicBus&&audioCtx){musicBus.gain.setTargetAtTime(0,audioCtx.currentTime,.035)}}
-
-function updateMusicVolume(){if(musicBus&&audioCtx&&musicEnabled)musicBus.gain.setTargetAtTime(musicVolume,audioCtx.currentTime,.04)}
-
-// Keep browsing quiet and interruptible. Short previews and full casts use
-// different envelopes on the same decoded samples, without per-cast decoding.
-const activeCoreSounds = new Set();
-function stopCoreSounds(){
- for(const {source,gain} of activeCoreSounds){
-  const now=source.context.currentTime;
-  gain.gain.cancelScheduledValues(now);
-  gain.gain.setTargetAtTime(0,now,.005);
-  source.stop(now+.025);
- }
- activeCoreSounds.clear();
-}
-
-function playCoreSound(id, action){
- if(!sfxEnabled)return;
- const preview=action==='preview';
- const menu=preview||action==='deploy';
- const fallback=()=>{
-  if(menu)return sfx('ui');
-  sfx(id==='nova'&&action==='skill' ? 'aether_event_horizon' : 'ultimate');
- };
- const cue=coreCue(id);
- if(!cue||!coreMedia.sounds)return fallback();
- const ac=ensureAudio();
- if(!ac)return;
- try{
-  if(menu)stopCoreSounds();
-  const source=ac.createBufferSource(), gain=ac.createGain();
-  const voice={source,gain};
-  const now=ac.currentTime;
-  const ultimate=action==='ultimate';
-  const rate=preview ? 1.18 : ultimate ? .82 : 1;
-  const duration=preview ? .54 : cue.duration;
-  const end=now+duration/rate;
-  const volume=preview ? .13 : ultimate ? .39 : .27;
-  source.buffer=coreMedia.sounds;
-  source.playbackRate.value=rate;
-  gain.gain.setValueAtTime(volume,now);
-  gain.gain.setValueAtTime(volume,end-(preview ? .12 : .04));
-  gain.gain.linearRampToValueAtTime(0,end);
-  source.connect(gain).connect(ac.destination);
-  source.onended=()=>{
-   activeCoreSounds.delete(voice);
-   source.disconnect();
-   gain.disconnect();
-  };
-  source.start(now,cue.offset,duration);
-  activeCoreSounds.add(voice);
- }catch{
-  fallback();
- }
-}
-
-function aetherLayer(ac,frequency,endFrequency,duration,wave,volume,delay=0){
- try{const now=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=wave;o.frequency.setValueAtTime(frequency,now);o.frequency.exponentialRampToValueAtTime(Math.max(28,endFrequency),now+duration);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),now+.008);g.gain.exponentialRampToValueAtTime(.0001,now+duration);o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+duration+.02)}catch(e){}
-}
-function sfx(type){
- if(!sfxEnabled)return;
- const now=performance.now(),minGap=type==='shoot'?95:type==='hit'?35:type==='text'?28:type==='aether_beam'?115:type==='aether_black_sun_pulse'?720:type==='companion_ruin_fire'?420:type==='companion_ruin_hit'?110:type==='companion_solace_heal'?700:type==='companion_sanctuary'?2500:type==='companion_bastion_wave'?450:type==='companion_bastion_barrier'?2500:type==='companion_echo_pulse'?250:type==='companion_echo_burst'?650:0;
- if(minGap&&now-(sfxLast[type]||0)<minGap)return;sfxLast[type]=now;
- const ac=ensureAudio();if(!ac)return;
- // Companion effects use short, distinct layers with event-level throttling.
- if(type==='companion_ruin_fire'){aetherLayer(ac,760,310,.085,'sawtooth',.018);aetherLayer(ac,1450,680,.055,'triangle',.012,.012);return}
- if(type==='companion_ruin_hit'){aetherLayer(ac,330,95,.11,'sawtooth',.026);aetherLayer(ac,1050,420,.07,'triangle',.014,.012);return}
- if(type==='companion_execute'){aetherLayer(ac,620,42,.32,'sawtooth',.045);aetherLayer(ac,1180,180,.25,'triangle',.025,.025);aetherLayer(ac,90,34,.28,'sine',.045,.045);return}
- if(type==='companion_solace_heal'){aetherLayer(ac,660,990,.18,'sine',.024);aetherLayer(ac,990,1320,.2,'triangle',.014,.045);return}
- if(type==='companion_sanctuary'){aetherLayer(ac,220,660,.42,'sine',.04);aetherLayer(ac,440,880,.48,'triangle',.025,.06);aetherLayer(ac,1320,1760,.28,'sine',.012,.16);return}
- if(type==='companion_bastion_wave'){aetherLayer(ac,145,55,.2,'sine',.045);aetherLayer(ac,280,90,.16,'sawtooth',.02,.015);return}
- if(type==='companion_bastion_barrier'){aetherLayer(ac,180,420,.34,'sine',.035);aetherLayer(ac,520,1040,.3,'triangle',.022,.035);aetherLayer(ac,1250,760,.2,'sine',.012,.11);return}
- if(type==='companion_echo_pulse'){aetherLayer(ac,520,180,.18,'sine',.032);aetherLayer(ac,1040,520,.14,'triangle',.018,.025);return}
- if(type==='companion_echo_burst'){aetherLayer(ac,260,70,.42,'sine',.055);aetherLayer(ac,520,1040,.3,'triangle',.03,.035);aetherLayer(ac,1560,780,.24,'sine',.018,.09);return}
- // Aether gets layered, synthesized effects rather than one generic beep.
- if(type==='aether_beam'){aetherLayer(ac,980,260,.105,'sawtooth',.025);aetherLayer(ac,185,72,.09,'sine',.035,.012);aetherLayer(ac,1500,720,.045,'triangle',.012,.018);return}
- if(type==='aether_black_sun_start'){aetherLayer(ac,190,34,.9,'sine',.065);aetherLayer(ac,420,58,.72,'sawtooth',.025,.04);aetherLayer(ac,980,150,.62,'triangle',.018,.12);return}
- if(type==='aether_black_sun_pulse'){aetherLayer(ac,105,48,.42,'sine',.035);aetherLayer(ac,340,120,.34,'triangle',.016,.025);aetherLayer(ac,760,260,.22,'sawtooth',.009,.06);return}
- if(type==='aether_black_sun_collapse'){aetherLayer(ac,220,30,.78,'sine',.075);aetherLayer(ac,680,55,.56,'sawtooth',.035,.025);aetherLayer(ac,1250,180,.42,'triangle',.026,.055);aetherLayer(ac,90,38,.65,'square',.018,.08);return}
- if(type==='aether_event_horizon'){aetherLayer(ac,520,80,.42,'sine',.045);aetherLayer(ac,1150,240,.28,'triangle',.02,.035);return}
- const presets={shoot:[560,230,.055,'square',.035],shoot_ember:[260,105,.095,'sawtooth',.045],shoot_frost:[760,420,.085,'triangle',.04],shoot_nova:[920,130,.19,'sawtooth',.035],hit:[220,95,.075,'triangle',.045],kill:[390,690,.12,'sine',.055],xp:[720,1080,.09,'sine',.035],damage:[155,70,.16,'sawtooth',.055],ultimate:[120,520,.38,'sawtooth',.075],portal:[330,880,.22,'sine',.05],ui:[520,660,.045,'sine',.025],text:[840,520,.025,'square',.012],dash:[260,720,.1,'triangle',.04],level:[660,990,.16,'sine',.045]};
- const q=presets[type]||presets.ui;try{const osc=ac.createOscillator(),gain=ac.createGain();osc.type=q[3];osc.frequency.setValueAtTime(q[0],ac.currentTime);osc.frequency.exponentialRampToValueAtTime(Math.max(35,q[1]),ac.currentTime+q[2]);gain.gain.setValueAtTime(q[4],ac.currentTime);gain.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+q[2]);osc.connect(gain);gain.connect(ac.destination);osc.start();osc.stop(ac.currentTime+q[2]+.01)}catch(e){}
-}
 
 
 // RENDERING MODULE
@@ -3773,12 +3672,14 @@ function setupInputHandlers(){
   const {x,y}=point(e);
   return portals.find(p=>Math.hypot(x-p.x,y-p.y)<=p.r+16);
  }
- function startEnabledMusic(){if(musicEnabled)startMusic();}
- document.addEventListener('pointerdown',startEnabledMusic);
- document.addEventListener('keydown',startEnabledMusic);
+ // A touch gesture can unlock audio on release. Keyboard and mouse can
+ // start immediately, including when the player only enabled effects.
+ document.addEventListener('pointerdown',audio.activate,true);
+ document.addEventListener('pointerup',audio.activate,true);
+ document.addEventListener('keydown',audio.activate,true);
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden)movement.clear();
-  else startEnabledMusic();
+  audio.update();
  });
  c.style.touchAction='none';
  c.addEventListener('pointermove',e=>{
@@ -4018,6 +3919,7 @@ function renderVitals(shieldHp=currentShieldHp()){
   hud.ultimateHud.dataset.color = color;
   hud.ultimateHud.style.setProperty('--energy',Math.min(100,energy)+'%');
   hud.ultimateHud.style.setProperty('--core-color',color);
+  if(energy>=100&&state==='playing'&&!hud.ultimateHud.classList.contains('ready'))sfx('ready');
   hud.ultimateHud.classList.toggle('ready',energy>=100);
  }
  setHudTitle(hud.ultimateHud,`${ultimateNames[core?.id]||'Ultimate'} · ${energy}/100 energy · Q to cast · consumes all energy${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);

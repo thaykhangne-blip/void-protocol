@@ -2,6 +2,7 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js';
 import {createIconSet} from './ui/icons.js?v=3';
+import { createGameAudio, audioPreferences } from './systems/audio.js';
 import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=8';
 import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js';
 import { SignatureFx } from './systems/signatureFx.js';
@@ -20,7 +21,7 @@ import { createNarrativeSystem } from './systems/narrative.js?v=3';
 import { getElementalSummonCount, getUltimateMasteryRank } from './abilities/ultimateScaling.js';
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js';
 import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectiles.js';
-import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=2';
+import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=3';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=2';
 import {createDrill,drills} from './systems/training.js';
 import { getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, grantVoidWeapon as grantVoidWeaponToSave, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js';
@@ -75,6 +76,12 @@ function resizeGameCanvas(){
 }
 resizeGameCanvas();
 
+const audio=createGameAudio({
+ sounds:coreMedia.sounds, coreCue,
+ preferences:()=>saveData,
+ scene:()=>({world:currentWorld,state,roomType})
+});
+const {sfx,playCoreSound}=audio;
 const movement=createMovement();
 const camera={x:0,y:0};
 let selectedPortal=null,hoveredPortal=null;

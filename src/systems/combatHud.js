@@ -167,6 +167,7 @@ function renderVitals(shieldHp=currentShieldHp()){
   hud.ultimateHud.dataset.color = color;
   hud.ultimateHud.style.setProperty('--energy',Math.min(100,energy)+'%');
   hud.ultimateHud.style.setProperty('--core-color',color);
+  if(energy>=100&&state==='playing'&&!hud.ultimateHud.classList.contains('ready'))sfx('ready');
   hud.ultimateHud.classList.toggle('ready',energy>=100);
  }
  setHudTitle(hud.ultimateHud,`${ultimateNames[core?.id]||'Ultimate'} · ${energy}/100 energy · Q to cast · consumes all energy${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);
