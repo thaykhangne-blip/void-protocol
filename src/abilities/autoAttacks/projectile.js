@@ -7,6 +7,7 @@ export function fireProjectileAutoAttack(context, locals) {
 
   const frostEmpowered=coreId==='frost'&&(player.frostEmpowerTimer||0)>0;const spread=coreId==='frost'?.28:.24;
   const total=player.shots;
+  if(total>0)sfx('shoot_'+coreId);
   const type=coreId==='vengeance'?'crimson':coreId==='frost'?'ice':coreId==='remielle'?'lumine':'fire';
   const laneGap=coreId==='frost'?14:12;
   for(let i=0;i<total;i++){

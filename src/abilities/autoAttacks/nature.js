@@ -11,7 +11,7 @@ export function fireNatureAutoAttack(context, locals) {
   const fireNatureRay=natureDronePairActive&&player.natureAttackCount>=3;
   if(fireNatureRay)player.natureAttackCount=0;
   // Nature only plays its attack sound when a nearby vine target or visible ray exists.
-  if(target||fireNatureRay)sfx('shoot_nova');
+  if(target||fireNatureRay)sfx('shoot_nature');
   // Nature's base attack fires a vine at its nearest target; side-cannon ranks add extra vines.
   const total=Math.max(1,Math.min(5,player.shots||1));
   const targets=enemies.filter(e=>e.hp>0&&withinCoreRange(player,e)).sort((a,b)=>dist(player,a)-dist(player,b));

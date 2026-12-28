@@ -82,6 +82,7 @@ function leaveTraining(next){
 
 function finishTraining(){
  state='tutorialcomplete';
+ sfx('clear');
  saveData.trainingComplete=true;
  persist();
  showModal('FLIGHT SCHOOL  ·  '+drills.length+' / '+drills.length,'TRAINING COMPLETE','',[
