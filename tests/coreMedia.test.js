@@ -1,11 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { voidWeapons } from '../src/data/voidWeapons.js';
+import { companions } from '../src/data/companions.js';
+import { PERKCODEXDATA } from '../src/data/perks.js';
+import { createIconSet } from '../src/ui/icons.js';
 import { cores } from '../src/data/cores.js';
 import { coreCue, coreSlots, preloadCoreMedia } from '../src/systems/coreMedia.js';
 
-const urls={art:'art',effects:'effects',sounds:'sfx',drones:'drones',bosses:'bosses',horizon:'horizon',worlds:'worlds'};
-const dimensions={art:[256,128],effects:[192,192],drones:[128,64],bosses:[256,128],worlds:[256,256],horizon:[640,360]};
+const urls={art:'art',effects:'effects',sounds:'sfx',drones:'drones',bosses:'bosses',horizon:'horizon',worlds:'worlds',items:'items',icons:'icons'};
+const dimensions={art:[512,256],effects:[320,320],items:[384,384],icons:[288,288],drones:[128,64],bosses:[256,128],worlds:[256,256],horizon:[640,360]};
 
 test('each playable core has its own atlas tile and isolated cue', () => {
  assert.deepEqual([...coreSlots].sort(), cores.map(c=>c.id).sort());
@@ -23,6 +27,7 @@ test('the static page preloads the core art, combat sprites and audio', async ()
  const read = path => readFile(new URL('../'+path, import.meta.url));
  const html = (await read('index.html')).toString();
  const paths={coreAtlas:'cores/cores.webp',combatAtlas:'cores/combat.webp',coreSounds:'cores/cores.mp3',
+  itemAtlas:'pixel/items.webp',iconAtlas:'pixel/icons.webp',
   titleArt:'pixel/horizon.webp',worldAtlas:'pixel/worlds.webp',droneAtlas:'pixel/drones.webp',bossAtlas:'pixel/bosses.webp'};
  for(const [id,file] of Object.entries(paths)){
   const path='assets/'+file;
@@ -62,7 +67,7 @@ function setup(t){
   getContext:()=>({
    drawImage(image,x,y){if(image.src)draws[image.src].push([x,y]);},
    save(){},restore(){},beginPath(){},translate(){},rect(){},clip(){},clearRect(){},
-   fillRect(){}
+   fillRect(){},createLinearGradient(){return {addColorStop(){}}},createRadialGradient(){return {addColorStop(){}}}
   })
  })});
  install('fetch',async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)}));
@@ -76,30 +81,32 @@ test('preload waits for sound and caches every portrait, body, projectile and im
  const progress=[];
  const ready=preloadCoreMedia(urls,(n, name)=>progress.push([n,name]));
  await new Promise(resolve=>setImmediate(resolve));
- assert.deepEqual(progress.map(p=>p[1]).sort(),['bosses','drones','effects','graphics','horizon','worlds']);
+ assert.deepEqual(progress.map(p=>p[1]).sort(),['bosses','drones','effects','graphics','horizon','icons','items','worlds']);
  release(audio);
  const bank=await ready;
  assert.equal(bank.sounds,audio);
- assert.deepEqual(progress[6],[7,'sounds']);
+ assert.deepEqual(progress[8],[9,'sounds']);
  assert.equal(bank.drones.size,8);
  assert.equal(bank.bosses.length,8);
  assert.equal(bank.horizon.naturalWidth,640);
  assert.equal(bank.worlds.naturalHeight,256);
  for(const [index,id] of coreSlots.entries()){
-  const {portrait,sprite,body}=bank.art.get(id);
-  assert.equal(portrait.width,64);
-  assert.equal(sprite.width,64);
-  assert.equal(body.width,64*8);
+  const {portrait,sprite,body,preview}=bank.art.get(id);
+  assert.equal(portrait.width,128);
+  assert.equal(sprite.width,40);
+  assert.equal(body.width,48*16);
+  assert.equal(preview.width,128*16);
   const origin=size=>[index%4*size,Math.floor(index/4)*size];
-  assert.deepEqual(draws.art[index],origin(64));
+  assert.deepEqual(draws.art[index],origin(128));
   assert.equal(bank.bosses[index].width,64*8);
   assert.deepEqual(draws.bosses[index],origin(64));
   assert.deepEqual(draws.drones[index],origin(32));
-  const {shot,hit}=bank.effects.get(id);
-  assert.equal(shot.width,48*8);
-  assert.equal(hit.width,48*8);
-  const [x,y]=origin(48);
-  assert.deepEqual(draws.effects.slice(index*2,index*2+2),[[x,y],[x,y+96]]);
+  const {shot,hit,anchor}=bank.effects.get(id);
+  assert.ok(anchor>=.75&&anchor<=.85);
+  assert.equal(shot.width,48*12);
+  assert.equal(hit.width,80*12);
+  const [x,y]=origin(80);
+  assert.deepEqual(draws.effects.slice(index*2,index*2+2),[[x,y],[x,y+160]]);
  }
 });
 
@@ -122,4 +129,34 @@ test('a corrupt or stalled download only disables that asset',async t=>{
  assert.equal(truncated.art.size,8);
  assert.equal(truncated.effects.size,8);
  assert.equal(truncated.sounds,null);
+});
+
+test('catalogs have artwork, locked items stay secret, and failed sheets fall back to glyphs',()=>{
+ const {icon,itemIcon,perkIcon}=createIconSet({items:{naturalWidth:384},icons:{naturalWidth:288}});
+ const fallback=createIconSet({});
+ for(const [catalog,sheet] of [[voidWeapons,'pixel-items'],[companions,'pixel-icons']]){
+  const seen=new Set();
+  for(const item of catalog){
+   const markup=itemIcon(item);
+   assert.ok(markup.includes(sheet),item.id);
+   seen.add(markup);
+   assert.equal(itemIcon(item,true),icon('lock'));
+   assert.equal(fallback.itemIcon(item),item.glyph);
+   assert.equal(fallback.itemIcon(item,true),'?');
+  }
+  assert.equal(seen.size,catalog.length);
+ }
+ for(const [title,glyph] of PERKCODEXDATA)assert.match(perkIcon(glyph,title),/pixel-icon/,title);
+ assert.equal(fallback.drawIcon({},'cube',0,0,16),false);
+});
+
+test('a pickup and a shop portal use the correct centered tiles on the arena canvas',()=>{
+ const icons={naturalWidth:288};
+ const {drawIcon}=createIconSet({icons});
+ const draws=[];
+ const ctx={drawImage(...args){draws.push(args);}};
+ assert.equal(drawIcon(ctx,'cube',32,48,12),true);
+ assert.equal(drawIcon(ctx,'shop',56,80,32),true);
+ assert.equal(drawIcon(ctx,'unknown-id',0,0,12),false);
+ assert.deepEqual(draws,[[icons,96,240,48,48,26,42,12,12],[icons,96,192,48,48,40,64,32,32]]);
 });

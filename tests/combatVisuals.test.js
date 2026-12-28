@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { arenaCursor, CombatVisuals, maxImpacts, projectileCore } from '../src/systems/combatVisuals.js';
 
-import {frameNumber,frames} from '../src/systems/pixelSprites.js';
+import {frameNumber,frames,coreFrames,effectFrames} from '../src/systems/pixelSprites.js';
 
-const shot={height:48},hit={height:48},body={height:64};
-const effects = new Map([['ember',{shot,hit}]]);
+const shot={height:48},hit={height:80},body={height:48};
+const effects = new Map([['ember',{shot,hit,anchor:.825}]]);
 const player = Object.freeze({x:0,y:10});
 
 test('the arena hides the cursor during control and restores it for interactive screens',()=>{
@@ -75,35 +75,36 @@ test('reduced motion draws a steady core and readable impacts without decorative
  v.drawBody(ctx,body,{id:'ember'},11,true);
  v.streak(ctx,'ember',0,0,24,50,.5);
  v.drawHits(ctx);
- assert.deepEqual(drawn[0],[body,0,0,64,64,-11,-11,22,22]);
+ assert.deepEqual(drawn[0],[body,0,0,48,48,-11,-11,22,22]);
  assert.equal(drawn[1][0],hit);
  assert.equal(drawn[1][1],3*hit.height);
  assert.equal(drawn.length,2);
 });
 
 test('animation strips loop by time and freeze on the first frame for reduced motion',()=>{
- for(const rate of [10,12,20]){
-  for(let i=0;i<frames;i++){
-   assert.equal(frameNumber((i+.1)/rate,rate),i);
-   assert.equal(frameNumber((i+.1)/rate,rate,true),0);
+ for(const [rate,count] of [[10,frames],[16,coreFrames],[24,effectFrames]]){
+  for(let i=0;i<count;i++){
+   assert.equal(frameNumber((i+.1)/rate,rate,false,count),i);
+   assert.equal(frameNumber((i+.1)/rate,rate,true,count),0);
   }
-  assert.equal(frameNumber(frames/rate,rate),0);
+  assert.equal(frameNumber(count/rate,rate,false,count),0);
  }
 });
 
 test('shots cycle through a strip and impact frames advance once then expire',()=>{
  const shots=[],hits=[];
- const ctx={save(){},restore(){},translate(){},rotate(){},drawImage(sheet,sx){
+ const ctx={save(){},restore(){},translate(){},rotate(){},drawImage(sheet,sx,sy,sw,sh,x){
+  if(sheet===shot)assert.equal(x,-30*.825);
   (sheet===shot?shots:hits).push(sx/sheet.height);
  }};
  const v=new CombatVisuals(effects);
  v.hit('ember',player,false);
- for(let i=0;i<20;i++){
+ for(let i=0;i<65;i++){
   v.drawShot(ctx,'ember',0,0,3,1,30);
   v.drawHits(ctx);
-  v.advance(.025,player,false);
+  v.advance(1/120,player,false);
  }
- assert.equal(new Set(shots).size,frames);
- assert.deepEqual([...new Set(hits)],[0,1,2,3,4,5,6,7]);
+ assert.equal(new Set(shots).size,effectFrames);
+ assert.deepEqual([...new Set(hits)],Array.from({length:effectFrames},(_,i)=>i));
  assert.equal(v.count,0);
 });

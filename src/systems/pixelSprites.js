@@ -1,5 +1,5 @@
 // Build small horizontal filmstrips once, while the loader is visible.
-// The game loop only selects source rectangles. All art uses nearest-neighbor sampling.
+// The game loop only selects source rectangles. Downsample small moving sprites during preload.
 export const frames = 8;
 const turn = Math.PI*2;
 const colors = ['#ff7628','#65edff','#ffdf38','#73f251','#ff7bd9','#ff304b','#ffc1ea','#ffd472'];
@@ -25,22 +25,22 @@ function spark(g,x,y,color,s){
  pixel(g,x,y,'#fff');
 }
 
-function strip(size,paint){
- const sheet=surface(size*frames,size),g=sheet.getContext('2d');
- for(let i=0;i<frames;i++){
+function strip(size,paint,count=frames){
+ const sheet=surface(size*count,size),g=sheet.getContext('2d');
+ for(let i=0;i<count;i++){
   g.save();
   g.translate(size*i,0);
   g.beginPath();
   g.rect(0,0,size,size);
   g.clip();
-  paint(g,i,turn*i/frames);
+  paint(g,i,turn*i/count);
   g.restore();
  }
  return sheet;
 }
 
-export function frameNumber(time,rate,reduced=false){
- return reduced ? 0 : Math.floor(time*rate)%frames;
+export function frameNumber(time,rate,reduced=false,count=frames){
+ return reduced ? 0 : Math.floor(time*rate)%count;
 }
 
 export function drawFrame(ctx,sheet,frame,x,y,w,h=w){
@@ -55,117 +55,183 @@ function tile(image,i,columns=4){
  return c;
 }
 
-function coreFrame(g,base,k,i,t){
- const accent=colors[k],wave=Math.sin(t);
- // Reserve a narrow border for moving pixels outside the armor.
- g.drawImage(base,4,4,56,56);
- if(k===0){
-  // Unequal tongues of flame shed rising embers in alternating columns.
-  for(let n=0;n<3;n++){
-   const x=32+(n-1)*12,y=n===1?15:23;
-   for(let j=0;j<8+Math.round(3*Math.sin(t+n));j++){
-    const width=Math.ceil((11-j)/3);
-    g.fillStyle=j<5?'#fff47b':accent;
-    g.fillRect(x+Math.round(2*Math.sin(t+j*.45+n))-width,y-j,width*2,2);
-   }
-   pixel(g,x+3,y-10-((i+n*3)%8),'#ffb947',2);
-  }
- }else if(k===1){
-  for(let n=0;n<6;n++){
-   const a=n*turn/6;
-   const r=25+Math.round(3*Math.sin(t+n));
-   spark(g,32+Math.round(Math.sin(a)*r),32-Math.round(Math.cos(a)*r),accent,n%2===i%2?1:2);
-  }
- }else if(k===2){
-  for(const side of [-1,1]){
-   const x=32+side*(23+(i%3));
-   for(let j=0;j<14;j++)pixel(g,x+Math.round(3*Math.sin(j+i*2)),19+j*2,j%4?'#fffaa1':accent,2);
-  }
- }else if(k===3){
-  for(let n=0;n<3;n++){
-   const a=t+n*turn/3,x=31+Math.cos(a)*26,y=31+Math.sin(a)*22;
-   pixel(g,x,y,'#0a915c',4);
-   pixel(g,x+2,y-1,'#aaff4d',3);
-   pixel(g,x+4,y-2,'#d9ff8a',2);
-  }
- }else if(k===4){
-  // The four crystal corners light up in sequence.
-  const a=Math.floor(i/2)*turn/4;
-  spark(g,32+Math.round(Math.cos(a)*21),32+Math.round(Math.sin(a)*21),'#fff5c3',i%2?2:4);
- }else if(k===5){
-  // The pupil contracts and reopens as the blades turn.
-  g.fillStyle='#32072a';
-  g.fillRect(30,24+Math.round(wave*3),4,16-Math.round(wave*6));
-  pixel(g,29,25+wave*3,'#ffed91',2);
- }else if(k===6){
-  for(const side of [-1,1]){
-   for(let j=0;j<3;j++){
-    const x=32+side*(16+j*4),y=29+j*3+Math.round(wave*(j+2));
-    g.fillStyle=j===2?'#ff8fbf':'#fff6ff';
-    g.fillRect(x-2,y,4,6-j);
-   }
-   spark(g,32+side*23,21+Math.round(4*wave),accent,2);
-  }
- }else{
-  for(const side of [-1,1]){
-   const x=Math.round(23*Math.cos(t)),y=Math.round(10*Math.sin(t));
-   spark(g,32+side*x,32+side*y,'#ffc46c',2);
-  }
- }
- // Specular sweep clipped to opaque pixels.
+// These frames are made from the 128px jewel tiles. Keep the full detail in
+// the selector, and filter once for the much smaller rotating combat bodies.
+export const coreFrames=16;
+export const effectFrames=12;
+
+function shine(g,x,y,color,length){
+ if(length<.6)return;
+ const radius=Math.round(length);
  g.save();
- g.globalCompositeOperation='source-atop';
- g.globalAlpha=.23;
+ g.globalAlpha*=Math.min(1,length/2);
+ x=Math.round(x);y=Math.round(y);
+ g.fillStyle=color;
+ g.fillRect(x,y-radius,1,radius*2+1);
+ g.fillRect(x-radius,y,radius*2+1,1);
  g.fillStyle='#fff';
- for(let y=0;y<64;y+=2)g.fillRect(i*11-Math.floor(y/2),y,5,2);
+ if(radius>=4)g.fillRect(x-1,y-1,3,3);
+ else g.fillRect(x,y,1,1);
  g.restore();
 }
 
-export function buildCore(image,index){
- const sprite=tile(image,index);
- const body=strip(64,(g,i,t)=>coreFrame(g,sprite,index,i,t));
- const portrait=surface(64,64);
- drawFrame(portrait.getContext('2d'),body,0,0,0,64);
- return {sprite,portrait,body};
+function coreFrame(g,base,k,t){
+ const wave=Math.sin(t),accent=colors[k];
+ if(k===0){
+  // The flame tips sway above a stationary setting.
+  for(let y=0;y<40;y++){
+   const dx=Math.round(4*(1-y/40)*Math.sin(t*2+y*.16));
+   g.drawImage(base,0,y,128,1,dx,y,128,1);
+  }
+  g.drawImage(base,0,40,128,88,0,40,128,88);
+ }else if(k===6){
+  // Feather tips rise while the pendant and the wing roots stay still.
+  for(let x=0;x<128;x+=2){
+   const d=Math.max(0,(Math.abs(x-63.5)-27)/36);
+   const dy=Math.round(10*d*Math.sin(t-d));
+   g.drawImage(base,x,0,2,128,x,dy,2,128);
+  }
+ }else{
+  g.drawImage(base,0,0);
+ }
+ // A narrow moving reflection follows the facets, never crossing empty space.
+ g.save();
+ g.globalCompositeOperation='source-atop';
+ const sweep=Math.round(190*t/turn)-16;
+ const reflection=g.createLinearGradient(sweep-8,0,sweep+6.4,4.8);
+ reflection.addColorStop(0,'#fffbe500');
+ reflection.addColorStop(.5,'#fffbe5');
+ reflection.addColorStop(1,'#fffbe500');
+ g.fillStyle=reflection;
+ g.globalAlpha=k===7?.08:.22;
+ g.fillRect(0,0,128,128);
+ g.restore();
+
+ if(k===0){
+  for(let n=0;n<4;n++){
+   const u=(t/turn+n*.25)%1;
+   const x=64+(n%2?1:-1)*(27+n*3)+Math.sin(t*2+n)*4;
+   shine(g,x,44-u*39,'#ffaf44',2.5*Math.sin(u*Math.PI));
+  }
+  shine(g,63,77-4*wave,'#ffd651',4+3*wave);
+ }else if(k===1){
+  // Highlights run from the hub out to alternating ice tips.
+  for(let n=0;n<6;n++){
+   const a=n*turn/6,phase=(t/turn+(n%2)*.5)%1;
+   const r=23+phase*34;
+   shine(g,64+Math.sin(a)*r,64-Math.cos(a)*r,accent,5*Math.sin(phase*Math.PI));
+  }
+ }else if(k===2){
+  for(const side of [-1,1]){
+   const u=(t/turn+(side===1?.5:0))%1;
+   const a=(u-.5)*1.5;
+   shine(g,64+side*51*Math.cos(a),64+51*Math.sin(a),'#ffe37d',5*Math.sin(u*Math.PI));
+  }
+  shine(g,65+wave*15,62-wave*13,'#ffe990',4+2*Math.sin(t*2));
+ }else if(k===3){
+  // Fireflies emerge between the leaves, then fade at the edge.
+  for(let n=0;n<5;n++){
+   const u=(t/turn+n/5)%1,a=n*turn/5+Math.sin(t+n)*.17;
+   const r=38+20*u;
+   shine(g,64+Math.cos(a)*r,64+Math.sin(a)*r,accent,3.5*Math.sin(u*Math.PI));
+  }
+ }else if(k===4){
+  const hues=['#ffb2f7','#a0fffa','#ffc17d','#b5ffbc'];
+  for(let n=0;n<4;n++){
+   const a=n*turn/4,phase=(t/turn+n/4)%1;
+   const dx=11+29*phase,dy=dx-51;
+   shine(g,64+dx*Math.cos(a)-dy*Math.sin(a),64+dy*Math.cos(a)+dx*Math.sin(a),hues[n],5*Math.sin(phase*Math.PI));
+  }
+  shine(g,64,64,'#ffb8ef',5+4*wave);
+ }else if(k===5){
+  // A sharp pupil and red glints on the four blade edges.
+  for(let n=0;n<4;n++){
+   const a=n*turn/4-.55+.35*wave;
+   shine(g,64+47*Math.cos(a),64+47*Math.sin(a),accent,2+1.8*Math.sin(t+n));
+  }
+  shine(g,64,64,'#ff963e',5+3*wave);
+ }else if(k===6){
+  shine(g,64+24*Math.cos(t),23+5*Math.sin(t),'#ffcf80',4);
+  shine(g,64,111,'#ffc5fa',3+2.5*wave);
+  shine(g,64,59,accent,4-3*wave);
+ }else{
+  // Trace both inclined rings, with the far halves occulted by the void.
+  for(const side of [-1,1]){
+   const angle=side*t+.55;
+   const x=52*Math.cos(angle),y=12*Math.sin(angle);
+   if(y<0&&Math.abs(x)<27)continue;
+   shine(g,64+x*.84-side*y*.54,64+side*x*.54+y*.84,'#ffe599',4+y*.16);
+  }
+ }
 }
 
+function minify(sheet,side){
+ const output=surface(side*sheet.width/sheet.height,side);
+ const g=output.getContext('2d');
+ g.imageSmoothingEnabled=true;
+ g.imageSmoothingQuality='medium';
+ g.drawImage(sheet,0,0,output.width,side);
+ return output;
+}
+
+export function buildCore(image,index){
+ const base=tile(image,index);
+ const preview=strip(base.height,(g,i,t)=>coreFrame(g,base,index,t),coreFrames);
+ const body=minify(preview,48);
+ const sprite=minify(base,40);
+ const portrait=surface(base.width,base.height);
+ drawFrame(portrait.getContext('2d'),preview,0,0,0,portrait.width);
+ return {sprite,portrait,body,preview};
+}
+
+// Centers of the bright leading facets in the eight 80px projectile tiles.
+// Movement bends only the wakes. The leading point stays on the hit position.
+const heads=[66,66,65,67,64,65,61,66];
 export function buildEffects(image,index){
  const projectile=tile(image,index),impact=tile(image,index+8);
- const color=colors[index];
- const shot=strip(48,(g,i,t)=>{
-  // Keep the head fixed at x=36. Each two-pixel section of the wake
-  // oscillates independently, with sparks traveling toward the tail.
-  g.drawImage(projectile,28,0,20,48,28,0,20,48);
-  for(let x=0;x<28;x+=2){
-   const dy=Math.round((28-x)*.13*Math.sin(t+x*.28));
-   g.drawImage(projectile,x,0,2,48,x,dy,2,48);
+ const color=colors[index],head=heads[index];
+ const wake=strip(80,(g,i,t)=>{
+  const hinge=head-12;
+  for(let x=0;x<hinge;x+=3){
+   const bend=(hinge-x)/hinge;
+   const dy=Math.round(bend*(index===1?1:4)*Math.sin(t+x*.11));
+   const width=Math.min(3,hinge-x);
+   g.drawImage(projectile,x,0,width,80,x,dy,width,80);
   }
+  g.drawImage(projectile,hinge,0,80-hinge,80,hinge,0,80-hinge,80);
   for(let n=0;n<3;n++){
-   const age=(i+3*n)%8;
-   pixel(g,25-age*3,24+(n%2?-1:1)*(5+age),age<3?'#fff':color,age<5?2:1);
+   const u=(i/effectFrames+n/3)%1;
+   const y=40+(n%2?-1:1)*(4+u*8+Math.cos(t+n)*3);
+   shine(g,head-u*51,y,color,2*Math.sin(u*Math.PI));
   }
-  if(i===1||i===5)spark(g,35,22,color,3);
- });
- const hit=strip(48,(g,i,t)=>{
-  // A flash, expanding shell and fragments with an increasingly hollow center.
-  const size=[12,24,34,39,43,46,48,48][i];
-  const half=Math.floor(size/2);
-  g.drawImage(impact,24-half,24-half,size,size);
-  if(i<2)spark(g,24,24,'#fff6cd',4+i*2);
-  if(i>2){
-   const hole=(i-2)*4;
-   for(let y=-hole;y<=hole;y++){
-    const dx=Math.round(Math.sqrt(hole*hole-y*y));
-    g.clearRect(24-dx,24+y,2*dx,1);
-   }
+  shine(g,head,40,'#fffade',1.7+1.6*Math.sin(t));
+ },effectFrames);
+ const hit=strip(80,(g,i)=>{
+  const u=i/(effectFrames-1);
+  // Open quickly and let individual fragments outlive the bright center.
+  const size=2*Math.round(7+33*(1-(1-u)**3));
+  const offset=40-size/2;
+  g.imageSmoothingEnabled=true;
+  g.drawImage(impact,offset,offset,size,size);
+  if(i<4)shine(g,40,40,'#fff6cb',8-i);
+  if(i>=3){
+   const edge=(u-.2)*53;
+   const fade=g.createRadialGradient(40,40,0,40,40,edge+6);
+   fade.addColorStop(0,'#000');
+   fade.addColorStop(Math.max(0,(edge-6)/(edge+6)),'#000');
+   fade.addColorStop(1,'transparent');
+   g.globalCompositeOperation='destination-out';
+   g.fillStyle=fade;
+   g.fillRect(0,0,80,80);
+   g.globalCompositeOperation='source-over';
   }
-  for(let n=0;n<10;n++){
-   const a=n*turn/10+index*.45+t*.025;
-   const r=4+i*2.6+(n%3);
-   pixel(g,23+Math.cos(a)*r,23+Math.sin(a)*r,n%3?color:'#fff',i<5?2:1);
+  for(let n=0;n<7;n++){
+   const a=n*turn/7+index*.45+u*(index===5?.72:.18);
+   const r=7+(31-n%3*3)*Math.sqrt(u);
+   shine(g,40+Math.cos(a)*r,40+Math.sin(a)*r,color,(1.5+n%3*.5)*Math.sin((.8*u+.075*(n%3))*Math.PI));
   }
- });
- return {shot,hit};
+ },effectFrames);
+ return {shot:minify(wake,48),hit,anchor:head/80};
 }
 
 export const droneRoles=['chaser','runner','shooter','tank','hunter','artillery','rammer','warden'];

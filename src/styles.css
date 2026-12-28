@@ -2640,7 +2640,16 @@ button.global-back-button { transition: opacity .18s ease; }
  #modal .world-holo-deploy{min-height:42px!important;margin-top:0!important}
  #modal .core-loadout-row{margin:8px 0;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
  #modal .core-loadout-row :is(.void-weapon-slot,.companion-equipment-slot){min-height:66px;padding:6px;gap:3px;display:flex;flex-direction:column;align-items:stretch;text-align:center}
- #modal .core-loadout-row :is(.void-weapon-slot-glyph,.companion-equipment-glyph,.void-weapon-slot-copy small,.companion-equipment-copy small){display:none}
+ #modal .core-loadout-row :is(.void-weapon-slot-copy small,.companion-equipment-copy small){display:none}
+ #modal .core-loadout-row :is(.void-weapon-slot-glyph,.companion-equipment-glyph){
+  --icon-size:24px;
+  width:24px;
+  height:24px;
+  flex:0 0 24px;
+  align-self:center;
+  border:none;
+  background:none;
+ }
  #modal .core-loadout-row :is(.void-weapon-slot-copy,.companion-equipment-copy){flex:auto}
  #modal .core-loadout-row :is(.void-weapon-slot-copy,.companion-equipment-copy) b{font-size:11px}
 }
@@ -3001,4 +3010,77 @@ button.global-back-button { transition: opacity .18s ease; }
  #overlay #modal .world-holo-stage .world-holo-deploy:enabled{font-size:13px!important}
  #overlay #modal .world-holo-stage .world-holo-kicker{font-size:10px}
  .launch-footer{font-size:11px}
+}
+
+/* Both UI sheets use six columns and rows. The slot coordinates come from icons.js. */
+.pixel-icon{
+ display:inline-block;
+ flex:none;
+ width:var(--icon-size,18px);
+ height:var(--icon-size,18px);
+ background-size:600% 600%;
+ background-repeat:no-repeat;
+ image-rendering:pixelated;
+ vertical-align:middle;
+ pointer-events:none;
+}
+.pixel-icons{background-image:url('../assets/pixel/icons.webp')}
+.pixel-items{background-image:url('../assets/pixel/items.webp')}
+.launch-actions button{--icon-size:26px}
+#modal .orb:has(.pixel-icon){
+ --icon-size:36px;
+ background:#0b0f2e;
+ border-radius:0;
+ box-shadow:none;
+}
+#modal :is(.core-upgrade-icon,.perk-icon-glyph){--icon-size:29px}
+#modal :is(.void-weapon-slot-glyph,.void-weapon-card-glyph,.void-weapon-current-glyph,.void-weapon-codex-glyph,.companion-equipment-glyph){
+ --icon-size:32px;
+}
+#modal :is(.companion-inventory-glyph,.companion-codex-glyph,.void-ten-pull-glyph){--icon-size:40px}
+#modal :is(.companion-inventory-glyph,.companion-codex-glyph,.void-ten-pull-glyph,.void-weapon-card-glyph,.void-weapon-codex-glyph):has(.pixel-icon){
+ border-radius:0;
+ background:#090c29;
+ box-shadow:none;
+}
+#overlay #modal .codex-entry b .pixel-icon{--icon-size:22px;margin-right:4px}
+#overlay #modal .core-holo-mini-icon:has(.pixel-icon){
+ --icon-size:22px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:2px;
+ padding:4px 2px;
+}
+#overlay #modal .core-holo-mini-icon:has(.pixel-icon)>small{margin:0;line-height:1.12!important}
+#modal :is(.void-shop-box-art,.void-delivery-box):has(.pixel-icon){
+ --icon-size:96px;
+ height:96px;
+ width:96px;
+ border:none;
+ background:none;
+ box-shadow:none;
+}
+#modal .void-delivery-box:has(.pixel-icon){--icon-size:118px;width:118px;height:118px}
+#modal .void-shop-box-art:has(.pixel-icon)::before,#modal .void-shop-box-art:has(.pixel-icon)::after,
+#modal .void-shop-box-art>.pixel-icon~*,#modal .void-delivery-box>.pixel-icon~*{display:none}
+#modal .currency-banner{--icon-size:23px}
+#modal .void-weapon-empty{--icon-size:46px}
+#modal :is(.core-upgrade-card .btn,.void-shop-purchase-row .btn,.void-duplicate-conversion){--icon-size:14px}
+.screen .shard-glyph,.screen .status-icon{--icon-size:16px}
+.screen :is(#skillHud,#dashHud,#ultimateHud) b .pixel-icon{--icon-size:19px;margin-right:4px}
+@media(max-width:760px){
+ #overlay #modal .core-holo-mini-icon:has(.pixel-icon){--icon-size:17px;gap:1px;padding:2px}
+ #overlay #modal .core-holo-mini-icon:has(.pixel-icon)>small{font-size:9px!important}
+ .screen :is(#skillHud,#ultimateHud) b .pixel-icon{--icon-size:15px;margin-right:2px}
+ #modal .launch-actions button{--icon-size:19px}
+ #modal .orb:has(.pixel-icon){--icon-size:28px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #modal :is(.void-weapon-card,.companion-inventory-card,.choice,.core-upgrade-card,.core-holo-mini-icon):is(:hover,:focus-within) .pixel-icon,
+ .launch-actions button:is(:hover,:focus-visible) .pixel-icon{
+  animation:pixelIconLift .42s steps(3) both;
+ }
+ @keyframes pixelIconLift{50%{translate:0 -3px;filter:brightness(1.28)}}
 }

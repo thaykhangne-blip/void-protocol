@@ -146,13 +146,13 @@ function frame(t){
   update(dt);
  }
  if(state==='coreselect'&&coreMedia.art){
-  const next=frameNumber(t*.001,10,reducedMotion.matches);
+  const next=frameNumber(t*.001,14,reducedMotion.matches,coreFrames);
   if(portraitFrame!==next||canvasDirty){
    const art=coreMedia.art.get(cores[$('modal').dataset.selectedCore]?.id);
    if(art?.portrait.isConnected){
     const g=art.portrait.getContext('2d');
-    g.clearRect(0,0,64,64);
-    drawFrame(g,art.body,next,0,0,64);
+    g.clearRect(0,0,art.portrait.width,art.portrait.height);
+    drawFrame(g,art.preview,next,0,0,art.portrait.width);
    }
    portraitFrame=next;
   }

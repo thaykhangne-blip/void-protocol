@@ -104,7 +104,7 @@ function drawElementalEffectIcons(target){
  if(!effects.length)return;
  const gap=12,total=(effects.length-1)*gap,x0=target.x-total/2,y=target.y-(target.r||10)-27;
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 11px monospace';
- effects.forEach((name,i)=>{const mark=ELEMENTAL_EFFECT_MARKS[name],x=x0+i*gap;ctx.fillStyle='rgba(8,12,25,.88)';ctx.fillRect(x-6,y-7,12,13);ctx.strokeStyle=mark.color;ctx.lineWidth=1;ctx.strokeRect(x-6,y-7,12,13);ctx.fillStyle=mark.color;ctx.shadowColor=mark.color;ctx.shadowBlur=5;ctx.fillText(mark.icon,x,y);});
+ effects.forEach((name,i)=>{const mark=ELEMENTAL_EFFECT_MARKS[name],x=x0+i*gap;ctx.fillStyle='rgba(8,12,25,.88)';ctx.fillRect(x-6,y-7,12,13);ctx.strokeStyle=mark.color;ctx.lineWidth=1;ctx.strokeRect(x-6,y-7,12,13);if(!drawIcon(ctx,name==='AETHER'?'void':name.toLowerCase(),x,y,11)){ctx.fillStyle=mark.color;ctx.fillText(mark.icon,x,y);}});
  ctx.restore();
 }
 
