@@ -226,7 +226,7 @@ export const voidWeapons = [
     glyph: '⌁',
     description: 'GENERAL · ATTACK POWER',
     stats: { atkFlat: 0.6, hpPct: 0.09, armorPct: 0.05 },
-    passive: { name: 'Vector Surge', effectId: 'general-ashen-vector', statKey: 'atkFlat', values: [0.08, 0.1, 0.12, 0.14, 0.16], description: 'Attack: +0.8 / 1 / 1.2 / 1.4 / 1.6.' }
+    passive: { name: 'Vector Surge', effectId: 'general-ashen-vector', statKey: 'atkFlat', values: [0.08, 0.1, 0.12, 0.14, 0.16], description: 'ATK +8% / 10% / 12% / 14% / 16%.' }
   },
   {
     id: 'glass-comet',
@@ -298,7 +298,7 @@ export const voidWeapons = [
     glyph: '⧉',
     description: 'GENERAL · ATTACK POWER',
     stats: { atkFlat: 0.4, hpPct: 0.07, armorPct: 0.07 },
-    passive: { name: 'Momentum Matrix', effectId: 'general-kinetic-lattice', statKey: 'atkFlat', values: [0.06, 0.08, 0.1, 0.12, 0.14], description: 'Attack: +0.6 / 0.8 / 1 / 1.2 / 1.4.' }
+    passive: { name: 'Momentum Matrix', effectId: 'general-kinetic-lattice', statKey: 'atkFlat', values: [0.06, 0.08, 0.1, 0.12, 0.14], description: 'ATK +6% / 8% / 10% / 12% / 14%.' }
   },
   {
     id: 'ghost-frequency',
@@ -358,7 +358,7 @@ export const voidWeapons = [
     glyph: '▰',
     description: 'GENERAL · ATTACK POWER',
     stats: { atkFlat: 0.8, hpPct: 0.11, armorPct: 0.1 },
-    passive: { name: 'Overcharge Reserve', effectId: 'general-paradox-battery', statKey: 'atkFlat', values: [0.14, 0.16, 0.18, 0.2, 0.22], description: 'Attack: +1.4 / 1.6 / 1.8 / 2 / 2.2.' }
+    passive: { name: 'Overcharge Reserve', effectId: 'general-paradox-battery', statKey: 'atkFlat', values: [0.14, 0.16, 0.18, 0.2, 0.22], description: 'ATK +14% / 16% / 18% / 20% / 22%.' }
   },
   {
     id: 'starfall-mandrel',

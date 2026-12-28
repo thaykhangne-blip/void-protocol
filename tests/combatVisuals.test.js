@@ -422,3 +422,29 @@ test('only equipped Aether gets the Eventide satellite, with a stationary reduce
   else assert.notDeepEqual(first,second);
  }
 });
+
+test('matching signatures share their orbit art across the selector and arena',()=>{
+ for(const w of voidWeapons.filter(w=>w.signatureCoreId)){
+  const id=w.signatureCoreId;
+  const {g,ops,fx}=combatFixture();
+  const canvas={width:128,getContext:()=>g},draws=[];
+  const icon=(ctx,key)=>{draws.push(key);return true;};
+  const p={x:0,y:0,voidWeaponPassive:w.passive.effectId};
+  for(const c of cores){
+   if(c.id===id)continue;
+   fx.portrait(canvas,c.id,w.id,icon,0,false);
+   fx.orbit(g,p,c.id,icon);
+  }
+  fx.portrait(canvas,id,undefined,icon,0,false);
+  assert.equal(draws.length,0);
+  fx.portrait(canvas,id,w.id,icon,.25,false);
+  fx.orbit(g,p,id,icon,4);
+  assert.deepEqual(draws,[w.id,w.id]);
+  assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
+  ops.length=0;
+  fx.portrait(canvas,id,w.id,icon,0,true);
+  const first=ops.splice(0);
+  fx.portrait(canvas,id,w.id,icon,4,true);
+  assert.deepEqual(ops,first);
+ }
+});

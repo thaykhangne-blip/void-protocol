@@ -3,16 +3,17 @@
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js';
-import {createIconSet} from './ui/icons.js?v=4';
+import {createIconSet} from './ui/icons.js?v=5';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=2';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=9';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js';
-import { SignatureFx } from './systems/signatureFx.js?v=2';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=8';
-import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abilitySprites.js?v=5';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=10';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=2';
+import { SignatureFx } from './systems/signatureFx.js?v=3';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=9';
+import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abilitySprites.js?v=6';
 import {buildCompanionSprites, drawCompanionEffects} from './systems/companionSprites.js';
-import {buildWell, drawFrame, frameNumber} from './systems/pixelSprites.js?v=4';
+import {drawAetherFrame} from './systems/aetherArt.js';
+import {buildWell, drawFrame, frameNumber} from './systems/pixelSprites.js?v=5';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
 import { worlds, tutorialWorld } from './data/worlds.js?v=3';
 import { cores, elements } from './data/cores.js?v=2';
@@ -27,8 +28,8 @@ import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectil
 import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=3';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=2';
 import {createDrill,drills} from './systems/training.js';
-import { getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, grantVoidWeapon as grantVoidWeaponToSave, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js';
-import { voidWeapons } from './data/voidWeapons.js';
+import { getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, grantVoidWeapon as grantVoidWeaponToSave, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=2';
+import { voidWeapons } from './data/voidWeapons.js?v=2';
 import { companions } from './data/companions.js';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, grantCompanion, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js';
 
@@ -2047,9 +2048,10 @@ function showStoryArchive(){
 
 // Both screens receive the same owned entry, including its refinement and passive bonuses.
 function weaponStatMarkup({stats}){
- return '<span>ATK <b>+'+stats.atkFlat.toFixed(1)+'</b></span>'+
-  '<span>MAX HP <b>+'+Math.round(stats.hpPct*100)+'%</b></span>'+
-  '<span>DEF <b>+'+Math.round(stats.armorPct*100)+'%</b></span>';
+ // Express flat weapon ATK as a share of the standard 10 ATK before core modifiers.
+ const atkPct=stats.atkFlat/10;
+ const stat=(label,ratio)=>'<span>'+label+' <b>+'+Math.round(ratio*100)+'%</b></span>';
+ return stat('ATK',atkPct)+stat('MAX HP',stats.hpPct)+stat('DEF',stats.armorPct);
 }
 
 function showVoidWeaponCodex(){
@@ -3335,7 +3337,7 @@ const bodyRadius=orbSize+(core?.id==='nova'?14:8);
 const visualRadius=bodyRadius*CORE_ART_SCALE*(tier?1.3:1);
 const playerSprite=(tier>=3&&coreMedia.evolved?.get(core?.id)?.body)||coreMedia.art?.get(core?.id)?.body;
 if(!playerSprite&&player&&core?.id==='elemental'&&state==='playing'){const t=performance.now()*.001;ctx.save();ctx.translate(player.x,player.y);ctx.scale(CORE_ART_SCALE,CORE_ART_SCALE);ctx.globalAlpha=.8;const prismColors=['#ff754f','#69eaff','#ffe66d','#70ed8b'];for(let i=0;i<4;i++){const a=t*.65+i*Math.PI/2,r=player.r+7;ctx.save();ctx.rotate(a);ctx.translate(r,0);ctx.rotate(Math.PI/4);ctx.fillStyle=prismColors[i];ctx.fillRect(-2,-2,4,4);ctx.restore();}ctx.strokeStyle='#ffb9ed';ctx.globalAlpha=.45;ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,player.r+4,0,Math.PI*2);ctx.stroke();ctx.restore();}if(player&&core){
-signatures.orbit(ctx,player,core.id,drawIcon);
+signatures.orbit(ctx,player,core.id,drawIcon,tier);
 if(core.id==='remielle'&&(player.skillShield||0)>0&&(player.skillShieldHp||0)>0){const t=performance.now()*.012,pulse=.5+.5*Math.sin(t);ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.42+pulse*.48;const aura=ctx.createRadialGradient(player.x,player.y,player.r*.25,player.x,player.y,player.r+34+pulse*8);aura.addColorStop(0,'rgba(255,255,255,.7)');aura.addColorStop(.42,'rgba(255,255,255,.34)');aura.addColorStop(.78,'rgba(255,255,255,.12)');aura.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(player.x,player.y,player.r+39,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.7+pulse*.3;ctx.strokeStyle='#ffffff';ctx.shadowColor='#ffffff';ctx.shadowBlur=22+pulse*20;ctx.lineWidth=2.2+pulse*1.3;ctx.beginPath();ctx.arc(player.x,player.y,player.r+8+pulse*4,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.55+pulse*.4;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(player.x,player.y,player.r+17+(1-pulse)*5,0,Math.PI*2);ctx.stroke();ctx.restore();}if(state==='playing')drawPrimaryTargetIndicator(getPrimaryAttackTarget());if((player.lightField||0)>0){ctx.save();const rank=player.lightField,rad=82+rank*20,t=performance.now()*.0015;ctx.globalAlpha=.12+Math.sin(t*2)*.025;ctx.fillStyle='#fff0a8';ctx.beginPath();ctx.arc(player.x,player.y,rad,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.5;ctx.strokeStyle='#fff4c2';ctx.lineWidth=1.2;ctx.setLineDash([3,7]);ctx.lineDashOffset=-t*12;ctx.beginPath();ctx.arc(player.x,player.y,rad,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);for(let i=0;i<8+rank*3;i++){const a=t*(.35+(i%3)*.1)+i*Math.PI*2/(8+rank*3),rr=rad*(.72+.2*Math.sin(t+i));ctx.globalAlpha=.35+.35*Math.sin(t*2+i);ctx.fillStyle='#fff9df';ctx.beginPath();ctx.arc(player.x+Math.cos(a)*rr,player.y+Math.sin(a)*rr,1+(i%2)*.4,0,Math.PI*2);ctx.fill()}ctx.restore();}if(core.id==='frost'&&(player.skillShield||0)>0){ctx.save();const fieldRadius=92+(player.skillLevel||0)*10+(player.frostSkillRelic||0)*8;const fieldPulse=.5+.5*Math.sin(performance.now()*.004);const fieldGrad=ctx.createRadialGradient(player.x,player.y,player.r+5,player.x,player.y,fieldRadius);fieldGrad.addColorStop(0,'rgba(100,220,255,0.025)');fieldGrad.addColorStop(.62,'rgba(100,220,255,0.09)');fieldGrad.addColorStop(1,'rgba(100,220,255,0.19)');ctx.fillStyle=fieldGrad;ctx.beginPath();ctx.arc(player.x,player.y,fieldRadius,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.68+fieldPulse*.2;ctx.strokeStyle='#8cecff';ctx.lineWidth=2.2;ctx.shadowColor='#8cecff';ctx.shadowBlur=14;ctx.setLineDash([7,5]);ctx.lineDashOffset=-performance.now()*.018;ctx.beginPath();ctx.arc(player.x,player.y,fieldRadius,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=.22+fieldPulse*.12;ctx.lineWidth=1;ctx.beginPath();ctx.arc(player.x,player.y,fieldRadius*.82,0,Math.PI*2);ctx.stroke();ctx.restore();ctx.save();ctx.strokeStyle='#8cecff';ctx.lineWidth=3;ctx.globalAlpha=.65+.25*Math.sin(performance.now()*.015);ctx.shadowColor='#8cecff';ctx.shadowBlur=17;ctx.beginPath();ctx.arc(player.x,player.y,player.r+23+(player.skillLevel||0)*3,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#e1ffff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(player.x,player.y,player.r+12,0,Math.PI*2);ctx.stroke();ctx.restore();}if(core.id==='remielle'&&(player.skillActive||0)>0){ctx.save();const t=performance.now()*.004,ring=player.r+17;ctx.globalAlpha=.55+.25*Math.sin(t*1.4);ctx.strokeStyle='#ffbde9';ctx.shadowColor='#ff9ed8';ctx.shadowBlur=12;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(player.x,player.y,ring+Math.sin(t)*2,0,Math.PI*2);ctx.stroke();for(let i=0;i<8;i++){const a=t*.45+i*Math.PI/4,rr=ring+4+Math.sin(t*1.7+i)*2,x=player.x+Math.cos(a)*rr,y=player.y+Math.sin(a)*rr,size=2.3+(i%2)*.6;ctx.save();ctx.translate(x,y);ctx.rotate(a+Math.PI/4);ctx.globalAlpha=.55+.4*(.5+.5*Math.sin(t*2+i));ctx.fillStyle='#fff5fc';ctx.shadowColor='#ff9ed8';ctx.shadowBlur=9;ctx.beginPath();ctx.moveTo(0,-size*1.8);ctx.lineTo(size*.55,0);ctx.lineTo(0,size*1.8);ctx.lineTo(-size*.55,0);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(-size*1.1,0);ctx.lineTo(size*1.1,0);ctx.moveTo(0,-size*1.1);ctx.lineTo(0,size*1.1);ctx.strokeStyle='#ffbde9';ctx.lineWidth=.7;ctx.stroke();ctx.restore();}ctx.restore();}}for(const m of skillMissiles){
  if(signatures.projectile(ctx,player,core?.id,m,camera))continue;
  const id=m.lightFeather?'remielle':m.autoSalvo?'nova':'nature';
@@ -3343,44 +3345,10 @@ if(core.id==='remielle'&&(player.skillShield||0)>0&&(player.skillShieldHp||0)>0)
  ctx.save();ctx.translate(m.x,m.y);ctx.rotate(Math.atan2(m.vy,m.vx));ctx.fillStyle=m.color||'#ffb84d';ctx.shadowColor=m.color||'#ffb84d';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-3);ctx.lineTo(-2,0);ctx.lineTo(-5,3);ctx.closePath();ctx.fill();ctx.restore();}if(player){let target=nearestTarget(['nature','flash','remielle','nova','elemental'].includes(core?.id)?CORE_TARGET_RANGE:Infinity);let aim=target?Math.atan2(target.y-player.y,target.x-player.x):Math.atan2(movement.headingY,movement.headingX),pulse=.5+.5*Math.sin(performance.now()*.009);ctx.save();ctx.translate(player.x,player.y);if(core?.id==='vengeance'){const t=performance.now()*.004,heat=1-Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp)));ctx.save();ctx.globalAlpha=.24+heat*.24;ctx.fillStyle='#ff304f';ctx.shadowColor='#ff304f';ctx.shadowBlur=14+heat*20;ctx.beginPath();ctx.arc(0,0,player.r+8+heat*4,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ff304f';ctx.lineWidth=1.5+heat;ctx.beginPath();ctx.arc(0,0,player.r+6+Math.sin(t)*2,t,t+Math.PI*1.65);ctx.stroke();if((player.bloodlettingTimer||0)>0){ctx.setLineDash([3,4]);ctx.lineDashOffset=-performance.now()*.025;ctx.strokeStyle='#ffc2cc';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,player.r+15,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(0,Math.min(1,player.bloodlettingTimer/8)));ctx.stroke();ctx.setLineDash([]);}if((player.vengeanceUltTimer||0)>0){ctx.strokeStyle='#ffb3c0';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,player.r+19,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(0,Math.min(1,player.vengeanceUltTimer/6)));ctx.stroke();}ctx.restore();}if(state==='portalTransition'&&portalTransition){const flight=Math.max(0,Math.min(1,portalTransition.elapsed/portalTransition.travelDuration)),ease=flight*flight*(3-2*flight),scale=1-.86*ease;ctx.scale(scale,scale);}const hpRatio=Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp))),shieldNow=currentShieldHp(),shieldRatio=Math.max(0,Math.min(1,shieldNow/Math.max(1,core?.id==='vengeance'?player.maxHp*1.5:(player.skillShieldMax||player.maxHp))));if(core?.id==='elemental'&&(player.elementalEmpowerTimer||0)>0){const t=performance.now()*.0028,pulse=.5+.5*Math.sin(t*2),radius=player.r+17+pulse*3;ctx.save();const aura=ctx.createRadialGradient(0,0,2,0,0,player.r+31);aura.addColorStop(0,'rgba(255,113,205,.22)');aura.addColorStop(.55,'rgba(117,132,255,.10)');aura.addColorStop(1,'rgba(117,132,255,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,0,player.r+31,0,Math.PI*2);ctx.fill();ELEMENTAL_CORE_ELEMENTS.forEach((prism,i)=>{const start=t+i*Math.PI*2/ELEMENTAL_CORE_ELEMENTS.length;ctx.beginPath();ctx.arc(0,0,radius,start,start+Math.PI*.28);ctx.strokeStyle=prism.color;ctx.lineWidth=2.2;ctx.shadowColor=prism.color;ctx.shadowBlur=9+pulse*5;ctx.globalAlpha=.72+pulse*.25;ctx.stroke();});ctx.globalAlpha=.4+pulse*.3;ctx.strokeStyle='#ffffff';ctx.shadowColor='#ff71cd';ctx.shadowBlur=16;ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,player.r+10+pulse*2,0,Math.PI*2);ctx.stroke();ctx.restore();}if(core?.id==='vengeance'&&(player.vengeanceShieldHp||0)>0){ctx.save();const p=.5+.5*Math.sin(performance.now()*.012);ctx.globalAlpha=.58+p*.22;ctx.strokeStyle='#ff304f';ctx.fillStyle='rgba(255,48,79,.09)';ctx.shadowColor='#ff304f';ctx.shadowBlur=20;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,player.r+14+p*2,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle='#ffc2cc';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,player.r+9,0,Math.PI*2);ctx.stroke();ctx.restore();}if(shieldNow>0&&core?.id!=='remielle'){ctx.save();ctx.globalAlpha=.3+.12*Math.sin(performance.now()*.009);ctx.strokeStyle='#8cecff';ctx.fillStyle='rgba(140,236,255,.08)';ctx.shadowColor='#72dfff';ctx.shadowBlur=20;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,player.r+12,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
 // This transform ends before the health bars, dash charges and portal UI.
 ctx.scale(CORE_ART_SCALE,CORE_ART_SCALE);
-if(!playerSprite){
- ctx.strokeStyle=core?.id==='nova'?'#f2e6a8':(core?.color||'#72f6ff');ctx.lineWidth=core?.id==='nova'?1.5:1;ctx.globalAlpha*=.45+pulse*.35;ctx.beginPath();ctx.arc(0,0,player.r+4+pulse*2,0,Math.PI*2);ctx.stroke();
+if(!playerSprite&&core?.id!=='nova'){
+ ctx.strokeStyle=core?.color||'#72f6ff';ctx.lineWidth=1;ctx.globalAlpha*=.45+pulse*.35;ctx.beginPath();ctx.arc(0,0,player.r+4+pulse*2,0,Math.PI*2);ctx.stroke();
 }
 ctx.globalAlpha=player.inv>0&&Math.floor(performance.now()/75)%2===0?.4:1;
-if(!playerSprite&&core?.id==='nova'){
-// Aether's binary singularity: pale-gold photon rings with near-white highlights.
-const t=performance.now()*.001,orbit=t*.72,pulse=.5+.5*Math.sin(t*2);
-const sep=player.r*.58,br=player.r*.57,rx=player.r+29,ry=player.r+7;
-ctx.save();ctx.globalCompositeOperation='source-over';
-// Rear accretion arcs: a crisp bright line plus a wider translucent halo.
-ctx.globalAlpha=.22+.10*pulse;ctx.strokeStyle='#fff0a6';ctx.lineWidth=7;
-ctx.beginPath();ctx.ellipse(0,0,rx,ry,-.08,Math.PI,Math.PI*2);ctx.stroke();
-ctx.globalAlpha=.96;ctx.strokeStyle='#fff7cf';ctx.lineWidth=2.4;
-ctx.beginPath();ctx.ellipse(0,0,rx,ry,-.08,Math.PI,Math.PI*2);ctx.stroke();
-ctx.globalAlpha=.95;ctx.strokeStyle='#ffffff';ctx.lineWidth=1;
-ctx.beginPath();ctx.ellipse(0,0,rx-5,ry-2,-.08,Math.PI,Math.PI*2);ctx.stroke();
-for(let i=0;i<2;i++){
- const x=(i===0?1:-1)*Math.cos(orbit)*sep,y=(i===0?1:-1)*Math.sin(orbit)*sep*.42;
- // Black event horizons with layered pale-gold photon rings.
- ctx.globalAlpha=.18+.08*pulse;ctx.strokeStyle='#fff0a6';ctx.lineWidth=5;
- ctx.beginPath();ctx.arc(x,y,br+1.2,0,Math.PI*2);ctx.stroke();
- ctx.globalAlpha=1;ctx.fillStyle='#000000';ctx.beginPath();ctx.arc(x,y,br,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle=i===0?'#ffffff':'#fff0a6';ctx.lineWidth=1.35+pulse*.25;
- ctx.beginPath();ctx.arc(x,y,br+1,0,Math.PI*2);ctx.stroke();
-}
-ctx.globalAlpha=.24+.10*pulse;ctx.strokeStyle='#fff7cf';ctx.lineWidth=7;
-ctx.beginPath();ctx.ellipse(0,0,rx,ry,-.08,0,Math.PI);ctx.stroke();
-ctx.globalAlpha=.98;ctx.strokeStyle='#fff7cf';ctx.lineWidth=2.5;
-ctx.beginPath();ctx.ellipse(0,0,rx,ry,-.08,0,Math.PI);ctx.stroke();
-ctx.globalAlpha=.98;ctx.strokeStyle='#fff7cf';ctx.lineWidth=1;
-ctx.beginPath();ctx.ellipse(0,0,rx-5,ry-2,-.08,0,Math.PI);ctx.stroke();
-// Four tiny moving points; no per-frame glow or gradient allocations.
-for(let i=0;i<4;i++){
- const a=orbit*1.7+i*Math.PI/2,x=Math.cos(a)*(player.r+17),y=Math.sin(a)*(player.r+5);
- ctx.globalAlpha=.5+.35*Math.sin(t*3+i);ctx.fillStyle=i%2?'#fff0a6':'#ffffff';ctx.fillRect(x-1,y-1,2,2);
-}
-ctx.restore();
-}
 if(!playerSprite&&core?.id==='frost'){ctx.strokeStyle='#8cecff';ctx.globalAlpha=.8;for(let i=0;i<4;i++){let a=performance.now()*.001+i*Math.PI/2;ctx.beginPath();ctx.moveTo(Math.cos(a)*11,Math.sin(a)*11);ctx.lineTo(Math.cos(a)*15,Math.sin(a)*15);ctx.stroke()}ctx.globalAlpha=1;}
 if(core?.id==='nova'&&(player.sideCannons||0)>0){
  const emitterCount=Math.max(1,Math.min(2,player.sideCannons||0)),t=reducedMotion.matches?0:combatVisuals.time;
@@ -3418,6 +3386,14 @@ if(core?.id==='nova'&&skillFx.some(fx=>fx.type==='aetherBlackSun'&&fx.life>0)){
 }
 drawCrest(ctx,core?.id,tier,bodyRadius,combatVisuals.reduced?0:combatVisuals.time);
 if(useSprite)combatVisuals.drawBody(ctx,playerSprite,core,bodyRadius,dash>0);
+else if(core?.id==='nova'){
+ // Keep the same silhouette even if the optional core sheet fails.
+ ctx.save();
+ ctx.scale(bodyRadius/64,bodyRadius/64);
+ ctx.translate(-64,-64);
+ drawAetherFrame(ctx,combatVisuals.reduced?0:combatVisuals.time*Math.PI*2,tier>=3);
+ ctx.restore();
+}
 ctx.rotate(aim);
 if(!useSprite&&core?.id==='elemental'){const grad=ctx.createLinearGradient(-orbSize,-orbSize,orbSize,orbSize);ELEMENTAL_CORE_ELEMENTS.forEach((prism,i)=>grad.addColorStop(i/(ELEMENTAL_CORE_ELEMENTS.length-1),prism.color));ctx.fillStyle=grad;ctx.shadowColor='#ff71cd';ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(0,-orbSize-2);ctx.lineTo(orbSize*.92,orbSize*.72);ctx.lineTo(-orbSize*.92,orbSize*.72);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=.8;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(0,0,1.4,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}else if(!useSprite&&core?.id==='flash'){ctx.fillStyle='#fff8bb';ctx.shadowColor='#ffe875';ctx.shadowBlur=16;ctx.beginPath();ctx.moveTo(0,-orbSize-3);ctx.lineTo(orbSize*.7,-orbSize*.1);ctx.lineTo(orbSize*.1,orbSize*.25);ctx.lineTo(orbSize,orbSize+3);ctx.lineTo(-orbSize*.35,orbSize*.3);ctx.lineTo(-orbSize*.05,0);ctx.lineTo(-orbSize,-orbSize*.5);ctx.closePath();ctx.fill();}else if(core?.id==='remielle'){const t=performance.now()*.001;const evo=Math.max(0,player.evoTier||0),starCount=Math.min(12,2+evo*2),starSize=2.2+Math.min(4,evo*.45),shard=orbSize*(1+Math.min(1.1,evo*.09));if(!useSprite){ctx.save();ctx.rotate(t*.32);ctx.shadowColor='#ff9ed8';ctx.shadowBlur=18;ctx.fillStyle='#fff0fb';ctx.strokeStyle='#ff9ed8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-shard*1.25);ctx.lineTo(shard*.42,-shard*.24);ctx.lineTo(shard,0);ctx.lineTo(shard*.28,shard*.25);ctx.lineTo(0,shard*1.05);ctx.lineTo(-shard*.3,shard*.28);ctx.lineTo(-shard,0);ctx.lineTo(-shard*.35,-shard*.25);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}for(let si=0;si<starCount;si++){const a=t*(1.05+si%3*.22)+si*Math.PI*2/starCount;const orbit=orbSize*(1.75+((si%2)*.5)+evo*.08);const sx=Math.cos(a)*orbit,sy=Math.sin(a)*orbit*.78;const pulse=.75+.25*Math.sin(t*5+si);ctx.save();ctx.translate(sx,sy);ctx.rotate(-a+t*.4);ctx.globalAlpha=.65+.35*pulse;ctx.fillStyle=si%3===0?'#fff':'#ffd8f0';ctx.shadowColor='#ff9ed8';ctx.shadowBlur=7+evo;ctx.beginPath();ctx.moveTo(0,-starSize*1.7*pulse);ctx.lineTo(starSize*.42,0);ctx.lineTo(0,starSize*1.7*pulse);ctx.lineTo(-starSize*.42,0);ctx.lineTo(0,-starSize*1.7*pulse);ctx.fill();ctx.beginPath();ctx.moveTo(-starSize*1.25*pulse,0);ctx.lineTo(0,-starSize*.38);ctx.lineTo(starSize*1.25*pulse,0);ctx.lineTo(0,starSize*.38);ctx.closePath();ctx.fill();ctx.restore();}}else if(core?.id==='ember'){
 ctx.save();ctx.globalCompositeOperation='lighter';
@@ -3450,8 +3426,8 @@ for(let i=0;i<(reducedMotion.matches?0:useSprite?3:7);i++){
 }
 ctx.globalAlpha=1;
 ctx.restore();}
-const aimStarColor=core?.id==='ember'?'#ffcf78':core?.id==='frost'?'#aaf3ff':core?.id==='nova'?'#f2e6a8':core?.id==='nature'?'#a7ffb4':core?.id==='elemental'?'#ffffff':core?.id==='vengeance'?'#ff9aaa':core?.id==='flash'?'#fff2a8':'#ffbde9';const tip=useSprite?bodyRadius+(tier?7:1):orbSize+5,p=.8+.2*Math.sin(performance.now()*.012);ctx.save();ctx.translate(tip,0);ctx.rotate(performance.now()*.003);ctx.globalAlpha=.85+.15*p;ctx.fillStyle='#fff';ctx.strokeStyle=aimStarColor;ctx.lineWidth=.8;ctx.shadowColor=aimStarColor;ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(0,-3.8*p);ctx.lineTo(1.25,0);ctx.lineTo(0,3.8*p);ctx.lineTo(-1.25,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-2.5,0);ctx.lineTo(2.5,0);ctx.moveTo(0,-2.5);ctx.lineTo(0,2.5);ctx.stroke();ctx.restore();ctx.shadowBlur=0;ctx.restore();
-if(!playerSprite){ctx.strokeStyle=(core?.color||'#5ce9ff')+'77';ctx.beginPath();ctx.arc(player.x,player.y,(player.r+5)*CORE_ART_SCALE,0,Math.PI*2);ctx.stroke();}
+const aimStarColor=core?.id==='ember'?'#ffcf78':core?.id==='frost'?'#aaf3ff':core?.id==='nova'?'#f2e6a8':core?.id==='nature'?'#a7ffb4':core?.id==='elemental'?'#ffffff':core?.id==='vengeance'?'#ff9aaa':core?.id==='flash'?'#fff2a8':'#ffbde9';const tip=useSprite||core?.id==='nova'?bodyRadius+(tier?7:1):orbSize+5,p=.8+.2*Math.sin(performance.now()*.012);ctx.save();ctx.translate(tip,0);ctx.rotate(performance.now()*.003);ctx.globalAlpha=.85+.15*p;ctx.fillStyle='#fff';ctx.strokeStyle=aimStarColor;ctx.lineWidth=.8;ctx.shadowColor=aimStarColor;ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(0,-3.8*p);ctx.lineTo(1.25,0);ctx.lineTo(0,3.8*p);ctx.lineTo(-1.25,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-2.5,0);ctx.lineTo(2.5,0);ctx.moveTo(0,-2.5);ctx.lineTo(0,2.5);ctx.stroke();ctx.restore();ctx.shadowBlur=0;ctx.restore();
+if(!playerSprite&&core?.id!=='nova'){ctx.strokeStyle=(core?.color||'#5ce9ff')+'77';ctx.beginPath();ctx.arc(player.x,player.y,(player.r+5)*CORE_ART_SCALE,0,Math.PI*2);ctx.stroke();}
 // Compact health/shield bars float above the player; no numbers and no circular health indicator.
 const barW=34,barH=4,barX=Math.round(player.x-barW/2),barY=Math.round(player.y-Math.max(player.r+15,visualRadius+9));
 ctx.save();ctx.shadowBlur=0;ctx.fillStyle='rgba(5,8,18,.9)';ctx.fillRect(barX-1,barY-1,barW+2,barH+5);ctx.fillStyle='#283044';ctx.fillRect(barX,barY,barW,barH);ctx.fillStyle=hpRatio<.3?'#ff405f':'#ff709d';ctx.fillRect(barX,barY,barW*hpRatio,barH);ctx.fillStyle='#283044';ctx.fillRect(barX,barY+barH+1,barW,2);if(shieldNow>0){ctx.fillStyle='#ffffff';ctx.fillRect(barX,barY+barH+1,barW*shieldRatio,2);if(core?.id==='vengeance'){ctx.save();ctx.font='bold 7px monospace';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#ffd4dc';ctx.shadowColor='#ff304f';ctx.shadowBlur=4;ctx.fillText('+'+Math.ceil(shieldNow),player.x,barY-2);ctx.restore();}}ctx.restore();
@@ -4234,10 +4210,7 @@ function frame(t){
    const canvas=choosing?coreMedia.art.get(id)?.portrait:$('evolutionPreview');
    if(canvas?.isConnected){
     paintEvolution(canvas,coreMedia,id,choosing?portraitTier:Number(canvas.dataset.tier),t*.001,reducedMotion.matches);
-    if(choosing&&id==='nova'&&saveData.equippedVoidWeapons?.nova==='eventide-array'){
-     const half=canvas.width/2;
-     signatures.eventideOrbit(canvas.getContext('2d'),drawIcon,half,half,half*.75,half*.47,t*.001,reducedMotion.matches);
-    }
+    if(choosing)signatures.portrait(canvas,id,saveData.equippedVoidWeapons?.[id],drawIcon,t*.001,reducedMotion.matches);
    }
    portraitFrame=tick;
   }

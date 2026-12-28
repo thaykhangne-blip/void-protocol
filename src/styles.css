@@ -3119,7 +3119,7 @@ button.global-back-button { transition: opacity .18s ease; }
  background-image:url('../assets/cores/signatures.webp');
  background-size:400% 400%;
  image-rendering:auto;
- filter:drop-shadow(0 0 3px #f7d87866);
+ filter:drop-shadow(0 0 3px var(--signature-glow,#f7d87866));
 }
 .launch-actions button{--icon-size:26px}
 #modal .orb:has(.pixel-icon){

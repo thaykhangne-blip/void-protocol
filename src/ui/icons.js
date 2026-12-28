@@ -1,4 +1,5 @@
-import {coreSlots} from '../systems/coreMedia.js?v=9';
+import {coreSlots} from '../systems/coreMedia.js?v=10';
+import {voidWeapons} from '../data/voidWeapons.js?v=2';
 
 // Row-major atlas slots. Use stable IDs so sorting the catalog or adding an
 // item cannot silently reassign another item's picture.
@@ -59,20 +60,24 @@ evolutionByName.set('LUMINOUS WINGS',['remielle',3]);
 
 export function createIconSet(media){
  const slots=new Map();
- function register(name,sheet,image,index,columns){
+ function register(name,sheet,image,index,columns,color){
   const x=index%columns,y=Math.floor(index/columns),size=image.naturalWidth/columns;
   const step=100/(columns-1);
-  const markup='<span aria-hidden="true" class="pixel-icon pixel-'+sheet+'" style="background-position:'+x*step+'% '+y*step+'%"></span>';
+  const tint=color?'--signature-glow:'+color+'66;':'';
+  const markup='<span aria-hidden="true" class="pixel-icon pixel-'+sheet+'" style="'+tint+'background-position:'+x*step+'% '+y*step+'%"></span>';
   slots.set(name,{image,size,x:x*size,y:y*size,markup});
  }
  for(const [sheet,names] of [['items',items],['icons',icons]]){
   if(media[sheet])names.forEach((name,i)=>register(name,sheet,media[sheet],i,6));
  }
- // The twin barrels belong to Side Cannons. Eventide uses the inclined
- // golden singularity from Aether's own signature art on both surfaces.
- const eventide=media.signatures?.get('nova')?.emblem;
- if(eventide)register('eventide-array','signatures',eventide.image,eventide.index,4);
- else if(slots.has('void'))slots.set('eventide-array',slots.get('void'));
+ // Keep the item tiles as fallbacks. The unwarped signature art is shared
+ // by the loadout, codex, rewards, orbiting weapon and core portrait.
+ if(slots.has('void'))slots.set('eventide-array',slots.get('void'));
+ for(const {id,signatureCoreId,color} of voidWeapons){
+  if(!signatureCoreId)continue;
+  const tile=media.signatures?.get(signatureCoreId)?.emblem;
+  if(tile)register(id,'signatures',tile.image,tile.index,4,color);
+ }
  function icon(name,fallback='✦'){
   return slots.get(name)?.markup??fallback;
  }

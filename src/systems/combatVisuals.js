@@ -1,4 +1,4 @@
-import {coreFrames, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=4';
+import {coreFrames, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=5';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal){
@@ -30,7 +30,7 @@ function angleFor(id,t){
   case 'nature':return .13*Math.sin(t*2.4);
   case 'elemental':return .15*Math.sin(t*1.7);
   case 'remielle':return .06*Math.sin(t*3.2);
-  case 'nova':return .2*Math.sin(t*1.8);
+  case 'nova':return .05*Math.sin(t*1.4);
   default:return .08*Math.sin(t*3.6);
  }
 }

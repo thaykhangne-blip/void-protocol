@@ -1,4 +1,4 @@
-import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=4';
+import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=5';
 
 // Each set of eight sprites and the MP3 use the same row-major order,
 // with silence at each boundary so adjacent effects never bleed through.
@@ -21,9 +21,9 @@ async function loadImage(url,signal,width,height){
  return image;
 }
 
-async function loadCores(url,signal){
+async function loadCores(url,signal,evolved=false){
  const image=await loadImage(url,signal,512,256);
- return new Map(coreSlots.map((id,i)=>[id,buildCore(image,i)]));
+ return new Map(coreSlots.map((id,i)=>[id,buildCore(image,i,evolved)]));
 }
 
 async function loadEffects(url,signal,signature=false){
@@ -74,7 +74,7 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
  }
  const [art,evolved,signatures,sounds,effects,drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons]=await Promise.all([
   prepare('graphics',loadCores,urls.art),
-  prepare('evolved',loadCores,urls.evolved),
+  prepare('evolved',(url,signal)=>loadCores(url,signal,true),urls.evolved),
   prepare('signatures',(url,signal)=>loadEffects(url,signal,true),urls.signatures),
   prepare('sounds',loadSounds,urls.sounds),
   prepare('effects',loadEffects,urls.effects),

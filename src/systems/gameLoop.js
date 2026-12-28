@@ -187,10 +187,7 @@ function frame(t){
    const canvas=choosing?coreMedia.art.get(id)?.portrait:$('evolutionPreview');
    if(canvas?.isConnected){
     paintEvolution(canvas,coreMedia,id,choosing?portraitTier:Number(canvas.dataset.tier),t*.001,reducedMotion.matches);
-    if(choosing&&id==='nova'&&saveData.equippedVoidWeapons?.nova==='eventide-array'){
-     const half=canvas.width/2;
-     signatures.eventideOrbit(canvas.getContext('2d'),drawIcon,half,half,half*.75,half*.47,t*.001,reducedMotion.matches);
-    }
+    if(choosing)signatures.portrait(canvas,id,saveData.equippedVoidWeapons?.[id],drawIcon,t*.001,reducedMotion.matches);
    }
    portraitFrame=tick;
   }

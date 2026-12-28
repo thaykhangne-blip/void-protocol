@@ -1,3 +1,5 @@
+import {drawAetherFrame} from './aetherArt.js';
+
 // Build small horizontal filmstrips once, while the loader is visible.
 // The game loop only selects source rectangles. Downsample small moving sprites during preload.
 export const frames = 8;
@@ -95,19 +97,17 @@ function coreFrame(g,base,k,t){
   g.drawImage(base,0,0);
  }
  // A narrow moving reflection follows the facets, never crossing empty space.
- if(k!==7){
-  g.save();
-  g.globalCompositeOperation='source-atop';
-  const sweep=Math.round(190*t/turn)-16;
-  const reflection=g.createLinearGradient(sweep-8,0,sweep+6.4,4.8);
-  reflection.addColorStop(0,'#fffbe500');
-  reflection.addColorStop(.5,'#fffbe5');
-  reflection.addColorStop(1,'#fffbe500');
-  g.fillStyle=reflection;
-  g.globalAlpha=.22;
-  g.fillRect(0,0,128,128);
-  g.restore();
- }
+ g.save();
+ g.globalCompositeOperation='source-atop';
+ const sweep=Math.round(190*t/turn)-16;
+ const reflection=g.createLinearGradient(sweep-8,0,sweep+6.4,4.8);
+ reflection.addColorStop(0,'#fffbe500');
+ reflection.addColorStop(.5,'#fffbe5');
+ reflection.addColorStop(1,'#fffbe500');
+ g.fillStyle=reflection;
+ g.globalAlpha=.22;
+ g.fillRect(0,0,128,128);
+ g.restore();
 
  if(k===0){
   for(let n=0;n<4;n++){
@@ -156,19 +156,6 @@ function coreFrame(g,base,k,t){
   shine(g,64+24*Math.cos(t),23+5*Math.sin(t),'#ffcf80',4);
   shine(g,64,111,'#ffc5fa',3+2.5*wave);
   shine(g,64,59,accent,4-3*wave);
- }else{
-  // Aether's black center stays dark as the foreground disk rotates.
-  for(let i=0;i<8;i++){
-   const a=t*(i%2?1:2)+i*turn/8;
-   const x=53*Math.cos(a),y=7*Math.sin(a);
-   if(y<0&&Math.abs(x)<32)continue;
-   shine(g,64+x,79+y-.13*x,'#ffeeb0',2.7+.9*Math.sin(t+i));
-  }
-  for(let i=0;i<12;i++){
-   const phase=(t/turn+i/12)%1;
-   const a=i*2.4+phase*2.7,r=55-19*phase;
-   pixel(g,64+Math.cos(a)*r,64+Math.sin(a)*r,i%3?'#c3b15d':'#fffde4',i%4?1:2);
-  }
  }
 }
 
@@ -181,13 +168,17 @@ function minify(sheet,side){
  return output;
 }
 
-export function buildCore(image,index){
- const base=tile(image,index);
- const preview=strip(base.height,(g,i,t)=>coreFrame(g,base,index,t),coreFrames);
+export function buildCore(image,index,evolved=false){
+ const aether=index===7;
+ const base=aether?null:tile(image,index);
+ const preview=strip(128,(g,i,t)=>{
+  if(aether)drawAetherFrame(g,t,evolved);
+  else coreFrame(g,base,index,t);
+ },coreFrames);
  const body=minify(preview,48);
- const sprite=minify(base,40);
- const portrait=surface(base.width,base.height);
+ const portrait=surface(128,128);
  drawFrame(portrait.getContext('2d'),preview,0,0,0,portrait.width);
+ const sprite=minify(base||portrait,40);
  return {sprite,portrait,body,preview};
 }
 

@@ -1,5 +1,5 @@
-import {voidWeapons} from '../data/voidWeapons.js';
-import {drawFrame, frameNumber, effectFrames} from './pixelSprites.js?v=4';
+import {voidWeapons} from '../data/voidWeapons.js?v=2';
+import {drawFrame, frameNumber, effectFrames} from './pixelSprites.js?v=5';
 
 const weapons=new Map(voidWeapons.filter(w=>w.signatureCoreId).map(w=>[w.signatureCoreId,w]));
 const spectrum=['#ff6075','#ffa53e','#fff988','#8aff8d','#54efff','#65a4ff','#b385ff','#ff87d4'];
@@ -179,6 +179,67 @@ function scatter(g,e,pieces,u){
  }
 }
 
+// Angular speed, inclination and foreshortening in the portrait and arena.
+// Direction follows the artwork. Prism and Eventide stay upright.
+const orbits={
+ ember:     {speed:1.46,tilt:-.24,aspect:.83},
+ frost:     {speed:1.02,tilt: .34,aspect:.88},
+ flash:     {speed:2.02,tilt:-.56,aspect:.84},
+ nature:    {speed: .93,tilt: .24,aspect:.89},
+ elemental: {speed:1.26,tilt:-.16,aspect:.87},
+ vengeance: {speed:1.77,tilt:-.38,aspect:.85},
+ remielle:  {speed:1.08,tilt: .19,aspect:.9},
+ nova:      {speed:1.12,tilt:-.28,aspect:.76}
+};
+
+// Draw the wake in the same orbital plane as the emblem. All offsets are
+// clock-driven, so pausing cannot leave particles attached to the camera.
+function wake(g,id,color,r,minor,phase,time){
+ const flicker=Math.floor(time*14);
+ for(let i=0;i<9;i++){
+  const a=phase-i*.105,f=1-i/9;
+  const x=r*Math.cos(a),y=minor*Math.sin(a);
+  g.globalAlpha=f*.8;
+  if(id==='flash'){
+   const zig=(i%2?1:-1)*(2+Math.sin(flicker+i));
+   const next=-(i%2?1:-1)*(2+Math.sin(flicker+i+1));
+   const tx=(r+next)*Math.cos(a-.105),ty=(minor+next)*Math.sin(a-.105);
+   line(g,x+zig*Math.cos(a),y+zig*Math.sin(a),tx,ty,'#ffb422',2.7*f);
+   line(g,x+zig*Math.cos(a),y+zig*Math.sin(a),tx,ty,'#fffdeb',1.2*f);
+   if(i===3||i===6)line(g,tx,ty,tx+next*2,ty-5,'#fff291',1);
+   continue;
+  }
+  if(id==='elemental'){
+   for(let k=-1;k<=1;k++){
+    g.strokeStyle=spectrum[(i+k+9)%8];
+    g.lineWidth=1.5*f;
+    g.beginPath();g.ellipse(0,0,r+2*k,minor+2*k,0,a-.11,a);g.stroke();
+   }
+   continue;
+  }
+  g.lineWidth=(id==='vengeance'?4:id==='ember'?3:1.5)*f;
+  g.strokeStyle=id==='nova'?(i<3?'#fffbea':'#edc16a'):color;
+  g.beginPath();g.ellipse(0,0,r,minor,0,a-.11,a);g.stroke();
+  if(id==='vengeance'){
+   g.lineWidth=f;g.strokeStyle='#ffb1be';
+   g.beginPath();g.ellipse(0,0,r+3,minor+3,0,a-.11,a);g.stroke();
+  }else if(id==='ember'){
+   const rise=3+Math.sin(time*5+i)*3;
+   g.fillStyle=i%2?'#fff4b8':'#ff6438';
+   g.fillRect(x+2*Math.cos(i*4),y-rise,1+f,1+f);
+  }else if(id==='nature'&&i%3===1){
+   g.fillStyle='#b4ff91';
+   g.beginPath();g.ellipse(x,y,4*f,1.6*f,a+(i%2 ? .6 : -.6),0,tau);g.fill();
+  }else if((id==='frost'||id==='remielle')&&i%3===0){
+   const offset=id==='remielle'?4*Math.sin(i+time*3):0;
+   const len=f*(id==='frost'?3:2);
+   g.fillStyle=id==='frost'?'#d3fbff':'#fff0d5';
+   g.fillRect(x-len,y+offset,2*len+1,1);
+   g.fillRect(x,y+offset-len,1,2*len+1);
+  }
+ }
+}
+
 export class SignatureFx{
  constructor(media,visuals){
   this.media=media;
@@ -320,65 +381,49 @@ export class SignatureFx{
   g.restore();
  }
 
- // The selector and arena share the same satellite, inclination and wake.
- // Keep the art upright while its center follows the projected ellipse.
- eventideOrbit(g,drawIcon,cx,cy,radius,size,time,reduced){
-  const phase=reduced?-.82:time*1.12;
-  const tilt=-.28,minor=radius*.76;
+ // Match equipped IDs on the selection screen and active passives during a
+ // run. Equipping another core's weapon grants stats without its satellite.
+ portrait(canvas,id,equippedId,drawIcon,time,reduced){
+  const weapon=weapons.get(id);
+  if(!weapon||weapon.id!==equippedId)return;
+  const half=canvas.width/2;
+  this.satellite(canvas.getContext('2d'),weapon,drawIcon,half,half,half*.75,half*.47,time,reduced);
+ }
+
+ orbit(g,p,id,drawIcon,tier=p?.evoTier||0){
+  const weapon=weapons.get(id);
+  if(!weapon||weapon.passive.effectId!==p?.voidWeaponPassive)return;
+  const {time,reduced}=this.visuals;
+  const radius=(id==='nova'?46:42)+Math.min(4,tier)*2;
+  this.satellite(g,weapon,drawIcon,p.x,p.y,radius,24,time,reduced);
+ }
+
+ satellite(g,weapon,drawIcon,cx,cy,radius,size,time,reduced){
+  const id=weapon.signatureCoreId;
+  const {speed,tilt,aspect}=orbits[id];
+  const phase=reduced?-.82-tilt:time*speed;
+  const minor=radius*aspect;
   const x=radius*Math.cos(phase),y=minor*Math.sin(phase);
   g.save();
   g.translate(cx,cy);
   g.rotate(tilt);
   g.shadowBlur=0;
-  if(!reduced){
-   for(let i=0;i<9;i++){
-    const a=phase-i*.105;
-    g.globalAlpha=.7*(1-i/9);
-    g.lineWidth=1.5-i*.11;
-    g.strokeStyle=i<3?'#fffbea':'#edc16a';
-    g.beginPath();
-    g.ellipse(0,0,radius,minor,0,a-.11,a);
-    g.stroke();
-   }
-  }
+  if(!reduced)wake(g,id,weapon.color,radius,minor,phase,time);
   g.translate(x,y);
-  g.rotate(-tilt);
+  const tangent=Math.atan2(minor*Math.cos(phase),-radius*Math.sin(phase));
+  g.rotate(id==='nova'||id==='elemental'||reduced?-tilt:tangent);
   g.globalAlpha=1;
-  this.visuals.glow(g,'nova',0,0,size*1.7,size*1.4,.52);
-  // Gold rim around an opaque shadow remains legible over bright planets.
-  g.fillStyle='#04040a';
-  g.beginPath();
-  g.arc(0,0,size*.183,0,tau);
-  g.fill();
+  this.visuals.glow(g,id,0,0,size*1.7,size*1.4,.52);
+  if(id==='nova'){
+   g.fillStyle='#04040a';
+   g.beginPath();g.arc(0,0,size*.183,0,tau);g.fill();
+  }
   g.imageSmoothingEnabled=true;
-  if(!drawIcon(g,'eventide-array',0,0,size)){
-   g.strokeStyle='#fff0a6';
-   g.lineWidth=1.5;
-   g.stroke();
-   g.beginPath();
-   g.ellipse(0,0,size*.44,size*.1,-.32,0,tau);
-   g.stroke();
-  }
-  g.restore();
- }
-
- orbit(g,p,id,drawIcon){
-  if(id==='nova'&&p?.voidWeaponPassive==='eventide-array'){
-   // The larger evolved core needs clearance at the back of the orbit.
-   const radius=46+Math.min(4,p.evoTier||0)*2;
-   this.eventideOrbit(g,drawIcon,p.x,p.y,radius,24,this.visuals.time,this.visuals.reduced);
-   return;
-  }
-  if(!this.enabled(p,id))return;
-  const {time,reduced}=this.visuals;
-  const a=reduced ? .55 : time*1.55,weapon=weapons.get(id);
-  const x=p.x+Math.cos(a)*35,y=p.y+Math.sin(a)*19;
-  this.visuals.glow(g,id,x,y,32,32,.62);
-  g.save();
-  g.imageSmoothingEnabled=false;
-  if(!drawIcon(g,weapon.id,x,y,17)){
-   g.translate(x,y);
-   shot(g,this.media.get(id),time,20,reduced);
+  if(!drawIcon(g,weapon.id,0,0,size)){
+   // A failed atlas still leaves a distinct, core-colored glyph.
+   g.textAlign='center';g.textBaseline='middle';
+   g.font='bold '+Math.round(size*.72)+'px sans-serif';
+   g.fillStyle=weapon.color;g.fillText(weapon.glyph,0,0);
   }
   g.restore();
  }

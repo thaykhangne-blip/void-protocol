@@ -1,16 +1,17 @@
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js';
-import {createIconSet} from './ui/icons.js?v=4';
+import {createIconSet} from './ui/icons.js?v=5';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=2';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=9';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js';
-import { SignatureFx } from './systems/signatureFx.js?v=2';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=8';
-import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abilitySprites.js?v=5';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=10';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=2';
+import { SignatureFx } from './systems/signatureFx.js?v=3';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=9';
+import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abilitySprites.js?v=6';
 import {buildCompanionSprites, drawCompanionEffects} from './systems/companionSprites.js';
-import {buildWell, drawFrame, frameNumber} from './systems/pixelSprites.js?v=4';
+import {drawAetherFrame} from './systems/aetherArt.js';
+import {buildWell, drawFrame, frameNumber} from './systems/pixelSprites.js?v=5';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
 import { worlds, tutorialWorld } from './data/worlds.js?v=3';
 import { cores, elements } from './data/cores.js?v=2';
@@ -25,8 +26,8 @@ import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectil
 import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=3';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=2';
 import {createDrill,drills} from './systems/training.js';
-import { getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, grantVoidWeapon as grantVoidWeaponToSave, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js';
-import { voidWeapons } from './data/voidWeapons.js';
+import { getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, grantVoidWeapon as grantVoidWeaponToSave, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=2';
+import { voidWeapons } from './data/voidWeapons.js?v=2';
 import { companions } from './data/companions.js';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, grantCompanion, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js';
 
