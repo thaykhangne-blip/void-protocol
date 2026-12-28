@@ -3,15 +3,16 @@
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js';
-import {createIconSet} from './ui/icons.js?v=6';
+import {createIconSet} from './ui/icons.js?v=7';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=2';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=11';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=12';
 import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=2';
-import { SignatureFx } from './systems/signatureFx.js?v=4';
+import { SignatureFx } from './systems/signatureFx.js?v=5';
 import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=9';
-import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abilitySprites.js?v=7';
-import {buildCompanionSprites, drawCompanionEffects} from './systems/companionSprites.js';
+import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abilitySprites.js?v=8';
+import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
+import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=2';
 import {drawAetherFrame} from './systems/aetherArt.js';
 import {buildWell, drawFrame, frameNumber} from './systems/pixelSprites.js?v=5';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
@@ -58,11 +59,12 @@ const highlightVoidWeaponNumbers = value => String(value ?? '').replace(/(\d+(?:
 const c=document.getElementById('game'),ctx=c.getContext('2d');
 const $=id=>document.getElementById(id);
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-const combatVisuals=new CombatVisuals(coreMedia.effects,buildGlows(cores));
+const combatVisuals=new CombatVisuals(coreMedia.effects,buildGlows([...cores,...companions]));
 const signatures=new SignatureFx(coreMedia.signatures,combatVisuals);
 const crystalSprites=buildCrystalSprites();
 const abilitySprites=buildAbilitySprites(cores,coreMedia.casts);
 const companionSprites=buildCompanionSprites();
+const natureSummonSprites=buildNatureSummons();
 const {icon,itemIcon,perkIcon,abilityIcon,evolutionIcon,drawIcon}=createIconSet(coreMedia);
 let W,H,canvasDirty=true,uiScale=1;
 
@@ -675,7 +677,9 @@ function updateCompanionCombat(dt){if(drill||!player||state!=='playing'||!saveDa
 function drawCompanionCombat(ctx){
  if(!player||state!=='playing'||!saveData?.companionSystemUnlocked)return;
  const c=activeCompanion();if(!c)return;
- const now=performance.now()*.001,position=companionWorldPosition(now),x=position.x,y=position.y,pulse=.5+.5*Math.sin(now*4);
+ const clock=performance.now(),position=companionWorldPosition(clock*.001),x=position.x,y=position.y;
+ const now=reducedMotion.matches?0:combatVisuals.time,pulse=.5+.5*Math.sin(now*4);
+ drawCompanionAura(ctx,combatVisuals,c.id,x,y,player,companionCombatState,skillFx);
  ctx.save();ctx.translate(x,y);ctx.scale(.5,.5);ctx.translate(-x,-y);
  if(c.id==='solace'){ctx.translate(x,y);ctx.scale(2,2);ctx.translate(-x,-y);}
  // Keep the inventory silhouette visible in orbit. The procedural bodies
@@ -720,13 +724,12 @@ function drawCompanionCombat(ctx){
   ctx.globalAlpha=.22+pulse*.16;ctx.fillStyle=c.color;ctx.shadowColor=c.color;ctx.shadowBlur=24;ctx.beginPath();ctx.arc(x,y,13.5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
   for(let i=0;i<3;i++){const a=now*.8+i*Math.PI*2/3;ctx.save();ctx.translate(x+Math.cos(a)*8,y+Math.sin(a)*8);ctx.rotate(a);ctx.fillStyle=c.color;ctx.strokeStyle='#ffe7bf';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(3,0);ctx.lineTo(0,3.5);ctx.lineTo(-3,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
  }
- // Shared orbit arc and label keep the companion readable at gameplay scale.
- ctx.globalAlpha=.9;ctx.strokeStyle=c.id==='ruin'?'#ff526d':c.id==='bastion'?'#ffe0a0':c.color;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,c.id==='bastion'?21: c.id==='ruin'?20:12,now*.7,now*.7+Math.PI*1.25);ctx.stroke();
+ // Keep the name above the companion's silhouette.
  ctx.globalAlpha=.95;ctx.fillStyle=c.color;ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillText(c.name.toUpperCase(),x,y-27);
  ctx.restore();
  // Draw in arena coordinates after restoring the companion portrait scale.
  drawCompanionEffects(ctx,companionSprites,c.id,player,companionCombatState,skillFx,
-  enemies,blackHole,now*1000,reducedMotion.matches);
+  enemies,blackHole,clock,reducedMotion.matches);
 }
 
 
@@ -3489,8 +3492,10 @@ if(player&&core&&(player.sideCannons||0)>0&&['playing','paused','portal','collap
 }
 // Elemental Q mini-cores persist between rooms and orbit the player while firing at nearby threats.
 if(elementalSummons.length&&player&&state==='playing'){for(const d of elementalSummons){ctx.save();ctx.strokeStyle=d.color+'55';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(player.x,player.y);ctx.lineTo(d.x,d.y);ctx.stroke();ctx.translate(d.x,d.y);ctx.shadowColor=d.color;ctx.shadowBlur=d.buffTimer>0?24:13;ctx.fillStyle=d.color;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(8,0);ctx.lineTo(0,9);ctx.lineTo(-8,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.rotate(performance.now()*.002);ctx.fillStyle='#ffffff';ctx.fillRect(-2,-2,4,4);if(d.buffTimer>0){ctx.globalAlpha=.85;ctx.strokeStyle='#ffffff';ctx.beginPath();ctx.arc(0,0,13+Math.sin(performance.now()*.01)*2,0,Math.PI*2);ctx.stroke();}ctx.restore();}}
-// Nature Core companion sprites and tether glows are drawn above combat entities for clear readability.
-if(core?.id==='nature'&&player&&state==='playing'){for(const d of natureDrones){ctx.save();ctx.strokeStyle=d.type==='support'?'rgba(112,229,138,.22)':'rgba(181,255,192,.16)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(player.x,player.y);ctx.lineTo(d.x,d.y);ctx.stroke();ctx.restore();ctx.save();ctx.translate(d.x,d.y);if((d.empowerTimer||0)>0){ctx.save();const auraPulse=.5+.5*Math.sin(performance.now()*.009+d.angle);ctx.globalAlpha=.18+.10*auraPulse;ctx.fillStyle='#9dffb0';ctx.shadowColor='#8aff9f';ctx.shadowBlur=24;ctx.beginPath();ctx.arc(0,0,22+2*auraPulse,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.8;ctx.strokeStyle='#e2ffe7';ctx.shadowBlur=20;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,18+3*auraPulse,0,Math.PI*2);ctx.stroke();ctx.restore();}if((player.natureUltBuffTimer||0)>0){ctx.save();ctx.globalAlpha=.5+.25*Math.sin(performance.now()/100+d.angle);ctx.shadowBlur=24;ctx.shadowColor='#70ff91';ctx.strokeStyle='#9dffb0';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,15+2*Math.sin(performance.now()/130+d.angle),0,Math.PI*2);ctx.stroke();ctx.fillStyle='rgba(70,255,120,.14)';ctx.beginPath();ctx.arc(0,0,14,0,Math.PI*2);ctx.fill();ctx.restore();}ctx.rotate((d.angle||0)*.4);ctx.shadowBlur=(player.natureUltBuffTimer||0)>0?27:16;ctx.shadowColor=d.type==='support'?'#70e58a':'#b5ffc0';ctx.fillStyle=d.type==='support'?'#2e9d58':'#70e58a';ctx.strokeStyle='#d7ffe0';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(9,0);ctx.lineTo(0,10);ctx.lineTo(-9,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#effff0';ctx.beginPath();ctx.arc(0,0,2.5,0,Math.PI*2);ctx.fill();ctx.restore();ctx.save();ctx.translate(d.x,d.y);ctx.fillStyle='#10261b';ctx.fillRect(-11,-18,22,4);ctx.fillStyle='#83ff9e';ctx.fillRect(-10,-17,20*Math.max(0,d.hp/d.maxHp),2);ctx.strokeStyle='#d7ffe0';ctx.lineWidth=.7;ctx.strokeRect(-11,-18,22,4);ctx.restore();}}
+// Nature's E summons sit above the attacks and below the companion.
+if(core?.id==='nature'&&player&&state==='playing'){
+ drawNatureSummons(ctx,natureSummonSprites,natureDrones,player,combatVisuals);
+}
 // Portal flight, warp streaks, and full-scene transition fades.
 if(portalTransition){
  const tr=portalTransition,travel=Math.max(0,Math.min(1,tr.elapsed/tr.travelDuration)),ease=travel*travel*(3-2*travel),fade=Math.max(0,Math.min(1,(tr.elapsed-1.02)/(tr.duration-1.02))),pulse=.5+.5*Math.sin(performance.now()*.018);

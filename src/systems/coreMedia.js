@@ -1,4 +1,4 @@
-import {buildPrismCrystal} from './prismCrystal.js';
+import {buildPrismCrystal} from './prismCrystal.js?v=2';
 import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=5';
 
 // Each set of eight sprites and the MP3 use the same row-major order,

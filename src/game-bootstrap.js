@@ -1,15 +1,16 @@
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js';
-import {createIconSet} from './ui/icons.js?v=6';
+import {createIconSet} from './ui/icons.js?v=7';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=2';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=11';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=12';
 import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=2';
-import { SignatureFx } from './systems/signatureFx.js?v=4';
+import { SignatureFx } from './systems/signatureFx.js?v=5';
 import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=9';
-import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abilitySprites.js?v=7';
-import {buildCompanionSprites, drawCompanionEffects} from './systems/companionSprites.js';
+import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abilitySprites.js?v=8';
+import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
+import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=2';
 import {drawAetherFrame} from './systems/aetherArt.js';
 import {buildWell, drawFrame, frameNumber} from './systems/pixelSprites.js?v=5';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
@@ -56,11 +57,12 @@ const highlightVoidWeaponNumbers = value => String(value ?? '').replace(/(\d+(?:
 const c=document.getElementById('game'),ctx=c.getContext('2d');
 const $=id=>document.getElementById(id);
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-const combatVisuals=new CombatVisuals(coreMedia.effects,buildGlows(cores));
+const combatVisuals=new CombatVisuals(coreMedia.effects,buildGlows([...cores,...companions]));
 const signatures=new SignatureFx(coreMedia.signatures,combatVisuals);
 const crystalSprites=buildCrystalSprites();
 const abilitySprites=buildAbilitySprites(cores,coreMedia.casts);
 const companionSprites=buildCompanionSprites();
+const natureSummonSprites=buildNatureSummons();
 const {icon,itemIcon,perkIcon,abilityIcon,evolutionIcon,drawIcon}=createIconSet(coreMedia);
 let W,H,canvasDirty=true,uiScale=1;
 

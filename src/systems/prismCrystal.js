@@ -6,30 +6,31 @@ const colors={
  m:'#ee49d0', r:'#ff817c', o:'#ffc366', y:'#fff990', g:'#71ffa2'
 };
 
+// A 10px waist and long, stepped points, centered on the original 24px tile.
 const rows=[
-       'kk',
-      'kiwk',
-     'kcwwlk',
-    'kcwiwplk',
-   'kawciwlppk',
-  'kawcciwvlppk',
- 'kawcaiiwvvplmk',
-'kawcaciwwwlvvpmk',
-'kbciwiiwlppwwlmk',
-'kbcawccwlpmvplmk',
-'kbcawccwlmvvrork',
-'kbcaicawvpoyylmk',
-'kacaiwwyggcbplmk',
-'kacwyggwibbdppvk',
-'kcwggcbwibvdpmdk',
-'kcciaabwlvdvpmvk',
- 'kbiabcwlvdvpmk',
-  'kbacbwlvdpmk',
-   'kacbwlvmvk',
-    'kcbwlmvk',
-     'kawlvk',
-      'kclk',
-       'kk'
+    'kk',
+    'iw',
+   'kcwk',
+   'kiwl',
+  'kcwilk',
+  'kciwpk',
+ 'kcicwlpk',
+ 'kaciwlmk',
+'kaciwwlpmk',
+'kbcawlvmrk',
+'kbcawlprok',
+'kbcawoyylk',
+'kaciygcplk',
+'kcyggibpmk',
+'kgiabwdpmk',
+ 'kcabwlmk',
+ 'kcbwlpvk',
+  'kablvk',
+  'kawlvk',
+   'kclk',
+   'kawk',
+    'cl',
+    'kk'
 ];
 
 export function buildPrismCrystal(){

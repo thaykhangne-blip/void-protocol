@@ -30,6 +30,80 @@ export function buildCompanionSprites(){
  return {sheet,tiles};
 }
 
+// Use actual cast lifetimes. A missed shot or a heal at full health
+// shouldn't light up the companion as if it had just landed an action.
+const sources={
+ companionSolaceHeal:'solace',companionSanctuary:'solace',
+ companionRuinVolley:'ruin',companionJudgment:'ruin',
+ companionBastionWave:'bastion',companionBarrierHit:'bastion',
+ companionEchoPulse:'echo',companionEchoBurst:'echo'
+};
+
+export function drawCompanionAura(g,visuals,id,x,y,player,combat,fxList){
+ const still=visuals.reduced,t=still?0:visuals.time;
+ let flash=0;
+ if(!still){
+  for(const fx of fxList){
+   if(sources[fx.type]===id&&fx.life>0&&fx.max>0){
+    flash=Math.max(flash,Math.min(1,fx.life/fx.max)**2);
+   }
+  }
+ }
+ const sustained=id==='bastion'?player.companionBarrierHp>0:combat.signatureTimer>0;
+ const light=.48+.1*Math.sin(t*3.6)+(sustained?.2:0)+.22*flash;
+ const width=(id==='solace'?52:44)+(sustained?8:0)+10*flash;
+ g.save();
+ g.shadowBlur=0;
+ g.translate(x,y);
+ visuals.glow(g,id,0,0,width,width,light);
+ g.globalAlpha=still?.58:light;
+ if(id==='solace'){
+  // Warm points of light lift away from the wings.
+  for(let i=0;i<5;i++){
+   const u=(t*.55+i*.2)%1;
+   const dx=Math.round((i%2?1:-1)*(11+3*Math.sin(i*4+u*3)));
+   const dy=Math.round(10-24*u);
+   g.globalAlpha=light*Math.sin(Math.PI*u);
+   g.fillStyle='#ffe18b';
+   g.fillRect(dx-1,dy,3,1);g.fillRect(dx,dy-2,1,5);
+   g.fillStyle='#fffdeb';g.fillRect(dx,dy,1,1);
+  }
+ }else if(id==='ruin'){
+  // Three converging violet shards flare outward on each volley.
+  for(let i=0;i<3;i++){
+   const a=t*1.8+i*tau/3,r=12+flash*5;
+   g.save();g.rotate(a);
+   g.fillStyle='#b690ff';
+   g.beginPath();g.moveTo(r-1,-5);g.lineTo(r+2,0);g.lineTo(r-1,3);g.closePath();g.fill();
+   g.fillStyle='#fff0ff';g.fillRect(r,0,1.5,1.5);
+   g.restore();
+  }
+ }else if(id==='bastion'){
+  // The six armor segments close up when Bulwark is protecting the pilot.
+  const r=13+flash*3,gap=sustained?.025:.18;
+  g.strokeStyle=sustained?'#fff4c3':'#ffad48';g.lineWidth=sustained?2:1.5;
+  g.beginPath();
+  for(let i=0;i<6;i++){
+   const a=i*tau/6+Math.PI/6;
+   g.moveTo(r*Math.cos(a+gap),r*Math.sin(a+gap));
+   g.lineTo(r*Math.cos(a+tau/6-gap),r*Math.sin(a+tau/6-gap));
+  }
+  g.stroke();
+ }else if(id==='echo'){
+  // Paired sound arcs propagate from either side of the resonator.
+  g.strokeStyle='#94faff';g.lineWidth=1.4;
+  for(let i=0;i<2;i++){
+   const u=(t*1.05+.5*i)%1;
+   g.globalAlpha=light*(1-u);
+   const radius=11+u*7+flash*3;
+   for(const side of [0,Math.PI]){
+    g.beginPath();g.arc(0,0,radius,side-.6,side+.6);g.stroke();
+   }
+  }
+ }
+ g.restore();
+}
+
 function stamp(g,art,name,x,y,size,rotation=0){
  g.save();
  g.translate(Math.round(x),Math.round(y));
