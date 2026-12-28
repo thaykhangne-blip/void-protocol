@@ -6,7 +6,7 @@ import { createMovement, movementKey, nextPortal } from './systems/controls.js';
 import {createIconSet} from './ui/icons.js?v=8';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=2';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=16';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=17';
 import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=6';
 import { SignatureFx } from './systems/signatureFx.js?v=8';
 import {drawPrismAllies} from './systems/prismFx.js';
@@ -15,7 +15,7 @@ import { buildAbilitySprites, drawAbilities, emberRadius } from './systems/abili
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=2';
 import {drawAetherFrame} from './systems/aetherArt.js';
-import {buildWell, drawFrame, frameNumber} from './systems/pixelSprites.js?v=9';
+import {buildWell, drawFrame, frameNumber} from './systems/pixelSprites.js?v=10';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
 import { worlds, tutorialWorld } from './data/worlds.js?v=3';
 import { cores, elements } from './data/cores.js?v=3';
@@ -29,8 +29,8 @@ import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities
 import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectiles.js';
 import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=4';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=2';
-import {survivalKey,waveSeconds,shopSeconds,waveAt,clockText,survivalScore,eventNames,newSurvival,pressure,creditKill,
- nextEncounter,eventPoint,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena} from './systems/survival.js';
+import {survivalKey,waveSeconds,shopSeconds,waveAt,clockText,survivalScore,eventNames,newSurvival,pressure,survivalVolley,creditKill,
+ nextEncounter,eventPoint,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena} from './systems/survival.js?v=2';
 import {drawSurvivalEvent} from './systems/survivalArt.js';
 import {createDrill,drills} from './systems/training.js';
 import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, grantVoidWeapon as grantVoidWeaponToSave, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=3';

@@ -13,17 +13,34 @@ export function newSurvival(){
   events:0,bosses:0,nextEvent:22,event:null,deck:['shop'],bossPending:false,notice:null};
 }
 
+// Spawns remain time-based even if the pilot avoids fights. Once density,
+// approach speed and fire rate reach their limits, hull and damage keep rising.
 export function pressure(seconds){
- // Density, pack size and speed have ceilings. Hull and damage continue
- // rising after the sector reaches its performance budget.
  const minutes=seconds/60;
+ const cleared=waveAt(seconds)-1;
+ // Offset the extra XP from denser packs after the opening four waves.
+ const late=Math.max(0,minutes-2);
  return {
-  cap:Math.min(24,9+Math.floor(seconds/15)),
-  batch:Math.min(6,2+Math.floor(seconds/65)),
-  interval:Math.max(.75,2.85/(1+minutes*.21)),
-  hp:6+minutes*2.4+minutes**2*.55,
-  speed:Math.min(168,62+minutes*11),
-  damage:8+minutes*1.8+minutes**2*.13
+  cap:Math.min(24,11+Math.floor(seconds/11)),
+  batch:Math.min(6,2+Math.floor(seconds/45)),
+  interval:Math.max(.65,2.35/(1+minutes*.28)),
+  hp:7+minutes*3.15+minutes**2*.85+late**2*1.7+late**3*.45,
+  speed:Math.min(182,68+minutes*15),
+  damage:9+minutes*2.25+minutes**2*.19+late**2*.4,
+  eliteChance:cleared===0?0:Math.min(.36,.015+cleared*.026),
+  interceptChance:Math.min(.65,cleared*.08),
+  wardenHull:16+Math.min(8,Math.floor(cleared/3)*2)
+ };
+}
+
+// Only the cooldown between attacks shortens. Artillery telegraphs and
+// rammer wind-ups always retain their full dodge window.
+export function survivalVolley(wave){
+ const progress=Math.min(1,(wave-1)/14);
+ return {
+  speed:1+progress*.55,
+  tempo:1+progress*.42,
+  shots:wave>=9?9:wave>=6?7:5
  };
 }
 

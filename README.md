@@ -58,7 +58,7 @@ The game is still in beta. Things will break, balance will change, and some idea
 
 ## Survival
 
-Choose **Survival** below Campaign to start an endless run with your unlocked cores and equipment. Waves last 30 seconds. Every third wave brings a Dread Warden. Collect XP and choose perks as usual. Repair Matrix triggers between waves.
+Choose **Survival** below Campaign to start an endless run with your unlocked cores and equipment. Waves last 30 seconds. Packs grow, close in faster and start cutting across your path. Elites arrive from wave 2. After two minutes, enemy health and damage climb more steeply. A Dread Warden attacks every third wave, firing five shots at wave 3, seven at wave 6 and nine from wave 9 onward. Collect XP and choose perks as usual. Repair Matrix triggers between waves.
 
 Earn 10 points per second and chain kills within four seconds for up to double points. Watch the radar for gold markers.
 
