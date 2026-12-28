@@ -494,6 +494,7 @@ function selectCore(index,animate=true){selected=(index+cores.length)%cores.leng
  $('coreHoloPlanet').className='world-holo-planet core-holo-planet core-holo-'+c.id+(c.id==='elemental'?' elemental-spectrum':'')+(animate?' is-arriving':'');
  const portrait=coreMedia.art?.get(c.id)?.portrait;
  $('coreHoloGlyph').replaceChildren(portrait || c.glyph);
+ portraitFrame=-1;
  if(animate)playCoreSound(c.id,'preview');
  const coreIconInfo={
  ember:{a:[['✦','NORMAL ATTACK','Fire shots ignite enemies, dealing burn damage over time.'],['✧','PASSIVE','Critical hits against burning enemies deal +25% critical damage, gaining another +1% per player level.'],['E','CORE SKILL','RING OF FIRE · Cooldown 14s. Surround yourself with a damaging orange fire ring that burns nearby enemies.'],['Q','ULTIMATE','SOLAR FLARE · Spend 100 energy to scorch all enemies and ignite them, dealing burst damage followed by burn damage over time.']],e:[['♨','LV 5','Burn damage +30% from all sources.'],['✹','LV 10','Burning enemies explode on defeat, damaging and igniting nearby enemies.'],['✦','LV 15','Defeating a burning enemy restores 3 HP.'],['☀','LV 20','Deal 20% more damage to burning enemies.']]},

@@ -2295,38 +2295,6 @@ button.global-back-button { transition: opacity .18s ease; }
 #modal #resumeCampaign>canvas{width:34px!important;height:34px!important;flex:none}
 #modal .orb-render-stage>canvas{max-width:180px;max-height:180px}
 #coreHoloTrack .locked:not(.active) canvas{filter:saturate(.45)}
-/* The preview can animate on the compositor while the arena is asleep. */
-@media(prefers-reduced-motion:no-preference){
- #coreHoloGlyph{animation:coreDrift 3.8s ease-in-out infinite}
- #coreHoloGlyph canvas{animation:coreRock 4s ease-in-out infinite}
- #coreHoloGlyph:has(canvas)::before,#coreHoloGlyph:has(canvas)::after{
-  content:"";
-  position:absolute;
-  inset:-6%;
-  border-radius:50%;
-  background:radial-gradient(circle at 50% 3%,white 0 1%,var(--world-accent) 1.2%,transparent 3%),
-   radial-gradient(circle at 14% 80%,white 0 .6%,var(--world-accent) 1%,transparent 2.5%);
-  animation:coreOrbit 6s linear infinite;
- }
- #coreHoloGlyph:has(canvas)::after{
-  inset:7%;
-  opacity:.8;
-  animation:coreOrbit 3.8s linear infinite reverse;
- }
- .core-holo-ember #coreHoloGlyph canvas{animation:coreBreathe 1.9s ease-in-out infinite}
- .core-holo-frost #coreHoloGlyph canvas{animation:coreOrbit 24s linear infinite reverse}
- .core-holo-flash #coreHoloGlyph canvas{animation:coreBreathe 1.25s ease-in-out infinite}
- .core-holo-nature #coreHoloGlyph canvas{animation:coreRock 4.6s ease-in-out infinite}
- .core-holo-elemental #coreHoloGlyph canvas{animation:coreRock 5s ease-in-out infinite reverse}
- .core-holo-vengeance #coreHoloGlyph canvas{animation:coreOrbit 6.5s linear infinite}
- .core-holo-remielle #coreHoloGlyph canvas{animation:coreBreathe 3.6s ease-in-out infinite}
- .core-holo-nova #coreHoloGlyph canvas{animation:coreRock 7s ease-in-out infinite}
-}
-@keyframes coreDrift{0%,100%{translate:0 2.5%}50%{translate:0 -2.5%}}
-@keyframes coreOrbit{to{rotate:1turn}}
-@keyframes coreRock{0%,100%{rotate:-7deg}50%{rotate:7deg}}
-@keyframes coreBreathe{0%,100%{scale:.96}50%{scale:1.04}}
-
 /* Companion registry and equipment */
 .companion-codex-modal{width:min(980px,100%);max-height:calc(100vh - 34px);overflow:auto;text-align:left;padding:clamp(14px,2.5vw,26px)}
 .companion-codex-modal>h2,.companion-codex-modal>.eyebrow,.companion-codex-modal>p{text-align:center}
@@ -2431,126 +2399,141 @@ button.global-back-button { transition: opacity .18s ease; }
  outline:2px solid #b1f8ff!important;
  outline-offset:3px;
 }
+/* Arcade palette. Reserve the bitmap face for headings, numbers and labels. */
+:root{
+ --font-ui:system-ui,sans-serif;
+ --display:Relay,ui-monospace,monospace;
+ --ink:#080821;
+ --deck:#121636;
+ --edge:#515a90;
+ --ice:#70edfe;
+ --warm:#ffcc54;
+ --cap:inset 0 2px #ffffff21,inset 0 -4px #08092191,0 3px #050420;
+}
+.screen canvas,#modal canvas{image-rendering:pixelated!important}
+.screen>#overlay{backdrop-filter:none!important}
 .screen>#overlay:has(.main-menu-modal){
- background:linear-gradient(90deg,#030614ef,transparent 60%);
- backdrop-filter:none;
- padding:clamp(18px,4vh,42px) 7% !important;
+ background:transparent!important;
+ padding:clamp(15px,4vh,44px) 7%!important;
  justify-content:flex-start!important;
 }
 #modal.main-menu-modal{
  container-type:inline-size;
- width:min(41%,460px);
+ width:min(39%,454px);
  max-width:100%;
  padding:0;
  text-align:left;
+ background:transparent!important;
 }
+.launch-menu{font-family:var(--display);font-synthesis:none}
 .launch-kicker,.launch-progress,.launch-footer{
  display:flex;
  align-items:center;
- font-size:12px;
- font-weight:600;
- letter-spacing:.1em;
+ font-size:13px;
+ letter-spacing:.04em;
+ line-height:1.4;
 }
-.launch-kicker{color:#8cecff;letter-spacing:.32em;gap:14px}
-.launch-kicker:before{content:"";width:36px;height:2px;background:#72f6ff}
+.launch-kicker{color:var(--ice);letter-spacing:.18em;gap:12px}
+.launch-kicker:before,.launch-kicker:after{
+ content:"";height:6px;width:26px;
+ background:repeating-linear-gradient(90deg,var(--ice) 0 5px,transparent 5px 9px);
+}
 #modal.main-menu-modal h2{
- margin:20px 0;
- font-size:min(23cqw,clamp(56px,7.6vw,108px));
- line-height:.94;
- letter-spacing:.09em;
- font-weight:700;
- color:#f1f7ff;
- text-shadow:0 0 42px #8daeff44;
- text-align:left;
-}
-#modal.main-menu-modal h2 span{
  display:block;
- font-size:.63em;
- letter-spacing:.095em;
- background:linear-gradient(95deg,#99f6ff,#b2aaFF 85%);
- background-clip:text;
- color:transparent;
+ margin:clamp(14px,3vh,30px) 0 15px;
+ width:100%;
+ padding:0;
+ line-height:0;
 }
-.launch-progress{gap:20px;color:#a4b7d4;font-size:11px;letter-spacing:.07em}
-.launch-progress b{color:#f1f7ff;margin-right:5px;font-size:14px}
-.launch-progress span+span{border-left:1px solid #384662;padding-left:20px}
+.launch-menu h2 svg{display:block;width:100%;height:auto;overflow:visible}
+.launch-progress{gap:16px;color:#bec6ee;font-size:12px}
+.launch-progress b{color:#fff7cd;margin-right:5px;font-size:15px}
+.launch-progress span+span{border-left:2px solid #47446c;padding-left:16px}
 .launch-actions{
  display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));
  gap:10px;
- margin:clamp(20px,4.5vh,42px) 0 18px;
+ margin:clamp(16px,4vh,36px) 0 18px;
 }
 #modal .launch-actions button{
- display:flex;
- align-items:center;
- gap:12px;
- background:#0c1429e8;
- border:1px solid #304360;
- border-radius:8px;
- padding:0 clamp(12px,1.5vw,22px);
- color:#e0ebff;
- font:700 14px var(--font-ui);
- letter-spacing:.06em;
- min-height:50px;
+ display:flex;align-items:center;gap:12px;
+ background:#171c43;
+ border:2px solid #535e99;
+ border-radius:0;
+ padding:0 clamp(10px,1.4vw,20px) 2px;
+ color:#f0f6ff;
+ font:16px var(--display);
+ letter-spacing:.025em;
+ min-height:52px;
  cursor:pointer;
  text-align:left;
- box-shadow:none;
+ box-shadow:var(--cap);
  backdrop-filter:none;
- transition:background-color .16s,border-color .16s,transform .16s;
+ transition:none;
 }
-.launch-actions svg{width:19px;height:19px;flex:none;color:#9cbdf0}
-.launch-actions svg:last-child{margin-left:auto}
-#modal .launch-actions button:is(:hover,:focus-visible){background:#172844;border-color:#88d6fe;transform:translateY(-1px)}
+.launch-actions svg{width:20px;height:20px;flex:none;color:var(--ice)}
+.launch-actions svg:last-child:not(:first-child){margin-left:auto}
+#openCoreUpgrade svg{color:var(--warm)}
+#openUnifiedCodex svg{color:#9cf7d3}
+#openSettings svg{color:#7ac7ff}
+#openCredits svg{color:#ff94c6}
+#modal .launch-actions button:is(:hover,:focus-visible){background:#303675;border-color:var(--ice);transform:translateY(-2px)}
 #modal .launch-actions .launch-primary,#modal .launch-actions .launch-new{grid-column:1/-1}
 #modal .launch-actions .launch-primary{
- background:linear-gradient(110deg,#98f9ff,#88cbff);
- color:#071831;
- border-color:#abf8ff;
- box-shadow:0 6px 30px #50dafa1c;
- font-size:17px;
- min-height:60px;
+ background:#ffca54;
+ color:#221539;
+ border-color:#ffe48b;
+ box-shadow:inset 0 3px #ffef9d,inset 0 -5px #ef7a36,0 3px #7f3450,0 6px #06041b;
+ font-size:21px;
+ min-height:62px;
+ margin-bottom:3px;
 }
-#modal .launch-actions .launch-primary:is(:hover,:focus-visible){background:#c3fcff;box-shadow:0 0 28px #67d7ff40}
+#modal .launch-actions .launch-primary:is(:hover,:focus-visible){background:#ffe595}
+#modal .launch-actions button:active{transform:translateY(2px)}
 .launch-primary svg{color:inherit}
-.launch-primary svg:first-child{fill:currentColor}
-.launch-primary small{display:block;font-size:11px;margin-top:1px;letter-spacing:.1em}
-.launch-footer{justify-content:space-between;font-size:12px;letter-spacing:.04em;color:#9cacc9}
-.launch-footer span+span{font-size:11px;letter-spacing:.1em}
-@media(max-width:1050px){
- #modal.main-menu-modal{width:48%}
- #modal .launch-actions button{gap:8px;font-size:13px}
+.launch-primary small{display:block;font-size:12px;margin-top:4px;letter-spacing:.05em}
+.launch-footer{justify-content:space-between;font-size:11px;color:#acbde2}
+.launch-footer span+span{color:#85ddfb}
+@media(prefers-reduced-motion:no-preference){
+ .launch-primary svg:last-child{animation:pixelPush 1s steps(3) infinite alternate}
 }
-@media(max-width:759px) and (orientation:portrait){
- .screen>#overlay:has(.main-menu-modal){padding:calc(29dvh / var(--ui-scale,1)) 6% 22px!important;justify-content:center!important;background:linear-gradient(0deg,#030613,transparent 65%)}
- #modal.main-menu-modal{width:min(100%,390px)}
- #modal.main-menu-modal h2{font-size:min(18cqw,clamp(40px,13vw,70px));text-align:center;margin:14px 0}
+@keyframes pixelPush{to{translate:5px 0}}
+@media(max-width:1050px){
+ #modal.main-menu-modal{width:46%}
+ #modal .launch-actions button{gap:8px;font-size:14px}
+}
+@media(max-width:1100px) and (orientation:portrait){
+ .screen>#overlay:has(.main-menu-modal){padding:calc(min(74vw,42dvh) / var(--ui-scale,1)) 6% 22px!important;justify-content:center!important;background:linear-gradient(0deg,#040522 0 55%,transparent 67%)!important}
+ #modal.main-menu-modal{width:min(100%,380px)}
  .launch-kicker,.launch-progress{justify-content:center}
- .launch-kicker{font-size:10px}
- .launch-kicker:after{content:"";width:36px;height:2px;background:#72f6ff}
- .launch-progress{font-size:10px;gap:12px}
+ .launch-kicker{font-size:12px}
+ .launch-progress{font-size:11px;gap:10px}
  .launch-actions{margin:20px 0 14px}
 }
-@media(max-height:590px), (max-width:759px) and (orientation:landscape){
- #modal.main-menu-modal h2{font-size:clamp(32px,5.6vw,55px);margin:10px 0}
+@media(max-height:660px){
+ #modal.main-menu-modal h2{width:80%;margin:10px 0}
  .launch-actions{margin:14px 0;gap:7px}
- #modal .launch-actions button{min-height:40px;padding:5px 10px;font-size:12px}
- .launch-kicker,.launch-progress{font-size:10px}
+ #modal .launch-actions button{min-height:40px;padding:5px 10px;font-size:13px}
+ #modal .launch-actions .launch-primary{font-size:17px;min-height:48px}
+ .launch-kicker,.launch-progress{font-size:11px}
 }
-@media(max-height:460px) and (orientation:landscape){
- .screen>#overlay:has(.main-menu-modal){padding:12px 5%!important}
- #modal.main-menu-modal{width:max(52%,305px)}
- #modal.main-menu-modal h2,#modal.main-menu-modal h2 span{font-size:clamp(20px,3.5vw,32px);display:inline-block}
- #modal.main-menu-modal h2 span{display:inline}
+@media(max-height:660px) and (orientation:portrait){
+ .screen>#overlay:has(.main-menu-modal){padding-top:calc(35dvh / var(--ui-scale,1))!important}
+ #modal.main-menu-modal h2{margin-inline:auto}
+}
+@media(max-height:470px) and (orientation:landscape){
+ .screen>#overlay:has(.main-menu-modal){padding:10px 5%!important}
+ #modal.main-menu-modal{width:max(45%,300px)}
+ #modal.main-menu-modal h2{width:min(60%,48vh);margin:0 0 8px}
  .launch-kicker{display:none}
 }
-
-@container (max-width:270px){
- .launch-kicker{letter-spacing:.15em;font-size:9px}
+@container (max-width:340px){
+ .launch-kicker{font-size:11px}
  .launch-kicker:before,.launch-kicker:after{display:none}
  .launch-actions{gap:6px;margin:14px 0}
- #modal .launch-actions button{font-size:11px;gap:6px;padding:6px;min-height:42px}
- #modal .launch-actions .launch-primary{font-size:14px;min-height:50px}
- .launch-progress,.launch-footer,.launch-footer span+span{font-size:9px}
+ #modal .launch-actions button{font-size:12px;gap:6px;padding:6px;min-height:42px}
+ #modal .launch-actions .launch-primary{font-size:15px;min-height:50px}
+ .launch-progress,.launch-footer{font-size:10px}
  .launch-progress b{font-size:11px}
  .launch-progress span+span{padding-left:8px}
 }
@@ -2767,3 +2750,255 @@ button.global-back-button { transition: opacity .18s ease; }
  #modal.pause-menu .choice{min-height:68px;padding:10px 14px}
 }
 #modal.pause-menu .orb svg{display:block;width:24px;height:24px}
+
+/* Pixel UI shared across loadout, story, pause, inventory, settings and codex. */
+#voidLoader.is-hiding,#voidLoader.is-hiding::before,#voidLoader.is-hiding::after{animation:none!important}
+#overlay:not(:has(.main-menu-modal)){
+ background-color:#03051bc7!important;
+ background-image:repeating-linear-gradient(0deg,#151b3a24 0 2px,transparent 2px 5px)!important;
+}
+#overlay #modal:not(.main-menu-modal){
+ --accent:var(--world-accent,var(--ice));
+ background:#101334!important;
+ border:2px solid #59669a!important;
+ box-shadow:inset 0 3px #343e74,inset 0 -4px #070720,0 0 0 4px #060720,0 7px #020315!important;
+ border-radius:0!important;
+ scrollbar-color:#5e73ad #0d112b;
+}
+#overlay #modal:not(.main-menu-modal) :is(h2,h3,.eyebrow,.world-holo-kicker,.world-holo-signal,.world-holo-readouts b,.world-holo-node b,.choice-copy b,.choice>b,.setting-row b,.codex-entry>b,.unified-codex-tab,.narrative-speaker,.dialogue-field-speaker,.credits-title){
+ font-family:var(--display)!important;
+ font-weight:400!important;
+ text-shadow:none!important;
+}
+#overlay #modal:not(.main-menu-modal) h2{
+ color:#f3fbff!important;
+ text-shadow:0 3px #474393!important;
+ letter-spacing:.065em!important;
+}
+#overlay #modal .eyebrow{color:var(--ice);letter-spacing:.12em;font-size:12px}
+#overlay #modal:not(.main-menu-modal) :is(button,.choice,.setting-row,.world-holo-readouts>div,.codex-entry,.credits-card,.companion-codex-card,.void-weapon-codex-card,.companion-inventory-card,.void-weapon-card,.build-panel,.core-upgrade-card,.void-ten-pull-card,.narrative-frame,.dialogue-field-frame,.orb-render-stage),
+#pauseBtn,.screen :is(#combatStatsToggle,#combatStatsPanel,#particlePanel,#roomHud,#tutorialTip,.toast),#coreGlobalTooltip,#perkGlobalTooltip,.global-back-button{
+ border-radius:0!important;
+ background:#191f45!important;
+ border:2px solid var(--edge)!important;
+ box-shadow:var(--cap)!important;
+ backdrop-filter:none!important;
+ text-shadow:none!important;
+}
+#overlay #modal:not(.main-menu-modal) button,.global-back-button,#pauseBtn{
+ font-family:var(--display)!important;
+ font-weight:400!important;
+ letter-spacing:.035em;
+ transition:none!important;
+}
+#overlay #modal:not(.main-menu-modal) :is(button,.choice):not(:disabled):is(:hover,:focus-visible),#pauseBtn:hover,.global-back-button:hover{
+ color:#fff!important;
+ background:#303c74!important;
+ border-color:var(--ice)!important;
+}
+#overlay #modal:not(.main-menu-modal) :is(button.active,button[aria-current=page],button[aria-selected=true],button[aria-pressed=true],.choice:first-child:only-child,.is-equipped){
+ background:#193c55!important;
+ color:#98ffff!important;
+ border-color:var(--ice)!important;
+}
+#overlay .unified-codex-back,#overlay #modal :is(.void-shop-boxes,.currency-banner,.codex-jump-links){
+ border-radius:0!important;
+ background:var(--deck)!important;
+ box-shadow:var(--cap)!important;
+}
+#overlay .unified-codex-back:is(:hover,:focus-visible){border-color:var(--ice)!important}
+#overlay #modal.void-shop-modal{padding:18px!important}
+#overlay #modal .core-upgrade-card .btn:disabled{color:#bdd1fb!important;opacity:.68}
+#overlay #modal :is(.setting-row,.choice) small,#overlay #modal :is(.choice-copy small,.world-holo-description,.narrative-line,.dialogue-field-line,.codex-entry small,.void-weapon-slot-copy em,.companion-equipment-copy em){
+ font-family:var(--font-ui)!important;
+ letter-spacing:normal;
+ color:#c5cfee;
+}
+#overlay #modal :is(.difficulty-toggle-track,.difficulty-toggle-track i,.companion-equipment-glyph,.void-weapon-slot-glyph,.world-holo-signal i,.companion-codex-glyph,.companion-inventory-glyph,.world-holo-navigation,.world-holo-node i,.world-holo-rule,.world-holo-rule span,.setting-row input){border-radius:0!important;box-shadow:none!important}
+#overlay #modal :is(.setting-row,.codex-entry,.world-holo-readouts>div){background:#0b102b!important;border-color:#343e70!important;box-shadow:inset 0 2px #06081d!important}
+#overlay #modal .setting-row input[type=range]{accent-color:#6ce6ff}
+#overlay #modal.pause-menu .choice:first-child{border-color:var(--ice)!important;background:#1b3559!important}
+#overlay #modal.pause-menu .choice:nth-child(4){border-color:#ad516f!important}
+#overlay #modal.pause-menu .choice-copy b{font-size:17px}
+#overlay #modal .choice-copy{font-family:var(--font-ui)!important}
+
+/* The selector uses a star chart, corner sights and an animated sprite. */
+#overlay #modal.world-hologram-modal{border-color:color-mix(in srgb,var(--accent) 58%,#383c73)!important}
+#overlay #modal .world-holo-stage{
+ border:2px solid #394673!important;
+ border-radius:0!important;
+ box-shadow:inset 0 3px #050722!important;
+ background:#090d28!important;
+}
+#modal .world-holo-scanline,#modal .world-holo-orbit,#modal .world-holo-planet-shadow,#modal .world-holo-stage::before,
+#modal .world-holo-planet:has(canvas)::before,#modal .world-holo-planet:has(canvas)::after,#modal .core-holo-planet:has(canvas)>div{display:none!important}
+#modal .world-holo-planet-wrap{
+ background:radial-gradient(1px 1px at 15px 15px,#5866a6 99%,transparent) 0 0/31px 31px,
+  radial-gradient(1px 1px at 14px 12px,#9771b8 99%,transparent) 0 0/47px 43px;
+}
+#modal .world-holo-planet:has(canvas){
+ background:none!important;
+ box-shadow:none!important;
+ border:none!important;
+ filter:none!important;
+}
+#modal #worldHoloPlanet>canvas{position:static;width:100%!important;height:100%!important;transform:none;display:block}
+#modal .world-holo-planet-wrap:has(canvas)::after{
+ --corner:linear-gradient(var(--accent),var(--accent));
+ content:"";
+ position:absolute;
+ width:min(96%,250px);
+ height:min(96%,220px);
+ background:
+  var(--corner) top left,var(--corner) top left,
+  var(--corner) top right,var(--corner) top right,
+  var(--corner) bottom left,var(--corner) bottom left,
+  var(--corner) bottom right,var(--corner) bottom right;
+ background-size:14px 3px,3px 14px;
+ background-repeat:no-repeat;
+ pointer-events:none;
+ opacity:.8;
+}
+#overlay #modal .world-holo-data h3{color:var(--accent)!important;letter-spacing:.04em!important}
+#overlay #modal .world-holo-rule{background:#313961!important}
+#overlay #modal .world-holo-rule span{background:var(--accent)!important}
+#overlay #modal .world-holo-readouts b{font-size:14px}
+#overlay #modal .world-holo-navigation{background:#101334}
+#overlay #modal .world-holo-track .world-holo-node b{font-size:11px;color:#b7c3ea!important}
+#overlay #modal .world-holo-track button.active{background:#28315b!important;border-color:var(--world-accent)!important}
+#overlay #modal .world-holo-track button.active b{color:#fff!important}
+#overlay #modal .world-holo-planet-wrap .world-holo-coordinate{z-index:3;background:var(--ink);padding:3px 6px}
+#overlay #modal :is(#coreHoloDeploy,#worldHoloDeploy):enabled{
+ background:var(--accent)!important;
+ border-color:color-mix(in srgb,var(--accent) 75%,white)!important;
+ color:#130f2b!important;
+ box-shadow:inset 0 2px #ffffff6b,inset 0 -4px #10062550,0 3px var(--ink)!important;
+ font-size:16px;
+}
+#overlay #modal :is(#coreHoloDeploy,#worldHoloDeploy):enabled:hover{filter:brightness(1.18)}
+#overlay #modal .core-holo-mini-icon>small{font-family:var(--display);font-weight:400;letter-spacing:0}
+#overlay #modal .core-loadout-row .void-weapon-slot{border-color:#bc9264!important}
+#overlay #modal .core-loadout-row .companion-equipment-slot{border-color:#8066be!important}
+@media(prefers-reduced-motion:no-preference){
+ #modal #worldHoloPlanet>canvas,#modal #coreHoloGlyph{animation:pixelFloat 2.4s steps(5) infinite alternate}
+}
+@keyframes pixelFloat{from{translate:0 -4px}to{translate:0 4px}}
+
+/* Panel edges, segmented health and experience, and keycaps. */
+.screen #roomHud,.screen>.particle-panel#particlePanel,.screen #combatStatsPanel{
+ background:#0c102cf2!important;
+ border-color:#4b5588!important;
+}
+.screen #roomHud{border-left:4px solid var(--ice)!important}
+.screen #roomTitle,.screen #roomObjective,.screen #particlePanel .stat,
+.screen #particlePanel .stat b,.screen #combatStatsPanel .combat-metric-label,.screen #combatStatsToggle,#pauseBtn{
+ font-family:var(--display)!important;font-weight:400!important;
+}
+.screen #roomTitle{color:#e6f8ff;letter-spacing:0}
+.screen #roomDetails{font:11px/1.6 var(--font-ui);color:#b7c3ec}
+.screen>.particle-panel#particlePanel .bar,.screen #combatStatsPanel .combat-metric-track{
+ border-radius:0!important;
+ position:relative;
+ height:8px!important;
+ overflow:hidden;
+ background:#282d51!important;
+}
+.screen :is(.bar,.combat-metric-track)>i{border-radius:0!important;box-shadow:none!important}
+.screen #hpbar{background:#ff5e83!important}
+.screen #xpbar{background:#63e3ff!important}
+.screen #shieldbar{background:#9e98ff!important}
+.screen :is(.bar,.combat-metric-track)::after{
+ content:"";position:absolute;inset:0;
+ background:repeating-linear-gradient(90deg,transparent 0 10px,#080820ad 10px 12px);
+}
+.screen :is(#dashHud,#skillHud,#ultimateHud){
+ border-radius:0!important;
+ background:#161d40!important;
+ color:#c4d2fe!important;
+ border:2px solid #5a6493!important;
+ box-shadow:var(--cap)!important;
+ font-family:var(--display)!important;
+ backdrop-filter:none!important;
+}
+.screen .status-chip{border-radius:0;box-shadow:var(--cap);backdrop-filter:none;background-color:var(--deck)}
+.screen :is(#dashHud,#skillHud,#ultimateHud).ready{border-color:#64e6f9!important;color:#b3f7ff!important}
+.screen :is(#dashHud,#skillHud,#ultimateHud):hover{background:#283669!important}
+.screen :is(#dashHud,#skillHud,#ultimateHud)>span{
+ background:none!important;
+ border:none!important;
+ box-shadow:none!important;
+ border-radius:0!important;
+}
+.screen :is(#dashHud,#skillHud,#ultimateHud) :is(b,small){
+ font-family:var(--display)!important;
+ font-weight:400!important;
+ text-shadow:none!important;
+}
+.screen #ultimateHud::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:var(--core-color);width:var(--energy);pointer-events:none}
+@media(max-width:420px){
+ .screen #roomTitle{font-size:12px}
+ .screen #roomObjective{font-size:10px}
+ #overlay #modal :is(.world-holo-kicker,.world-holo-footer){letter-spacing:0}
+}
+/* Small controls keep their labels at a legible size even in compact layouts. */
+#modal.main-menu-modal .launch-actions button{font-family:var(--display)!important;font-weight:400!important}
+#modal.main-menu-modal .launch-actions button:not(.launch-primary,.launch-new){justify-content:flex-start}
+.launch-footer{font:500 12px/1.4 var(--font-ui);letter-spacing:.03em;text-shadow:0 1px 2px #03031b}
+.launch-footer span+span{background:#070728d9;color:#ace6ff;padding:1px 5px}
+.launch-progress{font-size:13px}
+#overlay #modal.settings-modal{width:min(900px,100%)!important;padding:16px!important;overflow:auto!important;max-height:100%!important}
+#overlay #modal.settings-modal .setting-row{padding:7px 12px!important;margin-block:7px!important;min-height:0!important}
+#overlay #modal.settings-modal .setting-row b{font-size:14px!important}
+#overlay #modal.settings-modal input[type=range]{
+ appearance:none;height:12px;background:repeating-linear-gradient(90deg,#526999 0 8px,#161b3a 8px 10px);border:2px solid #080c28;cursor:pointer
+}
+#overlay #modal.settings-modal input[type=range]::-webkit-slider-thumb{
+ appearance:none;width:16px;height:18px;background:var(--ice);border:2px solid #b5f9ff;box-shadow:0 2px #225487;
+}
+#overlay #modal.settings-modal input[type=range]::-moz-range-thumb{background:var(--ice);border:2px solid #b5f9ff;border-radius:0}
+#overlay #modal:not(.main-menu-modal) :is(button,.choice):enabled:not(.launch-primary,.world-holo-deploy,.world-holo-node,.world-difficulty-toggle){color:#e2eeff}
+#overlay #modal:not(.main-menu-modal) button.narrative-next{
+ color:#121535!important;background:var(--ice)!important;border-color:#b7fdff!important;
+}
+#overlay #modal:not(.main-menu-modal) button.narrative-next:hover{background:#fff3af!important}
+#overlay #modal:not(.main-menu-modal) :is(.dialogue-field-scene-title,.dialogue-field-scene-tag,.dialogue-field-brand){font-family:var(--display)!important}
+#overlay #modal:not(.main-menu-modal) button.narrative-button{font-size:12px!important}
+#overlay #modal .world-holo-topline .world-holo-signal,#overlay #modal .world-holo-kicker{font-size:11px}
+#overlay #modal .world-holo-stage .world-holo-readouts b{font-size:15px}
+#overlay #modal .world-holo-stage .world-holo-readouts small{font-size:10px}
+#overlay #modal.core-hologram-modal .core-holo-mini-icon>small{font:600 11px/1.23 var(--font-ui)!important}
+#overlay #modal .core-loadout-row button :is(small,b){font-family:var(--font-ui)!important}
+#overlay #modal .world-holo-navigation .world-holo-track button b{font-size:12px;letter-spacing:0}
+#overlay #modal .world-holo-stage .world-holo-deploy:enabled{font-size:16px!important}
+#overlay #modal .world-holo-stage .world-holo-deploy:disabled{color:#ffb7c7!important;opacity:.8}
+#overlay #modal .world-holo-planet-wrap .world-holo-planet:has(canvas) :is(span,canvas){filter:none!important;box-shadow:none!important}
+#overlay #modal .world-holo-planet-wrap .world-holo-planet:has(canvas){animation:none!important;transform:none!important}
+#overlay #modal .world-holo-planet-wrap #coreHoloGlyph:has(canvas){inset:0}
+#overlay #modal .world-holo-planet-wrap #coreHoloGlyph canvas{width:100%!important;height:auto!important}
+.screen #ultimateHud::before{display:none}
+.screen #roomObjective{font:600 12px/1.4 var(--font-ui)!important}
+.screen :is(#dashHud,#skillHud,#ultimateHud) small{font:600 9px/1.12 var(--font-ui)!important;letter-spacing:0;color:#bfd1ec!important}
+.screen :is(#dashHud,#skillHud,#ultimateHud).ready small{color:#94fff0!important}
+.screen #particlePanel .stat,.screen #particlePanel .stat b{letter-spacing:0!important}
+@media(min-width:761px){
+ .screen :is(#dashHud,#skillHud,#ultimateHud){width:60px!important;height:52px!important}
+ .screen #skillHud{right:80px!important}
+ .screen #dashHud{right:148px!important}
+}
+@media(max-width:760px){
+ .screen #particlePanel .stat,.screen #particlePanel .stat b{font-family:var(--font-ui)!important}
+ .screen #roomObjective{font-size:10px!important}
+ .screen :is(#dashHud,#skillHud,#ultimateHud){height:48px;padding:0}
+ .screen #dashHud .dash-core>b{font-size:11px!important}
+ .screen :is(#dashHud,#skillHud) small{margin:0;overflow-wrap:anywhere}
+ #overlay #modal.settings-modal{padding:12px!important}
+ #overlay #modal.settings-modal .setting-row{padding:7px!important}
+ .launch-progress{font-size:11px}
+}
+@container (max-width:500px){
+ #overlay #modal.core-hologram-modal .core-holo-mini-icon>small{font-size:10px!important}
+ #overlay #modal .world-holo-stage .world-holo-readouts b{font-size:12px}
+ #overlay #modal .world-holo-stage .world-holo-deploy:enabled{font-size:13px!important}
+ #overlay #modal .world-holo-stage .world-holo-kicker{font-size:10px}
+ .launch-footer{font-size:11px}
+}

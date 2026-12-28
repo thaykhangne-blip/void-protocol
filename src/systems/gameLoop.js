@@ -135,6 +135,8 @@ for(let b of enemyShots){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;let droneHit=false
 if(bh.hp<=0&&state==='playing'&&!enemies.some(e=>e.isMiniBoss&&e.hp>0)){bh.hp=0;beginCoreCollapse()}for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}compactEffectsByLife(particles);updateUI()}
 
 let lastPaint=-Infinity,paintedState,paintedPreview;
+// Only repaint the small portrait on menu frames. The paused arena stays asleep.
+let portraitFrame=-1;
 function frame(t){
  const dt=Math.max(0,Math.min(.033,(t-last)/1000||0));
  last=t;
@@ -142,6 +144,18 @@ function frame(t){
  if(active){
   combatVisuals.advance(dt,player,reducedMotion.matches);
   update(dt);
+ }
+ if(state==='coreselect'&&coreMedia.art){
+  const next=frameNumber(t*.001,10,reducedMotion.matches);
+  if(portraitFrame!==next||canvasDirty){
+   const art=coreMedia.art.get(cores[$('modal').dataset.selectedCore]?.id);
+   if(art?.portrait.isConnected){
+    const g=art.portrait.getContext('2d');
+    g.clearRect(0,0,64,64);
+    drawFrame(g,art.body,next,0,0,64);
+   }
+   portraitFrame=next;
+  }
  }
  const changed=canvasDirty||paintedState!==state||paintedPreview!==hoveredWorldPreview;
  if(shouldPaint(state,t-lastPaint,changed,active,reducedMotion.matches)){

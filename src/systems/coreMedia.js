@@ -1,3 +1,5 @@
+import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js';
+
 // Each set of eight sprites and the MP3 use the same row-major order,
 // with silence at each boundary so adjacent effects never bleed through.
 export const coreSlots = ['ember','frost','flash','nature','elemental','vengeance','remielle','nova'];
@@ -8,44 +10,25 @@ export function coreCue(id){
  return index < 0 ? null : {offset:index * slotSeconds, duration:1.12};
 }
 
-async function loadAtlas(url, signal, rows){
- const atlas = new Image();
- signal.addEventListener('abort', () => atlas.removeAttribute('src'), {once:true});
- atlas.src = url;
- await atlas.decode();
- const size = atlas.naturalWidth / 4;
- if(!Number.isInteger(size) || size < 1 || atlas.naturalHeight !== size * rows){
-  throw new Error('Expected a 4 by '+rows+' atlas');
+async function loadImage(url,signal,width,height){
+ const image=new Image();
+ signal.addEventListener('abort',()=>image.removeAttribute('src'),{once:true});
+ image.src=url;
+ await image.decode();
+ if(image.naturalWidth!==width||image.naturalHeight!==height){
+  throw new Error('Unexpected dimensions for '+url);
  }
- // Cut the sheet once. The transparent border on the effects prevents
- // adjacent glows from bleeding into the next sprite when scaled down.
- return function tile(index, width){
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = width;
-  canvas.setAttribute('aria-hidden','true');
-  const context = canvas.getContext('2d');
-  context.imageSmoothingQuality = 'high';
-  context.drawImage(atlas, index%4 * size, Math.floor(index/4) * size, size, size, 0, 0, width, width);
-  if(rows===4){
-   const edge = context.createRadialGradient(width/2,width/2,width*.4,width/2,width/2,width*.5);
-   edge.addColorStop(0,'#fff');
-   edge.addColorStop(1,'transparent');
-   context.globalCompositeOperation='destination-in';
-   context.fillStyle=edge;
-   context.fillRect(0,0,width,width);
-  }
-  return canvas;
- };
+ return image;
 }
 
-async function loadArt(url, signal){
- const tile = await loadAtlas(url, signal, 2);
- return new Map(coreSlots.map((id, i) => [id, {portrait:tile(i, 288), sprite:tile(i, 64)}]));
+async function loadCores(url,signal){
+ const image=await loadImage(url,signal,256,128);
+ return new Map(coreSlots.map((id,i)=>[id,buildCore(image,i)]));
 }
 
-async function loadEffects(url, signal){
- const tile = await loadAtlas(url, signal, 4);
- return new Map(coreSlots.map((id,i)=>[id, {shot:tile(i,64), hit:tile(i+8,128)}]));
+async function loadEffects(url,signal){
+ const image=await loadImage(url,signal,192,192);
+ return new Map(coreSlots.map((id,i)=>[id,buildEffects(image,i)]));
 }
 
 async function loadSounds(url, signal){
@@ -61,7 +44,7 @@ async function loadSounds(url, signal){
  return bank;
 }
 
-export async function preloadCoreMedia(artUrl, soundUrl, effectsUrl, onProgress = () => {}, timeout = 12000){
+export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12000){
  let completed = 0;
  // A bad optional asset must not block the others or trap players on boot.
  async function prepare(name, load, url){
@@ -83,10 +66,14 @@ export async function preloadCoreMedia(artUrl, soundUrl, effectsUrl, onProgress 
    onProgress(++completed, name);
   }
  }
- const [art, sounds, effects] = await Promise.all([
-  prepare('graphics', loadArt, artUrl),
-  prepare('sounds', loadSounds, soundUrl),
-  prepare('effects', loadEffects, effectsUrl)
+ const [art,sounds,effects,drones,bosses,worlds,horizon]=await Promise.all([
+  prepare('graphics',loadCores,urls.art),
+  prepare('sounds',loadSounds,urls.sounds),
+  prepare('effects',loadEffects,urls.effects),
+  prepare('drones',async (url,signal)=>buildDrones(await loadImage(url,signal,128,64)),urls.drones),
+  prepare('bosses',async (url,signal)=>buildBosses(await loadImage(url,signal,256,128)),urls.bosses),
+  prepare('worlds',(url,signal)=>loadImage(url,signal,256,256),urls.worlds),
+  prepare('horizon',(url,signal)=>loadImage(url,signal,640,360),urls.horizon)
  ]);
- return {art, sounds, effects};
+ return {art,sounds,effects,drones,bosses,worlds,horizon};
 }

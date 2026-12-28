@@ -5,7 +5,8 @@
 <title>Void Protocol</title>
 <style id="void-loader-critical">
 
-#voidLoader{font-family:'Rajdhani',ui-monospace,monospace!important}
+@font-face{font-family:Relay;src:url('assets/pixel/relay.woff') format('woff');font-weight:100 900;font-display:swap}
+#voidLoader{font-family:Relay,monospace!important;font-synthesis:none}
 
 html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;background:#020207!important}
 #voidLoader{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#020207;color:#e8edff;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
@@ -14,25 +15,22 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
 .void-loader-content{width:min(360px,86vw);display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
 .void-loader-mark{font-size:clamp(19px,4vw,25px);font-weight:900;letter-spacing:.3em;margin-left:.3em;text-shadow:0 0 24px #8d83ff66}
 .void-loader-subtitle{font-size:11px;letter-spacing:.24em;color:#7885a8;margin-left:.24em}
-.void-loader-orbit{position:relative;width:clamp(150px,36vw,190px);aspect-ratio:1;display:grid;place-items:center;margin:8px 0}
-.void-loader-orbit svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#voidLoaderProgressRing{transition:stroke-dashoffset .22s ease;filter:drop-shadow(0 0 5px #968bff99)}
-.void-loader-orbit .void-decor-ring{transform-origin:90px 90px;animation:voidOrbit 22s linear infinite}
-.void-loader-event-horizon{position:relative;width:48%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#090a18 0 35%,#020207 57%);box-shadow:0 0 0 2px #232345,0 0 0 7px #817aff16,0 0 22px 6px #6a5dff42,inset 0 0 16px #000;animation:voidPulse 2.8s ease-in-out infinite}
-.void-loader-event-horizon:before{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid #7970ff70;box-shadow:0 0 14px #6659ff40;transform:rotate(-22deg) scaleX(.62)}
-.void-loader-event-horizon:after{content:"";position:absolute;width:9px;height:9px;left:16%;top:26%;border-radius:50%;background:#c2b8ff;box-shadow:0 0 9px #a9a0ff}
+.void-loader-orbit{width:96px;height:96px}
+@media(prefers-reduced-motion:no-preference){
+ .void-loader-orbit .stars{animation:loadStars .8s steps(4) infinite alternate}
+ .void-loader-orbit .ring{animation:loadStars 1.2s steps(4) infinite alternate-reverse}
+}
+@keyframes loadStars{to{opacity:.4}}
 .void-loader-progress{font-size:clamp(32px,7vw,42px);font-weight:800;line-height:1;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .void-loader-percent{font-size:18px;color:#a29aff;margin-left:3px}
 .void-loader-phase{margin-top:3px;font-size:12px;letter-spacing:.18em;color:#b5bfd9}
 .void-loader-details{min-height:15px;font-size:10px;letter-spacing:.08em;color:#667492}
-.void-loader-track{width:min(260px,78vw);height:2px;background:#1a2036;overflow:hidden;margin-top:4px}
-#voidLoaderBar{height:100%;width:0;background:linear-gradient(90deg,#6d5eff,#8cecff);box-shadow:0 0 10px #8c82ff;transition:width .22s ease}
+.void-loader-track{width:min(260px,78vw);height:10px;border:2px solid #5765a2;background:#161332;overflow:hidden;margin-top:4px}
+#voidLoaderBar{height:100%;width:0;background:repeating-linear-gradient(90deg,#66f9f7 0 9px,#302855 9px 11px);transition:width .22s ease}
 .void-loader-retry{display:none;margin-top:7px;padding:9px 14px;background:#0b1021;color:#e8edff;border:1px solid #6560bd;border-radius:3px;font:800 11px monospace;letter-spacing:.12em;cursor:pointer}
 #voidLoader.has-error .void-loader-retry{display:block}
 #voidLoader.has-error .void-loader-details{color:#ff9baf}
-@keyframes voidOrbit{to{transform:rotate(360deg)}}
-@keyframes voidPulse{0%,100%{transform:scale(.98);box-shadow:0 0 0 2px #232345,0 0 0 7px #817aff16,0 0 22px 6px #6a5dff42,inset 0 0 16px #000}50%{transform:scale(1.035);box-shadow:0 0 0 2px #37335e,0 0 0 10px #817aff14,0 0 30px 8px #6a5dff54,inset 0 0 19px #000}}
-@media(prefers-reduced-motion:reduce){.void-loader-orbit .void-decor-ring,.void-loader-event-horizon{animation:none}#voidLoader,#voidLoaderBar,#voidLoaderProgressRing{transition:none}}
+@media(prefers-reduced-motion:reduce){#voidLoader,#voidLoaderBar{transition:none}}
 
 /* Narrative transitions are intentionally subtle and respect reduced-motion settings. */
 .story-frame-entering,.narrative-frame-entering{animation:storyFrameIn .38s cubic-bezier(.2,.7,.2,1) both;}
@@ -60,25 +58,27 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
 </style>
 
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-  <link rel="preload" as="image" id="coreAtlas" href="assets/cores/cores.webp">
-  <link rel="preload" as="image" id="combatAtlas" href="assets/cores/combat.webp">
+  <link rel="preload" as="font" type="font/woff" crossorigin href="assets/pixel/relay.woff">
+  <link rel="preload" as="image" id="titleArt" href="assets/pixel/horizon.webp">
+  <link rel="preload" as="image" id="worldAtlas" href="assets/pixel/worlds.webp">
+  <link rel="preload" as="image" id="droneAtlas" href="assets/pixel/drones.webp">
+  <link rel="preload" as="image" id="bossAtlas" href="assets/pixel/bosses.webp">
+  <link rel="preload" as="image" id="coreAtlas" href="assets/cores/cores.webp?v=2">
+  <link rel="preload" as="image" id="combatAtlas" href="assets/cores/combat.webp?v=2">
   <link rel="preload" as="fetch" crossorigin id="coreSounds" href="assets/cores/cores.mp3">
-  <link rel="preload" as="style" id="gameStyles" href="src/styles.css?v=420">
-  <link rel="modulepreload" href="src/game.js?v=446">
+  <link rel="preload" as="style" id="gameStyles" href="src/styles.css?v=421">
+  <link rel="modulepreload" href="src/game.js?v=447">
 </head><body><div id="voidLoader" role="status" aria-live="polite" aria-label="Loading Void Protocol">
  <div class="void-loader-content">
   <div class="void-loader-mark">VOID PROTOCOL</div>
   <div class="void-loader-subtitle">INITIALIZING</div>
-  <div class="void-loader-orbit" aria-hidden="true">
-   <svg viewBox="0 0 180 180">
-    <circle cx="90" cy="90" r="70" fill="none" stroke="#20243d" stroke-width="1.5"/>
-    <circle class="void-decor-ring" cx="90" cy="90" r="61" fill="none" stroke="#6259a9" stroke-width="1" stroke-dasharray="2 8" opacity=".8"/>
-    <circle cx="90" cy="90" r="76" fill="none" stroke="#22223b" stroke-width="2"/>
-    <circle id="voidLoaderProgressRing" cx="90" cy="90" r="76" fill="none" stroke="#9b91ff" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="477.52" stroke-dashoffset="477.52" transform="rotate(-90 90 90)"/>
-   </svg>
-   <div class="void-loader-event-horizon"></div>
-  </div>
+  <svg class="void-loader-orbit" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+   <path class="stars" fill="#7cf4ff" d="M4 3h1v1h1v1H5v1H4V5H3V4h1zM20 17h1v1h1v1h-1v1h-1v-1h-1v-1h1zM15 21h1v1h-1zM9 1h1v1H9z"/>
+   <path fill="#7c64ec" d="M9 5h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H9v-1H7v-1H6v-2H5V9h1V7h1V6h2z"/>
+   <path fill="#05051d" d="M10 6h4v1h2v1h1v2h1v4h-1v2h-1v1h-2v1h-4v-1H8v-1H7v-2H6v-4h1V8h1V7h2z"/>
+   <path class="ring" fill="#ff763d" d="M1 16h2v-1h3v-1h2v-1h3v-1h2v-1h3v-1h2V9h3V8h2V7h-4V6h4v1h1v3h-2v1h-2v1h-3v1h-2v1h-2v1h-3v1H8v1H5v1H1z"/>
+   <path fill="#fff3a0" d="M1 17h3v-1h3v-1h3v-1h3v-1h2v-1h2v-1h3v-1h2V9h1V8h-2v1h-3v1h-2v1h-3v1h-2v1H8v1H6v1H3v1H1z"/>
+  </svg>
   <div class="void-loader-progress"><span id="voidLoaderPercent">0</span><span class="void-loader-percent">%</span></div>
   <div id="voidLoaderPhase" class="void-loader-phase">LOADING GAME</div>
   <div id="voidLoaderDetails" class="void-loader-details">CHECKING GAME FILES</div>
@@ -96,7 +96,6 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
 (function(){
  const loader=document.getElementById('voidLoader');
  const percent=document.getElementById('voidLoaderPercent');
- const ring=document.getElementById('voidLoaderProgressRing');
  const bar=document.getElementById('voidLoaderBar');
  const phase=document.getElementById('voidLoaderPhase');
  const details=document.getElementById('voidLoaderDetails');
@@ -104,11 +103,9 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
  const stylesheet=document.createElement('link');
  stylesheet.rel='stylesheet';
  stylesheet.href=document.getElementById('gameStyles').href;
- const circumference=2*Math.PI*76;
  function setProgress(value,label,detail){
   const safe=Math.max(0,Math.min(100,Math.round(value)));
   percent.textContent=String(safe);
-  ring.style.strokeDashoffset=String(circumference*(1-safe/100));
   bar.style.width=safe+'%';
   if(label)phase.textContent=label;
   if(detail)details.textContent=detail;
@@ -121,8 +118,8 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
  }
  retry.addEventListener('click',()=>location.reload());
  window.__voidLoaderMedia=function(count){
-  const steps=['ARTWORK AND SOUND EFFECTS','PREPARING SPRITES','FINISHING ASSET LOAD','PREPARING INTERFACE'];
-  setProgress(50+count*15,'LOADING CORES',steps[count]);
+  const steps=['LOADING ART AND SOUND','LOADING ART AND SOUND','PREPARING SPRITES','PREPARING SPRITES','BUILDING ANIMATIONS','BUILDING ANIMATIONS','FINISHING ASSET LOAD','PREPARING INTERFACE'];
+  setProgress(46+count*7,'VOID PROTOCOL',steps[count]);
  };
  window.__voidLoaderReady=function(){
   setProgress(100,'SYSTEMS ONLINE','READY');
@@ -136,7 +133,7 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
  stylesheet.onerror=()=>fail('Could not load the interface. Check your connection and retry.');
  stylesheet.onload=()=>{
   setProgress(40,'LOADING GAME','PREPARING SYSTEMS');
-  import('./src/game.js?v=446').catch(error=>{
+  import('./src/game.js?v=447').catch(error=>{
    console.error('Void Protocol startup failed',error);
    fail('Could not start the game. Check your connection and retry.');
   });
