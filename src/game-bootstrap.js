@@ -10,7 +10,7 @@ import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY } from './data/perks.js';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
 import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene } from './data/story.js';
-import { createNarrativeSystem } from './systems/narrative.js';
+import { createNarrativeSystem } from './systems/narrative.js?v=2';
 import { getElementalSummonCount, getUltimateMasteryRank } from './abilities/ultimateScaling.js';
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js';
 import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectiles.js';

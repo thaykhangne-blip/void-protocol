@@ -211,7 +211,7 @@ function showVoidWeaponCodex(){
   modal.querySelectorAll('[data-weapon-category]').forEach(button=>button.onclick=()=>{category=button.dataset.weaponCategory;render();});
   addUnifiedCodexTabs('weapons');
  };
- $('overlay').classList.remove('hidden','closing','story-overlay','dialogue-field-overlay');
+ $('overlay').classList.remove('hidden','closing');
  sfx('portal');
  render();
 }
@@ -248,7 +248,7 @@ function showCompanionInventory(previewCoreId){
    saveData=result.saveData;persist();sfx('ui');render();
   });
  };
- $('overlay').classList.remove('hidden','closing','story-overlay','dialogue-field-overlay');
+ $('overlay').classList.remove('hidden','closing');
  sfx('portal');render();
 }
 
@@ -278,7 +278,7 @@ function showCompanionCodex(){
    '<div class="companion-codex-grid">'+roster+placeholders+'</div>';
   addUnifiedCodexTabs('companions');
  };
- $('overlay').classList.remove('hidden','closing','story-overlay','dialogue-field-overlay');
+ $('overlay').classList.remove('hidden','closing');
  sfx('portal');render();
 }
 

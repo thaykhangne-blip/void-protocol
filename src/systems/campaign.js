@@ -2,7 +2,19 @@ window.portalInteractionActive=false;
 // CAMPAIGN MODULE
 // Source fragment consumed by scripts/build.js. Do not import directly.
 
-const narrative=createNarrativeSystem({overlay:$('overlay'),modal:$('modal'),getProgress:()=>saveData.storyProgress,saveProgress:()=>persist(),getCoreId:()=>core?.id,onStart:()=>{state='cutscene';last=performance.now()},onEnd:()=>{last=performance.now()},onSound:()=>sfx('ui'),onType:()=>sfx('text')});
+const narrative=createNarrativeSystem({
+ dialog:$('storyDialog'),
+ getProgress:()=>saveData.storyProgress,saveProgress:()=>persist(),getCoreId:()=>core?.id,
+ onStart:()=>{
+  // Retire the selector or archive immediately so it cannot show through the briefing.
+  $('overlay').classList.remove('closing');
+  $('overlay').classList.add('hidden');
+  $('modal').replaceChildren();
+  state='cutscene';
+  last=performance.now();
+ },
+ onEnd:()=>{last=performance.now()},onSound:()=>sfx('ui'),onType:()=>sfx('text')
+});
 let roomDialogueShown=new Set();const milestoneDeliveriesPresented=new Set();
 
 function world(){return currentWorld===-1?tutorialWorld:(worlds[currentWorld]||worlds[0])}

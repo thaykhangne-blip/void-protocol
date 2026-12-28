@@ -338,7 +338,7 @@ function showVoidWeaponTenPull(rewards,onDone){
  let phase='box',revealed=false,boxOpening=false;
  state='voidWeaponDelivery';
  const overlay=$('overlay'),modal=$('modal');
- overlay.classList.remove('hidden','closing','story-overlay','dialogue-field-overlay');
+ overlay.classList.remove('hidden','closing');
  modal.className='modal void-delivery-modal void-ten-pull-modal';
  const render=()=>{
   if(phase==='box'){
@@ -456,7 +456,7 @@ function showVoidWeaponInventory(coreId){
   modal.querySelectorAll('[data-equip-weapon]').forEach(button=>button.addEventListener('click',()=>{const result=equipVoidWeapon(saveData,coreId,button.dataset.equipWeapon);if(!result.equipped){notify('COULD NOT EQUIP WEAPON');return;}saveData=result.saveData;persist();sfx('ui');render();}));
   modal.querySelectorAll('[data-refine-weapon]').forEach(button=>button.addEventListener('click',()=>{const result=refineVoidWeapon(saveData,button.dataset.refineWeapon);if(!result.refined){notify(result.reason==='max-refinement'?'MAX RANK REACHED':'NEED AN EXTRA COPY');return;}saveData=result.saveData;persist();sfx('ui');notify('WEAPON REFINED · RANK '+result.level);render();}));
  };
- $('overlay').classList.remove('hidden','closing','story-overlay','dialogue-field-overlay');
+ $('overlay').classList.remove('hidden','closing');
  render();
 }
 

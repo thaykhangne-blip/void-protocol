@@ -129,7 +129,7 @@ function drawCinematicWorldBackdrop(wc){
  const haze=ctx.createRadialGradient(W*.78,H*.3,2,W*.78,H*.3,Math.max(W,H)*.6);
  haze.addColorStop(0,(wc.accent||'#72f6ff')+'14');haze.addColorStop(1,'#02040d00');
  ctx.fillStyle=haze;ctx.fillRect(0,0,W,H);
- if(currentWorld===0){
+ if(wc.id===0){
   // ASHEN REACH: a huge ball of living fire, with turbulent surface currents and licking flames.
   const x=W*.79,y=H*.23,r=unit*.17;
   const halo=ctx.createRadialGradient(x,y,r*.45,x,y,r*2.05);
@@ -155,7 +155,7 @@ function drawCinematicWorldBackdrop(wc){
   ctx.restore();
   // Sparks drift upward around the fireball.
   for(let i=0;i<24;i++){const px=x+Math.sin(i*2.4+t*(.35+i%4*.08))*r*(1.05+(i%3)*.12),py=((i*47-t*(10+i%5*4))%(H+30)+H+30)%(H+30)-15;ctx.globalAlpha=.1+.1*(.5+.5*Math.sin(t*2+i));ctx.fillStyle=i%3?'#ff9b53':'#ffe4a0';ctx.fillRect(px,py,1+(i%2),1+(i%2));}
- }else if(currentWorld===1){
+ }else if(wc.id===1){
   // CRYO ARCHIVE: a ringed ice giant, mostly shadowed to preserve combat readability.
   const x=W*.79,y=H*.24,r=unit*.155;
   const planet=ctx.createRadialGradient(x-r*.45,y-r*.42,r*.02,x,y,r);
@@ -169,7 +169,7 @@ function drawCinematicWorldBackdrop(wc){
   ctx.restore();
   ctx.globalAlpha=.22;ctx.strokeStyle='#a8eaff';ctx.lineWidth=1;
   for(let i=0;i<8;i++){const px=(i*127+t*3)%(W+20)-10,py=(i*79+Math.sin(t+i)*18)%H;ctx.beginPath();ctx.moveTo(px,py-5-i%3*2);ctx.lineTo(px+3,py);ctx.lineTo(px,py+5+i%3*2);ctx.lineTo(px-3,py);ctx.closePath();ctx.stroke();}
- }else if(currentWorld===2){
+ }else if(wc.id===2){
   // VERDANT RUIN: a planet wrapped in living vines, with animated tendrils and glowing nodes.
   const x=W*.8,y=H*.24,r=unit*.17;
   const planet=ctx.createRadialGradient(x-r*.38,y-r*.4,r*.035,x,y,r);
@@ -197,7 +197,7 @@ function drawCinematicWorldBackdrop(wc){
   }
   // Spores pulse and drift around the living planet.
   for(let i=0;i<20;i++){const px=(i*97+t*(2+i%3)*2)%(W+16)-8,py=(i*59+Math.sin(t*.6+i)*12+H)%H;ctx.globalAlpha=.1+.12*(.5+.5*Math.sin(t*1.8+i));ctx.fillStyle='#9affbc';ctx.beginPath();ctx.arc(px,py,1+i%2,0,Math.PI*2);ctx.fill();}
- }else if(currentWorld===3){
+ }else if(wc.id===3){
   // EVENT HORIZON: a huge distant black hole with a broken, slowly rotating accretion ring.
   const x=W*.78,y=H*.27,r=unit*.17;
   ctx.save();ctx.translate(x,y);ctx.rotate(-.32+t*.032);
@@ -402,7 +402,9 @@ function draw(){
   ctx.save();ctx.globalAlpha=.48*fade;ctx.fillStyle='#030611';ctx.fillRect(0,0,W,H);ctx.restore();
   currentWorld=savedWorld;return;
  }
- ctx.fillStyle='#050711';ctx.fillRect(0,0,W,H);const wc=world();ctx.save();ctx.globalAlpha=.15;ctx.fillStyle=wc.secondary;ctx.fillRect(0,0,W,H);ctx.restore();ctx.save();ctx.globalAlpha=.45;drawCinematicWorldBackdrop(wc);ctx.restore();for(let s of stars){ctx.globalAlpha=s.a*(.75+.25*Math.sin(performance.now()/800+s.p));ctx.fillStyle=s.s===1?'#a9c4ee':wc.accent;ctx.fillRect(Math.floor(s.x),Math.floor(s.y),s.s,s.s)}ctx.globalAlpha=1;ctx.strokeStyle=wc.secondary+'52';ctx.lineWidth=1;for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}ctx.save();ctx.globalAlpha=.48;ctx.fillStyle='#030611';ctx.fillRect(0,0,W,H);ctx.restore();if(state==='start'){drawMenuCinematicBackground();return;}
+ ctx.fillStyle='#050711';ctx.fillRect(0,0,W,H);const wc=state==='cutscene'?(worlds[narrative.worldIndex]||world()):world();ctx.save();ctx.globalAlpha=.15;ctx.fillStyle=wc.secondary;ctx.fillRect(0,0,W,H);ctx.restore();ctx.save();ctx.globalAlpha=.45;drawCinematicWorldBackdrop(wc);ctx.restore();for(let s of stars){ctx.globalAlpha=s.a*(.75+.25*Math.sin(performance.now()/800+s.p));ctx.fillStyle=s.s===1?'#a9c4ee':wc.accent;ctx.fillRect(Math.floor(s.x),Math.floor(s.y),s.s,s.s)}ctx.globalAlpha=1;ctx.strokeStyle=wc.secondary+'52';ctx.lineWidth=1;for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}ctx.save();ctx.globalAlpha=.48;ctx.fillStyle='#030611';ctx.fillRect(0,0,W,H);ctx.restore();
+ // A transmission shows only its world backdrop, including replays outside a run.
+ if(state==='cutscene')return;
 if(portals.length){for(const p of portals){let pulse=Math.sin((p.pulse||0)*3)*3,appear=Math.min(1,(p.age||0)/.7),pop=1-Math.pow(1-appear,3),hovered=state==='portal'&&selectedPortal===p;ctx.save();ctx.globalAlpha=appear;ctx.translate(p.x,p.y);ctx.scale(.25+.75*pop,.25+.75*pop);ctx.rotate((p.pulse||0)*.25);ctx.strokeStyle=p.color;ctx.lineWidth=p.selected?4:3;ctx.shadowColor=p.color;ctx.shadowBlur=p.selected?24:hovered?12:0;ctx.globalAlpha=appear*(p.selected?.9:.55+.2*Math.sin((p.pulse||0)*3));ctx.beginPath();ctx.ellipse(0,0,p.r+8+pulse,p.r*.72+4+pulse*.4,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=appear;ctx.fillStyle='#10152b';ctx.beginPath();ctx.arc(0,0,p.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=p.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,p.r-3,0,Math.PI*2);ctx.stroke();ctx.rotate(-(p.pulse||0)*.25);
  ctx.shadowBlur=0;
  if(hovered){
