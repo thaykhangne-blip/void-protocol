@@ -8,7 +8,7 @@ import {drawPrismFrame} from './prismArt.js?v=2';
 import {drawCrimsonFrame} from './crimsonArt.js?v=5';
 import {drawNatureFrame} from './natureArt.js?v=2';
 import {drawFlashFrame} from './flashArt.js?v=3';
-import {paintAetherStrip} from './aetherArt.js?v=5';
+import {paintAetherStrip} from './aetherArt.js?v=6';
 
 // Cache horizontal strips so combat can select frames by source rectangle.
 export const frames = 8;

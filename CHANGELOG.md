@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Aether’s tilted disk
+
+- Aether’s pale yellow disk now sweeps diagonally across a black shadow. Fine strands curl around the edges, with bright highlights where the light bends. The four evolutions, gravity wells and Black Sun share the new angle and colors.
+
 ## v0.7.3 — 2026-12-30 — Aether’s black hole
 
 - Aether has a steady black center and a thin, bright rim. Gold gas flows through a tilted disk that bends above and below the shadow. The pulsing aura and expanding rings are gone.

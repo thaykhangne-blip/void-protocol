@@ -1,9 +1,9 @@
 import {drawAuralisCrest} from './auralisCore.js?v=5';
-import {aetherTilt} from './aetherArt.js?v=5';
+import {aetherTilt} from './aetherArt.js?v=6';
 import {drawEmberCrest} from './emberCrest.js';
 import {drawNatureCrest} from './natureArt.js?v=2';
 import {facet} from './gemArt.js';
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=25';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=26';
 
 const {sin,cos,PI}=Math;
 const tau=PI*2;
@@ -164,48 +164,44 @@ function crimsonCrest(g,tier,t){
  if(tier>=2)shard(g,0,30,23+tier*2,7,PI/2,wine,scarlet,ridge);
 }
 
-// Continue the projected disk behind the sprite. The near and far
-// sides share an axis but differ in brightness and direction of travel.
+// Extend the near and far limbs as one flattened orbit. The outer
+// folds follow the same inclination and two hot spots as the strip.
 function aetherCrest(g,tier,t){
  g.rotate(aetherTilt);
- const reach=[0,55,61,61,65][tier];
+ const reach=[0,55,61,61,66][tier];
  g.lineCap='round';
  for(const side of [-1,1]){
-  const bright=side<0,warp=tier===1?0:-side*(tier===4?5:3);
+  const bright=side<0;
   g.save();g.scale(side,1);
   if(tier>=2){
-   // The second tier adds a cooler, folded-over outer layer. The image
-   // below the disk is shorter than the one above it.
-   const height=tier>2?36:34;
-   g.beginPath();g.moveTo(0,-height);
-   g.bezierCurveTo(27,-height,23,-6,reach,warp);
-   g.bezierCurveTo(18,2,22,21,0,22);
-   g.fillStyle=bright?'#c15e1c5c':'#92462745';g.fill();
-   for(let i=0;i<3;i++){
-    const h=height-i*1.72;
+   const height=tier>=3?31:29;
+   for(let i=0;i<4;i++){
+    const h=height-i*1.35;
     g.beginPath();g.moveTo(0,-h);
-    g.bezierCurveTo(26,-h,23,-6+i,reach-i,warp);
-    g.strokeStyle=bright?'#ffb85d97':'#ef8c3d70';
-    g.lineWidth=i===1?1.5:.8;g.stroke();
+    g.bezierCurveTo(23,-h,18,-11,38,-7+i*.73);
+    g.strokeStyle=bright?'#eede8aaf':'#d7c7848c';
+    g.lineWidth=i===1?1.3:.7;g.stroke();
    }
   }
-  g.beginPath();g.moveTo(17,-8);
-  g.bezierCurveTo(32,-5,43,warp-6,reach,warp);
-  g.bezierCurveTo(44,warp+7,29,6,17,3);
-  g.fillStyle=bright?'#ee8f36b3':'#b755228a';g.fill();
-  for(let i=0;i<3;i++){
-   const y=i*2.2-2;
-   g.beginPath();g.moveTo(19,1+y);
-   g.bezierCurveTo(29,y,47,warp+y*1.5,reach,warp);
-   g.strokeStyle=bright?'#ffe29fc8':'#f7a34f9a';
-   g.lineWidth=i===1?2:.66;g.stroke();
+  // The cold outer lanes turn back on themselves, thinning at the tips.
+  for(let i=0;i<9;i++){
+   const end=reach-i*2.55,h=end*.147;
+   g.beginPath();g.moveTo(15,h-1);
+   g.bezierCurveTo(end*.68,h,end,h*.49,end,0);
+   g.bezierCurveTo(end,-h*.48,end*.68,-h+1,21,-h);
+   g.strokeStyle=bright?'#e4d78e40':'#b0a36235';
+   g.lineWidth=2;g.stroke();
+   g.strokeStyle=bright?'#fff5b643':'#ecda8033';
+   g.lineWidth=.64;g.stroke();
   }
-  for(let i=0;i<7;i++){
-   const a=t*side*1.23+i*tau/7;
-   const u=.5+.5*cos(a),x=28+(reach-28)*u;
-   const y=warp*u+sin(a)*2;
-   g.beginPath();g.moveTo(x-6*sin(a),y+.62*cos(a));g.lineTo(x,y);
-   g.strokeStyle=bright?'#fff9dccf':'#ffdc8bbd';g.lineWidth=.8;g.stroke();
+  // Short filaments sweep around the same ellipse, reversing along
+  // its return leg. No radius, transparency or brightness oscillation.
+  for(let i=0;i<9;i++){
+   const a=t*side*1.21+i*tau/9;
+   const r=reach-2-i%4*2.4;
+   const x=20+(r-20)*(.5+.5*cos(a)),y=sin(a)*r*.11;
+   g.beginPath();g.moveTo(x-5*sin(a),y+cos(a)*1.7);g.lineTo(x,y);
+   g.strokeStyle=bright?'#fff5bda6':'#eee09a7a';g.lineWidth=.72;g.stroke();
   }
   g.restore();
  }
@@ -220,19 +216,19 @@ function aetherCrest(g,tier,t){
    g.beginPath();g.moveTo(-w,20);g.lineTo(w,20);
    g.quadraticCurveTo(w*.27,35,0,tip);
    g.quadraticCurveTo(-w*.27,35,-w,20);
-   g.fillStyle=i===0?'#ff932f62':i===1?'#ffc352d4':'#fffdf4';g.fill();
+   g.fillStyle=i===0?'#c4b35d72':i===1?'#f2e79bd4':'#fffde2';g.fill();
   }
   if(tier===4){
    for(const dir of [-1,1]){
     g.beginPath();g.moveTo(dir*4,27);
     g.bezierCurveTo(dir*2,36,dir*.9,40,dir*1.6,57);
-    g.strokeStyle='#ffdf917a';g.lineWidth=.9;g.stroke();
+    g.strokeStyle='#f1e4887a';g.lineWidth=.9;g.stroke();
    }
   }
   for(let i=0;i<11;i++){
    const u=(t*.86+i*.618)%1;
    const y=26+(length-29)*u,x=sin(7*i+u*3)*width*(.85-u*.65);
-   g.fillStyle=i%3?'#ffd177ad':'#fff9d9';
+   g.fillStyle=i%3?'#efdf8bad':'#fffde2';
    g.fillRect(x,y,1,1+u*2);
   }
   g.restore();

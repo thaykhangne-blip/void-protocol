@@ -1,12 +1,12 @@
 import {drawDaybreakCast,drawFinaleWings} from './auralisWings.js?v=7';
 import {drawDaybreakGuard} from './daybreakFx.js?v=7';
 import {drawIceField,frostRadius,drawFrostStorm,drawFreeze,drawBloom,drawAccents} from './castArts.js?v=2';
-import {aetherTilt,aetherRadius} from './aetherArt.js?v=5';
+import {aetherTilt,aetherRadius} from './aetherArt.js?v=6';
 import {drawEmberCast} from './emberFx.js';
-import {drawPrismCast} from './prismFx.js?v=10';
+import {drawPrismCast} from './prismFx.js?v=11';
 import {drawCrimsonCast} from './crimsonFx.js?v=3';
-import {coreSpriteFrame} from './pixelSprites.js?v=25';
-import {coreSlots} from './coreMedia.js?v=34';
+import {coreSpriteFrame} from './pixelSprites.js?v=26';
+import {coreSlots} from './coreMedia.js?v=35';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.
@@ -213,7 +213,7 @@ function sparks(g,s,u,r,count,inward){
 // Draw the same lensed shadow as the pilot, aligned along the same disk.
 // The outer filaments orbit independently. Keep their far side behind the
 // opaque shadow, so the bright equator only passes in front once.
-const paleGold='#ffe79f';
+const paleGold='#f5ebac';
 function lensFrame(g,lens,r,t,alpha){
  const side=lens.height,frame=coreSpriteFrame(lens,t);
  const diameter=r*side/aetherRadius;
@@ -247,10 +247,10 @@ function horizon(g,s,r,t,alpha,streams){
   const a=t*(2.7-i*.135)+i*goldenAngle;
   const major=r*(2.16+i*.172),minor=major*(.084+i*.003);
   g.beginPath();g.ellipse(0,0,major,minor,0,a,a+.36+i*.043);
-  g.strokeStyle=i%3===0?'#fff6cd':'#edb461';g.lineWidth=i%3?1:1.6;
+  g.strokeStyle=i%3===0?'#fff6cd':'#cfc178';g.lineWidth=i%3?1:1.6;
   g.globalAlpha=alpha*(.68-i*.041);g.stroke();
   const x=Math.cos(a)*major,y=Math.sin(a)*minor;
-  g.fillStyle=i%3?'#ffd778':'#fffef2';g.fillRect(Math.round(x),Math.round(y),3,2);
+  g.fillStyle=i%3?'#e7da89':'#fffef2';g.fillRect(Math.round(x),Math.round(y),3,2);
  }
  g.restore();
  if(s.lens)lensFrame(g,s.lens,r,t,alpha);
@@ -268,7 +268,7 @@ function infall(g,t,outer,inner,count,opacity){
   for(let j=0;j<4;j++){
    const b=a-j*.013*speed,d=distance+j*age*1.5;
    g.globalAlpha=fade*(1-j*.24);
-   g.fillStyle=j?'#d5a258':'#fffbe0';
+   g.fillStyle=j?'#b6a967':'#fffbe0';
    g.fillRect(Math.round(Math.cos(b)*d),Math.round(Math.sin(b)*d),i%3?2:3,2);
   }
  }
@@ -283,7 +283,7 @@ function jets(g,t,r,length,alpha){
   const x=Math.sin(i*2.1)*(1+age*age*13);
   const y=(i%2?1:-1)*(r+age*length);
   g.globalAlpha=alpha*(1-age);
-  g.fillStyle=i%3?'#fff8c8':'#e7a94b';
+  g.fillStyle=i%3?'#fff8c8':'#d9ca73';
   g.fillRect(Math.round(x),Math.round(y),2,Math.ceil(length*.075));
  }
  g.restore();
@@ -329,13 +329,13 @@ function stasisMarks(g,fx,r,reduced){
   const a=tau*(i/40-.25),long=i%5===0;
   g.save();g.rotate(a);
   g.globalAlpha=i/40<left?.88:.2;
-  g.fillStyle=long?'#fffae1':'#f3b653';
+  g.fillStyle=long?'#fffae1':'#dace7d';
   g.fillRect(r-(long?11:6),-1,long?9:4,2);
   g.restore();
  }
  if(!reduced){
   const a=tau*(left-.25);
-  glint(g,Math.cos(a)*r,Math.sin(a)*r,4,'#ffdf87');
+  glint(g,Math.cos(a)*r,Math.sin(a)*r,4,'#e9df94');
  }
  g.restore();
 }
@@ -344,7 +344,7 @@ function wake(g,fx,d,t){
  g.save();g.rotate(Math.atan2(fx.vy,fx.vx));
  for(let i=0;i<30;i++){
   const u=(t*1.48+i*.618)%1,y=Math.sin(i*2.07+u*3)*d*(1-u*.6);
-  g.globalAlpha=(1-u)*.73;g.fillStyle=i%3?'#ffca68':'#fff9d3';
+  g.globalAlpha=(1-u)*.73;g.fillStyle=i%3?'#e0d484':'#fff9d3';
   g.fillRect(-Math.round(d+u*153),Math.round(y),4+Math.round(12*u),2);
  }
  g.restore();
@@ -367,7 +367,7 @@ function gravity(g,s,p,fx,t,reduced,transformed){
   if(reduced||shock>0){
    rim(g,reduced?r:reach,'#fffbd1',fx.ultimate?3:2,1-shock);
    if(!reduced&&s.lens){
-    rim(g,reach*.89,'#e9a755',1.5,(1-shock)*.78);
+    rim(g,reach*.89,'#d0bf71',1.5,(1-shock)*.78);
     jets(g,shock,0,reach,.8*(1-shock));
     g.save();g.rotate(aetherTilt);
     g.globalAlpha=1-shock;g.fillStyle='#ffecab';
