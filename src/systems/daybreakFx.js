@@ -46,39 +46,6 @@ export function drawDaybreakGuard(g,p,v){
  g.restore();
 }
 
-// Open a pair of feather fans in a waltzing arc. The gold tips travel
-// with the vane roots, then the smaller motes continue outward.
-export function drawDaybreakCast(g,s,v,u,scale,stamp){
- const reach=1-(1-u)**3,fade=clamp((1-u)*1.8);
- const span=(29+76*reach)*scale;
- g.save();
- g.globalAlpha*=fade;
- v.glow(g,'remielle',0,0,146*scale,124*scale,.37);
- for(let side=-1;side<=1;side+=2){
-  g.save();g.scale(side,1);
-  const a=.94-1.81*reach;
-  g.beginPath();
-  g.moveTo(12,7);
-  g.bezierCurveTo(span*.67,span*.43,span*.92,span*.28,span*cos(a),span*sin(a));
-  filament(g,pink,1.1,gold);
-  for(let i=0;i<8;i++){
-   const k=i/8,b=a+k*1.47;
-   const d=span*(.87-.39*k);
-   const x=d*cos(b),y=d*sin(b);
-   const size=(34-15*k)*scale*(1-.44*u);
-   pinion(g,x,y,b-.37-.35*k,size,size*.16,size*.1,i%3!==2);
-   if(i%2===0){
-    const drift=d+size+14*u;
-    stamp(g,s,true,drift*cos(b),drift*sin(b),(17-10*u)*scale,b+.81,.52);
-   }
-  }
-  shine(g,span*cos(a),span*sin(a),4*(1-u),gold);
-  g.restore();
- }
- stamp(g,s,false,0,0,(36+18*reach)*scale,.23*u,.36);
- g.restore();
-}
-
 // Anchor both ends to the actual strike. Draw a hairline at contact and
 // follow it with a feather whose shaft sweeps along the beam.
 export function drawPrismFlight(g,fx,v){

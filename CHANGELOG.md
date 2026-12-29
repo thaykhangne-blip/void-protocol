@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Auralis celestial wings
+
+- Daybreak Waltz now lifts a pair of pink and ivory wings from the shield. A gold arc of stars follows the wings as they unfold.
+- Radiant Finale carries the same crown through its wingbeat, with longer curved feathers and trails of starlight. Reduced motion keeps both casts in a steady pose.
+
 ## v0.7.3 — 2026-12-29 — Auralis and Daybreak Waltz
 
 - Auralis now carries a rose crystal beneath a bright gold halo. Evolving adds a second halo and another fan of feathers.

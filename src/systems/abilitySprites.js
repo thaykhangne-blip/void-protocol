@@ -1,5 +1,5 @@
-import {drawFinaleWings} from './auralisWings.js?v=2';
-import {drawDaybreakGuard,drawDaybreakCast} from './daybreakFx.js';
+import {drawDaybreakCast,drawFinaleWings} from './auralisWings.js?v=3';
+import {drawDaybreakGuard} from './daybreakFx.js?v=2';
 import {drawIceField,frostRadius,drawFrostStorm,drawFreeze,drawBloom,drawAccents} from './castArts.js?v=2';
 import {drawEmberCast} from './emberFx.js';
 import {drawPrismCast} from './prismFx.js?v=4';
@@ -545,7 +545,7 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
  const e=v.skillCast?(v.time-v.skillCast.start)/skillDuration:1;
  const q=v.ultimateCast?(v.time-v.ultimateCast.start)/ultimateDuration:1;
  const reduced=v.reduced;
- const wingScale=width&&height?Math.min(1,width/640,height/460):1;
+ const wingScale=width&&height?Math.min(1,width/672,height/480):1;
  const scale=width&&height?Math.min(1,Math.min(width,height)/530):1;
  g.save();
  g.imageSmoothingEnabled=false;
@@ -587,6 +587,8 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
    drawFinaleWings(g,s,v,stamp,0,wingScale);
    stamp(g,s,false,0,0,58,0,.58);
    g.restore();
+  }else if(id==='remielle'&&e<1){
+   drawDaybreakCast(g,s,v,e,scale,stamp);
   }else if(id==='nova'&&s.lens){
    if(cinematic)horizon(g,s,32*scale,0,1,7);
   }else if(cinematic||q<1||e<1){

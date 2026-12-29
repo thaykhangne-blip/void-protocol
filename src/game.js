@@ -1,6 +1,6 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and the files in src/systems/ or src/ui/ instead.
 
-import {drawPrismFlight} from './systems/daybreakFx.js';
+import {drawPrismFlight} from './systems/daybreakFx.js?v=2';
 import {drawIceBurst,drawIceStatus,frostRadius} from './systems/castArts.js?v=2';
 import {drawDash} from './systems/elementFx.js';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './systems/crimsonFx.js?v=3';
@@ -21,7 +21,7 @@ import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.j
 import {campaignTitan,advanceTitan} from './systems/titans.js?v=2';
 import {impactAngle,pushOnHit,stepImpact} from './systems/impact.js';
 import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=20';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=18';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=19';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=17';
@@ -120,6 +120,15 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-29",
+    "title": "Auralis celestial wings",
+    "changes": [
+      "Daybreak Waltz now lifts a pair of pink and ivory wings from the shield. A gold arc of stars follows the wings as they unfold.",
+      "Radiant Finale carries the same crown through its wingbeat, with longer curved feathers and trails of starlight. Reduced motion keeps both casts in a steady pose."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
     "title": "Auralis and Daybreak Waltz",
     "changes": [
       "Auralis now carries a rose crystal beneath a bright gold halo. Evolving adds a second halo and another fan of feathers.",
@@ -201,16 +210,6 @@ const PATCH_NOTES = [
       "Dash and E now show recharge progress. Nature can deploy a drone while its next charge refills. Q shows when it is casting.",
       "Updated the radar, vitals, objectives, boss alerts, combat stats and status effects. The Flight Manual explains the new marks.",
       "Extended the flight deck design to loading, core and world selection, equipment, shops, dialogue and menus. The new animations respect reduced motion."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Menu and scrolling improvements",
-    "changes": [
-      "Headings and Back buttons stay in place while the list scrolls underneath. Cards can no longer peek through the top of the panel.",
-      "Patch Notes now has a timeline. Illuminated dividers, rotating icon rings and light sweeps give menus a new look.",
-      "The new animations follow your device’s reduced motion setting."
     ]
   }
 ];
