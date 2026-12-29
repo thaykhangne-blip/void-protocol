@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Aether’s black hole
+
+- Aether has a steady black center and a thin, bright rim. Gold gas flows through a tilted disk that bends above and below the shadow. The pulsing aura and expanding rings are gone.
+- The four evolutions extend the disk, add a second layer of bent light and develop twin polar jets. Stasis, gravity wells and Black Sun share the new disk. Twin beams now emerge from behind the shadow.
+
 ## v0.7.3 — 2026-12-30 — Auralis, Aether and Survival performance
 
 - Auralis returns to her curved wings, rounded hourglass and floating halo, with deeper shadows and finer pixel highlights.

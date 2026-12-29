@@ -429,6 +429,15 @@ function drawFlightSky(wc,x,y,time){
  drawSectorSky(ctx,W,H,wc,stars,x,y,time);
 }
 
+function drawSkillBeam(fx,id,x,y,tx,ty){
+ const fade=Math.max(0,fx.life/fx.max);
+ if(!combatVisuals.beam(ctx,id,x,y,tx,ty,fade,fx.type!=='natureVine')){
+  ctx.save();ctx.strokeStyle=fx.color;ctx.globalAlpha=fade;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke();ctx.restore();
+ }
+ combatVisuals.streak(ctx,id,x,y,tx,ty,fade);
+}
+
 function draw(){
  if(state!=='worldselect')paintChart=null;
  const overPortal=state==='portal'&&!!hoveredPortal;
@@ -756,7 +765,10 @@ if(enemyShots.length){
  }
  ctx.restore();
 }
-drawParticleBatches(ctx,particles);for(const fx of skillFx){
+drawParticleBatches(ctx,particles);
+for(const fx of skillFx){
+ // Draw the beams before the pilot so the opaque shadow masks their origin.
+ if(fx.type==='aetherTwinBeam'){drawSkillBeam(fx,'nova',fx.x1,fx.y1,fx.x2,fx.y2);continue;}
  if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches);continue;}
  if(fx.type==='natureHeal'||fx.type==='aetherShockwave'){
  const u=1-fx.life/fx.max;
@@ -822,7 +834,7 @@ if((player.lightField||0)>0){ctx.save();const rank=player.lightField,rad=82+rank
  if(combatVisuals.drawShot(ctx,id,m.x,m.y,m.vx,m.vy,38,fade))continue;
  ctx.save();ctx.globalAlpha*=fade;ctx.translate(m.x,m.y);ctx.rotate(Math.atan2(m.vy,m.vx));ctx.fillStyle=m.color||'#ffb84d';ctx.shadowColor=m.color||'#ffb84d';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-3);ctx.lineTo(-2,0);ctx.lineTo(-5,3);ctx.closePath();ctx.fill();ctx.restore();}if(player){
  const target=portals.length?null:saveData.attackMode==='lmb'?movement.cursor:nearestTarget(['nature','flash','remielle','nova','elemental'].includes(core?.id)?CORE_TARGET_RANGE:Infinity);let aim=target?Math.atan2(target.y-player.y,target.x-player.x):Math.atan2(movement.headingY,movement.headingX),pulse=.5+.5*Math.sin(performance.now()*.009);ctx.save();ctx.translate(player.x,player.y);if(state==='portalTransition'&&portalTransition){const flight=Math.max(0,Math.min(1,portalTransition.elapsed/portalTransition.travelDuration)),ease=flight*flight*(3-2*flight),scale=1-.86*ease;ctx.scale(scale,scale);}const hpRatio=Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp))),shieldNow=currentShieldHp(),shieldRatio=Math.max(0,Math.min(1,shieldNow/Math.max(1,core?.id==='vengeance'?player.maxHp*1.5:(player.skillShieldMax||player.maxHp))));if(core?.id==='vengeance')drawBloodGuard(ctx,player,combatVisuals,visualRadius);
-else if(shieldNow>0&&core?.id!=='remielle'){ctx.save();ctx.globalAlpha=.3+.12*Math.sin(performance.now()*.009);ctx.strokeStyle='#8cecff';ctx.fillStyle='rgba(140,236,255,.08)';ctx.shadowColor='#72dfff';ctx.shadowBlur=20;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,player.r+12,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
+else if(shieldNow>0&&core?.id!=='remielle'){ctx.save();ctx.globalAlpha=core?.id==='nova' ? .3 : .3+.12*Math.sin(performance.now()*.009);ctx.strokeStyle='#8cecff';ctx.fillStyle='rgba(140,236,255,.08)';ctx.shadowColor='#72dfff';ctx.shadowBlur=20;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,player.r+12,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
 // This transform ends before the health bars, dash charges and portal UI.
 ctx.scale(CORE_ART_SCALE,CORE_ART_SCALE);
 if(!playerSprite&&core?.id!=='nova'){
@@ -836,12 +848,12 @@ if(core?.id==='nova'&&!enlarged&&(player.sideCannons||0)>0){
  // Each perk rank adds one emitter, placed at the edge where its beam exits.
  const emitterAngles=Array.from({length:emitterCount},(_,i)=>t*1.4+i*Math.PI*2/emitterCount);
  for(let i=0;i<emitterCount;i++){
-  const a=emitterAngles[i],rr=player.r+2.5,x=Math.cos(a)*rr,y=Math.sin(a)*rr,pulse=.5+.5*Math.sin(t*8+i*2.1);
+  const a=emitterAngles[i],rr=player.r+2.5,x=Math.cos(a)*rr,y=Math.sin(a)*rr;
   ctx.save();ctx.translate(x,y);
-  const glow=ctx.createRadialGradient(0,0,1,0,0,7+pulse*1.5);
+  const glow=ctx.createRadialGradient(0,0,1,0,0,7.5);
   glow.addColorStop(0,'rgba(255,255,255,.95)');glow.addColorStop(.28,'rgba(255,231,160,.72)');glow.addColorStop(.62,'rgba(255,190,92,.2)');glow.addColorStop(1,'rgba(255,190,92,0)');
-  ctx.globalCompositeOperation='lighter';ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,7+pulse*1.5,0,Math.PI*2);ctx.fill();
-  ctx.globalCompositeOperation='source-over';ctx.fillStyle='#02030a';ctx.strokeStyle='#ffe7a0';ctx.lineWidth=.8;ctx.shadowColor='#fff0ad';ctx.shadowBlur=5+pulse*4;
+  ctx.globalCompositeOperation='lighter';ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,7.5,0,Math.PI*2);ctx.fill();
+  ctx.globalCompositeOperation='source-over';ctx.fillStyle='#02030a';ctx.strokeStyle='#ffe7a0';ctx.lineWidth=.8;ctx.shadowColor='#fff0ad';ctx.shadowBlur=6;
   ctx.beginPath();ctx.arc(0,0,2.6,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,246,205,.95)';ctx.lineWidth=.65;ctx.beginPath();ctx.ellipse(0,0,4.2,1.5,t*.8+i,0,Math.PI*2);ctx.stroke();
   ctx.restore();
@@ -915,15 +927,8 @@ if(state==='collapse'&&blackHole){ctx.save();ctx.textAlign='center';if(blackHole
 // Nature vine attack visuals and binding coils.
 for(const fx of skillFx){
  if(fx.type==='lightLance'){drawPrismFlight(ctx,fx,combatVisuals);continue;}
- if(fx.type==='aetherTwinBeam'||fx.type==='natureRay'||fx.type==='natureVine'){
-  const nova=fx.type==='aetherTwinBeam',id=nova?'nova':'nature';
-  const x=nova?fx.x1:fx.x,y=nova?fx.y1:fx.y,tx=nova?fx.x2:fx.tx,ty=nova?fx.y2:fx.ty;
-  const fade=Math.max(0,fx.life/fx.max);
-  if(!combatVisuals.beam(ctx,id,x,y,tx,ty,fade,nova||fx.type==='natureRay')){
-   ctx.save();ctx.strokeStyle=fx.color;ctx.globalAlpha=fade;ctx.lineWidth=2;
-   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke();ctx.restore();
-  }
-  combatVisuals.streak(ctx,id,x,y,tx,ty,fade);
+ if(fx.type==='natureRay'||fx.type==='natureVine'){
+  drawSkillBeam(fx,'nature',fx.x,fx.y,fx.tx,fx.ty);
  }else if(fx.type==='vineLeaf'){ctx.save();ctx.globalAlpha=Math.min(1,fx.life/fx.max);ctx.translate(fx.x,fx.y);ctx.rotate(performance.now()*.006);ctx.fillStyle='#70e58a';ctx.shadowColor='#70e58a';ctx.shadowBlur=7;ctx.beginPath();ctx.ellipse(0,0,3,7,.6,0,Math.PI*2);ctx.fill();ctx.restore();}}
 // Side Cannons are represented visually as small companion stars matching the selected core.
 if(player&&core&&(player.sideCannons||0)>0&&['playing','paused','portal','collapse','levelup','upgrade'].includes(state)){

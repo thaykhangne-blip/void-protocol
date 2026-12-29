@@ -1,8 +1,8 @@
 import {featherGlow} from './auralisLight.js?v=3';
 import {drawCoreLight,drawWake,drawConduit} from './elementFx.js?v=2';
-import {drawPrismShot,drawPrismImpact} from './prismFx.js?v=9';
+import {drawPrismShot,drawPrismImpact} from './prismFx.js?v=10';
 import {drawCrimsonBlade} from './crimsonFx.js?v=3';
-import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=24';
+import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=25';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal, aiming=false){
@@ -35,7 +35,6 @@ function angleFor(id,t){
   case 'nature':return .13*Math.sin(t*2.4);
   case 'elemental':return .15*Math.sin(t*1.7);
   case 'remielle':return .06*Math.sin(t*3.2);
-  case 'nova':return .05*Math.sin(t*1.4);
   default:return .08*Math.sin(t*3.6);
  }
 }
@@ -292,7 +291,9 @@ export class CombatVisuals {
    const light=this.reduced ? .28 : .32+.05*Math.sin(t*3)+Math.min(.2,this.kick*.2);
    this.glow(ctx,'remielle',0,0,3.7*radius,3.3*radius,light);
   }
-  if(!this.reduced){
+  // Aether's disk and jets share one fixed axis. Its gas carries the
+  // motion, so neither aim nor cast recoil should scale the shadow.
+  if(!this.reduced&&core.id!=='nova'){
    const energy=this.kick+(dashing ? .64 : 0);
    drawCoreLight(ctx,core.id,radius,t,this.speed,energy);
    const flutter=core.id==='flash'?7:core.id==='ember'?5:3;

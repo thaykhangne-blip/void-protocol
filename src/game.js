@@ -12,25 +12,25 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './systems/orbitalScenery.js?v=6';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=5';
-import {createIconSet} from './ui/icons.js?v=24';
+import {createIconSet} from './ui/icons.js?v=25';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=3';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=33';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=22';
-import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=19';
-import {drawPrismAllies} from './systems/prismFx.js?v=9';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=34';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=23';
+import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=20';
+import {drawPrismAllies} from './systems/prismFx.js?v=10';
 import {paintSprite,spriteLost} from './systems/spriteCache.js';
 import {buildFleetArt,flashHull,paleHull} from './systems/enemyArt.js?v=4';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.js';
 import {campaignTitan,advanceTitan} from './systems/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=1';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=27';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=26';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=28';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=27';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=24';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=25';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=5';
 import { worlds, tutorialWorld, terminus, restoreCampaign } from './data/worlds.js?v=5';
 import { cores, elements } from './data/cores.js?v=4';
@@ -133,6 +133,15 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-30",
+    "title": "Aether’s black hole",
+    "changes": [
+      "Aether has a steady black center and a thin, bright rim. Gold gas flows through a tilted disk that bends above and below the shadow. The pulsing aura and expanding rings are gone.",
+      "The four evolutions extend the disk, add a second layer of bent light and develop twin polar jets. Stasis, gravity wells and Black Sun share the new disk. Twin beams now emerge from behind the shadow."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-30",
     "title": "Auralis, Aether and Survival performance",
     "changes": [
       "Auralis returns to her curved wings, rounded hourglass and floating halo, with deeper shadows and finer pixel highlights.",
@@ -219,15 +228,6 @@ const PATCH_NOTES = [
       "Ember grows twin flame blades at level 5 and phoenix wings at level 10. A molten center and sun crown appear at level 15. At level 20, a second fan of feathers, a blazing tail and orbiting sun fragments complete the phoenix.",
       "Each core now has four distinct visual stages in the loadout and in combat. Crimson still changes with exclusive perks. Reduced motion keeps each silhouette visible.",
       "All 33 Void Weapons and four companions have new pixel artwork. Preview their orbit trails and auras in the loadout."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Weapon and companion loadouts",
-    "changes": [
-      "Browse weapons and companions in the same orbital view as your core. Open the weapon grid to jump to any owned weapon and see its rarity, copies and refinement rank.",
-      "Check whether a signature passive works on the selected core and see which core will give up a weapon before moving it. Compare companion roles and all three abilities before equipping one."
     ]
   }
 ];
@@ -3808,6 +3808,7 @@ function selectCore(index,animate=true){selected=(index+cores.length)%cores.leng
  dismissTooltips();
  modal.style.setProperty('--core-accent',c.color);
  modal.dataset.selectedCore=String(selected);
+ modal.classList.toggle('aether-gallery',c.id==='nova');
  const portrait=coreMedia.art?.get(c.id)?.portrait;
  const glyph=$('coreHoloGlyph');
  glyph.replaceChildren(portrait||c.glyph);
@@ -5195,6 +5196,15 @@ function drawFlightSky(wc,x,y,time){
  drawSectorSky(ctx,W,H,wc,stars,x,y,time);
 }
 
+function drawSkillBeam(fx,id,x,y,tx,ty){
+ const fade=Math.max(0,fx.life/fx.max);
+ if(!combatVisuals.beam(ctx,id,x,y,tx,ty,fade,fx.type!=='natureVine')){
+  ctx.save();ctx.strokeStyle=fx.color;ctx.globalAlpha=fade;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke();ctx.restore();
+ }
+ combatVisuals.streak(ctx,id,x,y,tx,ty,fade);
+}
+
 function draw(){
  if(state!=='worldselect')paintChart=null;
  const overPortal=state==='portal'&&!!hoveredPortal;
@@ -5522,7 +5532,10 @@ if(enemyShots.length){
  }
  ctx.restore();
 }
-drawParticleBatches(ctx,particles);for(const fx of skillFx){
+drawParticleBatches(ctx,particles);
+for(const fx of skillFx){
+ // Draw the beams before the pilot so the opaque shadow masks their origin.
+ if(fx.type==='aetherTwinBeam'){drawSkillBeam(fx,'nova',fx.x1,fx.y1,fx.x2,fx.y2);continue;}
  if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches);continue;}
  if(fx.type==='natureHeal'||fx.type==='aetherShockwave'){
  const u=1-fx.life/fx.max;
@@ -5588,7 +5601,7 @@ if((player.lightField||0)>0){ctx.save();const rank=player.lightField,rad=82+rank
  if(combatVisuals.drawShot(ctx,id,m.x,m.y,m.vx,m.vy,38,fade))continue;
  ctx.save();ctx.globalAlpha*=fade;ctx.translate(m.x,m.y);ctx.rotate(Math.atan2(m.vy,m.vx));ctx.fillStyle=m.color||'#ffb84d';ctx.shadowColor=m.color||'#ffb84d';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-3);ctx.lineTo(-2,0);ctx.lineTo(-5,3);ctx.closePath();ctx.fill();ctx.restore();}if(player){
  const target=portals.length?null:saveData.attackMode==='lmb'?movement.cursor:nearestTarget(['nature','flash','remielle','nova','elemental'].includes(core?.id)?CORE_TARGET_RANGE:Infinity);let aim=target?Math.atan2(target.y-player.y,target.x-player.x):Math.atan2(movement.headingY,movement.headingX),pulse=.5+.5*Math.sin(performance.now()*.009);ctx.save();ctx.translate(player.x,player.y);if(state==='portalTransition'&&portalTransition){const flight=Math.max(0,Math.min(1,portalTransition.elapsed/portalTransition.travelDuration)),ease=flight*flight*(3-2*flight),scale=1-.86*ease;ctx.scale(scale,scale);}const hpRatio=Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp))),shieldNow=currentShieldHp(),shieldRatio=Math.max(0,Math.min(1,shieldNow/Math.max(1,core?.id==='vengeance'?player.maxHp*1.5:(player.skillShieldMax||player.maxHp))));if(core?.id==='vengeance')drawBloodGuard(ctx,player,combatVisuals,visualRadius);
-else if(shieldNow>0&&core?.id!=='remielle'){ctx.save();ctx.globalAlpha=.3+.12*Math.sin(performance.now()*.009);ctx.strokeStyle='#8cecff';ctx.fillStyle='rgba(140,236,255,.08)';ctx.shadowColor='#72dfff';ctx.shadowBlur=20;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,player.r+12,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
+else if(shieldNow>0&&core?.id!=='remielle'){ctx.save();ctx.globalAlpha=core?.id==='nova' ? .3 : .3+.12*Math.sin(performance.now()*.009);ctx.strokeStyle='#8cecff';ctx.fillStyle='rgba(140,236,255,.08)';ctx.shadowColor='#72dfff';ctx.shadowBlur=20;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,player.r+12,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
 // This transform ends before the health bars, dash charges and portal UI.
 ctx.scale(CORE_ART_SCALE,CORE_ART_SCALE);
 if(!playerSprite&&core?.id!=='nova'){
@@ -5602,12 +5615,12 @@ if(core?.id==='nova'&&!enlarged&&(player.sideCannons||0)>0){
  // Each perk rank adds one emitter, placed at the edge where its beam exits.
  const emitterAngles=Array.from({length:emitterCount},(_,i)=>t*1.4+i*Math.PI*2/emitterCount);
  for(let i=0;i<emitterCount;i++){
-  const a=emitterAngles[i],rr=player.r+2.5,x=Math.cos(a)*rr,y=Math.sin(a)*rr,pulse=.5+.5*Math.sin(t*8+i*2.1);
+  const a=emitterAngles[i],rr=player.r+2.5,x=Math.cos(a)*rr,y=Math.sin(a)*rr;
   ctx.save();ctx.translate(x,y);
-  const glow=ctx.createRadialGradient(0,0,1,0,0,7+pulse*1.5);
+  const glow=ctx.createRadialGradient(0,0,1,0,0,7.5);
   glow.addColorStop(0,'rgba(255,255,255,.95)');glow.addColorStop(.28,'rgba(255,231,160,.72)');glow.addColorStop(.62,'rgba(255,190,92,.2)');glow.addColorStop(1,'rgba(255,190,92,0)');
-  ctx.globalCompositeOperation='lighter';ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,7+pulse*1.5,0,Math.PI*2);ctx.fill();
-  ctx.globalCompositeOperation='source-over';ctx.fillStyle='#02030a';ctx.strokeStyle='#ffe7a0';ctx.lineWidth=.8;ctx.shadowColor='#fff0ad';ctx.shadowBlur=5+pulse*4;
+  ctx.globalCompositeOperation='lighter';ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,7.5,0,Math.PI*2);ctx.fill();
+  ctx.globalCompositeOperation='source-over';ctx.fillStyle='#02030a';ctx.strokeStyle='#ffe7a0';ctx.lineWidth=.8;ctx.shadowColor='#fff0ad';ctx.shadowBlur=6;
   ctx.beginPath();ctx.arc(0,0,2.6,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,246,205,.95)';ctx.lineWidth=.65;ctx.beginPath();ctx.ellipse(0,0,4.2,1.5,t*.8+i,0,Math.PI*2);ctx.stroke();
   ctx.restore();
@@ -5681,15 +5694,8 @@ if(state==='collapse'&&blackHole){ctx.save();ctx.textAlign='center';if(blackHole
 // Nature vine attack visuals and binding coils.
 for(const fx of skillFx){
  if(fx.type==='lightLance'){drawPrismFlight(ctx,fx,combatVisuals);continue;}
- if(fx.type==='aetherTwinBeam'||fx.type==='natureRay'||fx.type==='natureVine'){
-  const nova=fx.type==='aetherTwinBeam',id=nova?'nova':'nature';
-  const x=nova?fx.x1:fx.x,y=nova?fx.y1:fx.y,tx=nova?fx.x2:fx.tx,ty=nova?fx.y2:fx.ty;
-  const fade=Math.max(0,fx.life/fx.max);
-  if(!combatVisuals.beam(ctx,id,x,y,tx,ty,fade,nova||fx.type==='natureRay')){
-   ctx.save();ctx.strokeStyle=fx.color;ctx.globalAlpha=fade;ctx.lineWidth=2;
-   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke();ctx.restore();
-  }
-  combatVisuals.streak(ctx,id,x,y,tx,ty,fade);
+ if(fx.type==='natureRay'||fx.type==='natureVine'){
+  drawSkillBeam(fx,'nature',fx.x,fx.y,fx.tx,fx.ty);
  }else if(fx.type==='vineLeaf'){ctx.save();ctx.globalAlpha=Math.min(1,fx.life/fx.max);ctx.translate(fx.x,fx.y);ctx.rotate(performance.now()*.006);ctx.fillStyle='#70e58a';ctx.shadowColor='#70e58a';ctx.shadowBlur=7;ctx.beginPath();ctx.ellipse(0,0,3,7,.6,0,Math.PI*2);ctx.fill();ctx.restore();}}
 // Side Cannons are represented visually as small companion stars matching the selected core.
 if(player&&core&&(player.sideCannons||0)>0&&['playing','paused','portal','collapse','levelup','upgrade'].includes(state)){

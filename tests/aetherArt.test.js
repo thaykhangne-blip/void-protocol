@@ -17,7 +17,7 @@ function render(evolved){
 
 const strips=[render(false),render(true)];
 test('Aether keeps an opaque shadow, a sloping gold ribbon and animated filaments at both tiers',()=>{
- for(const pixel of strips){
+ for(const [tier,pixel] of strips.entries()){
   const phases=new Set();
   for(let frame=0;frame<frames;frame++){
    const dark=pixel(frame,64,54);
@@ -28,7 +28,9 @@ test('Aether keeps an opaque shadow, a sloping gold ribbon and animated filament
    assert.ok(ribbon[0]>200&&ribbon[1]>150&&ribbon[2]<ribbon[0]);
    assert.ok(pixel(frame,19,72)[0]>pixel(frame,19,55)[0]);
    assert.ok(pixel(frame,109,59)[0]>pixel(frame,109,73)[0]);
-   phases.add([50,61,73,83].map(x=>pixel(frame,x,67).join()).join());
+   // Follow the narrow, tilted front of the disk across the shadow.
+   const y=tier?67:66.5;
+   phases.add([26,45,61,73,83,101].map(x=>pixel(frame,x,Math.round(y-.136*(x-64))).join()).join());
   }
   assert.equal(phases.size,frames);
  }
@@ -37,28 +39,38 @@ test('Aether keeps an opaque shadow, a sloping gold ribbon and animated filament
  assert.ok(strips[1](0,64,42)[0]<40);
 });
 
-test('a ring travels outward once above and below the disk, then fades before the reset',()=>{
- for(const [tier,pixel] of strips.entries())for(const side of [-1,1]){
-  const radius=tier?23:21;
-  let previous=0;
-  // The lower image is compressed. Sample successive bands outside the rim.
-  for(const distance of (side<0?[5,9,13,16]:[4,7,9,12])){
-   const curve=Array.from({length:frames},(_,frame)=>{
-    let brightness=0;
-    for(let x=61;x<=66;x++)for(let d=-1;d<=1;d++){
-     const rgba=pixel(frame,x,64+side*(radius+distance+d));
-     brightness+=rgba[1]*rgba[3]/255;
+test('the shadow, rim and outer silhouette stay fixed as the disk turns',()=>{
+ for(const [tier,pixel] of strips.entries()){
+  const rimY=tier?40:42;
+  const rim=pixel(0,64,rimY)[1];
+  let changed=0;
+  for(let f=1;f<frames;f++){
+   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    if(pixel(f,x,y)[3]!==pixel(0,x,y)[3])changed++;
+   }
+   assert.deepEqual(pixel(f,64,54),pixel(0,64,54));
+   assert.ok(Math.abs(pixel(f,64,rimY)[1]-rim)<3);
+  }
+  assert.equal(changed,0,'no expanding or fading halo');
+ }
+});
+
+test('the upper image bends higher and the approaching side stays brighter',()=>{
+ for(const pixel of strips){
+  for(let f=0;f<frames;f++){
+   let left=0,right=0,top=size,bottom=0;
+   for(let y=0;y<size;y++){
+    const a=pixel(f,31,y),b=pixel(f,96,y);
+    left+=a[1]*a[3];
+    right+=b[1]*b[3];
+    if(pixel(f,64,y)[3]>48){
+     top=Math.min(top,y);
+     bottom=y;
     }
-    return brightness/18;
-   });
-   const peak=curve.indexOf(Math.max(...curve));
-   const range=curve[peak]-curve[0];
-   assert.ok(peak>previous&&range>50);
-   assert.ok(Math.abs(curve.at(-1)-curve[0])<range*.1);
-   // Each band lights only once. A contracting ring crosses it twice.
-   const lit=curve.map(v=>v>curve[0]+range*.5);
-   assert.equal(lit.filter((on,i)=>on&&!lit[i-1]).length,1);
-   previous=peak;
+   }
+   assert.ok(63-top>bottom-64);
+   assert.ok(left>1.5*right);
+   assert.equal(pixel(f,64,14)[3],0);
   }
  }
 });

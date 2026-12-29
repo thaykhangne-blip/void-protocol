@@ -173,6 +173,26 @@ test('Ember renders the damage radius including relic bonuses for the whole skil
  assert.equal(rings.length,2);
 });
 
+test('Aether animates the disk without an aura, banking or a change in shadow size',()=>{
+ const {v,g,ops}=combatFixture();
+ const sheet={width:128*32,height:128};
+ function paint(dashing){
+  ops.length=0;
+  v.drawBody(g,sheet,{id:'nova'},20,dashing);
+  assert.deepEqual(ops.map(([op])=>op),['save','drawImage','restore']);
+  const [,image,frame,...rest]=ops[1];
+  assert.equal(image,sheet);
+  assert.deepEqual(rest,[0,128,128,-20,-20,40,40]);
+  return frame;
+ }
+ const start=paint(false);
+ v.cast('nova',player);
+ v.advance(.13,{x:12,y:18},false);
+ assert.notEqual(paint(true),start);
+ v.advance(.1,player,true);
+ assert.equal(paint(false),0);
+});
+
 test('Aether keeps the capture boundary accurate as the disk grows and motion is reduced',()=>{
  const sprites=buildAbilitySprites(cores,{});
  const v=new CombatVisuals(null);
