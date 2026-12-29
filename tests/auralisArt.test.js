@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCrystalSprites,drawLightCrystals,drawFinaleCharge} from '../src/systems/auralisArt.js';
+import {buildAbilitySprites,drawAbilities} from '../src/systems/abilitySprites.js';
 
 const sprites={drop:{},finale:{},tail:{}};
 const player=Object.freeze({x:300,y:200});
@@ -85,4 +86,83 @@ test('missed crystals keep their flight trail while fading instead of showing th
  assert.deepEqual(moving.images,[sprites.tail,sprites.drop]);
  assert.equal(moving.arcs.length,0);
  assert.deepEqual(render([missed],true).images,[sprites.drop]);
+});
+
+function wingFixture(reduced=false){
+ const ops=[],paths=[],saves=[];
+ const art=buildAbilitySprites([{id:'remielle',color:'#ff9ed8'}],{});
+ const v={reduced,time:0,glow(){}};
+ const brush=new Proxy({},{
+  get(obj,key){
+   if(key==='createLinearGradient')return ()=>({addColorStop(){}});
+   return obj[key]??((...args)=>{
+    assert.ok(args.every(Number.isFinite));
+    paths.push([key,...args]);
+   });
+  }
+ });
+ const layer={getContext:()=>brush};
+ let allocations=0;
+ const ctx=new Proxy({
+  globalAlpha:1,canvas:{ownerDocument:{createElement(tag){
+   assert.equal(tag,'canvas');
+   allocations++;
+   return layer;
+  }}},
+  save(){saves.push(this.globalAlpha);},
+  restore(){this.globalAlpha=saves.pop();}
+ },{get(obj,key){return obj[key]??((...args)=>ops.push([key,...args]));}});
+ function paint(charge=null,width=960){
+  ops.length=paths.length=0;
+  drawAbilities(ctx,art,'remielle',player,v,charge,[],width,540);
+  assert.equal(saves.length,0);
+  assert.equal(ctx.globalAlpha,1);
+  assert.ok(allocations<=1);
+  return ops.filter(([k,image])=>k==='drawImage'&&image===layer).length;
+ }
+ return {paint,ops,paths,v};
+}
+
+test('Finale articulates the primaries, mirrors one wing and carries the raised pose through release',()=>{
+ const {paint,ops,paths,v}=wingFixture();
+ v.skillCast={start:0};
+ v.time=.3;
+ assert.equal(paint(),0,'Daybreak Waltz retains its own effect');
+ v.skillCast=null;
+ const charge={timer:.7,duration:1.7};
+ assert.equal(paint(charge),2);
+ assert.ok(ops.some(([op,x,y])=>op==='scale'&&x===-1&&y===1));
+ const feathers=()=>paths.filter(([op])=>op==='bezierCurveTo');
+ const rising=feathers();
+ assert.ok(rising.length>30);
+ assert.equal(paint(charge),2);
+ assert.equal(paths.length,0,'pausing keeps the last pose');
+ assert.equal(paint({...charge,timer:0}),2);
+ const raised=feathers();
+ assert.notDeepEqual(raised,rising);
+ v.ultimateCast={start:v.time,x:267,y:205,range:360};
+ assert.equal(paint(),2);
+ assert.equal(paths.length,0,'the first release pose matches the end of the charge');
+ assert.ok(ops.some(([op,x,y])=>op==='translate'&&x===-33&&y===5));
+ v.time+=.42;
+ assert.equal(paint(),2);
+ assert.notDeepEqual(feathers(),raised);
+ v.time+=1;
+ assert.equal(paint(),0);
+});
+
+test('Finale scales the same pose for narrow arenas and holds still with reduced motion',()=>{
+ const {paint,ops,paths,v}=wingFixture(true);
+ const scale=()=>ops.find(([op,x,y])=>op==='scale'&&x===y)[1];
+ assert.equal(paint({timer:1.4,duration:1.7}),2);
+ const wide=scale();
+ assert.equal(paint({timer:.4,duration:1.7},320),2);
+ assert.equal(scale(),wide*.5);
+ assert.equal(paths.length,0);
+ v.ultimateCast={start:0,x:300,y:200,range:380};
+ v.time=.85;
+ assert.equal(paint(),2);
+ assert.equal(paths.length,0);
+ v.ultimateCast=null;
+ assert.equal(paint(),0);
 });
