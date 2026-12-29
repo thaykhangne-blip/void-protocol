@@ -17,7 +17,7 @@ const script=[
  fragment('trainingRun','trainingAction','tickTraining'),
  fragment('rendering','drawReadyMark','drawDashChargeDiamonds'),
  source('combatHud'),
- 'this.view={hud,readyAt};'
+ 'this.view={hud,readyAt,bossRows};'
 ].join('\n');
 
 function element(){
@@ -32,8 +32,18 @@ function element(){
 
 function createHud(){
  const sounds=[];
+ function bossHost(){
+  const host=element(),attrs=new Map();
+  host.querySelector=()=>({
+   ...element(),firstElementChild:{},lastElementChild:{firstElementChild:element()},
+   setAttribute:(key,value)=>attrs.set(key,value),getAttribute:key=>attrs.get(key)
+  });
+  return host;
+ }
  const game={
-  $:()=>element(),icon:()=>'',abilityIcon:(id,index)=>id+index,matchMedia:()=>({matches:false}),
+  $:id=>['bossOne','bossTwo'].includes(id)?bossHost():element(),icon:()=>'',abilityIcon:(id,index)=>id+index,matchMedia:()=>({matches:false}),
+  enemies:[],blackHole:null,roomType:'singularity',roomTime:0,survival:null,performance:{now:()=>1000},
+  world:()=>({boss:'ASHEN SINGULARITY'}),ELEMENTAL_EFFECT_MARKS:{FIRE:{},FROST:{}},
   roomCombatStats:{},player:{dashCharges:1},state:'playing',core:cores[0],combatVisuals:{time:0},
   energy:0,dashCooldown:0,natureDrones:[],ultimateCinematic:null,skillFx:[],drills:[],drill:null,sfx:key=>sounds.push(key)
  };
@@ -146,4 +156,129 @@ test('hull marks settle beside the bar and stay still with reduced motion',()=>{
  game.state='paused';
  game.drawReadyMark(100,0,1,0,'gold');
  assert.deepEqual(positions,[90,96,96]);
+});
+
+test('miniboss HUD ignores ordinary wells and wardens, and clears on death or pause',()=>{
+ const {game,hud,bossRows:[row]}=createHud();
+ game.blackHole={hp:350,maxHp:350,elite:true};
+ game.enemies=[{role:'warden',hp:100,maxHp:100}];
+ game.renderBossStatus();
+ assert.equal(hud.bossStatus.hidden,true);
+ game.roomType='miniboss';
+ const boss={isMiniBoss:true,type:'CRYO WARDEN',hp:250.1,maxHp:1000,shieldHp:80,shieldMax:200};
+ game.enemies.push(boss);
+ game.renderBossStatus();
+ assert.equal(hud.bossStatus.hidden,false);
+ assert.equal(row.name.textContent,boss.type);
+ assert.equal(row.hp.textContent,'251 / 1,000 HP');
+ assert.equal(row.fill.style.width,'25%');
+ assert.equal(row.meter.getAttribute('aria-label'),'CRYO WARDEN health');
+ assert.equal(row.shield.firstElementChild.textContent,'Shield 80');
+ assert.equal(row.shield.lastElementChild.firstElementChild.style.width,'40%');
+ assert.equal(row.buffs.textContent,'');
+ boss.shieldHp=0;
+ game.renderBossStatus();
+ assert.equal(row.shield.hidden,true);
+ Object.assign(game,{state:'paused',renderFieldMarket(){},movement:{clear(){}},c:{}});
+ game.renderHud();
+ assert.equal(hud.bossStatus.hidden,true);
+ game.state='playing';
+ game.renderBossStatus();
+ assert.equal(hud.bossStatus.hidden,false);
+ boss.hp=0;
+ game.renderBossStatus();
+ assert.equal(hud.bossStatus.hidden,true);
+});
+
+test('a final boss shows guard, break, shield bypass and recovery independently',()=>{
+ const {game,bossRows:[row]}=createHud();
+ game.roomType='finalboss';
+ const well=game.blackHole={isFinalBoss:true,bossPhase:1,hp:1800,maxHp:2000,breakMaxHp:500,breakHp:300};
+ game.renderBossStatus();
+ assert.equal(row.name.textContent,'ASHEN SINGULARITY');
+ assert.equal(row.phase.textContent,'Phase 1');
+ assert.equal(row.guard.hidden,true);
+ Object.assign(well,{bossPhase:2,hp:900,shieldHp:500,shieldMax:1000});
+ game.renderBossStatus();
+ assert.equal(row.guard.hidden,false);
+ assert.equal(row.guard.lastElementChild.firstElementChild.style.width,'60%');
+ assert.match(row.buffs.textContent,/80%/);
+ Object.assign(well,{breakStun:3.4,stunned:3.4,breakHp:0});
+ game.renderBossStatus();
+ assert.equal(row.guard.hidden,true);
+ assert.equal(row.buffs.textContent,'');
+ assert.equal(row.debuffs.textContent,'Guard broken 4s');
+ assert.equal(row.shield.firstElementChild.textContent,'Shield bypassed 500');
+ Object.assign(well,{breakStun:0,stunned:0,breakHp:500});
+ game.renderBossStatus();
+ assert.equal(row.guard.hidden,false);
+ assert.equal(row.shield.firstElementChild.textContent,'Shield 500');
+ assert.equal(row.debuffs.textContent,'');
+});
+
+test('the Hollow Sun shows jet states in place of a normal phase-two guard',()=>{
+ const {game,hud,bossRows:[row]}=createHud();
+ game.roomType='finalboss';
+ game.world=()=>({boss:'THE HOLLOW SUN'});
+ const sun=game.blackHole={isFinalBoss:true,hollowSun:true,bossPhase:2,hp:240,maxHp:600,breakMaxHp:200,jet:{age:.5,warning:1.55}};
+ game.renderBossStatus();
+ assert.equal(row.guard.hidden,true);
+ assert.equal(row.buffs.textContent,'Charging jets');
+ sun.jet.age=2;
+ sun.bossPhase=3;
+ game.renderBossStatus();
+ assert.equal(row.buffs.textContent,'Twin jets');
+ assert.equal(row.phase.textContent,'Phase 3');
+ sun.inactive=true;
+ game.renderBossStatus();
+ assert.equal(hud.bossStatus.hidden,true);
+});
+
+test('Survival supports two bosses, a separate spawn countdown and promotion of the survivor',()=>{
+ const {game,hud,bossRows:[first,second]}=createHud();
+ game.survival={nextBoss:210};
+ game.roomTime=206.8;
+ const a={isMiniBoss:true,type:'SIEGE CRAB',hp:50,maxHp:100,burn:2.4,burnStacks:3,shieldHp:40,shieldMax:50};
+ const b={isMiniBoss:true,type:'RIFT REAPER',hp:95,maxHp:100};
+ game.enemies=[a];
+ game.renderBossStatus();
+ assert.equal(hud.bossAlert.textContent,'BOSS IN 4s');
+ assert.equal(hud.bossAlert.hidden,false);
+ assert.equal(first.buffs.textContent,'Rage');
+ assert.equal(first.debuffs.textContent,'Burn ×3 3s');
+ game.enemies.push(b);
+ game.renderBossStatus();
+ assert.equal(hud.bossAlert.hidden,true);
+ assert.equal(second.host.hidden,false);
+ assert.equal(second.name.textContent,b.type);
+ a.hp=0;
+ game.renderBossStatus();
+ assert.equal(first.name.textContent,b.type);
+ assert.equal(first.buffs.textContent,'');
+ assert.equal(first.debuffs.textContent,'');
+ assert.equal(first.shield.hidden,true);
+ assert.equal(second.host.hidden,true);
+ game.drill={id:'attack'};
+ game.renderBossStatus();
+ assert.equal(hud.bossAlert.hidden,true);
+ assert.equal(hud.bossStatus.hidden,true);
+});
+
+test('timed, stacked and timestamped boss effects follow their actual combat fields',()=>{
+ const {game,bossRows:[row]}=createHud();
+ game.roomType='miniboss';
+ const boss={type:'IRON WYRM',titan:true,isMiniBoss:true,hp:40,maxHp:100,bleedDuration:1,bleedStacks:2,
+  elementalEffects:{FIRE:3,FROST:0},frozen:.5,echoMarkUntil:1800,companionDeathMarkUntil:900,
+  flashUltVulnerabilityUntil:2300,aetherRendStacks:6,lumineTimer:1.9,lumineStacks:3};
+ game.enemies=[boss];
+ game.renderBossStatus();
+ assert.equal(row.buffs.textContent,'Rage');
+ for(const label of ['Frozen 1s','Bleed ×2 1s','Rend ×6','Lumine ×3 2s','Echo 1s','Ult exposed 2s','Marks FIRE']){
+  assert.ok(row.debuffs.textContent.includes(label),label);
+ }
+ assert.doesNotMatch(row.debuffs.textContent,/FROST|Death mark/);
+ game.performance.now=()=>2500;
+ Object.assign(boss,{frozen:0,bleedDuration:0,lumineTimer:0,elementalEffects:{}});
+ game.renderBossStatus();
+ assert.equal(row.debuffs.textContent,'Rend ×6');
 });

@@ -1908,27 +1908,6 @@ function showSurvivalResult(result,record){
  $('leaveSurvival').onclick=leaveSurvival;
 }
 
-function renderBossStatus(run){
- let count=0;
- for(const boss of enemies){
-  if(!boss.isMiniBoss||boss.hp<=0)continue;
-  const row=count++===0?hud.bossOne:hud.bossTwo;
-  const percent=Math.ceil(100*boss.hp/boss.maxHp);
-  const angry=boss.hp<=boss.maxHp*.5;
-  row.hidden=false;
-  setHudText(row,boss.type+(angry?' · RAGE':'')+' · '+percent+'%');
-  row.style.setProperty('--boss-health',percent+'%');
-  row.style.setProperty('--boss-color',angry?'#ff7185':boss.color);
- }
- const remaining=Math.ceil(run.nextBoss-roomTime);
- const warning=remaining>0&&remaining<=8&&count<(run.nextBoss>=210?2:1);
- hud.bossOne.hidden=count<1;
- hud.bossTwo.hidden=count<2;
- hud.bossAlert.hidden=!warning;
- if(warning)setHudText(hud.bossAlert,'BOSS IN '+remaining+'s');
- hud.bossStatus.hidden=!count&&!warning;
-}
-
 function encounterLabel(event){
  const inside=dist(player,event)<=event.r;
  switch(event.kind){
@@ -1949,7 +1928,6 @@ function renderSurvivalHud(){
  setHudText(hud.roomTitle,'WAVE '+run.wave+'  ·  '+clockText(roomTime));
  setHudText(hud.roomDetails,points+' PTS · '+kills+' KILLS'+chain);
  let text='Next wave in '+Math.ceil(waveSeconds*run.wave-roomTime)+'s';
- renderBossStatus(run);
  if(event)text=encounterLabel(event)+' · '+Math.ceil(event.left)+'s';
  if(!event&&run.notice?.until>roomTime)text=run.notice.text;
  if(!survivalSaved)text='Save unavailable';
@@ -5673,6 +5651,124 @@ function roomObjectiveText(){
  }
 }
 
+// Build the two possible rows once. A shield can still have HP while a
+// broken guard lets damage through, so its meter is independent of guard.
+function createBossRow(host){
+ host.innerHTML=`
+  <div class="boss-heading"><strong></strong><span class="boss-phase"></span>
+   <span class="boss-hp"></span><b class="boss-percent"></b></div>
+  <div class="boss-track" role="meter" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <div class="boss-defenses">
+   <span class="boss-shield"><b></b><em><i></i></em></span>
+   <span class="boss-guard"><b></b><em><i></i></em></span>
+  </div>
+  <div class="boss-effects"><span class="boss-buffs"></span><span class="boss-debuffs"></span></div>`;
+ const select=selector=>host.querySelector(selector);
+ return {host,name:select('strong'),phase:select('.boss-phase'),hp:select('.boss-hp'),
+  percent:select('.boss-percent'),meter:select('.boss-track'),fill:select('.boss-track i'),
+  shield:select('.boss-shield'),guard:select('.boss-guard'),
+  buffs:select('.boss-buffs'),debuffs:select('.boss-debuffs')};
+}
+const bossRows=[hud.bossOne,hud.bossTwo].map(createBossRow);
+
+function showBossPart(node,visible){
+ const hidden=!visible;
+ if(node.hidden!==hidden)node.hidden=hidden;
+}
+
+function renderBossDefense(track,label,value,max){
+ const visible=value>0&&max>0;
+ showBossPart(track,visible);
+ if(!visible)return;
+ setHudText(track.firstElementChild,label+' '+metricFormat.format(Math.ceil(value)));
+ setHudWidth(track.lastElementChild.firstElementChild,100*value/max);
+}
+
+function renderBossEffects(row,boss,guarded,broken,now){
+ const buffs=[],debuffs=[];
+ // Combat timers count down in seconds. Companion and Flash marks use
+ // absolute performance timestamps. Do not restart either clock on pause.
+ const timed=(label,time,stacks=1,countdown=true)=>{
+  if(time>0)debuffs.push(label+(stacks>1?' ×'+stacks:'')+(countdown?' '+Math.ceil(time)+'s':''));
+ };
+ if(guarded&&!broken)buffs.push('80% damage resistance');
+ if((survival||boss.titan)&&boss.isMiniBoss&&boss.hp<=boss.maxHp*.5)buffs.push('Rage');
+ if(boss.jet)buffs.push(boss.jet.age<boss.jet.warning?'Charging jets':'Twin jets');
+ if(broken)timed('Guard broken',boss.breakStun);
+ else timed('Stun',boss.stunned);
+ timed('Frozen',boss.frozen);
+ // The well and the moving enemies have separate update paths. Only
+ // moving enemies count down burn, bleed, bind and movement timers.
+ const mobile=boss!==blackHole;
+ timed('Burn',boss.burn,boss.burnStacks,mobile);
+ timed('Bleed',boss.bleedDuration,boss.bleedStacks,mobile);
+ timed('Bound',Math.max(boss.vineBound||0,boss.rooted||0),1,mobile);
+ if(!(boss.frozen>0))timed('Slow',Math.max(boss.slow||0,boss.aetherFieldSlowTimer||0),1,mobile);
+ if(boss.frostStacks>0)debuffs.push('Chill ×'+boss.frostStacks);
+ if(boss.aetherRendStacks>0)debuffs.push('Rend ×'+boss.aetherRendStacks);
+ if(boss.lumineStacks>0)timed('Lumine',boss.lumineTimer,boss.lumineStacks);
+ timed('Voidflare',boss.voidflareDotTimer);
+ timed('Crystal wave',boss.lightCrystalWaveDotTimer);
+ timed('Vulnerable',boss.novaVuln);
+ timed('Linked',boss.flashLinkedUntil);
+ timed('Ult exposed',(boss.flashUltVulnerabilityUntil-now)/1000);
+ timed('Death mark',(boss.companionDeathMarkUntil-now)/1000);
+ timed('Echo',(boss.echoMarkUntil-now)/1000);
+ if(boss.elementalEffects){
+  const marks=Object.keys(ELEMENTAL_EFFECT_MARKS).filter(key=>boss.elementalEffects[key]>0);
+  if(marks.length)debuffs.push('Marks '+marks.join(' / '));
+ }
+ setHudText(row.buffs,buffs.join(' · '));
+ setHudText(row.debuffs,debuffs.join(' · '));
+}
+
+function renderBossRow(row,boss,now){
+ const final=boss===blackHole;
+ const name=final?world().boss:(boss.type||boss.name||'Boss');
+ const percent=Math.min(100,100*boss.hp/boss.maxHp);
+ const displayed=percent===100?100:Math.max(1,Math.min(99,Math.round(percent)));
+ const hp=metricFormat.format(Math.ceil(boss.hp))+' / '+metricFormat.format(Math.ceil(boss.maxHp));
+ const guard=final&&!boss.hollowSun&&boss.bossPhase===2;
+ const broken=guard&&boss.breakStun>0;
+ showBossPart(row.host,true);
+ setHudText(row.name,name);
+ setHudText(row.phase,final?'Phase '+(boss.bossPhase||1):'');
+ setHudText(row.hp,hp+' HP');
+ setHudText(row.percent,displayed+'%');
+ setHudWidth(row.fill,percent);
+ row.host.classList.toggle('critical',percent<=25);
+ row.host.classList.toggle('broken',broken);
+ const label=name+' health',value=String(displayed);
+ if(row.meter.getAttribute('aria-label')!==label)row.meter.setAttribute('aria-label',label);
+ if(row.meter.getAttribute('aria-valuenow')!==value)row.meter.setAttribute('aria-valuenow',value);
+ renderBossDefense(row.shield,broken?'Shield bypassed':'Shield',boss.shieldHp,boss.shieldMax);
+ renderBossDefense(row.guard,'Guard',guard&&!broken?(boss.breakHp??boss.breakMaxHp):0,boss.breakMaxHp);
+ renderBossEffects(row,boss,guard,broken,now);
+}
+
+function liveBoss(boss){
+ return !boss.inactive&&boss.hp>0&&Number.isFinite(boss.hp)&&boss.maxHp>0&&Number.isFinite(boss.maxHp);
+}
+
+function renderBossStatus(){
+ let count=0;
+ if(!drill&&!survival&&blackHole?.isFinalBoss&&liveBoss(blackHole)){
+  renderBossRow(bossRows[count++],blackHole,performance.now());
+ }else if(!drill&&(survival||roomType==='miniboss')){
+  for(const boss of enemies){
+   if(!(boss.isMiniBoss||boss.isBoss||boss.role==='boss'||boss.role==='miniboss')||!liveBoss(boss))continue;
+   renderBossRow(bossRows[count++],boss,performance.now());
+   if(count===bossRows.length)break;
+  }
+ }
+ for(let i=count;i<bossRows.length;i++)showBossPart(bossRows[i].host,false);
+ showBossPart(hud.bossStatus,count>0);
+ const remaining=survival&&!drill?Math.ceil(survival.nextBoss-roomTime):0;
+ const warning=remaining>0&&remaining<=8&&count<(survival.nextBoss>=210?2:1);
+ showBossPart(hud.bossAlert,warning);
+ if(warning)setHudText(hud.bossAlert,'BOSS IN '+remaining+'s');
+}
+
 function renderTaskMeter(value,total){
  const track=hud.taskMeter;
  track.hidden=!(total>0);
@@ -5687,7 +5783,6 @@ function renderRoomHud(){
  setHudText(hud.roomObjective,roomObjectiveText());
  hud.roomObjective.classList.toggle('critical',roomType==='defense'&&defenseShip?.hp<70);
  switch(roomType){
-  case 'finalboss':return renderTaskMeter(blackHole?.hp,blackHole?.maxHp);
   case 'horde':case 'ambush':case 'challenge':
    return renderTaskMeter(roomObjective.kills||0,roomObjective.target);
   case 'multiObjective':return renderTaskMeter(objectiveNodes.filter(n=>n.captured).length,objectiveNodes.length);
@@ -5854,6 +5949,7 @@ function renderHud(){
   c.tabIndex = playing || state==='portal' ? 0 : -1;
   hud.radar.hidden=!playing;
   hud.bossStatus.hidden=true;
+  hud.bossAlert.hidden=true;
   radarTime=-Infinity;
   hud.roomHud.hidden = !playing && state!=='portal';
   hud.particlePanel.style.display = playing?'block':'none';
@@ -5889,6 +5985,7 @@ function renderHud(){
   hudDirty = false;
   renderVitals(shieldHp);
  }
+ renderBossStatus();
  if(survival)renderSurvivalHud();
  else if(!drill)renderRoomHud();
  renderAbilities();
