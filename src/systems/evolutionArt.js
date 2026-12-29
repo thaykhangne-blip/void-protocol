@@ -1,8 +1,9 @@
 import {drawAuralisCrest} from './auralisCore.js?v=5';
+import {aetherTilt} from './aetherArt.js?v=5';
 import {drawEmberCrest} from './emberCrest.js';
 import {drawNatureCrest} from './natureArt.js?v=2';
 import {facet} from './gemArt.js';
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=24';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=25';
 
 const {sin,cos,PI}=Math;
 const tau=PI*2;
@@ -163,84 +164,78 @@ function crimsonCrest(g,tier,t){
  if(tier>=2)shard(g,0,30,23+tier*2,7,PI/2,wine,scarlet,ridge);
 }
 
-// Continue the inclination and warm approaching limb of paintAetherStrip.
-// All light is behind the strip, keeping the shadow and front stream intact.
+// Continue the projected disk behind the sprite. The near and far
+// sides share an axis but differ in brightness and direction of travel.
 function aetherCrest(g,tier,t){
- g.rotate(-.136);
+ g.rotate(aetherTilt);
+ const reach=[0,55,61,61,65][tier];
  g.lineCap='round';
- // The strip carries the outward-moving ring at every evolution.
- // Leave the space above and below it clear as it fades.
- // Faster inner filaments and a wide, slower outer disk.
- for(let i=0;i<tier+1;i++){
-  const r=51+tier*1.7-i*3.7;
-  const a=t*(1.15+i*.26)+i*2.4;
-  g.save();g.scale(1,.152+i*.028);
-  arc(g,r,0,tau,7,'#ed99251c');
-  arc(g,r,0,tau,1.3,'#ffcd6496');
-  arc(g,r,a,a+1.95,3.2,'#ffe698ce');
-  arc(g,r-1,PI*.55,PI*1.35,2.5,'#fff6cacc');
-  g.restore();
- }
- if(tier>=2){
-  // An outer stream is still spiraling into the disk plane.
-  g.save();g.rotate(-.28);
-  g.scale(1,.34);
-  for(let i=0;i<2;i++){
-   const a=PI*i+t*.67;
-   arc(g,57,a,a+2.52,6,'#fbb44825');
-   arc(g,57,a+.25,a+2.4,2.8,'#ffcf77c5');
-   arc(g,56,a+1.62,a+2.33,2.1,'#fffbd4');
-  }
-  g.restore();
-  // Small incandescent knots shear into trails as they fall inward.
-  for(let i=0;i<18;i++){
-   const u=(t*.25+i*.618)%1;
-   const a=i*2.4+u*(2+u*3),r=57-28*u;
-   const power=sin(PI*u);
-   g.save();g.scale(1,.42+.19*sin(i*1.85));
-   g.globalAlpha*=power;
-   arc(g,r,a-.38,a,1.1,'#ffbf57b0');
-   arc(g,r,a-.075,a,1.75,'#fffad2');
-   g.restore();
-  }
- }
- if(tier>=3){
-  // Two caustics sweep around the horizon at different speeds.
-  for(let i=0;i<2;i++){
-   const a=t*(i ? .43 : .72)+PI*i;
-   const r=44+5*i;
-   arc(g,r,a,a+2.4,7,'#ffac3910');
-   arc(g,r,a+.17,a+2.26,3,'#ffbf4820');
-   arc(g,r,a+.35,a+2.23,1,'#ffc960c4');
-   arc(g,r-.5,a+1,a+1.95,1.4,'#fff4c8');
-   arc(g,r+2,a+.42,a+1.73,.52,'#ffcf7b');
-  }
- }
- if(tier===4){
-  // An expanding aftershock and two collimated, tapering plasma plumes.
-  const age=(t*.58+.32)%1;
-  g.save();g.globalAlpha*=sin(age*PI);
-  arc(g,42+age*23,0,tau,3,'#fcb34838');
-  arc(g,42+age*23,0,tau,.7,'#ffde7bbf');
-  g.restore();
-  for(const side of [-1,1]){
-   g.save();g.scale(1,side);
-   for(let j=0;j<3;j++){
-    const width=[6,2,.62][j];
-    g.strokeStyle=['#ffac372e','#ffcd638a','#fffad2'][j];
-    g.beginPath();g.moveTo(0,22);
-    g.quadraticCurveTo(2*sin(t*1.9),42,0,59+j*2);
-    g.lineWidth=width;g.stroke();
+ for(const side of [-1,1]){
+  const bright=side<0,warp=tier===1?0:-side*(tier===4?5:3);
+  g.save();g.scale(side,1);
+  if(tier>=2){
+   // The second tier adds a cooler, folded-over outer layer. The image
+   // below the disk is shorter than the one above it.
+   const height=tier>2?36:34;
+   g.beginPath();g.moveTo(0,-height);
+   g.bezierCurveTo(27,-height,23,-6,reach,warp);
+   g.bezierCurveTo(18,2,22,21,0,22);
+   g.fillStyle=bright?'#c15e1c5c':'#92462745';g.fill();
+   for(let i=0;i<3;i++){
+    const h=height-i*1.72;
+    g.beginPath();g.moveTo(0,-h);
+    g.bezierCurveTo(26,-h,23,-6+i,reach-i,warp);
+    g.strokeStyle=bright?'#ffb85d97':'#ef8c3d70';
+    g.lineWidth=i===1?1.5:.8;g.stroke();
    }
-   for(let i=0;i<12;i++){
-    const u=(i*.38+t*.53)%1;
-    const x=sin(i*1.7+u*5)*(2+u*6);
-    const y=26+u*37;
-    g.fillStyle=i%3?'#ffca63a1':'#fffed8';
-    g.fillRect(x,y,.74,1.2+u*2);
-   }
-   g.restore();
   }
+  g.beginPath();g.moveTo(17,-8);
+  g.bezierCurveTo(32,-5,43,warp-6,reach,warp);
+  g.bezierCurveTo(44,warp+7,29,6,17,3);
+  g.fillStyle=bright?'#ee8f36b3':'#b755228a';g.fill();
+  for(let i=0;i<3;i++){
+   const y=i*2.2-2;
+   g.beginPath();g.moveTo(19,1+y);
+   g.bezierCurveTo(29,y,47,warp+y*1.5,reach,warp);
+   g.strokeStyle=bright?'#ffe29fc8':'#f7a34f9a';
+   g.lineWidth=i===1?2:.66;g.stroke();
+  }
+  for(let i=0;i<7;i++){
+   const a=t*side*1.23+i*tau/7;
+   const u=.5+.5*cos(a),x=28+(reach-28)*u;
+   const y=warp*u+sin(a)*2;
+   g.beginPath();g.moveTo(x-6*sin(a),y+.62*cos(a));g.lineTo(x,y);
+   g.strokeStyle=bright?'#fff9dccf':'#ffdc8bbd';g.lineWidth=.8;g.stroke();
+  }
+  g.restore();
+ }
+ if(tier<3)return;
+ // A collimated jet grows at the third and fourth milestones. Only
+ // ejecta move through the jet. Its length and direction stay fixed.
+ const length=tier===4?65:46,width=tier===4?6:3;
+ for(const side of [-1,1]){
+  g.save();g.scale(1,side);
+  for(let i=0;i<3;i++){
+   const w=width*(1-i*.36),tip=length-i*3;
+   g.beginPath();g.moveTo(-w,20);g.lineTo(w,20);
+   g.quadraticCurveTo(w*.27,35,0,tip);
+   g.quadraticCurveTo(-w*.27,35,-w,20);
+   g.fillStyle=i===0?'#ff932f62':i===1?'#ffc352d4':'#fffdf4';g.fill();
+  }
+  if(tier===4){
+   for(const dir of [-1,1]){
+    g.beginPath();g.moveTo(dir*4,27);
+    g.bezierCurveTo(dir*2,36,dir*.9,40,dir*1.6,57);
+    g.strokeStyle='#ffdf917a';g.lineWidth=.9;g.stroke();
+   }
+  }
+  for(let i=0;i<11;i++){
+   const u=(t*.86+i*.618)%1;
+   const y=26+(length-29)*u,x=sin(7*i+u*3)*width*(.85-u*.65);
+   g.fillStyle=i%3?'#ffd177ad':'#fff9d9';
+   g.fillRect(x,y,1,1+u*2);
+  }
+  g.restore();
  }
 }
 
@@ -265,7 +260,7 @@ const portraitScale={
  ember:[1,.94,.73,.73,.65],frost:[1,.82,.79,.77,.73],
  flash:[1,.76,.76,.76,.76],nature:[1,.76,.76,.75,.74],
  elemental:[1,.81,.78,.76,.73],vengeance:[1,.86,.84,.79,.66],
- remielle:[1,.87,.81,.79,.72],nova:[1,.86,.81,.78,.73]
+ remielle:[1,.87,.81,.79,.72],nova:[1,.90,.81,.81,.74]
 };
 
 export function paintEvolution(canvas,media,id,tier,time,reduced){

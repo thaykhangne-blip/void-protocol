@@ -90,6 +90,11 @@
  display:grid;place-items:center;width:100%;height:100%;position:static;
  color:var(--pale);font-size:42cqh;filter:drop-shadow(0 0 20px var(--glow));
 }
+/* Let the disk light the shadow against the star field. */
+#modal.core-gallery.aether-gallery .gallery-shell{
+ --glow:color-mix(in srgb,var(--core-accent) 7%,transparent);
+}
+#modal.core-gallery.aether-gallery #coreHoloGlyph{filter:none;animation:none}
 @keyframes coreDialTurn{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:no-preference){
  #modal.core-gallery .gallery-dial{animation:coreDialTurn 48s linear infinite}

@@ -580,6 +580,7 @@ function selectCore(index,animate=true){selected=(index+cores.length)%cores.leng
  dismissTooltips();
  modal.style.setProperty('--core-accent',c.color);
  modal.dataset.selectedCore=String(selected);
+ modal.classList.toggle('aether-gallery',c.id==='nova');
  const portrait=coreMedia.art?.get(c.id)?.portrait;
  const glyph=$('coreHoloGlyph');
  glyph.replaceChildren(portrait||c.glyph);

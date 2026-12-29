@@ -1,11 +1,12 @@
 import {drawDaybreakCast,drawFinaleWings} from './auralisWings.js?v=7';
 import {drawDaybreakGuard} from './daybreakFx.js?v=7';
 import {drawIceField,frostRadius,drawFrostStorm,drawFreeze,drawBloom,drawAccents} from './castArts.js?v=2';
+import {aetherTilt,aetherRadius} from './aetherArt.js?v=5';
 import {drawEmberCast} from './emberFx.js';
-import {drawPrismCast} from './prismFx.js?v=9';
+import {drawPrismCast} from './prismFx.js?v=10';
 import {drawCrimsonCast} from './crimsonFx.js?v=3';
-import {coreSpriteFrame} from './pixelSprites.js?v=24';
-import {coreSlots} from './coreMedia.js?v=33';
+import {coreSpriteFrame} from './pixelSprites.js?v=25';
+import {coreSlots} from './coreMedia.js?v=34';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.
@@ -212,10 +213,10 @@ function sparks(g,s,u,r,count,inward){
 // Draw the same lensed shadow as the pilot, aligned along the same disk.
 // The outer filaments orbit independently. Keep their far side behind the
 // opaque shadow, so the bright equator only passes in front once.
-const paleGold='#ffe79f',tilt=-.136;
+const paleGold='#ffe79f';
 function lensFrame(g,lens,r,t,alpha){
  const side=lens.height,frame=coreSpriteFrame(lens,t);
- const diameter=r*side/21;
+ const diameter=r*side/aetherRadius;
  g.save();g.globalAlpha*=alpha;g.imageSmoothingEnabled=false;
  g.drawImage(lens,frame*side,0,side,side,-diameter*.5,-diameter*.5,diameter,diameter);
  g.restore();
@@ -241,10 +242,10 @@ function sunSize(fx){
 function horizon(g,s,r,t,alpha,streams){
  if(r<1||alpha<=0)return;
  g.save();
- g.rotate(tilt);
+ g.rotate(aetherTilt);
  for(let i=0;i<streams;i++){
   const a=t*(2.7-i*.135)+i*goldenAngle;
-  const major=r*(2.16+i*.172),minor=major*(.112+.013*Math.sin(i+t));
+  const major=r*(2.16+i*.172),minor=major*(.084+i*.003);
   g.beginPath();g.ellipse(0,0,major,minor,0,a,a+.36+i*.043);
   g.strokeStyle=i%3===0?'#fff6cd':'#edb461';g.lineWidth=i%3?1:1.6;
   g.globalAlpha=alpha*(.68-i*.041);g.stroke();
@@ -254,22 +255,6 @@ function horizon(g,s,r,t,alpha,streams){
  g.restore();
  if(s.lens)lensFrame(g,s.lens,r,t,alpha);
  else stamp(g,s,true,0,0,r*5.2,0,alpha);
-}
-
-// Fold starlight around the poles. Each arc narrows and accelerates
-// towards the event horizon, vanishing behind the opaque center.
-function lensArcs(g,disk,t,power){
- g.save();
- for(let i=0;i<6;i++){
-  const u=(t*.37+i*.382)%1;
-  const r=disk*(1.2+1.62*(1-u)**2);
-  const angle=(i%2?Math.PI:0)+.25+u*u*1.8;
-  g.globalAlpha=Math.sin(u*Math.PI)*(.46+.34*power);
-  g.beginPath();g.ellipse(0,0,r*1.24,r,tilt,angle,angle+.27+u*.95);
-  g.strokeStyle='#eb9c434d';g.lineWidth=4;g.stroke();
-  g.strokeStyle=i%2?'#fff5ba':'#eba351';g.lineWidth=1.2;g.stroke();
- }
- g.restore();
 }
 
 function infall(g,t,outer,inner,count,opacity){
@@ -292,7 +277,7 @@ function infall(g,t,outer,inner,count,opacity){
 
 // Thin polar jets build during the transformation and flare on collapse.
 function jets(g,t,r,length,alpha){
- g.save();g.rotate(tilt);
+ g.save();g.rotate(aetherTilt);
  for(let i=0;i<30;i++){
   const age=(t*1.64+i*goldenAngle)%1;
   const x=Math.sin(i*2.1)*(1+age*age*13);
@@ -313,7 +298,6 @@ function chargeSun(g,s,u,scale){
  }
  infall(g,t+u*u,scale*327,r,48,opening);
  jets(g,t,r,scale*(90+180*u),opening);
- lensArcs(g,r,t,opening);
  horizon(g,s,r,t*1.4,.94,10);
 }
 
@@ -385,7 +369,7 @@ function gravity(g,s,p,fx,t,reduced,transformed){
    if(!reduced&&s.lens){
     rim(g,reach*.89,'#e9a755',1.5,(1-shock)*.78);
     jets(g,shock,0,reach,.8*(1-shock));
-    g.save();g.rotate(tilt);
+    g.save();g.rotate(aetherTilt);
     g.globalAlpha=1-shock;g.fillStyle='#ffecab';
     g.fillRect(-reach,-2,reach*2,4);
     g.fillStyle='#fffdec';g.fillRect(-reach*.56,-4,reach*1.12,8);
@@ -409,7 +393,6 @@ function gravity(g,s,p,fx,t,reduced,transformed){
    }
   }
   if(!stasis||!transformed)horizon(g,s,disk,phase,1,sun?11:6);
-  if(!reduced&&(!transformed||sun))lensArcs(g,disk,phase,power);
  }
  g.restore();
 }
