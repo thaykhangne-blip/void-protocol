@@ -82,7 +82,7 @@ function setup(t){
    else delete globalThis[name];
   }
  });
- const draws = {pixelGrids:[],evolved:[],signatures:[],art:[],effects:[],drones:[],bosses:[]};
+ const draws = {upscaled:[],bodySources:[],evolved:[],signatures:[],art:[],effects:[],drones:[],bosses:[]};
  const audio = {duration:9.6};
  const mocks = {decode:async()=>audio, image:async()=>{}};
  install('window', {OfflineAudioContext:class {decodeAudioData(){return mocks.decode();}}});
@@ -97,10 +97,17 @@ function setup(t){
   getContext:()=>({
    drawImage(image,x,y,w,h){
     if(image.src)draws[image.src].push([x,y]);
-    if(image.width===64*16&&image.height===64&&w===128*16&&h===128)
-     draws.pixelGrids.push(this.imageSmoothingEnabled);
+    if(image.width===16*image.height&&w===16*h){
+     if(h>image.height)draws.upscaled.push([image.height,h]);
+     if(h===48)draws.bodySources.push(image);
+    }
    },
-   save(){},restore(){},beginPath(){},quadraticCurveTo(){},bezierCurveTo(){},moveTo(){},scale(){},lineTo(){},arc(){},translate(){},rect(){},clip(){},clearRect(){},
+   save(){},restore(){},beginPath(){},quadraticCurveTo(){},bezierCurveTo(){},moveTo(){},lineTo(){},arc(){},translate(){},rect(){},clip(){},clearRect(){},
+   scale(x,y){
+    // Allow mirrored wings and facets, but catch drawing half-resolution
+    // geometry at double size inside a nominally 128px strip.
+    if(Math.abs(x)>1||Math.abs(y)>1)draws.upscaled.push([x,y]);
+   },
    globalAlpha:1,rotate(){},ellipse(){},fill(){},stroke(){},
    createImageData(width,height){return {width,height,data:new Uint8ClampedArray(width*height*4)};},
    putImageData(){},
@@ -122,8 +129,14 @@ test('preload waits for sound and caches every portrait, body, projectile and im
  release(audio);
  const bank=await ready;
  assert.equal(bank.sounds,audio);
- // Six non-native painters, once each for base and evolved artwork.
- assert.deepEqual(draws.pixelGrids,Array(12).fill(false));
+ // Every base and evolved body is filtered directly from its native strip.
+ assert.deepEqual(draws.upscaled,[]);
+ assert.equal(draws.bodySources.length,16);
+ for(const form of [bank.art,bank.evolved])for(const id of coreSlots){
+  const {preview}=form.get(id);
+  assert.equal(preview.height,128);
+  assert.ok(draws.bodySources.includes(preview));
+ }
  assert.deepEqual(progress[14],[15,'sounds']);
  assert.equal(bank.abilities.naturalWidth,384);
  assert.equal(bank.perks.naturalHeight,768);

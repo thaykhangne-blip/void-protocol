@@ -1,6 +1,6 @@
-import {drawPrismFrame} from './prismArt.js';
-import {drawCrimsonFrame} from './crimsonArt.js?v=4';
-import {drawFlashFrame} from './flashArt.js';
+import {drawPrismFrame} from './prismArt.js?v=2';
+import {drawCrimsonFrame} from './crimsonArt.js?v=5';
+import {drawFlashFrame} from './flashArt.js?v=2';
 import {paintAetherStrip} from './aetherArt.js?v=2';
 
 // Build small horizontal filmstrips once, while the loader is visible.
@@ -149,6 +149,13 @@ function minify(sheet,side){
  return output;
 }
 
+// Keep the prefiltered strip at small sizes. On high-density displays or
+// at higher evolution tiers the full strip avoids magnifying a 48px copy.
+export function combatStrip(art,pixelDiameter){
+ if(!art)return null;
+ return pixelDiameter>art.body.height?art.preview:art.body;
+}
+
 export function buildCore(image,index,evolved=false){
  const painter=index===2?drawFlashFrame:index===5?drawCrimsonFrame:index===4?drawPrismFrame:null;
  const base=painter||index===7?null:tile(image,index);
@@ -162,16 +169,8 @@ export function buildCore(image,index,evolved=false){
    else coreFrame(g,base,index,t);
   },coreFrames);
  }
- // Prism and Crimson already draw 64 logical pixels across each 128px
- // frame. Resolve the other painters onto that same grid before making
- // any of the smaller combat sprites, including the evolved variants.
- if(index!==4&&index!==5){
-  const grid=minify(preview,64);
-  const art=preview.getContext('2d');
-  art.clearRect(0,0,preview.width,preview.height);
-  art.imageSmoothingEnabled=false;
-  art.drawImage(grid,0,0,preview.width,preview.height);
- }
+ // Always derive the smaller sprites directly from the finished RGBA
+ // strip. An intermediate low-resolution copy would discard fine cuts.
  const body=minify(preview,48);
  const portrait=surface(128,128);
  drawFrame(portrait.getContext('2d'),preview,0,0,0,portrait.width);

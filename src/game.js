@@ -9,19 +9,19 @@ import {createIconSet} from './ui/icons.js?v=10';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=2';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=3';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=19';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=9';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=20';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=10';
 import { SignatureFx } from './systems/signatureFx.js?v=9';
 import {drawPrismAllies} from './systems/prismFx.js';
 import {buildFleetArt,flashHull} from './systems/enemyArt.js?v=2';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.js';
 import {campaignTitan,advanceTitan} from './systems/titans.js?v=2';
 import {impactAngle,pushOnHit,stepImpact} from './systems/impact.js';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=15';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=16';
 import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=13';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=2';
-import {buildWell, drawFrame, frameNumber} from './systems/pixelSprites.js?v=12';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=13';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
 import { worlds, tutorialWorld } from './data/worlds.js?v=3';
 import { cores, elements } from './data/cores.js?v=4';
@@ -116,6 +116,15 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-29",
+    "title": "32-bit core artwork",
+    "changes": [
+      "All eight cores now share a finer pixel-art style in the loadout, evolution screen and arena. Crimson’s ruby and crescent have new beveled edges, and light moves across Prism’s four crystal faces.",
+      "Evolved cores and pilots on high-density displays keep the fine detail of the original 128×128 artwork. Core size and hitboxes are unchanged."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
     "title": "Four new titans and sharper cores",
     "changes": [
       "Face the Steel Basilisk and Cinder Seraph in Ashen Reach. Watch for a second venom burst from the serpent and six converging fire feathers from the angel.",
@@ -207,15 +216,6 @@ const PATCH_NOTES = [
       "Cores appear 25% larger in combat with unchanged hitboxes. Signature weapons now match their cores in the loadout and in flight.",
       "Companions light up when they act. Nature’s support and attack drones now have distinct silhouettes.",
       "Void Weapons display ATK as a percentage. Fixed three passive ATK mismatches and restored the final refinement to rank five."
-    ]
-  },
-  {
-    "version": "0.7.2",
-    "date": "2026-10-24",
-    "title": "General weapons and Legendary pity",
-    "changes": [
-      "Added 10 Rare, 6 Unique and 3 Legendary general weapons to the shared catalog and mystery boxes. Shortened general weapon passive descriptions.",
-      "After 59 pulls without a Legendary, your next pull guarantees one. If that guaranteed Legendary is a general weapon, your next Legendary will be a Signature. Pulling any Legendary resets the counter."
     ]
   }
 ];
@@ -4520,7 +4520,8 @@ const stasis=aether&&skillFx.some(f=>f.life>0&&f.type==='aetherStasis'&&f.phase=
 const enlarged=aether&&(ultimateCinematic||sun||stasis);
 const visualRadius=sun?drawSunFace(ctx,abilitySprites.get('nova'),sun,combatVisuals)+22:
  aether&&ultimateCinematic?70:stasis?32:bodyRadius*CORE_ART_SCALE*(tier?1.3:1);
-const playerSprite=(tier>=3&&coreMedia.evolved?.get(core?.id)?.body)||coreMedia.art?.get(core?.id)?.body;
+const playerArt=(tier>=3&&coreMedia.evolved?.get(core?.id))||coreMedia.art?.get(core?.id);
+const playerSprite=combatStrip(playerArt,bodyRadius*2*CORE_ART_SCALE*c.width/W);
 if(!playerSprite&&player&&core?.id==='elemental'&&state==='playing'){const t=performance.now()*.001;ctx.save();ctx.translate(player.x,player.y);ctx.scale(CORE_ART_SCALE,CORE_ART_SCALE);ctx.globalAlpha=.8;const prismColors=['#ff754f','#69eaff','#ffe66d','#70ed8b'];for(let i=0;i<4;i++){const a=t*.65+i*Math.PI/2,r=player.r+7;ctx.save();ctx.rotate(a);ctx.translate(r,0);ctx.rotate(Math.PI/4);ctx.fillStyle=prismColors[i];ctx.fillRect(-2,-2,4,4);ctx.restore();}ctx.strokeStyle='#ffb9ed';ctx.globalAlpha=.45;ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,player.r+4,0,Math.PI*2);ctx.stroke();ctx.restore();}if(player&&core){
 signatures.orbit(ctx,player,core.id,drawIcon,tier);
 if(core.id==='remielle'&&(player.skillShield||0)>0&&(player.skillShieldHp||0)>0){const t=performance.now()*.012,pulse=.5+.5*Math.sin(t);ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.42+pulse*.48;const aura=ctx.createRadialGradient(player.x,player.y,player.r*.25,player.x,player.y,player.r+34+pulse*8);aura.addColorStop(0,'rgba(255,255,255,.7)');aura.addColorStop(.42,'rgba(255,255,255,.34)');aura.addColorStop(.78,'rgba(255,255,255,.12)');aura.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(player.x,player.y,player.r+39,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.7+pulse*.3;ctx.strokeStyle='#ffffff';ctx.shadowColor='#ffffff';ctx.shadowBlur=22+pulse*20;ctx.lineWidth=2.2+pulse*1.3;ctx.beginPath();ctx.arc(player.x,player.y,player.r+8+pulse*4,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.55+pulse*.4;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(player.x,player.y,player.r+17+(1-pulse)*5,0,Math.PI*2);ctx.stroke();ctx.restore();}

@@ -1,89 +1,101 @@
-// Prism's portrait and combat body share a 64px cut. Only the loader does
-// this pixel work. Each corner moves independently of the central stone.
-const ink='#130d38',ice='#c3ffff',white='#fffdfb';
+import {facet,glint,halo,ramp} from './gemArt.js';
+
+// Four independent cuts meet at a star. Light travels across the facets
+// while the red, gold, green and blue satellites float around the girdle.
+const ink='#120c34',white='#fffefa';
 const glass=[
- ['#29134b','#6a25a7','#c34ce8','#ff9afa','#ffdcff'],
- ['#161a55','#482da9','#7461ff','#90baff','#e1faff'],
- ['#1d175c','#7032ba','#fe54b9','#ff94b1','#ffe5b9'],
- ['#131f60','#133daa','#209be2','#65ffff','#d7ffff']
+ ['#441080','#aa32ea','#ff8df3','#fff2ff'],
+ ['#29107b','#5550ee','#79c0ff','#dbffff'],
+ ['#6b175a','#ea348e','#ff9688','#fff3c1'],
+ ['#112782','#057dde','#4df6ff','#e4ffff']
 ];
-const cuts=[
- ['#5c1648','#ff5137','#ffac52','#fff6ae'],
- ['#52421a','#db8b08','#ffe14c','#ffffbf'],
- ['#08394c','#04a87b','#45fb89','#ceff92'],
- ['#211963','#2753ed','#26c9ff','#caffff']
+const motes=[
+ ['#7a0a37','#ff4333','#ffa33c','#fff3ae'],
+ ['#8d4516','#ffac09','#ffe955','#ffffbd'],
+ ['#034454','#09c680','#76ff75','#efffb8'],
+ ['#312584','#2068ed','#1de4ff','#dbffff']
 ];
-function glint(g,x,y,n,color){
- n=Math.round(n);
- if(n<=0)return;
- g.fillStyle=color;
- g.fillRect(x-n,y,n*2+1,1);g.fillRect(x,y-n,1,n*2+1);
- g.fillStyle=white;
- g.fillRect(x,y,1,1);
+
+function quadrant(g,i,t){
+ const [dark,mid,bright,light]=glass[i];
+ const sweep=6*Math.sin(t+i*Math.PI/2);
+ // The dark rim and the translucent central table have opposing slopes.
+ facet(g,ramp(g,0,-41,31,0,dark,mid,dark),0,-41,31,0,0,0);
+ facet(g,ramp(g,1,-34,20,-5,light,bright,mid),0,-41,16,-15,0,0);
+ facet(g,ramp(g,14,-23,25,-5,mid,dark,bright),0,-41,31,0,16,-15);
+ facet(g,ramp(g,7+sweep,-15,18+sweep,-1,mid,bright,light,bright),16,-15,31,0,0,0);
+ facet(g,bright,0,-41,8,-23,16,-15);
+ facet(g,light,0,-41,3,-27,8,-23);
+ facet(g,dark,31,0,20,-4,16,-15);
+ facet(g,bright,31,0,20,-4,24,-8);
+ facet(g,light,16,-15,24,-8,19,-11);
+ facet(g,ramp(g,0,-19,13,0,light,mid,dark),0,-24,16,-15,12,-5,0,0);
+ facet(g,ramp(g,0,-11,11,0,dark,bright,mid),0,-24,12,-5,0,0);
+ facet(g,light,0,-24,16,-15,13,-15);
+ facet(g,bright,0,-1,16,-15,9,-6,19,0);
+ facet(g,light,0,-23,4,-5,23,0,0,0);
+ facet(g,white,0,-18,2,-3,15,0,0,0);
+ glint(g,10+sweep,-27+1.33*sweep,2+2*Math.cos(t+i*Math.PI/2),light);
 }
 
-// Fold each quadrant into a kite. The central star is part of the cut,
-// so it stays visible even with the surrounding evolution ornament.
-function jewel(x,y,phase,gold){
- const u=Math.abs(x),v=Math.abs(y),d=4*u+3*v;
- const p=glass[(x>=0?0:2)+(y>=0?1:0)];
- if(d>75)return null;
- if(d>71)return ink;
- if(d>68)return gold?'#ffcd62':p[4];
- if(d>63)return gold?'#9a4d32':p[1];
- if(d>60)return gold?'#fff5bd':p[3];
- if((u+.9)*(v+1.4)<11&&d<55)return white;
- if((u+1)*(v+1.5)<19&&d<59)return v>u?ice:'#ffd4f8';
- const edge=3*v-4*u;
- let facet=edge>0?2:1;
- if(d<42)facet+=1;
- if(2*u+v<15)facet+=1;
- if(Math.abs(edge)<3||Math.abs(d-43)<2)facet=3;
- if(Math.abs(u-v*.55-6)<.9)facet=2;
- if(u<1||v<1)return p[4];
- const sweep=x+y*.55-22*Math.sin(phase);
- if(Math.abs(sweep)<2.3)facet++;
- return p[Math.min(4,facet)];
-}
-
-export function drawPrismFrame(g,phase,evolved){
+function satellite(g,i,t,evolved,metal){
+ const [dark,mid,bright,light]=motes[i];
+ const phase=t+i*Math.PI/2;
+ // Local X runs along the edge of the central diamond.
  g.save();
- g.scale(2,2);
- const gold=evolved?'#ffcd61':'#bc9dff';
- for(let row=0;row<64;row++)for(let col=0;col<64;col++){
-  const x=col-31.5,y=row-31.5;
-  const u=Math.abs(x),v=Math.abs(y);
-  const i=x>0?(y<0?0:1):(y>0?2:3);
-  const p=cuts[i],t=phase+i*Math.PI/2;
-  let color=jewel(x,y,phase,evolved);
-  // Four drifting rhomboids with a specular ridge along the long axis.
-  const a=u-v+3,b=u+v-30-Math.round(1.6*Math.sin(t));
-  const rim=Math.abs(a)*.48+Math.abs(b)*1.62;
-  if(!color&&rim<11){
-   if(rim>9.7)color=ink;
-   else if(rim>8)color=evolved?gold:p[3];
-   else if(b===0||Math.abs(a-13*Math.cos(t))<1.1)color=white;
-   else if(b>0)color=p[a>0?2:1];
-   else color=p[a>0?0:2];
-  }
-  if(evolved&&!color&&u+v>32&&u+v<40&&Math.abs(a)<16){
-   const band=Math.abs(a)*.4+Math.abs(u+v-36)*1.8;
-   if(band<=6)color=band>4?'#aa552c':band>2?gold:ink;
-  }
-  // Ornate spires frame the upper and lower tips.
-  if(v>=19&&u*2+Math.abs(v-23)<8){
-   const line=u*2+Math.abs(v-23);
-   color=line>6?ink:line>4?gold:line>2?'#6d419e':white;
-  }
-  if(u>17&&Math.abs(u-21)+v*2<7){
-   color=Math.abs(u-21)+v*2<2?white:v<1?gold:v<2?'#86539d':gold;
-  }
-  if(color){g.fillStyle=color;g.fillRect(col,row,1,1);}
+ g.translate(27+2*Math.sin(phase),-34-2*Math.sin(phase));
+ g.rotate(.854);
+ if(evolved){
+  facet(g,ink,-22,-8,0,-18,22,-8,0,-11);
+  facet(g,metal,-21,-9,0,-17,21,-9,0,-12);
+  facet(g,'#fff5b7',-13,-12,0,-17,4,-15);
+  facet(g,mid,-6,-12,0,-15,6,-12,0,-11);
  }
+ facet(g,ink,-31,0,1,-10,31,0,0,10);
+ facet(g,evolved?metal:light,-29,0,0,-8,29,0,0,8);
+ facet(g,ramp(g,-24,0,19,6,dark,mid,bright,dark),-26,0,0,-7,26,0,0,7);
+ facet(g,ramp(g,-23,0,0,-6,mid,bright,light),-26,0,0,-7,-5,0);
+ facet(g,ramp(g,0,-6,22,0,mid,dark,bright),0,-7,26,0,-5,0);
+ facet(g,dark,0,7,-5,0,-26,0);
+ facet(g,light,0,-7,4,0,-5,0);
+ facet(g,bright,0,7,4,0,-5,0);
+ facet(g,white,-25,0,-6,-1,24,0,-6,1);
+ glint(g,17*Math.cos(phase),0,2+2*Math.sin(phase),light);
+ g.restore();
+}
+
+export function drawPrismFrame(g,t,evolved){
+ g.save();
+ g.translate(64,64);
+ halo(g,0,0,57,'#9346ff');
+ const metal=evolved
+  ?ramp(g,-32,-39,27,37,'#ffb643','#fff9c1','#ce631b','#ffed83','#fffcec','#de791c')
+  :ramp(g,-32,-39,27,37,'#70e8ff','#fffaff','#8f5bcc','#fff6ff','#a2fcff','#9069ee');
+ facet(g,ink,0,-52,39,0,0,52,-39,0);
+ facet(g,metal,0,-49,37,0,0,49,-37,0);
+ facet(g,'#311660',0,-46,35,0,0,46,-35,0);
+ facet(g,metal,0,-43,33,0,0,43,-33,0);
  for(let i=0;i<4;i++){
-  const t=phase+i*Math.PI/2;
-  glint(g,i<2?51:12,i===0||i===3?16:47,3.5*Math.cos(t),cuts[i][3]);
+  g.save();
+  g.scale(i<2?1:-1,i===0||i===3?1:-1);
+  quadrant(g,i,t);
+  satellite(g,i,t,evolved,metal);
+  g.restore();
  }
- glint(g,32,31,3+2*Math.sin(phase*2),white);
+ // Crown and lateral points keep the long axis readable in combat.
+ for(const side of [-1,1]){
+  g.save();
+  g.scale(side,side);
+  facet(g,ink,0,-62,8,-46,0,-36,-8,-46);
+  facet(g,metal,0,-60,7,-46,0,-38,-7,-46);
+  facet(g,'#6c33b7',0,-56,4,-46,0,-41,-4,-46);
+  facet(g,white,0,-56,0,-41,-4,-46);
+  facet(g,ink,56,0,41,-7,34,0,41,7);
+  facet(g,metal,54,0,41,-6,35,0,41,6);
+  facet(g,'#672fb2',49,0,41,-3,38,0,41,3);
+  facet(g,white,50,0,41,-3,38,0);
+  g.restore();
+ }
+ glint(g,0,0,6+3*Math.sin(2*t),'#e1ffff');
  g.restore();
 }
