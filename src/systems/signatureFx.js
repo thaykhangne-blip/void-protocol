@@ -1,6 +1,8 @@
+import {drawReaction} from './weaponReactions.js';
+import {drawWake,shine} from './elementFx.js';
 import {drawCrimsonBlade} from './crimsonFx.js?v=3';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
-import {drawFrame, frameNumber, effectFrames} from './pixelSprites.js?v=9';
+import {drawFrame, frameNumber, effectFrames} from './pixelSprites.js?v=16';
 
 const weapons=new Map(voidWeapons.filter(w=>w.signatureCoreId).map(w=>[w.signatureCoreId,w]));
 const spectrum=['#ff6075','#ffa53e','#fff988','#8aff8d','#54efff','#65a4ff','#b385ff','#ff87d4'];
@@ -115,7 +117,7 @@ function scatter(g,e,pieces,u){
   if(life<=0||life>=1)continue;
   const travel=ease(life),stride=r*(.66+seed*.44);
   let distance=travel*stride,angle=a,spin=0,gravity=0;
-  let size=r*(1.05+.58*Math.sin(Math.PI*life))*(1-life**3);
+  let size=r*(.84+.49*Math.sin(Math.PI*life))*(1-life**3);
   g.save();
   g.globalAlpha=1-life**3;
   switch(id){
@@ -273,6 +275,8 @@ export class SignatureFx{
   if(!this.media?.has(id)||this.count>=limit)return;
   const e=this.pool[this.count] ??= {};
   this.count++;
+  // Keep this choice stable if an unrelated effect expires mid-animation.
+  e.detailed=this.count<=10;
   e.id=id;e.seed=this.serial++%8;
   e.x=target.x;e.y=target.y;
   e.originX=from?.x;e.originY=from?.y;
@@ -319,6 +323,12 @@ export class SignatureFx{
    }
    ribbon(g,trail,b,camera,time,weapons.get(id).color,id);
   }
+  if(!reduced){
+   g.save();
+   g.translate(b.x,b.y);g.rotate(Math.atan2(b.vy,b.vx));
+   drawWake(g,id,time,size*1.17,.84);
+   g.restore();
+  }
   if(id==='vengeance'){
    drawCrimsonBlade(g,b,p,this.visuals,true);
    g.restore();
@@ -349,6 +359,7 @@ export class SignatureFx{
     g.globalAlpha=.54;
     for(let k=0;k<8;k++)drawFrame(g,sprite.pieces,k,-r*.45,-r*.45,r*.9);
    }else{
+    if(e.detailed)drawReaction(g,e.id,Math.min(r,68),u,e.seed);
     // Keep vertical acceleration aligned with the world.
     if(e.id!=='ember'&&e.id!=='frost'&&e.id!=='remielle')g.rotate(e.seed*.78);
     scatter(g,e,sprite.pieces,u);
@@ -395,10 +406,16 @@ export class SignatureFx{
   if(!weapon||weapon.passive.effectId!==p?.voidWeaponPassive)return;
   const {time,reduced}=this.visuals;
   const radius=(id==='nova'?46:42)+Math.min(4,tier)*2;
-  this.satellite(g,weapon,drawIcon,p.x,p.y,radius,24,time,reduced);
+  // Pulse only when the matching weapon connects, never during link flight.
+  let pulse=0;
+  if(!reduced)for(let i=0;i<this.count;i++){
+   const e=this.pool[i],age=e.age-e.travel;
+   if(e.id===id&&age>=0&&age<.28)pulse=Math.max(pulse,1-age/.28);
+  }
+  this.satellite(g,weapon,drawIcon,p.x,p.y,radius,24,time,reduced,pulse);
  }
 
- satellite(g,weapon,drawIcon,cx,cy,radius,size,time,reduced){
+ satellite(g,weapon,drawIcon,cx,cy,radius,size,time,reduced,pulse=0){
   const id=weapon.signatureCoreId,crystal=id==='elemental';
   const {speed,tilt,aspect}=orbits[id];
   const phase=reduced?-.82-tilt:time*speed;
@@ -414,6 +431,17 @@ export class SignatureFx{
   g.globalAlpha=1;
   // Prism keeps its upright cut and transparent silhouette through the orbit.
   if(!crystal)this.visuals.glow(g,id,0,0,size*1.7,size*1.4,.52);
+  if(pulse){
+   g.save();
+   g.globalAlpha=pulse;
+   const reach=size*(1.1-pulse*.48);
+   this.visuals.glow(g,id,0,0,size*2.4,size*2.4,.72);
+   for(let j=0;j<4;j++){
+    const a=j*tau/4+1-pulse;
+    shine(g,reach*Math.cos(a),reach*Math.sin(a),2.5*pulse,weapon.color);
+   }
+   g.restore();
+  }
   if(id==='nova'){
    g.fillStyle='#04040a';
    g.beginPath();g.arc(0,0,size*.183,0,tau);g.fill();

@@ -1,6 +1,7 @@
-import {drawPrismShot,drawPrismImpact} from './prismFx.js?v=2';
+import {drawCoreLight,drawWake,drawConduit} from './elementFx.js';
+import {drawPrismShot,drawPrismImpact} from './prismFx.js?v=3';
 import {drawCrimsonBlade} from './crimsonFx.js?v=3';
-import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=15';
+import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=16';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal, aiming=false){
@@ -281,6 +282,7 @@ export class CombatVisuals {
   const t=this.time;
   if(!this.reduced){
    const energy=this.kick+(dashing ? .64 : 0);
+   drawCoreLight(ctx,core.id,radius,t,this.speed,energy);
    const flutter=core.id==='flash'?7:core.id==='ember'?5:3;
    const strength=.5+.5*Math.sin(t*flutter);
    // Leave the facets clear at rest. A cast or dash releases two short
@@ -331,6 +333,14 @@ export class CombatVisuals {
  projectile(ctx,b,cubeSizeBonus=0,player){
   const id=projectileCore(b);
   if(!id)return false;
+  if(!this.reduced&&this.effects?.has(id)&&!b.elementalSummon){
+   ctx.save();
+   ctx.shadowBlur=0;
+   ctx.translate(b.x,b.y);
+   ctx.rotate(Math.atan2(b.vy,b.vx));
+   drawWake(ctx,id,this.time,41,(b.frostEmpowered||b.vengeanceBonusProjectile)?.92:.67);
+   ctx.restore();
+  }
   if(id==='vengeance'){
    drawCrimsonBlade(ctx,b,player,this);
    return true;
@@ -389,6 +399,7 @@ export class CombatVisuals {
   if(this.reduced||!this.effects||fade<=0)return;
   const dx=tx-x, dy=ty-y;
   const u=1-fade*fade;
+  drawConduit(ctx,id,x,y,tx,ty,fade,this.time);
   this.drawShot(ctx,id,x+dx*u,y+dy*u,dx,dy,Math.min(64,Math.hypot(dx,dy)*.6),Math.min(1,fade*2));
  }
 }

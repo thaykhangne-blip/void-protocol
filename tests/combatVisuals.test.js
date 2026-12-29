@@ -1,3 +1,6 @@
+import {drawCoreLight,drawDash,drawConduit} from '../src/systems/elementFx.js';
+import {drawIceField,drawIceStatus,drawIceBurst,frostRadius} from '../src/systems/castArts.js';
+import {drawReaction} from '../src/systems/weaponReactions.js';
 import {drawPrismAllies} from '../src/systems/prismFx.js';
 import {drawBleed,drawCrimsonImpact,drawBloodGuard} from '../src/systems/crimsonFx.js';
 import {drawFlashArc,drawShockCage} from '../src/systems/flashFx.js';
@@ -893,5 +896,106 @@ test('the Ember fire rings cycle smoothly at every scale and freeze with reduced
   }
   assert.equal(coreSpriteFrame(gem,32/24,false),0);
   assert.equal(coreSpriteFrame({width:size*16,height:size},.5,false),8);
+ }
+});
+
+test('core lights and weapon reactions have eight distinct time-driven silhouettes',()=>{
+ for(const draw of [
+  (g,id,t)=>drawCoreLight(g,id,17,t,.6,.38),
+  (g,id,t)=>drawReaction(g,id,32,t,3)
+ ]){
+  const render=(id,t)=>{
+   const {g,ops}=combatFixture();
+   g.globalAlpha=1;
+   draw(g,id,t);
+   assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
+   assert.ok(ops.flat().every(n=>typeof n!=='number'||Number.isFinite(n)));
+   return JSON.stringify(ops);
+  };
+  const shapes=new Set();
+  for(const {id} of cores){
+   const a=render(id,.14);
+   assert.equal(a,render(id,.14));
+   assert.notEqual(a,render(id,.44));
+   shapes.add(a);
+  }
+  assert.equal(shapes.size,cores.length);
+ }
+});
+
+test('signature orbit lights up only on contact and resets with the run',()=>{
+ for(const {signatureCoreId:id,passive} of voidWeapons.filter(w=>w.signatureCoreId)){
+  const {fx,g,v,ops}=combatFixture();
+  const p={...player,voidWeaponPassive:passive.effectId};
+  const paint=()=>{
+   ops.length=0;
+   fx.orbit(g,p,id,()=>true);
+   return ops.filter(([k])=>k==='fillRect').length;
+  };
+  const idle=paint();
+  fx.emit(id,{x:40,y:40},32,player,.12);
+  assert.equal(paint(),idle);
+  fx.advance(.29);
+  assert.ok(paint()>idle,id);
+  fx.advance(.32);
+  assert.equal(paint(),idle);
+  fx.reset();
+  assert.equal(paint(),idle);
+  v.reduced=true;
+  const still=paint();
+  fx.emit(id,{x:40,y:40},32);
+  assert.equal(paint(),still);
+ }
+});
+
+test('Frost keeps a relic-scaled boundary and one frozen timer on each hull',()=>{
+ const p=Object.freeze({skillLevel:3,frostSkillRelic:2,frostFieldTick:.32});
+ assert.equal(frostRadius(p),138);
+ const {g,v,ops}=combatFixture();
+ g.globalAlpha=1;
+ drawIceField(g,p,v);
+ const arcs=ops.filter(([op])=>op==='arc');
+ assert.equal(arcs.length,6);
+ assert.ok(arcs.every(([,x,y,r])=>x===0&&y===0&&r===138));
+ for(const frozen of [0,1.76]){
+  ops.length=0;
+  const enemy=Object.freeze({x:173,y:110,r:10,frostStacks:3,frozen});
+  drawIceStatus(g,enemy,v);
+  assert.deepEqual(ops.find(([k])=>k==='translate'),['translate',173,110]);
+  const labels=ops.filter(([k])=>k==='fillText');
+  assert.equal(labels.length,1);
+  assert.equal(labels[0][1],frozen?'FROZEN 1.8s':'CHILL 3/5');
+  assert.ok(!ops.some(([k])=>k==='strokeRect'));
+ }
+});
+
+test('reduced motion drops animated dash wakes, extra ice shards and changing field glints',()=>{
+ const trace=Object.freeze({life:.12,max:.26,x:30,y:80,dx:0,dy:-1,phase:1});
+ const burst=Object.freeze({type:'frostEmpoweredBurst',x:60,y:90,life:.14,max:.32,radius:34});
+ for(const {id} of cores){
+  const paint=(t,reduced)=>{
+   const {g,v,ops}=combatFixture(reduced);
+   v.advance(t,player,reduced);
+   g.globalAlpha=1;
+   drawDash(g,id,trace,v);
+   drawIceField(g,player,v);
+   drawIceBurst(g,burst,v);
+   return ops;
+  };
+  assert.deepEqual(paint(.1,true),paint(.37,true));
+  assert.notDeepEqual(paint(.1,false),paint(.37,false));
+  assert.ok(paint(.1,false).length>paint(.1,true).length);
+ }
+});
+
+test('beam detail is bounded over large sectors and vanishes for coincident endpoints',()=>{
+ for(const id of ['nature','flash','nova','remielle']){
+  const {g,ops}=combatFixture();
+  g.globalAlpha=1;
+  drawConduit(g,id,0,0,0,0,1,0);
+  assert.deepEqual(ops,[]);
+  drawConduit(g,id,100,90,-50000,35000,.54,.7);
+  assert.ok(ops.length>5&&ops.length<200);
+  assert.equal(ops.at(-1)[0],'restore');
  }
 });
