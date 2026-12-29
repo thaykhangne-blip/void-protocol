@@ -17,6 +17,7 @@ const { version } = JSON.parse(await read('package.json'));
 const runtimePrelude = `const GAME_VERSION=${JSON.stringify(version)};`;
 
 const fragments = [
+  'src/systems/coreRelics.js',
   'src/systems/combat.js',
   'src/systems/companionRuntime.js',
   'src/systems/trainingRun.js',

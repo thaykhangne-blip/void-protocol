@@ -18,6 +18,9 @@ export function fireNatureAutoAttack(context, locals) {
   const chosen=[];
   if(target){chosen.push(target);}
   for(const e of targets){if(chosen.length>=total)break;if(!chosen.includes(e))chosen.push(e);}
+  if(player.deepRoots&&chosen.some(e=>e!==blackHole)){
+   player.natureDroneChargeTimer=Math.max(0,(player.natureDroneChargeTimer||0)-.4*player.deepRoots);
+  }
   const natureDirectHits=new Set(chosen);
   const shotPenalty=getProjectileDamageMultiplier(total,player.baseShots,player.projectileDamagePenalty??.12);
   chosen.forEach((vineTarget,index)=>{

@@ -55,7 +55,12 @@ export function perkStat(value,bonus,cap){
 }
 
 const cooldowns=['secondWindCd','siphonCd','batteryCd'];
+const relicTimers=['blueCd','oathCd','lastSparkCd','fourfoldCd','tidalCd'];
 export function tickPerkTimers(player,dt){
+ const state=player.relicState;
+ if(state)for(const key of relicTimers){
+  if(state[key]>0)state[key]=Math.max(0,state[key]-dt);
+ }
  if(player.killEnergyReserve<30)player.killEnergyReserve=Math.min(30,player.killEnergyReserve+dt*(6+(player.energyOnKill||0)*.5));
  for(const key of cooldowns){
   if(player[key]>0)player[key]=Math.max(0,player[key]-dt);

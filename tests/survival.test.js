@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {syncCoreRelics} from '../src/data/perks.js';
 import {activePrismSummons} from '../src/abilities/ultimateScaling.js';
 import * as rules from '../src/systems/survival.js';
 import {worlds} from '../src/data/worlds.js';
@@ -102,7 +103,7 @@ test('score and longest time are independent and only five results are retained'
 const fragment=readFileSync(new URL('../src/systems/survivalRun.js',import.meta.url),'utf8');
 function arena(){
  const noop=()=>{},store=new Map([['void_orb_save_v1','original campaign']]);
- const env={...rules,activePrismSummons,store,worlds,fleetSlots,Set,
+ const env={...rules,syncCoreRelics,activePrismSummons,store,worlds,fleetSlots,Set,
   localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},
   window:{addEventListener:noop},performance:{now:()=>1200},movement:{clear:noop},$:()=>({}),
   reflowRoom:noop,hideModal:noop,updateUI:noop,showSurvivalResult:noop,burst:noop,sfx:noop,

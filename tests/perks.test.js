@@ -103,9 +103,15 @@ test('crit and armor upgrades never reduce a high stat, and a capped stat is not
  Object.assign(a.player,{armor:69,critChance:.74});
  const resonance=a.levelPerks().find(o=>o.title==='FROST: CRYSTAL RESONANCE');
  rules.grantPerk(a.build,resonance);
+ assert.equal(a.player.crystalResonance,1);
+ assert.equal(a.player.armor,69);
+ assert.equal(a.player.critChance,.74);
+ rules.grantPerk(a.build,a.roomPerks().find(o=>o.title==='ARMOR MATRIX'));
+ rules.grantPerk(a.build,a.levelPerks().find(o=>o.title==='PREDICTIVE TARGETING'));
  assert.equal(a.player.armor,70);
  assert.equal(a.player.critChance,.75);
- assert.ok(!a.perkAvailable(resonance));
+ assert.ok(a.perkAvailable(resonance));
+ assert.ok(!a.perkAvailable({title:'ARMOR MATRIX'}));
  assert.ok(!a.perkAvailable({title:'PREDICTIVE TARGETING'}));
  assert.equal(rules.perkStat(87,4,70),87);
  assert.equal(rules.perkStat(.8,.05,.75),.8);
@@ -190,4 +196,76 @@ test('early Ember burn perks survive Cinderheart and a milestone cannot rerun',(
  assert.equal(a.player.burnMult,1.15*1.3);
  assert.equal(a.applyCoreEvolution(5),null);
  assert.equal(a.player.burnMult,1.15*1.3);
+});
+
+test('exclusive offers match the Codex, share caps across rooms and levels, and leave base stats alone',()=>{
+ const entries=perks.coreRelics;
+ assert.equal(new Set(entries.map(p=>p.field)).size,entries.length);
+ for(const p of entries){
+  const owner=rules.perkOwner(p.title);
+  const a=arena(cores.find(c=>c.id===owner));
+  const initial={...a.player};
+  assert.equal(perks.PERKCODEXDATA.filter(([t,,d])=>t===p.title&&d===p.desc).length,1);
+  const level=a.levelPerks().find(o=>o.title===p.title);
+  const room=a.roomPerks().find(o=>o.title===p.title);
+  assert.equal(level?.desc,p.desc,p.title);
+  assert.equal(room?.desc,p.desc,p.title);
+  assert.ok(Number.isInteger(p.max)&&p.max>0);
+  for(let i=0;i<p.max;i++){
+   assert.equal(a.perkRank(p.title),i);
+   assert.ok(a.perkAvailable(level));
+   rules.grantPerk(a.build,i%2?level:room);
+  }
+  assert.equal(a.build.length,p.max);
+  assert.equal(a.perkRank(p.title),p.max);
+  assert.ok(!a.perkAvailable(room));
+  for(const [key,value] of Object.entries(initial))assert.equal(a.player[key],value,p.title);
+  const copy={};
+  perks.syncCoreRelics(copy,a.build);
+  assert.equal(copy[p.field],p.max);
+ }
+});
+
+test('legacy build labels restore ranks once and exchanges remove the corresponding effect',()=>{
+ const player={damage:14,maxHp:110,relicState:{embers:2},evolutions:[{name:'GLACIAL BASTION'}]};
+ const labels=['AETHER: TIDAL LOCK','Market: Light Resonance','CORE RESONANCE','Auralis: Core Resonance 3',
+  'Frost: Crystal Resonance 1','Frost: Crystal Resonance 2','Flash: Live Wire','Flash: Live Wire'];
+ for(let i=0;i<2;i++){
+  perks.syncCoreRelics(player,labels);
+  assert.equal(player.coreResonance,3);
+  assert.equal(player.aetherTidalLock,1);
+  assert.equal(player.glacialBastion,true);
+  assert.equal(player.crystalResonance,2);
+  assert.equal(player.liveWire,1);
+  assert.equal(player.damage,14);
+  assert.equal(player.maxHp,110);
+  assert.equal(player.relicState.embers,2);
+ }
+ perks.syncCoreRelics(player,[]);
+ assert.equal(player.coreResonance,0);
+ assert.equal(player.aetherTidalLock,0);
+ assert.equal(player.liveWire,0);
+});
+
+test('Codex jump links and sections match the selection roster and point to unique groups',()=>{
+ const modal={querySelectorAll:()=>[],classList:{remove(){}}};
+ const env={...perks,perkOwner:rules.perkOwner,cores,$:()=>modal,perkIcon:()=>'',addUnifiedCodexTabs(){},state:null};
+ runInNewContext(fragment('ui/menus','showPerkCodex','showWorldSelect'),env);
+ env.showPerkCodex();
+ const links=[...modal.innerHTML.matchAll(/data-codex-jump="([^"]+)">([^<]+)/g)];
+ assert.deepEqual(links.map(m=>[m[1],m[2]]),cores.map(c=>[c.id,c.name.replace(/ CORE$/,'')]));
+ const ids=[...modal.innerHTML.matchAll(/id="codex-section-([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(ids,['general',...cores.map(c=>c.id)]);
+ const articles=modal.innerHTML.match(/<article /g);
+ assert.equal(articles.length,perks.PERKCODEXDATA.length-2);
+ for(const [title] of perks.PERKCODEXDATA){
+  const owner=rules.perkOwner(title);
+  if(!owner)continue;
+  const section=modal.innerHTML.split('id="codex-section-'+owner+'"')[1].split('</section>')[0];
+  assert.ok(section.includes(title),title);
+ }
+ for(const p of perks.coreRelics){
+  const section=modal.innerHTML.split('id="codex-section-'+rules.perkOwner(p.title)+'"')[1].split('</section>')[0];
+  assert.ok(section.includes(p.desc),p.title);
+ }
 });

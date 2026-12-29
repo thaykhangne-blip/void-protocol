@@ -311,22 +311,42 @@ function showCompanionCodex(){
  sfx('portal');render();
 }
 
-function showPerkCodex(){state='codex';const perks=PERKCODEXDATA;
-const groups=[
-{key:'general',title:'CORE SYSTEMS & UNIVERSAL PERKS',sub:'Shared upgrades appear on compatible cores.',accent:'#72f6ff',test:p=>!p[0].startsWith('EMBER:')&&!p[0].startsWith('FROST:')&&!p[0].startsWith('AETHER:')&&!p[0].startsWith('AURALIS:')&&!p[0].startsWith('FLASH:')&&!p[0].startsWith('NATURE:')&&!p[0].startsWith('PRISM:')&&!p[0].startsWith('CRIMSON:')&&!p[0].startsWith('PRISM FLIGHT:')&&p[0]!=='AURALIS CORE · LUMINE'&&!['CINDERHEART','ASHFALL','PHOENIX FURNACE','INFERNO CROWN','PERMAFROST','GLACIAL BASTION','SHATTERGLASS','ABSOLUTE ZERO','PRISM FOCUS','OVERCLOCK','SPECTRUM BURN','EVENT HORIZON','ARC CONDUCTOR','STATIC CHARGE','CAPACITOR SURGE','THUNDERFIELD OVERDRIVE','PRISMATIC SNARE','PRISM FLIGHT','SWIFT CURRENT','LASTING RADIANCE','PRISM ECHO','MULTIPLICITY','PRISMATIC','LUMINOUS WINGS'].includes(p[0])},
-{key:'ember',title:'EMBER EXCLUSIVE',sub:'Burn and Ring of Fire upgrades.',accent:'#ff9c65',test:p=>p[0].startsWith('EMBER:')||['CINDERHEART','ASHFALL','PHOENIX FURNACE','INFERNO CROWN'].includes(p[0])},
-{key:'frost',title:'FROST EXCLUSIVE',sub:'Chill, critical hits, DEF, and Shield upgrades.',accent:'#8cecff',test:p=>p[0].startsWith('FROST:')||['PERMAFROST','GLACIAL BASTION','SHATTERGLASS','ABSOLUTE ZERO'].includes(p[0])},
-
-{key:'flash',title:'FLASH EXCLUSIVE',sub:'Chain lightning, critical-hit upgrades, and core evolutions.',accent:'#ffe875',test:p=>p[0].startsWith('FLASH:')||['ARC CONDUCTOR','STATIC CHARGE','CAPACITOR SURGE','THUNDERFIELD OVERDRIVE'].includes(p[0])},
-{key:'nature',title:'NATURE EXCLUSIVE',sub:'Vine and drone upgrades.',accent:'#70e58a',test:p=>p[0].startsWith('NATURE:')},
-{key:'elemental',title:'PRISM CORE EXCLUSIVE',sub:'Cube projectiles and four-element combo upgrades.',accent:'#ff71cd',test:p=>p[0].startsWith('PRISM:')},
-{key:'vengeance',title:'CRIMSON CORE EXCLUSIVE',sub:'Blood shields, crimson blades, and berserker scaling.',accent:'#ff304f',test:p=>p[0].startsWith('CRIMSON:')},
-{key:'remielle',title:'AURALIS EXCLUSIVE',sub:'Lumine and Prism Flight upgrades.',accent:'#ff9ed8',test:p=>p[0].startsWith('AURALIS:')||['PRISMATIC SNARE','PRISM FLIGHT','PRISM FLIGHT: SWIFT CURRENT','PRISM FLIGHT: LASTING RADIANCE','PRISM FLIGHT: PRISM ECHO','PRISM FLIGHT: MULTIPLICITY','PRISMATIC','LUMINOUS WINGS'].includes(p[0])},
-{key:'nova',title:'AETHER EXCLUSIVE',sub:'Singularity, Event Horizon, and Black Sun upgrades.',accent:'#fff7cf',test:p=>p[0].startsWith('AETHER:')||['EVENT HORIZON','SINGULARITY AMPLIFIER','GRAVITATIONAL RESONANCE','BLACK SUN AFTERSHOCK'].includes(p[0])}
-];
-const card=(p)=>{const rare=PERK_RARITY[String(p[0]||'').trim().toUpperCase()]==='rare';return `<article class="codex-entry ${rare?'codex-featured':''}"><b>${perkIcon(p[1],p[0])} ${p[0]}${rare?'<span class="codex-rarity">RARE</span>':''}</b><small>${String(p[2]||'').replace(/^RARE ·\s*/,'')}</small></article>`;};
-const sections=groups.map(g=>{const seen=new Set();const sameBuffAliases={general:new Set(['RAPID PULSAR','ULTIMATE AMPLIFIER','CORE RESONANCE'])};const items=perks.filter(g.test).filter(p=>{const key=p[0].normalize('NFKC').replace(/\s+/g,' ').trim().toUpperCase();if(seen.has(key))return false;seen.add(key);if(sameBuffAliases[g.key]?.has(key))return false;return true});return items.length?`<section id="codex-section-${g.key}" class="codex-section" style="--codex-accent:${g.accent}"><div class="codex-section-head"><h3>${g.title}</h3><p>${g.sub}</p><span>${items.length} ENTRIES</span></div><div class="codex-list">${items.map(card).join('')}</div></section>`:''}).join('');
-$('overlay').classList.remove('hidden','closing');$('modal').className='modal codex-modal';$('modal').innerHTML=`<div class="eyebrow">UPGRADES</div><h2>PERK CODEX</h2><div class="codex-feature-key"><span>✦ RARE PERKS</span><span class="codex-jump-links"><button type="button" data-codex-jump="ember">EMBER</button><button type="button" data-codex-jump="frost">FROST</button><button type="button" data-codex-jump="nova">AETHER</button><button type="button" data-codex-jump="remielle">AURALIS</button><button type="button" data-codex-jump="flash">FLASH</button><button type="button" data-codex-jump="nature">NATURE</button><button type="button" data-codex-jump="elemental">ELEMENTAL</button><button type="button" data-codex-jump="vengeance">CRIMSON</button></span></div><div class="codex-sections">${sections}</div>`;$('modal').querySelectorAll('[data-codex-jump]').forEach(btn=>btn.onclick=()=>{const target=$('codex-section-'+btn.dataset.codexJump);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});});addUnifiedCodexTabs('perks');}
+function showPerkCodex(){
+ state='codex';
+ // Most cards have a core prefix. Evolutions and the Lumine tutorial predate it.
+ const labels={
+  ember:['CINDERHEART','ASHFALL','PHOENIX FURNACE','INFERNO CROWN'],
+  frost:['PERMAFROST','GLACIAL BASTION','SHATTERGLASS','ABSOLUTE ZERO'],
+  flash:['ARC CONDUCTOR','STATIC CHARGE','CAPACITOR SURGE','THUNDERFIELD OVERDRIVE'],
+  remielle:['AURALIS CORE · LUMINE','PRISMATIC SNARE','PRISM FLIGHT','PRISMATIC','LUMINOUS WINGS']
+ };
+ const subtitles={
+  ember:'Ignitions, fireball combos and Ring of Fire pulses.',
+  frost:'Chill stacks, ice arrows, shatters and emergency wards.',
+  flash:'Chained bolts, critical strikes and Static Shock.',
+  nature:'Vine bindings, support pulses and drone repairs.',
+  elemental:'Elemental marks, cube attacks and four-element combos.',
+  vengeance:'Blood Shield, crimson blades and Bleed.',
+  remielle:'Lumine stacks, Lumox echoes and Prism Flight.',
+  nova:'Rend, Event Horizon and Black Sun.'
+ };
+ const general={key:'general',title:'CORE SYSTEMS & UNIVERSAL PERKS',sub:'Shared upgrades appear on compatible cores.',accent:'#72f6ff',items:[]};
+ const groups=cores.map(c=>({key:c.id,title:c.name.replace(/ CORE$/,'')+' EXCLUSIVE',accent:c.color,sub:subtitles[c.id],items:[]}));
+ const seen=new Set(['RAPID PULSAR','ULTIMATE AMPLIFIER','CORE RESONANCE']);
+ for(const entry of PERKCODEXDATA){
+  const title=entry[0].normalize('NFKC').replace(/\s+/g,' ').trim().toUpperCase();
+  if(seen.has(title))continue;
+  seen.add(title);
+  const owner=perkOwner(title);
+  const group=groups.find(g=>g.key===owner||labels[g.key]?.includes(title));
+  (group||general).items.push(entry);
+ }
+ const card=(p)=>{const rare=PERK_RARITY[String(p[0]||'').trim().toUpperCase()]==='rare';return `<article class="codex-entry ${rare?'codex-featured':''}"><b>${perkIcon(p[1],p[0])} ${p[0]}${rare?'<span class="codex-rarity">RARE</span>':''}</b><small>${String(p[2]||'').replace(/^RARE ·\s*/,'')}</small></article>`;};
+ const jumps=cores.map(c=>`<button type="button" data-codex-jump="${c.id}">${c.name.replace(/ CORE$/,'')}</button>`).join('');
+ const sections=[general,...groups].map(g=>{
+  const items=g.items;
+  return items.length?`<section id="codex-section-${g.key}" class="codex-section" style="--codex-accent:${g.accent}"><div class="codex-section-head"><h3>${g.title}</h3><p>${g.sub}</p><span>${items.length} ENTRIES</span></div><div class="codex-list">${items.map(card).join('')}</div></section>`:''}).join('');
+$('overlay').classList.remove('hidden','closing');$('modal').className='modal codex-modal';$('modal').innerHTML=`<div class="eyebrow">UPGRADES</div><h2>PERK CODEX</h2><div class="codex-feature-key"><span>✦ RARE PERKS</span><span class="codex-jump-links">${jumps}</span></div><div class="codex-sections">${sections}</div>`;$('modal').querySelectorAll('[data-codex-jump]').forEach(btn=>btn.onclick=()=>{const target=$('codex-section-'+btn.dataset.codexJump);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});});addUnifiedCodexTabs('perks');}
 
 function beginSelectedWorld(idx){currentWorld=idx;saveData.lastWorld=idx;persist();hoveredWorldPreview=idx;worldPreviewChangedAt=performance.now();state='worldloading';$('phase').textContent='LOADING WORLD';$('overlay').classList.remove('hidden','closing');const w=world();$('modal').innerHTML=`<div class="world-loading"><div class="eyebrow">WORLD INITIALIZATION</div><h2>${w.name}</h2><p>Loading sector…</p><div class="world-loading-track"><span></span></div></div>`;setTimeout(()=>{if(state!=='worldloading')return;run++;start()},650)}
 
@@ -624,7 +644,8 @@ function showSettings(returnState='paused'){
 
 function perkExchangeInfo(name){
  const key=String(name||'').toUpperCase();
- const match=PERKCODEXDATA.find(([title])=>title===key.replace(/ \d+$/,''));
+ const titleKey=normalizeRelicLabel(key);
+ const match=PERKCODEXDATA.find(([title])=>title===titleKey);
  if(match)return {desc:match[2],rare:PERK_RARITY[match[0]]==='rare'};
  const general=createGeneralPerks().find(p=>key===p.title.toUpperCase()||key.startsWith(p.title.toUpperCase()+' '));
  if(general)return {desc:general.desc,rare:false};
@@ -663,9 +684,7 @@ function perkExchangeInfo(name){
   [/CAPACITOR CASCADE/,'Critical primary hits empower chain damage and add a chain jump per rank.'],
   [/THUNDER GOD/,'Thunderfield strikes 30% faster and deals 20% more damage.'],
   [/NERVOUS SYSTEM/,'Static Shock stuns last 25% longer; stunned enemies take 10% more damage.'],
-  [/LIVE WIRE/,'Crit Chance +6 % and ATK Speed +10%.'],
   [/PYRE CASCADE/,'Burn potency +15% per rank.'],
-  [/CRYSTAL RESONANCE/,'Gain +2 DEF and +3 % critical chance per rank.'],
   [/PRISMATIC OVERDRIVE/,'ATK +1.2 and ATK Speed +8% per rank.'],
   [/CUBIC OVERLOAD/,'Elemental cube damage +10% and cube size +6% per rank.'],
   [/CHAIN REACTION/,'Lightning chains hit one additional enemy and deal +15% chain damage per rank.'],
@@ -696,7 +715,7 @@ function showPerkExchange(offer){
   m.innerHTML=`${menuHeading('PERK EXCHANGE','TRADE A PERK','exchange')}<div class="exchange-grid" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px;align-items:stretch"><section style="border:1px solid #334565;background:#0c1425;border-radius:6px;padding:12px;min-width:0"><div style="font-size:10px;letter-spacing:1.5px;color:#9aabc8;margin-bottom:10px">YOUR PERKS · SELECT ONE</div><div style="display:grid;gap:7px;max-height:300px;overflow-y:auto">${owned.map(x=>`<button type="button" data-perk-index="${x.index}" class="choice" style="width:100%;border-color:${selectedIndex===x.index?'#72f6ff':'#334565'};background:${selectedIndex===x.index?'#153044':'#111a2d'}"><b style="margin:0 0 4px;color:${x.rare?'#d5a5ff':'#e5eefc'}">${perkIcon(x.glyph||'✦',x.name,core?.id)} ${x.rare?'RARE / EXCLUSIVE · ':''}${x.name}</b><small style="display:block;white-space:normal;line-height:1.4;margin-top:5px;color:#aebdd6">${x.desc}</small><small style="display:block;margin-top:5px;color:${selectedIndex===x.index?'#72f6ff':'#8498b8'}">${selectedIndex===x.index?'SELECTED FOR EXCHANGE':'SELECT TO TRADE'}</small></button>`).join('')}</div></section><section style="border:1px solid ${offer.color||'#d2a0ff'};background:linear-gradient(145deg,#201b35,#101a2a);border-radius:6px;padding:14px;min-width:0"><div style="font-size:10px;letter-spacing:1.5px;color:#c7a9ff;margin-bottom:12px">FIXED OFFER · NO REFRESH</div><div style="font-size:28px;color:${offer.color||'#d2a0ff'}">${perkIcon(offer.glyph||'✦',offer.title)}</div><h3 style="font-size:13px;color:${offer.color||'#d2a0ff'};margin:8px 0">${offer.title}</h3><p style="font-size:11px;line-height:1.5;color:#a9b8d2;margin:0">${offer.desc||'A general perk.'}</p><div style="font-size:10px;color:#ffe38a;margin-top:14px">THIS OFFER IS PREDETERMINED</div></section></div><div class="menu-actions" style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" id="declineExchange">DECLINE</button><button class="btn primary" id="acceptExchange" ${selectedIndex===null?'disabled':''}>EXCHANGE SELECTED PERK</button></div>`;
   m.querySelectorAll('[data-perk-index]').forEach(btn=>btn.onclick=()=>{selectedIndex=Number(btn.dataset.perkIndex);render()});
   m.querySelector('#declineExchange').onclick=finishPortalRoom;
-  m.querySelector('#acceptExchange').onclick=()=>{if(selectedIndex===null)return;const idx=build.findIndex((name,i)=>i===selectedIndex);if(idx<0)return;build.splice(idx,1);grantPerk(build,offer);updateUI();finishPortalRoom()};
+  m.querySelector('#acceptExchange').onclick=()=>{if(selectedIndex===null)return;const idx=build.findIndex((name,i)=>i===selectedIndex);if(idx<0)return;build.splice(idx,1);syncCoreRelics(player,build);grantPerk(build,offer);updateUI();finishPortalRoom()};
  };
  render();
 }
@@ -787,9 +806,8 @@ function perkRankMarkup(){
   ['Evergreen Covenant',player.natureEvergreenCovenant?1:0,'✧','Nature rare perk: living drones increase damage and reduce incoming damage.'],
   ['Temporal Compression',player.cooldownReduction||0,'◷','Ability, dash and Missile Salvo cooldowns reduced per rank.'],
   ['Glass Cannon',buildCount('GLASS CANNON'),'⚔','ATK +35%, but Max HP -12 per rank.'],
-  ['Core Resonance',perkRank('CORE RESONANCE'),'✹','Auralis attack boost from a room reward or the market.'],
+  ...coreRelics.map(p=>[p.title,player[p.field]||0,p.glyph,p.desc]),
   ['Pyre Cascade',player.pyreCascade||0,'♨','Ember exclusive: burn potency +15% per rank.'],
-  ['Crystal Resonance',player.crystalResonance||0,'❄','Frost exclusive: DEF and Crit Chance increase per rank.'],
   ['Gravitational Lens',perkRank('AETHER: GRAVITATIONAL LENS'),'◉','Singularity fields pull ordinary enemies 18% harder per rank.']
  ];
  const active=rows.filter(([,rank])=>Number(rank)>0);
@@ -831,7 +849,7 @@ function showShop(){state='shop';let items=[
  {id:'damage',title:'DENSE PHOTONS',glyph:'✦',color:'#ffe38a',cost:35,rank:()=>marketRank('damage'),maxRank:5,desc:'ATK +2.',buy:()=>{player.damage+=2;build.push('Market: Dense photons')}},
  {id:'rate',title:'RAPID PULSAR',glyph:'»',color:'#72f6ff',cost:30,rank:()=>marketRank('rate'),maxRank:5,desc:'ATK Speed +18%.',buy:()=>{boostAttackRate(player,1.18);build.push('Market: Rapid pulsar')}},
  {id:'hull',title:'REINFORCED SHELL',glyph:'⬡',color:'#83ffc5',cost:30,rank:()=>marketRank('hull'),maxRank:5,desc:'Max HP +20 and heal 20.',buy:()=>{player.maxHp+=20;restoreHull(20);build.push('Market: Reinforced shell')}},
- {id:'resonance',title:'AURALIS: CORE RESONANCE',glyph:'☼',color:'#ff9ed8',cost:60,rank:()=>marketRank('resonance'),maxRank:5,desc:'Empower LIGHT: ATK +1.5.',buy:()=>{player.damage+=1.5;build.push('LIGHT RESONANCE')}},
+ {id:'resonance',title:'AURALIS: CORE RESONANCE',glyph:'☼',color:'#ff9ed8',cost:60,rank:()=>marketRank('resonance'),maxRank:5,desc:relicByTitle.get('AURALIS: CORE RESONANCE').desc,buy:()=>makeRunPerk(relicByTitle.get('AURALIS: CORE RESONANCE')).action()},
  {id:'sidecannons',title:'SIDE CANNONS',glyph:'⊣',color:'#72f6ff',cost:65,rank:()=>marketRank('sidecannons'),maxRank:2,desc:`RANK ${Math.min(2,(player.sideCannons||0)+1)}/2 · Adds two small, glowing companion stars per rank, matching your core color; rank 2 gives four stars.`,buy:()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')}},{id:'missilesalvo',title:'MISSILE SALVO',glyph:'➤',color:'#d2a0ff',cost:70,rank:()=>marketRank('missilesalvo'),maxRank:3,desc:'Automatically launch homing missiles every few seconds. Each rank increases frequency.',buy:()=>{player.autoMissiles=Math.min(3,(player.autoMissiles||0)+1);player.autoMissileTimer=Math.min(player.autoMissileTimer||4,1);build.push('Missile Salvo '+player.autoMissiles)}},{id:'ultimate',title:'ULTIMATE MASTERY',glyph:'✹',color:core?.color||'#c29aff',cost:55,rank:()=>ultLevel,maxRank:5,desc:`Rank ${ultLevel}/5 · Ultimate damage +18% per rank.`,buy:()=>{ultLevel=getUltimateMasteryRank(ultLevel+1);build.push('Ultimate Mastery '+ultLevel)}},{id:'pierce',title:'PIERCING PHOTONS',glyph:'↠',color:'#72f6ff',cost:45,rank:()=>marketRank('pierce'),maxRank:4,desc:'Shots pierce one additional enemy.',buy:()=>{player.pierce=Math.min(4,(player.pierce||0)+1);build.push('Piercing Photons')}},{id:'siphon',title:'VOID SIPHON',glyph:'♥',color:'#ff79b8',cost:45,rank:()=>marketRank('siphon'),maxRank:5,desc:'Kills restore 2 HP per rank, at most once every 0.5s.',buy:()=>{player.lifeSiphon=(player.lifeSiphon||0)+2;build.push('Void Siphon')}},{id:'ricochet',title:'RICOCHET CIRCUIT',glyph:'↗',color:'#72f6ff',cost:65,rank:()=>marketRank('ricochet'),maxRank:3,desc:'Attacks bounce to nearby enemies for 65% damage. Each rank adds a bounce (max 3).',buy:()=>{player.ricochet=Math.min(3,(player.ricochet||0)+1);build.push('Ricochet Circuit')}},{id:'chain',title:'CHAIN LIGHTNING',glyph:'ϟ',color:'#ffe875',cost:65,rank:()=>marketRank('chain'),maxRank:3,desc:'Hits chain to nearby enemies for 55% damage. Each rank adds a target (max 3).',buy:()=>{player.chainLightning=Math.min(3,(player.chainLightning||0)+1);build.push('Chain Lightning')}},{id:'critpayload',title:'CRITICAL PAYLOAD',glyph:'✹',color:'#ffe38a',cost:55,rank:()=>marketRank('critpayload'),maxRank:7,desc:'Crit Damage multiplier +25%.',buy:()=>{player.critDamage=perkStat(player.critDamage,.25,3.5);build.push('Critical Payload')}},{id:'salvage',title:'SALVAGE PROTOCOL',glyph:'⬡',color:'#ffe38a',cost:50,rank:()=>marketRank('salvage'),maxRank:5,desc:'Gain +1 Void Shard per enemy kill.',buy:()=>{player.shardBonus=(player.shardBonus||0)+1;build.push('Salvage Protocol')}},{id:'capacitor',title:'CAPACITOR KILLCHAIN',glyph:'ϟ',color:'#c29aff',cost:55,rank:()=>marketRank('capacitor'),maxRank:5,desc:'Gain +2 extra energy per enemy kill.',buy:()=>{player.energyOnKill=(player.energyOnKill||0)+2;build.push('Capacitor Killchain')}},{id:'magnetar',title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',cost:45,rank:()=>marketRank('magnetar'),maxRank:5,desc:'XP pickup range +45.',buy:()=>{player.magnet=(player.magnet||55)+45;build.push('Magnetar Field')}},{id:'pulse',title:'PULSE REACTOR',glyph:'✺',color:'#72f6ff',cost:70,rank:()=>marketRank('pulse'),maxRank:8,desc:'Every 2.25s, release a damaging pulse (90px radius, 38% attack damage). Higher ranks increase range and damage.',buy:()=>{player.pulseAura=Math.min(170,(player.pulseAura||0)+24);player.pulseTimer=Math.min(player.pulseTimer||2.25,1);build.push('Pulse Reactor')}},{id:'lightfield',title:'LIGHT FIELD',glyph:'☼',color:'#fff0a8',cost:65,rank:()=>player.lightField||0,maxRank:3,desc:'A luminous aura deals strong elementless damage every 0.30 seconds to nearby enemies. Higher ranks increase radius and damage.',buy:()=>{player.lightField=Math.min(3,(player.lightField||0)+1);player.lightFieldTimer=0;build.push('Light Field '+player.lightField)}},{id:'cooldown',title:'TEMPORAL COMPRESSION',glyph:'◷',color:'#9deaff',cost:55,rank:()=>marketRank('cooldown'),maxRank:3,desc:'Reduce core-skill, dash, and homing-missile cooldowns by 10% per rank.',buy:()=>{player.cooldownReduction=Math.min(3,(player.cooldownReduction||0)+1);build.push('Temporal Compression '+player.cooldownReduction)}},{id:'glass',title:'GLASS CANNON',glyph:'⚔',color:'#ff5a36',cost:45,rank:()=>marketRank('glass'),maxRank:3,desc:'ATK +35%, Max HP -12.',buy:()=>{player.damage*=1.35;player.maxHp=Math.max(30,player.maxHp-12);player.hp=Math.min(player.hp,player.maxHp);build.push('Glass Cannon')}
  }];if(!shopStock){const eligibleItems=items.filter(it=>perkAvailable(it));shopStock=[...eligibleItems].sort(()=>Math.random()-.5).slice(0,6);}items=shopStock;$('overlay').classList.remove('hidden','closing');if(core?.id==='flash')items=items.filter(it=>it.id!=='chain');let m=$('modal');m.className='modal trade-modal';m.innerHTML=`${menuHeading('ROOM '+room,'VOID MARKET','shop')}<p><span style="color:#ffe38a;font-size:15px">${icon('shards','⬡')}</span> <b style="color:#ffe38a">${shards}</b> VOID SHARDS · One of each item per visit.</p><div class="choices">${items.map((it,i)=>{const rank=it.rank?it.rank():0,cost=marketCost(it.cost,rank),bought=(shopPurchased||[]).includes(it.id),maxRank=typeof it.maxRank==='function'?it.maxRank():it.maxRank,maxed=maxRank!==undefined&&rank>=maxRank,disabled=bought||maxed||shards<cost;const rankText=it.rank?(maxed?`MAX RANK ${rank}`:`RANK ${rank} → ${rank+1}`):'ONE-TIME ITEM';return `<button class="choice ${it.rarity==='rare'?'rare-choice':''}" data-item="${i}" ${disabled?'disabled':''} style="opacity:${disabled?.48:1}"><span class="orb" style="color:${it.color}">${bought?'✓':perkIcon(it.glyph,it.title)}</span><span><b>${it.title} · ${cost} ${icon('shards','⬡')}</b><small>${rankText}${bought?' · PURCHASED THIS VISIT':''}${maxed?' · MAXED OUT':''}</small><small>${it.desc}</small></span></button>`}).join('')}</div><div class="menu-actions"><button class="btn" id="leaveShop">LEAVE MARKET →</button></div>`;m.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>{let it=items[Number(b.dataset.item)],rank=it.rank?it.rank():0,cost=marketCost(it.cost,rank);const maxRank=typeof it.maxRank==='function'?it.maxRank():it.maxRank;if((shopPurchased||[]).includes(it.id)||(maxRank!==undefined&&rank>=maxRank)||shards<cost)return;shards-=cost;it.buy();shopPurchased=shopPurchased||[];shopPurchased.push(it.id);notify(`${it.title} PURCHASED`);updateUI();showShop()});$('leaveShop').onclick=finishPortalRoom;updateUI()}
 
@@ -849,8 +867,6 @@ function roomPerks(){
    player.speed*=1.12;player.dashPower=Math.min(3,player.dashPower+1);
   }}
  );
- if(core?.id==='remielle')options.push({title:'AURALIS: CORE RESONANCE',glyph:'☼',color:'#ff9ed8',
-  desc:'ATK +15%.',action:()=>player.damage*=1.15});
  return options;
 }
 
