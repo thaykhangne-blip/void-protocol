@@ -56,6 +56,7 @@ function startSurvival(resume=false){
   elementalSummons,skillMissiles,skillFx,ultFx,featherTraps,remielleFeathersSpawnedThisRoom,
   environmentHazards,hazardSpawnTimer,hazardHitCooldown,companionCombatState,roomCombatStats,
   ultimateCinematic}=arena);
+ syncCoreRelics(player,build);
  // Runs from before the boss clock may already have a Warden or a pending arrival.
  if(!Number.isFinite(survival.nextBoss)){
   survival.bossDeck=[];

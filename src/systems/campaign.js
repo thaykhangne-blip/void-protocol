@@ -39,8 +39,10 @@ function saveRunCheckpoint(){
  saveData.lastWorld=currentWorld;persist();
 }
 
-function restoreRunPlayer(snapshot){
+function restoreRunPlayer(snapshot,perks){
  player=Object.assign(newPlayer(),snapshot);
+ player.relicState={...snapshot.relicState};
+ syncCoreRelics(player,perks);
  player.core=core;player.element=element;
  applyVoidWeaponStats(player,getVoidWeaponBonuses(saveData,core.id),{restoring:true});
 }
@@ -99,7 +101,7 @@ function start(resumeSavedRun=false){
  const saved=checkpoint?.runState;
  if(saved&&saved.coreId&&Array.isArray(saved.build)&&saved.player&&typeof saved.player==='object'){
   const savedCore=cores.find(item=>item.id===saved.coreId);
-  if(savedCore){core=savedCore;element=nativeElementForCore(savedCore.id);restoreRunPlayer(saved.player);build=saved.build;level=Math.max(1,Number(saved.level)||1);xp=Math.max(0,Number(saved.xp)||0);xpNext=Math.max(30,Number(saved.xpNext)||30);shards=Math.max(0,Number(saved.shards)||0);energy=Math.max(0,Number(saved.energy)||0);kills=Math.max(0,Number(saved.kills)||0);ultLevel=Math.max(0,Number(saved.ultLevel)||0);shopVisits=Math.max(0,Number(saved.shopVisits)||0);stageXpEarned=Math.max(0,Number(saved.stageXpEarned)||0);stageXpCap=Math.max(1,Number(saved.stageXpCap)||24);}
+  if(savedCore){core=savedCore;element=nativeElementForCore(savedCore.id);restoreRunPlayer(saved.player,saved.build);build=saved.build;level=Math.max(1,Number(saved.level)||1);xp=Math.max(0,Number(saved.xp)||0);xpNext=Math.max(30,Number(saved.xpNext)||30);shards=Math.max(0,Number(saved.shards)||0);energy=Math.max(0,Number(saved.energy)||0);kills=Math.max(0,Number(saved.kills)||0);ultLevel=Math.max(0,Number(saved.ultLevel)||0);shopVisits=Math.max(0,Number(saved.shopVisits)||0);stageXpEarned=Math.max(0,Number(saved.stageXpEarned)||0);stageXpCap=Math.max(1,Number(saved.stageXpCap)||24);}
  }
  enterRoom();
  if(survival){
@@ -111,7 +113,7 @@ function start(resumeSavedRun=false){
  }
  if(saved&&core){
   // enterRoom initializes a fresh encounter and clears temporary effects, so reapply the exact saved player state afterward.
-  restoreRunPlayer(saved.player);
+  restoreRunPlayer(saved.player,saved.build);
   const ws=saved.worldState;
   if(ws&&typeof ws==='object'){
    roomTime=Number(ws.roomTime)||0;spawnTimer=Number(ws.spawnTimer)||.8;roomKills=Number(ws.roomKills)||0;

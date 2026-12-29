@@ -12,11 +12,48 @@ export const newPerks=[
  {title:'PRISM: CROSSFADE',field:'prismCrossfade',glyph:'◈',color:'#ff71cd',max:1,desc:'Deal 22% more damage to targets bearing at least two different elemental marks.'},
  {title:'CRIMSON: RED TIDE',field:'crimsonRedTide',glyph:'⟡',color:'#ff526b',max:1,desc:'Defeating a bleeding enemy grants 3 Blood Shield.'},
  {title:'AURALIS: FIRST LIGHT',field:'auralisFirstLight',glyph:'✧',color:'#ff9ed8',max:1,desc:'The first Lumine hit on an unmarked target adds an extra stack.'},
- {title:'AETHER: TIDAL LOCK',field:'aetherTidalLock',glyph:'◉',color:'#fff0a6',max:1,desc:'Twin beams deal 25% more damage at 5 or more Rend stacks.'}
+ {title:'AETHER: TIDAL LOCK',field:'aetherTidalLock',glyph:'◉',color:'#fff0a6',max:1,desc:'At 5 or more Rend stacks, twin beams deal 25% more damage and cut 0.5s from Event Horizon’s cooldown once per second.'}
 ];
 export const perkByTitle=new Map(newPerks.map(p=>[p.title,p]));
 
+// Core-specific ranks use the original titles and atlas slots. Keep the
+// description shared by the Codex, offers, market and active build.
+const coreRelicData=[
+ ['EMBER: KINDLED ENGINE', 'kindledEngine', '♨', 'Every fourth fireball hit on a burning enemy erupts for 50% ATK per rank in a 72 px radius.'],
+ ['EMBER: SCORCHING WAKE', 'scorchingWake', '♨', 'Dash through enemies to ignite them for 3s and deal 65% ATK per rank.'],
+ ['EMBER: SUNFIRE RESERVOIR', 'sunfireReservoir', '☼', 'Each Ring of Fire pulse that hits an enemy restores 1 Ultimate Energy per rank.'],
+ ['EMBER: CROWN OF CINDERS', 'crownOfCinders', '♛', 'Critical fireballs add a second Burn stack to enemies already on fire.'],
+ ['EMBER: IGNITION CASCADE', 'ignitionCascade', '☄', 'Every third burning kill ignites up to 3 enemies within 140 px for 3s.'],
+ ['EMBER: LAST SPARK', 'emberLastSpark', '✹', 'Survive a hit at 35% HP or lower to ready Ring of Fire instantly. Recharges in 30s.'],
+ ['FROST: RIME PLATING', 'rimePlating', '❄', 'Freezing an enemy with an ice arrow reduces the next hit you take by 15% per rank.'],
+ ['FROST: WINTER PULSE', 'winterPulse', '❄', 'Landing a dash chills enemies within 90 px and deals 60% ATK per rank. Already chilled enemies freeze for 1s.'],
+ ['FROST: STILLWATER FOCUS', 'stillwaterFocus', '◇', 'Ice arrows deal 5% more damage per Chill stack per rank. Frozen targets count as 5 stacks.'],
+ ['FROST: BLUE HOUR', 'blueHour', '✧', 'Arrow freezes restore 2 Ultimate Energy per rank, up to once per second.'],
+ ['FROST: GLACIER HEART', 'frostGlacierHeart', '⬡', 'Defeating a frozen enemy takes 2s off the emergency ward cooldown.'],
+ ['FROST: SHARDSTORM', 'shardstorm', '❄', 'Frozen enemies shatter on defeat, dealing 110% ATK to nearby enemies within 90 px.'],
+ ['FROST: CRYSTAL RESONANCE', 'crystalResonance', '❄', 'Every third ice arrow hit applies 1 extra Chill stack per rank.'],
+ ['FLASH: VOLTAGE SPIKE', 'voltageSpike', 'ϟ', 'Every fourth primary bolt stuns its target for 0.45s per rank.'],
+ ['FLASH: ARC FLASH', 'arcFlash', 'ϟ', 'Each successful primary chain jump restores 1 Ultimate Energy per rank.'],
+ ['FLASH: STORM CHASER', 'stormChaser', '➤', 'Hitting an enemy with Static Shock restores one dash charge.'],
+ ['FLASH: LIVE WIRE', 'liveWire', 'ϟ', 'After a dash, zap the nearest enemy within 170 px for 120% ATK and stun it for 0.6s.'],
+ ['NATURE: DEEP ROOTS', 'deepRoots', '❧', 'Hitting an enemy with primary vines takes 0.4s per rank off drone recharge, once per volley.'],
+ ['NATURE: POLLEN ARMOR', 'pollenArmor', '❧', 'Each support drone pulse softens the next hit you take by 12% per rank.'],
+ ['NATURE: LIVING CANOPY', 'natureCanopy', '❧', 'Dashing repairs each living drone for 20% of its Max HP.'],
+ ['PRISM: SPECTRAL FOCUS', 'spectralFocus', '◈', 'Elemental marks linger 0.8s longer per rank, giving you more time to combine elements.'],
+ ['PRISM: FOURFOLD RESONANCE', 'fourfoldResonance', '◈', 'Striking a target with all four marks bursts for 75% ATK per rank within 90 px. Recharges in 1.5s.'],
+ ['PRISM: CHROMATIC SHELL', 'chromaticShell', '⬢', 'Elemental Convergence blocks the first hit you take during each cast.'],
+ ['PRISM: ELEMENTAL AFTERSHOCK', 'elementalAftershock', '✦', 'Direct cube hits deal an extra 45% ATK when adding a new element to a marked target.'],
+ ['CRIMSON: IRON OATH', 'ironOath', '⟡', 'Blade hits at 3 Bleed stacks grant 3 Blood Shield per rank, up to once per second.'],
+ ['CRIMSON: REDLINE INSTINCT', 'redlineInstinct', '♥', 'Below half HP, blades apply 2 Bleed stacks instead of 1.'],
+ ['CRIMSON: BLOOD MOON', 'bloodMoon', '☠', 'Bleeding enemies spread 2 Bleed stacks to enemies within 90 px on defeat.'],
+ ['CRIMSON: CRIMSON MOMENTUM', 'vengeanceCrimsonMomentum', '➤', 'Dash through a bleeding enemy to slash it for 120% ATK and gain 5 Blood Shield per target.'],
+ ['CRIMSON: BLOOD FRENZY', 'vengeanceBloodFrenzy', '♥', 'Below half HP, Bleed ticks twice as fast.'],
+ ['CRIMSON: RUTHLESS PURSUIT', 'vengeanceRuthlessPursuit', '☠', 'Blades always critically hit bleeding enemies below 30% HP.'],
+ ['AURALIS: CORE RESONANCE', 'coreResonance', '☼', 'Lumox echoes to another enemy within 220 px for 35% ATK per rank. If isolated, the original target takes the echo.']
+];
+
 export const PERKCODEXDATA=[
+ ...coreRelicData.map(([title,,glyph,desc])=>[title,glyph,desc]),
 ...newPerks.map(p=>[p.title,p.glyph,p.desc]),
 ['PRISM: SPECTRUM CALIBRATION','◈','Level 5 · Elemental attacks deal 10% more damage.'],
 ['PRISM: CHROMATIC TEMPEST','✺','Level 10 · Elemental Convergence recharges 2 seconds faster.'],
@@ -32,46 +69,25 @@ export const PERKCODEXDATA=[
 ['CRITICAL BATTERY','ϟ','Critical hits grant 2 Ultimate Energy per rank, at most once every 0.4s.'],
 ['SINGULARITY HUNTER','◉','Deal 12% more damage per rank to singularities and bosses.'],
 ['AEGIS CIRCUIT','⬢','Take 8% less damage per rank after DEF.'],
-['OVERCLOCK RELAY','»','Gain up to 8% ATK Speed per rank as Ultimate Energy fills.'],['LIGHT FIELD','☼','A light field damages nearby enemies every 0.3s. Each rank increases its range and damage.'],['CORE SKILL MASTERY','❖','Increases E skill damage and reduces its cooldown.'],['PRISM: SPECTRUM MASTERY','◈','Elemental damage +15%. Prismatic Cataclysm burst damage +10%.'],['PRISM: CUBIC OVERLOAD','⬢','Cube damage +10% and cube size +6% per rank (max 3).'],['PRISM: CHAIN REACTION','ϟ','Lightning chains hit one more enemy and deal +15% chain damage per rank (max 2).'],['PRISM: FROST LATTICE','❄','Frost hits build chill faster and reduce the freeze threshold per rank (max 2).'],['PRISM: VERDANT SWARM','❧','During Elemental Convergence, each Nature cube attack launches +1 homing seed missile per rank with 40% crit chance (max 2 ranks).'],['PRISM: BURNING CONSTELLATION','♨','Fire burn damage +20% per rank (max 2).'],['EMBER: INFERNAL CONFLUX','♨','Ring of Fire deals more damage, burns harder, and reaches farther.'],['FROST: ABSOLUTE AEGIS','❄','Crystal Ascendancy lasts 0.7s longer and its frost field reaches 8 px farther per rank.'],['AETHER: BLACK SUN CATALYST','◉','Black Sun lasts 0.4s longer and deals 8% more periodic damage per rank.'],['AURALIS: DAYBREAK CHORUS','✧','Stronger Prism Flight strikes and longer Daybreak Waltz.'],['FLASH: STORM CIRCUIT','ϟ','+1 chain jump and +15% chain damage per rank (max 2).'],['FLASH: STATIC OVERLOAD','ϟ','Stunned enemies take 10% more damage. Static Shock heals 3 HP per enemy hit.'],['FLASH: CAPACITOR CASCADE','ϟ','A critical primary hit makes its chain deal +15% damage and jump one extra time per rank (max 2).'],['FLASH: THUNDER GOD','ϟ','Thunderfield strikes 30% faster and deals 20% more damage.'],['ARC CONDUCTOR','ϟ','Flash evolution · Lightning chain hits deal 10% more damage.'],['STATIC CHARGE','ϟ','Flash evolution · Static Shock stuns last 20% longer.'],['CAPACITOR SURGE','ϟ','Flash evolution · Critical-hit damage +12%.'],['THUNDERFIELD OVERDRIVE','ϟ','Flash evolution · Thunderfield strikes 15% faster and deal 10% more damage.'],['FLASH: NERVOUS SYSTEM','ϟ','Static Shock stuns last 25% longer; stunned enemies take 10% more damage.'],['FLASH: LIVE WIRE','ϟ','Crit Chance +6%; ATK Speed +10%.'],['NATURE: ROOT NETWORK','❧','Level 5 · Deploy two attack drones and one support drone.'],['NATURE: SYMBIOSIS','❧','Level 10 · Deploy three attack drones and one support drone.'],['NATURE: PREDATOR BLOOM','❧','Level 15 · Attack drones deal 16% more damage.'],['NATURE: WORLDTREE PROTOCOL','❧','Level 20 · Attack drones deal 20% more damage. The rare perk extends Verdant Overdrive by 3s and adds 20% attack drone damage per rank.'],['NATURE: SEEDLING RESERVE','❧','Drone charges recharge 20% faster. New drones gain 6 Max HP.'],['NATURE: EVERGREEN COVENANT','✧','Each living drone adds 6% damage and 4% damage reduction.'],['EMBER: PYRE CASCADE','♨','Burn damage +15% per rank (max 3).'],['EMBER: CINDER MARK','♨','Ember attacks deal 18% more damage to burning enemies.'],['FROST: CRYSTAL RESONANCE','❄','+2 DEF and +3% Crit Chance per rank (max 3).'],['FROST: SHATTER PROTOCOL','❄','Deal 25% more damage to frozen enemies and 10% more to chilled enemies.'],['AETHER: GRAVITATIONAL LENS','✦','Singularity fields pull ordinary enemies 18% harder and tighten the grouping around their center.'],
+['OVERCLOCK RELAY','»','Gain up to 8% ATK Speed per rank as Ultimate Energy fills.'],['LIGHT FIELD','☼','A light field damages nearby enemies every 0.3s. Each rank increases its range and damage.'],['CORE SKILL MASTERY','❖','Increases E skill damage and reduces its cooldown.'],['PRISM: SPECTRUM MASTERY','◈','Elemental damage +15%. Prismatic Cataclysm burst damage +10%.'],['PRISM: CUBIC OVERLOAD','⬢','Cube damage +10% and cube size +6% per rank (max 3).'],['PRISM: CHAIN REACTION','ϟ','Lightning chains hit one more enemy and deal +15% chain damage per rank (max 2).'],['PRISM: FROST LATTICE','❄','Frost hits build chill faster and reduce the freeze threshold per rank (max 2).'],['PRISM: VERDANT SWARM','❧','During Elemental Convergence, each Nature cube attack launches +1 homing seed missile per rank with 40% crit chance (max 2 ranks).'],['PRISM: BURNING CONSTELLATION','♨','Fire burn damage +20% per rank (max 2).'],['EMBER: INFERNAL CONFLUX','♨','Ring of Fire deals more damage, burns harder, and reaches farther.'],['FROST: ABSOLUTE AEGIS','❄','Crystal Ascendancy lasts 0.7s longer and its frost field reaches 8 px farther per rank.'],['AETHER: BLACK SUN CATALYST','◉','Black Sun lasts 0.4s longer and deals 8% more periodic damage per rank.'],['AURALIS: DAYBREAK CHORUS','✧','Stronger Prism Flight strikes and longer Daybreak Waltz.'],['FLASH: STORM CIRCUIT','ϟ','+1 chain jump and +15% chain damage per rank (max 2).'],['FLASH: STATIC OVERLOAD','ϟ','Stunned enemies take 10% more damage. Static Shock heals 3 HP per enemy hit.'],['FLASH: CAPACITOR CASCADE','ϟ','A critical primary hit makes its chain deal +15% damage and jump one extra time per rank (max 2).'],['FLASH: THUNDER GOD','ϟ','Thunderfield strikes 30% faster and deals 20% more damage.'],['ARC CONDUCTOR','ϟ','Flash evolution · Lightning chain hits deal 10% more damage.'],['STATIC CHARGE','ϟ','Flash evolution · Static Shock stuns last 20% longer.'],['CAPACITOR SURGE','ϟ','Flash evolution · Critical primary bolts stun each chain target for 0.5s.'],['THUNDERFIELD OVERDRIVE','ϟ','Flash evolution · Thunderfield strikes 15% faster and deal 10% more damage.'],['FLASH: NERVOUS SYSTEM','ϟ','Static Shock stuns last 25% longer; stunned enemies take 10% more damage.'],['NATURE: ROOT NETWORK','❧','Level 5 · Deploy two attack drones and one support drone.'],['NATURE: SYMBIOSIS','❧','Level 10 · Deploy three attack drones and one support drone.'],['NATURE: PREDATOR BLOOM','❧','Level 15 · Attack drones deal 16% more damage.'],['NATURE: WORLDTREE PROTOCOL','❧','Level 20 · Attack drones deal 20% more damage. The rare perk extends Verdant Overdrive by 3s and adds 20% attack drone damage per rank.'],['NATURE: SEEDLING RESERVE','❧','Drone charges recharge 20% faster. New drones gain 6 Max HP.'],['NATURE: EVERGREEN COVENANT','✧','Each living drone adds 6% damage and 4% damage reduction.'],['EMBER: PYRE CASCADE','♨','Burn damage +15% per rank (max 3).'],['EMBER: CINDER MARK','♨','Ember attacks deal 18% more damage to burning enemies.'],['FROST: SHATTER PROTOCOL','❄','Deal 25% more damage to frozen enemies and 10% more to chilled enemies.'],['AETHER: GRAVITATIONAL LENS','✦','Singularity fields pull ordinary enemies 18% harder and tighten the grouping around their center.'],
 ['AETHER: EVENT HORIZON','◉','Event Horizon stasis lasts 0.6s longer before the singularity begins moving.'],
 ['AETHER: SINGULARITY AMPLIFIER','✦','Collapse damage gains +12% per additional enemy caught, up to +60%.'],
 ['AETHER: GRAVITATIONAL RESONANCE','◎','Enemies hit by Aether field pulses are slowed by 20% for 1.2s.'],
-['AETHER: BLACK SUN AFTERSHOCK','◉','Black Sun collapse releases a secondary shockwave dealing 35% of collapse damage.'],['AETHER: ORBITAL RESONANCE','✦','Enemies inside Aether singularities take 15% more damage; field pulses apply an extra Rend stack.'],['GLASS CANNON','⚔','Deal 35% more damage, but lose 12 Max HP.'],['AURALIS: CORE RESONANCE','☼','Auralis-exclusive · Room reward grants 15% ATK. The market version grants 1.5 ATK.'],
-['CRIMSON: CRIMSON MOMENTUM','➤','Crimson-exclusive · Damage +12%.'],['CRIMSON: BLOOD FRENZY','♥','Crimson-exclusive · Deal 18% more damage below 50% HP.'],['CRIMSON: RUTHLESS PURSUIT','☠','Crimson-exclusive · Deal 20% more damage to enemies below 30% HP.'],['CRIMSON: SANGUINE RESERVOIR','⬡','Crimson-exclusive · Blood Shield gained from damage and Sanguine Rampage is increased by 20%.'],['CRIMSON: BLOOD CONVERSION','♥','Rare Crimson relic · Healing becomes Blood Shield instead of restoring HP.'],['CRIMSON: RED HARVEST','⟡','Rare Crimson relic · Crimson blades deal +18% damage per rank and grant Blood Shield from damage dealt.'],['CRIMSON: LAST RITES','☠','Crimson-exclusive · Gain more damage reduction from missing HP and a stronger Sanguine Rampage shield.'],['ARMOR MATRIX','▦','Gain 8 DEF, up to 70.'],['PHASE DRIVE','➤','Move 12% faster per rank. Base dash cooldown drops by 0.55s per rank.'],['TEMPORAL COMPRESSION','◷','E, dash, and missile cooldowns -10% per rank (max 30%).'],['RAPID PULSAR','»','ATK Speed +18%.'],['ULTIMATE AMPLIFIER','✹','Ultimate mastery and damage increase.'],['SIDE CANNONS','⊣','Two side cannons fire alongside normal attacks; Aether gains one additional primary beam per rank. Auralis fires light lances instead.'],['MISSILE SALVO','➤','Launch homing missiles automatically. Higher ranks shorten the interval.'],['CINDERHEART','♨','Burn damage +30%.'],['ASHFALL','☄','Burning enemies explode when defeated.'],['PHOENIX FURNACE','♥','Killing a burning enemy restores HP.'],['INFERNO CROWN','♛','Burning enemies take more damage.'],['PERMAFROST','❄','Chill lasts longer.'],['GLACIAL BASTION','⬡','Gain DEF and Max HP, then restore HP.'],['SHATTERGLASS','◇','Deal 15% more damage to slowed enemies.'],['ABSOLUTE ZERO','❄','Slow lasts 3.2 seconds.'],['AURALIS CORE · LUMINE','✧','Build Lumine with attacks. At 4 stacks, Lumox triggers and grants a Void Burst. E activates Prism Flight; Q uses stored Void Burst.'],['PRISMATIC SNARE','✧','Lumox burst damage +20%.'],['PRISM FLIGHT','✧','Daybreak Waltz lasts 1.5s longer. Every third attack fires a Prism Flight strike.'],['PRISM FLIGHT: SWIFT CURRENT','✧','Prism Flight strikes 12% faster per rank.'],['PRISM FLIGHT: LASTING RADIANCE','✧','Prism Flight lasts 0.8s longer per rank.'],['PRISM FLIGHT: PRISM ECHO','✧','Prism Flight strikes and every third attack deal 18% more damage per rank.'],['PRISM FLIGHT: MULTIPLICITY','✧','Each Prism Flight pulse fires one extra strike per rank (max 3 extra).'],['PRISMATIC','✧','Marked enemies take +15% damage.'],['LUMINOUS WINGS','✧','Luminous Armory lets you store a fourth Void Burst and boosts Lumox damage by 25%.'],
-["EMBER: KINDLED ENGINE","♨","ATK +1.6."],
-["EMBER: SCORCHING WAKE","♨","ATK Speed +10%."],
+['AETHER: BLACK SUN AFTERSHOCK','◉','Black Sun collapse releases a secondary shockwave dealing 35% of collapse damage.'],['AETHER: ORBITAL RESONANCE','✦','Enemies inside Aether singularities take 15% more damage; field pulses apply an extra Rend stack.'],['GLASS CANNON','⚔','Deal 35% more damage, but lose 12 Max HP.'],
+['CRIMSON: SANGUINE RESERVOIR','⬡','Crimson-exclusive · Blood Shield gained from damage and Sanguine Rampage is increased by 20%.'],['CRIMSON: BLOOD CONVERSION','♥','Rare Crimson relic · Healing becomes Blood Shield instead of restoring HP.'],['CRIMSON: RED HARVEST','⟡','Rare Crimson relic · Crimson blades deal +18% damage per rank and grant Blood Shield from damage dealt.'],['CRIMSON: LAST RITES','☠','Crimson-exclusive · Gain more damage reduction from missing HP and a stronger Sanguine Rampage shield.'],['ARMOR MATRIX','▦','Gain 8 DEF, up to 70.'],['PHASE DRIVE','➤','Move 12% faster per rank. Base dash cooldown drops by 0.55s per rank.'],['TEMPORAL COMPRESSION','◷','E, dash, and missile cooldowns -10% per rank (max 30%).'],['RAPID PULSAR','»','ATK Speed +18%.'],['ULTIMATE AMPLIFIER','✹','Ultimate mastery and damage increase.'],['SIDE CANNONS','⊣','Two side cannons fire alongside normal attacks; Aether gains one additional primary beam per rank. Auralis fires light lances instead.'],['MISSILE SALVO','➤','Launch homing missiles automatically. Higher ranks shorten the interval.'],['CINDERHEART','♨','Burn damage +30%.'],['ASHFALL','☄','Burning enemies explode when defeated.'],['PHOENIX FURNACE','♥','Killing a burning enemy restores HP.'],['INFERNO CROWN','♛','Burning enemies take more damage.'],['PERMAFROST','❄','Chill lasts longer.'],['GLACIAL BASTION','⬡','When your emergency ward activates, freeze nearby enemies for 2s.'],['SHATTERGLASS','◇','Deal 15% more damage to slowed enemies.'],['ABSOLUTE ZERO','❄','Slow lasts 3.2 seconds.'],['AURALIS CORE · LUMINE','✧','Build Lumine with attacks. At 4 stacks, Lumox triggers and grants a Void Burst. E activates Prism Flight; Q uses stored Void Burst.'],['PRISMATIC SNARE','✧','Lumox burst damage +20%.'],['PRISM FLIGHT','✧','Daybreak Waltz lasts 1.5s longer. Every third attack fires a Prism Flight strike.'],['PRISM FLIGHT: SWIFT CURRENT','✧','Prism Flight strikes 12% faster per rank.'],['PRISM FLIGHT: LASTING RADIANCE','✧','Prism Flight lasts 0.8s longer per rank.'],['PRISM FLIGHT: PRISM ECHO','✧','Prism Flight strikes and every third attack deal 18% more damage per rank.'],['PRISM FLIGHT: MULTIPLICITY','✧','Each Prism Flight pulse fires one extra strike per rank (max 3 extra).'],['PRISMATIC','✧','Marked enemies take +15% damage.'],['LUMINOUS WINGS','✧','Luminous Armory lets you store a fourth Void Burst and boosts Lumox damage by 25%.'],
+
 ["EMBER: ASHEN APPETITE","♥","Restore 2 HP when you defeat a burning enemy."],
-["EMBER: SUNFIRE RESERVOIR","☼","Max HP +12 and restore 12 HP."],
-["EMBER: CROWN OF CINDERS","♛","Rare · Burn damage +12%."],
-["EMBER: IGNITION CASCADE","☄","Rare · Crit Chance +5%."],
-["EMBER: LAST SPARK","✹","Rare · Deal 15% more damage while below 35% HP."],
-["FROST: RIME PLATING","❄","DEF +4."],
-["FROST: WINTER PULSE","❄","ATK +0.8."],
-["FROST: STILLWATER FOCUS","◇","Crit Damage multiplier ×1.15."],
-["FROST: BLUE HOUR","✧","Max HP +10 and restore 10 HP."],
-["FROST: GLACIER HEART","⬡","Rare · Reduce incoming damage by 8%."],
-["FROST: SHARDSTORM","❄","Rare · Crit Chance +5%."],
+
 ["FROST: ZERO-POINT FRACTURE","✦","Rare · Frozen enemies take 15% more damage."],
 ["AETHER: COLLAPSING STAR","✹","Rare · Black Sun deals 20% more collapse damage to bosses and singularity cores."],
 ["AETHER: GRAVITY WELL","◉","Rare · Event Horizon moving-singularity phase lasts +0.8s per rank, up to +2.4s."],
 ["AETHER: LUMINAL OVERDRIVE","✦","Rare · Black Sun pulls from 12% farther away per rank."],
-["FLASH: VOLTAGE SPIKE","ϟ","ATK +1.4."],
-["FLASH: ARC FLASH","ϟ","ATK Speed +10%."],
-["FLASH: STORM CHASER","➤","Rare · Move speed +8%."],
+
 ["FLASH: OVERLOAD WINDOW","ϟ","Rare · Lightning chains deal 15% more damage."],
-["NATURE: DEEP ROOTS","❧","Max HP +12 and restore 12 HP."],
-["NATURE: POLLEN ARMOR","❧","DEF +3."],
+
 ["NATURE: HUNTER BLOOM","✿","Rare · DPS drone attacks deal 16% more damage."],
-["NATURE: LIVING CANOPY","❧","Rare · Reduce incoming damage by 8%."],
-["PRISM: SPECTRAL FOCUS","◈","ATK +1.4."],
-["PRISM: FOURFOLD RESONANCE","◈","Crit Chance +4%."],
-["PRISM: CHROMATIC SHELL","⬢","Rare · Max HP +10 and restore 10 HP."],
-["PRISM: ELEMENTAL AFTERSHOCK","✦","Rare · Elemental damage +15%."],
-["CRIMSON: IRON OATH","⟡","DEF +4."],
-["CRIMSON: REDLINE INSTINCT","♥","Rare · ATK +1."],
-["CRIMSON: BLOOD MOON","☠","Rare · Crit Chance +5%."]];
 
-
+];
 
 // Single source of truth for rarity. Add rarity:'rare' here when defining a rare perk;
 // upgrade cards and every Codex section read this map automatically.
@@ -131,3 +147,34 @@ export const PERK_MAX_RANK={
  'PRISM: SPECTRAL FOCUS':3,'PRISM: FOURFOLD RESONANCE':3,'CRIMSON: IRON OATH':3,
  'EMBER: ASHEN APPETITE':1,'FLASH: THUNDER GOD':1,'NATURE: SEEDLING RESERVE':1
 };
+
+// Shared stat cards retain their own caps. Core effects can still be
+// offered to a pilot who has already reached a generic stat cap.
+export const coreRelics=coreRelicData.map(([title,field,glyph,desc])=>({
+ title,field,glyph,desc,max:PERK_MAX_RANK[title],rare:PERK_RARITY[title]==='rare'
+}));
+export const relicByTitle=new Map(coreRelics.map(p=>[p.title,p]));
+
+export function normalizeRelicLabel(label){
+ const key=String(label).trim().toUpperCase().replace(/^MARKET:\s*/,'').replace(/\s+\d+$/,'');
+ return key==='LIGHT RESONANCE'||key==='CORE RESONANCE'?'AURALIS: CORE RESONANCE':key;
+}
+
+const rankedExclusives=[...coreRelics,...newPerks.filter(p=>p.title.includes(':'))];
+
+// Old checkpoints logged these upgrades under their build labels. Derive
+// ranks without reapplying stat changes already baked into a saved player.
+export function syncCoreRelics(player,build=[]){
+ const ranks=new Map();
+ // Old evolution checkpoints already include their permanent core growth.
+ for(const evo of player.evolutions||[]){
+  if(evo.name==='GLACIAL BASTION')player.glacialBastion=true;
+  if(evo.name==='CAPACITOR SURGE')player.capacitorSurge=true;
+ }
+ for(const label of build){
+  const key=normalizeRelicLabel(label);
+  const perk=relicByTitle.get(key)||perkByTitle.get(key);
+  if(perk)ranks.set(perk.field,Math.min(perk.max,1+(ranks.get(perk.field)||0)));
+ }
+ for(const {field} of rankedExclusives)player[field]=ranks.get(field)||0;
+}
