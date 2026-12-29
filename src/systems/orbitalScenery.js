@@ -6,12 +6,13 @@ export const orbitalScenes={
  1:{name:'cryo-archive',light:'#79d8f4'},
  2:{name:'verdant-ruin',light:'#91e4a1'},
  3:{name:'event-horizon',light:'#da94ff'},
- 4:{name:'survival',light:'#ff7196'}
+ 4:{name:'pale-terminus',light:'#f2de87'},
+ survival:{name:'survival',light:'#ff7196'}
 };
 export const atlas={width:484,height:708,skyHeight:292,stationWidth:240,stationHeight:224};
 
 export function createOrbitalScenery(invalidate=()=>{}){
- // Six possible entries. Share in-flight requests across deployment, replay
+ // Seven possible entries. Share in-flight requests across deployment, replay
  // and rendering. A late response only populates its own destination.
  const cache=new Map();
  function preload(id){

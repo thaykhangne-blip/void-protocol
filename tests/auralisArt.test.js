@@ -14,7 +14,8 @@ const finale=Object.freeze({...player,life:8,age:0,fromUltimate:true,crystalZone
 
 function render(crystals,reduced=false,cast=null){
  const images=[],arcs=[],stack=[],frames=[];
- const v={reduced,glow(){}};
+ const lights=[];
+ const v={reduced,glow(g,id,x,y,w,h,alpha){lights.push({id,x,y,w,h,alpha});}};
  const g={
   globalAlpha:1,imageSmoothingEnabled:true,
   save(){stack.push([this.globalAlpha,this.imageSmoothingEnabled]);},
@@ -38,7 +39,7 @@ function render(crystals,reduced=false,cast=null){
  assert.equal(stack.length,0);
  assert.equal(g.globalAlpha,1);
  assert.equal(g.imageSmoothingEnabled,true);
- return {images,arcs,frames};
+ return {images,arcs,frames,lights};
 }
 
 test('each crystal pose has centered wings, a rose jewel and white-gold crown inside its tile',t=>{
@@ -88,6 +89,18 @@ test('crystals animate on their own launch and flight clocks and freeze in reduc
  const charge=timer=>render([],false,{timer,duration:1.7}).frames;
  assert.equal(new Set(charge(.9)).size,1);
  assert.notDeepEqual(charge(.9),charge(.75));
+});
+
+test('Auralis keeps the same jewel light from Q charge to flight and landing',()=>{
+ const jewels=r=>r.lights.filter(light=>light.w===52&&light.h===76);
+ const charged=jewels(render([],false,{timer:.85,duration:1.7}));
+ assert.equal(charged.length,5);
+ for(const c of [{...finale,launchElapsed:.15},{...finale,zoneAge:0},{...drop,homing:true,targetRef:player}]){
+  assert.deepEqual(jewels(render([c])),[charged[0]]);
+ }
+ const [resting]=jewels(render([drop]));
+ assert.equal(resting.id,'remielle');
+ assert.ok(resting.alpha>0&&resting.alpha<charged[0].alpha);
 });
 
 test('kill drops show charge and Finale petals match the live radius and wave',()=>{
@@ -257,6 +270,10 @@ function daybreakTrace(draw,data,reduced=false,time=1){
 test('Daybreak separates shield health from the lingering Prism Flight feathers',()=>{
  const guard={skillShield:2,skillShieldMax:40,skillShieldHp:10,skillActive:1};
  const arcs=p=>daybreakTrace(drawDaybreakGuard,p).filter(([k])=>k==='arc');
+ const lights=p=>daybreakTrace(drawDaybreakGuard,p).filter(([k])=>k==='glow').length;
+ assert.equal(lights(guard),5);
+ assert.equal(lights({...guard,skillShieldHp:0}),2);
+ assert.equal(lights({...guard,skillActive:0}),3);
  const [,rim,...orbits]=arcs(guard);
  assert.equal(rim[5]-rim[4],Math.PI/2);
  assert.equal(orbits.length,2);
@@ -273,7 +290,7 @@ test('Prism Flight connects the strike endpoints and keeps a single line in redu
  assert.deepEqual(beam.find(([k])=>k==='rotate'),['rotate',Math.atan2(40,-30)]);
  assert.deepEqual(beam.filter(([k])=>k==='lineTo'),[['lineTo',50,0]]);
  assert.ok(!beam.some(([k])=>k==='glow'||k==='quadraticCurveTo'));
- assert.ok(daybreakTrace(drawPrismFlight,fx).some(([k])=>k==='glow'));
+ assert.equal(daybreakTrace(drawPrismFlight,fx).filter(([k])=>k==='glow').length,3);
  assert.deepEqual(daybreakTrace(drawPrismFlight,{...fx,life:0}),[]);
  assert.deepEqual(daybreakTrace(drawPrismFlight,{...fx,tx:60,ty:50}),[]);
 });

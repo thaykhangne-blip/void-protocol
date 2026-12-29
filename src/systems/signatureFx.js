@@ -1,4 +1,4 @@
-import {gold,pearl} from './auralisLight.js';
+import {gold,pearl,featherGlow} from './auralisLight.js?v=2';
 import {drawReaction} from './weaponReactions.js?v=2';
 import {drawWake,shine} from './elementFx.js';
 import {drawCrimsonBlade} from './crimsonFx.js?v=3';
@@ -352,7 +352,8 @@ export class SignatureFx{
   }
   g.translate(b.x,b.y);
   g.rotate(Math.atan2(b.vy,b.vx));
-  this.visuals.glow(g,id,-size*.32,0,size*1.7,size,.57);
+  if(id==='remielle')featherGlow(g,this.visuals,size);
+  else this.visuals.glow(g,id,-size*.32,0,size*1.7,size,.57);
   shot(g,this.media.get(id),time,size,reduced);
   g.restore();
   return true;

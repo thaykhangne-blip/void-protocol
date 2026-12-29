@@ -1,5 +1,5 @@
 import {coreSounds} from './coreSounds.js';
-import {createSoundtrack} from './soundtrack.js';
+import {createSoundtrack} from './soundtrack.js?v=2';
 
 // Each layer is [start Hz, end Hz, seconds, waveform, peak, optional delay].
 // Noise sweeps move a bandpass filter over a single shared buffer.

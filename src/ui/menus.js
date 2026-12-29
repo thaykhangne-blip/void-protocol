@@ -243,7 +243,7 @@ function showStoryArchive(){
  const seen=new Set(progress.seenScenes||[]),files=new Set(progress.recoveredFiles||[]);
  const scenes=allStoryScenes.filter(scene=>seen.has(scene.id));
  const memos=corporateMemos.filter(memo=>files.has(memo.id));
- const worldsWithProgress=[0,1,2,3].map(index=>({index,name:worlds[index]?.name||('WORLD '+(index+1)),recovered:memos.filter(memo=>memo.worldIndex===index).length,total:corporateMemos.filter(memo=>memo.worldIndex===index).length}));
+ const worldsWithProgress=worlds.map((w,index)=>({index,name:w.name||('WORLD '+(index+1)),recovered:memos.filter(memo=>memo.worldIndex===index).length,total:corporateMemos.filter(memo=>memo.worldIndex===index).length}));
  const esc=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  $('overlay').classList.remove('hidden','closing');const modal=$('modal');modal.className='modal story-archive-modal';
  const sceneCards=scenes.length?scenes.map(scene=>'<button type="button" class="story-archive-scene" data-replay-scene="'+esc(scene.id)+'" style="--story-accent:'+esc(scene.accent||'#72f6ff')+'"><small>'+esc(scene.chapter)+'</small><b>'+esc(scene.title)+'</b><span>REPLAY TRANSMISSION ↗</span></button>').join(''):'<p class="story-archive-empty">No briefings recovered yet. Start a campaign assignment to begin building the archive.</p>';
@@ -450,10 +450,10 @@ function showWorldSelect(){
 
  <div class="world-holo-stage">
    <div class="world-holo-scanline"></div>
-   <div class="world-holo-planet-wrap"><div class="world-holo-orbit world-holo-orbit-a"></div><div class="world-holo-orbit world-holo-orbit-b"></div><div class="world-holo-planet" id="worldHoloPlanet"><div class="world-holo-planet-surface"></div><div class="world-holo-atmosphere"></div><div class="world-holo-planet-ring"></div></div><div class="world-holo-planet-shadow"></div><div class="world-holo-coordinate" id="worldHoloCoords">SECTOR 01 / 04</div></div>
+   <div class="world-holo-planet-wrap"><div class="world-holo-orbit world-holo-orbit-a"></div><div class="world-holo-orbit world-holo-orbit-b"></div><div class="world-holo-planet" id="worldHoloPlanet"><div class="world-holo-planet-surface"></div><div class="world-holo-atmosphere"></div><div class="world-holo-planet-ring"></div></div><div class="world-holo-planet-shadow"></div><div class="world-holo-coordinate" id="worldHoloCoords">SECTOR 01 / 05</div></div>
    <div class="world-holo-data">
-     <div class="world-holo-kicker" id="worldHoloKicker">DESTINATION 01 / 04</div>
-     <div class="world-holo-name-row"><h3 id="worldHoloName"></h3><button type="button" id="worldDifficultyToggle" class="world-difficulty-toggle" aria-pressed="false" disabled title="Clear all four worlds to unlock Hard difficulty"><span class="difficulty-toggle-track"><i></i></span><span class="difficulty-toggle-label">NORMAL</span></button></div>
+     <div class="world-holo-kicker" id="worldHoloKicker">DESTINATION 01 / 05</div>
+     <div class="world-holo-name-row"><h3 id="worldHoloName"></h3><button type="button" id="worldDifficultyToggle" class="world-difficulty-toggle" aria-pressed="false" disabled title="Clear all five worlds to unlock Hard difficulty"><span class="difficulty-toggle-track"><i></i></span><span class="difficulty-toggle-label">NORMAL</span></button></div>
      <div class="world-holo-rule"><span></span></div>
      <p class="world-holo-description" id="worldHoloDescription" aria-live="polite"></p>
      <div class="world-holo-readouts"><div><small>ROOMS</small><b id="worldHoloRooms">20</b></div><div><small>BEST CLEAR</small><b id="worldHoloBest">0 / 20</b></div><div><small>THREAT</small><b id="worldHoloThreat">MODERATE</b></div></div>
@@ -461,11 +461,11 @@ function showWorldSelect(){
      <button class="world-holo-deploy" id="worldHoloDeploy">DEPLOY TO WORLD <span>→</span></button>
    </div>
  </div>
- <div class="world-holo-navigation"><button type="button" class="world-holo-step" id="worldHoloPrev" aria-label="Previous world">←</button><div class="world-holo-track" id="worldHoloTrack">${worlds.map((w,i)=>`<button type="button" class="world-holo-node" data-holo-world="${i}" style="--world-accent:${w.accent}" aria-label="Select ${w.name}">${coreMedia.worlds?'<i class="nav-planet" aria-hidden="true" style="background-position:'+(i%2*100)+'% '+(i>1?100:0)+'%"></i>':'<span>'+String(i+1).padStart(2,'0')+'</span>'}<b>${w.name}</b><i></i></button>`).join('')}</div><button type="button" class="world-holo-step" id="worldHoloNext" aria-label="Next world">→</button></div>
+ <div class="world-holo-navigation"><button type="button" class="world-holo-step" id="worldHoloPrev" aria-label="Previous world">←</button><div class="world-holo-track" id="worldHoloTrack">${worlds.map((w,i)=>`<button type="button" class="world-holo-node" data-holo-world="${i}" style="--world-accent:${w.accent}" aria-label="Select ${w.name}">${w===terminus?'<i class="nav-planet" aria-hidden="true" style="background:url(assets/pixel/hollow-sun.webp) center/cover no-repeat"></i>':coreMedia.worlds?'<i class="nav-planet" aria-hidden="true" style="background-position:'+(i%2*100)+'% '+(i>1?100:0)+'%"></i>':'<span>'+String(i+1).padStart(2,'0')+'</span>'}<b>${w.name}</b><i></i></button>`).join('')}</div><button type="button" class="world-holo-step" id="worldHoloNext" aria-label="Next world">→</button></div>
 
 `;
  const name=$('worldHoloName'),description=$('worldHoloDescription'),planet=$('worldHoloPlanet');
- const worldThreat=['ELEVATED','HIGH','SEVERE','CRITICAL'];
+ const worldThreat=['ELEVATED','HIGH','SEVERE','CRITICAL','EXTINCTION'];
 
 function selectWorld(index,animate=true){
   selected=(index+worlds.length)%worlds.length;
@@ -473,7 +473,7 @@ function selectWorld(index,animate=true){
   hoveredWorldPreview=selected;worldPreviewChangedAt=performance.now();
   modal.style.setProperty('--world-accent',w.accent);modal.style.setProperty('--world-secondary',w.secondary);
   modal.dataset.selectedWorld=String(selected);
-  if(coreMedia.worlds){
+  if(coreMedia.worlds||w===terminus){
    let surface=planet.querySelector('canvas');
    if(!surface){
     surface=document.createElement('canvas');
@@ -482,15 +482,18 @@ function selectWorld(index,animate=true){
     planet.replaceChildren(surface);
    }
    const g=surface.getContext('2d');
-   g.clearRect(0,0,128,128);
-   g.drawImage(coreMedia.worlds,(selected%2)*128,Math.floor(selected/2)*128,128,128,0,0,128,128);
-  }
+   if(w===terminus)drawSunHologram(g);
+   else{
+    g.clearRect(0,0,128,128);
+    g.drawImage(coreMedia.worlds,(selected%2)*128,Math.floor(selected/2)*128,128,128,0,0,128,128);
+   }
+  }else planet.querySelector('canvas')?.remove();
   planet.dataset.planet=String(selected);planet.className='world-holo-planet planet-'+selected+(animate?' is-arriving':'');
   if($('worldHoloKicker'))$('worldHoloKicker').textContent='DESTINATION '+String(selected+1).padStart(2,'0')+' / '+String(worlds.length).padStart(2,'0')+(unlocked?'':' · LOCKED');
-  if($('worldHoloCoords'))$('worldHoloCoords').textContent=['ASH BELT / 04.19.8','CRYO SECTOR / 11.02.4','VERDANT ZONE / 07.28.1','EVENT EDGE / 00.00.0'][selected];
+  if($('worldHoloCoords'))$('worldHoloCoords').textContent=['ASH BELT / 04.19.8','CRYO SECTOR / 11.02.4','VERDANT ZONE / 07.28.1','EVENT EDGE / 00.00.0','DEAD ORBIT / 00.00.1'][selected];
   if(name)name.textContent=w.name;
-  const difficultyToggle=$('worldDifficultyToggle'),hardUnlocked=allWorldsCleared(),hardSelected=!!saveData.hardModeByWorld?.[selected];
-  if(difficultyToggle){difficultyToggle.disabled=!hardUnlocked;difficultyToggle.setAttribute('aria-pressed',String(hardSelected));difficultyToggle.classList.toggle('is-hard',hardSelected);difficultyToggle.title=hardUnlocked?'Switch this world between Normal and Hard difficulty':'Clear all four worlds to unlock Hard difficulty';const difficultyLabel=difficultyToggle.querySelector('.difficulty-toggle-label');if(difficultyLabel)difficultyLabel.textContent=hardSelected?'HARD':'NORMAL';}
+  const difficultyToggle=$('worldDifficultyToggle'),hardUnlocked=hardModeUnlocked(),hardSelected=hardUnlocked&&!!saveData.hardModeByWorld?.[selected];
+  if(difficultyToggle){difficultyToggle.disabled=!hardUnlocked;difficultyToggle.setAttribute('aria-pressed',String(hardSelected));difficultyToggle.classList.toggle('is-hard',hardSelected);difficultyToggle.title=hardUnlocked?'Switch this world between Normal and Hard difficulty':'Clear all five worlds to unlock Hard difficulty';const difficultyLabel=difficultyToggle.querySelector('.difficulty-toggle-label');if(difficultyLabel)difficultyLabel.textContent=hardSelected?'HARD':'NORMAL';}
   if($('worldHoloRooms'))$('worldHoloRooms').textContent=String(w.rooms).padStart(2,'0');
   if($('worldHoloBest'))$('worldHoloBest').textContent=best+' / '+w.rooms;
   if($('worldHoloThreat'))$('worldHoloThreat').textContent=worldThreat[selected];
@@ -510,7 +513,7 @@ function deploy(){
   saveData.campaignCheckpoint=null;beginSelectedWorld(idx);
  }
  modal.querySelectorAll('[data-holo-world]').forEach((b,i)=>b.addEventListener('click',()=>selectWorld(i)));
- const difficultyToggle=$('worldDifficultyToggle');if(difficultyToggle)difficultyToggle.onclick=()=>{if(!allWorldsCleared())return;setWorldHardMode(selected,!saveData.hardModeByWorld?.[selected]);selectWorld(selected,false);};
+ const difficultyToggle=$('worldDifficultyToggle');if(difficultyToggle)difficultyToggle.onclick=()=>{if(!hardModeUnlocked())return;setWorldHardMode(selected,!saveData.hardModeByWorld?.[selected]);selectWorld(selected,false);};
  $('worldHoloPrev').onclick=()=>selectWorld(Math.max(0,selected-1));
  $('worldHoloNext').onclick=()=>selectWorld(Math.min(worlds.length-1,selected+1));
  $('worldHoloDeploy').onclick=deploy;
@@ -523,28 +526,31 @@ function deploy(){
 function completeWorld(){
  const w=world();
  const completedIndex=currentWorld;
+ saveData.campaignCheckpoint=null;
  saveData.bestRooms[completedIndex]=Math.max(saveData.bestRooms[completedIndex]||0,w.rooms);
- if(completedIndex<3)saveData.unlockedWorlds=Math.max(saveData.unlockedWorlds,completedIndex+2);else saveData.unlockedWorlds=4;
+ const lastWorld=completedIndex===worlds.length-1;
+ saveData.unlockedWorlds=Math.min(worlds.length,Math.max(saveData.unlockedWorlds,completedIndex+2));
+ if(allWorldsCleared())saveData.hardModeUnlocked=true;
  for(const memo of corporateMemos.filter(entry=>entry.worldIndex===completedIndex)){
   if(!saveData.storyProgress.recoveredFiles.includes(memo.id))saveData.storyProgress.recoveredFiles.push(memo.id);
  }
  persist();
  const showWorldResult=()=>{
-  if(completedIndex<3){
+  if(!lastWorld){
    const next=worlds[completedIndex+1];state='worldcomplete';
-   showModal('WORLD CLEARED',w.name+' CONQUERED','All '+w.rooms+' rooms cleared. '+next.name+' unlocked. Your build resets when you enter a new world.',[{glyph:next.symbol,color:next.accent,title:'ENTER '+next.name,desc:'Start '+next.name+' · '+next.rooms+' rooms.',action:()=>{currentWorld=completedIndex+1;saveData.lastWorld=currentWorld;persist();run++;start()}},{glyph:'⌂',color:'#72f6ff',title:'CAMPAIGN MAP',desc:'Return to world select.',action:showWorldSelect}]);
+   showModal('WORLD CLEARED',w.name+' CONQUERED','All '+w.rooms+' rooms cleared. '+next.name+' unlocked. Your build resets when you enter a new world.',[{glyph:next.symbol,color:next.accent,title:'ENTER '+next.name,desc:'Start '+next.name+' · '+next.rooms+' rooms.',action:()=>{beginSelectedWorld(completedIndex+1)}},{glyph:'⌂',color:'#72f6ff',title:'CAMPAIGN MAP',desc:'Return to world select.',action:showWorldSelect}]);
   }else{
    state='worldcomplete';
-   showModal('CAMPAIGN COMPLETE','THE VOID IS QUIET','The breach is closed. The garden has handed the watch back to the crew. You can replay recovered calls in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a world and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
+   showModal('CAMPAIGN COMPLETE','THE VOID IS QUIET','The Hollow Sun is gone. The inhabited belt has seen its first sunrise in six months. The crew’s last transmission is in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a world and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
   }
  };
  const outro=worldOutroScenes[completedIndex];
  const showFinalEvidenceTransmission=()=>{
-  if(completedIndex===3){
+  if(lastWorld){
    const finale=withEvidence(campaignConvergenceScene,saveData.storyProgress.recoveredFiles);
    narrative.play(finale,{force:true,markSeen:true,onComplete:showWorldResult});
   }else if(campaignInterludes[completedIndex]){
-   narrative.play(campaignInterludes[completedIndex],{force:true,markSeen:true,onComplete:showWorldResult});
+   narrative.play(withEvidence(campaignInterludes[completedIndex],saveData.storyProgress.recoveredFiles),{force:true,markSeen:true,onComplete:showWorldResult});
   }else showWorldResult();
  };
  if(outro)narrative.play(outro,{force:true,markSeen:true,onComplete:showFinalEvidenceTransmission});else showFinalEvidenceTransmission();

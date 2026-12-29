@@ -1,4 +1,5 @@
 /* Persistent Void Weapon inventory helpers. No DOM or game-loop dependencies. */
+import {worlds} from '../data/worlds.js?v=4';
 import { voidWeapons, VOID_WEAPON_BY_ID } from '../data/voidWeapons.js?v=3';
 import { companions, COMPANION_BY_ID } from '../data/companions.js?v=2';
 import { grantCompanion, normalizeCompanionSave } from './companions.js?v=2';
@@ -238,7 +239,7 @@ export function claimVoidWeaponMilestone(saveData, worldId, roomNumber) {
   const world = Number(worldId);
   const milestone = Number(roomNumber);
   const key = `${world}:${milestone}`;
-  if (!Number.isInteger(world) || world < 0 || world > 3 ||
+  if (!Number.isInteger(world) || world < 0 || world >= worlds.length ||
       ![5, 10, 15, 20].includes(milestone) || safe.voidWeaponClaims.includes(key)) {
     return { saveData: safe, claimed: false, key };
   }

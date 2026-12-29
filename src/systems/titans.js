@@ -8,8 +8,12 @@ const monarch={type:'RIME MONARCH',pattern:'monarch',titan:true,color:'#99dfff',
 const oracle={type:'ABYSS ORACLE',pattern:'oracle',titan:true,color:'#ef94ff',r:45,span:252};
 
 export const titans=[basilisk,seraph,wyrm,monarch,crab,oracle];
-const campaign=[[basilisk,seraph],[crab,monarch],[wyrm,basilisk],[seraph,oracle]];
+const gilded=(hull,type)=>({...hull,type,pale:true,color:'#e2d17c'});
+const warden=gilded(crab,'GILT WARDEN');
+const campaign=[[basilisk,seraph],[crab,monarch],[wyrm,basilisk],[seraph,oracle],
+ [gilded(monarch,'DUST REGENT'),gilded(oracle,'LAST OBSERVER')]];
 export function campaignTitan(world,room){
+ if(world===4&&room===5)return warden;
  if(room!==10&&room!==15)return null;
  return campaign[world]?.[room===10?0:1]??null;
 }

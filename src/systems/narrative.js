@@ -165,5 +165,5 @@ export function createNarrativeSystem({dialog,getProgress,saveProgress,getPilot=
   return true;
  }
  function replay(scene,onComplete=()=>{}){return play(scene,{force:true,markSeen:false,onComplete,presentation:scene?.presentation||'cinematic'});}
- return {play,replay,hasSeen,paintPortrait,get worldIndex(){return session?.scene.worldIndex;}};
+ return {play,replay,hasSeen,paintPortrait,get sceneId(){return session?.scene.id;},get worldIndex(){return session?.scene.worldIndex;}};
 }

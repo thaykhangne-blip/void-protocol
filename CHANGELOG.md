@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Pale Terminus and the Hollow Sun
+
+- Clear Event Horizon to enter Pale Terminus, a final 20-room world of black skies and pale yellow dust. Existing clears open the route automatically and keep earned Hard mode access.
+- Fly past a shattered moon, face three gilded sentinels and destroy the planet-sized Hollow Sun. Watch the yellow lanes before its twin jets sweep across the arena.
+- Follow the crew home through 12 new transmissions and two recovered records. Pale Terminus has its own soundtrack and four milestone rewards.
+- Auralis now casts a consistent rose and ivory glow across her shots, signature feathers, Daybreak shield and Finale crystals. The light stays with the crystals as they launch and land.
+
 ## v0.7.3 — 2026-12-29 — Faster sector entry
 
 - Campaign, Training and Survival load their scenery from compact WebP files. Changing screen size reuses the artwork.

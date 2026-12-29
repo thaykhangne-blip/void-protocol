@@ -1,3 +1,4 @@
+import {featherGlow} from './auralisLight.js?v=2';
 import {drawCoreLight,drawWake,drawConduit} from './elementFx.js';
 import {drawPrismShot,drawPrismImpact} from './prismFx.js?v=7';
 import {drawCrimsonBlade} from './crimsonFx.js?v=3';
@@ -51,10 +52,17 @@ export function buildGlows(cores){
   const tint=id==='nova'?'#dfcf7b':color;
   const light=g.createRadialGradient(40,40,0,40,40,40);
   light.addColorStop(0,'#fffbe7');
-  light.addColorStop(.12,tint+'ef');
-  light.addColorStop(.36,tint+'80');
-  light.addColorStop(.69,tint+'28');
-  light.addColorStop(1,tint+'00');
+  if(id==='remielle'){
+   light.addColorStop(.075,'#fff3dcf5');
+   light.addColorStop(.28,'#ffadd6bf');
+   light.addColorStop(.53,'#ff80ba59');
+   light.addColorStop(1,'#ff65ad00');
+  }else{
+   light.addColorStop(.12,tint+'ef');
+   light.addColorStop(.36,tint+'80');
+   light.addColorStop(.69,tint+'28');
+   light.addColorStop(1,tint+'00');
+  }
   g.fillStyle=light;
   g.fillRect(0,0,80,80);
   glows.set(id,image);
@@ -280,6 +288,10 @@ export class CombatVisuals {
   // Filter the rotating, subpixel-sized body to keep thin bevels stable.
   ctx.imageSmoothingEnabled=true;
   const t=this.time;
+  if(core.id==='remielle'){
+   const light=this.reduced ? .28 : .32+.05*Math.sin(t*3)+Math.min(.2,this.kick*.2);
+   this.glow(ctx,'remielle',0,0,3.7*radius,3.3*radius,light);
+  }
   if(!this.reduced){
    const energy=this.kick+(dashing ? .64 : 0);
    drawCoreLight(ctx,core.id,radius,t,this.speed,energy);
@@ -324,6 +336,7 @@ export class CombatVisuals {
   const shimmer=this.reduced ? 1 : 1+.055*Math.sin(this.time*19+x*.017);
   const h=width*shimmer;
   if(id==='ember')this.glow(ctx,id,-width*.13,0,width*1.44,h*.64,.52);
+  else if(id==='remielle')featherGlow(ctx,this,width);
   else this.glow(ctx,id,-width*.16,0,width*1.65,h*.88,.84);
   drawFrame(ctx,sprite,frameNumber(this.time,24,this.reduced,effectFrames),-width*effect.anchor,-h*.5,width,h);
   ctx.restore();

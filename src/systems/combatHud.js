@@ -75,7 +75,9 @@ function roomObjectiveText(){
   case 'challenge': return `Defeat enemies  ${roomObjective.kills||0}/${roomObjective.target||0}  ·  +${challengeModifier?.bonusShards||0} shards`;
   case 'cargo': return cargoRoute ? `${cargoRoute.picked?'Deliver to '+cargoRoute.toLabel:'Pick up at '+cargoRoute.fromLabel}  ·  ${cargoRoute.delivered}/${cargoRoute.total}` : 'CARGO TRANSFER';
   case 'miniboss': return blackHole?.hp>0?(enemies.some(e=>e.isMiniBoss&&e.hp>0)?'Destroy both targets':'Destroy the singularity'):'Defeat the miniboss';
-  case 'finalboss': return 'Defeat the final boss';
+  case 'finalboss':
+   if(blackHole?.hollowSun)return blackHole.jet?'Dodge the twin jets':'Destroy the Hollow Sun · Phase '+blackHole.bossPhase;
+   return 'Defeat the final boss';
   default: return 'Destroy the singularity';
  }
 }
@@ -94,6 +96,7 @@ function renderRoomHud(){
  setHudText(hud.roomObjective,roomObjectiveText());
  hud.roomObjective.classList.toggle('critical',roomType==='defense'&&defenseShip?.hp<70);
  switch(roomType){
+  case 'finalboss':return renderTaskMeter(blackHole?.hp,blackHole?.maxHp);
   case 'horde':case 'ambush':case 'challenge':
    return renderTaskMeter(roomObjective.kills||0,roomObjective.target);
   case 'multiObjective':return renderTaskMeter(objectiveNodes.filter(n=>n.captured).length,objectiveNodes.length);

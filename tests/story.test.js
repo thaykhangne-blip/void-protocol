@@ -10,8 +10,8 @@ import {createNarrativeSystem} from '../src/systems/narrative.js';
 import {evolutionTier} from '../src/systems/evolutionArt.js';
 
 test('all field calls are reachable once, in order, under the original archive keys',()=>{
- assert.equal(new Set(allStoryScenes.map(s=>s.id)).size,48);
- assert.equal(allStoryScenes.length,48);
+ assert.equal(new Set(allStoryScenes.map(s=>s.id)).size,60);
+ assert.equal(allStoryScenes.length,60);
  for(const {id:w,rooms} of worlds){
   const calls=inRunCommsScenes.filter(s=>s.worldIndex===w);
   assert.deepEqual(calls.map(s=>s.room),[1,3,5,8,10,13,15,18,19]);
@@ -33,7 +33,7 @@ test('all field calls are reachable once, in order, under the original archive k
 
 test('each log unlocks the right call and the final report without changing later playthroughs',()=>{
  const logs=corporateMemos.filter(m=>m.unlockRoom===10);
- assert.equal(logs.length,4);
+ assert.equal(logs.length,5);
  for(const scene of inRunCommsScenes.filter(s=>s.room===18)){
   const here=logs.find(m=>m.worldIndex===scene.worldIndex);
   const elsewhere=logs.filter(m=>m!==here).map(m=>m.id);
@@ -42,8 +42,8 @@ test('each log unlocks the right call and the final report without changing late
  }
  const first=withEvidence(campaignConvergenceScene,logs.map(m=>m.id));
  const next=withEvidence(campaignConvergenceScene,[]);
- assert.match(first.lines[0].role,/4\/4/);
- assert.match(next.lines[0].role,/0\/4/);
+ assert.match(first.lines[0].role,/5\/5/);
+ assert.match(next.lines[0].role,/0\/5/);
  assert.notEqual(first.lines[0].text,next.lines[0].text);
  assert.equal(first.lines.length,campaignConvergenceScene.lines.length+1);
 });

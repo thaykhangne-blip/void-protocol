@@ -60,7 +60,7 @@ test('the same milestone cannot be claimed twice or rerolled', () => {
 });
 
 test('tutorial, invalid worlds, and non-milestone rooms never claim rewards', () => {
-  for (const [world, room] of [[-1, 5], [4, 5], [0, 6], [0, 21]]) {
+  for (const [world, room] of [[-1, 5], [5, 5], [0, 6], [0, 21]]) {
     const result = resolveVoidWeaponMilestoneReward(baseSave(), world, room, () => 0);
     assert.equal(result.awarded, false);
     assert.equal(result.saveData.coreCurrency, 0);
@@ -312,7 +312,7 @@ test('the six original general weapons keep their IDs, rarity and passive stats'
 });
 
 test('every world grants exactly one milestone delivery at rooms 5, 10, 15, and 20', () => {
-  for (let worldId = 0; worldId < 4; worldId++) {
+  for (let worldId = 0; worldId < 5; worldId++) {
     for (const roomNumber of [5, 10, 15, 20]) {
       const result = resolveVoidWeaponMilestoneReward(baseSave(), worldId, roomNumber, () => 0.50);
       assert.equal(result.awarded, true, `world ${worldId + 1}, room ${roomNumber} should award a delivery`);

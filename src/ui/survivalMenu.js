@@ -11,7 +11,7 @@ function survivalBoard(label,title,content,back){
 
 function showSurvivalMenu(error=''){
  state='survivalMenu';
- scenery.preload(4);
+ scenery.preload('survival');
  $('phase').textContent='SURVIVAL';
  const {checkpoint:check,bestScore,longest,recent}=survivalData;
  const selected=cores.find(c=>c.id===check?.coreId);

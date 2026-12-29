@@ -11,7 +11,8 @@ const palettes={
  1:[[23,43,105],[46,147,177],'#79d8f4','#335b9c'],
  2:[[10,65,74],[73,146,80],'#91e4a1','#287970'],
  3:[[51,21,108],[164,53,156],'#da94ff','#6849b8'],
- 4:[[56,17,81],[190,39,83],'#ff7196','#963574'] // survival
+ 4:[[56,17,81],[190,39,83],'#ff7196','#963574'], // survival
+ 5:[[48,40,6],[170,143,36],'#f2de87','#776437'] // pale terminus
 };
 const {sin,cos,floor,PI}=Math;
 const tau=2*PI;
@@ -51,7 +52,7 @@ function nebula(g,w,h,id,random){
    const fog=(.14+rim)*(.23+band)*cloud*(.3+.6*dust);
    const wisps=rim*band*dust*clamp((cloud-.44)*2.3);
    const grain=(random()-.5)*(1+fog*9);
-   for(let k=0;k<3;k++)d[i+k]=(k===0?4:k===1?8:21)+shadow[k]*fog+light[k]*wisps*.56+grain;
+   for(let k=0;k<3;k++)d[i+k]=(id===5?3:k===0?4:k===1?8:21)+shadow[k]*fog+light[k]*wisps*.56+grain;
    d[i+3]=255;
   }
  }
@@ -59,7 +60,7 @@ function nebula(g,w,h,id,random){
  // Clusters of faint pinpricks stay further back than the moving stars.
  for(let i=0;i<w*h/130;i++){
   const x=floor(random()*w),y=floor(random()*h);
-  g.fillStyle=i%3?'#c4deff':palettes[id][2];
+  g.fillStyle=id===5?'#efe0a2':i%3?'#c4deff':palettes[id][2];
   g.globalAlpha=.05+random()*.26;
   g.fillRect(x,y,1,1);
  }
@@ -211,6 +212,24 @@ function station(g,id,random){
  if(id===2)garden(g,random,light,shade);
  if(id===3)brokenLens(g,random,light,shade);
  if(id===4)relay(g,random,light,shade);
+ if(id===5){
+  // A moon coming apart. A stream of fragments follows the tidal axis.
+  g.rotate(-.36);
+  for(let i=0;i<144;i++){
+   const a=random()*tau,r=61*Math.sqrt(random());
+   let x=cos(a)*r,y=sin(a)*r;
+   const size=3+random()*10;
+   if(x>0){x*=1.6;y*=.85;}
+   const d=random()*Math.max(0,x+16);
+   g.save();g.translate(x+d,y-d*.25);g.rotate(a);
+   poly(g,'#0a0905',-size,0,-size*.5,-size,size,-size*.4,size*.8,size*.7,-size*.3,size);
+   poly(g,x>12?shade:'#362f19',-size,0,-size*.5,-size,size,-size*.4,0,-size*.2);
+   g.fillStyle=x>0?light+'9a':'#635324';g.fillRect(-1,-size*.84,size*.75,1);
+   g.restore();
+  }
+  ring(g,0,0,66,1,light+'90',2,4.55);
+  ring(g,0,0,71,3,shade+'80',2.4,4);
+ }
  g.restore();
 }
 
@@ -222,12 +241,12 @@ function city(g,id,random){
  const r=w*1.3+unit*.28;
  g.save();
  g.translate(18+w*.73,56+r);g.rotate(-.13);
- g.beginPath();g.arc(0,0,r,0,tau);g.fillStyle=dark;g.fill();
+ g.beginPath();g.arc(0,0,r,0,tau);g.fillStyle=id===5?'#070601':dark;g.fill();
  ring(g,0,0,r,10,shade+'31');ring(g,0,0,r,3,shade);ring(g,0,0,r+1.4,.9,light+'9a');
  for(let i=0;i<148;i++){
   g.save();g.rotate((random()-.61)*1.02);g.translate(0,-r);
   const size=1+floor(random()**3*unit*.08);
-  g.fillStyle=steel;g.fillRect(-3,-size,6,size+8);
+  g.fillStyle=id===5?'#211e10':steel;g.fillRect(-3,-size,6,size+8);
   g.fillStyle=shade;g.fillRect(-3,-size,5,1);
   windows(g,random,light,-3,3+random()*22,2+floor(random()*5));
   if(size>9){
@@ -242,7 +261,7 @@ function city(g,id,random){
 const output=new URL('../assets/pixel/orbits/',import.meta.url);
 await mkdir(output,{recursive:true});
 for(const [key,{name}] of Object.entries(orbitalScenes)){
- const id=Number(key);
+ const id=key==='survival'?4:key==='4'?5:Number(key);
  const random=generator(1031+id*47);
  const page=createCanvas(atlas.width,atlas.height);
  const g=page.getContext('2d');
@@ -257,3 +276,40 @@ for(const [key,{name}] of Object.entries(orbitalScenes)){
  await writeFile(new URL(name+'.webp',output),bytes);
  console.log(name,bytes.length);
 }
+
+// A 320px wide accretion disk with a 54px shadow radius. Trace the
+// far side above and below the horizon and keep the near stream in front.
+function hollowSun(){
+ const canvas=createCanvas(320,200),g=canvas.getContext('2d');
+ const image=g.createImageData(320,200),data=image.data;
+ const random=generator(5532);
+ const exp=Math.exp,abs=Math.abs;
+ for(let y=0;y<200;y++)for(let x=0;x<320;x++){
+  const dx=x-159.5,dy=y-99.5;
+  const u=dx*.9922-dy*.1247,v=dy*.9922+dx*.1247;
+  const r=Math.hypot(u,v),a=Math.atan2(v,u),i=(x+320*y)*4;
+  const wide=clamp((158-abs(u))/49);
+  const corona=exp(-abs(r-55)/13);
+  const photon=exp(-abs(r-54.4)*1.27);
+  // The outer side of the disk is sheared into many thin, uneven bands.
+  const lensed=Math.hypot(u,v*(v<0?.86:1.47));
+  const bend=lensed+1.1*sin(a*5)+.3*cos(a*19);
+  const arc=exp(-abs(lensed-61)/8.5)*(.54+.22*cos(bend*1.52)+.16*sin(bend*3.72+a));
+  const stream=v-7+u*u*.00049;
+  const threads=(.75+.2*sin(stream*2+u*.04)+.09*sin(stream*4-.08*u));
+  const disk=wide*(exp(-abs(stream)/6)*threads+.44*exp(-abs(stream-1.2)*1.4));
+  const light=clamp(.74-u*.003+.23*sin(a*3.1));
+  const outside=r>=54;
+  const dust=(random()-.5)*.16;
+  const halo=outside?corona*.26+arc*(.95+dust):.02;
+  const k=(outside?halo*light+photon*.98:photon*.57)+disk*(1.18+dust-u*.002);
+  const veil=clamp((100-abs(dy))/13)*wide;
+  data[i]=6+246*Math.min(1,k*1.32);
+  data[i+1]=5+238*Math.min(1,k*1.17);
+  data[i+2]=2+126*Math.min(1,k*.9)+121*clamp((k-.68)*2.2);
+  data[i+3]=255*veil*(outside?clamp(k*6):1);
+ }
+ g.putImageData(image,0,0);
+ return canvas;
+}
+await writeFile(new URL('../hollow-sun.webp',output),await hollowSun().encode('webp',100));

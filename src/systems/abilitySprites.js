@@ -1,5 +1,5 @@
-import {drawDaybreakCast,drawFinaleWings} from './auralisWings.js?v=4';
-import {drawDaybreakGuard} from './daybreakFx.js?v=3';
+import {drawDaybreakCast,drawFinaleWings} from './auralisWings.js?v=5';
+import {drawDaybreakGuard} from './daybreakFx.js?v=4';
 import {drawIceField,frostRadius,drawFrostStorm,drawFreeze,drawBloom,drawAccents} from './castArts.js?v=2';
 import {drawEmberCast} from './emberFx.js';
 import {drawPrismCast} from './prismFx.js?v=7';
