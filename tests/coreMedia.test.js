@@ -269,11 +269,11 @@ test('Prism Paradox uses the same standalone crystal in cards and on canvas, wit
 test('every distinct exclusive perk has its own tile across the codex, choices and saved build labels',()=>{
  const {perkIcon}=createIconSet({perks:{naturalWidth:384},abilities:{naturalWidth:384}});
  const byTile=new Map();
- // Aether repeats four milestones in the source catalog. Count each title once.
+
  for(const [title,glyph] of PERKCODEXDATA){
   const markup=perkIcon(glyph,title);
   if(!title.includes(':')&&!markup.includes('pixel-abilities'))continue;
-  const [,sheet,x,y]=markup.match(/pixel-(perks|abilities)" style="background-position:([\d.]+)% ([\d.]+)%/)||[];
+  const [,sheet,x,y]=markup.match(/pixel-(perks|abilities|talents)" style="background-position:([\d.]+)% ([\d.]+)%/)||[];
   assert.ok(sheet,title);
   assert.ok(+x<=100&&+y<=100,title);
   const tile=sheet+' '+x+' '+y;
@@ -283,7 +283,7 @@ test('every distinct exclusive perk has its own tile across the codex, choices a
   assert.equal(perkIcon('?',title+' 2'),markup,title);
   assert.equal(perkIcon('?','LV 5 · '+title),markup,title);
  }
- assert.equal(byTile.size,96);
+ assert.equal(byTile.size,104);
  assert.equal(perkIcon('','Absolute Aegis Relic'),perkIcon('','Frost: Absolute Aegis'));
  assert.equal(perkIcon('','Singularity Focus'),perkIcon('','Aether: Black Sun Catalyst'));
  assert.equal(perkIcon('','MARKET: Core Resonance'),perkIcon('','Auralis: Core Resonance'));

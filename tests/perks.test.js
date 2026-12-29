@@ -1,0 +1,193 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {cores} from '../src/data/cores.js';
+import * as perks from '../src/data/perks.js';
+import * as rules from '../src/systems/perkRules.js';
+import {createIconSet} from '../src/ui/icons.js';
+
+function fragment(path,start,end){
+ const source=readFileSync(new URL('../src/'+path+'.js',import.meta.url),'utf8');
+ const i=source.indexOf('function '+start+'('),j=source.indexOf('function '+end+'(',i+1);
+ assert.ok(i>=0&&j>i);
+ return source.slice(i,j);
+}
+const offers=fragment('systems/progression','perkRank','showLevelUp')+
+ fragment('ui/menus','buildCount','marketRank')+fragment('ui/menus','roomPerks','chooseUpgrade');
+function arena(core){
+ const env={...perks,...rules,core,build:[],survival:null,ultLevel:0,updateUI(){},restoreHull(){},
+  player:{critChance:.1,armor:0,critDamage:1.8,fireRate:1,maxHp:90,hp:70,speed:190,damage:10},
+  getUltimateMasteryRank:r=>Math.min(5,r),grantVengeanceShield(){}};
+ runInNewContext(offers,env);
+ return env;
+}
+
+test('all new upgrades have unique icons, Codex entries, fields and bounded ranks',()=>{
+ const {newPerks,PERKCODEXDATA}=perks;
+ const {perkIcon}=createIconSet({});
+ assert.equal(newPerks.length,11);
+ assert.equal(new Set(newPerks.map(p=>p.field)).size,11);
+ assert.equal(new Set(newPerks.map(p=>perkIcon('',p.title))).size,11);
+ assert.equal(new Set(PERKCODEXDATA.map(p=>p[0])).size,PERKCODEXDATA.length);
+ for(const p of newPerks){
+  assert.equal(perks.PERK_MAX_RANK[p.title],p.max);
+  assert.ok(PERKCODEXDATA.some(([title,,desc])=>title===p.title&&desc===p.desc));
+  assert.equal(perkIcon('','MARKET: '+p.title+' 1'),perkIcon('',p.title));
+ }
+});
+
+test('all eight cores get three new shared choices and their own new exclusive in both pools',()=>{
+ for(const core of cores){
+  const a=arena(core);
+  for(const pool of [a.levelPerks(),a.roomPerks()]){
+   const names=pool.map(o=>o.title);
+   assert.equal(new Set(names).size,names.length,core.id);
+   assert.ok(names.every(title=>!rules.perkOwner(title)||rules.perkOwner(title)===core.id));
+   for(const title of names)assert.ok(Number.isFinite(a.perkMaxRank(title)),title);
+   assert.equal(names.filter(t=>perks.perkByTitle.has(t)).length,4);
+   for(const p of perks.newPerks)assert.equal(names.includes(p.title),rules.supportsPerk(core.id,p.title));
+   for(let i=0;i<12;i++){
+    const picks=a.randomPerks(pool,3);
+    assert.equal(new Set(picks.map(p=>p.title)).size,3);
+    assert.ok(picks.some(p=>rules.perkOwner(p.title)===core.id));
+    assert.ok(picks.some(p=>!rules.perkOwner(p.title)));
+   }
+  }
+ }
+});
+
+test('offers exclude duplicate titles and fill from either remaining pool',()=>{
+ const shared={title:'PHASE BATTERY'},first={title:'EMBER: BACKDRAFT'},last={title:'EMBER: CINDER MARK'};
+ assert.equal(rules.drawPerks([first,first,last,shared],3,()=>0).length,3);
+ assert.deepEqual(new Set(rules.drawPerks([first,last,shared],2,()=>0)),new Set([first,shared]));
+ assert.equal(rules.drawPerks([first,last],3).length,2);
+ assert.deepEqual(rules.drawPerks([shared],2),[shared]);
+ assert.deepEqual(rules.drawPerks([],3),[]);
+ assert.ok(!rules.supportsPerk('flash','HOMING GUIDANCE'));
+ assert.ok(!rules.supportsPerk('nova','PIERCING PHOTONS'));
+ assert.ok(!rules.supportsPerk('nova','RICOCHET CIRCUIT'));
+ assert.ok(rules.supportsPerk('ember','HOMING GUIDANCE'));
+});
+
+test('one acquisition adds one entry, even for self-logging perks, and removes maxed ranks',()=>{
+ for(const core of cores){
+  const a=arena(core);
+  for(const o of a.levelPerks().filter(p=>perks.perkByTitle.has(p.title))){
+   const max=a.perkMaxRank(o.title);
+   for(let i=0;i<max;i++){
+    const before=a.build.length;
+    assert.ok(a.perkAvailable(o));
+    rules.grantPerk(a.build,o);
+    assert.equal(a.build.length,before+1);
+    assert.equal(a.perkRank(o.title),i+1);
+   }
+   assert.ok(!a.perkAvailable(o));
+   assert.deepEqual(a.randomPerks([o]),[]);
+  }
+  const speed=a.levelPerks().find(p=>p.title==='ACCELERATED CYCLE');
+  rules.grantPerk(a.build,speed);
+  assert.equal(a.perkRank(speed.title),1);
+ }
+ const a=arena(cores.find(c=>c.id==='nova'));
+ a.build.push('Market: Dense photons');
+ assert.equal(a.perkRank('OVERCHARGED PHOTONS'),1);
+ const lens=a.levelPerks().find(p=>p.title==='AETHER: GRAVITATIONAL LENS');
+ rules.grantPerk(a.build,lens);
+ assert.equal(a.perkRank(lens.title),1);
+ assert.equal(a.player.aetherPullStrengthBonus,.18);
+});
+
+test('crit and armor upgrades never reduce a high stat, and a capped stat is not sold',()=>{
+ const a=arena(cores.find(c=>c.id==='frost'));
+ Object.assign(a.player,{armor:69,critChance:.74});
+ const resonance=a.levelPerks().find(o=>o.title==='FROST: CRYSTAL RESONANCE');
+ rules.grantPerk(a.build,resonance);
+ assert.equal(a.player.armor,70);
+ assert.equal(a.player.critChance,.75);
+ assert.ok(!a.perkAvailable(resonance));
+ assert.ok(!a.perkAvailable({title:'PREDICTIVE TARGETING'}));
+ assert.equal(rules.perkStat(87,4,70),87);
+ assert.equal(rules.perkStat(.8,.05,.75),.8);
+});
+
+test('temporary skill expiry retains permanent attack speed from perks',()=>{
+ for(const key of ['frostBaseFireRate','phaseFlowBaseRate']){
+  const player={fireRate:1.65,[key]:1};
+  rules.boostAttackRate(player,1.15);
+  assert.equal(player[key],1.15);
+  assert.equal(player.fireRate,1.65*1.15);
+ }
+});
+
+test('Second Wind saves a wounded pilot once per 45 seconds but cannot revive one',()=>{
+ const p={secondWind:1,maxHp:100,hp:0};
+ assert.equal(rules.secondWindHeal(p),0);
+ p.hp=31;
+ assert.equal(rules.secondWindHeal(p),0);
+ p.hp=30;
+ assert.equal(rules.secondWindHeal(p),15);
+ rules.tickPerkTimers(p,44);
+ assert.equal(rules.secondWindHeal(p),0);
+ rules.tickPerkTimers(p,1);
+ assert.equal(rules.secondWindHeal(p),15);
+});
+
+test('Survival burst limits keep a refill benefit for Killchain and preserve elite XP',()=>{
+ for(const energyOnKill of [0,2,10]){
+  const p={energyOnKill};
+  const spend=()=>Array.from({length:16},()=>rules.killEnergy(p)).reduce((n,k)=>n+k,0);
+  assert.equal(spend(),30);
+  rules.tickPerkTimers(p,1);
+  assert.equal(spend(),6+energyOnKill/2);
+ }
+ assert.equal(rules.survivalXP(5,false),14);
+ assert.equal(rules.survivalXP(120,true),rules.survivalXP(20,false)*2);
+});
+
+test('a pilot sprinting away cannot outrun an attracted orb or pull one from outside range',()=>{
+ const p={x:0,y:0,magnet:55,speed:360};
+ const orb={x:-62,y:0,r:4};
+ rules.attractXP(orb,p,62,1/30);
+ assert.equal(orb.x,-62);
+ orb.x=-50;
+ for(let i=0;i<30;i++){
+  rules.attractXP(orb,p,p.x-orb.x,1/30);
+  if(orb.x===p.x)break;
+  p.x+=p.speed/30;
+ }
+ assert.equal(orb.x,p.x);
+});
+
+test('Black Sun pauses energy gains without consuming an existing refund',()=>{
+ const env={core:{id:'nova'},skillFx:[{type:'aetherBlackSun',life:1}],energy:16,notify(){},updateUI(){}};
+ runInNewContext(fragment('systems/combat','blackSunActive','applyLumineBuildup')+
+  fragment('systems/progression','addEnergy','addShards'),env);
+ assert.equal(env.addEnergy(20),0);
+ assert.equal(env.energy,16);
+ env.skillFx[0].life=0;
+ assert.equal(env.addEnergy(20),20);
+ assert.equal(env.energy,36);
+});
+
+test('Flash has one Thunder God rank and Static Overload rewards hits',()=>{
+ const a=arena(cores.find(c=>c.id==='flash'));
+ const god=a.levelPerks().find(o=>o.title==='FLASH: THUNDER GOD');
+ rules.grantPerk(a.build,god);
+ assert.equal(a.player.flashQPower,1.2);
+ assert.equal(a.player.flashQSpeed,1.3);
+ assert.ok(!a.perkAvailable(god));
+ rules.grantPerk(a.build,a.levelPerks().find(o=>o.title==='FLASH: STATIC OVERLOAD'));
+ assert.equal(a.player.flashStaticOverload,true);
+});
+
+test('early Ember burn perks survive Cinderheart and a milestone cannot rerun',()=>{
+ const a=arena(cores.find(c=>c.id==='ember'));
+ Object.assign(a,{burst(){},sfx(){},notify(){},updateUI(){}});
+ runInNewContext(fragment('systems/progression','applyCoreEvolution','showCoreEvolution'),a);
+ rules.grantPerk(a.build,a.levelPerks().find(o=>o.title==='EMBER: PYRE CASCADE'));
+ a.applyCoreEvolution(5);
+ assert.equal(a.player.burnMult,1.15*1.3);
+ assert.equal(a.applyCoreEvolution(5),null);
+ assert.equal(a.player.burnMult,1.15*1.3);
+});

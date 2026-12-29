@@ -14,7 +14,7 @@ export function evolutionTier(id,p){
  // Crimson gains exclusive perks in place of the four level rewards.
  const perks=Number(!!p.vengeanceCrimsonMomentum)+Number(!!p.vengeanceBloodFrenzy)+
   Number(!!p.vengeanceRuthlessPursuit)+Number(!!p.vengeanceBloodConversion)+Number(!!p.vengeanceSanguineReservoir);
- return Math.min(4,perks+(p.vengeanceRedHarvest||0)+(p.vengeanceLastRites||0));
+ return Math.min(4,perks+(p.crimsonRedTide||0)+(p.vengeanceRedHarvest||0)+(p.vengeanceLastRites||0));
 }
 
 function facet(g,length,width,bend,color,edge){
