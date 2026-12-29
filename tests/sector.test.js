@@ -1,10 +1,11 @@
+import {chartLayout} from '../src/ui/starChart.js';
 import {atlas,createOrbitalScenery,orbitalScenes,portraitSky,shardTiles} from '../src/systems/orbitalScenery.js';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {approachPoint, fleetSlots, followAxis, hostileLimit, panGroup, restoreFleet, wrapSector} from '../src/systems/sector.js';
-import {mapPosition,drawHazard,drawHorizonRings,drawPlanetWeather,drawAtmosphere} from '../src/systems/sectorArt.js';
+import {mapPosition,drawGlobe,drawHazard,drawHorizonRings,drawPlanetWeather,drawAtmosphere} from '../src/systems/sectorArt.js';
 import {reflowArena} from '../src/systems/framePolicy.js';
 import {buildCompanionSprites,drawCompanionEffects} from '../src/systems/companionSprites.js';
 
@@ -188,8 +189,8 @@ test('seven independent WebP atlases load on demand and preserve parallax and re
    }
    const [far]=moved.layers.map(l=>l.dest);
    assert.ok(far[0]<=0&&far[1]<=0&&far[0]+far[2]>=w&&far[1]+far[3]>=h);
-   if(id===4){
-    // This is open space. No station, horizon strip or flashing signal.
+   if(Number.isInteger(id)&&id>=0){
+    // Campaign routes are in open space. No station, horizon strip or flashing signal.
     assert.deepEqual(moved.layers[0].source,h>w?portraitSky:[0,0,atlas.width,atlas.skyHeight]);
     const rocks=moved.layers.slice(1);
     assert.ok(rocks.length>=shardTiles.length);
@@ -273,4 +274,64 @@ test('deployment starts once on decode or timeout and ignores abandoned loads',a
   assert.equal(modal.inert,false);
   assert.equal(starts,kind==='cancelled'?0:1);
  }
+});
+
+test('the campaign chart keeps five distinct tap targets above their labels in both orientations',()=>{
+ for(const [width,height] of [[1366,536],[768,795],[390,570],[320,350],[568,198],[844,267]]){
+  const points=chartLayout(width,height);
+  assert.equal(points.length,5);
+  for(const [i,{x,y,r}] of points.entries()){
+   const hit=Math.max(22,r*1.15);
+   assert.ok(x>=hit&&x+hit<=width&&y>=hit&&y+hit<height);
+   assert.ok(y+1.37*r+26<=height);
+   for(const other of points.slice(i+1)){
+    assert.ok(Math.hypot(x-other.x,y-other.y)>hit+Math.max(22,other.r*1.15));
+   }
+  }
+  if(height>width)assert.ok(points[0].y<points[2].y&&points[2].y<points[4].y);
+  else assert.deepEqual(points.map(p=>p.x),points.map(p=>p.x).sort((a,b)=>a-b));
+ }
+});
+
+test('planet atlas quadrants are distinct and the ice belt straddles its planet',()=>{
+ const sheet={},draws=[],layers=[];
+ const g={save(){},restore(){},translate(){},scale(){},rotate(){},beginPath(){},arc(){},fill(){},
+  stroke(){layers.push('ring');},ellipse(){},drawImage(image,...rect){
+   assert.equal(image,sheet);draws.push(rect.slice(0,4));layers.push('globe');
+  }};
+ for(let i=0;i<4;i++){
+  layers.length=0;
+  drawGlobe(g,sheet,i,121,87,64,'#abc');
+  if(i===1){
+   assert.equal(layers[0],'ring');
+   assert.ok(layers.includes('globe'));
+   assert.equal(layers.at(-1),'ring');
+  }else assert.deepEqual(layers,['globe']);
+ }
+ assert.deepEqual(draws,[[0,0,256,256],[256,0,256,256],[0,256,256,256],[256,256,256,256]]);
+});
+
+test('Pale Terminus rocks tumble at the collision centre while only fast comets trail sparks',t=>{
+ const old=globalThis.document;
+ t.after(()=>{if(old)globalThis.document=old;else delete globalThis.document;});
+ let tiles=0;
+ globalThis.document={createElement:()=>{tiles++;return {getContext:()=>({fillRect(){}})};}};
+ function trace(kind,time,reduced=false){
+  const h=Object.freeze({kind,x:114,y:72,vx:0,vy:-180,angle:1.25,r:15,life:4});
+  const trail=[],rotations=[];
+  const g={save(){},restore(){},beginPath(){},moveTo(){},closePath(){},fill(){},
+   translate(x,y){assert.deepEqual([x,y],[h.x,h.y]);},
+   scale(x,y){assert.deepEqual([x,y],[h.r/18,h.r/18]);},
+   rotate(a){rotations.push(a);},lineTo(...p){trail.push(p);},fillRect(...p){trail.push(p);},
+   drawImage(tile,x,y){assert.deepEqual([x,y],[-tile.width/2,-tile.height/2]);}};
+  drawHazard(g,null,h,4,time,reduced);
+  return {trail,rotations};
+ }
+ assert.deepEqual(trace('debris',2),{trail:[],rotations:[1.25]});
+ const comet=trace('comet',2);
+ assert.deepEqual(comet.rotations,[-Math.PI/2,1.25]);
+ assert.ok(comet.trail.length);
+ assert.notDeepEqual(comet,trace('comet',2.25));
+ assert.deepEqual(trace('comet',1,true),trace('comet',4,true));
+ assert.equal(tiles,1);
 });

@@ -20,7 +20,7 @@ function setupSelectorControls(prefix){
   wheelDelta=0;
   lastStep=event.timeStamp;
  }
- for(const node of [stage,track.parentElement])node.addEventListener('wheel',step,{passive:false});
+ for(const node of [stage,track.parentElement].filter(Boolean))node.addEventListener('wheel',step,{passive:false});
  modal.scrollTop=0;
  $('overlay').scrollTop=0;
 }
@@ -76,7 +76,7 @@ function handleGameKey(e){
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
    e.preventDefault();
    $(prefix+(e.key==='ArrowRight'?'Next':'Prev')).click();
-   if(target?.matches('.world-holo-node'))$(prefix+'Track').querySelector('.active')?.focus({preventScroll:true});
+   if(target?.matches('.world-holo-node,[data-holo-world]'))$(prefix+'Track').querySelector('.active')?.focus({preventScroll:true});
   }else if(e.key==='Enter'&&!target?.closest('button')&&!e.repeat){
    e.preventDefault();
    $(prefix+'Deploy').click();

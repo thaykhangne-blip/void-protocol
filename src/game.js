@@ -1,21 +1,22 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and the files in src/systems/ or src/ui/ instead.
 
+import {createStarChart} from './ui/starChart.js';
 import {positionHollowSun,advanceHollowSun} from './systems/hollowSun.js';
-import {loadSun,drawHollowSun,drawJets,drawSunCollapse} from './systems/hollowSunArt.js';
+import {loadSun,drawHollowSun,drawJets,drawSunCollapse} from './systems/hollowSunArt.js?v=2';
 import {drawPrismFlight} from './systems/daybreakFx.js?v=4';
 import {drawIceBurst,drawIceStatus,frostRadius} from './systems/castArts.js?v=2';
 import {drawDash} from './systems/elementFx.js';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './systems/crimsonFx.js?v=3';
 import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
-import {createOrbitalScenery} from './systems/orbitalScenery.js?v=4';
-import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=3';
+import {createOrbitalScenery} from './systems/orbitalScenery.js?v=5';
+import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=4';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js?v=3';
 import {createIconSet} from './ui/icons.js?v=18';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=3';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=5';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=27';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=28';
 import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=17';
 import { SignatureFx } from './systems/signatureFx.js?v=15';
 import {drawPrismAllies} from './systems/prismFx.js?v=7';
@@ -121,6 +122,16 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-29",
+    "title": "Campaign star chart",
+    "changes": [
+      "Select a planet or the Hollow Sun directly on the campaign map. Follow the gold route to open sectors and inspect locked destinations to see how to reach them.",
+      "Fly over the lava of Ashen Reach, the ice rings of Cryo Archive, the cloud forests of Verdant Ruin and the violet storms of Event Horizon. Each sky has a moon, drifting debris and a new nebula.",
+      "In Pale Terminus, light bends around the Hollow Sun. Tumbling fragments glow along their edges and fast comets trail sparks. Only the rock at the head can hit you."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
     "title": "Pale Terminus and the Hollow Sun",
     "changes": [
       "Clear Event Horizon to enter Pale Terminus, a final 20-room stretch of uninhabitable space. Existing clears open the route automatically and keep earned Hard mode access.",
@@ -206,14 +217,6 @@ const PATCH_NOTES = [
       "Auralis now carries a rose crystal beneath a bright gold halo. Evolving adds a second halo and another fan of feathers.",
       "Lumine fires winged darts that scatter feathers on impact. Daybreak Waltz opens two feather fans and wraps the core in a gold rim that recedes as the shield takes damage.",
       "Radiant Finale has finer flight feathers, translucent pink tips and a softer glow."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Auralis wings",
-    "changes": [
-      "Radiant Finale unfolds layered, pink and ivory wings. The outer feathers trail the downstroke as the five Light Crystals launch. Reduced motion shows a steady pair of wings."
     ]
   }
 ];
@@ -3421,7 +3424,6 @@ function beginSelectedWorld(idx){
  saveData.lastWorld=idx;
  persist();
  hoveredWorldPreview=idx;
- worldPreviewChangedAt=performance.now();
  state='worldloading';
  $('phase').textContent='LOADING SECTOR';
  const panel=$('modal');
@@ -3432,6 +3434,7 @@ function beginSelectedWorld(idx){
  const showLoading=setTimeout(()=>{
   if(state!=='worldloading'||currentWorld!==idx)return;
   $('overlay').classList.remove('hidden','closing');
+  panel.className='modal';
   panel.innerHTML=`<div class="world-loading"><div class="eyebrow">SECTOR INITIALIZATION</div><h2>${world().name}</h2><p>Loading sector…</p><div class="world-loading-track"><span></span></div></div>`;
  },100);
  let entered=false;
@@ -3454,83 +3457,78 @@ function showWorldSelect(){
  const initial=Math.max(0,Math.min(worlds.length-1,Number(saveData.lastWorld)||0));
  let selected=initial;
  const modal=$('modal');
- modal.className='modal world-hologram-modal';
- modal.innerHTML=`<button type="button" class="world-holo-back" id="worldHoloBack" aria-label="Back to main menu" title="Back to main menu">←</button><div class="world-holo-topline"><span class="eyebrow">CAMPAIGN &nbsp; / &nbsp; 01</span><button type="button" class="world-training" id="worldTraining" aria-label="Training">${icon('target','⌖')} TRAINING</button></div>
- <h2>CHOOSE SECTOR</h2>
-
- <div class="world-holo-stage">
-   <div class="world-holo-scanline"></div>
-   <div class="world-holo-planet-wrap"><div class="world-holo-orbit world-holo-orbit-a"></div><div class="world-holo-orbit world-holo-orbit-b"></div><div class="world-holo-planet" id="worldHoloPlanet"><div class="world-holo-planet-surface"></div><div class="world-holo-atmosphere"></div><div class="world-holo-planet-ring"></div></div><div class="world-holo-planet-shadow"></div><div class="world-holo-coordinate" id="worldHoloCoords">SECTOR 01 / 05</div></div>
-   <div class="world-holo-data">
-     <div class="world-holo-kicker" id="worldHoloKicker">DESTINATION 01 / 05</div>
-     <div class="world-holo-name-row"><h3 id="worldHoloName"></h3><button type="button" id="worldDifficultyToggle" class="world-difficulty-toggle" aria-pressed="false" disabled title="Clear all five sectors to unlock Hard difficulty"><span class="difficulty-toggle-track"><i></i></span><span class="difficulty-toggle-label">NORMAL</span></button></div>
-     <div class="world-holo-rule"><span></span></div>
-     <p class="world-holo-description" id="worldHoloDescription" aria-live="polite"></p>
-     <div class="world-holo-readouts"><div><small>ROOMS</small><b id="worldHoloRooms">20</b></div><div><small>BEST CLEAR</small><b id="worldHoloBest">0 / 20</b></div><div><small>THREAT</small><b id="worldHoloThreat">MODERATE</b></div></div>
-     <div class="world-holo-lock" id="worldHoloLock"></div>
-     <button class="world-holo-deploy" id="worldHoloDeploy">ENTER SECTOR <span>→</span></button>
+ modal.className='modal star-chart';
+ modal.innerHTML=`<div class="chart-shell">
+  <canvas aria-hidden="true"></canvas>
+  <div class="chart-bar">
+   <button type="button" id="worldHoloBack" aria-label="Back to main menu">←</button>
+   <h2>CAMPAIGN MAP</h2>
+   <button type="button" id="worldTraining">${icon('target','⌖')} TRAINING</button>
+  </div>
+  <div class="chart-field" id="worldHoloTrack" role="group" aria-label="Campaign destinations">
+   ${worlds.map((w,i)=>`<button type="button" data-holo-world="${i}" class="chart-node" aria-label="${w.name}${i<saveData.unlockedWorlds?'':', locked'}">
+    <span>${i>=saveData.unlockedWorlds?icon('lock','⌁'):''}${w.name}</span></button>`).join('')}
+  </div>
+  <div class="chart-deck">
+   <div class="chart-info" aria-live="polite">
+    <div class="chart-meta"><span id="worldHoloKicker"></span><i></i><span id="worldHoloThreat"></span></div>
+    <div class="chart-heading">
+     <button type="button" id="worldHoloPrev" aria-label="Previous sector">‹</button>
+     <h3 id="worldHoloName"></h3>
+     <button type="button" id="worldHoloNext" aria-label="Next sector">›</button>
+    </div>
+    <p id="worldHoloDescription"></p>
    </div>
- </div>
- <div class="world-holo-navigation"><button type="button" class="world-holo-step" id="worldHoloPrev" aria-label="Previous sector">←</button><div class="world-holo-track" id="worldHoloTrack">${worlds.map((w,i)=>`<button type="button" class="world-holo-node" data-holo-world="${i}" style="--world-accent:${w.accent}" aria-label="Select ${w.name}">${w===terminus?'<i class="nav-planet" aria-hidden="true" style="background:url(assets/pixel/hollow-sun.webp) center/cover no-repeat"></i>':coreMedia.worlds?'<i class="nav-planet" aria-hidden="true" style="background-position:'+(i%2*100)+'% '+(i>1?100:0)+'%"></i>':'<span>'+String(i+1).padStart(2,'0')+'</span>'}<b>${w.name}</b><i></i></button>`).join('')}</div><button type="button" class="world-holo-step" id="worldHoloNext" aria-label="Next sector">→</button></div>
-
-`;
- const name=$('worldHoloName'),description=$('worldHoloDescription'),planet=$('worldHoloPlanet');
+   <div class="chart-status">
+    <div class="chart-stats"><span>BEST CLEAR <b id="worldHoloBest"></b></span>
+    <button type="button" id="worldDifficultyToggle" aria-pressed="false" disabled><i></i><span class="difficulty-toggle-label">NORMAL</span></button></div>
+    <button type="button" id="worldHoloDeploy"></button>
+   </div>
+  </div>
+ </div>`;
  const worldThreat=['ELEVATED','HIGH','SEVERE','CRITICAL','EXTINCTION'];
-
-function selectWorld(index,animate=true){
-  selected=(index+worlds.length)%worlds.length;
-  const w=worlds[selected],unlocked=selected<saveData.unlockedWorlds,best=saveData.bestRooms[selected]||0;
-  hoveredWorldPreview=selected;worldPreviewChangedAt=performance.now();
-  modal.style.setProperty('--world-accent',w.accent);modal.style.setProperty('--world-secondary',w.secondary);
-  modal.dataset.selectedWorld=String(selected);
-  if(coreMedia.worlds||w===terminus){
-   let surface=planet.querySelector('canvas');
-   if(!surface){
-    surface=document.createElement('canvas');
-    surface.width=surface.height=128;
-    surface.setAttribute('aria-hidden','true');
-    planet.replaceChildren(surface);
-   }
-   const g=surface.getContext('2d');
-   if(w===terminus)drawSunHologram(g);
-   else{
-    g.clearRect(0,0,128,128);
-    g.drawImage(coreMedia.worlds,(selected%2)*128,Math.floor(selected/2)*128,128,128,0,0,128,128);
-   }
-  }else planet.querySelector('canvas')?.remove();
-  planet.dataset.planet=String(selected);planet.className='world-holo-planet planet-'+selected+(animate?' is-arriving':'');
-  if($('worldHoloKicker'))$('worldHoloKicker').textContent='DESTINATION '+String(selected+1).padStart(2,'0')+' / '+String(worlds.length).padStart(2,'0')+(unlocked?'':' · LOCKED');
-  if($('worldHoloCoords'))$('worldHoloCoords').textContent=['ASH BELT / 04.19.8','CRYO SECTOR / 11.02.4','VERDANT ZONE / 07.28.1','EVENT EDGE / 00.00.0','DEAD ORBIT / 00.00.1'][selected];
-  if(name)name.textContent=w.name;
-  const difficultyToggle=$('worldDifficultyToggle'),hardUnlocked=hardModeUnlocked(),hardSelected=hardUnlocked&&!!saveData.hardModeByWorld?.[selected];
-  if(difficultyToggle){difficultyToggle.disabled=!hardUnlocked;difficultyToggle.setAttribute('aria-pressed',String(hardSelected));difficultyToggle.classList.toggle('is-hard',hardSelected);difficultyToggle.title=hardUnlocked?'Switch this sector between Normal and Hard difficulty':'Clear all five sectors to unlock Hard difficulty';const difficultyLabel=difficultyToggle.querySelector('.difficulty-toggle-label');if(difficultyLabel)difficultyLabel.textContent=hardSelected?'HARD':'NORMAL';}
-  if($('worldHoloRooms'))$('worldHoloRooms').textContent=String(w.rooms).padStart(2,'0');
-  if($('worldHoloBest'))$('worldHoloBest').textContent=best+' / '+w.rooms;
-  if($('worldHoloThreat'))$('worldHoloThreat').textContent=worldThreat[selected];
-  if($('worldHoloLock'))$('worldHoloLock').textContent=unlocked?'':'CLEAR THE PREVIOUS SECTOR TO UNLOCK';
-  const worldLock=$('worldHoloLock');if(worldLock)worldLock.classList.toggle('is-locked',!unlocked);
-  const deploy=$('worldHoloDeploy');deploy.disabled=!unlocked;deploy.innerHTML=unlocked?'ENTER SECTOR <span>→</span>':'DESTINATION LOCKED <span>⌁</span>';
-  $('worldHoloPrev').disabled=selected===0;$('worldHoloNext').disabled=selected===worlds.length-1;
-  modal.querySelectorAll('[data-holo-world]').forEach((b,i)=>{b.classList.toggle('active',i===selected);b.classList.toggle('locked',i>=saveData.unlockedWorlds);b.setAttribute('aria-current',i===selected?'true':'false');});
-  const active=modal.querySelector('[data-holo-world="'+selected+'"]');if(active)revealSelection(active);
-  description.textContent=w.desc;
+ paintChart=createStarChart($('worldHoloTrack'),worlds,saveData.unlockedWorlds,coreMedia.worlds);
+ function selectWorld(index){
+  selected=index;
+  const w=worlds[selected],unlocked=selected<saveData.unlockedWorlds;
+  hoveredWorldPreview=selected;canvasDirty=true;
+  modal.style.setProperty('--world-accent',w.accent);
+  $('worldHoloKicker').textContent='SECTOR '+String(selected+1).padStart(2,'0')+' / '+String(worlds.length).padStart(2,'0');
+  $('worldHoloThreat').textContent=worldThreat[selected]+' THREAT';
+  $('worldHoloName').textContent=w.name;
+  $('worldHoloDescription').textContent=w.desc;
+  const hardUnlocked=hardModeUnlocked(),hard=hardUnlocked&&!!saveData.hardModeByWorld?.[selected];
+  difficultyToggle.disabled=!hardUnlocked||!unlocked;
+  difficultyToggle.setAttribute('aria-pressed',String(hard));
+  difficultyToggle.title=hardUnlocked?'Switch between Normal and Hard difficulty':'Clear all five sectors to unlock Hard difficulty';
+  difficultyToggle.querySelector('span').textContent=hard?'HARD':'NORMAL';
+  $('worldHoloBest').textContent=(saveData.bestRooms[selected]||0)+' / '+w.rooms;
+  const launch=$('worldHoloDeploy');
+  launch.disabled=!unlocked;
+  launch.innerHTML=unlocked?'ENTER SECTOR <span>→</span>':icon('lock','⌁')+' CLEAR '+worlds[selected-1].name;
+  $('worldHoloPrev').disabled=selected===0;
+  $('worldHoloNext').disabled=selected===worlds.length-1;
+  modal.querySelectorAll('[data-holo-world]').forEach((button,i)=>{
+   button.classList.toggle('active',i===selected);
+   button.setAttribute('aria-current',String(i===selected));
+  });
  }
-
-function deploy(){
+ function deploy(){
   if(selected>=saveData.unlockedWorlds)return;
   const idx=selected;
   if(saveData.campaignCheckpoint){confirmInGame('DELETE THE SAVED RUN?','Starting a new run permanently deletes your checkpoint and build.','DELETE & START NEW RUN',()=>{saveData.campaignCheckpoint=null;beginSelectedWorld(idx)},showWorldSelect,'KEEP SAVE');return}
   saveData.campaignCheckpoint=null;beginSelectedWorld(idx);
  }
  modal.querySelectorAll('[data-holo-world]').forEach((b,i)=>b.addEventListener('click',()=>selectWorld(i)));
- const difficultyToggle=$('worldDifficultyToggle');if(difficultyToggle)difficultyToggle.onclick=()=>{if(!hardModeUnlocked())return;setWorldHardMode(selected,!saveData.hardModeByWorld?.[selected]);selectWorld(selected,false);};
+ const difficultyToggle=$('worldDifficultyToggle');
+ difficultyToggle.onclick=()=>{if(!hardModeUnlocked())return;setWorldHardMode(selected,!saveData.hardModeByWorld?.[selected]);selectWorld(selected);};
  $('worldHoloPrev').onclick=()=>selectWorld(Math.max(0,selected-1));
  $('worldHoloNext').onclick=()=>selectWorld(Math.min(worlds.length-1,selected+1));
  $('worldHoloDeploy').onclick=deploy;
  $('worldTraining').onclick=startTraining;
  setupSelectorControls('worldHolo');
  $('worldHoloBack').onclick=showMainMenu;
- selectWorld(initial,false);
+ selectWorld(initial);
 }
 
 function completeWorld(){
@@ -4112,10 +4110,6 @@ function skyLayer(key,width,height){
 let titleRings,weather;
 const scenery=createOrbitalScenery(()=>{canvasDirty=true;});
 function sunTexture(){return loadSun(()=>{canvasDirty=true;});}
-function drawSunHologram(g){
- g.clearRect(0,0,128,128);
- drawHollowSun(g,sunTexture(),64,64,24,reducedMotion.matches?0:performance.now()*.001);
-}
 // When the well collapses, light reaches the belt through the old disk.
 function drawFirstLight(x,y,r,t){
  ctx.save();
@@ -4168,24 +4162,28 @@ function drawCinematicWorldBackdrop(wc){
   return;
  }
  if(coreMedia.worlds&&wc.id>=0){
-  const size=Math.floor(Math.min(W,H)*.59);
-  const x=Math.floor(W*.79-size/2),y=Math.floor(H*.24-size/2);
+  const size=Math.floor(Math.min(W,H)*.51);
+  const x=Math.floor(W*.758-size/2),y=Math.floor(H*.287-size/2);
   ctx.save();
   ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(coreMedia.worlds,(wc.id%2)*128,Math.floor(wc.id/2)*128,128,128,x,y,size,size);
+  const cx=x+size/2,cy=y+size/2;
+  const halo=ctx.createRadialGradient(cx,cy,size*.38,cx,cy,size*.76);
+  halo.addColorStop(0,wc.accent+'77');halo.addColorStop(1,wc.accent+'00');
+  ctx.fillStyle=halo;ctx.fillRect(cx-size,cy-size,size*2,size*2);
+  drawGlobe(ctx,coreMedia.worlds,wc.id,cx,cy,size*60/128,wc.accent);
   if(!reducedMotion.matches){
    if(!weather){
-    weather=skyLayer(wc.id,160,160);
-    weather.g?.translate(16,16);
+    weather=skyLayer(wc.id,208,208);
+    weather.g?.translate(40,40);
    }
    const frame=Math.floor(t*24);
    if(weather.g&&(weather.frame!==frame||weather.key!==wc.id)){
-    weather.g.clearRect(-16,-16,160,160);
+    weather.g.clearRect(-40,-40,208,208);
     drawPlanetWeather(weather.g,wc.id,frame/24);
     weather.frame=frame;
     weather.key=wc.id;
    }
-   ctx.drawImage(weather.canvas,x-size/8,y-size/8,size*1.25,size*1.25);
+   ctx.drawImage(weather.canvas,x-size*40/128,y-size*40/128,size*208/128,size*208/128);
   }
   ctx.restore();
   return;
@@ -4279,7 +4277,7 @@ function drawCinematicWorldBackdrop(wc){
  }
  ctx.restore();
 }
-let hoveredWorldPreview=null,worldPreviewChangedAt=0;
+let hoveredWorldPreview=null,paintChart;
 
 // The accretion disk is drawn once at a fixed resolution. Only the orbiting
 // lights and stars need animation. Keep this texture independent of viewport size.
@@ -4412,6 +4410,7 @@ function drawFlightSky(wc,x,y,time){
 }
 
 function draw(){
+ if(state!=='worldselect')paintChart=null;
  const overPortal=state==='portal'&&!!hoveredPortal;
  const cursor=arenaCursor(state,overPortal,saveData.attackMode==='lmb');
  if(c.style.cursor!==cursor)c.style.cursor=cursor;
@@ -4419,25 +4418,8 @@ function draw(){
  if(state==='start'||state==='patchNotes'||state==='survivalMenu'||(state==='worldselect'&&hoveredWorldPreview===null)){drawMenuCinematicBackground();return;}
  if(state==='worldloading'){const w=world();ctx.fillStyle='#050711';ctx.fillRect(0,0,W,H);ctx.save();ctx.globalAlpha=.14;ctx.fillStyle=w.secondary;ctx.fillRect(0,0,W,H);ctx.restore();ctx.save();ctx.globalAlpha=.22;drawCinematicWorldBackdrop(w);ctx.restore();for(const s of stars){ctx.globalAlpha=s.a*(.75+.25*Math.sin(performance.now()/800+s.p));ctx.fillStyle=s.s===1?'#a9c4ee':w.accent;ctx.fillRect(Math.floor(s.x),Math.floor(s.y),s.s,s.s)}ctx.globalAlpha=1;return;}
  if(state==='worldselect'){
-  // Tutorial hover intentionally reuses the main-menu scene; campaign previews never retain its singularity ring.
-  if(hoveredWorldPreview===null||hoveredWorldPreview===-1){drawMenuCinematicBackground();return;}
-  const savedWorld=currentWorld,previewWorld=hoveredWorldPreview;
-  currentWorld=previewWorld;const preview=world();
-  if(preview.id===terminus.id){
-   const g=$('worldHoloPlanet')?.querySelector('canvas')?.getContext('2d');
-   if(g)drawSunHologram(g);
-  }
-  const fade=reducedMotion.matches?1:Math.min(1,Math.max(0,(performance.now()-worldPreviewChangedAt)/180));
-  ctx.fillStyle='#050711';ctx.fillRect(0,0,W,H);
-  ctx.save();ctx.globalAlpha=.12*fade;ctx.fillStyle=preview.secondary;ctx.fillRect(0,0,W,H);ctx.restore();
-  ctx.save();ctx.globalAlpha=.42*fade;drawCinematicWorldBackdrop(preview);ctx.restore();
-  if(!reducedMotion.matches)drawAtmosphere(ctx,W,H,preview.id,0,0,performance.now()*.001);
-  for(let star of stars){ctx.globalAlpha=fade*star.a*(.75+.25*Math.sin(performance.now()/800+star.p));ctx.fillStyle=star.s===1?'#a9c4ee':preview.accent;ctx.fillRect(Math.floor(star.x),Math.floor(star.y),star.s,star.s);}
-  ctx.globalAlpha=1;ctx.strokeStyle=preview.secondary+'99';ctx.lineWidth=1;
-  for(let gx=0;gx<W;gx+=40){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
-  for(let gy=0;gy<H;gy+=40){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
-  ctx.save();ctx.globalAlpha=.48*fade;ctx.fillStyle='#030611';ctx.fillRect(0,0,W,H);ctx.restore();
-  currentWorld=savedWorld;return;
+  paintChart(hoveredWorldPreview,sunTexture(),performance.now()*.001,reducedMotion.matches,uiScale);
+  return;
  }
  const briefing=state==='cutscene';
  const wc=briefing?(worlds[narrative.worldIndex]||world()):world();
@@ -4445,14 +4427,12 @@ function draw(){
  const skyTime=reducedMotion.matches?0:briefing?performance.now()*.001:combatVisuals.time;
  ctx.fillStyle='#050916';ctx.fillRect(0,0,W,H);
  scenery.draw(ctx,W,H,!briefing&&survival?'survival':wc.id,viewX,viewY,skyTime,reducedMotion.matches);
- // The Hollow Sun eclipses background stars. Elsewhere stars pass in front.
- if(wc===terminus)drawFlightSky(wc,viewX,viewY,skyTime);
+ drawFlightSky(wc,viewX,viewY,skyTime);
  ctx.save();
- ctx.globalAlpha=wc===terminus ? (briefing ? .68 : .46) : .34;
+ ctx.globalAlpha=wc===terminus ? (briefing ? .68 : .46) : wc.id>=0&&!survival ? (briefing ? .72 : .46) : .34;
  if(!reducedMotion.matches)ctx.translate(-Math.sin(viewX*.00065)*W*.037,-Math.sin(viewY*.00065)*H*.037);
  drawCinematicWorldBackdrop(wc);
  ctx.restore();
- if(wc!==terminus)drawFlightSky(wc,viewX,viewY,skyTime);
  // A transmission shows only its world backdrop, including replays outside a run.
  if(state==='cutscene')return;
 // Keep the cast behind enemies, projectiles and the player's hitbox.
@@ -5010,7 +4990,7 @@ function setupSelectorControls(prefix){
   wheelDelta=0;
   lastStep=event.timeStamp;
  }
- for(const node of [stage,track.parentElement])node.addEventListener('wheel',step,{passive:false});
+ for(const node of [stage,track.parentElement].filter(Boolean))node.addEventListener('wheel',step,{passive:false});
  modal.scrollTop=0;
  $('overlay').scrollTop=0;
 }
@@ -5066,7 +5046,7 @@ function handleGameKey(e){
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
    e.preventDefault();
    $(prefix+(e.key==='ArrowRight'?'Next':'Prev')).click();
-   if(target?.matches('.world-holo-node'))$(prefix+'Track').querySelector('.active')?.focus({preventScroll:true});
+   if(target?.matches('.world-holo-node,[data-holo-world]'))$(prefix+'Track').querySelector('.active')?.focus({preventScroll:true});
   }else if(e.key==='Enter'&&!target?.closest('button')&&!e.repeat){
    e.preventDefault();
    $(prefix+'Deploy').click();

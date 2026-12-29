@@ -131,10 +131,6 @@ function skyLayer(key,width,height){
 let titleRings,weather;
 const scenery=createOrbitalScenery(()=>{canvasDirty=true;});
 function sunTexture(){return loadSun(()=>{canvasDirty=true;});}
-function drawSunHologram(g){
- g.clearRect(0,0,128,128);
- drawHollowSun(g,sunTexture(),64,64,24,reducedMotion.matches?0:performance.now()*.001);
-}
 // When the well collapses, light reaches the belt through the old disk.
 function drawFirstLight(x,y,r,t){
  ctx.save();
@@ -187,24 +183,28 @@ function drawCinematicWorldBackdrop(wc){
   return;
  }
  if(coreMedia.worlds&&wc.id>=0){
-  const size=Math.floor(Math.min(W,H)*.59);
-  const x=Math.floor(W*.79-size/2),y=Math.floor(H*.24-size/2);
+  const size=Math.floor(Math.min(W,H)*.51);
+  const x=Math.floor(W*.758-size/2),y=Math.floor(H*.287-size/2);
   ctx.save();
   ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(coreMedia.worlds,(wc.id%2)*128,Math.floor(wc.id/2)*128,128,128,x,y,size,size);
+  const cx=x+size/2,cy=y+size/2;
+  const halo=ctx.createRadialGradient(cx,cy,size*.38,cx,cy,size*.76);
+  halo.addColorStop(0,wc.accent+'77');halo.addColorStop(1,wc.accent+'00');
+  ctx.fillStyle=halo;ctx.fillRect(cx-size,cy-size,size*2,size*2);
+  drawGlobe(ctx,coreMedia.worlds,wc.id,cx,cy,size*60/128,wc.accent);
   if(!reducedMotion.matches){
    if(!weather){
-    weather=skyLayer(wc.id,160,160);
-    weather.g?.translate(16,16);
+    weather=skyLayer(wc.id,208,208);
+    weather.g?.translate(40,40);
    }
    const frame=Math.floor(t*24);
    if(weather.g&&(weather.frame!==frame||weather.key!==wc.id)){
-    weather.g.clearRect(-16,-16,160,160);
+    weather.g.clearRect(-40,-40,208,208);
     drawPlanetWeather(weather.g,wc.id,frame/24);
     weather.frame=frame;
     weather.key=wc.id;
    }
-   ctx.drawImage(weather.canvas,x-size/8,y-size/8,size*1.25,size*1.25);
+   ctx.drawImage(weather.canvas,x-size*40/128,y-size*40/128,size*208/128,size*208/128);
   }
   ctx.restore();
   return;
@@ -298,7 +298,7 @@ function drawCinematicWorldBackdrop(wc){
  }
  ctx.restore();
 }
-let hoveredWorldPreview=null,worldPreviewChangedAt=0;
+let hoveredWorldPreview=null,paintChart;
 
 // The accretion disk is drawn once at a fixed resolution. Only the orbiting
 // lights and stars need animation. Keep this texture independent of viewport size.
@@ -431,6 +431,7 @@ function drawFlightSky(wc,x,y,time){
 }
 
 function draw(){
+ if(state!=='worldselect')paintChart=null;
  const overPortal=state==='portal'&&!!hoveredPortal;
  const cursor=arenaCursor(state,overPortal,saveData.attackMode==='lmb');
  if(c.style.cursor!==cursor)c.style.cursor=cursor;
@@ -438,25 +439,8 @@ function draw(){
  if(state==='start'||state==='patchNotes'||state==='survivalMenu'||(state==='worldselect'&&hoveredWorldPreview===null)){drawMenuCinematicBackground();return;}
  if(state==='worldloading'){const w=world();ctx.fillStyle='#050711';ctx.fillRect(0,0,W,H);ctx.save();ctx.globalAlpha=.14;ctx.fillStyle=w.secondary;ctx.fillRect(0,0,W,H);ctx.restore();ctx.save();ctx.globalAlpha=.22;drawCinematicWorldBackdrop(w);ctx.restore();for(const s of stars){ctx.globalAlpha=s.a*(.75+.25*Math.sin(performance.now()/800+s.p));ctx.fillStyle=s.s===1?'#a9c4ee':w.accent;ctx.fillRect(Math.floor(s.x),Math.floor(s.y),s.s,s.s)}ctx.globalAlpha=1;return;}
  if(state==='worldselect'){
-  // Tutorial hover intentionally reuses the main-menu scene; campaign previews never retain its singularity ring.
-  if(hoveredWorldPreview===null||hoveredWorldPreview===-1){drawMenuCinematicBackground();return;}
-  const savedWorld=currentWorld,previewWorld=hoveredWorldPreview;
-  currentWorld=previewWorld;const preview=world();
-  if(preview.id===terminus.id){
-   const g=$('worldHoloPlanet')?.querySelector('canvas')?.getContext('2d');
-   if(g)drawSunHologram(g);
-  }
-  const fade=reducedMotion.matches?1:Math.min(1,Math.max(0,(performance.now()-worldPreviewChangedAt)/180));
-  ctx.fillStyle='#050711';ctx.fillRect(0,0,W,H);
-  ctx.save();ctx.globalAlpha=.12*fade;ctx.fillStyle=preview.secondary;ctx.fillRect(0,0,W,H);ctx.restore();
-  ctx.save();ctx.globalAlpha=.42*fade;drawCinematicWorldBackdrop(preview);ctx.restore();
-  if(!reducedMotion.matches)drawAtmosphere(ctx,W,H,preview.id,0,0,performance.now()*.001);
-  for(let star of stars){ctx.globalAlpha=fade*star.a*(.75+.25*Math.sin(performance.now()/800+star.p));ctx.fillStyle=star.s===1?'#a9c4ee':preview.accent;ctx.fillRect(Math.floor(star.x),Math.floor(star.y),star.s,star.s);}
-  ctx.globalAlpha=1;ctx.strokeStyle=preview.secondary+'99';ctx.lineWidth=1;
-  for(let gx=0;gx<W;gx+=40){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
-  for(let gy=0;gy<H;gy+=40){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
-  ctx.save();ctx.globalAlpha=.48*fade;ctx.fillStyle='#030611';ctx.fillRect(0,0,W,H);ctx.restore();
-  currentWorld=savedWorld;return;
+  paintChart(hoveredWorldPreview,sunTexture(),performance.now()*.001,reducedMotion.matches,uiScale);
+  return;
  }
  const briefing=state==='cutscene';
  const wc=briefing?(worlds[narrative.worldIndex]||world()):world();
@@ -464,14 +448,12 @@ function draw(){
  const skyTime=reducedMotion.matches?0:briefing?performance.now()*.001:combatVisuals.time;
  ctx.fillStyle='#050916';ctx.fillRect(0,0,W,H);
  scenery.draw(ctx,W,H,!briefing&&survival?'survival':wc.id,viewX,viewY,skyTime,reducedMotion.matches);
- // The Hollow Sun eclipses background stars. Elsewhere stars pass in front.
- if(wc===terminus)drawFlightSky(wc,viewX,viewY,skyTime);
+ drawFlightSky(wc,viewX,viewY,skyTime);
  ctx.save();
- ctx.globalAlpha=wc===terminus ? (briefing ? .68 : .46) : .34;
+ ctx.globalAlpha=wc===terminus ? (briefing ? .68 : .46) : wc.id>=0&&!survival ? (briefing ? .72 : .46) : .34;
  if(!reducedMotion.matches)ctx.translate(-Math.sin(viewX*.00065)*W*.037,-Math.sin(viewY*.00065)*H*.037);
  drawCinematicWorldBackdrop(wc);
  ctx.restore();
- if(wc!==terminus)drawFlightSky(wc,viewX,viewY,skyTime);
  // A transmission shows only its world backdrop, including replays outside a run.
  if(state==='cutscene')return;
 // Keep the cast behind enemies, projectiles and the player's hitbox.

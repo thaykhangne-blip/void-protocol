@@ -87,7 +87,7 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
   prepare('casts',(url,signal)=>loadImage(url,signal,512,512),urls.casts),
   prepare('hazards',(url,signal)=>loadImage(url,signal,384,144),urls.hazards),
   prepare('bosses',async (url,signal)=>buildBosses(await loadImage(url,signal,256,128)),urls.bosses),
-  prepare('worlds',(url,signal)=>loadImage(url,signal,256,256),urls.worlds),
+  prepare('worlds',(url,signal)=>loadImage(url,signal,512,512),urls.worlds),
   prepare('horizon',(url,signal)=>loadImage(url,signal,640,360),urls.horizon),
   prepare('items',(url,signal)=>loadImage(url,signal,384,384),urls.items),
   prepare('icons',(url,signal)=>loadImage(url,signal,288,288),urls.icons),

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Campaign star chart
+
+- Select a planet or the Hollow Sun directly on the campaign map. Follow the gold route to open sectors and inspect locked destinations to see how to reach them.
+- Fly over the lava of Ashen Reach, the ice rings of Cryo Archive, the cloud forests of Verdant Ruin and the violet storms of Event Horizon. Each sky has a moon, drifting debris and a new nebula.
+- In Pale Terminus, light bends around the Hollow Sun. Tumbling fragments glow along their edges and fast comets trail sparks. Only the rock at the head can hit you.
+
 ## v0.7.3 — 2026-12-29 — Pale Terminus and the Hollow Sun
 
 - Clear Event Horizon to enter Pale Terminus, a final 20-room stretch of uninhabitable space. Existing clears open the route automatically and keep earned Hard mode access.

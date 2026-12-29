@@ -411,7 +411,6 @@ function beginSelectedWorld(idx){
  saveData.lastWorld=idx;
  persist();
  hoveredWorldPreview=idx;
- worldPreviewChangedAt=performance.now();
  state='worldloading';
  $('phase').textContent='LOADING SECTOR';
  const panel=$('modal');
@@ -422,6 +421,7 @@ function beginSelectedWorld(idx){
  const showLoading=setTimeout(()=>{
   if(state!=='worldloading'||currentWorld!==idx)return;
   $('overlay').classList.remove('hidden','closing');
+  panel.className='modal';
   panel.innerHTML=`<div class="world-loading"><div class="eyebrow">SECTOR INITIALIZATION</div><h2>${world().name}</h2><p>Loading sector…</p><div class="world-loading-track"><span></span></div></div>`;
  },100);
  let entered=false;
@@ -444,83 +444,78 @@ function showWorldSelect(){
  const initial=Math.max(0,Math.min(worlds.length-1,Number(saveData.lastWorld)||0));
  let selected=initial;
  const modal=$('modal');
- modal.className='modal world-hologram-modal';
- modal.innerHTML=`<button type="button" class="world-holo-back" id="worldHoloBack" aria-label="Back to main menu" title="Back to main menu">←</button><div class="world-holo-topline"><span class="eyebrow">CAMPAIGN &nbsp; / &nbsp; 01</span><button type="button" class="world-training" id="worldTraining" aria-label="Training">${icon('target','⌖')} TRAINING</button></div>
- <h2>CHOOSE SECTOR</h2>
-
- <div class="world-holo-stage">
-   <div class="world-holo-scanline"></div>
-   <div class="world-holo-planet-wrap"><div class="world-holo-orbit world-holo-orbit-a"></div><div class="world-holo-orbit world-holo-orbit-b"></div><div class="world-holo-planet" id="worldHoloPlanet"><div class="world-holo-planet-surface"></div><div class="world-holo-atmosphere"></div><div class="world-holo-planet-ring"></div></div><div class="world-holo-planet-shadow"></div><div class="world-holo-coordinate" id="worldHoloCoords">SECTOR 01 / 05</div></div>
-   <div class="world-holo-data">
-     <div class="world-holo-kicker" id="worldHoloKicker">DESTINATION 01 / 05</div>
-     <div class="world-holo-name-row"><h3 id="worldHoloName"></h3><button type="button" id="worldDifficultyToggle" class="world-difficulty-toggle" aria-pressed="false" disabled title="Clear all five sectors to unlock Hard difficulty"><span class="difficulty-toggle-track"><i></i></span><span class="difficulty-toggle-label">NORMAL</span></button></div>
-     <div class="world-holo-rule"><span></span></div>
-     <p class="world-holo-description" id="worldHoloDescription" aria-live="polite"></p>
-     <div class="world-holo-readouts"><div><small>ROOMS</small><b id="worldHoloRooms">20</b></div><div><small>BEST CLEAR</small><b id="worldHoloBest">0 / 20</b></div><div><small>THREAT</small><b id="worldHoloThreat">MODERATE</b></div></div>
-     <div class="world-holo-lock" id="worldHoloLock"></div>
-     <button class="world-holo-deploy" id="worldHoloDeploy">ENTER SECTOR <span>→</span></button>
+ modal.className='modal star-chart';
+ modal.innerHTML=`<div class="chart-shell">
+  <canvas aria-hidden="true"></canvas>
+  <div class="chart-bar">
+   <button type="button" id="worldHoloBack" aria-label="Back to main menu">←</button>
+   <h2>CAMPAIGN MAP</h2>
+   <button type="button" id="worldTraining">${icon('target','⌖')} TRAINING</button>
+  </div>
+  <div class="chart-field" id="worldHoloTrack" role="group" aria-label="Campaign destinations">
+   ${worlds.map((w,i)=>`<button type="button" data-holo-world="${i}" class="chart-node" aria-label="${w.name}${i<saveData.unlockedWorlds?'':', locked'}">
+    <span>${i>=saveData.unlockedWorlds?icon('lock','⌁'):''}${w.name}</span></button>`).join('')}
+  </div>
+  <div class="chart-deck">
+   <div class="chart-info" aria-live="polite">
+    <div class="chart-meta"><span id="worldHoloKicker"></span><i></i><span id="worldHoloThreat"></span></div>
+    <div class="chart-heading">
+     <button type="button" id="worldHoloPrev" aria-label="Previous sector">‹</button>
+     <h3 id="worldHoloName"></h3>
+     <button type="button" id="worldHoloNext" aria-label="Next sector">›</button>
+    </div>
+    <p id="worldHoloDescription"></p>
    </div>
- </div>
- <div class="world-holo-navigation"><button type="button" class="world-holo-step" id="worldHoloPrev" aria-label="Previous sector">←</button><div class="world-holo-track" id="worldHoloTrack">${worlds.map((w,i)=>`<button type="button" class="world-holo-node" data-holo-world="${i}" style="--world-accent:${w.accent}" aria-label="Select ${w.name}">${w===terminus?'<i class="nav-planet" aria-hidden="true" style="background:url(assets/pixel/hollow-sun.webp) center/cover no-repeat"></i>':coreMedia.worlds?'<i class="nav-planet" aria-hidden="true" style="background-position:'+(i%2*100)+'% '+(i>1?100:0)+'%"></i>':'<span>'+String(i+1).padStart(2,'0')+'</span>'}<b>${w.name}</b><i></i></button>`).join('')}</div><button type="button" class="world-holo-step" id="worldHoloNext" aria-label="Next sector">→</button></div>
-
-`;
- const name=$('worldHoloName'),description=$('worldHoloDescription'),planet=$('worldHoloPlanet');
+   <div class="chart-status">
+    <div class="chart-stats"><span>BEST CLEAR <b id="worldHoloBest"></b></span>
+    <button type="button" id="worldDifficultyToggle" aria-pressed="false" disabled><i></i><span class="difficulty-toggle-label">NORMAL</span></button></div>
+    <button type="button" id="worldHoloDeploy"></button>
+   </div>
+  </div>
+ </div>`;
  const worldThreat=['ELEVATED','HIGH','SEVERE','CRITICAL','EXTINCTION'];
-
-function selectWorld(index,animate=true){
-  selected=(index+worlds.length)%worlds.length;
-  const w=worlds[selected],unlocked=selected<saveData.unlockedWorlds,best=saveData.bestRooms[selected]||0;
-  hoveredWorldPreview=selected;worldPreviewChangedAt=performance.now();
-  modal.style.setProperty('--world-accent',w.accent);modal.style.setProperty('--world-secondary',w.secondary);
-  modal.dataset.selectedWorld=String(selected);
-  if(coreMedia.worlds||w===terminus){
-   let surface=planet.querySelector('canvas');
-   if(!surface){
-    surface=document.createElement('canvas');
-    surface.width=surface.height=128;
-    surface.setAttribute('aria-hidden','true');
-    planet.replaceChildren(surface);
-   }
-   const g=surface.getContext('2d');
-   if(w===terminus)drawSunHologram(g);
-   else{
-    g.clearRect(0,0,128,128);
-    g.drawImage(coreMedia.worlds,(selected%2)*128,Math.floor(selected/2)*128,128,128,0,0,128,128);
-   }
-  }else planet.querySelector('canvas')?.remove();
-  planet.dataset.planet=String(selected);planet.className='world-holo-planet planet-'+selected+(animate?' is-arriving':'');
-  if($('worldHoloKicker'))$('worldHoloKicker').textContent='DESTINATION '+String(selected+1).padStart(2,'0')+' / '+String(worlds.length).padStart(2,'0')+(unlocked?'':' · LOCKED');
-  if($('worldHoloCoords'))$('worldHoloCoords').textContent=['ASH BELT / 04.19.8','CRYO SECTOR / 11.02.4','VERDANT ZONE / 07.28.1','EVENT EDGE / 00.00.0','DEAD ORBIT / 00.00.1'][selected];
-  if(name)name.textContent=w.name;
-  const difficultyToggle=$('worldDifficultyToggle'),hardUnlocked=hardModeUnlocked(),hardSelected=hardUnlocked&&!!saveData.hardModeByWorld?.[selected];
-  if(difficultyToggle){difficultyToggle.disabled=!hardUnlocked;difficultyToggle.setAttribute('aria-pressed',String(hardSelected));difficultyToggle.classList.toggle('is-hard',hardSelected);difficultyToggle.title=hardUnlocked?'Switch this sector between Normal and Hard difficulty':'Clear all five sectors to unlock Hard difficulty';const difficultyLabel=difficultyToggle.querySelector('.difficulty-toggle-label');if(difficultyLabel)difficultyLabel.textContent=hardSelected?'HARD':'NORMAL';}
-  if($('worldHoloRooms'))$('worldHoloRooms').textContent=String(w.rooms).padStart(2,'0');
-  if($('worldHoloBest'))$('worldHoloBest').textContent=best+' / '+w.rooms;
-  if($('worldHoloThreat'))$('worldHoloThreat').textContent=worldThreat[selected];
-  if($('worldHoloLock'))$('worldHoloLock').textContent=unlocked?'':'CLEAR THE PREVIOUS SECTOR TO UNLOCK';
-  const worldLock=$('worldHoloLock');if(worldLock)worldLock.classList.toggle('is-locked',!unlocked);
-  const deploy=$('worldHoloDeploy');deploy.disabled=!unlocked;deploy.innerHTML=unlocked?'ENTER SECTOR <span>→</span>':'DESTINATION LOCKED <span>⌁</span>';
-  $('worldHoloPrev').disabled=selected===0;$('worldHoloNext').disabled=selected===worlds.length-1;
-  modal.querySelectorAll('[data-holo-world]').forEach((b,i)=>{b.classList.toggle('active',i===selected);b.classList.toggle('locked',i>=saveData.unlockedWorlds);b.setAttribute('aria-current',i===selected?'true':'false');});
-  const active=modal.querySelector('[data-holo-world="'+selected+'"]');if(active)revealSelection(active);
-  description.textContent=w.desc;
+ paintChart=createStarChart($('worldHoloTrack'),worlds,saveData.unlockedWorlds,coreMedia.worlds);
+ function selectWorld(index){
+  selected=index;
+  const w=worlds[selected],unlocked=selected<saveData.unlockedWorlds;
+  hoveredWorldPreview=selected;canvasDirty=true;
+  modal.style.setProperty('--world-accent',w.accent);
+  $('worldHoloKicker').textContent='SECTOR '+String(selected+1).padStart(2,'0')+' / '+String(worlds.length).padStart(2,'0');
+  $('worldHoloThreat').textContent=worldThreat[selected]+' THREAT';
+  $('worldHoloName').textContent=w.name;
+  $('worldHoloDescription').textContent=w.desc;
+  const hardUnlocked=hardModeUnlocked(),hard=hardUnlocked&&!!saveData.hardModeByWorld?.[selected];
+  difficultyToggle.disabled=!hardUnlocked||!unlocked;
+  difficultyToggle.setAttribute('aria-pressed',String(hard));
+  difficultyToggle.title=hardUnlocked?'Switch between Normal and Hard difficulty':'Clear all five sectors to unlock Hard difficulty';
+  difficultyToggle.querySelector('span').textContent=hard?'HARD':'NORMAL';
+  $('worldHoloBest').textContent=(saveData.bestRooms[selected]||0)+' / '+w.rooms;
+  const launch=$('worldHoloDeploy');
+  launch.disabled=!unlocked;
+  launch.innerHTML=unlocked?'ENTER SECTOR <span>→</span>':icon('lock','⌁')+' CLEAR '+worlds[selected-1].name;
+  $('worldHoloPrev').disabled=selected===0;
+  $('worldHoloNext').disabled=selected===worlds.length-1;
+  modal.querySelectorAll('[data-holo-world]').forEach((button,i)=>{
+   button.classList.toggle('active',i===selected);
+   button.setAttribute('aria-current',String(i===selected));
+  });
  }
-
-function deploy(){
+ function deploy(){
   if(selected>=saveData.unlockedWorlds)return;
   const idx=selected;
   if(saveData.campaignCheckpoint){confirmInGame('DELETE THE SAVED RUN?','Starting a new run permanently deletes your checkpoint and build.','DELETE & START NEW RUN',()=>{saveData.campaignCheckpoint=null;beginSelectedWorld(idx)},showWorldSelect,'KEEP SAVE');return}
   saveData.campaignCheckpoint=null;beginSelectedWorld(idx);
  }
  modal.querySelectorAll('[data-holo-world]').forEach((b,i)=>b.addEventListener('click',()=>selectWorld(i)));
- const difficultyToggle=$('worldDifficultyToggle');if(difficultyToggle)difficultyToggle.onclick=()=>{if(!hardModeUnlocked())return;setWorldHardMode(selected,!saveData.hardModeByWorld?.[selected]);selectWorld(selected,false);};
+ const difficultyToggle=$('worldDifficultyToggle');
+ difficultyToggle.onclick=()=>{if(!hardModeUnlocked())return;setWorldHardMode(selected,!saveData.hardModeByWorld?.[selected]);selectWorld(selected);};
  $('worldHoloPrev').onclick=()=>selectWorld(Math.max(0,selected-1));
  $('worldHoloNext').onclick=()=>selectWorld(Math.min(worlds.length-1,selected+1));
  $('worldHoloDeploy').onclick=deploy;
  $('worldTraining').onclick=startTraining;
  setupSelectorControls('worldHolo');
  $('worldHoloBack').onclick=showMainMenu;
- selectWorld(initial,false);
+ selectWorld(initial);
 }
 
 function completeWorld(){

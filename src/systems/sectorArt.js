@@ -3,6 +3,58 @@ import {wrapSector} from './sector.js';
 const tau=Math.PI*2;
 const trails=['#ffaf56','#75eaff','#d391ff','#ff665c','#f7df79'];
 
+// Pale Terminus meteors have a solid, irregular body at the collision
+// centre. Only the incandescent wake follows velocity. Tumble independently.
+let meteor;
+function meteorBody(){
+ const tile=document.createElement('canvas');
+ tile.width=tile.height=40;
+ const g=tile.getContext('2d');
+ const rock=['#160f24','#332236','#62333b','#ad5040','#f89c46','#ffe88f','#ffffdf'];
+ for(let y=-20;y<20;y++)for(let x=-20;x<20;x++){
+  const angle=Math.atan2(y,x),r=Math.hypot(x,y);
+  const edge=17+1.1*Math.cos(3*angle)+1.4*Math.sin(6*angle)+.75*Math.cos(11*angle);
+  if(r>edge)continue;
+  const grain=Math.sin(x*61+y*33)*.7+Math.cos(x*.52-y*.22)*.5;
+  const vein=Math.abs(Math.sin(x*.25+y*.13+Math.cos(y*.57)*.48)+Math.cos(y*.34)*.63);
+  let shade=Math.max(0,Math.floor(1.6+(x-y)*.073+grain));
+  if(vein<.14&&r>3)shade+=2;
+  if(edge-r<2)shade=4+(x>y?1:0);
+  if(edge-r<1&&x>y)shade=6;
+  g.fillStyle=rock[Math.min(shade,6)];
+  g.fillRect(x+20,y+20,1,1);
+ }
+ return tile;
+}
+function drawMeteor(g,h,comet,t,reduced){
+ g.scale(h.r/18,h.r/18);
+ if(comet){
+  // Several independent ribbons burn away behind the leading fragments.
+  g.save();
+  g.rotate(Math.atan2(h.vy,h.vx));
+  for(let i=0;i<6;i++){
+   const len=76-i*7+9*Math.sin(t*9+i*3),a=(i%2?1:-1)*(13-i*2);
+   g.fillStyle=['#ff682535','#ff8d3755','#ff922979','#ffbf3eb0','#ffe492','#fffbe3'][i];
+   g.beginPath();g.moveTo(3,13-i*2);
+   for(let j=1;j<=8;j++){
+    const u=j/8;
+    g.lineTo(-Math.round(u*len),Math.round((13-i*2)*(1-u)+u*a+Math.sin(j-t*13+i)*2));
+   }
+   g.lineTo(4,-14+i*2);g.closePath();g.fill();
+  }
+  if(!reduced)for(let i=0;i<18;i++){
+   const u=(i*.617+t*1.9)%1;
+   g.globalAlpha=1-u;
+   g.fillStyle=i%3?'#ffb24e':'#fffbe1';
+   g.fillRect(-18-Math.round(u*82),Math.round(Math.cos(87*i)*(10+u*17)),2+i%6,1+i%2);
+  }
+  g.restore();
+ }
+ g.rotate(reduced?0:h.angle);
+ meteor??=meteorBody();
+ g.drawImage(meteor,-20,-20);
+}
+
 // Comet heads sit at (80,36) in their tiles. Keep that point on the
 // collision centre even while the wake changes length.
 export function drawHazard(ctx,atlas,h,world,time,reduced){
@@ -11,6 +63,11 @@ export function drawHazard(ctx,atlas,h,world,time,reduced){
  const radius=h.r;
  ctx.save();
  ctx.translate(Math.round(h.x),Math.round(h.y));
+ if(index===4){
+  ctx.imageSmoothingEnabled=false;
+  drawMeteor(ctx,h,comet,reduced?0:time,reduced);
+  ctx.restore();return;
+ }
  ctx.rotate(comet?Math.atan2(h.vy,h.vx):reduced?0:h.angle);
  ctx.imageSmoothingEnabled=false;
  if(comet&&!reduced){
@@ -22,18 +79,7 @@ export function drawHazard(ctx,atlas,h,world,time,reduced){
   }
   ctx.globalAlpha=1;
  }
- if(index===4){
-  ctx.scale(radius/10,radius/10);
-  if(comet){
-   ctx.fillStyle='#b4a14a88';ctx.fillRect(-38,-3,38,6);
-   ctx.fillStyle='#fff198';ctx.fillRect(-27,-1,24,2);
-  }
-  ctx.fillStyle='#191608';ctx.strokeStyle='#e2d17c';ctx.lineWidth=1.2;
-  ctx.beginPath();ctx.moveTo(-10,1);ctx.lineTo(-5,-8);ctx.lineTo(4,-10);
-  ctx.lineTo(10,-2);ctx.lineTo(6,8);ctx.lineTo(-6,9);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle='#887638';ctx.fillRect(-5,-5,5,6);ctx.fillRect(0,-7,4,3);
-  ctx.fillStyle='#fff7bb';ctx.fillRect(-5,-6,4,2);ctx.fillRect(5,2,2,4);
- }else if(atlas){
+ if(atlas){
   if(comet){
    const scale=radius*(1+.055*Math.sin(phase))/18;
    ctx.drawImage(atlas,index*96,72,96,72,-80*scale,-2*radius,96*scale,4*radius);
@@ -214,7 +260,38 @@ export function drawHorizonRings(g,t){
  g.restore();
 }
 
-// Surface weather is authored in the 128-pixel planet tiles. Keep it on
+// The four 256px globe tiles have a 120px surface radius. Draw the two
+// halves of the ice belt on opposite sides of the planet for real occlusion.
+export function drawGlobe(g,atlas,id,x,y,r,tint){
+ g.save();
+ g.translate(x,y);
+ g.scale(r/120,r/120);
+ function belt(start){
+  g.save();g.rotate(-.34);
+  for(let i=0;i<12;i++){
+   const radius=154+i*3;
+   g.strokeStyle=i%4===0?'#e7ffffd4':i===5?'#74a6c944':'#7fd8ff88';
+   g.lineWidth=i===5?.8:2.6;
+   g.beginPath();g.ellipse(0,0,radius,radius*.243,0,start,start+Math.PI);g.stroke();
+  }
+  g.restore();
+ }
+ if(id===1)belt(Math.PI);
+ // Keep stars and the far ring behind the globe even at combat opacity.
+ g.save();g.globalAlpha=1;g.fillStyle='#040917';
+ g.beginPath();g.arc(0,0,116,0,tau);g.fill();g.restore();
+ if(atlas){
+  g.drawImage(atlas,id%2*256,Math.floor(id/2)*256,256,256,-128,-128,256,256);
+ }else{
+  const light=g.createRadialGradient(-64,-74,0,12,14,142);
+  light.addColorStop(0,'#ffffff');light.addColorStop(.38,tint);light.addColorStop(1,'#080d26');
+  g.fillStyle=light;g.beginPath();g.arc(0,0,120,0,tau);g.fill();
+ }
+ if(id===1)belt(0);
+ g.restore();
+}
+
+// Surface weather uses a 128-unit coordinate system. Keep it on
 // the same parallax transform as the planet, separate from combat positions.
 export function drawPlanetWeather(g,id,t){
  g.save();
@@ -223,7 +300,7 @@ export function drawPlanetWeather(g,id,t){
   // Eruptions along the fissures, then cooling sparks above the limb.
   for(let i=0;i<22;i++){
    const u=wrapSector(t*.34+i*.618,1),a=i*2.4+.23*u;
-   const d=51+u*16;
+   const d=57+u*16;
    g.globalAlpha=Math.sin(Math.PI*u)*.9;
    g.fillStyle=i%2?'#ff8541':'#ffe37c';
    g.fillRect(Math.round(Math.cos(a)*d),Math.round(Math.sin(a)*d-u*4),2,2);
@@ -239,17 +316,10 @@ export function drawPlanetWeather(g,id,t){
  }else if(id===1){
   // Blue-white ice circulating in a thin, tilted debris belt.
   g.rotate(-.34);
-  for(let i=0;i<4;i++){
-   const r=65+i*3;
-   g.globalAlpha=.39;
-   g.lineWidth=1;
-   g.strokeStyle=i%2?'#6bbfff':'#dbfaff';
-   g.beginPath();g.ellipse(0,0,r,16+i,0,-.72,Math.PI+.72);g.stroke();
-  }
   for(let i=0;i<31;i++){
    const a=i*2.4+t*(.32+i%4*.07);
-   const x=Math.cos(a)*(65+i%4*3),y=Math.sin(a)*(16+i%4);
-   if(y<0&&Math.hypot(x,y)<52)continue;
+   const x=Math.cos(a)*(78+i%4*5),y=Math.sin(a)*(19+i%4);
+   if(y<0&&Math.hypot(x,y)<60)continue;
    g.fillStyle=i%3?'#a7ffff':'#fff';
    g.globalAlpha=.72+.27*Math.sin(i+3*t);
    g.fillRect(Math.round(x),Math.round(y),1+i%3,1+i%2);
@@ -274,7 +344,7 @@ export function drawPlanetWeather(g,id,t){
   }
  }else if(id===3){
   // Plasma drawn into the storm, with branches of violet lightning.
-  g.translate(-5,-22);
+  g.translate(21,10);
   for(let i=0;i<8;i++){
    const d=6+i*3;
    g.globalAlpha=.8;
