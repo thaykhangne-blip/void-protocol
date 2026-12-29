@@ -347,17 +347,10 @@ function showPortals(){
 function beginCoreCollapse(){if(state!=='playing')return;clearFxType='singularity';clearAuralisRoomEffects();clearFlashRoomEffects();clearNatureRoomEffects();state='collapse';sfx('clear');collapseTimer=2.45;collapseAge=0;pendingPortalReveal=false;const coreShardReward=blackHole?.isFinalBoss?160:blackHole?.elite?30:18;addShards(coreShardReward);notify(blackHole?.isFinalBoss?`FINAL BOSS DEFEATED · +${coreShardReward} VOID SHARDS`:`SINGULARITY DESTROYED · +${coreShardReward} VOID SHARDS`);for(const orb of xpDrops){orb.life=999;orb.corePull=true;}addEnergy(25);if(blackHole?.elite)kills++;bullets=[];enemyShots=[];supernovaBurst(blackHole.x,blackHole.y,blackHole.r||34,blackHole.hollowSun?'#e2d17c':blackHole.isFinalBoss?'#ff79b8':'#bd92ff',!!blackHole.isFinalBoss);notify('SINGULARITY COLLAPSE IMMINENT');}
 
 function beginPortalTransition(portal){
- if(state!=='portal'||portalTransition||roomTransition||!player||!portal)return;
- if(player.routeFork){
-  portalTransition={route:portal,elapsed:0,duration:reducedMotion.matches ? .05 : .52};
-  state='portalTransition';sfx('portal');return;
- }
+ if(state!=='portal'||portalTransition||roomTransition||!portal)return;
+ movement.clear();
  drill?.record('portal');
- portals.forEach(candidate=>{candidate.selected=candidate===portal;});
- portalTransition={x:portal.x,y:portal.y,startX:player.x,startY:player.y,color:portal.color||core?.color||'#72f6ff',glyph:portal.glyph||'◉',label:portal.label||'DESTINATION',elapsed:0,travelDuration:1.05,duration:1.62,hold:0,seed:Math.random()*Math.PI*2};
+ portalTransition={route:portal,elapsed:0,startX:player.x,startY:player.y,
+  duration:reducedMotion.matches ? .06 : .44,travelDuration:reducedMotion.matches ? .06 : .3};
  state='portalTransition';sfx('portal');
-}
-
-function enterPortal(){
- if(drill)finishTraining();
 }

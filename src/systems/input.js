@@ -103,18 +103,11 @@ function handleGameKey(e){
   if(!e.repeat)pauseGame();
   return;
  }
- if(state==='portal'&&portals.length){
-  if(portals[0].type==='route'&&/^[1-3]$/.test(e.key)){
+ if(state==='portal'){
+  if(movementKey(e.code)){
    e.preventDefault();
-   if(!e.repeat)beginPortalTransition(portals[Number(e.key)-1]);
-   return;
+   if(!e.repeat){hoveredPortal=null;movement.key(e.code,true);}
   }
-  const enter=e.code==='KeyE'||(e.code==='Enter'&&!target?.closest('button'));
-  if(!enter&&!movementKey(e.code))return;
-  e.preventDefault();
-  if(e.repeat)return;
-  if(enter)beginPortalTransition(selectedPortal||portals[0]);
-  else selectedPortal=nextPortal(portals,selectedPortal,e.code);
   return;
  }
  if(e.code==='KeyE'&&state==='paused'&&!e.repeat){useCoreSkill();return;}
@@ -190,7 +183,11 @@ function setupInputHandlers(){
  }
  function portalAt(e){
   const {x,y}=point(e);
-  return portals.find(p=>p.type==='route'?routeHit(p,x,y):Math.hypot(x-p.x,y-p.y)<=p.r+16);
+  return portals.find(p=>routeHit(p,x,y));
+ }
+ function steerTo(e){
+  const {x,y}=point(e);
+  movement.course={x,y,gate:portalAt(e),id:e.pointerId};
  }
  // A touch gesture can unlock audio on release. Keyboard and mouse can
  // start immediately, including when the player only enabled effects.
@@ -208,7 +205,7 @@ function setupInputHandlers(){
  c.addEventListener('pointermove',e=>{
   if(state==='portal'){
    hoveredPortal=portalAt(e);
-   if(hoveredPortal)selectedPortal=hoveredPortal;
+   if(movement.course?.id===e.pointerId&&e.buttons)steerTo(e);
   }else if(state==='playing'&&saveData.attackMode==='lmb'&&e.pointerType==='mouse'){
    const {x,y}=point(e);
    if(!(e.buttons&1))movement.releaseFire(e.pointerId);
@@ -226,8 +223,9 @@ function setupInputHandlers(){
   if(e.button!==0)return;
   c.focus({preventScroll:true});
   if(state==='portal'){
-   const target=portalAt(e);
-   if(target)beginPortalTransition(target);
+   movement.clear();
+   steerTo(e);
+   c.setPointerCapture(e.pointerId);
   }else if(state==='playing'&&player&&saveData.attackMode==='lmb'&&e.pointerType==='mouse'
     &&!ultimateCinematic&&!player.roomEntry&&trainingAction('attack')&&!blackSunActive()){
    const {x,y}=point(e);
@@ -241,6 +239,10 @@ function setupInputHandlers(){
  });
  for(const event of ['pointerup','pointercancel','lostpointercapture']){
   c.addEventListener(event,e=>{
+   if(movement.course?.id===e.pointerId){
+    if(event==='pointerup')movement.course.id=null;
+    else movement.course=null;
+   }
    movement.releaseTouch(e.pointerId);
    if(e.pointerType==='mouse'&&(event==='pointercancel'||(event==='lostpointercapture'&&movement.fire?.held))){
     movement.cursor=null;

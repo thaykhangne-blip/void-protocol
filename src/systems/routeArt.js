@@ -1,21 +1,20 @@
-// Drawing and pointer input share the same boxes, including after a rotation.
-export function layoutRoutes(gates,width,height){
- const stacked=width<750||height>width*1.06;
- const h=Math.min(height,stacked?1120:880);
- const span=Math.min(width*.94,stacked?740:Math.min(1330,h*2.1));
- const stride=stacked?h*.66/gates.length:span/3;
+// The camera stays where combat stopped. Keep an open approach on the
+// pilot's side, even when they finish a room at the edge of the screen.
+export function layoutRoutes(gates,width,height,side){
+ const radius=Math.min(62,height*.067,width*.065);
+ const stride=Math.min(width*(gates.length===2 ? .38 : .305),390);
+ const mid=(gates.length-1)/2;
  for(const [i,g] of gates.entries()){
-  const shift=(i-(gates.length-1)/2)*stride;
-  g.x=width/2+(stacked?0:shift);
-  g.y=height/2+h*.058+(stacked?shift:0);
-  g.w=stacked?span*.96:stride*.925;
-  g.h=stacked?Math.min(stride*.9,218):h*.55;
-  g.r=stacked?Math.min(g.h*.305,g.w*.109):Math.min(g.w*.21,g.h*.174);
+  g.x=width*.5+(i-mid)*stride;
+  g.y=height*.5+side*height*(i===mid ? .237 : .16);
+  g.r=radius;
+  g.side=side;
  }
- return {h,span,stacked};
 }
+
+// A finger can aim at the halo. Entry still requires flying into the disk.
 export function routeHit(g,x,y){
- return Math.abs(x-g.x)<=g.w/2&&Math.abs(y-g.y)<=g.h/2;
+ return Math.hypot(x-g.x,y-g.y)<=g.r*1.24+7;
 }
 
 const tau=Math.PI*2;
@@ -58,82 +57,77 @@ function orbit(ctx,x,y,r,color,time,active,icon,drawIcon){
  ctx.restore();
 }
 
-function panel(ctx,g,active){
- const w=g.w/2,h=g.h/2,k=Math.min(16,h*.23);
- ctx.beginPath();ctx.moveTo(-w+k,-h);ctx.lineTo(w,-h);ctx.lineTo(w,h-k);
- ctx.lineTo(w-k,h);ctx.lineTo(-w,h);ctx.lineTo(-w,-h+k);ctx.closePath();
- const fill=ctx.createLinearGradient(0,-h,0,h);
- fill.addColorStop(0,'#0b192cd9');fill.addColorStop(1,'#050b1cf5');
- ctx.fillStyle=fill;ctx.fill();
- ctx.lineWidth=active?2:1;
- ctx.strokeStyle=g.color+(active?'dc':'60');ctx.stroke();
- if(active){
-  ctx.fillStyle=g.color+'0b';ctx.fill();
-  ctx.fillStyle=g.color;
-  ctx.fillRect(-w*.29,h-2,w*.58,4);
- }
+// Text floats outside the approach path. The same labels remain legible
+// over a bright planet or over a frozen Survival fleet.
+function caption(ctx,str,x,y,size,ink,max,font='Signal'){
+ ctx.font=Math.round(size)+'px '+font;
+ ctx.lineJoin='round';ctx.lineWidth=Math.max(3,size*.23);
+ ctx.strokeStyle='#020915e6';ctx.strokeText(str,x,y,max);
+ ctx.fillStyle=ink;ctx.fillText(str,x,y,max);
 }
 
-export function drawRouteMap(ctx,width,height,gates,selected,info,time,drawIcon){
- const {h,span,stacked}=layoutRoutes(gates,width,height);
- const cx=width/2,cy=height/2;
- const size=Math.min(1.2,Math.max(.75,h/770),span/675);
- const warp=Math.min(1,info.progress||0);
- const ink='#eaf7ff';
+export function drawRoutePortals(ctx,w,h,gates,active,player,info,time,drawIcon){
+ const {fork,course,warp}=info;
+ const scale=Math.min(1.16,Math.max(.8,Math.min(w/1080,h/660)));
+ const center=w/2,white='#f1fcff';
  ctx.save();
- ctx.fillStyle='#030919a8';ctx.fillRect(0,0,width,height);
- ctx.textAlign='center';ctx.textBaseline='middle';
- function text(content,x,y,px,color,max,font='Signal'){
-  ctx.font=Math.round(px)+'px '+font;
-  ctx.fillStyle=color;ctx.fillText(content,x,y,max);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowBlur=0;
+ if(info.endless){
+  ctx.fillStyle='#03091e66';ctx.fillRect(0,0,w,h);
  }
- const stage=(info.endless?'SURVIVAL    /    WAVE ':'CAMPAIGN    /    ROOM ')+String(info.step).padStart(2,'0');
- text(stage+'    •    '+(info.boss?'BOSS':info.threat+' THREAT'),cx,cy-h*.42,21*size,'#8ed8fc',span*.74);
- text(info.boss?'BOSS APPROACH':'CHOOSE YOUR ROUTE',cx,cy-h*.349,34*size,ink,span*.87,'Relay');
- text('HULL  '+info.hp+' / '+info.maxHp+'      ·      '+info.shards+' SHARDS',cx,cy-h*(stacked?.303:.29),20*size,'#cfddf1',span*.87);
- if(!stacked){
-  const from=cy-h*.24;
-  for(const g of gates){
-   const to=g.y-g.h/2;
-   ctx.beginPath();ctx.moveTo(cx,from);
-   ctx.bezierCurveTo(cx,from+h*.015,g.x,to-h*.026,g.x,to);
-   ctx.strokeStyle=g.color+(g===selected?'ff':'8a');ctx.lineWidth=1.6;ctx.stroke();
-   ctx.fillStyle=g.color;ctx.fillRect(g.x-3,to-3,6,6);
-  }
-  ctx.save();ctx.translate(cx,from);ctx.rotate(Math.PI/4);
-  ctx.fillStyle=ink;ctx.fillRect(-4,-4,8,8);ctx.restore();
- }
- for(const [i,g] of gates.entries()){
-  const active=g===selected;
-  ctx.save();ctx.translate(g.x,g.y);
-  if(warp&&!active)ctx.globalAlpha=1-warp;
-  panel(ctx,g,active);
-  const ox=stacked?-g.w*.323:0,oy=stacked?0:-g.h*.174;
-  orbit(ctx,ox,oy,g.r*(1+(active?warp*.52:0)),g.color,time+i*1.7,active,g.icon,drawIcon);
-  const x=stacked?g.w*.163:0,max=g.w*(stacked?.6:.906);
-  const scale=stacked?Math.min(1.18,Math.max(.7,g.h/174)):Math.min(1.14,Math.max(.73,g.w/350),g.h/305);
-  const tag=g.service?'STOP':g.risk?'SURGE':'DIRECT';
-  const pay=g.bonus+g.contract;
-  const note=g.service?g.benefit+(g.contract?'  ·  +'+g.contract+' shards':''):g.benefit+'   ·   +'+pay+' shards';
-  const lines=[
-   ['0'+(i+1)+'   /   '+tag,18,g.color],
-   [g.label,21,ink,'Relay'],
-   [note,19,g.color],
-   [g.service?'NEXT   /   '+g.destination:'OBJECTIVE',17,'#a1bed7'],
-   [g.desc,21,ink]
-  ];
-  const offsets=stacked?[-.369,-.195,.003,.203,.37]:[-.431,.143,.24,.356,.435];
-  for(const [j,[line,px,color,font]] of lines.entries()){
-   text(line,x,g.h*offsets[j],px*scale,color,max,font);
+ if(course&&!warp){
+  const point=course.gate||course;
+  ctx.save();
+  ctx.strokeStyle=(point.color||white)+'99';
+  ctx.lineWidth=2;ctx.setLineDash([3,9]);ctx.lineDashOffset=-time*38;
+  ctx.beginPath();ctx.moveTo(player.x,player.y);ctx.lineTo(point.x,point.y);ctx.stroke();
+  if(!course.gate){
+   ctx.setLineDash([]);ctx.beginPath();ctx.arc(point.x,point.y,7,0,tau);ctx.stroke();
   }
   ctx.restore();
  }
- const keys=stacked?'W / S':'A / D';
- const hint=info.touch?'TAP A PORTAL TO ENTER':keys+'   SELECT      ·      E   ENTER      ·      1–'+gates.length+'   QUICK JUMP';
- text(hint,cx,cy+h*.435,19*size,'#bed6ed',span*.95);
- if(warp){
-  ctx.fillStyle='#030817';ctx.globalAlpha=warp**3;
-  ctx.fillRect(0,0,width,height);
+ for(const [i,g] of gates.entries()){
+  const focus=g===active;
+  const {x,y,r,color,side}=g;
+  ctx.save();
+  if(!focus)ctx.globalAlpha=1-warp;
+  // Small inward streams and a dark center give each vortex depth.
+  const glow=ctx.createRadialGradient(x,y,0,x,y,r*2.1);
+  glow.addColorStop(0,color+'65');glow.addColorStop(.6,color+'22');glow.addColorStop(1,color+'00');
+  ctx.fillStyle=glow;ctx.fillRect(x-r*2.1,y-r*2.1,r*4.2,r*4.2);
+  for(let j=0;j<22;j++){
+   const t=(time*.52+j*.137)%1;
+   const angle=j*2.4+time*.31+t*t;
+   const d=r*(1.95-t*.97),len=1+t*r*.08;
+   ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+   ctx.globalAlpha*=Math.sin(t*Math.PI)*.85;
+   ctx.strokeStyle=color;ctx.lineWidth=1.35;
+   ctx.beginPath();ctx.moveTo(d,0);ctx.lineTo(d+len,-len*.68);ctx.stroke();
+   ctx.restore();
+  }
+  orbit(ctx,x,y,r*(1+(focus ? .06+warp*.44 : 0)),color,time+i*1.7,focus,g.icon,drawIcon);
+  const max=Math.min(w*(gates.length===2 ? .36 : .292),378);
+  const line=y+side*(r*1.43+12*scale);
+  const detail=g.service?'Then '+g.destination:g.bonus?
+   (g.risk?'SURGE':'DIRECT')+'  +'+(g.bonus+g.contract)+' shards':g.desc;
+  ctx.globalAlpha*=1-warp;
+  caption(ctx,g.label,x,side<0?line-23*scale:line,19*scale,focus?white:color,max,'Relay');
+  caption(ctx,detail,x,side<0?line:line+23*scale,18*scale,focus?color:white,max);
+  ctx.restore();
+ }
+ if(fork&&!warp){
+  let y=fork.side<0?h-48*scale:35*scale;
+  if(Math.abs(player.y-y-12*scale)<52*scale)y+=fork.side*96*scale;
+  const limit=Math.min(w*.78,760);
+  const stage=(info.endless?'WAVE ':'ROOM ')+String(fork.step).padStart(2,'0');
+  const heading=stage+'   /   '+(fork.boss?'BOSS':info.threat+' THREAT')+'    ·    '+info.shards+' SHARDS';
+  const hint=info.touch?'Fly into a portal  ·  Tap or drag to steer':'Fly into a portal  ·  WASD or click to steer';
+  const line=active?active.benefit+'   ·   '+active.desc:hint;
+  const fade=ctx.createLinearGradient(0,y-45*scale,0,y+63*scale);
+  fade.addColorStop(0,'#01071b00');fade.addColorStop(.5,'#01071bbc');fade.addColorStop(1,'#01071b00');
+  ctx.fillStyle=fade;ctx.fillRect(0,y-45*scale,w,108*scale);
+  caption(ctx,heading,center,y,17*scale,active?.color||'#a6def7',limit);
+  caption(ctx,line,center,y+24*scale,20*scale,white,limit);
  }
  ctx.restore();
 }

@@ -5,7 +5,7 @@
 - Pick the next encounter after each Campaign room or Survival wave. Compare objectives and shard bonuses, make a station stop or take a Surge route for 25% faster enemy spawns.
 - Visit the Void Market, Repair Gate, Void Forge, Anomaly, Perk Exchange or Relic Lab. Before a Campaign boss, choose between shopping and repairs.
 - Dodge Starfall, hold a shrinking ring and face two-sided ambushes in Campaign. Survival adds Meteor Hunt and pauses the action between waves. Surviving enemies keep their wounds.
-- Press 1–3 or tap a portal to jump directly. You can also select with WASD and enter with E.
+- Portals open inside the arena after a clear. Fly close or hover to inspect a route. Use WASD, click, tap or drag to steer your core into the glowing ring.
 
 ## v0.7.3 — 2026-12-29 — Solar phoenix and equipment art
 

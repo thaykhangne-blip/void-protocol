@@ -11,7 +11,7 @@ import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './systems/orbitalScenery.js?v=6';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=5';
-import { createMovement, movementKey, nextPortal } from './systems/controls.js?v=3';
+import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=4';
 import {createIconSet} from './ui/icons.js?v=19';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=3';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=5';
@@ -45,11 +45,11 @@ import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectil
 import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=7';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=3';
 import {routeChoices,routeTier,threatNames,campaignRules} from './systems/routes.js?v=1';
-import {layoutRoutes,drawRouteMap,routeHit} from './systems/routeArt.js?v=1';
+import {layoutRoutes,drawRoutePortals,routeHit} from './systems/routeArt.js?v=2';
 import {survivalKey,waveSeconds,shopSeconds,waveAt,clockText,survivalScore,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './systems/survival.js?v=8';
 import {drawSurvivalEvent,drawBossWarning} from './systems/survivalArt.js?v=4';
-import {createDrill,drills} from './systems/training.js';
+import {createDrill,drills} from './systems/training.js?v=2';
 import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, grantVoidWeapon as grantVoidWeaponToSave, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=6';
 import { voidWeapons } from './data/voidWeapons.js?v=3';
 import { companions } from './data/companions.js?v=2';
@@ -130,7 +130,7 @@ const PATCH_NOTES = [
       "Pick the next encounter after each Campaign room or Survival wave. Compare objectives and shard bonuses, make a station stop or take a Surge route for 25% faster enemy spawns.",
       "Visit the Void Market, Repair Gate, Void Forge, Anomaly, Perk Exchange or Relic Lab. Before a Campaign boss, choose between shopping and repairs.",
       "Dodge Starfall, hold a shrinking ring and face two-sided ambushes in Campaign. Survival adds Meteor Hunt and pauses the action between waves. Surviving enemies keep their wounds.",
-      "Press 1–3 or tap a portal to jump directly. You can also select with WASD and enter with E."
+      "Portals open inside the arena after a clear. Fly close or hover to inspect a route. Use WASD, click, tap or drag to steer your core into the glowing ring."
     ]
   },
   {
@@ -1445,10 +1445,11 @@ function beginDrill(index){
  }else if(drill.id==='portal'){
   state='portal';
   portals=[
-   {type:'heal',color:'#83ffc5',glyph:'✚',label:'REPAIR',desc:'Restore HP'},
-   {type:'upgrade',color:'#ffe38a',glyph:'✦',label:'UPGRADE',desc:'Gain a perk'}
-  ].map((gate,i)=>({...gate,x:W*.5+(i?1:-1)*Math.min(W*.22,200),y:H*.48,r:29,pulse:0,age:0}));
-  selectedPortal=portals[0];hoveredPortal=null;
+   {color:'#83ffc5',icon:'repair',label:'REPAIR',desc:'Restore HP'},
+   {color:'#ffe38a',icon:'star',label:'UPGRADE',desc:'Gain a perk'}
+  ];
+  layoutRoutes(portals,W,H,1);
+  selectedPortal=hoveredPortal=null;
  }
  $('phase').textContent='TRAINING · '+room+' / '+drills.length;
  updateUI();
@@ -1878,7 +1879,7 @@ function showSurvivalMenu(error=''){
   <div class="endless-rules">
    <p>${icon('attack','⚔')}<span><b>Hold out against the horde.</b> Waves intensify every 30s. The first boss arrives at 45s. Dodge the marked firing lanes.</span></p>
    <p>${icon('star','✦')}<span>Earn 10 points per second. Chain kills within 4 seconds for up to 2× points. Collect XP for perks and tackle timed events for bonus points.</span></p>
-   <p>${icon('shop','▣')}<span>Choose a portal between waves. Time stops while you pick a challenge, shop or repair. Surviving enemies carry over.</span></p>
+   <p>${icon('shop','▣')}<span>Fly into a portal between waves. Combat pauses while you choose, shop or repair. Surviving enemies carry over.</span></p>
   </div>
   ${error?'<p role="alert">'+error+'</p>':''}
   <div class="endless-actions">
@@ -2342,24 +2343,17 @@ function showPortals(){
 function beginCoreCollapse(){if(state!=='playing')return;clearFxType='singularity';clearAuralisRoomEffects();clearFlashRoomEffects();clearNatureRoomEffects();state='collapse';sfx('clear');collapseTimer=2.45;collapseAge=0;pendingPortalReveal=false;const coreShardReward=blackHole?.isFinalBoss?160:blackHole?.elite?30:18;addShards(coreShardReward);notify(blackHole?.isFinalBoss?`FINAL BOSS DEFEATED · +${coreShardReward} VOID SHARDS`:`SINGULARITY DESTROYED · +${coreShardReward} VOID SHARDS`);for(const orb of xpDrops){orb.life=999;orb.corePull=true;}addEnergy(25);if(blackHole?.elite)kills++;bullets=[];enemyShots=[];supernovaBurst(blackHole.x,blackHole.y,blackHole.r||34,blackHole.hollowSun?'#e2d17c':blackHole.isFinalBoss?'#ff79b8':'#bd92ff',!!blackHole.isFinalBoss);notify('SINGULARITY COLLAPSE IMMINENT');}
 
 function beginPortalTransition(portal){
- if(state!=='portal'||portalTransition||roomTransition||!player||!portal)return;
- if(player.routeFork){
-  portalTransition={route:portal,elapsed:0,duration:reducedMotion.matches ? .05 : .52};
-  state='portalTransition';sfx('portal');return;
- }
+ if(state!=='portal'||portalTransition||roomTransition||!portal)return;
+ movement.clear();
  drill?.record('portal');
- portals.forEach(candidate=>{candidate.selected=candidate===portal;});
- portalTransition={x:portal.x,y:portal.y,startX:player.x,startY:player.y,color:portal.color||core?.color||'#72f6ff',glyph:portal.glyph||'◉',label:portal.label||'DESTINATION',elapsed:0,travelDuration:1.05,duration:1.62,hold:0,seed:Math.random()*Math.PI*2};
+ portalTransition={route:portal,elapsed:0,startX:player.x,startY:player.y,
+  duration:reducedMotion.matches ? .06 : .44,travelDuration:reducedMotion.matches ? .06 : .3};
  state='portalTransition';sfx('portal');
 }
 
-function enterPortal(){
- if(drill)finishTraining();
-}
 
-
-// Only the branch data belongs in the checkpoint. Projected positions,
-// menus and their callbacks are recreated when the chart is reopened.
+// Save the branch and the pilot's position. The portal coordinates are
+// projected from the same side of the arena after reflow or reload.
 const arenaLabel=c.getAttribute('aria-label');
 
 function advanceRoomClock(dt){
@@ -2380,7 +2374,7 @@ function openRouteFork(){
  const gates=routeChoices({step,world:survival?0:currentWorld,endless:!!survival,
   previous:player.route??{mission:survival?.event?.kind||(survival?.routed?'cache':roomType)},
   boss,hasPerks:build.length>0,canForge:()=>forgeOptions().length>0});
- player.routeFork={step,gates,boss};
+ player.routeFork={step,gates,boss,side:player.y>=H/2?-1:1};
  if(player.route?.bonus)addShards(player.route.bonus);
  if(survival){
   survival.event=null;
@@ -2403,18 +2397,37 @@ function restoreRouteFork(){
  window.portalInteractionActive=false;
  state='portal';
  portals=fork.gates.map(gate=>({...gate,type:'route'}));
- layoutRoutes(portals,W,H);
- selectedPortal=portals[0];hoveredPortal=null;
- c.setAttribute('aria-label','Choose a route. '+portals.map((g,i)=>
-  (i+1)+'. '+g.label+'. '+g.benefit+'. '+(g.service?g.destination+'. ':'')+g.desc).join('. '));
+ fork.side??=player.y>=H/2?-1:1;
+ layoutRoutes(portals,W,H,fork.side);
+ if(!survival)blackHole=null;
+ selectedPortal=hoveredPortal=null;
+ c.setAttribute('aria-label','Fly into a portal with WASD, click or tap. '+portals.map((g,i)=>
+  (i+1)+' from left. '+g.label+'. '+g.benefit+'. '+(g.service?g.destination+'. ':'')+g.desc).join('. '));
  hideModal();updateUI();
+}
+
+function updatePortalFlight(dt){
+ const entered=flyToPortal(player,movement,portals,W,H,dt);
+ if(entered){beginPortalTransition(entered);return;}
+ selectedPortal=movement.course?.gate||hoveredPortal||null;
+ if(!selectedPortal){
+  let nearest=Infinity;
+  for(const gate of portals){
+   const distance=Math.hypot(gate.x-player.x,gate.y-player.y);
+   if(distance<gate.r*2.7&&distance<nearest){nearest=distance;selectedPortal=gate;}
+  }
+ }
 }
 
 function updateRouteTransition(dt){
  const tr=portalTransition;
  tr.elapsed+=dt;
+ const t=Math.min(1,tr.elapsed/tr.travelDuration),ease=t*t*(3-2*t);
+ player.x=tr.startX+(tr.route.x-tr.startX)*ease;
+ player.y=tr.startY+(tr.route.y-tr.startY)*ease;
  if(tr.elapsed<tr.duration)return;
  portalTransition=null;
+ if(drill){portals=[];finishTraining();return;}
  const fork=player.routeFork;
  fork.choice=tr.route.lane;
  c.setAttribute('aria-label',arenaLabel);
@@ -2424,7 +2437,12 @@ function updateRouteTransition(dt){
   if(tr.route.service==='shop')shopVisits++;
   saveRunCheckpoint();
   visitRouteStop(fork);
- }else finishPortalRoom();
+ }else{
+  finishPortalRoom();
+  // Flight already faded to black. Start the next room without flashing
+  // the empty sector between the portal and the room fade.
+  if(roomTransition)roomTransition.elapsed=roomTransition.fadeOut;
+ }
 }
 
 function visitRouteStop(fork){
@@ -2463,6 +2481,8 @@ function commitRoute(){
   return;
  }
  // Keep the live arena, including wounded bosses, projectiles and combo.
+ // Frozen projectiles can be sitting on the exit point.
+ player.inv=Math.max(player.inv||0,1.25);
  resumeSurvivalMarks(survival.routeClock);
  advanceSurvivalWave();
  survival.routed=true;
@@ -4000,7 +4020,7 @@ function showFlightManual(returnState='paused'){
   ['rapid','Dash','Space','Surge in your last direction.'],
   ['fire','Core skill','E','Build energy with your skill. The cyan mark left of your HP bar shows when it’s ready.','skill'],
   ['sun','Ultimate','Q','Spend 100 energy when the gold mark lights up on the right.','ultimate'],
-  ['void','Portals','WASD + E','Pick the next encounter. Tap a gate or press its number to jump.'],
+  ['void','Portals','WASD','Fly into a gate. Click, tap or drag to steer.'],
   ['attack','Room stats','T','Check damage and healing.'],
   ['settings','Pause','Esc / P','Resume or inspect your build.']
  ];
@@ -4423,7 +4443,6 @@ function getRenderSprite(key, width, height, drawSprite) {
 // Hostile rounds keep the shooter's tint. The bright rim marks the hit radius
 // and its dark outline stays legible over explosions of the same color.
 let hostileRim;
-const portalIcons={heal:'repair',exchange:'exchange',event:'unknown',shop:'shop',forge:'forge'};
 const wellSprites=new Map();
 function prewarmRenderAssets(){
  for(const w of [tutorialWorld,...worlds])wellSprites.set(w.id,buildWell(w.accent));
@@ -4816,15 +4835,6 @@ function draw(){
  ctx.fillStyle='#050916';ctx.fillRect(0,0,W,H);
  scenery.draw(ctx,W,H,!briefing&&survival?'survival':wc.id,viewX,viewY,skyTime,reducedMotion.matches);
  drawFlightSky(wc,viewX,viewY,skyTime);
- if(player?.routeFork&&portals[0]?.type==='route'&&['portal','portalTransition','paused'].includes(state)){
-  const fork=player.routeFork;
-  drawRouteMap(ctx,W,H,portals,portalTransition?.route||selectedPortal,{
-   step:fork.step,boss:fork.boss,endless:!!survival,threat:threatNames[routeTier(fork.step,!!survival)],
-   hp:Math.ceil(player.hp),maxHp:Math.ceil(player.maxHp),shards,touch:touchPrompts.matches,
-   progress:portalTransition?portalTransition.elapsed/portalTransition.duration:0
-  },reducedMotion.matches?0:performance.now()*.001,drawIcon);
-  return;
- }
  ctx.save();
  ctx.globalAlpha=wc===terminus ? (briefing ? .68 : .46) : wc.id>=0&&!survival ? (briefing ? .72 : .46) : .34;
  if(!reducedMotion.matches)ctx.translate(-Math.sin(viewX*.00065)*W*.037,-Math.sin(viewY*.00065)*H*.037);
@@ -4841,20 +4851,6 @@ function draw(){
   if(core.id==='remielle'&&ultimateCinematic)drawFinaleCharge(ctx,crystalSprites,player,ultimateCinematic,combatVisuals,W,H);
   for(const fx of skillFx)if(fx.type==='aetherWell'&&fx.weaponEnhanced)signatures.well(ctx,fx);
  }
-if(portals.length){for(const p of portals){let pulse=Math.sin((p.pulse||0)*3)*3,appear=Math.min(1,(p.age||0)/.7),pop=1-Math.pow(1-appear,3),hovered=state==='portal'&&selectedPortal===p;ctx.save();ctx.globalAlpha=appear;ctx.translate(p.x,p.y);ctx.scale(.25+.75*pop,.25+.75*pop);ctx.rotate((p.pulse||0)*.25);ctx.strokeStyle=p.color;ctx.lineWidth=p.selected?4:3;ctx.shadowColor=p.color;ctx.shadowBlur=p.selected?24:hovered?12:0;ctx.globalAlpha=appear*(p.selected?.9:.55+.2*Math.sin((p.pulse||0)*3));ctx.beginPath();ctx.ellipse(0,0,p.r+8+pulse,p.r*.72+4+pulse*.4,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=appear;ctx.fillStyle='#10152b';ctx.beginPath();ctx.arc(0,0,p.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=p.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,p.r-3,0,Math.PI*2);ctx.stroke();ctx.rotate(-(p.pulse||0)*.25);
- ctx.shadowBlur=0;
- if(hovered){
-  ctx.strokeStyle='#fff';ctx.lineWidth=2;
-  ctx.strokeRect(-p.r-6,-p.r-6,p.r*2+12,p.r*2+12);
- }
- if(!drawIcon(ctx,portalIcons[p.type],0,0,p.r*1.38)){
-  ctx.fillStyle=p.color;ctx.font='bold 20px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.glyph,0,0);
- }
- ctx.restore();ctx.save();ctx.globalAlpha=appear;ctx.fillStyle=p.color;ctx.font='12px Relay';ctx.textAlign='center';
- const maxWidth=portals.length>2?W*.24:W*.34;
- ctx.fillText(p.label,p.x,p.y+p.r+28,maxWidth);
- ctx.restore();
-}}
 if(blackHole&&!blackHole.inactive&&(blackHole.hollowSun||blackHole.x>-320&&blackHole.x<W+320&&blackHole.y>-320&&blackHole.y<H+320)){
  let b=blackHole;ctx.save();const gravPulse=.5+.5*Math.sin(performance.now()*.004);ctx.strokeStyle=wc===terminus?wc.accent:b.isFinalBoss?'#ff5da8':b.elite?'#ff72bd':'#a77aff';ctx.globalAlpha=b.hollowSun ? .7 : .12+gravPulse*.12;ctx.lineWidth=1.5;ctx.setLineDash([5,7]);ctx.beginPath();ctx.arc(b.x,b.y,(b.dangerRadius||(b.elite?190:172))+(b.hollowSun?0:gravPulse*5),0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;ctx.translate(b.x,b.y);
 const well=wellSprites.get(wc.id);
@@ -5148,6 +5144,15 @@ drawParticleBatches(ctx,particles);for(const fx of skillFx){if(fx.type==='nature
 for(const e of enemies){if(e.hp>0&&e.flashLinkedUntil>0){ctx.beginPath();ctx.arc(e.x,e.y,e.r+6+Math.sin(performance.now()*.01)*2,0,Math.PI*2);ctx.stroke();}}ctx.restore();}else if(fx.type==='frostEmergencyWard'){ctx.save();const fade=Math.max(0,fx.life/Math.max(.001,fx.max)),t=performance.now()*.001;ctx.globalAlpha=.65*fade;ctx.strokeStyle='#e8fdff';ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=18;ctx.lineWidth=2.5;const pulse=1+Math.sin(t*4)*.06;ctx.beginPath();ctx.arc(player.x,player.y,(fx.radius||40)*pulse,0,Math.PI*2);ctx.stroke();for(let k=0;k<8;k++){const a=t*(-.45)+k*Math.PI/4,r=(fx.radius||40)*1.35;const x=player.x+Math.cos(a)*r,y=player.y+Math.sin(a)*r;ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='#e8fdff';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(3,0);ctx.lineTo(0,7);ctx.lineTo(-3,0);ctx.closePath();ctx.fill();ctx.restore();}ctx.restore();}else if(fx.type==='frostIcicle'){ctx.save();ctx.translate(fx.x,fx.y);ctx.rotate(fx.angle||0);ctx.globalAlpha=Math.max(0,fx.life/fx.max);ctx.shadowColor='#9af0ff';ctx.shadowBlur=18;ctx.fillStyle='#c9f8ff';ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(6,2);ctx.lineTo(0,12);ctx.lineTo(-6,2);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}else if(fx.type==='glacialDetonation'||fx.type==='frostEmpoweredBurst'||fx.type==='frostPulse'){
  drawIceBurst(ctx,fx,combatVisuals);
 }else if(fx.type==='prismDetonation'){ctx.save();const progress=1-Math.max(0,fx.life/fx.max),fade=Math.max(0,fx.life/fx.max);ctx.globalCompositeOperation='source-over';ctx.strokeStyle='#69eaff';ctx.lineWidth=1;for(const dest of (fx.targets||[]).slice(0,6)){ctx.globalAlpha=.42*fade;ctx.beginPath();ctx.moveTo(fx.x,fx.y);ctx.lineTo(dest.x,dest.y);ctx.stroke();}const crystalColors=['#ff9b45','#69eaff','#ffe66d','#75f0a5'];for(let i=0;i<3;i++){const a=progress*1.8+i*Math.PI*2/3,r=fx.radius*(.2+.48*progress),cx=fx.x+Math.cos(a)*r,cy=fx.y+Math.sin(a)*r,size=4+Math.sin(progress*Math.PI)*2;ctx.save();ctx.translate(cx,cy);ctx.rotate(a+Math.PI/4);ctx.globalAlpha=.9*fade;ctx.fillStyle=crystalColors[i];ctx.beginPath();ctx.moveTo(0,-size*1.8);ctx.lineTo(size*.72,-size*.25);ctx.lineTo(size*.48,size*1.25);ctx.lineTo(0,size*1.65);ctx.lineTo(-size*.48,size*1.25);ctx.lineTo(-size*.72,-size*.25);ctx.closePath();ctx.fill();ctx.globalAlpha=.9*fade;ctx.strokeStyle='#f7ffff';ctx.lineWidth=.8;ctx.stroke();ctx.beginPath();ctx.moveTo(0,-size*1.8);ctx.lineTo(0,size*1.65);ctx.lineTo(size*.72,-size*.25);ctx.stroke();ctx.restore();}ctx.restore();}else if(fx.type==='prismDetonationHit'){ctx.save();const progress=1-Math.max(0,fx.life/fx.max);ctx.globalAlpha=Math.max(0,fx.life/fx.max);ctx.strokeStyle='#69eaff';ctx.shadowBlur=0;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(fx.x-5,fx.y);ctx.lineTo(fx.x+5,fx.y);ctx.moveTo(fx.x,fx.y-5);ctx.lineTo(fx.x,fx.y+5);ctx.stroke();for(let i=0;i<3;i++){const a=i*Math.PI*2/3+progress*2,r=5+progress*5;ctx.save();ctx.translate(fx.x+Math.cos(a)*r,fx.y+Math.sin(a)*r);ctx.rotate(a);ctx.fillStyle=['#ff9b45','#69eaff','#75f0a5'][i];ctx.globalAlpha=Math.max(0,fx.life/fx.max);ctx.beginPath();ctx.moveTo(0,-3.5);ctx.lineTo(2,0);ctx.lineTo(0,3.5);ctx.lineTo(-2,0);ctx.closePath();ctx.fill();ctx.restore();}ctx.restore();}}for(const fx of ultFx){const k=Math.max(0,Math.min(1,1-(fx.life/Math.max(.001,fx.max)))),fade=Math.max(0,Math.min(1,fx.life/Math.max(.001,fx.max)));const radius=Math.max(0,Number.isFinite(fx.maxR)?fx.maxR*k:(Number.isFinite(fx.r)?fx.r*k:0));ctx.save();ctx.globalAlpha=fade;ctx.strokeStyle=fx.color||'#ff9ed8';ctx.shadowColor=fx.color||'#ff9ed8';ctx.shadowBlur=fx.type==='shockwave'?18:0;ctx.lineWidth=fx.type==='shockwave'?Math.max(1,5*(1-k)):4;ctx.beginPath();ctx.arc(fx.x,fx.y,radius,0,Math.PI*2);ctx.stroke();ctx.lineWidth=fx.type==='shockwave'?1.5:1;ctx.beginPath();ctx.arc(fx.x,fx.y,Math.max(0,radius*.72),0,Math.PI*2);ctx.stroke();ctx.restore()}for(const d of damageTexts){ctx.save();ctx.globalAlpha=Math.min(1,d.life/d.max);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=d.crit?'18px Relay,monospace':'13px Relay,monospace';ctx.lineWidth=d.crit?3:2;ctx.strokeStyle='#070914';ctx.strokeText(d.text,d.x,d.y);ctx.fillStyle=d.color;ctx.shadowColor=d.color;ctx.shadowBlur=d.crit?8:0;ctx.fillText(d.text,d.x,d.y);ctx.restore()}ctx.globalAlpha=1;
+// Draw gates in world space over the cleared sector and behind the pilot.
+if(portals.length&&['portal','portalTransition','paused'].includes(state)){
+ const fork=player.routeFork;
+ drawRoutePortals(ctx,W,H,portals,portalTransition?.route||selectedPortal,player,{
+  fork,endless:!!survival,shards,touch:touchPrompts.matches,
+  threat:fork?threatNames[routeTier(fork.step,!!survival)]:'',
+  course:movement.course,warp:portalTransition?portalTransition.elapsed/portalTransition.duration:0
+ },reducedMotion.matches?0:combatVisuals.time,drawIcon);
+}
 const tier=evolutionTier(core?.id,player);
 const orbSize=(core?.id==='ember'||core?.id==='remielle'?10:core?.id==='frost'||core?.id==='nova'?6:7)+tier*1.25;
 // Enlarge the gem and its fire rings while Solar Flare gathers. This
@@ -5183,14 +5188,14 @@ if((player.lightField||0)>0){ctx.save();const rank=player.lightField,rad=82+rank
  const fade=m.coasting?Math.min(1,m.life*3):1;
  if(combatVisuals.drawShot(ctx,id,m.x,m.y,m.vx,m.vy,38,fade))continue;
  ctx.save();ctx.globalAlpha*=fade;ctx.translate(m.x,m.y);ctx.rotate(Math.atan2(m.vy,m.vx));ctx.fillStyle=m.color||'#ffb84d';ctx.shadowColor=m.color||'#ffb84d';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-3);ctx.lineTo(-2,0);ctx.lineTo(-5,3);ctx.closePath();ctx.fill();ctx.restore();}if(player){
- const target=saveData.attackMode==='lmb'?movement.cursor:nearestTarget(['nature','flash','remielle','nova','elemental'].includes(core?.id)?CORE_TARGET_RANGE:Infinity);let aim=target?Math.atan2(target.y-player.y,target.x-player.x):Math.atan2(movement.headingY,movement.headingX),pulse=.5+.5*Math.sin(performance.now()*.009);ctx.save();ctx.translate(player.x,player.y);if(state==='portalTransition'&&portalTransition){const flight=Math.max(0,Math.min(1,portalTransition.elapsed/portalTransition.travelDuration)),ease=flight*flight*(3-2*flight),scale=1-.86*ease;ctx.scale(scale,scale);}const hpRatio=Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp))),shieldNow=currentShieldHp(),shieldRatio=Math.max(0,Math.min(1,shieldNow/Math.max(1,core?.id==='vengeance'?player.maxHp*1.5:(player.skillShieldMax||player.maxHp))));if(core?.id==='vengeance')drawBloodGuard(ctx,player,combatVisuals,visualRadius);
+ const target=portals.length?null:saveData.attackMode==='lmb'?movement.cursor:nearestTarget(['nature','flash','remielle','nova','elemental'].includes(core?.id)?CORE_TARGET_RANGE:Infinity);let aim=target?Math.atan2(target.y-player.y,target.x-player.x):Math.atan2(movement.headingY,movement.headingX),pulse=.5+.5*Math.sin(performance.now()*.009);ctx.save();ctx.translate(player.x,player.y);if(state==='portalTransition'&&portalTransition){const flight=Math.max(0,Math.min(1,portalTransition.elapsed/portalTransition.travelDuration)),ease=flight*flight*(3-2*flight),scale=1-.86*ease;ctx.scale(scale,scale);}const hpRatio=Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp))),shieldNow=currentShieldHp(),shieldRatio=Math.max(0,Math.min(1,shieldNow/Math.max(1,core?.id==='vengeance'?player.maxHp*1.5:(player.skillShieldMax||player.maxHp))));if(core?.id==='vengeance')drawBloodGuard(ctx,player,combatVisuals,visualRadius);
 else if(shieldNow>0&&core?.id!=='remielle'){ctx.save();ctx.globalAlpha=.3+.12*Math.sin(performance.now()*.009);ctx.strokeStyle='#8cecff';ctx.fillStyle='rgba(140,236,255,.08)';ctx.shadowColor='#72dfff';ctx.shadowBlur=20;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,player.r+12,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
 // This transform ends before the health bars, dash charges and portal UI.
 ctx.scale(CORE_ART_SCALE,CORE_ART_SCALE);
 if(!playerSprite&&core?.id!=='nova'){
  ctx.strokeStyle=core?.color||'#72f6ff';ctx.lineWidth=1;ctx.globalAlpha*=.45+pulse*.35;ctx.beginPath();ctx.arc(0,0,player.r+4+pulse*2,0,Math.PI*2);ctx.stroke();
 }
-ctx.globalAlpha=player.inv>0&&Math.floor(performance.now()/75)%2===0?.4:1;
+ctx.globalAlpha=!portals.length&&player.inv>0&&Math.floor(performance.now()/75)%2===0?.4:1;
 if(!playerSprite&&core?.id==='frost'){ctx.strokeStyle='#8cecff';ctx.globalAlpha=.8;for(let i=0;i<4;i++){let a=performance.now()*.001+i*Math.PI/2;ctx.beginPath();ctx.moveTo(Math.cos(a)*11,Math.sin(a)*11);ctx.lineTo(Math.cos(a)*15,Math.sin(a)*15);ctx.stroke()}ctx.globalAlpha=1;}
 if(core?.id==='nova'&&!enlarged&&(player.sideCannons||0)>0){
  const emitterCount=Math.max(1,Math.min(2,player.sideCannons||0)),t=reducedMotion.matches?0:combatVisuals.time;
@@ -5311,30 +5316,16 @@ if(core?.id==='elemental'&&elementalSummons.length&&player&&state==='playing')dr
 if(core?.id==='nature'&&player&&state==='playing'){
  drawNatureSummons(ctx,natureSummonSprites,natureDrones,player,combatVisuals);
 }
-// Portal flight, warp streaks, and full-scene transition fades.
 if(portalTransition){
- const tr=portalTransition,travel=Math.max(0,Math.min(1,tr.elapsed/tr.travelDuration)),ease=travel*travel*(3-2*travel),fade=Math.max(0,Math.min(1,(tr.elapsed-1.02)/(tr.duration-1.02))),pulse=.5+.5*Math.sin(performance.now()*.018);
- ctx.save();
- // Warp streaks converge on the selected destination as the core accelerates.
- ctx.globalAlpha=(1-fade)*(.12+ease*.58);ctx.strokeStyle=tr.color;ctx.shadowColor=tr.color;ctx.shadowBlur=10+ease*15;ctx.lineWidth=1;
- for(let i=0;i<30;i++){
-  const a=i*Math.PI*2/30+(tr.seed||0)+performance.now()*.00012;
-  const inner=8+ease*24,outer=35+ease*Math.max(W,H)*.62;
-  ctx.beginPath();ctx.moveTo(tr.x+Math.cos(a)*inner,tr.y+Math.sin(a)*inner);ctx.lineTo(tr.x+Math.cos(a)*outer,tr.y+Math.sin(a)*outer);ctx.stroke();
- }
- // Bright event horizon and expanding destination rings.
- ctx.globalAlpha=(1-fade)*(.65+ease*.3);ctx.strokeStyle=tr.color;ctx.shadowBlur=18+ease*20;ctx.lineWidth=2+ease*2;
- for(let i=0;i<3;i++){const radius=12+ease*(34+i*16)+pulse*4;ctx.globalAlpha=(1-fade)*(.7-i*.16);ctx.beginPath();ctx.ellipse(tr.x,tr.y,radius,radius*(.68+i*.08),performance.now()*.0002*(i%2?1:-1),0,Math.PI*2);ctx.stroke();}
- ctx.globalAlpha=(1-fade)*.9;ctx.fillStyle='#020207';ctx.beginPath();ctx.arc(tr.x,tr.y,5+ease*20,0,Math.PI*2);ctx.fill();
- // The last part of the flight becomes a deliberate blackout before the next room loads.
- ctx.globalAlpha=fade;ctx.fillStyle='#020207';ctx.fillRect(0,0,W,H);ctx.restore();
+ const t=portalTransition.elapsed/portalTransition.duration;
+ ctx.save();ctx.fillStyle='#030916';ctx.globalAlpha=t**4;ctx.fillRect(0,0,W,H);ctx.restore();
 }
 if(roomTransition){
  const fade=roomTransition.phase==='out'?Math.min(1,roomTransition.elapsed/roomTransition.fadeOut):1-Math.min(1,roomTransition.elapsed/roomTransition.fadeIn);
  if(fade>0){ctx.save();ctx.globalAlpha=fade;ctx.fillStyle='#020207';ctx.fillRect(0,0,W,H);ctx.restore();}
 }
  // Portal interaction takes place inside the void: hide the arena and render drifting stars.
- if(window.portalInteractionActive===true||(state==='portalTransition'&&portalTransition&&portalTransition.elapsed>=portalTransition.travelDuration)||(state==='portal'&&!$('overlay')?.classList.contains('hidden'))){
+ if(window.portalInteractionActive===true){
   ctx.save();ctx.globalAlpha=1;ctx.fillStyle='#020207';ctx.fillRect(0,0,W,H);
   const tm=performance.now()*.001;
   for(let i=0;i<110;i++){
@@ -5457,18 +5448,11 @@ function handleGameKey(e){
   if(!e.repeat)pauseGame();
   return;
  }
- if(state==='portal'&&portals.length){
-  if(portals[0].type==='route'&&/^[1-3]$/.test(e.key)){
+ if(state==='portal'){
+  if(movementKey(e.code)){
    e.preventDefault();
-   if(!e.repeat)beginPortalTransition(portals[Number(e.key)-1]);
-   return;
+   if(!e.repeat){hoveredPortal=null;movement.key(e.code,true);}
   }
-  const enter=e.code==='KeyE'||(e.code==='Enter'&&!target?.closest('button'));
-  if(!enter&&!movementKey(e.code))return;
-  e.preventDefault();
-  if(e.repeat)return;
-  if(enter)beginPortalTransition(selectedPortal||portals[0]);
-  else selectedPortal=nextPortal(portals,selectedPortal,e.code);
   return;
  }
  if(e.code==='KeyE'&&state==='paused'&&!e.repeat){useCoreSkill();return;}
@@ -5544,7 +5528,11 @@ function setupInputHandlers(){
  }
  function portalAt(e){
   const {x,y}=point(e);
-  return portals.find(p=>p.type==='route'?routeHit(p,x,y):Math.hypot(x-p.x,y-p.y)<=p.r+16);
+  return portals.find(p=>routeHit(p,x,y));
+ }
+ function steerTo(e){
+  const {x,y}=point(e);
+  movement.course={x,y,gate:portalAt(e),id:e.pointerId};
  }
  // A touch gesture can unlock audio on release. Keyboard and mouse can
  // start immediately, including when the player only enabled effects.
@@ -5562,7 +5550,7 @@ function setupInputHandlers(){
  c.addEventListener('pointermove',e=>{
   if(state==='portal'){
    hoveredPortal=portalAt(e);
-   if(hoveredPortal)selectedPortal=hoveredPortal;
+   if(movement.course?.id===e.pointerId&&e.buttons)steerTo(e);
   }else if(state==='playing'&&saveData.attackMode==='lmb'&&e.pointerType==='mouse'){
    const {x,y}=point(e);
    if(!(e.buttons&1))movement.releaseFire(e.pointerId);
@@ -5580,8 +5568,9 @@ function setupInputHandlers(){
   if(e.button!==0)return;
   c.focus({preventScroll:true});
   if(state==='portal'){
-   const target=portalAt(e);
-   if(target)beginPortalTransition(target);
+   movement.clear();
+   steerTo(e);
+   c.setPointerCapture(e.pointerId);
   }else if(state==='playing'&&player&&saveData.attackMode==='lmb'&&e.pointerType==='mouse'
     &&!ultimateCinematic&&!player.roomEntry&&trainingAction('attack')&&!blackSunActive()){
    const {x,y}=point(e);
@@ -5595,6 +5584,10 @@ function setupInputHandlers(){
  });
  for(const event of ['pointerup','pointercancel','lostpointercapture']){
   c.addEventListener(event,e=>{
+   if(movement.course?.id===e.pointerId){
+    if(event==='pointerup')movement.course.id=null;
+    else movement.course=null;
+   }
    movement.releaseTouch(e.pointerId);
    if(e.pointerType==='mouse'&&(event==='pointercancel'||(event==='lostpointercapture'&&movement.fire?.held))){
     movement.cursor=null;
@@ -6104,14 +6097,6 @@ function renderHud(){
   hudDirty = true;
  }
  if(drill&&(playing||state==='portal'))renderDrillHud();
- else if(state==='portal' && portals.length){
-  renderTaskMeter(0,0);
-  const gate=selectedPortal||portals[0];
-  setHudText(hud.roomTitle,gate.label);
-  setHudText(hud.roomDetails,gate.desc);
-  hud.roomObjective.classList.remove('critical');
-  setHudText(hud.roomObjective,touchPrompts.matches?'Tap a gate to enter':'WASD  SELECT   ·   E  ENTER');
- }
  if(!playing)return;
  if(combatVisuals.time<radarTime||combatVisuals.time-radarTime>=.05){
   radarTime=combatVisuals.time;
@@ -6180,8 +6165,8 @@ function resolveDefeatedEnemies(){
 }
 
 function update(dt){
- if(state==='portal'&&player?.routeFork)return;
- if(state==='portalTransition'&&portalTransition?.route){updateRouteTransition(dt);return;}
+ if(state==='portal'){updatePortalFlight(dt);return;}
+ if(state==='portalTransition'&&portalTransition){updateRouteTransition(dt);return;}
 
  if(ultimateCinematic){
   // A basic attack or E fired just before Q must finish during the charge.
@@ -6222,18 +6207,6 @@ function update(dt){
   }else if(transition.phase==='in'&&transition.elapsed>=transition.fadeIn){roomTransition=null;}
   return;
  }
- if(state==='portalTransition'&&portalTransition&&player){
-  const transition=portalTransition;
-  transition.elapsed=Math.min(transition.duration,transition.elapsed+dt);
-  for(const portal of portals){portal.pulse=(portal.pulse||0)+dt;portal.age=(portal.age||0)+dt;}
-  const travel=Math.max(0,Math.min(1,transition.elapsed/transition.travelDuration)),ease=travel*travel*(3-2*travel);
-  if(!transition.coreEnteredPortal&&transition.elapsed>=transition.travelDuration){const edges=['top','bottom','left','right'],edge=edges[Math.floor(Math.random()*edges.length)],pad=(player.r||12)+24;player.portalEntryEdge=edge;player.x=edge==='left'?-pad:edge==='right'?W+pad:W/2;player.y=edge==='top'?-pad:edge==='bottom'?H+pad:H/2;player.portalArrival=null;player.portalDeparture=null;transition.coreEnteredPortal=true;}else if(!transition.coreEnteredPortal){player.x=transition.startX+(transition.x-transition.startX)*ease;player.y=transition.startY+(transition.y-transition.startY)*ease;}
-  if(transition.elapsed>=transition.duration){
-   transition.hold+=dt;
-   if(transition.hold>=.12){portalTransition=null;enterPortal();last=performance.now();}
-  }
-  return;
- }
  updateDamageTexts(dt);if(state==='playing')updateCompanionCombat(dt);if(player?.dashMomentumTimer>0)player.dashMomentumTimer=Math.max(0,player.dashMomentumTimer-dt);if(player?.voidWeaponBloodTimer>0)player.voidWeaponBloodTimer=Math.max(0,player.voidWeaponBloodTimer-dt);if(player&&core&&state==='playing'&&(player.pulseAura||0)>0){const pulseRank=Math.min(8,Math.ceil(player.pulseAura/24));player.pulseTimer=(player.pulseTimer||0)-dt;if(player.pulseTimer<=0){player.pulseTimer=2.25;const radius=80+pulseRank*10,pulseDamage=player.damage*(.38+(pulseRank-1)*.10),pulseColor=core.color||'#72f6ff';skillFx.push({type:'pulseReactor',x:player.x,y:player.y,life:.48,max:.48,radius,color:pulseColor});burst(player.x,player.y,pulseColor,Math.min(18,7+pulseRank));for(const target of enemies){if(target.hp>0&&dist(player,target)<=radius+(target.r||0)){applyDamage(target,pulseDamage,pulseColor,true,'PULSE REACTOR');burst(target.x,target.y,pulseColor,3);}}if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&dist(player,blackHole)<=radius+(blackHole.r||0)){applyDamage(blackHole,pulseDamage,pulseColor,true,'PULSE REACTOR');burst(blackHole.x,blackHole.y,pulseColor,5);}}}
 // Nature Core: persistent companion AI. Drones orbit the player, support healing/buffs, and fire visible thorn bolts.
 if(core?.id==='nature'&&player&&state==='playing'){
@@ -6264,7 +6237,6 @@ if(player?.voidWeaponPassive==='verdant-covenant'&&core?.id==='nature'&&state===
 }
 advanceLightningArcs(dt);
 if(state==='collapse'){collapseAge+=dt;collapseTimer-=dt;if(blackHole){blackHole.spin+=dt*5;blackHole.r=Math.max(1,blackHole.r*(1-dt*.85));}for(const orb of xpDrops){orb.pulse+=dt*8;const dx=player.x-orb.x,dy=player.y-orb.y,d=Math.hypot(dx,dy)||1;const speed=360+Math.min(620,d*1.5);orb.x+=dx/d*speed*dt;orb.y+=dy/d*speed*dt;if(d<player.r+orb.r+8){sfx('xp');gainXP(orb.value);orb.life=0;burst(player.x,player.y,'#ff79b8',4)}}compactEffectsByLife(xpDrops);for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}compactEffectsByLife(particles);if(collapseTimer<=0&&(xpDrops.length===0||(currentWorld>=0&&[5,10,15,20].includes(room)))){environmentHazards=[];hazardSpawnTimer=3.5;hazardHitCooldown=0;const defeatedFinalBoss=!!blackHole?.isFinalBoss;let newlyAwardedMilestoneReward=null;if(currentWorld>=0&&[5,10,15,20].includes(room)){const milestoneReward=resolveVoidWeaponMilestoneReward(saveData,currentWorld,room);if(milestoneReward.awarded){saveData=milestoneReward.saveData;newlyAwardedMilestoneReward=milestoneReward.reward||null;persist();}}blackHole=null;const pendingDelivery=newlyAwardedMilestoneReward||(saveData.pendingVoidWeaponRewards||[]).find(item=>Number(item.worldId)===Number(currentWorld)&&Number(item.roomNumber)===Number(room));const continueAfterCollapse=()=>{if(levelUpsPending>0||coreEvolutionQueue.length){state='playing';pendingWorldComplete=defeatedFinalBoss;pendingPortalReveal=!defeatedFinalBoss;if(coreEvolutionQueue.length)showCoreEvolution();else showLevelUp()}else if(defeatedFinalBoss){completeWorld()}else showPortals()};if(pendingDelivery){pendingPortalReveal=false;pendingWorldComplete=false;showVoidWeaponDelivery(pendingDelivery,continueAfterCollapse)}else continueAfterCollapse()}return}
- if(state==='portal'){for(const gate of portals){gate.pulse+=dt;gate.age+=dt;}return;}
  if(state!=='playing')return;if(player?.roomEntry){const a=player.roomEntry;a.elapsed+=dt;const t=Math.min(1,a.elapsed/a.duration),e=t*t*(3-2*t);player.x=a.startX+(a.targetX-a.startX)*e;player.y=a.startY+(a.targetY-a.startY)*e;if(t>=1){player.x=a.targetX;player.y=a.targetY;player.roomEntry=null;}else{return;}}
  advanceRoomClock(dt);
  if(state!=='playing')return;
@@ -6452,7 +6424,7 @@ function frame(t){
  last=t;
  const active=shouldSimulate(state,roomTransition,ultimateCinematic);
  if(active){
-  if(!player?.routeFork){
+  if(!player?.routeFork||state==='portal'||state==='portalTransition'){
    combatVisuals.advance(dt,player,reducedMotion.matches);
    signatures.advance(dt);
   }
@@ -6517,7 +6489,7 @@ function reflowRoom(oldWidth,oldHeight){
   camera.x*=W/oldWidth;
   camera.y*=H/oldHeight;
  }
- const activeMaze=roomType==='lockdown'?keyMaze:null;
+ const activeMaze=roomType==='lockdown'&&!player?.routeFork?keyMaze:null;
  reflowArena(oldWidth,oldHeight,W,H,[
   [player,blackHole,roomObjective?.hazard,defenseShip,cargoRoute?.from,cargoRoute?.to,portalTransition,
    player?.roomEntry,movement.touch,movement.fire,movement.cursor,combatVisuals.ultimateCast],
@@ -6525,6 +6497,10 @@ function reflowRoom(oldWidth,oldHeight){
   bullets,lasers,lightningArcs,skillMissiles,skillFx,signatures.pool,combatVisuals.sparks,ultFx,featherTraps,elementalSummons,natureDrones,
   companionCombatState.projectiles,particles,damageTexts,dashTrails,xpDrops,stars
  ],activeMaze,player);
+ if(portals.length){
+  layoutRoutes(portals,W,H,player?.routeFork?.side??1);
+  movement.course=null;hoveredPortal=selectedPortal=null;
+ }
  combatVisuals.lastX=combatVisuals.lastY=null;
  if(activeMaze&&player?.roomEntry){
   player.roomEntry.targetX=activeMaze.start.x;

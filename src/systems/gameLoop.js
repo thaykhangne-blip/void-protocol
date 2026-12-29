@@ -45,8 +45,8 @@ function resolveDefeatedEnemies(){
 }
 
 function update(dt){
- if(state==='portal'&&player?.routeFork)return;
- if(state==='portalTransition'&&portalTransition?.route){updateRouteTransition(dt);return;}
+ if(state==='portal'){updatePortalFlight(dt);return;}
+ if(state==='portalTransition'&&portalTransition){updateRouteTransition(dt);return;}
 
  if(ultimateCinematic){
   // A basic attack or E fired just before Q must finish during the charge.
@@ -87,18 +87,6 @@ function update(dt){
   }else if(transition.phase==='in'&&transition.elapsed>=transition.fadeIn){roomTransition=null;}
   return;
  }
- if(state==='portalTransition'&&portalTransition&&player){
-  const transition=portalTransition;
-  transition.elapsed=Math.min(transition.duration,transition.elapsed+dt);
-  for(const portal of portals){portal.pulse=(portal.pulse||0)+dt;portal.age=(portal.age||0)+dt;}
-  const travel=Math.max(0,Math.min(1,transition.elapsed/transition.travelDuration)),ease=travel*travel*(3-2*travel);
-  if(!transition.coreEnteredPortal&&transition.elapsed>=transition.travelDuration){const edges=['top','bottom','left','right'],edge=edges[Math.floor(Math.random()*edges.length)],pad=(player.r||12)+24;player.portalEntryEdge=edge;player.x=edge==='left'?-pad:edge==='right'?W+pad:W/2;player.y=edge==='top'?-pad:edge==='bottom'?H+pad:H/2;player.portalArrival=null;player.portalDeparture=null;transition.coreEnteredPortal=true;}else if(!transition.coreEnteredPortal){player.x=transition.startX+(transition.x-transition.startX)*ease;player.y=transition.startY+(transition.y-transition.startY)*ease;}
-  if(transition.elapsed>=transition.duration){
-   transition.hold+=dt;
-   if(transition.hold>=.12){portalTransition=null;enterPortal();last=performance.now();}
-  }
-  return;
- }
  updateDamageTexts(dt);if(state==='playing')updateCompanionCombat(dt);if(player?.dashMomentumTimer>0)player.dashMomentumTimer=Math.max(0,player.dashMomentumTimer-dt);if(player?.voidWeaponBloodTimer>0)player.voidWeaponBloodTimer=Math.max(0,player.voidWeaponBloodTimer-dt);if(player&&core&&state==='playing'&&(player.pulseAura||0)>0){const pulseRank=Math.min(8,Math.ceil(player.pulseAura/24));player.pulseTimer=(player.pulseTimer||0)-dt;if(player.pulseTimer<=0){player.pulseTimer=2.25;const radius=80+pulseRank*10,pulseDamage=player.damage*(.38+(pulseRank-1)*.10),pulseColor=core.color||'#72f6ff';skillFx.push({type:'pulseReactor',x:player.x,y:player.y,life:.48,max:.48,radius,color:pulseColor});burst(player.x,player.y,pulseColor,Math.min(18,7+pulseRank));for(const target of enemies){if(target.hp>0&&dist(player,target)<=radius+(target.r||0)){applyDamage(target,pulseDamage,pulseColor,true,'PULSE REACTOR');burst(target.x,target.y,pulseColor,3);}}if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&dist(player,blackHole)<=radius+(blackHole.r||0)){applyDamage(blackHole,pulseDamage,pulseColor,true,'PULSE REACTOR');burst(blackHole.x,blackHole.y,pulseColor,5);}}}
 // Nature Core: persistent companion AI. Drones orbit the player, support healing/buffs, and fire visible thorn bolts.
 if(core?.id==='nature'&&player&&state==='playing'){
@@ -129,7 +117,6 @@ if(player?.voidWeaponPassive==='verdant-covenant'&&core?.id==='nature'&&state===
 }
 advanceLightningArcs(dt);
 if(state==='collapse'){collapseAge+=dt;collapseTimer-=dt;if(blackHole){blackHole.spin+=dt*5;blackHole.r=Math.max(1,blackHole.r*(1-dt*.85));}for(const orb of xpDrops){orb.pulse+=dt*8;const dx=player.x-orb.x,dy=player.y-orb.y,d=Math.hypot(dx,dy)||1;const speed=360+Math.min(620,d*1.5);orb.x+=dx/d*speed*dt;orb.y+=dy/d*speed*dt;if(d<player.r+orb.r+8){sfx('xp');gainXP(orb.value);orb.life=0;burst(player.x,player.y,'#ff79b8',4)}}compactEffectsByLife(xpDrops);for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}compactEffectsByLife(particles);if(collapseTimer<=0&&(xpDrops.length===0||(currentWorld>=0&&[5,10,15,20].includes(room)))){environmentHazards=[];hazardSpawnTimer=3.5;hazardHitCooldown=0;const defeatedFinalBoss=!!blackHole?.isFinalBoss;let newlyAwardedMilestoneReward=null;if(currentWorld>=0&&[5,10,15,20].includes(room)){const milestoneReward=resolveVoidWeaponMilestoneReward(saveData,currentWorld,room);if(milestoneReward.awarded){saveData=milestoneReward.saveData;newlyAwardedMilestoneReward=milestoneReward.reward||null;persist();}}blackHole=null;const pendingDelivery=newlyAwardedMilestoneReward||(saveData.pendingVoidWeaponRewards||[]).find(item=>Number(item.worldId)===Number(currentWorld)&&Number(item.roomNumber)===Number(room));const continueAfterCollapse=()=>{if(levelUpsPending>0||coreEvolutionQueue.length){state='playing';pendingWorldComplete=defeatedFinalBoss;pendingPortalReveal=!defeatedFinalBoss;if(coreEvolutionQueue.length)showCoreEvolution();else showLevelUp()}else if(defeatedFinalBoss){completeWorld()}else showPortals()};if(pendingDelivery){pendingPortalReveal=false;pendingWorldComplete=false;showVoidWeaponDelivery(pendingDelivery,continueAfterCollapse)}else continueAfterCollapse()}return}
- if(state==='portal'){for(const gate of portals){gate.pulse+=dt;gate.age+=dt;}return;}
  if(state!=='playing')return;if(player?.roomEntry){const a=player.roomEntry;a.elapsed+=dt;const t=Math.min(1,a.elapsed/a.duration),e=t*t*(3-2*t);player.x=a.startX+(a.targetX-a.startX)*e;player.y=a.startY+(a.targetY-a.startY)*e;if(t>=1){player.x=a.targetX;player.y=a.targetY;player.roomEntry=null;}else{return;}}
  advanceRoomClock(dt);
  if(state!=='playing')return;
@@ -317,7 +304,7 @@ function frame(t){
  last=t;
  const active=shouldSimulate(state,roomTransition,ultimateCinematic);
  if(active){
-  if(!player?.routeFork){
+  if(!player?.routeFork||state==='portal'||state==='portalTransition'){
    combatVisuals.advance(dt,player,reducedMotion.matches);
    signatures.advance(dt);
   }

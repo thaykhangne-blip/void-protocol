@@ -8,6 +8,7 @@ import * as rules from '../src/systems/survival.js';
 import {worlds} from '../src/data/worlds.js';
 import {fleetSlots,hostileLimit} from '../src/systems/sector.js';
 import {routeChoices} from '../src/systems/routes.js';
+import {createMovement,flyToPortal} from '../src/systems/controls.js';
 import {layoutRoutes} from '../src/systems/routeArt.js';
 import {drawSurvivalEvent,drawBossWarning} from '../src/systems/survivalArt.js';
 
@@ -507,7 +508,7 @@ test('a wave junction pauses, saves, and carries the same fleet into the chosen 
  const source=module=>readFileSync(new URL('../src/systems/'+module+'.js',import.meta.url),'utf8');
  const campaign=source('campaign');
  Object.assign(a,{c:{getAttribute:noop,setAttribute:noop},routeChoices,layoutRoutes,
-  roomType:'endless',roomObjective:{},roomTransition:null,portalTransition:null,
+  movement:createMovement(),flyToPortal,drill:null,roomType:'endless',roomObjective:{},roomTransition:null,portalTransition:null,
   reducedMotion:{matches:false},saveRunCheckpoint:()=>a.saveSurvival(),addShards:n=>a.shards+=n});
  runInNewContext([source('routeRun'),
   campaign.slice(campaign.indexOf('function finishPortalRoom('),campaign.indexOf('function finishPortalRoomNow(')),
@@ -535,10 +536,19 @@ test('a wave junction pauses, saves, and carries the same fleet into the chosen 
  assert.equal(a.state,'portal');
  assert.equal(a.portals[2].mission,route.mission);
  now+=9000;
- a.beginPortalTransition(a.portals[2]);
+ const dest=a.portals[2];
+ a.movement.course={gate:dest};
+ a.updatePortalFlight(.016);
+ assert.equal(a.state,'portal');
+ for(let n=0;n<250&&a.state==='portal';n++)a.updatePortalFlight(.016);
+ assert.equal(a.state,'portalTransition');
+ assert.equal(a.roomTime,30);
  a.updateRouteTransition(1);
  assert.equal(a.state,'playing');
  assert.equal(a.runState().wave,2);
+ assert.equal(a.player.x,dest.x);
+ assert.equal(a.player.y,dest.y);
+ assert.ok(a.player.inv>0);
  assert.equal(a.runState().event.kind,route.mission);
  assert.equal(a.enemies[0].hp,1);
  assert.equal(a.enemies[0].echoMarkUntil,now+1400);
