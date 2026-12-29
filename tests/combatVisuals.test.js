@@ -6,7 +6,7 @@ import {drawBleed,drawCrimsonImpact,drawBloodGuard} from '../src/systems/crimson
 import {drawFlashArc,drawShockCage} from '../src/systems/flashFx.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildAbilitySprites, drawAbilities, emberRadius } from '../src/systems/abilitySprites.js';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from '../src/systems/abilitySprites.js';
 import { cores } from '../src/data/cores.js';
 import { arenaCursor, CombatVisuals, maxImpacts, projectileCore } from '../src/systems/combatVisuals.js';
 
@@ -801,7 +801,7 @@ test('clear and pan affect the hit debris pool even after enemies are removed',(
 });
 
 test('Aether uses the core filmstrip for stasis, moving wells, Black Sun and implosion',()=>{
- const lens={width:2048,height:128},atlas={};
+ const lens={width:128*32,height:128},atlas={};
  const sprites=buildAbilitySprites(cores,atlas,lens);
  const {g,v,ops}=combatFixture();
  g.globalAlpha=1;
@@ -822,6 +822,11 @@ test('Aether uses the core filmstrip for stasis, moving wells, Black Sun and imp
  assert.ok(ops.some(([op,angle])=>op==='rotate'&&angle===Math.atan2(.6,.8)));
  Object.assign(field,{type:'aetherBlackSun',phase:null,capturedEnemies:new Set()});
  const sun=paint();
+ // The foreground shadow must sample the same frame as the disk behind it.
+ assert.equal(sun[2],128*coreSpriteFrame(lens,v.time*1.2));
+ ops.length=0;
+ drawSunFace(g,sprites.get('nova'),field,v);
+ assert.deepEqual(ops.find(([op])=>op==='drawImage'),sun);
  field.capturedEnemies.add('enemy');
  assert.ok(paint().at(-1)>sun.at(-1));
  assert.deepEqual(paint(true),paint(true));

@@ -1,5 +1,5 @@
 import {pink,gold,pearl,amber,star,hourglass} from './auralisLight.js?v=3';
-import {pinion} from './auralisCore.js?v=3';
+import {pinion} from './auralisCore.js?v=4';
 import {filament,shine} from './elementFx.js?v=2';
 
 const {cos,sin,PI}=Math;

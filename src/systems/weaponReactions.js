@@ -1,4 +1,4 @@
-import {dawnBurst} from './luminousFeather.js?v=2';
+import {dawnBurst} from './luminousFeather.js?v=3';
 import {shine,filament,plume,crystal,spectrum} from './elementFx.js?v=2';
 
 const {sin,cos,PI}=Math;
