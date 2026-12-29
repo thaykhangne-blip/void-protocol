@@ -395,7 +395,7 @@ html,body{width:100%!important;height:100%!important;min-height:0!important;marg
 }
 .dialogue-field-copy{
  position:relative;
- padding:16px var(--inset) 0;
+ padding:0 var(--inset);
  overflow:auto;
  overscroll-behavior:contain;
  scrollbar-width:thin;
@@ -408,7 +408,8 @@ html,body{width:100%!important;height:100%!important;min-height:0!important;marg
  gap:10px;
 }
 .dialogue-field-header{
- padding-bottom:11px;
+ flex:none;
+ padding:10px var(--inset);
  border-bottom:1px solid #ffffff24;
  font:11px/1.5 var(--display);
  letter-spacing:.5px;
@@ -460,19 +461,39 @@ html,body{width:100%!important;height:100%!important;min-height:0!important;marg
 }
 @container (max-width:300px){
  .dialogue-field-actions{display:grid;grid-template-columns:auto minmax(0,1fr)}
- .dialogue-field-message-row{flex-direction:column;align-items:flex-start}
- .dialogue-field-message-row .dialogue-field-line{width:100%}
 }
 
-/* v246: show the selected core avatar beside Explorer dialogue and inner thoughts. */
-.dialogue-field-message-row{display:flex;align-items:center;gap:clamp(9px,2vw,15px);min-width:0}
-.dialogue-field-core-avatar{position:relative;flex:0 0 66px;width:66px;height:66px;display:grid;place-items:center;overflow:hidden;border:1px solid color-mix(in srgb,var(--story-accent) 65%,#263651);border-radius:5px;background:radial-gradient(circle at center,color-mix(in srgb,var(--story-accent) 13%,#101629),#070b16 76%);box-shadow:inset 0 0 15px color-mix(in srgb,var(--story-accent) 8%,transparent),0 0 12px color-mix(in srgb,var(--story-accent) 12%,transparent)}
-.dialogue-field-core-avatar:after{content:"";position:absolute;inset:3px;border:1px solid color-mix(in srgb,var(--story-accent) 18%,transparent);pointer-events:none;border-radius:2px}
-.dialogue-field-core-avatar .orb-render{position:absolute;left:50%;top:50%;width:94px;height:94px;margin:0;transform:translate(-50%,-50%) scale(.66);transform-origin:center center;animation:orbHover 3s ease-in-out infinite}
 .orb-render.flash{--orb:#ffe875;--orb2:#fffbd0}
 .orb-render.nature{--orb:#70e58a;--orb2:#e1ffe7}
-.dialogue-field-message-row .dialogue-field-line{flex:1;min-width:0}
-@media(max-width:620px){.dialogue-field-core-avatar{flex-basis:54px;width:54px;height:54px}.dialogue-field-core-avatar .orb-render{transform:translate(-50%,-50%) scale(.55)}.dialogue-field-message-row{gap:8px}}
+
+/* A persistent pilot identity stays separate from the incoming speaker. */
+.dialogue-channel{margin-left:auto;display:grid;gap:3px;text-align:right;min-width:0}
+.dialogue-pilot{display:flex;align-items:center;gap:10px;color:var(--pilot-color)}
+.dialogue-field-core-avatar{
+ width:clamp(46px,8cqi,64px);aspect-ratio:1;flex:none;
+ border:1px solid color-mix(in srgb,currentColor 60%,#1b3650);
+ background:radial-gradient(circle,color-mix(in srgb,currentColor 18%,#071321),#060c18 78%);
+ box-shadow:inset 0 0 12px color-mix(in srgb,currentColor 12%,transparent);
+}
+/* The arena canvas uses absolute centering and a landscape aspect ratio. */
+#storyDialog .dialogue-field-core-avatar canvas{
+ position:static;transform:none;display:block;aspect-ratio:1;
+ width:100%!important;height:100%!important;pointer-events:none;
+}
+.dialogue-pilot-name{display:grid;gap:3px;font:12px/1.4 var(--display)}
+.dialogue-pilot-name small{font:10px/1.25 monospace;letter-spacing:1px;color:#a7bdd2}
+@container (max-width:520px){
+ .dialogue-field-header{padding-block:7px}
+ .dialogue-field-brand{display:none}
+ .dialogue-pilot{gap:6px}
+ .dialogue-pilot-name{font-size:10px}
+ .dialogue-field-room{font:10px/1.4 monospace}
+}
+@media(max-height:450px){
+ .dialogue-field-core-avatar{width:36px}
+ .dialogue-field-header{padding-block:4px}
+}
+
 
 /* v249: portal travel and fade transitions are rendered directly on the game canvas. */
 

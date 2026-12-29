@@ -248,7 +248,7 @@ function showStoryArchive(){
  const sceneCards=scenes.length?scenes.map(scene=>'<button type="button" class="story-archive-scene" data-replay-scene="'+esc(scene.id)+'" style="--story-accent:'+esc(scene.accent||'#72f6ff')+'"><small>'+esc(scene.chapter)+'</small><b>'+esc(scene.title)+'</b><span>REPLAY TRANSMISSION ↗</span></button>').join(''):'<p class="story-archive-empty">No briefings recovered yet. Start a campaign assignment to begin building the archive.</p>';
  const memoCards=memos.length?memos.map(memo=>'<article class="story-memo"><div class="story-memo-code">'+esc(memo.code)+' · INTERNAL</div><h3>'+esc(memo.title)+'</h3><p class="story-memo-summary">'+esc(memo.summary)+'</p><details><summary>OPEN DOCUMENT</summary><p>'+esc(memo.body)+'</p></details></article>').join(''):'<p class="story-archive-empty">Incident reports unlock after a world is cleared. V Corp assures you the missing paperwork is a feature.</p>';
  modal.innerHTML='<div class="eyebrow">RECOVERED RECORDS · ACCESS RESTRICTED</div><h2>V CORP STORY ARCHIVE</h2><section class="story-archive-section"><div class="story-archive-heading"><h3>WORLD INVESTIGATION</h3><span>PROGRESS</span></div><div class="story-archive-grid">'+worldsWithProgress.map(world=>'<article class="story-memo"><div class="story-memo-code">WORLD '+(world.index+1)+'</div><h3>'+esc(world.name)+'</h3><p class="story-memo-summary">'+world.recovered+' / '+world.total+' records recovered</p><p class="story-memo-summary">'+(world.recovered===world.total?'Investigation complete.':'Reach Room 10 for classified evidence; clear the world to recover remaining reports.')+'</p></article>').join('')+'</div></section><section class="story-archive-section"><div class="story-archive-heading"><h3>TRANSMISSIONS</h3><span>'+scenes.length+' / '+allStoryScenes.length+' RECOVERED</span></div><div class="story-archive-grid">'+sceneCards+'</div></section><section class="story-archive-section"><div class="story-archive-heading"><h3>INTERNAL MEMOS</h3><span>'+memos.length+' / '+corporateMemos.length+' RECOVERED</span></div><div class="story-memo-list">'+memoCards+'</div></section>';
- modal.querySelectorAll('[data-replay-scene]').forEach(button=>button.onclick=()=>{const scene=allStoryScenes.find(item=>item.id===button.dataset.replayScene);if(scene)narrative.replay(scene,showStoryArchive)});
+ modal.querySelectorAll('[data-replay-scene]').forEach(button=>button.onclick=()=>{const scene=allStoryScenes.find(item=>item.id===button.dataset.replayScene);if(scene)narrative.replay(withEvidence(scene,progress.recoveredFiles),showStoryArchive)});
  
  addUnifiedCodexTabs('story');
 }
@@ -503,20 +503,14 @@ function completeWorld(){
    showModal('WORLD CLEARED',w.name+' CONQUERED','All '+w.rooms+' rooms cleared. '+next.name+' unlocked. Your build resets when you enter a new world.',[{glyph:next.symbol,color:next.accent,title:'ENTER '+next.name,desc:'Start '+next.name+' · '+next.rooms+' rooms.',action:()=>{currentWorld=completedIndex+1;saveData.lastWorld=currentWorld;persist();run++;start()}},{glyph:'⌂',color:'#72f6ff',title:'CAMPAIGN MAP',desc:'Return to world select.',action:showWorldSelect}]);
   }else{
    state='worldcomplete';
-   showModal('CAMPAIGN COMPLETE','THE VOID IS QUIET','Campaign complete. V Corp has scheduled a meeting to congratulate itself on the incident response.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a world and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
+   showModal('CAMPAIGN COMPLETE','THE VOID IS QUIET','The breach is closed. The garden has handed the watch back to the crew. You can replay recovered calls in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a world and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
   }
  };
  const outro=worldOutroScenes[completedIndex];
  const showFinalEvidenceTransmission=()=>{
   if(completedIndex===3){
-   const progress=saveData.storyProgress||{seenScenes:[],recoveredFiles:[]};
-   const recovered=new Set(progress.recoveredFiles||[]);
-   const worldMemoCounts=[0,1,2,3].map(index=>corporateMemos.filter(memo=>memo.worldIndex===index&&recovered.has(memo.id)).length);
-   const allWorldsInvestigated=worldMemoCounts.every(count=>count>0);
-   campaignConvergenceScene.subtitle=allWorldsInvestigated
-    ?'All four investigations connected. The evidence chain is complete.'
-    :'The record is incomplete, but the pattern is clear. The remaining evidence stays in the archive.';
-   narrative.play(campaignConvergenceScene,{force:true,markSeen:true,onComplete:showWorldResult});
+   const finale=withEvidence(campaignConvergenceScene,saveData.storyProgress.recoveredFiles);
+   narrative.play(finale,{force:true,markSeen:true,onComplete:showWorldResult});
   }else if(campaignInterludes[completedIndex]){
    narrative.play(campaignInterludes[completedIndex],{force:true,markSeen:true,onComplete:showWorldResult});
   }else showWorldResult();

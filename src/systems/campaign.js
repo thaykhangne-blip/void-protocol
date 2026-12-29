@@ -4,8 +4,17 @@ window.portalInteractionActive=false;
 
 const narrative=createNarrativeSystem({
  dialog:$('storyDialog'),
- getCoreAvatar:id=>id==='nova'||id==='ember'?coreMedia.art?.get(id)?.preview:null,
- getProgress:()=>saveData.storyProgress,saveProgress:()=>persist(),getCoreId:()=>core?.id,
+ getProgress:()=>saveData.storyProgress,saveProgress:()=>persist(),
+ getPilot:record=>{
+  // Legacy replays may only have a checkpoint to identify their pilot.
+  const saved=saveData.campaignCheckpoint?.runState;
+  const recorded=cores.find(c=>c.id===record?.id);
+  const pilot=recorded||core||cores.find(c=>c.id===saved?.coreId);
+  if(!pilot)return null;
+  const tier=recorded?record.tier:evolutionTier(pilot.id,core?player:saved.player);
+  return {...pilot,tier:Math.max(0,Math.min(4,Math.trunc(tier)||0))};
+ },
+ paintPilot:(canvas,pilot,time)=>paintEvolution(canvas,coreMedia,pilot.id,pilot.tier,time,reducedMotion.matches),
  onStart:()=>{
   // Retire the selector or archive immediately so it cannot show through the briefing.
   $('overlay').classList.remove('closing');
@@ -326,9 +335,7 @@ function showPortals(){
  const dialogueScene=currentWorld>=0?inRunCommsScenes.find(scene=>scene.worldIndex===currentWorld&&scene.room===room):null;
  if(dialogueScene&&!roomDialogueShown.has(room)){
   roomDialogueShown.add(room);
-  const evidenceId=['log-ashen-safety','log-cryo-shutdown','log-verdant-vendor','log-event-core-memory'][currentWorld];
-  const hasEvidence=saveData.storyProgress.recoveredFiles.includes(evidenceId);
-  const sceneForPlay=room===18&&hasEvidence?{...dialogueScene,subtitle:'Recovered evidence has changed the shape of the transmission.',lines:[...dialogueScene.lines,{speaker:'THE CORE',role:'CROSS-REFERENCED RECORD',text:['The containment risk was recorded before deployment. They sent you anyway.','The shutdown request was rejected by every department. The crew paid for their indecision.','The procurement file confirms the savings depended on removing support. The system was left to fail alone.','I followed both preservation and deletion orders. They called the contradiction my malfunction.'][currentWorld]}]}:dialogueScene;
+  const sceneForPlay=withEvidence(dialogueScene,saveData.storyProgress.recoveredFiles);
   narrative.play(sceneForPlay,{force:true,markSeen:true,presentation:'field',onComplete:()=>showPortals()});return;
  }
  awardCoreCurrency();
