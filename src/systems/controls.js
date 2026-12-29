@@ -9,7 +9,7 @@ export function movementKey(code){
 
 export function createMovement(){
  const held=new Set();
- const input={x:0,y:0,headingX:1,headingY:0,touch:null,fire:null};
+ const input={x:0,y:0,headingX:1,headingY:0,touch:null,fire:null,cursor:null};
 
  function setDirection(x,y){
   const length=Math.hypot(x,y);
@@ -57,11 +57,14 @@ export function createMovement(){
  // A tap during cooldown aims exactly one volley. Holding updates the
  // direction of successive volleys without creating another fire timer.
  function pressFire(id,x,y){
+  input.cursor={x,y};
   input.fire={id,x,y,held:true,pending:true};
  }
 
  function aimAt(id,x,y){
-  if(!input.fire?.held||input.fire.id!==id)return;
+  if(input.fire?.held&&input.fire.id!==id)return;
+  input.cursor={x,y};
+  if(!input.fire?.held)return;
   input.fire.x=x;
   input.fire.y=y;
  }
@@ -85,6 +88,7 @@ export function createMovement(){
   held.clear();
   input.touch=null;
   input.fire=null;
+  input.cursor=null;
   setDirection(0,0);
   if(resetHeading){input.headingX=1;input.headingY=0;}
  }

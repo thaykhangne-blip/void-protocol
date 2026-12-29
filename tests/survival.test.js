@@ -6,7 +6,7 @@ import {activePrismSummons} from '../src/abilities/ultimateScaling.js';
 import * as rules from '../src/systems/survival.js';
 import {worlds} from '../src/data/worlds.js';
 import {fleetSlots,hostileLimit} from '../src/systems/sector.js';
-import {drawSurvivalEvent} from '../src/systems/survivalArt.js';
+import {drawSurvivalEvent,drawBossWarning} from '../src/systems/survivalArt.js';
 
 test('wave pressure rises past campaign length while density and speed stay bounded',()=>{
  assert.equal(rules.waveAt(29.99),1);
@@ -28,9 +28,9 @@ test('hull and damage accelerate even after pack size and projectile tempo plate
   assert.ok(next.batch>=p.batch&&next.batch<=6);
   assert.ok(next.interval<=p.interval&&next.interval>=.65);
   assert.ok(next.cap>=p.cap&&next.cap<=hostileLimit);
-  assert.ok(next.eliteChance>=p.eliteChance&&next.eliteChance<=.36);
-  assert.ok(next.interceptChance>=p.interceptChance&&next.interceptChance<=.65);
-  assert.ok(next.wardenHull>=p.wardenHull&&next.wardenHull<=24);
+  assert.ok(next.eliteChance>=p.eliteChance&&next.eliteChance<=.46);
+  assert.ok(next.interceptChance>=p.interceptChance&&next.interceptChance<=.8);
+  assert.ok(next.wardenHull>=p.wardenHull&&next.wardenHull<=30);
  }
  for(const key of ['hp','damage']){
   assert.ok(rules.pressure(240)[key]-rules.pressure(180)[key]>
@@ -65,10 +65,10 @@ test('a guaranteed market leads into a shuffled rotation with no adjacent stores
  const run=rules.newSurvival();
  assert.equal(rules.nextEncounter(run),'shop');
  for(let i=0;i<4;i++){
-  const events=Array.from({length:5},()=>rules.nextEncounter(run,()=>i/4));
-  assert.deepEqual(events.slice().sort(),['cache','relay','rush','shop','shop']);
-  assert.equal(events[1],'shop');
-  assert.equal(events[4],'shop');
+  const events=Array.from({length:10},()=>rules.nextEncounter(run,()=>i/4));
+  assert.deepEqual(events.slice().sort(),['bounty','cache','circuit','relay','ring','rush','shop','shop','shop','storm']);
+  assert.ok(['circuit','bounty','storm','ring'].includes(events[0]));
+  assert.deepEqual(events.flatMap((e,i)=>e==='shop'?[i]:[]),[2,5,9]);
  }
 });
 
@@ -216,14 +216,25 @@ test('enemies left over from Frenzy cannot delay the next Warden',()=>{
  assert.ok(a.enemies.length<=hostileLimit);
 });
 
-test('a full fleet can still receive a Warden without exceeding the sector budget',()=>{
+test('a saturated late fleet reserves room for a second boss, never a third',()=>{
  const a=arena();
+ a.runState().nextEvent=999;
  a.roomTime=420;
  for(let i=0;i<10;i++)a.tickSurvival(1);
- assert.equal(a.enemies.length,hostileLimit);
+ assert.equal(a.enemies.length,hostileLimit-1);
  assert.equal(a.enemies.filter(e=>e.isMiniBoss).length,1);
+ a.roomTime=450;
+ a.tickSurvival(.01);
+ assert.equal(a.enemies.length,hostileLimit);
+ assert.equal(a.enemies.filter(e=>e.isMiniBoss).length,2);
+ a.roomTime=610;
  for(let i=0;i<100;i++)a.tickSurvival(1);
  assert.equal(a.enemies.length,hostileLimit);
+ assert.equal(a.enemies.filter(e=>e.isMiniBoss).length,2);
+ a.enemies.splice(a.enemies.findIndex(e=>e.isMiniBoss),1);
+ a.tickSurvival(.01);
+ assert.equal(a.enemies.filter(e=>e.isMiniBoss).length,2);
+ assert.equal(a.runState().nextBoss,640);
 });
 
 test('all encounter markers draw finite coordinates with and without motion',()=>{
@@ -231,10 +242,12 @@ test('all encounter markers draw finite coordinates with and without motion',()=
  const ctx=new Proxy({globalAlpha:1},{get(obj,key){
   return obj[key]??((...args)=>operations.push([key,...args]));
  }});
- for(const kind of ['cache','relay','shop'])for(const reduced of [false,true]){
+ for(const kind of ['cache','relay','shop','circuit','ring','storm'])for(const reduced of [false,true]){
   operations.length=0;
-  drawSurvivalEvent(ctx,{kind,x:220,y:200,r:90,left:7,duration:15,held:2},{x:30,y:50},440,360,{time:5,reduced});
+  drawSurvivalEvent(ctx,{...rules.encounterRules(kind,7),x:220,y:200,r:90,left:7,duration:15,held:2,strikes:[{x:40,y:70,r:50,left:.5}]},{x:30,y:50},440,360,{time:5,reduced});
   assert.ok(operations.some(([op])=>op==='arc'));
+  drawBossWarning(ctx,{hp:60,maxHp:120,x:4,y:60,r:34,salvo:{angles:[0,1,2],left:.41}},{time:6,reduced});
+  assert.ok(operations.some(([op])=>op==='lineTo'));
   assert.ok(operations.flat().every(x=>typeof x!=='number'||Number.isFinite(x)));
   assert.equal(operations.filter(([op])=>op==='save').length,operations.filter(([op])=>op==='restore').length);
  }
@@ -268,4 +281,160 @@ test('resuming an old Survival slot preserves XP progress and migrates only once
   assert.ok(a.saveSurvival());
  }
  assert.equal(a.store.get('void_orb_save_v1'),'original campaign');
+});
+
+test('boss clock is independent of wave and pack timers, cycles three bosses, then accelerates',()=>{
+ const a=arena(),run=a.runState(),arrivals=[];
+ run.nextEvent=900;
+ for(const time of [45,105,165,210,255,300,330,360,390]){
+  a.roomTime=time-.01;
+  a.tickSurvival(.01);
+  assert.ok(!a.enemies.some(e=>e.isMiniBoss));
+  a.roomTime=time;
+  a.spawnTimer=10;
+  a.tickSurvival(.01);
+  const boss=a.enemies.find(e=>e.isBoss);
+  assert.ok(boss&&boss.isMiniBoss&&boss.r>24);
+  arrivals.push(boss.pattern);
+  assert.equal(run.nextBoss,time+rules.bossInterval(time));
+  a.enemies=[];
+ }
+ for(let i=0;i<arrivals.length;i+=3){
+  assert.deepEqual(arrivals.slice(i,i+3).sort(),['fan','fork','nova']);
+  if(i)assert.notEqual(arrivals[i],arrivals[i-1]);
+ }
+});
+
+test('a boss locks its warning lanes for 720 ms and gains shots below half hull',()=>{
+ for(const pattern of ['fan','fork','nova']){
+  let normal=0;
+  for(const hp of [100,45]){
+   const e={pattern,x:20,y:50,hp,maxHp:100,damage:15,r:34,cd:0},shots=[];
+   const v=rules.survivalVolley(15);
+   rules.advanceBoss(e,.1,v,.5,shots);
+   const angles=e.salvo.angles;
+   rules.advanceBoss(e,.71,v,1,shots);
+   assert.equal(shots.length,0);
+   rules.advanceBoss(e,.011,v,2,shots);
+   assert.equal(shots.length,angles.length);
+   assert.equal(e.salvo,null);
+   for(const [i,shot] of shots.entries()){
+    assert.ok(Math.abs(Math.cos(angles[i])*shot.vy-Math.sin(angles[i])*shot.vx)<1e-6);
+   }
+   if(hp===100)normal=shots.length;
+   else assert.ok(shots.length>normal);
+  }
+ }
+});
+
+test('all eight encounters get tougher with time, with bounded travel and warning windows',()=>{
+ const early=k=>rules.encounterRules(k,1),late=k=>rules.encounterRules(k,13);
+ for(const k of Object.keys(rules.eventNames)){
+  assert.deepEqual(late(k),rules.encounterRules(k,90));
+  assert.ok(late(k).duration>=8);
+ }
+ for(const k of ['shop','relay','cache','circuit','bounty'])assert.ok(late(k).duration<early(k).duration);
+ for(const k of ['relay','circuit','bounty'])assert.ok(late(k).goal>early(k).goal);
+ for(const k of ['storm','ring'])assert.ok(late(k).duration>early(k).duration);
+ assert.ok(late('rush').haste>early('rush').haste);
+ const relay=late('relay');
+ assert.equal(rules.updateEvent(relay,4,true),'active');
+ assert.equal(rules.updateEvent(relay,2,true),'secured');
+});
+
+test('a signal route moves after every capture and a checkpoint retains progress',()=>{
+ const a=arena();
+ a.runState().deck=['circuit'];
+ a.tickSurvival(.01);
+ for(let i=0;i<3;i++){
+  const event=a.runState().event;
+  assert.equal(event.count,i);
+  assert.equal(a.objectiveNodes[0],event);
+  assert.ok(a.dist(event,a.player)>event.r);
+  Object.assign(a.player,{x:event.x,y:event.y});
+  a.tickSurvival(.01);
+  assert.ok(a.saveSurvival());
+  a.startSurvival(true);
+ }
+ assert.equal(a.runState().event,null);
+ assert.equal(a.objectiveNodes.length,0);
+ assert.equal(a.runState().eventScore,400);
+ assert.equal(a.runState().events,1);
+ a.tickSurvival(.1);
+ assert.equal(a.runState().eventScore,400);
+});
+
+test('only kills within a bounty count, an expired bounty awards nothing',()=>{
+ const a=arena(),run=a.runState();
+ run.deck=['bounty','bounty'];
+ rules.creditKill(run,21,{});
+ a.tickSurvival(.01);
+ assert.equal(run.event.count,0);
+ a.tickSurvival(18);
+ assert.equal(run.eventScore,0);
+ a.openEncounter();
+ for(let i=0;i<8;i++)rules.creditKill(run,22+i,{});
+ a.tickSurvival(.01);
+ assert.equal(run.eventScore,500);
+ assert.equal(run.event,null);
+});
+
+test('starfall warns for a second, follows the sector and never stacks impact damage',()=>{
+ const event=rules.encounterRules('storm',13);
+ const player={x:200,y:100},dir={x:1,y:0};
+ let hits=0;
+ const advance=dt=>rules.advanceHazard(event,player,dir,dt,()=>hits++);
+ advance(1.5);
+ assert.equal(event.strikes.length,3);
+ player.x+=52;
+ advance(.99);
+ assert.equal(hits,0);
+ assert.equal(event.strikes[0].x,200);
+ advance(.02);
+ assert.equal(hits,1);
+ advance(.3);
+ assert.equal(event.strikes.length,3);
+ player.y-=180;
+ advance(1);
+ assert.equal(hits,1);
+});
+
+test('containment contracts and only damages pilots outside at pulse time',()=>{
+ const event={...rules.encounterRules('ring',13),x:0,y:0};
+ const pilot={x:242,y:0};
+ let hits=0;
+ const step=dt=>{
+  const outcome=rules.updateEvent(event,dt,false);
+  if(outcome==='active')rules.advanceHazard(event,pilot,{},dt,()=>hits++);
+  return outcome;
+ };
+ step(2.99);
+ assert.ok(event.r<210);
+ assert.equal(hits,0);
+ step(.02);
+ assert.equal(hits,1);
+ pilot.x=60;
+ for(let i=0;i<12;i++)step(1);
+ assert.ok(event.r<90);
+ assert.equal(hits,1);
+ assert.equal(step(1),'secured');
+});
+
+test('migrating a previous checkpoint preserves the current market and pending boss',()=>{
+ const a=arena();
+ a.tickSurvival(.1);
+ const run=a.runState();
+ delete run.nextBoss;
+ delete run.bossDeck;
+ run.bossPending=true;
+ assert.ok(a.saveSurvival());
+ a.startSurvival(true);
+ a.tickSurvival(.01);
+ assert.equal(a.runState().event.kind,'shop');
+ assert.equal(a.enemies.filter(e=>e.isBoss).length,1);
+ assert.ok(a.saveSurvival());
+ a.startSurvival(true);
+ a.tickSurvival(.01);
+ assert.equal(a.enemies.filter(e=>e.isBoss).length,1);
+ assert.equal(a.runState().nextBoss,a.roomTime+60);
 });

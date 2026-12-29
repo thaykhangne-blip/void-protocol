@@ -3758,6 +3758,14 @@ button.global-back-button { transition: opacity .18s ease; }
 .screen #roomHud.task-done{border-left-color:#71ffca!important}
 .screen #roomHud.task-done #roomObjective{color:#71ffca!important}
 .screen #taskMeter{height:4px;margin-top:8px;background:#233953;overflow:hidden}
+.screen #roomHud #bossStatus[hidden],.screen #bossStatus [hidden]{display:none}
+.screen #bossStatus{margin-top:6px;font:600 11px/1.4 var(--font-ui);letter-spacing:.035em}
+.screen #bossStatus :is(#bossOne,#bossTwo){
+ margin-top:4px;padding-bottom:4px;color:var(--boss-color);
+ background:linear-gradient(to right,var(--boss-color) var(--boss-health),#33273f var(--boss-health)) left bottom/100% 3px no-repeat
+}
+.screen #bossAlert{color:#ffbe90;margin-top:4px}
+@media(max-width:600px),(max-height:500px){.screen #bossStatus{font-size:9px}}
 .screen #taskMeter[hidden]{display:none!important}
 .screen #taskMeter i{display:block;height:100%;background:#67d5fc}
 .screen #roomHud.training #taskMeter i{background:#ffdd91}

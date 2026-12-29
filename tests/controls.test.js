@@ -169,3 +169,21 @@ test('manually aimed Aether volleys follow a held cursor and still fire into ope
  assert.ok(second.uy>.99);
  assert.equal(p.aetherBeamQueue.length,0);
 });
+
+test('mouse aim remains available for the target ring without firing on hover or release',()=>{
+ const m=createMovement();
+ m.aimAt(2,80,100);
+ assert.deepEqual(m.cursor,{x:80,y:100});
+ assert.equal(m.takeAim(),null);
+ m.pressFire(2,80,100);
+ m.aimAt(2,85,114);
+ assert.deepEqual(m.takeAim(),m.cursor);
+ m.releaseFire(2);
+ assert.equal(m.fire,null);
+ assert.deepEqual(m.cursor,{x:85,y:114});
+ m.aimAt(2,99,124);
+ assert.deepEqual(m.cursor,{x:99,y:124});
+ assert.equal(m.takeAim(),null);
+ m.clear();
+ assert.equal(m.cursor,null);
+});
