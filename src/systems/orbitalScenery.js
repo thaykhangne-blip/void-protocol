@@ -90,7 +90,7 @@ export function createOrbitalScenery(invalidate=()=>{}){
   cache.set(id,entry);
   const image=new Image();
   image.decoding='async';
-  image.src=new URL('../../assets/pixel/orbits/'+scene.name+'.webp'+(scene.shards?'?v=3':''),import.meta.url).href;
+  image.src=new URL('../../assets/pixel/orbits/'+scene.name+'.webp'+(scene.shards?'?v=4':''),import.meta.url).href;
   entry.ready=image.decode().then(()=>{
    if(image.naturalWidth!==atlas.width||image.naturalHeight!==atlas.height){
     throw new Error('Unexpected atlas dimensions');

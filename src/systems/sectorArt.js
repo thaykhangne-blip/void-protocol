@@ -1,7 +1,6 @@
 import {wrapSector} from './sector.js';
 
 const tau=Math.PI*2;
-const trails=['#ffaf56','#75eaff','#d391ff','#ff665c','#f7df79'];
 
 // Pale Terminus meteors have a solid, irregular body at the collision
 // centre. Only the incandescent wake follows velocity. Tumble independently.
@@ -55,43 +54,142 @@ function drawMeteor(g,h,comet,t,reduced){
  g.drawImage(meteor,-20,-20);
 }
 
-// Comet heads sit at (80,36) in their tiles. Keep that point on the
-// collision centre even while the wake changes length.
+// Local origin is always the collision centre. The heated material streams
+// backwards along -X while the solid body tumbles about its own axis.
+const mineralLight=['#ff7738','#92eaff','#acf86a','#df80ff'];
+function cinderWake(g,t){
+ // A curling outer flame, shorter tongues of fire and outward-cooling sparks.
+ for(let i=0;i<6;i++){
+  const width=15-i*2,length=88-7*i+6*Math.sin(i*3+t*10);
+  g.fillStyle=['#f72d1f48','#ff481f8c','#ff7421ba','#ffad28','#ffeb7a','#fff9c9'][i];
+  g.beginPath();
+  for(let j=0;j<=20;j++){
+   const u=Math.min(j,20-j)/10;
+   const wave=Math.sin(u*11-t*10+i*.8)*u*6;
+   const h=(j<10?1:-1)*(1-u)*width*(1+.21*Math.sin(t*14-j*2));
+   g.lineTo(-Math.round(length*u),Math.round(wave+h));
+  }
+  g.closePath();g.fill();
+ }
+ for(let i=0;i<19;i++){
+  const p=(t*1.52+i*.618)%1;
+  g.globalAlpha=1-p;
+  g.fillStyle=i%3?'#ff832f':'#ffed9a';
+  g.fillRect(-Math.round(12+85*p),Math.round(Math.cos(i*12.1)*(12+p*14)),2+i%5,1+i%2);
+ }
+}
+
+function iceWake(g,t){
+ // Staggered blades of ice break off into thin, angular splinters.
+ for(let i=-3;i<=3;i++){
+  const y=i*4.2,l=95-16*Math.abs(i)+6*Math.sin(t*5+i*2);
+  g.fillStyle=i===0?'#dffeff':i%2?'#89efffbd':'#338bff9e';
+  g.beginPath();g.moveTo(-3,y-4);g.lineTo(-l,y*1.27);
+  g.lineTo(-l*.36,y+2);g.lineTo(-6,y+5);g.closePath();g.fill();
+ }
+ for(let i=0;i<13;i++){
+  const p=(t*.96+i*.618)%1,x=-14-p*74,y=Math.sin(i*4.3)*(12+p*9);
+  g.globalAlpha=1-p*.92;
+  g.fillStyle=i%3?'#7bd7ff':'#ffffff';
+  g.beginPath();g.moveTo(x-7,y);g.lineTo(x,y-2.5);g.lineTo(x+3,y);
+  g.lineTo(x-1,y+2);g.closePath();g.fill();
+ }
+}
+
+function seedWake(g,t){
+ // Two twisting tendrils stream off the seed. The leaves ride the same waves.
+ for(const side of [-1,1]){
+  g.beginPath();
+  for(let i=0;i<=24;i++){
+   const u=i/24;
+   g.lineTo(-u*81,side*Math.sin(u*7.8-t*5)*11*(1-u*.5));
+  }
+  g.strokeStyle='#4dde8d50';g.lineWidth=8;g.stroke();
+  g.strokeStyle=side>0?'#9eff84':'#f9ffb5';g.lineWidth=1.65;g.stroke();
+ }
+ for(let i=0;i<19;i++){
+  const u=(i*.618+t*.93)%1,x=-11-u*76;
+  const y=i%2?Math.sin(i*6.7)*(11+u*13):Math.sin(-x*.096-t*5)*9*(i%4?-1:1);
+  g.globalAlpha=1-u*.86;
+  if(i%2){g.fillStyle='#ffef79';g.fillRect(x,y,2,2);continue;}
+  const dy=4*Math.cos(i+t*5);
+  g.fillStyle=i%4?'#ceff6f':'#4deda1';
+  g.beginPath();g.moveTo(x-5,y+dy);g.quadraticCurveTo(x-3,y-5,x+5,y-dy);
+  g.quadraticCurveTo(x+2,y+6,x-5,y+dy);g.fill();
+ }
+}
+
+function stormWake(g,t){
+ // A slow violet plasma stream with two smaller branching discharges.
+ const frame=Math.floor(t*11);
+ for(let i=-1;i<=1;i++){
+  g.beginPath();g.moveTo(-6,0);
+  for(let j=1;j<=11;j++){
+   const offset=Math.sin(frame*7+j*7.9+i*81)*4+Math.sin(frame*9-j*15.5)*3;
+   g.lineTo(-j*(i?6:8.5)+2*Math.sin(j*8),i*j*1.55+offset);
+  }
+  g.strokeStyle='#912aff64';g.lineWidth=i?4:11;g.stroke();
+  g.strokeStyle=i?'#d388ff':'#e19cff';g.lineWidth=i?1.1:4;g.stroke();
+  if(!i){g.strokeStyle='#fff1ff';g.lineWidth=1.5;g.stroke();}
+ }
+ for(let i=0;i<11;i++){
+  const p=(t*1.38+i*.618)%1;
+  g.globalAlpha=1-p;
+  g.fillStyle='#f5baff';g.fillRect(-12-74*p,Math.sin(i*14.1)*19,2,2);
+ }
+}
+
+// These highlights turn with the ore, unlike the velocity-aligned wakes.
+// Keep them within a few pixels of the rim so slow rocks never suggest a tail.
+function mineralHighlights(g,id,t){
+ for(let i=0;i<3;i++){
+  const p=(i*.37+t*.76)%1;
+  g.globalAlpha=Math.sin(p*Math.PI)*.92;
+  if(id===0){
+   // Cinders escape through the orange faults between plates.
+   g.fillStyle=i?'#ffcc57':'#fff4b4';
+   g.fillRect(-9+i*8,-3-i*3-p*13,2,2);
+  }else if(id===1){
+   const x=i*9-9,y=i===1?-14:-4,span=1+2*Math.sin(p*Math.PI);
+   g.fillStyle='#f4ffff';
+   g.fillRect(x-span,y,2*span,1);g.fillRect(x,y-span,1,2*span);
+  }else if(id===2){
+   g.fillStyle=i?'#ecff85':'#92ffab';
+   g.fillRect(-9+i*9+2*Math.cos(p*5),-9-p*10,2,2);
+  }else{
+   // A charge crawls between the two faces of the split geode.
+   g.fillStyle=i?'#f7adff':'#ffefff';
+   g.fillRect(-9+19*p,8-16*p+2*Math.sin(17*p+i),2,2);
+  }
+ }
+}
+
+const cometWakes=[cinderWake,iceWake,seedWake,stormWake];
+
 export function drawHazard(ctx,atlas,h,world,time,reduced){
- const comet=h.kind==='comet',index=Math.max(0,world)%trails.length;
- const phase=reduced?0:time*16+h.life;
- const radius=h.r;
+ const comet=h.kind==='comet',index=Math.max(0,world);
  ctx.save();
  ctx.translate(Math.round(h.x),Math.round(h.y));
+ ctx.imageSmoothingEnabled=false;
  if(index===4){
-  ctx.imageSmoothingEnabled=false;
   drawMeteor(ctx,h,comet,reduced?0:time,reduced);
   ctx.restore();return;
  }
- ctx.rotate(comet?Math.atan2(h.vy,h.vx):reduced?0:h.angle);
- ctx.imageSmoothingEnabled=false;
- if(comet&&!reduced){
-  ctx.fillStyle=trails[index];
-  for(let i=0;i<6;i++){
-   const t=wrapSector(phase*.13+i*.37,1);
-   ctx.globalAlpha=(1-t)*.86;
-   ctx.fillRect(-radius*(1.4+t*4),Math.round(Math.sin(i*35)*radius*(.55+t)),4,2);
-  }
-  ctx.globalAlpha=1;
+ const t=reduced?0:time+Math.abs(h.spin||0);
+ ctx.scale(h.r/18,h.r/18);
+ if(comet){
+  ctx.save();
+  ctx.rotate(Math.atan2(h.vy,h.vx));
+  cometWakes[index](ctx,t);
+  ctx.restore();
  }
+ ctx.rotate(reduced?0:h.angle);
  if(atlas){
-  if(comet){
-   const scale=radius*(1+.055*Math.sin(phase))/18;
-   ctx.drawImage(atlas,index*96,72,96,72,-80*scale,-2*radius,96*scale,4*radius);
-  }else{
-   const size=radius*2.5;
-   ctx.drawImage(atlas,index*96+12,0,72,72,-size/2,-size/2,size,size);
-  }
+  ctx.drawImage(atlas,index*96,comet?96:0,96,96,-21,-21,42,42);
+  if(!comet&&!reduced)mineralHighlights(ctx,index,t);
  }else{
-  ctx.fillStyle=comet?trails[index]:'#93a8c7';
-  if(comet)ctx.fillRect(-radius*3,-radius*.4,radius*3,radius*.8);
-  ctx.beginPath();ctx.arc(0,0,radius,0,tau);ctx.fill();
-  ctx.fillStyle='#fff';ctx.fillRect(-radius*.4,-radius*.45,radius*.6,radius*.4);
+  ctx.fillStyle=mineralLight[index];ctx.beginPath();ctx.arc(0,0,18,0,tau);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillRect(-7,-9,6,4);
  }
  ctx.restore();
 }

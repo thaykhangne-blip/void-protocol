@@ -4,12 +4,12 @@
 // Bind to disposable selector children. The modal itself is reused by every screen.
 function setupSelectorControls(prefix){
  const modal=$('modal'), track=$(prefix+'Track');
- const stage=modal.querySelector('.world-holo-stage');
+ const stage=modal.querySelector('.gallery-body');
  let wheelDelta=0, lastStep=-Infinity;
  function step(event){
   if(event.ctrlKey || Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
-  const description=event.target.closest('#coreHoloDescription');
-  if(description&&description.scrollHeight>description.clientHeight)return;
+  const body=event.target.closest('.gallery-body');
+  if(body&&body.scrollHeight>body.clientHeight+1)return;
   // Let short viewports scroll to the loadout and deploy button.
   if(modal.scrollHeight>modal.clientHeight+1 || $('overlay').scrollHeight>$('overlay').clientHeight+1)return;
   event.preventDefault();
@@ -76,7 +76,7 @@ function handleGameKey(e){
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
    e.preventDefault();
    $(prefix+(e.key==='ArrowRight'?'Next':'Prev')).click();
-   if(target?.matches('.world-holo-node,[data-holo-world]'))$(prefix+'Track').querySelector('.active')?.focus({preventScroll:true});
+   if(target?.matches('[data-holo-core],[data-holo-world]'))$(prefix+'Track').querySelector('.active')?.focus({preventScroll:true});
   }else if(e.key==='Enter'&&!target?.closest('button')&&!e.repeat){
    e.preventDefault();
    $(prefix+'Deploy').click();

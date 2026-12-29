@@ -1,0 +1,346 @@
+/* Only override the game's global modal frame and button chrome in this
+   layer. The gallery uses the same full-screen surface as the campaign map. */
+@layer coreGallery {
+ .screen>#overlay:has(.core-gallery){padding:0!important;overflow:hidden!important}
+ #overlay>#modal.core-gallery{
+  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;scrollbar-gutter:auto!important;
+  border:0!important;box-shadow:none!important;clip-path:none!important;
+  background:linear-gradient(105deg,#02081744 0%,#060e22a6 48%,#050d1df5 92%),
+   url('../../assets/pixel/star-chart.webp') center/cover no-repeat,#030915!important;
+ }
+ #modal.core-gallery::before,#modal.core-gallery::after,
+ #modal.core-gallery button::before,#modal.core-gallery button::after{display:none!important}
+ #modal.core-gallery button{
+  appearance:none;min-height:0!important;min-width:0!important;margin:0!important;
+  border:var(--stroke,0)!important;box-shadow:none!important;border-radius:var(--corners,0)!important;
+  background:var(--surface,transparent)!important;color:var(--ink-color,#edf4ff)!important;
+  clip-path:none!important;padding:var(--pad,0)!important;transform:none!important;
+ }
+ #modal.core-gallery :is(h2,h3,h4,p){padding:0!important;margin:0!important;text-shadow:none!important}
+ #modal.core-gallery canvas{
+  display:block;position:static!important;transform:none!important;aspect-ratio:1;
+  width:100%!important;height:100%!important;pointer-events:none;image-rendering:pixelated!important
+ }
+ #modal.core-gallery button:focus-visible{outline:2px solid #fff4cd!important;outline-offset:-2px}
+ #modal.core-gallery button:enabled:is(:hover,:focus-visible){filter:brightness(1.2)!important}
+}
+#modal.core-gallery{
+ container-type:size;text-align:left;
+ --glow:color-mix(in srgb,var(--core-accent) 32%,transparent);
+ --pale:color-mix(in srgb,var(--core-accent) 54%,white);
+}
+#modal.core-gallery .gallery-shell{
+ --edge:clamp(18px,4.2cqw,94px);
+ --gap:clamp(10px,2.25cqh,28px);
+ --label:clamp(12px,1.02cqw,18px);
+ --caption:clamp(11px,.96cqw,17px);
+ height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ color:#eff6ff;font:normal var(--label)/1.25 var(--font-ui);
+ background:radial-gradient(ellipse 40% 66% at 28% 40%,var(--glow),transparent 85%);
+}
+#overlay #modal.core-gallery button{
+ display:flex;align-items:center;justify-content:center;gap:6px;
+ cursor:pointer;letter-spacing:.025em;font:inherit;transition:filter .16s,background-color .16s;
+}
+#overlay #modal.core-gallery button:disabled{cursor:default;opacity:.76}
+#modal.core-gallery .gallery-header{
+ display:flex;align-items:center;gap:18px;
+ padding:clamp(12px,3.3cqh,38px) var(--edge) 0;
+}
+#overlay #modal.core-gallery #coreHoloBack{
+ --stroke:1px solid #92b3df66;--surface:#091931bf;
+ width:44px;height:42px;font:23px system-ui;
+}
+#overlay #modal.core-gallery .gallery-header h2{
+ font:normal clamp(20px,2cqw,34px)/1 var(--display)!important;
+ color:#f4f7ff;letter-spacing:.1em;
+}
+#modal.core-gallery .gallery-sector{
+ margin-left:auto;display:flex;align-items:center;gap:19px;
+ font:var(--label) var(--display);color:#aabedc;letter-spacing:.075em;
+}
+#modal.core-gallery .gallery-sector b{color:var(--pale);font-weight:400}
+#modal.core-gallery .gallery-sector b::before{
+ content:'';display:inline-block;width:.46em;height:.46em;background:currentColor;
+ transform:rotate(45deg);margin:0 13px 2px 0;
+}
+#modal.core-gallery .gallery-body{
+ display:grid;grid-template-columns:minmax(0,1fr) 46%;gap:4cqw;
+ padding:var(--gap) var(--edge) calc(var(--gap)*1.42);
+ overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;
+}
+#modal.core-gallery .gallery-hero{
+ display:grid;grid-template-rows:minmax(145px,1fr) auto;
+ text-align:center;min-width:0;align-self:stretch;
+}
+#modal.core-gallery .gallery-stage{
+ position:relative;display:grid;place-items:center;container-type:size;isolation:isolate;
+}
+#modal.core-gallery .gallery-orbits,#modal.core-gallery #coreHoloPlanet{
+ grid-area:1/1;aspect-ratio:1;display:grid;place-items:center;
+}
+#modal.core-gallery .gallery-orbits{
+ width:min(100cqh,84cqw);color:var(--pale);pointer-events:none;
+ background:radial-gradient(closest-side,var(--glow),transparent 95%);
+}
+#modal.core-gallery .gallery-orbits svg{width:100%;height:100%;overflow:visible}
+#modal.core-gallery #coreHoloPlanet{width:min(72cqh,60cqw);z-index:1}
+#modal.core-gallery #coreHoloGlyph{
+ display:grid;place-items:center;width:100%;height:100%;position:static;
+ color:var(--pale);font-size:42cqh;filter:drop-shadow(0 0 20px var(--glow));
+}
+@keyframes coreDialTurn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){
+ #modal.core-gallery .gallery-dial{animation:coreDialTurn 48s linear infinite}
+}
+#modal.core-gallery .gallery-identity{
+ display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1.2cqh,16px);
+ padding-bottom:1cqh;
+}
+#modal.core-gallery #coreHoloKicker{
+ display:flex;align-items:center;gap:16px;font:var(--label) var(--display);
+ color:var(--pale);letter-spacing:.18em;
+}
+#modal.core-gallery #coreHoloKicker::before,#modal.core-gallery #coreHoloKicker::after{
+ content:'';width:46px;height:1px;background:linear-gradient(to right,transparent,var(--core-accent));
+}
+#modal.core-gallery #coreHoloKicker::after{transform:rotate(180deg)}
+#overlay #modal.core-gallery #coreHoloName{
+ font:normal clamp(29px,min(4.5cqw,7cqh),80px)/1.07 var(--display)!important;
+ letter-spacing:.045em;color:white;
+}
+#overlay #modal.core-gallery #coreHoloDescription{
+ max-width:min(52ch,100%);font:normal clamp(14px,1.33cqw,23px)/1.43 var(--font-ui)!important;
+ min-height:2.86em;color:#d1deed;text-align:center;
+}
+#modal.core-gallery .gallery-inspector{
+ display:flex;flex-direction:column;justify-content:center;align-self:center;
+ gap:var(--gap);min-width:0;
+}
+#overlay #modal.core-gallery .gallery-inspector h4{
+ display:flex;align-items:center;gap:14px;text-align:left;color:var(--pale);
+ font:normal var(--label)/1 var(--display)!important;letter-spacing:.13em;
+}
+#modal.core-gallery .gallery-inspector h4::after{
+ content:'';flex:1;height:1px;background:linear-gradient(90deg,#b4cfe04d,transparent);
+}
+#modal.core-gallery .gallery-stats dl{
+ display:grid;grid-template-columns:repeat(3,1fr);row-gap:clamp(6px,1.6cqh,24px);
+ margin:clamp(8px,1.55cqh,18px) 0 0;
+}
+#modal.core-gallery .gallery-stats dl>div:not(:nth-child(3n + 1)){
+ border-left:1px solid #a1c8ed38;padding-left:2cqw
+}
+#modal.core-gallery dt{color:#a3b9d8;letter-spacing:.09em;font-size:var(--caption)}
+#modal.core-gallery dd{
+ margin:3px 0 0;color:white;font:normal clamp(16px,1.5cqw,28px)/1 var(--display);
+ text-transform:uppercase;
+}
+#modal.core-gallery #coreHoloElement{color:var(--pale)}
+#modal.core-gallery .gallery-strip{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1cqh,12px) 6px;
+}
+#modal.core-gallery .gallery-strip h4{grid-column:1/-1}
+#overlay #modal.core-gallery .gallery-strip button{
+ --icon-size:clamp(25px,min(3.05cqw,4.7cqh),54px);
+ --surface:linear-gradient(0deg,#a9c6ff0c,transparent);--pad:4px 0 5px;
+ flex-direction:column;gap:4px;height:auto;
+}
+#overlay #modal.core-gallery .gallery-strip button:is(:hover,:focus){
+ --surface:linear-gradient(0deg,var(--glow),transparent);
+}
+#overlay #modal.core-gallery .gallery-strip button small{
+ font:var(--caption)/1.15 var(--font-ui)!important;color:#d4e3f6;letter-spacing:0;
+}
+#modal.core-gallery .gallery-gear{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#overlay #modal.core-gallery .gallery-gear button{
+ --stroke:1px solid color-mix(in srgb,var(--gear) 25%,transparent);
+ --surface:linear-gradient(120deg,color-mix(in srgb,var(--gear) 9%,#091426),#0b182bcc);
+ --pad:clamp(8px,1.5cqh,20px) clamp(8px,1cqw,20px);
+ --icon-size:clamp(24px,2.5cqw,42px);
+ display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;
+ width:100%;height:100%;text-align:left;letter-spacing:0;
+}
+#modal.core-gallery .gear-glyph{grid-row:1/3;display:grid;place-items:center;align-self:center}
+#modal.core-gallery .gallery-gear small{
+ color:#a0b9d6;letter-spacing:.055em;font-size:var(--caption);line-height:1.08;
+}
+#modal.core-gallery .gallery-gear strong{
+ font:normal clamp(14px,1.17cqw,21px)/1.14 var(--font-ui);color:#f3f8ff;
+}
+#modal.core-gallery .gallery-gear em{
+ font:normal var(--caption)/1.15 var(--font-ui);color:#c1d1e9;grid-column:1/-1;
+}
+#modal.core-gallery .gear-action{
+ color:var(--gear);font:normal var(--caption)/1.18 var(--display);
+ grid-column:1/-1;margin-top:4px;
+}
+#overlay #modal.core-gallery #coreHoloDeploy{
+ --surface:linear-gradient(110deg,#fff7e1,var(--pale));--ink-color:#0c1729;
+ --pad:0 22px;justify-content:space-between;
+ height:clamp(44px,7.2cqh,78px);font:normal clamp(16px,1.5cqw,28px) var(--display);
+}
+#overlay #modal.core-gallery #coreHoloDeploy:disabled{--surface:#22334d;--ink-color:#d7e3f5}
+#modal.core-gallery #coreHoloDeploy span{font:25px system-ui}
+#modal.core-gallery .gallery-roster{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1cqw;
+ background:#061022e8;border-top:1px solid #a8ccf130;padding:0 var(--edge);
+}
+#overlay #modal.core-gallery .gallery-roster>button{
+ font:32px/1 system-ui;width:34px;height:44px;--ink-color:var(--pale);
+}
+#overlay #modal.core-gallery .gallery-roster>button:disabled{opacity:.3}
+#overlay #modal.core-gallery #coreHoloTrack{
+ display:flex;flex-wrap:nowrap;overflow:auto hidden;scrollbar-width:none;gap:4px;
+}
+#overlay #modal.core-gallery [data-holo-core]{
+ flex:1 0 max(76px,7cqw);position:relative;
+ height:clamp(74px,13.4cqh,155px);flex-direction:column;
+ --surface:linear-gradient(0deg,color-mix(in srgb,var(--tint) 12%,transparent),transparent 90%);
+}
+#modal.core-gallery [data-holo-core]>span:first-child{
+ width:clamp(35px,7cqh,93px);aspect-ratio:1;display:grid;place-items:center;
+ color:var(--tint);font-size:22px;
+}
+#modal.core-gallery [data-holo-core]>b{
+ font:normal var(--label) var(--display);letter-spacing:.06em;
+}
+#modal.core-gallery [data-holo-core]>.pixel-icon{
+ --icon-size:14px;position:absolute;right:6px;top:8px;
+}
+#modal.core-gallery [data-holo-core].locked canvas{filter:saturate(.32);opacity:.64}
+#overlay #modal.core-gallery [data-holo-core]:is(.active,:hover,:focus-visible){
+ --surface:linear-gradient(0deg,var(--glow),#ffffff03);
+ --ink-color:var(--pale);
+}
+#modal.core-gallery [data-holo-core].active>b::after{
+ content:'';position:absolute;bottom:0;left:5%;right:5%;height:3px;
+ background:var(--core-accent);box-shadow:0 0 14px var(--core-accent);
+}
+@container (max-width:1060px){
+ #modal.core-gallery .gallery-shell{--edge:2.8cqw}
+ #modal.core-gallery .gallery-body{grid-template-columns:minmax(0,1fr) 50%;gap:2.8cqw}
+ #overlay #modal.core-gallery .gallery-gear button{gap:3px 6px}
+ #modal.core-gallery .gallery-gear small{letter-spacing:0}
+ #modal.core-gallery .gallery-gear em{font-size:11px}
+ #modal.core-gallery .gallery-gear strong{font-size:13px}
+ #overlay #modal.core-gallery .gallery-strip button small{font-size:10px!important}
+ #overlay #modal.core-gallery #coreHoloName{font-size:clamp(26px,4.2cqw,42px)!important}
+}
+@container (max-height:670px){
+ #modal.core-gallery .gallery-shell{--gap:9px;--label:12px;--caption:11px}
+ #modal.core-gallery .gallery-header{padding-top:10px}
+ #overlay #modal.core-gallery #coreHoloBack{height:32px;width:36px;font-size:19px}
+ #modal.core-gallery .gallery-stats dl{row-gap:6px;margin-top:7px}
+ #modal.core-gallery dd{font-size:15px}
+ #overlay #modal.core-gallery .gallery-strip button{--pad:2px 0;--icon-size:25px;gap:2px}
+ #overlay #modal.core-gallery .gallery-gear button{--pad:7px;--icon-size:23px}
+ #overlay #modal.core-gallery #coreHoloDeploy{height:38px;font-size:16px}
+ #overlay #modal.core-gallery [data-holo-core]{height:66px;gap:3px}
+ #modal.core-gallery [data-holo-core]>span:first-child{width:35px}
+}
+@container ((max-width:789px) and (min-height:580px)) or (max-width:554px){
+ #modal.core-gallery .gallery-shell{
+  --edge:4.5cqw;--gap:clamp(9px,1.45cqh,18px);--caption:clamp(11px,2.6cqw,15px);
+  background:radial-gradient(ellipse 70% 34% at 50% 20%,var(--glow),transparent);
+ }
+ #modal.core-gallery .gallery-header{padding-top:var(--gap);gap:10px}
+ #overlay #modal.core-gallery .gallery-header h2{font-size:clamp(14px,4cqw,22px)!important;letter-spacing:.04em}
+ #overlay #modal.core-gallery #coreHoloBack{width:32px;height:32px;font-size:18px}
+ #modal.core-gallery .gallery-sector{flex-direction:column;align-items:flex-end;gap:2px;font-size:11px;letter-spacing:.025em}
+ #modal.core-gallery .gallery-sector b::before{display:none}
+ #modal.core-gallery .gallery-body{
+  display:flex;flex-direction:column;gap:var(--gap);padding:var(--gap) var(--edge);
+ }
+ #modal.core-gallery .gallery-hero{
+  flex:1 0 auto;grid-template-rows:minmax(clamp(136px,21cqh,340px),1fr) auto;
+ }
+ #modal.core-gallery .gallery-identity{gap:5px;padding-bottom:0}
+ #modal.core-gallery #coreHoloKicker{font-size:11px}
+ #overlay #modal.core-gallery #coreHoloName{font-size:clamp(24px,6.7cqw,38px)!important}
+ #overlay #modal.core-gallery #coreHoloDescription{font-size:13px!important;min-height:2.7em;line-height:1.32!important}
+ #modal.core-gallery .gallery-inspector{width:100%;gap:var(--gap)}
+ #modal.core-gallery .gallery-stats dl{margin-top:7px;row-gap:7px}
+ #modal.core-gallery dd{font-size:clamp(14px,3.55cqw,21px)}
+ #modal.core-gallery .gallery-strip{gap:5px 2px}
+ #overlay #modal.core-gallery .gallery-strip button{--icon-size:clamp(23px,3.1cqh,38px);--pad:1px 0 3px;gap:3px}
+ #modal.core-gallery .gallery-gear{gap:7px}
+ #overlay #modal.core-gallery .gallery-gear button{--icon-size:21px;--pad:8px}
+ #modal.core-gallery .gallery-gear small{font-size:10px}
+ #overlay #modal.core-gallery #coreHoloDeploy{height:42px;font-size:16px}
+ #modal.core-gallery .gallery-roster{padding:0 6px}
+ #overlay #modal.core-gallery .gallery-roster>button{width:28px}
+ #overlay #modal.core-gallery [data-holo-core]{height:clamp(66px,9cqh,108px);gap:3px;flex-basis:74px}
+ #modal.core-gallery [data-holo-core]>span:first-child{width:clamp(32px,4.8cqh,60px)}
+}
+@container (max-height:579px) or ((max-width:789px) and (max-height:725px)){
+ #modal.core-gallery .gallery-shell{--edge:2.7cqw;--gap:7px}
+ #modal.core-gallery .gallery-header{padding-top:6px;gap:10px}
+ #overlay #modal.core-gallery .gallery-header h2{font-size:15px!important}
+ #modal.core-gallery .gallery-sector{font-size:10px}
+ #modal.core-gallery .gallery-body{grid-template-columns:minmax(0,1fr) 54%;gap:2cqw;padding-block:7px}
+ #modal.core-gallery .gallery-hero{grid-template-rows:minmax(118px,1fr) auto}
+ #modal.core-gallery .gallery-inspector{gap:6px}
+ #modal.core-gallery .gallery-stats h4{display:none}
+ #modal.core-gallery .gallery-stats dl{margin:0;row-gap:4px}
+ #modal.core-gallery .gallery-strip{gap:3px}
+ #overlay #modal.core-gallery .gallery-strip button{--icon-size:21px;--pad:0 0 1px}
+ #overlay #modal.core-gallery .gallery-inspector h4{font-size:11px!important}
+ #overlay #modal.core-gallery .gallery-gear button{--pad:5px;gap:2px 5px;--icon-size:18px}
+ #modal.core-gallery .gallery-gear small{font-size:10px}
+ #modal.core-gallery .gear-action{margin-top:1px}
+ #overlay #modal.core-gallery [data-holo-core]{height:57px;flex-basis:70px;gap:1px}
+ #modal.core-gallery [data-holo-core]>span:first-child{width:30px}
+}
+@container (max-height:579px) and (min-width:555px){
+ #modal.core-gallery .gallery-body{align-items:start}
+ #modal.core-gallery .gallery-hero{
+  position:sticky;top:0;height:calc(100cqh - 115px);align-self:start;
+ }
+ #modal.core-gallery .gallery-inspector{align-self:start}
+ #modal.core-gallery .gallery-identity{gap:3px}
+ #overlay #modal.core-gallery #coreHoloName{font-size:clamp(20px,3.25cqw,31px)!important}
+ #overlay #modal.core-gallery #coreHoloDescription{font-size:12px!important;line-height:1.2!important}
+ #modal.core-gallery .gallery-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #modal.core-gallery .gallery-sector{gap:9px}
+ #overlay #modal.core-gallery .gallery-strip button small{font-size:9px!important}
+}
+/* On short landscape screens leave deployment accessible while the
+   player scrolls the equipment and ability descriptions. */
+@container (max-height:479px) and (min-width:555px){
+ #overlay #modal.core-gallery .gallery-header h2{font-size:14px!important}
+ #modal.core-gallery .gallery-sector{margin-right:calc(155px + 1.5cqw)}
+ #overlay #modal.core-gallery #coreHoloDeploy{
+  position:absolute;top:6px;right:var(--edge);height:32px;width:155px;
+  font-size:13px;--pad:0 10px;z-index:2;
+ }
+ #modal.core-gallery .gallery-inspector{align-self:safe center}
+ #modal.core-gallery .gallery-hero{height:calc(100cqh - 113px)}
+}
+@container (max-width:700px) and (max-height:479px){
+ #modal.core-gallery .gallery-sector{flex-direction:column;align-items:end;gap:2px}
+ #modal.core-gallery .gallery-sector b::before{display:none}
+ #overlay #modal.core-gallery .gallery-header h2{font-size:13px!important}
+ #overlay #modal.core-gallery .gallery-inspector h4{font-size:10px!important}
+}
+#overlay #modal.core-gallery #coreHoloDescription{text-wrap:balance}
+@container (max-height:479px) and (min-width:555px){
+ #overlay #modal.core-gallery #coreHoloDeploy{
+  white-space:nowrap;font-size:13px!important;letter-spacing:0;
+ }
+ #overlay #modal.core-gallery #coreHoloDeploy span{font-size:17px}
+}
+@container (max-height:650px) and (max-width:554px){
+ #modal.core-gallery .gallery-hero{
+  grid-template-columns:34% minmax(0,1fr);grid-template-rows:minmax(90px,1fr);
+  gap:7px;min-height:96px;
+ }
+ #modal.core-gallery .gallery-identity{align-self:center;gap:2px}
+ #modal.core-gallery #coreHoloKicker{font-size:10px;gap:6px}
+ #modal.core-gallery #coreHoloKicker::before,#modal.core-gallery #coreHoloKicker::after{width:14px}
+ #overlay #modal.core-gallery #coreHoloName{font-size:18px!important}
+ #overlay #modal.core-gallery #coreHoloDescription{font-size:11px!important;line-height:1.21!important}
+ #overlay #modal.core-gallery #coreHoloDeploy{height:34px;position:sticky;bottom:0;z-index:1}
+ #overlay #modal.core-gallery .gallery-strip button small{font-size:9px!important}
+}

@@ -1,9 +1,9 @@
 // Optional offline art tool. The game and its normal build use the checked-in WebPs.
 // Install the authoring dependency with npm install --no-save --package-lock=false @napi-rs/canvas@0.1.100
 import {createRequire} from 'node:module';
-import {writeFile,mkdir} from 'node:fs/promises';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {orbitalScenes,atlas,shardTiles,portraitSky} from '../src/systems/orbitalScenery.js';
-const {createCanvas}=createRequire(import.meta.url)('@napi-rs/canvas');
+const {createCanvas,loadImage}=createRequire(import.meta.url)('@napi-rs/canvas');
 
 const palettes={
  '-1':[[18,42,79],[30,92,117],'#5796b8','#255071'], // training yard
@@ -293,6 +293,26 @@ function moonShard(g,[left,top,size],index,random,id){
  g.putImageData(image,left,top);
 }
 
+// Integrate a few mineral outcrops into the distant belt. A cool shadow
+// and a grazing highlight keep them distinct from the live, bright hazards.
+function outcrop(g,minerals,[left,top,size],id,index){
+ const tile=createCanvas(size,size),layer=tile.getContext('2d');
+ layer.translate(size/2,size/2);
+ layer.rotate(index===1?-.38:.67);
+ layer.scale(index===1?1:-1,index===1?.87:.75);
+ const span=size*.88;
+ layer.drawImage(minerals,96*id,0,96,96,-span/2,-span/2,span,span);
+ const pixels=layer.getImageData(0,0,size,size),d=pixels.data;
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const k=4*(x+y*size);
+  const u=(x-y)/size*(index===1?-1:1);
+  const light=.095+.55*clamp(.36+u);
+  for(let c=0;c<3;c++)d[k+c]=d[k+c]*light+[4,7,19][c];
+ }
+ g.putImageData(pixels,left,top);
+}
+
+const minerals=await loadImage(await readFile(new URL('../assets/pixel/hazards.webp',import.meta.url)));
 const output=new URL('../assets/pixel/orbits/',import.meta.url);
 await mkdir(output,{recursive:true});
 for(const [key,{name,shards}] of Object.entries(orbitalScenes)){
@@ -307,6 +327,7 @@ for(const [key,{name,shards}] of Object.entries(orbitalScenes)){
   const rockRandom=generator(554944718+(id-4)*97);
   shardTiles.forEach((tile,i)=>{
    if(i===0&&id!==4)satellite(g,tile,id,rockRandom);
+   else if(id!==4&&(i===1||i===4))outcrop(g,minerals,tile,id,i);
    else moonShard(g,tile,i,rockRandom,id);
   });
  }else{

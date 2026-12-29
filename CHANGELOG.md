@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Core loadout and planetary debris
+
+- Compare all eight cores in a full-screen loadout. Preview evolution tiers, check base stats and abilities, and manage your weapon and companion before deploying.
+- Watch for molten rock on Ashen Reach, glacier ice on Cryo Archive, moss-covered debris on Verdant Ruin and violet geodes on Event Horizon. Their comets trail fire, splintering ice, leaves and lightning respectively.
+
 ## v0.7.3 — 2026-12-29 — Campaign star chart
 
 - Select a planet or the Hollow Sun directly on the campaign map. Follow the gold route to open sectors and inspect locked destinations to see how to reach them.
