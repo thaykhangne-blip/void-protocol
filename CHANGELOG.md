@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Auralis and Daybreak Waltz
+
+- Auralis now carries a rose crystal beneath a bright gold halo. Evolving adds a second halo and another fan of feathers.
+- Lumine fires winged darts that scatter feathers on impact. Daybreak Waltz opens two feather fans and wraps the core in a gold rim that recedes as the shield takes damage.
+- Radiant Finale has finer flight feathers, translucent pink tips and a softer glow.
+
 ## v0.7.3 — 2026-12-29 — Auralis wings
 
 - Radiant Finale unfolds layered, pink and ivory wings. The outer feathers trail the downstroke as the five Light Crystals launch. Reduced motion shows a steady pair of wings.

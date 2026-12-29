@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCrystalSprites,drawLightCrystals,drawFinaleCharge} from '../src/systems/auralisArt.js';
 import {buildAbilitySprites,drawAbilities} from '../src/systems/abilitySprites.js';
+import {drawDaybreakGuard,drawPrismFlight} from '../src/systems/daybreakFx.js';
 
 const sprites={drop:{},finale:{},tail:{}};
 const player=Object.freeze({x:300,y:200});
@@ -165,4 +166,42 @@ test('Finale scales the same pose for narrow arenas and holds still with reduced
  assert.equal(paths.length,0);
  v.ultimateCast=null;
  assert.equal(paint(),0);
+});
+
+function daybreakTrace(draw,data,reduced=false,time=1){
+ const ops=[];
+ const g=new Proxy({globalAlpha:1},{
+  get(target,key){
+   return target[key]??((...args)=>{
+    assert.ok(args.every(Number.isFinite),key);
+    ops.push([key,...args]);
+   });
+  }
+ });
+ draw(g,data,{reduced,time,glow(){ops.push(['glow']);}});
+ return ops;
+}
+
+test('Daybreak separates shield health from the lingering Prism Flight feathers',()=>{
+ const guard={skillShield:2,skillShieldMax:40,skillShieldHp:10,skillActive:1};
+ const arcs=p=>daybreakTrace(drawDaybreakGuard,p).filter(([k])=>k==='arc');
+ const [,rim,...orbits]=arcs(guard);
+ assert.equal(rim[5]-rim[4],Math.PI/2);
+ assert.equal(orbits.length,2);
+ assert.deepEqual(arcs({...guard,skillShieldHp:0}),orbits);
+ assert.deepEqual(arcs({...guard,skillShield:0}),orbits);
+ assert.deepEqual(daybreakTrace(drawDaybreakGuard,{...guard,skillShieldHp:0,skillActive:0}),[]);
+ assert.deepEqual(daybreakTrace(drawDaybreakGuard,guard,true,0),daybreakTrace(drawDaybreakGuard,guard,true,2));
+});
+
+test('Prism Flight connects the strike endpoints and keeps a single line in reduced motion',()=>{
+ const fx={x:60,y:50,tx:30,ty:90,life:.1,max:.2};
+ const beam=daybreakTrace(drawPrismFlight,fx,true);
+ assert.deepEqual(beam.find(([k])=>k==='translate'),['translate',60,50]);
+ assert.deepEqual(beam.find(([k])=>k==='rotate'),['rotate',Math.atan2(40,-30)]);
+ assert.deepEqual(beam.filter(([k])=>k==='lineTo'),[['lineTo',50,0]]);
+ assert.ok(!beam.some(([k])=>k==='glow'||k==='quadraticCurveTo'));
+ assert.ok(daybreakTrace(drawPrismFlight,fx).some(([k])=>k==='glow'));
+ assert.deepEqual(daybreakTrace(drawPrismFlight,{...fx,life:0}),[]);
+ assert.deepEqual(daybreakTrace(drawPrismFlight,{...fx,tx:60,ty:50}),[]);
 });

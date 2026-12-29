@@ -102,35 +102,10 @@ function garden(g,r,u,charge,large){
  }
 }
 
-// Sweep each primary separately, with a short delay from shoulder to tip.
-function wings(g,span,u,charge,large){
- for(let side=-1;side<=1;side+=2){
-  g.save();g.scale(side,1);
-  const lift=charge?-.5*ease(2*u):-.5+.94*ease(1.48*u);
-  for(let i=0;i<9;i++){
-   const k=i/8;
-   const a=lift+k*1.15-.65+.14*sin(5*u-3*k);
-   const x=span*(.065+.16*(1-k)),y=span*(-.12+.16*k);
-   const size=span*(.76-.48*k)*(charge?ease((u-.12*k)*3):1);
-   if(size<=0)continue;
-   const dx=size*cos(a),dy=size*sin(a);
-   g.beginPath();g.moveTo(x,y);
-   g.quadraticCurveTo(x+dx*.71,y+dy*.31,x+dx,y+dy);
-   g.quadraticCurveTo(x+dx*.66,y+dy*.48+size*.117,x,y);
-   g.fillStyle=i%2?'#ff8edb55':'#ffdfef77';g.fill();
-   g.beginPath();g.moveTo(x,y);
-   g.quadraticCurveTo(x+dx*.71,y+dy*.31,x+dx,y+dy);
-   filament(g,'#ff8fc6',1,'#ffebf9');
-   if(i%2===0)shine(g,x+dx,y+dy,large?3:2,'#ffe1a7');
-  }
-  g.restore();
- }
-}
-
 // The small atlas chips drift out of the growing structures. No large,
 // opaque center image covers the pilot during the charge.
 export function drawBloom(g,s,id,u,r,large,charge,v,stamp){
- const snow=id==='frost',vine=id==='nature';
+ const snow=id==='frost';
  const taper=charge?1-.82*ease((u-.79)/.21):1;
  const fade=charge?ease(3*u):clamp((1-u)*1.55);
  const radius=r*taper;
@@ -139,14 +114,13 @@ export function drawBloom(g,s,id,u,r,large,charge,v,stamp){
  g.save();g.globalAlpha*=fade;
  v.glow(g,id,0,0,size,size,.52);
  if(snow)snowflake(g,extent,u,charge,large);
- else if(vine)garden(g,radius,u,charge,large);
- else wings(g,extent*(large?1.14:1),u,charge,large);
+ else garden(g,radius,u,charge,large);
  const count=large?18:6;
  for(let i=0;i<count;i++){
   const k=charge?(u*1.35+i*.382)%1:clamp((u-.022*(i%6))*1.16);
   const d=radius*(charge?1.48-.93*k:.18+.82*ease(k));
-  const a=turn*i/count+u*(vine?1.5:snow?.48:-.85);
-  const x=d*cos(a),y=d*sin(a)+(snow?0:vine?-18*k:36*k*k);
+  const a=turn*i/count+u*(snow?.48:1.5);
+  const x=d*cos(a),y=d*sin(a)+(snow?0:-18*k);
   const len=(large?35:22)*(.66+.43*sin(i*9+3*u));
   const alpha=sin(PI*k);
   stamp(g,s,true,x,y,len,a+PI/2,alpha*.85);
