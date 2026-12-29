@@ -82,13 +82,13 @@ Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A
 
 ## Choosing the next encounter
 
-After a Campaign room or a 30-second Survival wave, portals gather light and open in sequence. Each ring becomes active when fully open. Fly closer or hover to inspect a route. Steer into the glowing ring to commit. Clicking or tapping a gate sets a course, and WASD lets you change direction mid-flight. Your choice changes the encounters at the next fork. A saved run keeps its current fork and any station purchases.
+After a Campaign room, portals gather light and open in sequence. Each ring becomes active when fully open. Fly closer or hover to inspect a route. Steer into the glowing ring to commit. Clicking or tapping a gate sets a course, and WASD lets you change direction mid-flight. Your choice changes the encounters at the next fork. A saved run keeps its current fork and any station purchases.
 
 - **Direct** starts the listed objective and pays a small shard bonus on clear.
 - **Stop** visits a station before the listed objective. Spend shards in the Void Market or Void Forge, repair 40% hull, trade a perk at the Perk Exchange, choose an upgrade at the Relic Lab, or collect energy or shards from an Anomaly.
 - **Surge** increases the reinforcement rate by 25% and pays a larger clear bonus.
 
-Inside a station, fly near a terminal to see its offer. Press **E** or **Enter** to use it. With a mouse or touch, select a terminal to approach, then select it again to interact. Trading a perk requires a second confirmation. Each Void Market visit rolls up to six random offers. Press **Q** or **R** or use the center terminal to reroll for free when other items are available. Purchases stay sold until the next visit. Resuming a save keeps the same offers. In the Forge and Perk Exchange, the same controls browse additional pages. Fly through the top exit whenever you are ready, even if you skip the service. Survival keeps the fleet and wave clock frozen until you return.
+Inside a station, fly near a terminal to see its offer. Press **E** or **Enter** to use it. With a mouse or touch, select a terminal to approach, then select it again to interact. Trading a perk requires a second confirmation. Each Void Market visit rolls up to six random offers. Press **Q** or **R** or use the center terminal to reroll for free when other items are available. Purchases stay sold until the next visit. Resuming a save keeps the same offers. In the Forge and Perk Exchange, the same controls browse additional pages. Fly through the top exit whenever you are ready, even if you skip the service.
 
 Campaign starts with simpler jobs. Later routes introduce two-sided ambushes, shrinking containment rings, falling debris, escorts, beacon captures, key mazes and shielded elites. Delivery counts and hold times increase with the threat tier. Before rooms 5, 10, 15 and 20, choose the Market or Repair Gate. Both lead to the named boss.
 
@@ -117,17 +117,17 @@ Choose **Survival** below Campaign to start an endless run with your unlocked co
 
 The Steel Basilisk arrives at **0:45**. Every other boss slot advances through the six titans, with the Cinder Seraph next at **2:45** if the previous bosses are cleared on time. The remaining slots rotate through the three other bosses. The gap between bosses starts at 60 seconds, drops to 45 seconds at 2:45 and reaches 30 seconds at 5:00. From 3:30, two bosses can fight together. The Dread Warden fires a fan, the Solar Tyrant fires a full circle and the Rift Reaper fires two angled volleys. Move out of the marked lanes before the shots launch. At half health, bosses fire faster and add more shots.
 
-Earn 10 points per second and chain kills within four seconds for up to double points. The first wave introduces a salvage cache. At each fork the clock stops, including boss arrivals. The enemies and projectiles on screen carry over when you enter the next wave. Your core reappears at the chosen gate with at least 1.25 seconds of protection. Survive the wave to earn the route bonus. Timed objectives get tougher every three waves through wave 13. Completed objectives and hazard events pay extra points as the difficulty rises.
+Earn 10 points per second and chain kills within four seconds for up to double points. The first Void Market opens at **0:22**. A shuffled rotation of timed events follows, with another market after every two or three objectives. Combat continues as the wave changes. Enemies, projectiles and active events carry over, and you earn 12 shards per wave cleared. Timed objectives get tougher every three waves through wave 13. Completed objectives and hazard events pay extra points as the difficulty rises.
 
 | Event | What to do |
 | --- | --- |
-| Void Market | Take the Market portal for a shopping stop before the next encounter. |
+| Void Market | Enter the gold ring within 14–18 seconds. Tap an offer or press **1–3** to buy perks or repair hull. Tap **↻** or press **R** to reroll unsold perks for free. |
 | Rescue Beacon | Hold the beacon for 4–6 seconds to recover hull, energy and shards. |
 | Salvage Drop | Reach the cache before it expires in 8–14 seconds to pull in loose XP. |
 | Frenzy | Chain kills for double points while faster packs rush in. |
 | Signal Run | Fly through 3–5 beacons in order. Follow the arrow to the next one. |
 | Bounty | Destroy 8–20 enemies before time runs out. |
-| Meteor Hunt | Meet the kill quota while dodging Starfall impacts. |
+| Meteor Hunt | Meet the kill quota while dodging Starfall impacts. Joins new rotations from wave 7. |
 | Starfall | Dodge the marked impact circles. Later barrages cover multiple escape routes. |
 | Containment | Get inside the contracting ring before each damage pulse. |
 
@@ -151,10 +151,11 @@ Move with **WASD** or drag on a touchscreen. In **Settings → Controls → Norm
 | E | Use the core skill |
 | Q | Cast the ultimate at 100 energy |
 | Space | Dash in the current or last movement direction |
-| WASD, click, tap or drag | Fly into an open portal after a room or wave |
+| WASD, click, tap or drag | Fly into an open portal after a Campaign room |
 | Esc or P | Pause or resume |
 | T | Toggle combat stats |
-| 1–3 | Pick the corresponding upgrade card |
+| 1–3 | Pick an upgrade card or buy an offer inside a Survival market |
+| R | Reroll unsold perks inside a Survival market |
 | Esc | Go back or cancel a confirmation |
 
 ## The mess V Corp made

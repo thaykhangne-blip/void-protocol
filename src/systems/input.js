@@ -123,9 +123,11 @@ function handleGameKey(e){
  }
  if(e.code==='KeyE'&&state==='paused'&&!e.repeat){useCoreSkill();return;}
  if(state!=='playing')return;
- if(survival&&/^[1-3]$/.test(e.key)&&canTrade(survival.event,player,ultimateCinematic)){
+ if(survival&&(e.code==='KeyR'||/^[1-3]$/.test(e.key))&&canTrade(survival.event,player,ultimateCinematic)){
   e.preventDefault();
-  if(!e.repeat)buySurvivalItem(Number(e.key)-1);
+  if(e.repeat)return;
+  if(e.code==='KeyR')rerollSurvivalMarket();
+  else buySurvivalItem(Number(e.key)-1);
   return;
  }
  if(movementKey(e.code)){

@@ -22,7 +22,7 @@ function saveSurvival(){
    shards,energy,kills,ultLevel,roomTime,spawnTimer,shootCd,dash,dashCooldown,enemies,enemyShots,
    bullets,lasers,xpDrops,elementalSummons,skillMissiles,skillFx,ultFx,featherTraps,remielleFeathersSpawnedThisRoom,
    environmentHazards,hazardSpawnTimer,hazardHitCooldown,companionCombatState,roomCombatStats,
-   ultimateCinematic,clock:survival.routeClock??performance.now()
+   ultimateCinematic,clock:performance.now()
   });
   return storeSurvival({...survivalData,checkpoint:{version:1,coreId:core.id,level,time:roomTime,
    score:survivalScore(survival,roomTime),payload}});
@@ -42,9 +42,6 @@ function startSurvival(resume=false){
  currentWorld=3;
  start(resume);
  if(!arena){
-  survival.routed=true;
-  survival.deck=['cache'];
-  survival.nextEvent=6;
   xpNext=survivalXPRequired(level);
   return;
  }
@@ -83,6 +80,23 @@ function startSurvival(resume=false){
   e.armor=sample.armor;
  }
  resumeSurvivalMarks(arena.clock);
+ // Portal-era runs stopped the event clock after a single encounter.
+ // Keep any live objective, purchases and fleet, then restart the rotation.
+ if(survival.routed||player.routeFork||player.route){
+  const fresh=newSurvival();
+  survival.deck=fresh.deck;
+  survival.nextEvent=Math.max(fresh.nextEvent,roomTime+7);
+  if(player.routeFork){
+   // A saved fork already paid its route bonus, but not the wave reward.
+   player.inv=Math.max(player.inv||0,1.25);
+   advanceSurvivalWave();
+  }
+  delete player.routeFork;
+  delete player.route;
+  delete player.lastMarketStock;
+  delete survival.routed;
+  delete survival.routeClock;
+ }
  locateSurvivalEvent();
  reflowRoom(arena.width,arena.height);
  saveAt=roomTime+12;
@@ -90,20 +104,17 @@ function startSurvival(resume=false){
  state='playing';
  $('phase').textContent='SURVIVAL';
  updateUI();last=performance.now();
- if(player.routeFork){restoreRouteFork();return;}
  if(coreEvolutionQueue.length)showCoreEvolution();
  else if(levelUpsPending)showLevelUp();
  else hideModal();
 }
 
-// These three debuffs store wall-clock deadlines. Freeze them alongside
-// the wave timer while a route or its station is open, including on reload.
+// Rebase wall-clock debuffs so time outside the game doesn't consume them.
 function resumeSurvivalMarks(clock){
  const now=performance.now();
  for(const e of enemies)for(const key of ['companionDeathMarkUntil','echoMarkUntil','flashUltVulnerabilityUntil']){
   if(e[key])e[key]=now+Math.max(0,e[key]-clock);
  }
- delete survival.routeClock;
 }
 
 function leaveSurvival(){
@@ -169,7 +180,8 @@ function locateSurvivalEvent(){
  objectiveNodes=event&&['shop','relay','cache','circuit','ring'].includes(event.kind)?[event]:[];
 }
 
-function openEncounter(kind=nextEncounter(survival)){
+function openEncounter(){
+ const kind=nextEncounter(survival);
  const event=encounterRules(kind,survival.wave);
  const point=kind==='ring'?player:eventPoint(player,W,H,rand(0,Math.PI*2));
  event.x=point.x;
@@ -188,6 +200,25 @@ function openEncounter(kind=nextEncounter(survival)){
 function canBuyRepair(){
  if(!player.vengeanceBloodConversion)return player.hp<player.maxHp;
  return (player.vengeanceShieldHp||0)+(player.vengeanceHealingShield||0)<1.5*player.maxHp;
+}
+
+function fieldMarketAlternatives(stock,perks){
+ return perks.filter(perk=>!stock.some(item=>item.title===perk.title)&&perkAvailable(perk));
+}
+
+function rerollSurvivalMarket(){
+ const event=survival?.event;
+ if(state!=='playing'||!canTrade(event,player,ultimateCinematic))return;
+ const slots=event.stock.filter(item=>!item.repair&&!item.sold);
+ if(!slots.length)return;
+ const picks=randomPerks(fieldMarketAlternatives(event.stock,levelPerks()),slots.length);
+ if(!picks.length)return;
+ // Keep prices, purchases and the repair slot fixed for this visit.
+ event.stock=event.stock.map(item=>{
+  if(item.repair||item.sold||!picks.length)return item;
+  return {...item,title:picks.pop().title};
+ });
+ sfx('ui');updateUI();saveSurvival();
 }
 
 function buySurvivalItem(index){
@@ -246,7 +277,7 @@ function tickEncounter(dt){
  }
  if(outcome==='secured')secureEncounter(event);
  survival.event=null;
- survival.nextEvent=survival.routed?Infinity:roomTime+rand(7,11)-(event.tier??0);
+ survival.nextEvent=roomTime+rand(7,11)-(event.tier??0);
  locateSurvivalEvent();
 }
 
@@ -304,7 +335,7 @@ function tickSurvival(dt){
  const capacity=Math.min(threat.cap+surge,slots-(2-active));
  const free=capacity-enemies.length;
  if(free>0)spawnSurvivalPack(Math.min(free,threat.batch),threat);
- spawnTimer=threat.interval*(kind==='rush'?.45:hunt?.65:1)*(player.route?.risk ? .8 : 1);
+ spawnTimer=threat.interval*(kind==='rush'?.45:hunt?.65:1);
 }
 
 function checkpointSurvivalOnHide(){

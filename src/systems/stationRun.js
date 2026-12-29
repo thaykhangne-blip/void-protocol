@@ -1,5 +1,4 @@
-// Station flight uses a separate set of coordinates, so the live Survival
-// fleet, its projectiles and the pilot's arrival point stay together.
+// Keep station movement independent of the pilot's campaign coordinates.
 function stationInventory(fork,service){
  switch(service){
   case 'shop':
@@ -179,7 +178,7 @@ function renderStation(){
  const time=reduced?0:combatVisuals.time;
  ctx.save();
  ctx.fillStyle='#040a1a';ctx.fillRect(0,0,W,H);
- scenery.draw(ctx,W,H,survival?'survival':world().id,p.x-W/2,p.y-H/2,time,reduced);
+ scenery.draw(ctx,W,H,world().id,p.x-W/2,p.y-H/2,time,reduced);
  drawSectorSky(ctx,W,H,world(),stars,p.x-W/2,p.y-H/2,time);
  drawStation(ctx,W,H,s,{shards,energy:Math.floor(energy),hp:Math.ceil(player.hp),maxHp:Math.ceil(player.maxHp),
   time,reduced,warp,touch:touchPrompts.matches,course:movement.course,claimed:player.routeFork.claimed},

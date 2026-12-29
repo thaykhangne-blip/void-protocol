@@ -44,11 +44,11 @@ import { fireCinderBarrage, guideCinderFireball } from './abilities/autoAttacks/
 import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectiles.js';
 import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=7';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=3';
-import {routeChoices,routeTier,threatNames,campaignRules} from './systems/routes.js?v=1';
-import {layoutStation,drawStation,stationDockAt,nearDock} from './systems/stationArt.js?v=2';
-import {layoutRoutes,drawRoutePortals,routeHit} from './systems/routeArt.js?v=3';
+import {routeChoices,routeTier,threatNames,campaignRules} from './systems/routes.js?v=2';
+import {layoutStation,drawStation,stationDockAt,nearDock} from './systems/stationArt.js?v=3';
+import {layoutRoutes,drawRoutePortals,routeHit} from './systems/routeArt.js?v=4';
 import {survivalKey,waveSeconds,shopSeconds,waveAt,clockText,survivalScore,eventNames,newSurvival,pressure,survivalVolley,creditKill,
- nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './systems/survival.js?v=8';
+ nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './systems/survival.js?v=9';
 import {drawSurvivalEvent,drawBossWarning} from './systems/survivalArt.js?v=4';
 import {createDrill,drills} from './systems/training.js?v=2';
 import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, grantVoidWeapon as grantVoidWeaponToSave, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=6';
@@ -124,6 +124,16 @@ let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing'
 const GAME_VERSION="0.7.3";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.7.3",
+    "date": "2026-12-30",
+    "title": "Continuous Survival",
+    "changes": [
+      "Survival waves now flow straight into the next wave. Timed objectives, hazards and bosses continue during combat. Meteor Hunt joins the rotation from wave 7.",
+      "The first Void Market opens at 22 seconds. Enter its gold ring and tap an offer or press 1–3 to buy. Tap the reroll button or press R to refresh unsold perks for free.",
+      "Survival saves at a portal or station resume in the arena with purchases intact. Campaign routes are unchanged."
+    ]
+  },
   {
     "version": "0.7.3",
     "date": "2026-12-30",
@@ -212,16 +222,6 @@ const PATCH_NOTES = [
       "Fly through streams of moon fragments and pale gold dust, face three gilded sentinels and destroy the planet-sized Hollow Sun. Watch the yellow lanes before its twin jets sweep across the arena.",
       "Follow the crew home through 12 new transmissions and two recovered records. Pale Terminus has its own soundtrack and four milestone rewards.",
       "Auralis now casts a consistent rose and ivory glow across her shots, signature feathers, Daybreak shield and Finale crystals. The light stays with the crystals as they launch and land."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Faster sector entry",
-    "changes": [
-      "Campaign, Training and Survival load their scenery from compact WebP files. Changing screen size reuses the artwork.",
-      "World selection opens the core loadout as soon as the scenery is ready. Slow downloads can finish in the background.",
-      "The nebula, station and city still move in layers. The station signal, weather and drifting stars remain animated."
     ]
   }
 ];
@@ -1564,7 +1564,7 @@ function saveSurvival(){
    shards,energy,kills,ultLevel,roomTime,spawnTimer,shootCd,dash,dashCooldown,enemies,enemyShots,
    bullets,lasers,xpDrops,elementalSummons,skillMissiles,skillFx,ultFx,featherTraps,remielleFeathersSpawnedThisRoom,
    environmentHazards,hazardSpawnTimer,hazardHitCooldown,companionCombatState,roomCombatStats,
-   ultimateCinematic,clock:survival.routeClock??performance.now()
+   ultimateCinematic,clock:performance.now()
   });
   return storeSurvival({...survivalData,checkpoint:{version:1,coreId:core.id,level,time:roomTime,
    score:survivalScore(survival,roomTime),payload}});
@@ -1584,9 +1584,6 @@ function startSurvival(resume=false){
  currentWorld=3;
  start(resume);
  if(!arena){
-  survival.routed=true;
-  survival.deck=['cache'];
-  survival.nextEvent=6;
   xpNext=survivalXPRequired(level);
   return;
  }
@@ -1625,6 +1622,23 @@ function startSurvival(resume=false){
   e.armor=sample.armor;
  }
  resumeSurvivalMarks(arena.clock);
+ // Portal-era runs stopped the event clock after a single encounter.
+ // Keep any live objective, purchases and fleet, then restart the rotation.
+ if(survival.routed||player.routeFork||player.route){
+  const fresh=newSurvival();
+  survival.deck=fresh.deck;
+  survival.nextEvent=Math.max(fresh.nextEvent,roomTime+7);
+  if(player.routeFork){
+   // A saved fork already paid its route bonus, but not the wave reward.
+   player.inv=Math.max(player.inv||0,1.25);
+   advanceSurvivalWave();
+  }
+  delete player.routeFork;
+  delete player.route;
+  delete player.lastMarketStock;
+  delete survival.routed;
+  delete survival.routeClock;
+ }
  locateSurvivalEvent();
  reflowRoom(arena.width,arena.height);
  saveAt=roomTime+12;
@@ -1632,20 +1646,17 @@ function startSurvival(resume=false){
  state='playing';
  $('phase').textContent='SURVIVAL';
  updateUI();last=performance.now();
- if(player.routeFork){restoreRouteFork();return;}
  if(coreEvolutionQueue.length)showCoreEvolution();
  else if(levelUpsPending)showLevelUp();
  else hideModal();
 }
 
-// These three debuffs store wall-clock deadlines. Freeze them alongside
-// the wave timer while a route or its station is open, including on reload.
+// Rebase wall-clock debuffs so time outside the game doesn't consume them.
 function resumeSurvivalMarks(clock){
  const now=performance.now();
  for(const e of enemies)for(const key of ['companionDeathMarkUntil','echoMarkUntil','flashUltVulnerabilityUntil']){
   if(e[key])e[key]=now+Math.max(0,e[key]-clock);
  }
- delete survival.routeClock;
 }
 
 function leaveSurvival(){
@@ -1711,7 +1722,8 @@ function locateSurvivalEvent(){
  objectiveNodes=event&&['shop','relay','cache','circuit','ring'].includes(event.kind)?[event]:[];
 }
 
-function openEncounter(kind=nextEncounter(survival)){
+function openEncounter(){
+ const kind=nextEncounter(survival);
  const event=encounterRules(kind,survival.wave);
  const point=kind==='ring'?player:eventPoint(player,W,H,rand(0,Math.PI*2));
  event.x=point.x;
@@ -1730,6 +1742,25 @@ function openEncounter(kind=nextEncounter(survival)){
 function canBuyRepair(){
  if(!player.vengeanceBloodConversion)return player.hp<player.maxHp;
  return (player.vengeanceShieldHp||0)+(player.vengeanceHealingShield||0)<1.5*player.maxHp;
+}
+
+function fieldMarketAlternatives(stock,perks){
+ return perks.filter(perk=>!stock.some(item=>item.title===perk.title)&&perkAvailable(perk));
+}
+
+function rerollSurvivalMarket(){
+ const event=survival?.event;
+ if(state!=='playing'||!canTrade(event,player,ultimateCinematic))return;
+ const slots=event.stock.filter(item=>!item.repair&&!item.sold);
+ if(!slots.length)return;
+ const picks=randomPerks(fieldMarketAlternatives(event.stock,levelPerks()),slots.length);
+ if(!picks.length)return;
+ // Keep prices, purchases and the repair slot fixed for this visit.
+ event.stock=event.stock.map(item=>{
+  if(item.repair||item.sold||!picks.length)return item;
+  return {...item,title:picks.pop().title};
+ });
+ sfx('ui');updateUI();saveSurvival();
 }
 
 function buySurvivalItem(index){
@@ -1788,7 +1819,7 @@ function tickEncounter(dt){
  }
  if(outcome==='secured')secureEncounter(event);
  survival.event=null;
- survival.nextEvent=survival.routed?Infinity:roomTime+rand(7,11)-(event.tier??0);
+ survival.nextEvent=roomTime+rand(7,11)-(event.tier??0);
  locateSurvivalEvent();
 }
 
@@ -1846,7 +1877,7 @@ function tickSurvival(dt){
  const capacity=Math.min(threat.cap+surge,slots-(2-active));
  const free=capacity-enemies.length;
  if(free>0)spawnSurvivalPack(Math.min(free,threat.batch),threat);
- spawnTimer=threat.interval*(kind==='rush'?.45:hunt?.65:1)*(player.route?.risk ? .8 : 1);
+ spawnTimer=threat.interval*(kind==='rush'?.45:hunt?.65:1);
 }
 
 function checkpointSurvivalOnHide(){
@@ -1881,7 +1912,7 @@ function showSurvivalMenu(error=''){
   <div class="endless-rules">
    <p>${icon('attack','⚔')}<span><b>Hold out against the horde.</b> Waves intensify every 30s. The first boss arrives at 45s. Dodge the marked firing lanes.</span></p>
    <p>${icon('star','✦')}<span>Earn 10 points per second. Chain kills within 4 seconds for up to 2× points. Collect XP for perks and tackle timed events for bonus points.</span></p>
-   <p>${icon('shop','▣')}<span>Fly into a portal between waves. Combat pauses while you choose, shop or repair. Surviving enemies carry over.</span></p>
+   <p>${icon('shop','▣')}<span>Combat continues between waves. Enter the gold market ring to buy perks or repairs. Tap an offer or press 1–3. R rerolls unsold perks for free.</span></p>
   </div>
   ${error?'<p role="alert">'+error+'</p>':''}
   <div class="endless-actions">
@@ -1949,9 +1980,9 @@ function renderSurvivalHud(){
  const run=survival,event=run.event;
  const points=metricFormat.format(survivalScore(run,roomTime));
  const chain=roomTime<run.comboUntil&&run.combo>1?' · '+run.combo+' CHAIN':'';
- setHudText(hud.roomTitle,'WAVE '+run.wave+'  ·  '+clockText(roomTime)+(player.route?.risk?'  ·  SURGE':''));
+ setHudText(hud.roomTitle,'WAVE '+run.wave+'  ·  '+clockText(roomTime));
  setHudText(hud.roomDetails,points+' PTS · '+kills+' KILLS'+chain);
- let text='Next portal in '+Math.ceil(waveSeconds*run.wave-roomTime)+'s';
+ let text='Next wave in '+Math.ceil(waveSeconds*run.wave-roomTime)+'s';
  if(event)text=encounterLabel(event)+' · '+Math.ceil(event.left)+'s';
  if(!event&&run.notice?.until>roomTime)text=run.notice.text;
  if(!survivalSaved)text='Save unavailable';
@@ -1968,8 +1999,8 @@ function renderFieldMarket(playing){
   displayedMarket=null;
   return;
  }
- if(displayedMarket!==event||marketBuildSize!==build.length){
-  displayedMarket=event;marketBuildSize=build.length;
+ if(displayedMarket!==event.stock||marketBuildSize!==build.length){
+  displayedMarket=event.stock;marketBuildSize=build.length;
   const perks=levelPerks();
   panel.replaceChildren();
   event.stock.forEach((item,i)=>{
@@ -1985,6 +2016,16 @@ function renderFieldMarket(playing){
    button.onclick=()=>buySurvivalItem(i);
    panel.append(button);
   });
+  const reroll=document.createElement('button');
+  reroll.type='button';
+  reroll.className='field-reroll';
+  reroll.title='Reroll unsold perks for free (R)';
+  reroll.setAttribute('aria-label',reroll.title);
+  reroll.setAttribute('aria-keyshortcuts','R');
+  reroll.innerHTML='<kbd>R</kbd>↻';
+  reroll.disabled=!event.stock.some(item=>!item.sold&&!item.repair)||!fieldMarketAlternatives(event.stock,perks).length;
+  reroll.onclick=rerollSurvivalMarket;
+  panel.append(reroll);
  }
  panel.hidden=false;
  for(let i=0;i<event.stock.length;i++){
@@ -2271,7 +2312,7 @@ function spawnMiniBoss(){
 
 function finishPortalRoom(){
  if(roomTransition||portalTransition)return;
- if(survival){if(player.routeFork)commitRoute();return;}
+ if(survival)return;
  roomTransition={phase:'out',elapsed:0,fadeOut:.22,fadeIn:.38,callback:finishPortalRoomNow};
  state='roomTransition';hideModal();return;
 }
@@ -2356,28 +2397,18 @@ const arenaLabel=c.getAttribute('aria-label');
 
 function advanceRoomClock(dt){
  roomTime+=dt;
- if(survival&&roomTime>=survival.wave*waveSeconds){
-  roomTime=survival.wave*waveSeconds;
-  openRouteFork();
-  return;
- }
  if(roomObjective.hazard)tickRoomHazard(dt);
 }
 
 function openRouteFork(){
- if(player.routeFork)return;
- const step=1+(survival?survival.wave:room);
- const boss=survival?null:step===world().rooms?world().boss:
+ if(survival||player.routeFork)return;
+ const step=room+1;
+ const boss=step===world().rooms?world().boss:
   [5,10,15].includes(step)?campaignBossName(step):null;
- const gates=routeChoices({step,world:survival?0:currentWorld,endless:!!survival,
-  previous:player.route??{mission:survival?.event?.kind||(survival?.routed?'cache':roomType)},
+ const gates=routeChoices({step,world:currentWorld,previous:player.route??{mission:roomType},
   boss,hasPerks:build.length>0,canForge:()=>forgeOptions().length>0});
  player.routeFork={step,gates,boss,side:player.y>=H/2?-1:1};
  if(player.route?.bonus)addShards(player.route.bonus);
- if(survival){
-  survival.event=null;
-  locateSurvivalEvent();
- }
  restoreRouteFork();
  saveRunCheckpoint();
 }
@@ -2386,7 +2417,6 @@ function restoreRouteFork(){
  const fork=player.routeFork;
  movement.clear(true);
  last=performance.now();
- if(survival)survival.routeClock=last;
  if(fork.choice!=null){
   if(fork.gates[fork.choice].service)visitRouteStop(fork);
   else finishPortalRoom();
@@ -2396,7 +2426,7 @@ function restoreRouteFork(){
  portals=fork.gates.map(gate=>({...gate,type:'route'}));
  fork.side??=player.y>=H/2?-1:1;
  layoutRoutes(portals,W,H,fork.side);
- if(!survival)blackHole=null;
+ blackHole=null;
  selectedPortal=hoveredPortal=null;
  c.setAttribute('aria-label','Fly into a portal with WASD, click or tap. '+portals.map((g,i)=>
   (i+1)+' from left. '+g.label+'. '+g.benefit+'. '+(g.service?g.destination+'. ':'')+g.desc).join('. '));
@@ -2449,21 +2479,8 @@ function commitRoute(){
  if(fork.bay?.stock)player.lastMarketStock=fork.bay.stock;
  player.route=fork.gates[fork.choice];
  delete player.routeFork;
- if(!survival){
-  player.portalEntryEdge=['left','top','right'][fork.choice];
-  roomPlan[fork.step]=player.route.mission;
-  return;
- }
- // Keep the live arena, including wounded bosses, projectiles and combo.
- // Frozen projectiles can be sitting on the exit point.
- player.inv=Math.max(player.inv||0,1.25);
- resumeSurvivalMarks(survival.routeClock);
- advanceSurvivalWave();
- survival.routed=true;
- survival.nextEvent=Infinity;
- openEncounter(player.route.mission);
- state='playing';hideModal();last=performance.now();
- updateUI();saveSurvival();
+ player.portalEntryEdge=['left','top','right'][fork.choice];
+ roomPlan[fork.step]=player.route.mission;
 }
 
 function tickRoomHazard(dt){
@@ -2477,8 +2494,7 @@ function tickRoomHazard(dt){
 }
 
 
-// Station flight uses a separate set of coordinates, so the live Survival
-// fleet, its projectiles and the pilot's arrival point stay together.
+// Keep station movement independent of the pilot's campaign coordinates.
 function stationInventory(fork,service){
  switch(service){
   case 'shop':
@@ -2658,7 +2674,7 @@ function renderStation(){
  const time=reduced?0:combatVisuals.time;
  ctx.save();
  ctx.fillStyle='#040a1a';ctx.fillRect(0,0,W,H);
- scenery.draw(ctx,W,H,survival?'survival':world().id,p.x-W/2,p.y-H/2,time,reduced);
+ scenery.draw(ctx,W,H,world().id,p.x-W/2,p.y-H/2,time,reduced);
  drawSectorSky(ctx,W,H,world(),stars,p.x-W/2,p.y-H/2,time);
  drawStation(ctx,W,H,s,{shards,energy:Math.floor(energy),hp:Math.ceil(player.hp),maxHp:Math.ceil(player.maxHp),
   time,reduced,warp,touch:touchPrompts.matches,course:movement.course,claimed:player.routeFork.claimed},
@@ -5245,8 +5261,8 @@ for(const e of enemies){if(e.hp>0&&e.flashLinkedUntil>0){ctx.beginPath();ctx.arc
 if(portals.length&&['portal','portalTransition','paused'].includes(state)){
  const fork=player.routeFork;
  drawRoutePortals(ctx,W,H,portals,portalTransition?.route||selectedPortal,player,{
-  fork,endless:!!survival,shards,touch:touchPrompts.matches,reduced:reducedMotion.matches,
-  threat:fork?threatNames[routeTier(fork.step,!!survival)]:'',
+  fork,shards,touch:touchPrompts.matches,reduced:reducedMotion.matches,
+  threat:fork?threatNames[routeTier(fork.step)]:'',
   course:movement.course,warp:portalTransition?portalTransition.elapsed/portalTransition.duration:0
  },reducedMotion.matches?0:combatVisuals.time,drawIcon);
 }
@@ -5549,9 +5565,11 @@ function handleGameKey(e){
  }
  if(e.code==='KeyE'&&state==='paused'&&!e.repeat){useCoreSkill();return;}
  if(state!=='playing')return;
- if(survival&&/^[1-3]$/.test(e.key)&&canTrade(survival.event,player,ultimateCinematic)){
+ if(survival&&(e.code==='KeyR'||/^[1-3]$/.test(e.key))&&canTrade(survival.event,player,ultimateCinematic)){
   e.preventDefault();
-  if(!e.repeat)buySurvivalItem(Number(e.key)-1);
+  if(e.repeat)return;
+  if(e.code==='KeyR')rerollSurvivalMarket();
+  else buySurvivalItem(Number(e.key)-1);
   return;
  }
  if(movementKey(e.code)){

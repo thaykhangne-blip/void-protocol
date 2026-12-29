@@ -4168,7 +4168,7 @@ button.global-back-button { transition: opacity .18s ease; }
 .endless-history strong{text-align:right;color:var(--warm)}
 .endless-note{font:13px/1.4 var(--font-ui);color:#acc0dd;margin-top:14px;text-align:center}
 .screen #fieldMarket:not([hidden]){
- display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 44px;gap:5px;
  position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:142px;
  width:min(530px,calc(100% - 24px));pointer-events:auto
 }
@@ -4178,6 +4178,7 @@ button.global-back-button { transition: opacity .18s ease; }
  cursor:pointer;font:600 13px/1.2 var(--font-ui);touch-action:manipulation;--icon-size:22px
 }
 #fieldMarket kbd{grid-area:1/1;font:13px var(--display);color:#fff}
+#fieldMarket button.field-reroll{grid-template-columns:1fr;place-items:center;font:700 22px/1 sans-serif;padding:4px}
 #fieldMarket .pixel-icon{grid-area:2/1}
 #fieldMarket b{grid-area:2/2;color:#ffdb74}
 #fieldMarket span:not(.pixel-icon){grid-area:1/2;overflow-wrap:anywhere}

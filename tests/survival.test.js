@@ -7,10 +7,6 @@ import {activePrismSummons} from '../src/abilities/ultimateScaling.js';
 import * as rules from '../src/systems/survival.js';
 import {worlds} from '../src/data/worlds.js';
 import {fleetSlots,hostileLimit} from '../src/systems/sector.js';
-import {routeChoices} from '../src/systems/routes.js';
-import {createMovement,flyToPortal} from '../src/systems/controls.js';
-import {layoutStation,nearDock,stationDockAt} from '../src/systems/stationArt.js';
-import {layoutRoutes} from '../src/systems/routeArt.js';
 import {drawSurvivalEvent,drawBossWarning} from '../src/systems/survivalArt.js';
 
 test('wave pressure rises past campaign length while density and speed stay bounded',()=>{
@@ -504,95 +500,152 @@ test('wave growth preserves missing HP and Rend when resuming a pre-DEF enemy',(
  }
 });
 
-for(const lane of [1,2])test('Survival freezes the fleet and marks through '+(lane===1?'a market visit':'a Surge portal'),()=>{
- const a=arena(),noop=()=>{};
- const source=module=>readFileSync(new URL('../src/systems/'+module+'.js',import.meta.url),'utf8');
- const campaign=source('campaign');
- Object.assign(a,{c:{getAttribute:noop,setAttribute:noop},routeChoices,layoutRoutes,
-  station:null,layoutStation,nearDock,stationDockAt,
-  marketItems:()=>Array.from({length:16},(_,i)=>({id:'test'+i,title:'Test '+i,cost:5,buy:noop})),
-  marketCost:n=>n,shopVisits:0,
-  movement:createMovement(),flyToPortal,drill:null,roomType:'endless',roomObjective:{},roomTransition:null,portalTransition:null,
-  reducedMotion:{matches:false},saveRunCheckpoint:()=>a.saveSurvival(),addShards:n=>a.shards+=n});
- runInNewContext([source('routeRun'),source('stationRun'),
-  campaign.slice(campaign.indexOf('function finishPortalRoom('),campaign.indexOf('function finishPortalRoomNow(')),
-  campaign.slice(campaign.indexOf('function beginPortalTransition('))].join('\n'),a);
+test('Meteor Hunt needs kills under active strikes and awards the final kill at expiry',()=>{
+ const early=rules.encounterRules('gauntlet',7),late=rules.encounterRules('gauntlet',13);
+ assert.ok(late.duration<early.duration&&late.goal>early.goal);
+ const run=rules.newSurvival();
+ run.event=late;
+ rules.advanceHazard(late,{x:120,y:100},{x:1,y:0},1.6,()=>assert.fail());
+ assert.equal(late.strikes.length,3);
+ for(let i=0;i<late.goal;i++)rules.creditKill(run,i,{});
+ assert.equal(rules.updateEvent(late,late.duration,false),'secured');
+ assert.equal(rules.updateEvent(early,early.duration,false),'expired');
+});
+
+test('later event rotations include Meteor Hunt and still space markets two or three objectives apart',()=>{
+ const run=rules.newSurvival();
+ run.wave=7;
+ assert.equal(rules.nextEncounter(run),'shop');
+ const events=Array.from({length:11},()=>rules.nextEncounter(run));
+ assert.deepEqual(events.filter(e=>e!=='shop').sort(),Object.keys(rules.eventNames).filter(e=>e!=='shop').sort());
+ assert.deepEqual(events.flatMap((e,i)=>e==='shop'?[i]:[]),[3,6,10]);
+});
+
+test('waves advance in combat without interrupting the market, the next event or the boss clock',()=>{
+ const a=arena();
+ Object.assign(a,{roomTime:0,roomObjective:{},c:{getAttribute:()=>''},addShards:n=>a.shards+=n});
+ runInNewContext(readFileSync(new URL('../src/systems/routeRun.js',import.meta.url),'utf8'),a);
  a.startSurvival();
- a.roomTime=6;
- a.tickSurvival(.1);
- assert.equal(a.runState().event.kind,'cache');
- a.tickSurvival(15);
- assert.equal(a.runState().nextEvent,Infinity);
- a.roomTime=29.99;
- let now=1200;
- a.performance.now=()=>now;
- a.enemies[0].hp=1;
- a.enemies[0].echoMarkUntil=now+1400;
- a.advanceRoomClock(.03);
- assert.equal(a.state,'portal');
- assert.equal(a.roomTime,30);
- assert.equal(a.runState().wave,1);
- assert.equal(a.portals[1].service,'shop');
- const route=a.portals[lane],balance=a.shards-(lane===1?5:0);
- now+=12000;
- a.saveSurvival();
- a.startSurvival(true);
- assert.equal(a.state,'portal');
- assert.equal(a.portals[lane].mission,route.mission);
- now+=9000;
- const dest=a.portals[lane];
- a.movement.course={gate:dest};
- a.updatePortalFlight(.016);
- assert.equal(a.state,'portal');
- for(let n=0;n<250&&a.state==='portal';n++)a.updatePortalFlight(.016);
- assert.equal(a.state,'portalTransition');
- assert.equal(a.roomTime,30);
- a.updateRouteTransition(1);
- if(lane===1){
-  assert.equal(a.state,'station');
-  const ids=()=>Array.from(a.station.items,item=>item.id);
-  const original=ids();
-  a.cycleStation(1);
-  const rolled=ids();
-  assert.equal(rolled.length,6);
-  assert.ok(rolled.every(id=>!original.includes(id)));
-  a.startSurvival(true);
-  assert.deepEqual(ids(),rolled);
-  const market=a.station.docks[0];
-  a.aimStation(market,null,true);
-  for(let i=0;i<120;i++)a.updateStation(.016);
-  assert.equal(a.shards,balance+5);
-  a.interactStation(market);
-  assert.equal(a.shards,balance);
-  now+=6200;
-  a.startSurvival(true);
-  assert.equal(a.state,'station');
-  assert.equal(a.dockStatus(a.station.docks[0]),'SOLD');
-  a.cycleStation(-1);
-  assert.ok(!ids().includes(market.id));
-  assert.equal(a.shards,balance);
-  now+=4700;
-  a.movement.course={gate:a.station.exit};
-  for(let i=0;i<250&&a.state==='station';i++)a.updateStation(.016);
-  assert.equal(a.roomTime,30);
-  assert.equal(a.state,'portalTransition');
-  a.updateRouteTransition(1);
- }
+ const run=a.runState();
+ const advance=dt=>{a.advanceRoomClock(dt);a.tickSurvival(dt);};
+ advance(21);
+ assert.equal(run.event,null);
+ a.roomTime=21.99;
+ advance(.01);
+ const market=run.event;
+ assert.equal(market.kind,'shop');
+ const enemy=a.enemies[0];
+ enemy.hp=1;
+ a.enemyShots.push({x:22});
+ advance(8.25);
+ assert.equal(a.roomTime,30.25);
  assert.equal(a.state,'playing');
- assert.equal(a.runState().wave,2);
- assert.equal(a.player.x,dest.x);
- assert.equal(a.player.y,dest.y);
- assert.ok(a.player.inv>0);
- assert.equal(a.runState().event.kind,route.mission);
- assert.equal(a.enemies[0].hp,1);
- assert.equal(a.enemies[0].echoMarkUntil,now+1400);
- assert.equal(a.shards,balance+12);
- a.startSurvival(true);
- a.tickSurvival(.01);
- assert.equal(a.runState().event.kind,route.mission);
- assert.equal(a.shards,balance+12);
- a.advanceRoomClock(30);
- assert.equal(a.state,'portal');
- assert.equal(a.shards,balance+12+route.bonus);
+ assert.equal(a.player.routeFork,undefined);
+ assert.equal(run.wave,2);
+ assert.equal(a.shards,57);
+ assert.equal(run.event,market);
+ assert.equal(a.objectiveNodes[0],market);
+ assert.equal(enemy.hp,1);
+ assert.equal(a.enemyShots.length,1);
+ advance(10);
+ assert.equal(run.event,null);
+ assert.ok(run.nextEvent>45&&run.nextEvent<52);
+ advance(5);
+ assert.equal(a.enemies.filter(e=>e.isBoss).length,1);
+ assert.equal(a.shards,57);
+ run.deck=['bounty','cache'];
+ a.roomTime=run.nextEvent;
+ advance(.01);
+ assert.equal(run.event.kind,'bounty');
+ a.roomTime=59.99;
+ advance(.02);
+ assert.equal(a.state,'playing');
+ assert.equal(run.wave,3);
+ assert.equal(run.event.kind,'bounty');
+ assert.equal(a.shards,69);
+ run.event.count=run.event.goal;
+ advance(.01);
+ assert.equal(run.eventScore,500);
+ a.roomTime=run.nextEvent;
+ advance(.01);
+ assert.equal(run.event.kind,'cache');
  assert.equal(a.store.get('void_orb_save_v1'),'original campaign');
+});
+
+test('old portal and station checkpoints resume in place and grant only the outstanding wave reward',()=>{
+ for(const atShop of [false,true]){
+  const a=arena();
+  a.addShards=n=>a.shards+=n;
+  a.roomTime=30;
+  Object.assign(a.runState(),{routed:true,routeClock:1200,deck:[],nextEvent:Infinity});
+  a.player.route={mission:'rush',risk:true,bonus:30};
+  a.player.routeFork={step:2,gates:[{service:'shop'}]};
+  if(atShop){
+   Object.assign(a.player.routeFork,{choice:0,bay:{stock:['boost']},purchased:['boost']});
+   a.build.push('Boost');a.shards-=5;
+  }
+  const balance=a.shards;
+  a.spawnSurvivalPack(1,rules.pressure(29));
+  Object.assign(a.enemies[0],{hp:1,echoMarkUntil:2600});
+  assert.ok(a.saveSurvival());
+  a.performance.now=()=>8800;
+  a.startSurvival(true);
+  assert.equal(a.state,'playing');
+  assert.equal(a.player.routeFork,undefined);
+  assert.equal(a.player.route,undefined);
+  assert.equal(a.runState().routed,undefined);
+  assert.equal(a.runState().routeClock,undefined);
+  assert.equal(a.runState().wave,2);
+  assert.equal(a.player.x,300);
+  assert.ok(a.player.inv>=1.25);
+  assert.equal(a.build.includes('Boost'),atShop);
+  assert.equal(a.enemies[0].hp,1);
+  assert.equal(a.enemies[0].echoMarkUntil,10200);
+  assert.equal(a.shards,balance+12);
+  assert.ok(a.saveSurvival());
+  a.startSurvival(true);
+  a.roomTime=37;
+  a.tickSurvival(.01);
+  assert.equal(a.runState().event.kind,'shop');
+  assert.equal(a.shards,balance+12);
+  assert.equal(a.store.get('void_orb_save_v1'),'original campaign');
+ }
+});
+
+test('a live portal-era objective retains progress and returns to the timed schedule',()=>{
+ const a=arena(),run=a.runState();
+ Object.assign(run,{routed:true,deck:[],nextEvent:Infinity,event:{...rules.encounterRules('bounty',2),count:4,left:5}});
+ a.player.route={mission:'bounty',risk:true};
+ assert.ok(a.saveSurvival());
+ a.startSurvival(true);
+ assert.equal(a.runState().event.count,4);
+ a.tickSurvival(5);
+ assert.equal(a.runState().event,null);
+ assert.ok(Number.isFinite(a.runState().nextEvent));
+ a.roomTime=a.runState().nextEvent;
+ a.tickSurvival(.01);
+ assert.equal(a.runState().event.kind,'shop');
+});
+
+test('field rerolls require proximity and preserve purchases, prices, time and stock on resume',()=>{
+ const a=arena();
+ a.levelPerks=()=>['FIRST','SECOND','THIRD','FOURTH'].map(title=>({title,action:()=>{}}));
+ a.randomPerks=(list,count)=>list.slice(0,count);
+ a.tickSurvival(.1);
+ const event=a.runState().event;
+ a.rerollSurvivalMarket();
+ assert.equal(event.stock[0].title,'FIRST');
+ Object.assign(a.player,{x:event.x,y:event.y});
+ a.buySurvivalItem(0);
+ a.rerollSurvivalMarket();
+ assert.equal(event.stock[0].title,'FIRST');
+ assert.ok(event.stock[0].sold);
+ assert.equal(event.stock[1].title,'THIRD');
+ assert.equal(event.stock[1].cost,35);
+ assert.ok(event.stock[2].repair);
+ assert.equal(a.shards,20);
+ a.startSurvival(true);
+ assert.equal(a.runState().event.left,event.left);
+ assert.deepEqual(a.runState().event.stock,structuredClone(event.stock));
+ assert.equal(a.shards,20);
 });
