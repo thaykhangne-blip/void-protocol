@@ -26,6 +26,17 @@ function page(saveData={},entries=notes){
    focus(){focused=id;},click(){this.onclick();}
   };
  }
+ const modal=$('modal');
+ // Simulate the reusable modal's two direct children when its markup changes.
+ Object.defineProperty(modal,'innerHTML',{
+  set(markup){
+   this.html=markup;
+   this.heading={textContent:markup.match(/<h2[^>]*>(.*?)<\/h2>/s)?.[1]};
+   this.lastElementChild=markup.includes('class="deck-scroll"')?{scrollTop:0,scrollHeight:900,clientHeight:350}:null;
+  },
+  get(){return this.html;}
+ });
+ modal.querySelector=selector=>selector===':scope > .deck-scroll'?modal.lastElementChild:modal.heading;
  const env={$,saveData,worlds:[1,2,3,4],GAME_VERSION:version,PATCH_NOTES:entries,
   SAVE_KEY:'test',coreMedia:{},icon:()=>'',clearToast:noop,showWorldSelect:noop,showCredits:noop,
   startTraining:noop,clockText:String,survivalData:{checkpoint:{time:13}},
@@ -99,4 +110,38 @@ test('read status survives reloading and a new entry on the same version restore
  assert.match(c.modal.innerHTML,/Balance &amp; fixes/);
  assert.match(c.modal.innerHTML,/HP &lt; 5/);
  assert.doesNotMatch(c.modal.innerHTML,/<img src=x>/);
+});
+
+test('the heading and scrollport are siblings, and same-page updates retain the scroll position',()=>{
+ const a=page();
+ a.$('openPatchNotes').click();
+ assert.match(a.modal.innerHTML,/<\/div>\s*<div class="deck-scroll" tabindex="0" role="region" aria-labelledby="menuHeading"><div class="patch-history">/);
+ const title=a.menuHeading('LOADOUT','VOID WEAPONS','attack');
+ const first=a.renderDeck(title,'<button>Equip</button>');
+ assert.equal(first.scrollTop,0);
+ first.scrollTop=250;
+ assert.equal(a.renderDeck(title,'<button>Unequip</button>').scrollTop,250);
+ assert.equal(a.renderDeck(a.menuHeading('SETTINGS','MANUAL','clock'),'Manual').scrollTop,0);
+});
+
+test('Page keys and wheel gestures over the fixed row scroll the list without double-scrolling its children',()=>{
+ const a=page();
+ a.$('openPatchNotes').click();
+ const pane=a.modal.lastElementChild;
+ const back={closest:selector=>selector==='.deck-heading'};
+ const child={closest:()=>null};
+ let handled=0;
+ const key=(code,target)=>a.handleGameKey({code,target,preventDefault:()=>handled++});
+ key('PageDown',back);
+ assert.equal(pane.scrollTop,318);
+ key('ArrowUp',a.modal);
+ assert.equal(pane.scrollTop,278);
+ key('PageDown',child);
+ assert.equal(handled,2);
+ a.scrollFromHeading({target:back,deltaY:2,deltaMode:1});
+ assert.equal(pane.scrollTop,310);
+ a.scrollFromHeading({target:child,deltaY:20,deltaMode:0});
+ a.scrollFromHeading({target:back,deltaY:20,ctrlKey:true});
+ assert.equal(pane.scrollTop,310);
+ assert.equal(a.modal.scrollTop,0);
 });

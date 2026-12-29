@@ -39,6 +39,16 @@ function handleGameKey(e){
  const editing=target?.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName);
  if(e.code==='Tab'&&keepMenuFocus(e))return;
  if(editing && e.code!=='Escape')return;
+ // Back can retain focus after opening a panel. Keep paging the list from
+ // there while leaving native key handling inside the scrollport alone.
+ if(target&&(target===$('modal')||target.closest?.('.deck-heading'))){
+  const pane=$('modal').querySelector(':scope > .deck-scroll');
+  if(pane&&pane.scrollHeight>pane.clientHeight){
+   const page=Math.max(1,pane.clientHeight-32);
+   const delta={PageDown:page,PageUp:-page,Home:-pane.scrollHeight,End:pane.scrollHeight,ArrowDown:40,ArrowUp:-40}[e.code];
+   if(delta){e.preventDefault();pane.scrollTop+=delta;return;}
+  }
+ }
  if(/^[1-3]$/.test(e.key)&&!$('overlay').matches('.hidden,.closing')){
   const choice=$('modal').querySelector('[aria-keyshortcuts="'+e.key+'"]');
   if(choice){
@@ -125,9 +135,19 @@ function keepMenuFocus(e){
  return true;
 }
 
+// The fixed row is outside the scrollport, so forward wheel gestures over it.
+function scrollFromHeading(e){
+ if(e.ctrlKey||!e.deltaY||!e.target.closest('.deck-heading'))return;
+ const pane=$('modal').querySelector(':scope > .deck-scroll');
+ if(!pane)return;
+ const unit=e.deltaMode===2?pane.clientHeight:e.deltaMode===1?16:1;
+ pane.scrollTop+=e.deltaY*unit;
+}
+
 function setupInputHandlers(){
  // The shell stays mounted, but its children change with each screen.
  const modal=$('modal');
+ modal.addEventListener('wheel',scrollFromHeading,{passive:true});
  let previous='';
  new MutationObserver(()=>{
   const heading=modal.querySelector('h2');
