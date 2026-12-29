@@ -154,6 +154,7 @@ function field(g,c,v){
   g.stroke();
   g.beginPath();g.arc(0,0,r*.91,-1.88,-1.26);
   g.strokeStyle=gold+'92';g.stroke();
+  if(!v.reduced)v.glow(g,'remielle',0,-r,32,32,.31*bloom);
   glint(g,0,-r,2);
  }
  g.restore();
@@ -215,7 +216,8 @@ export function drawLightCrystals(g,sprites,crystals,well,v,width,height){
     g.scale(size,size);
    }
   }
-  v.glow(g,'remielle',0,0,36,62,.32+.36*charge);
+  // Maintain the same light at the jewel through release and homing.
+  v.glow(g,'remielle',0,0,52,76,inFlight||c.fromUltimate ? .68 : .38+.30*charge);
   jewel(g,c.fromUltimate?sprites.finale:sprites.drop,time,v.reduced);
   if(!inFlight&&!v.reduced){
    const shine=Math.sin(age*Math.PI*2);

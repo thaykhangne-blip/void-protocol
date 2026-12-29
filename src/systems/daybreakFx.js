@@ -17,12 +17,15 @@ export function drawDaybreakGuard(g,p,v){
  g.save();
  if(shield){
   const ratio=clamp(p.skillShieldHp/(p.skillShieldMax||p.skillShieldHp));
+  // Light the shield itself and the two moving ends of its health arc.
+  v.glow(g,'remielle',0,0,r*3,r*3,.23+.1*ratio);
   g.beginPath();g.arc(0,0,r,0,turn);
   filament(g,pink,1,'#ff9ecd96');
   g.beginPath();g.arc(0,0,r,PI*(.5-ratio),PI*(.5+ratio));
   filament(g,gold,1.24,pearl);
   for(let side=-1;side<=1;side+=2){
    const a=PI*(.5+side*ratio);
+   v.glow(g,'remielle',r*cos(a),r*sin(a),23,23,.36);
    shine(g,r*cos(a),r*sin(a),2.6,gold);
   }
   crystal(g,0,r,PI/2,10,3,gold);
@@ -34,6 +37,7 @@ export function drawDaybreakGuard(g,p,v){
   for(let i=0;i<2;i++){
    const a=t*1.27+i*PI;
    const orbit=r+4;
+   v.glow(g,'remielle',orbit*cos(a-.14),orbit*sin(a-.14),43,43,.54+.16*pulse);
    g.beginPath();g.arc(0,0,orbit,a-.87,a);
    filament(g,pink,.9,gold);
    for(let j=0;j<3;j++){
@@ -55,6 +59,10 @@ export function drawPrismFlight(g,fx,v){
  g.save();g.translate(fx.x,fx.y);g.rotate(Math.atan2(dy,dx));
  g.shadowBlur=0;
  g.globalAlpha*=Math.min(1,fade*2)*(v.reduced?.46:.9);
+ if(!v.reduced){
+  v.glow(g,'remielle',d*.5,0,d*1.28,14,.33);
+  v.glow(g,'remielle',d,0,46,46,.6*fade);
+ }
  g.beginPath();g.moveTo(0,0);g.lineTo(d,0);
  filament(g,pink,1.2,pearl);
  if(!v.reduced){

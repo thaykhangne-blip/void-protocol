@@ -157,12 +157,12 @@ function traceScenery(sky,id,w,h,x=0,y=0,time=0,reduced=false){
  return {layers,marks};
 }
 
-test('six independent WebP atlases load on demand and preserve parallax, signal and reduced motion',async t=>{
+test('seven independent WebP atlases load on demand and preserve parallax, signal and reduced motion',async t=>{
  const requests=images(t);
  const sky=createOrbitalScenery();
  assert.equal(requests.length,0);
  const urls=new Set();
- for(const id of [-1,0,1,2,3,4]){
+ for(const id of [-1,0,1,2,3,4,'survival']){
   const ready=sky.preload(id);
   assert.equal(sky.preload(id),ready);
   const image=requests.at(-1);
@@ -198,8 +198,8 @@ test('six independent WebP atlases load on demand and preserve parallax, signal 
    assert.notEqual(start.marks[0][0],trace(0,0,3).marks[0][0]);
   }
  }
- assert.equal(requests.length,6);
- assert.equal(urls.size,6);
+ assert.equal(requests.length,7);
+ assert.equal(urls.size,7);
 });
 
 test('replay, resize and late or failed scenery downloads cannot swap sectors or stall drawing',async t=>{

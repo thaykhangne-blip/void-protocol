@@ -5,6 +5,11 @@ import {shine} from './elementFx.js';
 export const pearl='#fffefd',gold='#fff3dc',rim='#efd5bd',shade='#ae7588';
 export const pink='#ff7cbd',rose='#ff58af',silk='#ffd5ea';
 
+// Standard shots and signature feathers have the same leading-edge anchor.
+export function featherGlow(g,visuals,size){
+ visuals.glow(g,'remielle',-size*.14,0,size*1.72,size,.69);
+}
+
 // A fine warm penumbra around a single-pixel gold line. Avoid shadow
 // filters here, especially on the moving tips.
 export function gild(g,width=1){

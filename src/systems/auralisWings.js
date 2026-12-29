@@ -366,12 +366,16 @@ export function drawDaybreakCast(g,s,v,u,scale,stamp){
  g.globalAlpha*=alpha;
  const size=scale*(still?.74:1);
  g.scale(size,size);
- if(!still)v.glow(g,'remielle',0,0,183,121,.33);
+ if(!still){
+  v.glow(g,'remielle',0,0,183,121,.33);
+  v.glow(g,'remielle',0,-59-22*phase,69,85,.46);
+ }
  const spread=smooth(phase/.53),lift=smooth((phase-.06)/.82);
  const x=48+27*spread,y=7-45*lift;
  crown(g,x,y-6,59+22*phase,.45,false);
  for(const side of [-1,1]){
   g.save();g.scale(side,1);
+  if(!still)v.glow(g,'remielle',x,y,118,74,.42);
   waltzWing(g,phase,x,y,spread,lift);
   if(!still){
    for(let i=0;i<3;i++){

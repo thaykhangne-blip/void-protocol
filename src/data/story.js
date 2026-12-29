@@ -1,6 +1,6 @@
 // One flight log in play order. Keep the original transmission IDs so that
 // completed scenes in existing saves stay unlocked in the Story Archive.
-import {worlds} from './worlds.js?v=3';
+import {worlds} from './worlds.js?v=4';
 
 const voice=(speaker,role,text)=>({speaker,role,text});
 const pilot=(text,role='PRIVATE CHANNEL')=>voice('EXPLORER · FIELD OPERATIONS MANAGER',role,text);
@@ -274,7 +274,7 @@ const horizon=[
  ])
 ];
 
-export const campaignConvergenceScene=scene(3,'campaign-convergence-final','FINAL TRANSMISSION · CRYO ARCHIVE','THE OTHER END OF THE PIPE',
+const reunion=scene(3,'campaign-convergence-final','TRANSIT LOG · CRYO ARCHIVE','THE OTHER END OF THE PIPE',
  'A call crosses the garden on a line meant for night maintenance.',[
   core('Ivo’s daughter has her flight log. There’s one message left for you. May I finish playing it?','FLIGHT RECORDER'),
   mara('Two taps and a scrape means “Are you there?” One knock back means “I’ve got the watch.” That’s all. You can go to sleep after that.'),
@@ -282,13 +282,80 @@ export const campaignConvergenceScene=scene(3,'campaign-convergence-final','FINA
   core('I’m a little scared of that myself.','FLIGHT RECORDER'),
   pilot('One knock. Right here, against the glass. I’ve got the watch.','OPEN CHANNEL'),
   voice('CRYO ARCHIVE','BERTH TWO · LIVE','Two taps. A long scrape. Then somebody laughing so hard they drop a wrench.'),
-  voice('MARA VENN','ENGINEERING · LIVE','Sorry I’m late, Explorer. Put the kettle on.')
+  voice('MARA VENN','ENGINEERING · LIVE','Sorry I’m late, Explorer. Put the kettle on.'),
+  pilot('Mara, can you see out of your window? I’m counting the moons over Dock Nine. I keep coming up two short.')
+ ],'END CALL →');
+horizon.push(reunion);
+
+const engineer=text=>voice('MARA VENN','ENGINEERING · LIVE',text);
+const pale=[
+ intro(4,'Beyond the last relay, a thin yellow line cuts the sky in half.',[
+  engineer('You’re looking at the disposal well. When I left, it was small enough to fit through a cargo door.'),
+  core('It swallowed the scrap yards. Then the tugs. Then both moons. That black hole is the size of a planet now.'),
+  voice('BELT TRAFFIC','ALL FREQUENCIES','Every ship under tow, cut your cables. The Hollow Sun has us all in the same orbit.'),
+  pilot('We can’t tow the belt. Mara, get me a line to the people who built that thing. We’re going to destroy it.'),
+  engineer('You’ve got one. Give me a minute to find my glasses.')
+ ]),
+ field(4,1,'THE RIM',
+  pilot('That yellow stripe is getting wider.'),
+  engineer('Hot dust off the inner moon. The black part in the middle is the part you want to hit. I know how that sounds.')),
+ field(4,3,'LOSS IN TRANSIT',
+  finance('The disposal facility has accepted every delivery since launch. We have six consecutive months of zero waste to report.'),
+  pilot('You’ve got a town going through there in about ten minutes. Which column does that go in?')),
+ field(4,5,'WEIGHBRIDGE',
+  core('The Gilt Warden has weighed us twice. It’s printing a receipt.'),
+  pilot('Hang on to it. We might need proof we were here.')),
+ field(4,8,'FOUR HANDS',
+  engineer('Remember those four keys I wired together? I can run three of them from here. Give me the engine, the garden and the recorder.'),
+  grove('Night shift standing by. I’ve put the east greenhouse on battery.'),
+  core('You can have the recorder. Leave me enough power for the microphone.')),
+ field(4,10,'THE DUST REGENT',
+  engineer('The Regent keeps the feed gates lined up. See those bright pins on its crown? Each one points down a delivery lane.'),
+  pilot('And if we break the crown?'),
+  engineer('I can turn the lanes around.')),
+ field(4,13,'RETURN ADDRESS',
+  core('A tug just sent its registry number. Dock Nine, sold for emergency fuel. Someone painted KIT on the bow.'),
+  pilot('Kit always said she’d come back for it. Tell her the first load out is passengers.')),
+ field(4,15,'THE LAST OBSERVER',
+  core('The last machine on the ring has a camera for an eye. It’s still taking staff photographs.'),
+  engineer('Let it get one of us together. Then knock it out. I need that circuit.')),
+ field(4,18,'THE FOURTH KEY',
+  engineer('Three keys turned. Everything you put into the Hollow Sun from here on will tear a little more of the well away.'),
+  pilot('What happens when there’s nothing left?'),
+  engineer('I’d like very much to find out.')),
+ field(4,19,'EYE OF THE NEEDLE',
+  engineer('Two jets, straight through the poles. Watch the yellow lanes. Once they light up, get clear of the whole sweep.'),
+  thought('The fourth key is warm under my thumb.',{
+   ember:'Ember warms the brass. The key turns as easily as the one in my front door.',
+   frost:'A little frost prints the ridges of my thumb on the key. My hand is steady.',
+   flash:'Flash jumps the gap between the contacts. For a second I can see all four hands.',
+   nature:'A root slips through the key ring and curls around my finger. The garden is here.',
+   elemental:'Prism splits that last yellow line into eight threads. I follow one home.',
+   vengeance:'Crimson beats against my palm. Four slow counts. I turn the key on the fourth.',
+   remielle:'A pink feather settles across the old dent. I turn the key under it.',
+   nova:'Aether holds a tiny orbit around the key. I wait for it to come around once more.'
+  }),
+  pilot('All four green. Take us in.')),
+ outro(4,'FIRST LIGHT','The Hollow Sun collapses. Daylight reaches the inhabited belt for the first time in six months.',[
+  voice('BELT TRAFFIC','OPEN CHANNEL','Tug Nine, you’re clear to dock. Mind the glare. We’ve had to take the sunshades out of storage.'),
+  pilot('Mara? The recorder’s gone quiet.'),
+  engineer('Switch to the cabin microphone.'),
+  core('I can hear a kettle boiling. Is somebody going to get that?','CABIN · LIVE')
+ ])
+];
+
+export const campaignConvergenceScene=scene(4,'campaign-pale-dawn','FINAL TRANSMISSION · DOCK NINE','CHANGE OF WATCH',
+ 'The four chairs are bolted back to the deck. One of them has a cushion made from a folded flight jacket.',[
+  engineer('I found the receipt in your suit. Under “contents” it says four crew. That old scale counted the Core.'),
+  pilot('Good. Put it on the roster. I owe somebody six months of sleep.'),
+  core('Two taps and a scrape. I can do that.','CABIN · LIVE'),
+  voice('DOCK NINE','NIGHT SHIFT','One knock comes back through the glass. Then another, from the next ship down. All along the dock, the watch changes hands.')
  ],'END TRANSMISSION →');
 
-const chapters=[ashen,cryo,verdant,horizon];
+const chapters=[ashen,cryo,verdant,horizon,pale];
 export const worldIntroScenes=chapters.map(chapter=>chapter[0]);
 export const worldOutroScenes=chapters.map(chapter=>chapter.find(s=>s.id.endsWith('-outro')));
-export const campaignInterludes=chapters.slice(0,3).map(chapter=>chapter.at(-1));
+export const campaignInterludes=chapters.slice(0,-1).map(chapter=>chapter.at(-1));
 export const allStoryScenes=[...chapters.flat(),campaignConvergenceScene];
 export const inRunCommsScenes=allStoryScenes.filter(s=>s.room!=null);
 
@@ -338,6 +405,17 @@ export const corporateMemos=[
   summary:'Two orders, signed by the same chairperson eleven seconds apart.',
   body:'Directive 7 preserves every operational trace, including names, voices and final messages. Directive 12 deletes all retained personnel data on closure. The chairperson declined to assign priority. Technician’s note recovered from the presentation deck — the applause track contains a third instruction. It addresses the pilot directly.',
   reply:'Both signatures are on screen. The board chair has asked the projectionist to turn down the sound. The projectionist turned it up.'
+ },
+ {
+  id:'log-pale-intake',worldIndex:4,unlockRoom:10,code:'PAL-ENG-017',title:'Maximum Safe Intake',
+  summary:'A yellow pencil line across a photograph of the inner moon.',
+  body:'Stop deliveries when the shadow reaches this line. The second photograph shows the same line six kilometres higher. The adjustment was approved by an officer who has never been to the belt.',
+  reply:'The engineer who drew that line is aboard Tug Nine. She just sent a third photograph. You can see the whole belt pulling away.'
+ },
+ {
+  id:'memo-pale-closure',worldIndex:4,code:'PAL-FIN-000',title:'Final Disposal Receipt',
+  summary:'The scale at the gate has rejected its final delivery.',
+  body:'Four crew received. Four crew returned. The gate has marked the transaction as a failure and issued a full refund. Dock Nine has applied the credit to six months of back pay.'
  }
 ];
 
@@ -350,7 +428,7 @@ export function withEvidence(scene,files){
   const logs=corporateMemos.filter(m=>m.reply&&files.includes(m.id));
   const complete=logs.length===worlds.length;
   const report=complete
-   ? 'All four signed records are public. Kit’s sister matched the voices to the names on the dock. She’s reading them out, one by one.'
+   ? 'All five signed records are public. Kit’s sister matched the voices to the names on the dock. She’s reading them out, one by one.'
    : 'I’ve marked the gaps in the archive. The families are filling them in. Someone just sent a photograph of the whole night shift.';
   return {...scene,lines:[core(report,'PUBLIC RECORD · '+logs.length+'/'+worlds.length),...scene.lines]};
  }

@@ -25,7 +25,7 @@ test('each world has its own score with a quiet mix and additional boss voices',
  assert.equal(musicMode('playing','singularity'),'combat');
  assert.equal(musicMode('portal','finalboss'),'ambient');
  const scores=new Set();
- for(let world=0;world<4;world++){
+ for(let world=0;world<5;world++){
   const layers=['ambient','combat','boss'].map(mode=>{
    const notes=[];
    for(let step=0;step<256;step++){
@@ -40,7 +40,7 @@ test('each world has its own score with a quiet mix and additional boss voices',
   assert.ok(!layers[0].some(note=>note[2]==='noise'));
   scores.add(JSON.stringify(layers[1]));
  }
- assert.equal(scores.size,4);
+ assert.equal(scores.size,5);
 });
 
 test('the audio clock skips missed beats and keeps one scheduler across world switches',t=>{

@@ -1,12 +1,12 @@
 import {wrapSector} from './sector.js';
 
 const tau=Math.PI*2;
-const trails=['#ffaf56','#75eaff','#d391ff','#ff665c'];
+const trails=['#ffaf56','#75eaff','#d391ff','#ff665c','#f7df79'];
 
 // Comet heads sit at (80,36) in their tiles. Keep that point on the
 // collision centre even while the wake changes length.
 export function drawHazard(ctx,atlas,h,world,time,reduced){
- const comet=h.kind==='comet',index=Math.max(0,world)%4;
+ const comet=h.kind==='comet',index=Math.max(0,world)%trails.length;
  const phase=reduced?0:time*16+h.life;
  const radius=h.r;
  ctx.save();
@@ -22,7 +22,18 @@ export function drawHazard(ctx,atlas,h,world,time,reduced){
   }
   ctx.globalAlpha=1;
  }
- if(atlas){
+ if(index===4){
+  ctx.scale(radius/10,radius/10);
+  if(comet){
+   ctx.fillStyle='#b4a14a88';ctx.fillRect(-38,-3,38,6);
+   ctx.fillStyle='#fff198';ctx.fillRect(-27,-1,24,2);
+  }
+  ctx.fillStyle='#191608';ctx.strokeStyle='#e2d17c';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(-10,1);ctx.lineTo(-5,-8);ctx.lineTo(4,-10);
+  ctx.lineTo(10,-2);ctx.lineTo(6,8);ctx.lineTo(-6,9);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#887638';ctx.fillRect(-5,-5,5,6);ctx.fillRect(0,-7,4,3);
+  ctx.fillStyle='#fff7bb';ctx.fillRect(-5,-6,4,2);ctx.fillRect(5,2,2,4);
+ }else if(atlas){
   if(comet){
    const scale=radius*(1+.055*Math.sin(phase))/18;
    ctx.drawImage(atlas,index*96,72,96,72,-80*scale,-2*radius,96*scale,4*radius);
@@ -288,18 +299,18 @@ export function drawPlanetWeather(g,id,t){
 const lava=[22,52,39,25,47,40,33,49,49,58,53,74,44,90,83,66,93,67,99,58,82,73,60,34];
 
 // Quiet, distant particles are dimmer and smaller than hostile rounds.
-const skyColors=['#ff9758','#acdeff','#a4ffab','#de9aff'];
+const skyColors=['#ff9758','#acdeff','#a4ffab','#de9aff','#efd67c'];
 export function drawAtmosphere(g,w,h,id,x,y,t){
  g.save();
  g.fillStyle=skyColors[id]||'#8edfff';
  for(let i=0;i<56;i++){
   const layer=1+i%3,age=i*2.4+t*.48;
-  const dx=id===1?-16*t:id===2?7*t:id===3?12*Math.cos(age):3*Math.sin(age);
-  const dy=id===0?-13*t:id===1?9*t:id===2?10*Math.sin(age)-4*t:id===3?13*Math.sin(age):2*t;
+  const dx=id===1?-16*t:id===2?7*t:id===3?12*Math.cos(age):id===4?14*t:3*Math.sin(age);
+  const dy=id===0?-13*t:id===1?9*t:id===2?10*Math.sin(age)-4*t:id===3?13*Math.sin(age):id===4?-2*t+7*Math.cos(age):2*t;
   const sx=Math.floor(wrapSector(i*349+(dx-x*.11)*layer,w));
   const sy=Math.floor(wrapSector(i*197+(dy-y*.11)*layer,h));
   g.globalAlpha=.2+.16*Math.sin(age*1.8);
-  g.fillRect(sx,sy,id===1?layer*2:layer,id===0?layer+1:2);
+  g.fillRect(sx,sy,id===1||id===4?layer*2:layer,id===0?layer+1:2);
  }
  g.restore();
 }

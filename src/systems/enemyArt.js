@@ -1,5 +1,5 @@
 import {ink,joint,steel,edge,silver,white,poly,box,mirror,bolt,core} from './hullPixels.js';
-import {grandFrame} from './titans.js?v=2';
+import {grandFrame} from './titans.js?v=3';
 import {grandHulls} from './titanArt.js';
 
 // Pixel-scale hulls are assembled once at load. Each joint is drawn at its
@@ -9,7 +9,8 @@ const foundries=[
  ['#461c38','#932e37','#f15b35','#ffaf4c','#ffe583'],
  ['#142854','#32519b','#568de0','#70e8ff','#d4fbff'],
  ['#152e40','#19615b','#43bc73','#acfa6d','#faffaf'],
- ['#31184e','#62329b','#b36af0','#ff69c4','#ffd1f6']
+ ['#31184e','#62329b','#b36af0','#ff69c4','#ffd1f6'],
+ ['#121109','#4a4122','#9d8b48','#e2d17c','#fff4a9']
 ];
 
 function canvas(w,h){
@@ -57,6 +58,13 @@ function armor(g,w,p,lift){
   poly(g,mid,4,2,5,-6,10,-10+lift,8,-3,14,-5,8,2);
   poly(g,bright,4,2,5,-5,10,-10+lift,7,-4);
   box(g,hot,10,-3,2,2);box(g,bright,12,-4);
+ }else if(w===4){
+  // Tall hooked vanes catching the last light of the disk.
+  poly(g,ink,3,4,5,-7,14,-14+lift,11,-4,14,2,9,10,8,3);
+  poly(g,mid,4,3,6,-6,13,-12+lift,10,-3,13,2,9,8,9,2);
+  poly(g,shade,5,2,7,-5,11,-9+lift,9,-2,12,2,10,5,9,1);
+  poly(g,bright,5,1,6,-6,13,-12+lift,8,-5);
+  box(g,hot,11,-10+lift,1,3);box(g,hot,12,1,1,2);
  }else{
   poly(g,ink,3,3,4,-8,14,-11+lift,9,-5,11,-2,6,4);
   poly(g,base,4,2,5,-7,13,-10+lift,7,-4,10,-2);
@@ -383,6 +391,26 @@ export function buildFleetArt(worlds,schedule){
   schedule(next);
  }
  return fleet;
+}
+
+// Reuse the original firing sockets and animation. Grade a strip only
+// when its sentinel is first encountered, preserving transparency.
+const paleStrips=new WeakMap();
+export function paleHull(strip){
+ if(paleStrips.has(strip))return paleStrips.get(strip);
+ const out=canvas(strip.width,strip.height),g=out.getContext('2d');
+ g.drawImage(strip,0,0);
+ const pixels=g.getImageData(0,0,out.width,out.height),data=pixels.data;
+ for(let i=0;i<data.length;i+=4){
+  if(!data[i+3])continue;
+  const light=(data[i]*.3+data[i+1]*.5+data[i+2]*.2);
+  data[i]=light*1.18;
+  data[i+1]=light*1.06;
+  data[i+2]=light*.54+Math.max(0,light-184);
+ }
+ g.putImageData(pixels,0,0);
+ paleStrips.set(strip,out);
+ return out;
 }
 
 // Lazily generate a matching white silhouette only for hulls that take a hit.

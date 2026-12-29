@@ -47,7 +47,7 @@ test('a burst cannot stack pushes and the first frame of a telegraph stops displ
 test('the heavy bosses keep their campaign slots, telegraph the real muzzles and survive a checkpoint',()=>{
  assert.equal(campaignTitan(0,5),null);
  assert.equal(campaignTitan(0,20),null);
- for(let world=0;world<4;world++){
+ for(let world=0;world<worlds.length;world++){
   const a=campaignTitan(world,10),b=campaignTitan(world,15);
   assert.ok(a.titan&&b.titan&&a!==b);
  }
@@ -93,8 +93,8 @@ test('each world enemy has its own animated strip and repeated hull flashes reus
    assert.ok([1,titanFrames].includes(strip.width/strip.height));
   }
  }
- assert.equal(fleet.ships.size,28);
- assert.equal(new Set(fleet.ships.values()).size,28);
+ assert.equal(fleet.ships.size,35);
+ assert.equal(new Set(fleet.ships.values()).size,35);
  for(const strip of fleet.ships.values())assert.equal(strip.width,strip.height*8);
  for(const type of titans){
   const strip=fleet[type.pattern];
@@ -108,7 +108,7 @@ test('each world enemy has its own animated strip and repeated hull flashes reus
 
 test('all six titans are reachable and the four larger bodies have unique rage volleys',()=>{
  const roster=new Set();
- for(let world=0;world<4;world++)for(const room of [10,15])roster.add(campaignTitan(world,room).pattern);
+ for(let world=0;world<worlds.length;world++)for(const room of [10,15])roster.add(campaignTitan(world,room).pattern);
  assert.deepEqual(roster,new Set(titans.map(t=>t.pattern)));
  const patterns={serpent:[6,8,2],seraph:[6,10,1],monarch:[7,11,1],oracle:[12,15,1]};
  for(const type of titans.filter(t=>t.span)){
