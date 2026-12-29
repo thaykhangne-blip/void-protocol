@@ -88,6 +88,22 @@ function renderStatusHud(){
 // world-space ability ranges stay in gameplay units.
 const CORE_ART_SCALE=1.25;
 
+// Small cyan and gold chevrons beside the hull bar echo the E and Q keys.
+// Use the combat clock so the short inward movement freezes on pause.
+function drawReadyMark(x,y,side,since,color){
+ if(since===null||state!=='playing')return;
+ const age=combatVisuals.time-since;
+ const shift=reducedMotion.matches||age<0?0:Math.max(0,1-age/.35);
+ ctx.save();
+ ctx.translate(Math.round(x+side*(4+shift*shift*6)),y);
+ ctx.scale(side,1);
+ ctx.beginPath();
+ ctx.moveTo(3,-3);ctx.lineTo(0,0);ctx.lineTo(3,3);
+ ctx.lineWidth=4;ctx.strokeStyle='#03111e';ctx.stroke();
+ ctx.lineWidth=2;ctx.strokeStyle=color;ctx.stroke();
+ ctx.restore();
+}
+
 function drawDashChargeDiamonds(visualRadius,barY){
  if(!player||!core||state!=='playing')return;
  const cap=dashChargeCapacity(),charges=Math.min(cap,Math.max(0,player.dashCharges??1));
@@ -95,7 +111,7 @@ function drawDashChargeDiamonds(visualRadius,barY){
  let y=player.y+Math.max(player.r+16,visualRadius+9);
  if(y+size>H-4)y=barY-size-(core.id==='vengeance'?14:5);
  const startX=player.x-totalW/2+(cap>1?0:0);
- const pulse=.5+.5*Math.sin(performance.now()*.009);
+ const pulse=reducedMotion.matches?0:.5+.5*Math.sin(performance.now()*.009);
  for(let i=0;i<cap;i++){
   const x=startX+size+i*spacing,ready=i<charges;
   ctx.save();ctx.beginPath();ctx.moveTo(x,y-size);ctx.lineTo(x+size,y);ctx.lineTo(x,y+size);ctx.lineTo(x-size,y);ctx.closePath();
@@ -819,6 +835,8 @@ if(!playerSprite&&core?.id!=='nova'){ctx.strokeStyle=(core?.color||'#5ce9ff')+'7
 // Compact health/shield bars float above the player; no numbers and no circular health indicator.
 const barW=34,barH=4,barX=Math.round(player.x-barW/2),barY=Math.round(player.y-Math.max(player.r+15,visualRadius+9));
 ctx.save();ctx.shadowBlur=0;ctx.fillStyle='rgba(5,8,18,.9)';ctx.fillRect(barX-1,barY-1,barW+2,barH+5);ctx.fillStyle='#283044';ctx.fillRect(barX,barY,barW,barH);ctx.fillStyle=hpRatio<.3?'#ff405f':'#ff709d';ctx.fillRect(barX,barY,barW*hpRatio,barH);ctx.fillStyle='#283044';ctx.fillRect(barX,barY+barH+1,barW,2);if(shieldNow>0){ctx.fillStyle='#ffffff';ctx.fillRect(barX,barY+barH+1,barW*shieldRatio,2);if(core?.id==='vengeance'){ctx.save();ctx.font='bold 7px monospace';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#ffd4dc';ctx.shadowColor='#ff304f';ctx.shadowBlur=4;ctx.fillText('+'+Math.ceil(shieldNow),player.x,barY-2);ctx.restore();}}ctx.restore();
+drawReadyMark(barX,barY+3,-1,readyAt.skill,'#63f6ed');
+drawReadyMark(barX+barW,barY+3,1,readyAt.ultimate,'#ffda76');
 drawDashChargeDiamonds(visualRadius,barY);
 }
 if(state==='collapse'&&blackHole){ctx.save();ctx.textAlign='center';if(blackHole.isObjectiveClear){const t=Math.max(0,Math.min(1,Number.isFinite(collapseAge)?collapseAge/1.15:0)),ease=1-Math.pow(1-t,3),pulse=Math.max(24,24+ease*Math.max(1,Number.isFinite(W)?W:1,Number.isFinite(H)?H:1)*.62);let accent='#72f6ff',headline='OBJECTIVE COMPLETE',subline='ROUTE STABILIZED';if(clearFxType==='defense'){accent='#83ffc5';headline='DEFENSE SUCCESSFUL';subline='VESSEL SECURED'}else if(clearFxType==='cargo'){accent='#ffe38a';headline='CARGO DELIVERED';subline='TRANSFER COMPLETE'}else if(clearFxType==='survival'){accent='#72f6ff';headline='SURVIVAL CONFIRMED';subline='THREAT WINDOW CLOSED'}else if(clearFxType==='horde'||clearFxType==='ambush'){accent='#ff9ed8';headline='HOSTILES ELIMINATED';subline='COMBAT ZONE SECURE'}ctx.globalAlpha=.10+(1-t)*.16;ctx.fillStyle=accent;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;ctx.strokeStyle=accent;ctx.lineWidth=2;for(let i=0;i<3;i++){ctx.globalAlpha=Math.max(.08,.72-t*.62-i*.14);ctx.beginPath();ctx.arc(W/2,H/2,Math.max(1,pulse-i*34),0,Math.PI*2);ctx.stroke()}ctx.globalAlpha=1;ctx.lineWidth=3;ctx.beginPath();ctx.arc(W/2,H/2,Math.max(8,54-t*18),-Math.PI*.8,-Math.PI*.8+Math.PI*2*t);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(W/2-15,H/2);ctx.lineTo(W/2-4,H/2+12);ctx.lineTo(W/2+20,H/2-17);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 16px monospace';ctx.fillText(headline,W/2,36);ctx.fillStyle=accent;ctx.font='bold 10px monospace';ctx.fillText(subline,W/2,H-20)}else{const t=Math.max(0,Math.min(1,collapseAge/2.45)),ease=1-Math.pow(1-t,3),coreR=Math.max(1,blackHole.r||1),cx=blackHole.x,cy=blackHole.y;ctx.globalAlpha=.025+(1-t)*.13;ctx.fillStyle='#b28cff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;const flash=Math.max(0,1-t*4.5);if(flash>0){const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(8,coreR+ease*100));glow.addColorStop(0,`rgba(255,255,255,${flash*.9})`);glow.addColorStop(.16,`rgba(210,190,255,${flash*.55})`);glow.addColorStop(1,'rgba(150,100,255,0)');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,Math.max(8,coreR+ease*100),0,Math.PI*2);ctx.fill()}ctx.save();ctx.translate(cx,cy);ctx.rotate(collapseAge*1.7);ctx.globalAlpha=Math.max(0,1-t*.9);const debrisCount=18;for(let i=0;i<debrisCount;i++){const a=i*Math.PI*2/debrisCount,travel=coreR+ease*(45+(i%5)*17),x=Math.cos(a)*travel,y=Math.sin(a)*travel*.72;ctx.save();ctx.translate(x,y);ctx.rotate(a+collapseAge*(i%2?2:-2));ctx.fillStyle=['#ffffff','#d9c2ff','#9b82ff','#72f6ff'][i%4];ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(-2,-5-(i%4));ctx.lineTo(3,0);ctx.lineTo(-1,6+(i%3));ctx.closePath();ctx.fill();ctx.restore()}ctx.restore();ctx.globalAlpha=Math.max(0,1-t*1.6);ctx.strokeStyle='#f4eaff';ctx.shadowColor='#c9a7ff';ctx.shadowBlur=22;ctx.lineWidth=2.5*(1-t)+.5;ctx.beginPath();ctx.arc(cx,cy,Math.max(1,coreR+ease*115),0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font='bold 16px monospace';ctx.fillText('SINGULARITY COLLAPSING',W/2,36)}ctx.restore()}if(state==='start'){ctx.fillStyle='#fff';ctx.font='12px monospace';ctx.textAlign='center';ctx.fillText(state==='start'?'VOID PROTOCOL · CAMPAIGN READY':'CHOOSE A CORE TO BEGIN',W/2,H-24)}else if(state==='collapse'){ctx.fillStyle=blackHole?.isObjectiveClear?'#72f6ff':'#d8c5ff';ctx.font='12px monospace';ctx.textAlign='center';ctx.fillText(blackHole?.isObjectiveClear?(clearFxType==='defense'?'DEFENSE COMPLETE · ROUTE STABILIZING':clearFxType==='cargo'?'CARGO DELIVERED · ROUTE STABILIZING':clearFxType==='survival'?'SURVIVAL COMPLETE · ROUTE STABILIZING':(clearFxType==='horde'||clearFxType==='ambush')?'HOSTILES ELIMINATED · ROUTE STABILIZING':'OBJECTIVE COMPLETE · ROUTE STABILIZING'):'SINGULARITY DESTROYED · STABILIZING WORMHOLES…',W/2,H-20)}else if(state==='portal'){/* Portal guidance is already shown in the notification box. */}

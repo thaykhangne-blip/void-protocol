@@ -577,15 +577,15 @@ function showFlightManual(returnState='paused'){
    ?['attack','Normal attack','LMB','Click to fire. Hold to keep firing toward the cursor.']
    :['attack','Normal attack','Auto','Your core fires at targets in range. Switch to LMB in Settings to aim.'],
   ['rapid','Dash','Space','Surge in your last direction.'],
-  ['fire','Core skill','E','Use your skill to build energy.'],
-  ['sun','Ultimate','Q','Spend 100 energy.'],
+  ['fire','Core skill','E','Build energy with your skill. The cyan mark left of your HP bar shows when it’s ready.','skill'],
+  ['sun','Ultimate','Q','Spend 100 energy when the gold mark lights up on the right.','ultimate'],
   ['void','Portals','WASD + E','Select and enter, or tap a gate.'],
   ['attack','Room stats','T','Check damage and healing.'],
   ['settings','Pause','Esc / P','Resume or inspect your build.']
  ];
  renderDeck(menuHeading('SETTINGS','FLIGHT MANUAL','codex','manualBack','settings'),
-  '<div class="manual-keys">'+commands.map(([art,label,key,hint])=>
-   `<article>${icon(art,"✦")}<div><b>${label}</b><p>${hint}</p></div><kbd>${key}</kbd></article>`
+  '<div class="manual-keys">'+commands.map(([art,label,key,hint,action])=>
+   `<article${action?' data-action="'+action+'"':''}>${icon(art,"✦")}<div><b>${label}</b><p>${hint}</p></div><kbd>${key}</kbd></article>`
   ).join('')+'</div><section class="manual-map"><h3>SECTOR MAP</h3><div><b>▲ You</b><b>● Hostile</b><b>● Hazard</b><b>◆ Objective</b></div><p>Follow the gold arrows. Stay outside black hole rings.</p></section>');
  $('manualBack').onclick=()=>showSettings(returnState);
 }

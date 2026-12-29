@@ -112,6 +112,17 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-29",
+    "title": "Combat HUD and flight controls",
+    "changes": [
+      "E glows cyan and Q glows gold when ready. Look for matching marks beside your core’s HP bar.",
+      "Dash and E now show recharge progress. Nature can deploy a drone while its next charge refills. Q shows when it is casting.",
+      "Updated the radar, vitals, objectives, boss alerts, combat stats and status effects. The Flight Manual explains the new marks.",
+      "Extended the flight deck design to loading, core and world selection, equipment, shops, dialogue and menus. The new animations respect reduced motion."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
     "title": "Menu and scrolling improvements",
     "changes": [
       "Headings and Back buttons stay in place while the list scrolls underneath. Cards can no longer peek through the top of the panel.",
@@ -3410,15 +3421,15 @@ function showFlightManual(returnState='paused'){
    ?['attack','Normal attack','LMB','Click to fire. Hold to keep firing toward the cursor.']
    :['attack','Normal attack','Auto','Your core fires at targets in range. Switch to LMB in Settings to aim.'],
   ['rapid','Dash','Space','Surge in your last direction.'],
-  ['fire','Core skill','E','Use your skill to build energy.'],
-  ['sun','Ultimate','Q','Spend 100 energy.'],
+  ['fire','Core skill','E','Build energy with your skill. The cyan mark left of your HP bar shows when it’s ready.','skill'],
+  ['sun','Ultimate','Q','Spend 100 energy when the gold mark lights up on the right.','ultimate'],
   ['void','Portals','WASD + E','Select and enter, or tap a gate.'],
   ['attack','Room stats','T','Check damage and healing.'],
   ['settings','Pause','Esc / P','Resume or inspect your build.']
  ];
  renderDeck(menuHeading('SETTINGS','FLIGHT MANUAL','codex','manualBack','settings'),
-  '<div class="manual-keys">'+commands.map(([art,label,key,hint])=>
-   `<article>${icon(art,"✦")}<div><b>${label}</b><p>${hint}</p></div><kbd>${key}</kbd></article>`
+  '<div class="manual-keys">'+commands.map(([art,label,key,hint,action])=>
+   `<article${action?' data-action="'+action+'"':''}>${icon(art,"✦")}<div><b>${label}</b><p>${hint}</p></div><kbd>${key}</kbd></article>`
   ).join('')+'</div><section class="manual-map"><h3>SECTOR MAP</h3><div><b>▲ You</b><b>● Hostile</b><b>● Hazard</b><b>◆ Objective</b></div><p>Follow the gold arrows. Stay outside black hole rings.</p></section>');
  $('manualBack').onclick=()=>showSettings(returnState);
 }
@@ -3860,6 +3871,22 @@ function renderStatusHud(){
 // world-space ability ranges stay in gameplay units.
 const CORE_ART_SCALE=1.25;
 
+// Small cyan and gold chevrons beside the hull bar echo the E and Q keys.
+// Use the combat clock so the short inward movement freezes on pause.
+function drawReadyMark(x,y,side,since,color){
+ if(since===null||state!=='playing')return;
+ const age=combatVisuals.time-since;
+ const shift=reducedMotion.matches||age<0?0:Math.max(0,1-age/.35);
+ ctx.save();
+ ctx.translate(Math.round(x+side*(4+shift*shift*6)),y);
+ ctx.scale(side,1);
+ ctx.beginPath();
+ ctx.moveTo(3,-3);ctx.lineTo(0,0);ctx.lineTo(3,3);
+ ctx.lineWidth=4;ctx.strokeStyle='#03111e';ctx.stroke();
+ ctx.lineWidth=2;ctx.strokeStyle=color;ctx.stroke();
+ ctx.restore();
+}
+
 function drawDashChargeDiamonds(visualRadius,barY){
  if(!player||!core||state!=='playing')return;
  const cap=dashChargeCapacity(),charges=Math.min(cap,Math.max(0,player.dashCharges??1));
@@ -3867,7 +3894,7 @@ function drawDashChargeDiamonds(visualRadius,barY){
  let y=player.y+Math.max(player.r+16,visualRadius+9);
  if(y+size>H-4)y=barY-size-(core.id==='vengeance'?14:5);
  const startX=player.x-totalW/2+(cap>1?0:0);
- const pulse=.5+.5*Math.sin(performance.now()*.009);
+ const pulse=reducedMotion.matches?0:.5+.5*Math.sin(performance.now()*.009);
  for(let i=0;i<cap;i++){
   const x=startX+size+i*spacing,ready=i<charges;
   ctx.save();ctx.beginPath();ctx.moveTo(x,y-size);ctx.lineTo(x+size,y);ctx.lineTo(x,y+size);ctx.lineTo(x-size,y);ctx.closePath();
@@ -4591,6 +4618,8 @@ if(!playerSprite&&core?.id!=='nova'){ctx.strokeStyle=(core?.color||'#5ce9ff')+'7
 // Compact health/shield bars float above the player; no numbers and no circular health indicator.
 const barW=34,barH=4,barX=Math.round(player.x-barW/2),barY=Math.round(player.y-Math.max(player.r+15,visualRadius+9));
 ctx.save();ctx.shadowBlur=0;ctx.fillStyle='rgba(5,8,18,.9)';ctx.fillRect(barX-1,barY-1,barW+2,barH+5);ctx.fillStyle='#283044';ctx.fillRect(barX,barY,barW,barH);ctx.fillStyle=hpRatio<.3?'#ff405f':'#ff709d';ctx.fillRect(barX,barY,barW*hpRatio,barH);ctx.fillStyle='#283044';ctx.fillRect(barX,barY+barH+1,barW,2);if(shieldNow>0){ctx.fillStyle='#ffffff';ctx.fillRect(barX,barY+barH+1,barW*shieldRatio,2);if(core?.id==='vengeance'){ctx.save();ctx.font='bold 7px monospace';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#ffd4dc';ctx.shadowColor='#ff304f';ctx.shadowBlur=4;ctx.fillText('+'+Math.ceil(shieldNow),player.x,barY-2);ctx.restore();}}ctx.restore();
+drawReadyMark(barX,barY+3,-1,readyAt.skill,'#63f6ed');
+drawReadyMark(barX+barW,barY+3,1,readyAt.ultimate,'#ffda76');
 drawDashChargeDiamonds(visualRadius,barY);
 }
 if(state==='collapse'&&blackHole){ctx.save();ctx.textAlign='center';if(blackHole.isObjectiveClear){const t=Math.max(0,Math.min(1,Number.isFinite(collapseAge)?collapseAge/1.15:0)),ease=1-Math.pow(1-t,3),pulse=Math.max(24,24+ease*Math.max(1,Number.isFinite(W)?W:1,Number.isFinite(H)?H:1)*.62);let accent='#72f6ff',headline='OBJECTIVE COMPLETE',subline='ROUTE STABILIZED';if(clearFxType==='defense'){accent='#83ffc5';headline='DEFENSE SUCCESSFUL';subline='VESSEL SECURED'}else if(clearFxType==='cargo'){accent='#ffe38a';headline='CARGO DELIVERED';subline='TRANSFER COMPLETE'}else if(clearFxType==='survival'){accent='#72f6ff';headline='SURVIVAL CONFIRMED';subline='THREAT WINDOW CLOSED'}else if(clearFxType==='horde'||clearFxType==='ambush'){accent='#ff9ed8';headline='HOSTILES ELIMINATED';subline='COMBAT ZONE SECURE'}ctx.globalAlpha=.10+(1-t)*.16;ctx.fillStyle=accent;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;ctx.strokeStyle=accent;ctx.lineWidth=2;for(let i=0;i<3;i++){ctx.globalAlpha=Math.max(.08,.72-t*.62-i*.14);ctx.beginPath();ctx.arc(W/2,H/2,Math.max(1,pulse-i*34),0,Math.PI*2);ctx.stroke()}ctx.globalAlpha=1;ctx.lineWidth=3;ctx.beginPath();ctx.arc(W/2,H/2,Math.max(8,54-t*18),-Math.PI*.8,-Math.PI*.8+Math.PI*2*t);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(W/2-15,H/2);ctx.lineTo(W/2-4,H/2+12);ctx.lineTo(W/2+20,H/2-17);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 16px monospace';ctx.fillText(headline,W/2,36);ctx.fillStyle=accent;ctx.font='bold 10px monospace';ctx.fillText(subline,W/2,H-20)}else{const t=Math.max(0,Math.min(1,collapseAge/2.45)),ease=1-Math.pow(1-t,3),coreR=Math.max(1,blackHole.r||1),cx=blackHole.x,cy=blackHole.y;ctx.globalAlpha=.025+(1-t)*.13;ctx.fillStyle='#b28cff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;const flash=Math.max(0,1-t*4.5);if(flash>0){const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(8,coreR+ease*100));glow.addColorStop(0,`rgba(255,255,255,${flash*.9})`);glow.addColorStop(.16,`rgba(210,190,255,${flash*.55})`);glow.addColorStop(1,'rgba(150,100,255,0)');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,Math.max(8,coreR+ease*100),0,Math.PI*2);ctx.fill()}ctx.save();ctx.translate(cx,cy);ctx.rotate(collapseAge*1.7);ctx.globalAlpha=Math.max(0,1-t*.9);const debrisCount=18;for(let i=0;i<debrisCount;i++){const a=i*Math.PI*2/debrisCount,travel=coreR+ease*(45+(i%5)*17),x=Math.cos(a)*travel,y=Math.sin(a)*travel*.72;ctx.save();ctx.translate(x,y);ctx.rotate(a+collapseAge*(i%2?2:-2));ctx.fillStyle=['#ffffff','#d9c2ff','#9b82ff','#72f6ff'][i%4];ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(-2,-5-(i%4));ctx.lineTo(3,0);ctx.lineTo(-1,6+(i%3));ctx.closePath();ctx.fill();ctx.restore()}ctx.restore();ctx.globalAlpha=Math.max(0,1-t*1.6);ctx.strokeStyle='#f4eaff';ctx.shadowColor='#c9a7ff';ctx.shadowBlur=22;ctx.lineWidth=2.5*(1-t)+.5;ctx.beginPath();ctx.arc(cx,cy,Math.max(1,coreR+ease*115),0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font='bold 16px monospace';ctx.fillText('SINGULARITY COLLAPSING',W/2,36)}ctx.restore()}if(state==='start'){ctx.fillStyle='#fff';ctx.font='12px monospace';ctx.textAlign='center';ctx.fillText(state==='start'?'VOID PROTOCOL · CAMPAIGN READY':'CHOOSE A CORE TO BEGIN',W/2,H-24)}else if(state==='collapse'){ctx.fillStyle=blackHole?.isObjectiveClear?'#72f6ff':'#d8c5ff';ctx.font='12px monospace';ctx.textAlign='center';ctx.fillText(blackHole?.isObjectiveClear?(clearFxType==='defense'?'DEFENSE COMPLETE · ROUTE STABILIZING':clearFxType==='cargo'?'CARGO DELIVERED · ROUTE STABILIZING':clearFxType==='survival'?'SURVIVAL COMPLETE · ROUTE STABILIZING':(clearFxType==='horde'||clearFxType==='ambush')?'HOSTILES ELIMINATED · ROUTE STABILIZING':'OBJECTIVE COMPLETE · ROUTE STABILIZING'):'SINGULARITY DESTROYED · STABILIZING WORMHOLES…',W/2,H-20)}else if(state==='portal'){/* Portal guidance is already shown in the notification box. */}
@@ -5182,16 +5211,6 @@ function renderVitals(shieldHp=currentShieldHp()){
  setHudText(hud.shardCountHud, String(shards));
  setHudText(hud.levelText, `LV ${level} · ${xp} / ${xpNext} XP`);
  setHudWidth(hud.xpbar, xp/xpNext*100);
- const color = core?.color || '#b28cff';
- if(hud.ultimatePct.textContent !== energy+'%' || hud.ultimateHud.dataset.color !== color){
-  setHudText(hud.ultimatePct,energy+'%');
-  hud.ultimateHud.dataset.color = color;
-  hud.ultimateHud.style.setProperty('--energy',Math.min(100,energy)+'%');
-  hud.ultimateHud.style.setProperty('--core-color',color);
-  if(energy>=100&&state==='playing'&&!hud.ultimateHud.classList.contains('ready'))sfx('ready');
-  hud.ultimateHud.classList.toggle('ready',energy>=100);
- }
- setHudTitle(hud.ultimateHud,`${ultimateNames[core?.id]||'Ultimate'} · ${energy}/100 energy · Q to cast · consumes all energy${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);
 }
 
 const skillNames = {
@@ -5213,31 +5232,65 @@ function indicateUnavailable(button){
  unavailableTimers.set(button,setTimeout(()=>button.classList.remove('unavailable'),520));
 }
 
+// The rail measures the next charge. A lit frame means the action can be
+// used now, even if another dash or Nature charge is still recharging.
+const readyAt={dash:null,skill:null,ultimate:null};
+function setAbilityMeter(button,action,available,fraction){
+ const ready=available&&!button.disabled&&trainingAction(action);
+ const fill=String(Math.floor(Math.max(0,Math.min(1,fraction))*100)/100);
+ if(button.style.getPropertyValue('--fill')!==fill)button.style.setProperty('--fill',fill);
+ // Each new room restarts the combat clock. Suppress stale entrance cues.
+ if(readyAt[action]!==null&&combatVisuals.time<readyAt[action])readyAt[action]=-1;
+ if(ready!==(readyAt[action]!==null)){
+  readyAt[action]=ready?combatVisuals.time:null;
+  button.classList.toggle('ready',ready);
+  if(ready){
+   button.classList.remove('unavailable');
+   if(action==='ultimate')sfx('ready');
+  }
+ }
+ return ready;
+}
+
+function renderUltimateMeter(){
+ // Drone hits and the cast sequence can change availability between vitals updates.
+ const casting=!!ultimateCinematic, active=blackSunActive();
+ const ready=setAbilityMeter(hud.ultimateHud,'ultimate',energy>=100&&!casting&&!active,energy/100);
+ const status=casting?'CASTING':active?'ACTIVE':ready?'READY':Math.floor(energy)+'%';
+ setHudText(hud.ultimatePct,status);
+ setHudTitle(hud.ultimateHud,`${ultimateNames[core?.id]||'Ultimate'} · ${Math.floor(energy)}/100 energy · Q to cast · consumes all energy${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);
+}
+
 function renderAbilities(){
  if(core&&skillIconCore!==core.id){
   skillIconCore=core.id;
-  hud.skillHud.querySelector('b').innerHTML=abilityIcon(core.id,2,'')+'E';
-  hud.ultimateHud.querySelector('b').innerHTML=abilityIcon(core.id,3,'')+'Q';
+  hud.skillHud.querySelector('b').innerHTML=abilityIcon(core.id,2,'')+'<kbd>E</kbd>';
+  hud.ultimateHud.querySelector('b').innerHTML=abilityIcon(core.id,3,'')+'<kbd>Q</kbd>';
+  hud.ultimateHud.style.setProperty('--core-color',core.color||'#b28cff');
  }
- const cap = dashChargeCapacity(), charges = Math.min(cap,Math.max(0,player.dashCharges??1));
- const pips = '◆'.repeat(charges)+'◇'.repeat(cap-charges);
- const cooldown = dashCooldown > 0 ? dashCooldown.toFixed(1)+'s' : '';
- setHudText(hud.dashStatus,hud.dashHud.disabled?'—':(cap>1?pips+' ':'')+(charges>=cap?'READY':cooldown||'WAIT'));
- hud.dashHud.classList.toggle('ready',charges>0);
+ renderUltimateMeter();
+ const cap=dashChargeCapacity(),charges=Math.min(cap,Math.max(0,player.dashCharges??1));
+ const pips='◆'.repeat(charges)+'◇'.repeat(cap-charges);
+ const cooldown=dashCooldown>0?Math.max(.1,dashCooldown).toFixed(1)+'s':'';
+ const dashReady=setAbilityMeter(hud.dashHud,'dash',charges>0,charges>=cap?1:1-dashCooldown/dashCooldownDuration());
+ setHudText(hud.dashStatus,!trainingAction('dash')?'—':(cap>1?pips+' ':'')+(dashReady&&charges>=cap?'READY':cooldown||'WAIT'));
  setHudTitle(hud.dashHud,`Dash along your last movement direction · SPACE · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
 
- const skillCd = player.skillCooldown||0;
  if(core?.id==='nature'){
-  const count = player.natureDroneCharges||0, max = Math.min(2,player.natureDroneCap||2);
-  const time = Math.max(0,player.natureDroneChargeTimer||0).toFixed(1)+'s';
-  const pips = '◆'.repeat(count)+'◇'.repeat(Math.max(0,max-count));
+  const count=player.natureDroneCharges||0,max=Math.min(2,player.natureDroneCap||2);
+  const timer=Math.max(0,player.natureDroneChargeTimer||0);
+  const time=Math.max(.1,timer/(player.natureSeedling?1.2:1)).toFixed(1)+'s';
+  const pips='◆'.repeat(count)+'◇'.repeat(Math.max(0,max-count));
+  setAbilityMeter(hud.skillHud,'skill',count>0,count>=max?1:1-timer/12);
   setHudText(hud.skillStatus,pips+' '+(count<max?time:'READY'));
-  hud.skillHud.classList.toggle('ready',count>0 && skillCd<=0);
   setHudTitle(hud.skillHud,`Symbiotic Deployment · E · ${count}/${max} charges · ${count<max?time+' until next charge':'Fully charged'} · ${natureDrones.filter(d=>d.hp>0).length}/${player.natureDroneCap||2} drones`);
  }else{
-  setHudText(hud.skillStatus,hud.skillHud.disabled?'—':skillCd>0?skillCd.toFixed(1)+'s':player.skillActive>0?'ACTIVE':'READY');
-  hud.skillHud.classList.toggle('ready',skillCd<=0);
-  setHudTitle(hud.skillHud,`${skillNames[core?.id]||'Core skill'} · E · ${skillCd>0?skillCd.toFixed(1)+'s cooldown':'Ready'} · Rank ${player.skillLevel||0}`);
+  const cd=Math.max(0,player.skillCooldown||0);
+  const duration=core?.id==='vengeance'?16*cooldownFactor():coreSkillCooldown();
+  const ready=setAbilityMeter(hud.skillHud,'skill',cd<=0,1-cd/duration);
+  const status=!trainingAction('skill')?'—':ready?'READY':Math.max(.1,cd).toFixed(1)+'s';
+  setHudText(hud.skillStatus,status);
+  setHudTitle(hud.skillHud,`${skillNames[core?.id]||'Core skill'} · E · ${cd>0?status+' cooldown':'Ready'} · Rank ${player.skillLevel||0}`);
  }
 }
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Combat HUD and flight controls
+
+- E glows cyan and Q glows gold when ready. Look for matching marks beside your core’s HP bar.
+- Dash and E now show recharge progress. Nature can deploy a drone while its next charge refills. Q shows when it is casting.
+- Updated the radar, vitals, objectives, boss alerts, combat stats and status effects. The Flight Manual explains the new marks.
+- Extended the flight deck design to loading, core and world selection, equipment, shops, dialogue and menus. The new animations respect reduced motion.
+
 ## v0.7.3 — 2026-12-29 — Menu and scrolling improvements
 
 - Headings and Back buttons stay in place while the list scrolls underneath. Cards can no longer peek through the top of the panel.

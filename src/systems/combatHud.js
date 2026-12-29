@@ -164,16 +164,6 @@ function renderVitals(shieldHp=currentShieldHp()){
  setHudText(hud.shardCountHud, String(shards));
  setHudText(hud.levelText, `LV ${level} · ${xp} / ${xpNext} XP`);
  setHudWidth(hud.xpbar, xp/xpNext*100);
- const color = core?.color || '#b28cff';
- if(hud.ultimatePct.textContent !== energy+'%' || hud.ultimateHud.dataset.color !== color){
-  setHudText(hud.ultimatePct,energy+'%');
-  hud.ultimateHud.dataset.color = color;
-  hud.ultimateHud.style.setProperty('--energy',Math.min(100,energy)+'%');
-  hud.ultimateHud.style.setProperty('--core-color',color);
-  if(energy>=100&&state==='playing'&&!hud.ultimateHud.classList.contains('ready'))sfx('ready');
-  hud.ultimateHud.classList.toggle('ready',energy>=100);
- }
- setHudTitle(hud.ultimateHud,`${ultimateNames[core?.id]||'Ultimate'} · ${energy}/100 energy · Q to cast · consumes all energy${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);
 }
 
 const skillNames = {
@@ -195,31 +185,65 @@ function indicateUnavailable(button){
  unavailableTimers.set(button,setTimeout(()=>button.classList.remove('unavailable'),520));
 }
 
+// The rail measures the next charge. A lit frame means the action can be
+// used now, even if another dash or Nature charge is still recharging.
+const readyAt={dash:null,skill:null,ultimate:null};
+function setAbilityMeter(button,action,available,fraction){
+ const ready=available&&!button.disabled&&trainingAction(action);
+ const fill=String(Math.floor(Math.max(0,Math.min(1,fraction))*100)/100);
+ if(button.style.getPropertyValue('--fill')!==fill)button.style.setProperty('--fill',fill);
+ // Each new room restarts the combat clock. Suppress stale entrance cues.
+ if(readyAt[action]!==null&&combatVisuals.time<readyAt[action])readyAt[action]=-1;
+ if(ready!==(readyAt[action]!==null)){
+  readyAt[action]=ready?combatVisuals.time:null;
+  button.classList.toggle('ready',ready);
+  if(ready){
+   button.classList.remove('unavailable');
+   if(action==='ultimate')sfx('ready');
+  }
+ }
+ return ready;
+}
+
+function renderUltimateMeter(){
+ // Drone hits and the cast sequence can change availability between vitals updates.
+ const casting=!!ultimateCinematic, active=blackSunActive();
+ const ready=setAbilityMeter(hud.ultimateHud,'ultimate',energy>=100&&!casting&&!active,energy/100);
+ const status=casting?'CASTING':active?'ACTIVE':ready?'READY':Math.floor(energy)+'%';
+ setHudText(hud.ultimatePct,status);
+ setHudTitle(hud.ultimateHud,`${ultimateNames[core?.id]||'Ultimate'} · ${Math.floor(energy)}/100 energy · Q to cast · consumes all energy${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);
+}
+
 function renderAbilities(){
  if(core&&skillIconCore!==core.id){
   skillIconCore=core.id;
-  hud.skillHud.querySelector('b').innerHTML=abilityIcon(core.id,2,'')+'E';
-  hud.ultimateHud.querySelector('b').innerHTML=abilityIcon(core.id,3,'')+'Q';
+  hud.skillHud.querySelector('b').innerHTML=abilityIcon(core.id,2,'')+'<kbd>E</kbd>';
+  hud.ultimateHud.querySelector('b').innerHTML=abilityIcon(core.id,3,'')+'<kbd>Q</kbd>';
+  hud.ultimateHud.style.setProperty('--core-color',core.color||'#b28cff');
  }
- const cap = dashChargeCapacity(), charges = Math.min(cap,Math.max(0,player.dashCharges??1));
- const pips = '◆'.repeat(charges)+'◇'.repeat(cap-charges);
- const cooldown = dashCooldown > 0 ? dashCooldown.toFixed(1)+'s' : '';
- setHudText(hud.dashStatus,hud.dashHud.disabled?'—':(cap>1?pips+' ':'')+(charges>=cap?'READY':cooldown||'WAIT'));
- hud.dashHud.classList.toggle('ready',charges>0);
+ renderUltimateMeter();
+ const cap=dashChargeCapacity(),charges=Math.min(cap,Math.max(0,player.dashCharges??1));
+ const pips='◆'.repeat(charges)+'◇'.repeat(cap-charges);
+ const cooldown=dashCooldown>0?Math.max(.1,dashCooldown).toFixed(1)+'s':'';
+ const dashReady=setAbilityMeter(hud.dashHud,'dash',charges>0,charges>=cap?1:1-dashCooldown/dashCooldownDuration());
+ setHudText(hud.dashStatus,!trainingAction('dash')?'—':(cap>1?pips+' ':'')+(dashReady&&charges>=cap?'READY':cooldown||'WAIT'));
  setHudTitle(hud.dashHud,`Dash along your last movement direction · SPACE · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
 
- const skillCd = player.skillCooldown||0;
  if(core?.id==='nature'){
-  const count = player.natureDroneCharges||0, max = Math.min(2,player.natureDroneCap||2);
-  const time = Math.max(0,player.natureDroneChargeTimer||0).toFixed(1)+'s';
-  const pips = '◆'.repeat(count)+'◇'.repeat(Math.max(0,max-count));
+  const count=player.natureDroneCharges||0,max=Math.min(2,player.natureDroneCap||2);
+  const timer=Math.max(0,player.natureDroneChargeTimer||0);
+  const time=Math.max(.1,timer/(player.natureSeedling?1.2:1)).toFixed(1)+'s';
+  const pips='◆'.repeat(count)+'◇'.repeat(Math.max(0,max-count));
+  setAbilityMeter(hud.skillHud,'skill',count>0,count>=max?1:1-timer/12);
   setHudText(hud.skillStatus,pips+' '+(count<max?time:'READY'));
-  hud.skillHud.classList.toggle('ready',count>0 && skillCd<=0);
   setHudTitle(hud.skillHud,`Symbiotic Deployment · E · ${count}/${max} charges · ${count<max?time+' until next charge':'Fully charged'} · ${natureDrones.filter(d=>d.hp>0).length}/${player.natureDroneCap||2} drones`);
  }else{
-  setHudText(hud.skillStatus,hud.skillHud.disabled?'—':skillCd>0?skillCd.toFixed(1)+'s':player.skillActive>0?'ACTIVE':'READY');
-  hud.skillHud.classList.toggle('ready',skillCd<=0);
-  setHudTitle(hud.skillHud,`${skillNames[core?.id]||'Core skill'} · E · ${skillCd>0?skillCd.toFixed(1)+'s cooldown':'Ready'} · Rank ${player.skillLevel||0}`);
+  const cd=Math.max(0,player.skillCooldown||0);
+  const duration=core?.id==='vengeance'?16*cooldownFactor():coreSkillCooldown();
+  const ready=setAbilityMeter(hud.skillHud,'skill',cd<=0,1-cd/duration);
+  const status=!trainingAction('skill')?'—':ready?'READY':Math.max(.1,cd).toFixed(1)+'s';
+  setHudText(hud.skillStatus,status);
+  setHudTitle(hud.skillHud,`${skillNames[core?.id]||'Core skill'} · E · ${cd>0?status+' cooldown':'Ready'} · Rank ${player.skillLevel||0}`);
  }
 }
 
