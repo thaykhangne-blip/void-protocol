@@ -566,7 +566,7 @@ function showFlightManual(returnState='paused'){
   ['rapid','Dash','Space','Surge in your last direction.'],
   ['fire','Core skill','E','Build energy with your skill. The cyan mark left of your HP bar shows when it’s ready.','skill'],
   ['sun','Ultimate','Q','Spend 100 energy when the gold mark lights up on the right.','ultimate'],
-  ['void','Portals','WASD + E','Select and enter, or tap a gate.'],
+  ['void','Portals','WASD + E','Pick the next encounter. Tap a gate or press its number to jump.'],
   ['attack','Room stats','T','Check damage and healing.'],
   ['settings','Pause','Esc / P','Resume or inspect your build.']
  ];
@@ -583,7 +583,7 @@ function hideModal(){
 
 function onEnd(e){if(e.target!==overlay||e.animationName!=='uiOverlayOut')return;overlay.removeEventListener('animationend',onEnd);finish()});setTimeout(()=>{if(overlay.classList.contains('closing'))finish()},320)}
 
-function pauseGame(){movement.clear();if(state==='paused'){restorePausedPage();return;}if(player&&core&&['playing','portal','roomTransition'].includes(state))saveRunCheckpoint();const nonPausable=['start','worldselect','settings','dead','menu','codex','storyarchive','cutscene','worldcomplete'];if(!player||nonPausable.includes(state))return;pausedFrom=state;const overlay=$('overlay'),modal=$('modal');pausedOverlayVisible=!overlay.classList.contains('hidden')&&!overlay.classList.contains('closing');pausedModalClassName=modal.className;pausedPageNodes=pausedOverlayVisible?Array.from(modal.childNodes):null;state='paused';showPauseMenu()}
+function pauseGame(){movement.clear();if(state==='paused'){restorePausedPage();return;}if(player&&core&&['playing','portal'].includes(state))saveRunCheckpoint();const nonPausable=['start','worldselect','settings','dead','menu','codex','storyarchive','cutscene','worldcomplete'];if(!player||nonPausable.includes(state))return;pausedFrom=state;const overlay=$('overlay'),modal=$('modal');pausedOverlayVisible=!overlay.classList.contains('hidden')&&!overlay.classList.contains('closing');pausedModalClassName=modal.className;pausedPageNodes=pausedOverlayVisible?Array.from(modal.childNodes):null;state='paused';showPauseMenu()}
 
 function restorePausedPage(){returnBuildPanelHome();state=pausedFrom;const overlay=$('overlay'),modal=$('modal');if(pausedOverlayVisible&&pausedPageNodes){modal.replaceChildren(...pausedPageNodes);modal.className=pausedModalClassName;overlay.classList.remove('hidden')}else hideModal();pausedPageNodes=null;pausedOverlayVisible=false;pausedModalClassName='';last=performance.now();if(pendingCoreSkill){pendingCoreSkill=false;if(state==='playing')useCoreSkill();}}
 
@@ -764,8 +764,7 @@ function showPerkExchange(offer){
  render();
 }
 
-function showVoidForge(){
- state='forge';$('overlay').classList.remove('hidden','closing');const m=$('modal');m.className='modal trade-modal';
+function forgeOptions(){
  const owned=[];
  const add=(id,title,glyph,color,rank,maxRank,cost,desc,apply)=>{if(rank>0&&rank<maxRank&&perkAvailable({title}))owned.push({id,title,glyph,color,rank,maxRank,cost:cost+rank*20,desc,apply})};
  for(const p of createGeneralPerks()){const rank=Number(p.rank?.()||0),max=Number(typeof p.maxRank==='function'?p.maxRank():p.maxRank??99);if(rank>0&&rank<max)add(p.id,p.title,p.glyph,p.color,rank,max,30,p.desc,()=>p.action());}
@@ -783,20 +782,26 @@ function showVoidForge(){
  add('chain','CHAIN LIGHTNING','ϟ','#ffe875',player.chainLightning||0,3,50,'Chain attacks jump to additional enemies.',()=>{player.chainLightning=Math.min(3,(player.chainLightning||0)+1);build.push('Chain Lightning')});
  add('critical','CRITICAL PAYLOAD','✹','#ffe875',perkRank('CRITICAL PAYLOAD'),7,35,'Crit Damage multiplier +25%.',()=>{player.critDamage=(player.critDamage||1.8)+.25;build.push('Critical Payload')});
  add('salvage','SALVAGE PROTOCOL','⬡','#ffe38a',player.shardBonus||0,5,30,'Gain additional Void Shards from enemy kills.',()=>{player.shardBonus=(player.shardBonus||0)+1;build.push('Salvage Protocol')});
- const upgradedThisVisit=new Set();
+ return owned;
+}
+
+function showVoidForge(){
+ state='forge';$('overlay').classList.remove('hidden','closing');const m=$('modal');m.className='modal trade-modal';
+ const owned=forgeOptions();
+ const upgradedThisVisit=new Set(player.routeFork?.forged);
  const render=()=>{const current=owned.filter(o=>o.rank<o.maxRank);renderDeck(menuHeading('VOID FORGE','UPGRADE PERKS','forge'),`<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0;color:#ffe38a;font-weight:700"><span>${icon('shards','⬡')} ${shards} VOID SHARDS</span><span>${current.length} AVAILABLE UPGRADES</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;max-height:min(52vh,430px);overflow:auto;padding:2px">${current.map(o=>{const used=upgradedThisVisit.has(o.id);return `<button type="button" data-forge-id="${o.id}" class="choice forge-choice" ${used?'disabled':''} style="--forge-accent:${o.color};text-align:left;border-color:${o.color};min-width:0;${used?'opacity:.48;cursor:not-allowed':''}"><b style="color:${o.color};display:block;margin-bottom:5px">${perkIcon(o.glyph,o.title)} ${o.title}</b><small style="display:block;color:#aebdd6;white-space:normal;line-height:1.4">${o.desc}</small><small style="display:block;margin-top:7px;color:#ffe38a">${used?'UPGRADED THIS VISIT':`RANK ${o.rank}/${o.maxRank} → ${o.rank+1}/${o.maxRank} · ${icon('shards','⬡')} ${o.cost}`}</small></button>`}).join('')||'<div style="grid-column:1/-1;padding:20px;color:#aebdd6;text-align:center">No perks available to upgrade.</div>'}</div><div class="menu-actions" style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn" id="forgeLeave">CONTINUE</button></div>`);
- m.querySelectorAll('[data-forge-id]').forEach(btn=>btn.onclick=()=>{const o=current.find(x=>x.id===btn.dataset.forgeId);if(!o||upgradedThisVisit.has(o.id))return;if(shards<o.cost){notify(shards<o?.cost?'NOT ENOUGH VOID SHARDS':'UPGRADE UNAVAILABLE');return}shards-=o.cost;o.apply();upgradedThisVisit.add(o.id);updateUI();notify(o.title+' UPGRADED');render()});
+ m.querySelectorAll('[data-forge-id]').forEach(btn=>btn.onclick=()=>{const o=current.find(x=>x.id===btn.dataset.forgeId);if(!o||upgradedThisVisit.has(o.id))return;if(shards<o.cost){notify(shards<o?.cost?'NOT ENOUGH VOID SHARDS':'UPGRADE UNAVAILABLE');return}shards-=o.cost;o.apply();upgradedThisVisit.add(o.id);if(player.routeFork){player.routeFork.forged=[...upgradedThisVisit];saveRunCheckpoint();}updateUI();notify(o.title+' UPGRADED');render()});
  m.querySelector('#forgeLeave').onclick=finishPortalRoom;
  };
  render();
 }
 
-function showAnomaly(){const events=[
- {title:'VOID SHARDS',glyph:'⬡',color:'#ffe38a',desc:'Gain 18 Void Shards.',action:()=>addShards(18)},
- {title:'EXPERIENCE CACHE',glyph:'✦',color:'#72f6ff',desc:'Gain 35 experience.',action:()=>gainXP(35)},
- {title:'ULTIMATE ENERGY',glyph:'ϟ',color:'#c29aff',desc:'Gain 35 ultimate energy.',action:()=>addEnergy(35)},
- {title:'NEXUS FRAGMENTS',glyph:'✧',color:'#ff9ed8',desc:'Gain 12 Nexus Fragments for permanent core upgrades.',action:()=>{saveData.coreCurrency=(saveData.coreCurrency||0)+12;persist();notify('ANOMALY REWARD · +12 NEXUS FRAGMENTS')}}
- ];const e=pick(events);showModal('UNCHARTED ANOMALY','COSMIC EVENT','',[{glyph:e.glyph,color:e.color,title:e.title,desc:e.desc,action:()=>{e.action();updateUI();showModal('EVENT RESOLVED','REWARD SECURED',`Reward received: ${e.title}.`,[{glyph:'→',title:'CONTINUE FLIGHT',desc:'Proceed to the next room.',action:finishPortalRoom}])}}])}
+function showAnomaly(){
+ showModal('UNCHARTED ANOMALY','DIVERT THE SIGNAL','Choose one before entering the next sector.',[
+  {title:'VOID SHARDS',glyph:'⬡',color:'#ffe38a',desc:'Collect 35 Void Shards.',action:()=>{addShards(35);finishPortalRoom();}},
+  {title:'ULTIMATE ENERGY',glyph:'ϟ',color:'#c29aff',desc:'Gain 55 ultimate energy.',action:()=>{addEnergy(55);finishPortalRoom();}}
+ ]);
+}
 
 function buildCount(label){return build.filter(x=>x.toUpperCase().includes(label.toUpperCase())).length}
 
@@ -886,7 +891,7 @@ function perkRankMarkup(){
  }).join('')+'</div>';
 }
 
-function marketCost(baseCost,rank=0){const progression=1.2+Math.max(0,room-1)*.01+Math.max(0,currentWorld)*.08;return Math.ceil((baseCost+rank*15)*progression)}
+function marketCost(baseCost,rank=0){const progression=survival?1+.025*(survival.wave-1):1.2+Math.max(0,room-1)*.01+Math.max(0,currentWorld)*.08;return Math.ceil((baseCost+rank*15)*progression)}
 
 function showShop(){state='shop';let items=[
  {id:'repair',title:'HP REPAIR',glyph:'✚',color:'#83ffc5',cost:20,desc:'Restore 35 HP.',buy:()=>{restoreHull(35)}},
@@ -895,7 +900,7 @@ function showShop(){state='shop';let items=[
  {id:'hull',title:'REINFORCED SHELL',glyph:'⬡',color:'#83ffc5',cost:30,rank:()=>marketRank('hull'),maxRank:5,desc:'Max HP +20 and heal 20.',buy:()=>{player.maxHp+=20;restoreHull(20);build.push('Market: Reinforced shell')}},
  {id:'resonance',title:'AURALIS: CORE RESONANCE',glyph:'☼',color:'#ff9ed8',cost:60,rank:()=>marketRank('resonance'),maxRank:5,desc:relicByTitle.get('AURALIS: CORE RESONANCE').desc,buy:()=>makeRunPerk(relicByTitle.get('AURALIS: CORE RESONANCE')).action()},
  {id:'sidecannons',title:'SIDE CANNONS',glyph:'⊣',color:'#72f6ff',cost:65,rank:()=>marketRank('sidecannons'),maxRank:2,desc:`RANK ${Math.min(2,(player.sideCannons||0)+1)}/2 · Adds two small, glowing companion stars per rank, matching your core color; rank 2 gives four stars.`,buy:()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')}},{id:'missilesalvo',title:'MISSILE SALVO',glyph:'➤',color:'#d2a0ff',cost:70,rank:()=>marketRank('missilesalvo'),maxRank:3,desc:'Automatically launch homing missiles every few seconds. Each rank increases frequency.',buy:()=>{player.autoMissiles=Math.min(3,(player.autoMissiles||0)+1);player.autoMissileTimer=Math.min(player.autoMissileTimer||4,1);build.push('Missile Salvo '+player.autoMissiles)}},{id:'ultimate',title:'ULTIMATE MASTERY',glyph:'✹',color:core?.color||'#c29aff',cost:55,rank:()=>ultLevel,maxRank:5,desc:`Rank ${ultLevel}/5 · Ultimate damage +18% per rank.`,buy:()=>{ultLevel=getUltimateMasteryRank(ultLevel+1);build.push('Ultimate Mastery '+ultLevel)}},{id:'pierce',title:'PIERCING PHOTONS',glyph:'↠',color:'#72f6ff',cost:45,rank:()=>marketRank('pierce'),maxRank:4,desc:'Shots pierce one additional enemy.',buy:()=>{player.pierce=Math.min(4,(player.pierce||0)+1);build.push('Piercing Photons')}},{id:'siphon',title:'VOID SIPHON',glyph:'♥',color:'#ff79b8',cost:45,rank:()=>marketRank('siphon'),maxRank:5,desc:'Kills restore 2 HP per rank, at most once every 0.5s.',buy:()=>{player.lifeSiphon=(player.lifeSiphon||0)+2;build.push('Void Siphon')}},{id:'ricochet',title:'RICOCHET CIRCUIT',glyph:'↗',color:'#72f6ff',cost:65,rank:()=>marketRank('ricochet'),maxRank:3,desc:'Attacks bounce to nearby enemies for 65% damage. Each rank adds a bounce (max 3).',buy:()=>{player.ricochet=Math.min(3,(player.ricochet||0)+1);build.push('Ricochet Circuit')}},{id:'chain',title:'CHAIN LIGHTNING',glyph:'ϟ',color:'#ffe875',cost:65,rank:()=>marketRank('chain'),maxRank:3,desc:'Hits chain to nearby enemies for 55% damage. Each rank adds a target (max 3).',buy:()=>{player.chainLightning=Math.min(3,(player.chainLightning||0)+1);build.push('Chain Lightning')}},{id:'critpayload',title:'CRITICAL PAYLOAD',glyph:'✹',color:'#ffe38a',cost:55,rank:()=>marketRank('critpayload'),maxRank:7,desc:'Crit Damage multiplier +25%.',buy:()=>{player.critDamage=perkStat(player.critDamage,.25,3.5);build.push('Critical Payload')}},{id:'salvage',title:'SALVAGE PROTOCOL',glyph:'⬡',color:'#ffe38a',cost:50,rank:()=>marketRank('salvage'),maxRank:5,desc:'Gain +1 Void Shard per enemy kill.',buy:()=>{player.shardBonus=(player.shardBonus||0)+1;build.push('Salvage Protocol')}},{id:'capacitor',title:'CAPACITOR KILLCHAIN',glyph:'ϟ',color:'#c29aff',cost:55,rank:()=>marketRank('capacitor'),maxRank:5,desc:'Gain +2 extra energy per enemy kill.',buy:()=>{player.energyOnKill=(player.energyOnKill||0)+2;build.push('Capacitor Killchain')}},{id:'magnetar',title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',cost:45,rank:()=>marketRank('magnetar'),maxRank:5,desc:'XP pickup range +45.',buy:()=>{player.magnet=(player.magnet||55)+45;build.push('Magnetar Field')}},{id:'pulse',title:'PULSE REACTOR',glyph:'✺',color:'#72f6ff',cost:70,rank:()=>marketRank('pulse'),maxRank:8,desc:'Every 2.25s, release a damaging pulse (90px radius, 38% attack damage). Higher ranks increase range and damage.',buy:()=>{player.pulseAura=Math.min(170,(player.pulseAura||0)+24);player.pulseTimer=Math.min(player.pulseTimer||2.25,1);build.push('Pulse Reactor')}},{id:'lightfield',title:'LIGHT FIELD',glyph:'☼',color:'#fff0a8',cost:65,rank:()=>player.lightField||0,maxRank:3,desc:'A luminous aura deals strong elementless damage every 0.30 seconds to nearby enemies. Higher ranks increase radius and damage.',buy:()=>{player.lightField=Math.min(3,(player.lightField||0)+1);player.lightFieldTimer=0;build.push('Light Field '+player.lightField)}},{id:'cooldown',title:'TEMPORAL COMPRESSION',glyph:'◷',color:'#9deaff',cost:55,rank:()=>marketRank('cooldown'),maxRank:3,desc:'Reduce core-skill, dash, and homing-missile cooldowns by 10% per rank.',buy:()=>{player.cooldownReduction=Math.min(3,(player.cooldownReduction||0)+1);build.push('Temporal Compression '+player.cooldownReduction)}},{id:'glass',title:'GLASS CANNON',glyph:'⚔',color:'#ff5a36',cost:45,rank:()=>marketRank('glass'),maxRank:3,desc:'ATK +35%, Max HP -12.',buy:()=>{player.damage*=1.35;player.maxHp=Math.max(30,player.maxHp-12);player.hp=Math.min(player.hp,player.maxHp);build.push('Glass Cannon')}
- }];if(!shopStock){const eligibleItems=items.filter(it=>perkAvailable(it));shopStock=[...eligibleItems].sort(()=>Math.random()-.5).slice(0,6);}items=shopStock;$('overlay').classList.remove('hidden','closing');if(core?.id==='flash')items=items.filter(it=>it.id!=='chain');let m=$('modal');m.className='modal trade-modal';renderDeck(menuHeading('ROOM '+room,'VOID MARKET','shop'),`<p><span style="color:#ffe38a;font-size:15px">${icon('shards','⬡')}</span> <b style="color:#ffe38a">${shards}</b> VOID SHARDS · One of each item per visit.</p><div class="choices">${items.map((it,i)=>{const rank=it.rank?it.rank():0,cost=marketCost(it.cost,rank),bought=(shopPurchased||[]).includes(it.id),maxRank=typeof it.maxRank==='function'?it.maxRank():it.maxRank,maxed=maxRank!==undefined&&rank>=maxRank,disabled=bought||maxed||shards<cost;const rankText=it.rank?(maxed?`MAX RANK ${rank}`:`RANK ${rank} → ${rank+1}`):'ONE-TIME ITEM';return `<button class="choice ${it.rarity==='rare'?'rare-choice':''}" data-item="${i}" ${disabled?'disabled':''} style="opacity:${disabled?.48:1}"><span class="orb" style="color:${it.color}">${bought?'✓':perkIcon(it.glyph,it.title)}</span><span><b>${it.title} · ${cost} ${icon('shards','⬡')}</b><small>${rankText}${bought?' · PURCHASED THIS VISIT':''}${maxed?' · MAXED OUT':''}</small><small>${it.desc}</small></span></button>`}).join('')}</div><div class="menu-actions"><button class="btn" id="leaveShop">LEAVE MARKET →</button></div>`);m.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>{let it=items[Number(b.dataset.item)],rank=it.rank?it.rank():0,cost=marketCost(it.cost,rank);const maxRank=typeof it.maxRank==='function'?it.maxRank():it.maxRank;if((shopPurchased||[]).includes(it.id)||(maxRank!==undefined&&rank>=maxRank)||shards<cost)return;shards-=cost;it.buy();shopPurchased=shopPurchased||[];shopPurchased.push(it.id);notify(`${it.title} PURCHASED`);updateUI();showShop()});$('leaveShop').onclick=finishPortalRoom;updateUI()}
+ }];if(!shopStock){const eligibleItems=items.filter(it=>perkAvailable(it));shopStock=eligibleItems;}items=shopStock;$('overlay').classList.remove('hidden','closing');if(core?.id==='flash')items=items.filter(it=>it.id!=='chain');let m=$('modal');m.className='modal trade-modal';renderDeck(menuHeading(survival?'WAVE '+(survival.wave+1):'ROOM '+(room+1),'VOID MARKET','shop'),`<p><span style="color:#ffe38a;font-size:15px">${icon('shards','⬡')}</span> <b style="color:#ffe38a">${shards}</b> VOID SHARDS · One of each item per visit.</p><div class="choices">${items.map((it,i)=>{const rank=it.rank?it.rank():0,cost=marketCost(it.cost,rank),bought=(shopPurchased||[]).includes(it.id),maxRank=typeof it.maxRank==='function'?it.maxRank():it.maxRank,maxed=maxRank!==undefined&&rank>=maxRank,disabled=bought||maxed||shards<cost;const rankText=it.rank?(maxed?`MAX RANK ${rank}`:`RANK ${rank} → ${rank+1}`):'ONE-TIME ITEM';return `<button class="choice ${it.rarity==='rare'?'rare-choice':''}" data-item="${i}" ${disabled?'disabled':''} style="opacity:${disabled?.48:1}"><span class="orb" style="color:${it.color}">${bought?'✓':perkIcon(it.glyph,it.title)}</span><span><b>${it.title} · ${cost} ${icon('shards','⬡')}</b><small>${rankText}${bought?' · PURCHASED THIS VISIT':''}${maxed?' · MAXED OUT':''}</small><small>${it.desc}</small></span></button>`}).join('')}</div><div class="menu-actions"><button class="btn" id="leaveShop">LEAVE MARKET →</button></div>`);m.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>{let it=items[Number(b.dataset.item)],rank=it.rank?it.rank():0,cost=marketCost(it.cost,rank);const maxRank=typeof it.maxRank==='function'?it.maxRank():it.maxRank;if((shopPurchased||[]).includes(it.id)||(maxRank!==undefined&&rank>=maxRank)||shards<cost)return;shards-=cost;it.buy();shopPurchased=shopPurchased||[];shopPurchased.push(it.id);saveRunCheckpoint();notify(`${it.title} PURCHASED`);updateUI();showShop()});$('leaveShop').onclick=finishPortalRoom;updateUI()}
 
 // Use the same exclusive pool and effects in both reward paths. Room
 // rewards retain their stronger variants of the three basic stat cards.
@@ -916,9 +921,11 @@ function roomPerks(){
 
 function chooseUpgrade(){
  state='upgrade';
- const picks=randomPerks(roomPerks(),3);
+ const pool=roomPerks(),fork=player.routeFork;
+ const picks=fork?.offers?fork.offers.map(title=>pool.find(p=>p.title===title)).filter(Boolean):randomPerks(pool,3);
+ if(fork&&!fork.offers){fork.offers=picks.map(p=>p.title);saveRunCheckpoint();}
  if(!picks.length){notify('ALL PERKS MAXED · CONTINUING');finishPortalRoom();return;}
- showModal('ROOM REWARD','CHOOSE AN UPGRADE','',picks.map(o=>({...o,action:()=>{
+ showModal('RELIC LAB','CHOOSE AN UPGRADE','',picks.map(o=>({...o,action:()=>{
   grantPerk(build,o);updateUI();finishPortalRoom();
  }})));
 }

@@ -7,6 +7,8 @@ import {activePrismSummons} from '../src/abilities/ultimateScaling.js';
 import * as rules from '../src/systems/survival.js';
 import {worlds} from '../src/data/worlds.js';
 import {fleetSlots,hostileLimit} from '../src/systems/sector.js';
+import {routeChoices} from '../src/systems/routes.js';
+import {layoutRoutes} from '../src/systems/routeArt.js';
 import {drawSurvivalEvent,drawBossWarning} from '../src/systems/survivalArt.js';
 
 test('wave pressure rises past campaign length while density and speed stay bounded',()=>{
@@ -328,7 +330,7 @@ test('a boss locks its warning lanes for 720 ms and gains shots below half hull'
  }
 });
 
-test('all eight encounters get tougher with time, with bounded travel and warning windows',()=>{
+test('all timed encounters get tougher with time, with bounded travel and warning windows',()=>{
  const early=k=>rules.encounterRules(k,1),late=k=>rules.encounterRules(k,13);
  for(const k of Object.keys(rules.eventNames)){
   assert.deepEqual(late(k),rules.encounterRules(k,90));
@@ -498,4 +500,55 @@ test('wave growth preserves missing HP and Rend when resuming a pre-DEF enemy',(
   assert.ok(Math.abs(live.damage-damage*p.damage/initial.damage)<1e-8);
   assert.ok(Math.abs(live.aetherBaseDamage-aetherBaseDamage*p.damage/initial.damage)<1e-8);
  }
+});
+
+test('a wave junction pauses, saves, and carries the same fleet into the chosen challenge once',()=>{
+ const a=arena(),noop=()=>{};
+ const source=module=>readFileSync(new URL('../src/systems/'+module+'.js',import.meta.url),'utf8');
+ const campaign=source('campaign');
+ Object.assign(a,{c:{getAttribute:noop,setAttribute:noop},routeChoices,layoutRoutes,
+  roomType:'endless',roomObjective:{},roomTransition:null,portalTransition:null,
+  reducedMotion:{matches:false},saveRunCheckpoint:()=>a.saveSurvival(),addShards:n=>a.shards+=n});
+ runInNewContext([source('routeRun'),
+  campaign.slice(campaign.indexOf('function finishPortalRoom('),campaign.indexOf('function finishPortalRoomNow(')),
+  campaign.slice(campaign.indexOf('function beginPortalTransition('))].join('\n'),a);
+ a.startSurvival();
+ a.roomTime=6;
+ a.tickSurvival(.1);
+ assert.equal(a.runState().event.kind,'cache');
+ a.tickSurvival(15);
+ assert.equal(a.runState().nextEvent,Infinity);
+ a.roomTime=29.99;
+ let now=1200;
+ a.performance.now=()=>now;
+ a.enemies[0].hp=1;
+ a.enemies[0].echoMarkUntil=now+1400;
+ a.advanceRoomClock(.03);
+ assert.equal(a.state,'portal');
+ assert.equal(a.roomTime,30);
+ assert.equal(a.runState().wave,1);
+ assert.equal(a.portals[1].service,'shop');
+ const route=a.portals[2],balance=a.shards;
+ now+=12000;
+ a.saveSurvival();
+ a.startSurvival(true);
+ assert.equal(a.state,'portal');
+ assert.equal(a.portals[2].mission,route.mission);
+ now+=9000;
+ a.beginPortalTransition(a.portals[2]);
+ a.updateRouteTransition(1);
+ assert.equal(a.state,'playing');
+ assert.equal(a.runState().wave,2);
+ assert.equal(a.runState().event.kind,route.mission);
+ assert.equal(a.enemies[0].hp,1);
+ assert.equal(a.enemies[0].echoMarkUntil,now+1400);
+ assert.equal(a.shards,balance+12);
+ a.startSurvival(true);
+ a.tickSurvival(.01);
+ assert.equal(a.runState().event.kind,route.mission);
+ assert.equal(a.shards,balance+12);
+ a.advanceRoomClock(30);
+ assert.equal(a.state,'portal');
+ assert.equal(a.shards,balance+12+route.bonus);
+ assert.equal(a.store.get('void_orb_save_v1'),'original campaign');
 });

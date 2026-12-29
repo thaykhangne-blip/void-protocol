@@ -32,7 +32,7 @@ Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A
 
 ### v0.7.3 — Perks and combat balance
 
-- Level-ups, room rewards and Survival markets offer both a shared perk and a matching core exclusive whenever both pools have stock. One choice grants one rank. A full rank or an incompatible weapon removes the option from future rolls.
+- Level-ups and Relic Labs offer both a shared perk and a matching core exclusive whenever both pools have stock. One choice grants one rank. A full rank or an incompatible weapon removes the option from future rolls.
 - **Close Quarters** rewards fighting within 110 px. **Phase Battery** gives energy on dash. **Second Wind** heals after a nonlethal hit leaves you at 30% HP or less, once every 45 seconds.
 - Ember moves and shoots faster. Flash gains HP, attack power and brief protection when Static Shock connects. Prism and Auralis hit harder. Attracted XP follows fast cores.
 - Frost can refresh Crystal Ascendancy without stacking its speed multiplier. Permanent attack speed upgrades survive the end of a skill. Black Sun pauses energy gains until it ends. Critical Battery and Void Siphon have 0.4s and 0.5s cooldowns.
@@ -79,6 +79,16 @@ Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A
 - **Watch Aether’s disk.** The marks around E count down stasis before the well launches. During Q, the dark center grows with captured enemies. The outer ring shows the actual pull radius.
 - **Follow the story.** The Story Archive lets you revisit transmissions and internal memos as the bigger picture comes together.
 
+## Choosing the next encounter
+
+After a Campaign room or a 30-second Survival wave, compare the objectives on the portal chart. Choosing a path changes which encounters appear at the next fork. A saved run keeps its current fork and any station purchases.
+
+- **Direct** starts the listed objective and pays a small shard bonus on clear.
+- **Stop** visits a station before the listed objective. Spend shards in the Void Market or Void Forge, repair 40% hull, trade a perk at the Perk Exchange, choose an upgrade at the Relic Lab, or collect energy or shards from an Anomaly.
+- **Surge** increases the reinforcement rate by 25% and pays a larger clear bonus.
+
+Campaign starts with simpler jobs. Later routes introduce two-sided ambushes, shrinking containment rings, falling debris, escorts, beacon captures, key mazes and shielded elites. Delivery counts and hold times increase with the threat tier. Before rooms 5, 10, 15 and 20, choose the Market or Repair Gate. Both lead to the named boss.
+
 ## Campaign titans
 
 | Sector | Room 10 | Room 15 |
@@ -104,16 +114,17 @@ Choose **Survival** below Campaign to start an endless run with your unlocked co
 
 The Steel Basilisk arrives at **0:45**. Every other boss slot advances through the six titans, with the Cinder Seraph next at **2:45** if the previous bosses are cleared on time. The remaining slots rotate through the three other bosses. The gap between bosses starts at 60 seconds, drops to 45 seconds at 2:45 and reaches 30 seconds at 5:00. From 3:30, two bosses can fight together. The Dread Warden fires a fan, the Solar Tyrant fires a full circle and the Rift Reaper fires two angled volleys. Move out of the marked lanes before the shots launch. At half health, bosses fire faster and add more shots.
 
-Earn 10 points per second and chain kills within four seconds for up to double points. The first market opens at 22 seconds. Events get tougher every three waves through wave 13. Completed objectives and hazard events pay extra points as the difficulty rises.
+Earn 10 points per second and chain kills within four seconds for up to double points. The first wave introduces a salvage cache. At each fork the clock stops, including boss arrivals. The enemies and projectiles on screen carry over when you enter the next wave. Survive the wave to earn the route bonus. Timed objectives get tougher every three waves through wave 13. Completed objectives and hazard events pay extra points as the difficulty rises.
 
 | Event | What to do |
 | --- | --- |
-| Void Market | Enter the gold ring and press **1–3** or tap an offer. The store window shrinks from 18 to 14 seconds. |
+| Void Market | Take the Market portal for a shopping stop before the next encounter. |
 | Rescue Beacon | Hold the beacon for 4–6 seconds to recover hull, energy and shards. |
 | Salvage Drop | Reach the cache before it expires in 8–14 seconds to pull in loose XP. |
 | Frenzy | Chain kills for double points while faster packs rush in. |
 | Signal Run | Fly through 3–5 beacons in order. Follow the arrow to the next one. |
 | Bounty | Destroy 8–20 enemies before time runs out. |
+| Meteor Hunt | Meet the kill quota while dodging Starfall impacts. |
 | Starfall | Dodge the marked impact circles. Later barrages cover multiple escape routes. |
 | Containment | Get inside the contracting ring before each damage pulse. |
 
@@ -137,7 +148,8 @@ Move with **WASD** or drag on a touchscreen. In **Settings → Controls → Norm
 | E | Use the core skill |
 | Q | Cast the ultimate at 100 energy |
 | Space | Dash in the current or last movement direction |
-| WASD, then E | Choose and enter a portal after a room clears |
+| WASD, then E or Enter | Choose and enter a portal after a room or wave |
+| 1–3 or tap a portal | Enter the numbered route directly |
 | Esc or P | Pause or resume |
 | T | Toggle combat stats |
 | 1–3 | Pick the corresponding upgrade card |

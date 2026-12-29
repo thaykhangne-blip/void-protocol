@@ -10,7 +10,7 @@ export const clockText=seconds=>String(Math.floor(seconds/60)).padStart(2,'0')+'
 export const survivalScore=(run,seconds)=>Math.floor(seconds)*10+run.killScore+run.eventScore;
 export const eventNames={
  shop:'VOID MARKET',relay:'RESCUE BEACON',cache:'SALVAGE DROP',rush:'FRENZY',
- circuit:'SIGNAL RUN',bounty:'BOUNTY',storm:'STARFALL',ring:'CONTAINMENT'
+ circuit:'SIGNAL RUN',bounty:'BOUNTY',storm:'STARFALL',ring:'CONTAINMENT',gauntlet:'METEOR HUNT'
 };
 
 // Cost to leave each level. The first upgrade takes four ordinary drops.
@@ -136,7 +136,7 @@ export function creditKill(run,seconds,enemy){
  run.bestCombo=Math.max(run.combo,run.bestCombo);
  run.comboUntil=seconds+4;
  if(enemy.isMiniBoss)run.bosses++;
- if(run.event?.kind==='bounty')run.event.count++;
+ if(run.event?.kind==='bounty'||run.event?.kind==='gauntlet')run.event.count++;
  const base=enemy.isMiniBoss?500:enemy.isElite?90:25;
  const frenzy=run.event?.kind==='rush'?2:1;
  run.killScore+=Math.round(base*(1+Math.min(10,run.combo-1)*.1)*frenzy);
@@ -162,7 +162,7 @@ export function encounterRules(kind,wave){
  const tier=Math.min(4,Math.floor((wave-1)/3));
  const duration={
   shop:shopSeconds-tier,cache:14-tier*1.5,relay:19-tier,
-  rush:14+tier,circuit:19-tier,bounty:18-tier,storm:12+tier,ring:12+tier
+  rush:14+tier,circuit:19-tier,bounty:18-tier,gauntlet:22-tier,storm:12+tier,ring:12+tier
  }[kind];
  const event={kind,tier,duration,left:duration,held:0,count:0,r:40};
  switch(kind){
@@ -170,6 +170,7 @@ export function encounterRules(kind,wave){
   case 'relay':event.r=82-6*tier;event.goal=4+tier*.5;break;
   case 'circuit':event.goal=3+Math.floor(tier/2);event.r=46-3*tier;break;
   case 'bounty':event.goal=8+tier*3;break;
+  case 'gauntlet':event.goal=7+tier*3;event.strikes=[];event.pulse=1.5;break;
   case 'storm':event.strikes=[];event.pulse=1.5;break;
   case 'ring':event.r=210;event.pulse=3;break;
   case 'rush':event.haste=1.2+tier*.05;break;
@@ -216,7 +217,7 @@ export function eventPoint(player,width,height,angle){
 export function updateEvent(event,dt,inside){
  event.left=Math.max(0,event.left-dt);
  // The last kill can be credited immediately before the next clock tick.
- if(event.kind==='bounty'&&event.count>=event.goal)return 'secured';
+ if((event.kind==='bounty'||event.kind==='gauntlet')&&event.count>=event.goal)return 'secured';
  if(!event.left)return event.kind==='storm'||event.kind==='ring'?'secured':'expired';
  if(event.kind==='circuit'&&inside)return ++event.count>=event.goal?'secured':'advance';
  if(event.kind==='cache'&&inside)return 'secured';
@@ -272,7 +273,7 @@ export function unpackArena(payload){
     !['enemies','build','coreEvolutionQueue','enemyShots','bullets','lasers','xpDrops','elementalSummons',
       'skillMissiles','skillFx','ultFx','featherTraps','environmentHazards'].every(k=>Array.isArray(arena[k]))||
     (arena.run.event&&(!Object.hasOwn(eventNames,arena.run.event.kind)||
-     (arena.run.event.kind==='storm'&&!Array.isArray(arena.run.event.strikes))||
+     (['storm','gauntlet'].includes(arena.run.event.kind)&&!Array.isArray(arena.run.event.strikes))||
      (arena.run.event.kind==='shop'&&!Array.isArray(arena.run.event.stock)))))throw Error('Invalid Survival save');
  function relink(value){
   if(!value||typeof value!=='object')return value;

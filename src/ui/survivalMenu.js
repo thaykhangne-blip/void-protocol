@@ -24,7 +24,7 @@ function showSurvivalMenu(error=''){
   <div class="endless-rules">
    <p>${icon('attack','⚔')}<span><b>Hold out against the horde.</b> Waves intensify every 30s. The first boss arrives at 45s. Dodge the marked firing lanes.</span></p>
    <p>${icon('star','✦')}<span>Earn 10 points per second. Chain kills within 4 seconds for up to 2× points. Collect XP for perks and tackle timed events for bonus points.</span></p>
-   <p>${icon('shop','▣')}<span>Follow the gold markers. Markets last 14–${shopSeconds} seconds. Enter the ring and tap a perk or press 1–3 while fighting.</span></p>
+   <p>${icon('shop','▣')}<span>Choose a portal between waves. Time stops while you pick a challenge, shop or repair. Surviving enemies carry over.</span></p>
   </div>
   ${error?'<p role="alert">'+error+'</p>':''}
   <div class="endless-actions">
@@ -79,6 +79,7 @@ function encounterLabel(event){
  switch(event.kind){
   case 'rush':return 'FRENZY · 2× PTS';
   case 'relay':return (inside?'HOLD ':'RESCUE · HOLD ')+Math.ceil((event.goal??4)-event.held)+'s';
+  case 'gauntlet':return 'METEOR HUNT · '+event.count+'/'+event.goal;
   case 'bounty':return 'BOUNTY · KILLS '+event.count+'/'+event.goal;
   case 'circuit':return 'SIGNAL RUN · '+event.count+'/'+event.goal;
   case 'storm':return 'STARFALL · DODGE';
@@ -91,9 +92,9 @@ function renderSurvivalHud(){
  const run=survival,event=run.event;
  const points=metricFormat.format(survivalScore(run,roomTime));
  const chain=roomTime<run.comboUntil&&run.combo>1?' · '+run.combo+' CHAIN':'';
- setHudText(hud.roomTitle,'WAVE '+run.wave+'  ·  '+clockText(roomTime));
+ setHudText(hud.roomTitle,'WAVE '+run.wave+'  ·  '+clockText(roomTime)+(player.route?.risk?'  ·  SURGE':''));
  setHudText(hud.roomDetails,points+' PTS · '+kills+' KILLS'+chain);
- let text='Next wave in '+Math.ceil(waveSeconds*run.wave-roomTime)+'s';
+ let text='Next portal in '+Math.ceil(waveSeconds*run.wave-roomTime)+'s';
  if(event)text=encounterLabel(event)+' · '+Math.ceil(event.left)+'s';
  if(!event&&run.notice?.until>roomTime)text=run.notice.text;
  if(!survivalSaved)text='Save unavailable';

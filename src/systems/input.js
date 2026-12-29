@@ -104,6 +104,11 @@ function handleGameKey(e){
   return;
  }
  if(state==='portal'&&portals.length){
+  if(portals[0].type==='route'&&/^[1-3]$/.test(e.key)){
+   e.preventDefault();
+   if(!e.repeat)beginPortalTransition(portals[Number(e.key)-1]);
+   return;
+  }
   const enter=e.code==='KeyE'||(e.code==='Enter'&&!target?.closest('button'));
   if(!enter&&!movementKey(e.code))return;
   e.preventDefault();
@@ -185,7 +190,7 @@ function setupInputHandlers(){
  }
  function portalAt(e){
   const {x,y}=point(e);
-  return portals.find(p=>Math.hypot(x-p.x,y-p.y)<=p.r+16);
+  return portals.find(p=>p.type==='route'?routeHit(p,x,y):Math.hypot(x-p.x,y-p.y)<=p.r+16);
  }
  // A touch gesture can unlock audio on release. Keyboard and mouse can
  // start immediately, including when the player only enabled effects.

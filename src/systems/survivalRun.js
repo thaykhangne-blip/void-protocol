@@ -22,7 +22,7 @@ function saveSurvival(){
    shards,energy,kills,ultLevel,roomTime,spawnTimer,shootCd,dash,dashCooldown,enemies,enemyShots,
    bullets,lasers,xpDrops,elementalSummons,skillMissiles,skillFx,ultFx,featherTraps,remielleFeathersSpawnedThisRoom,
    environmentHazards,hazardSpawnTimer,hazardHitCooldown,companionCombatState,roomCombatStats,
-   ultimateCinematic,clock:performance.now()
+   ultimateCinematic,clock:survival.routeClock??performance.now()
   });
   return storeSurvival({...survivalData,checkpoint:{version:1,coreId:core.id,level,time:roomTime,
    score:survivalScore(survival,roomTime),payload}});
@@ -42,6 +42,9 @@ function startSurvival(resume=false){
  currentWorld=3;
  start(resume);
  if(!arena){
+  survival.routed=true;
+  survival.deck=['cache'];
+  survival.nextEvent=6;
   xpNext=survivalXPRequired(level);
   return;
  }
@@ -79,9 +82,7 @@ function startSurvival(resume=false){
   scaleSurvivalAttack(e,sample.damage/sample.baseDamage);
   e.armor=sample.armor;
  }
- for(const e of enemies)for(const key of ['companionDeathMarkUntil','echoMarkUntil']){
-  if(e[key])e[key]=performance.now()+Math.max(0,e[key]-arena.clock);
- }
+ resumeSurvivalMarks(arena.clock);
  locateSurvivalEvent();
  reflowRoom(arena.width,arena.height);
  saveAt=roomTime+12;
@@ -89,9 +90,20 @@ function startSurvival(resume=false){
  state='playing';
  $('phase').textContent='SURVIVAL';
  updateUI();last=performance.now();
+ if(player.routeFork){restoreRouteFork();return;}
  if(coreEvolutionQueue.length)showCoreEvolution();
  else if(levelUpsPending)showLevelUp();
  else hideModal();
+}
+
+// These three debuffs store wall-clock deadlines. Freeze them alongside
+// the wave timer while a route or its station is open, including on reload.
+function resumeSurvivalMarks(clock){
+ const now=performance.now();
+ for(const e of enemies)for(const key of ['companionDeathMarkUntil','echoMarkUntil','flashUltVulnerabilityUntil']){
+  if(e[key])e[key]=now+Math.max(0,e[key]-clock);
+ }
+ delete survival.routeClock;
 }
 
 function leaveSurvival(){
@@ -156,8 +168,7 @@ function locateSurvivalEvent(){
  objectiveNodes=event&&['shop','relay','cache','circuit','ring'].includes(event.kind)?[event]:[];
 }
 
-function openEncounter(){
- const kind=nextEncounter(survival);
+function openEncounter(kind=nextEncounter(survival)){
  const event=encounterRules(kind,survival.wave);
  const point=kind==='ring'?player:eventPoint(player,W,H,rand(0,Math.PI*2));
  event.x=point.x;
@@ -201,7 +212,7 @@ function buySurvivalItem(index){
 
 function secureEncounter(event){
  const {kind}=event;
- const points={relay:450,cache:200,circuit:400,bounty:500,storm:300,ring:350}[kind]+(event.tier??0)*75;
+ const points={relay:450,cache:200,circuit:400,bounty:500,gauntlet:750,storm:300,ring:350}[kind]+(event.tier??0)*75;
  survival.events++;
  survival.eventScore+=points;
  survival.notice={text:eventNames[kind]+' · +'+points+' PTS',until:roomTime+2.4};
@@ -224,7 +235,7 @@ function tickEncounter(dt){
   return;
  }
  if(outcome==='active'){
-  if(event.kind==='storm'||event.kind==='ring'){
+  if(event.kind==='storm'||event.kind==='gauntlet'||event.kind==='ring'){
    advanceHazard(event,player,movement,dt,()=>{
     damagePlayer(pressure(roomTime).baseDamage*1.15);
     burst(player.x,player.y,'#ff8166',12);
@@ -234,7 +245,7 @@ function tickEncounter(dt){
  }
  if(outcome==='secured')secureEncounter(event);
  survival.event=null;
- survival.nextEvent=roomTime+rand(7,11)-(event.tier??0);
+ survival.nextEvent=survival.routed?Infinity:roomTime+rand(7,11)-(event.tier??0);
  locateSurvivalEvent();
 }
 
@@ -243,7 +254,7 @@ function scaleSurvivalAttack(e,factor){
  if(Number.isFinite(e.aetherBaseDamage))e.aetherBaseDamage*=factor;
 }
 
-function tickSurvival(dt){
+function advanceSurvivalWave(){
  const wave=waveAt(roomTime);
  if(wave>survival.wave){
   survival.wave=wave;
@@ -263,6 +274,10 @@ function tickSurvival(dt){
   addShards(12);
   spawnTimer=0;
  }
+}
+
+function tickSurvival(dt){
+ advanceSurvivalWave();
  if(!survival.event&&roomTime>=survival.nextEvent)openEncounter();
  tickEncounter(dt);
  if(state==='dead')return;
@@ -282,12 +297,13 @@ function tickSurvival(dt){
  if(spawnTimer>0)return;
  const threat=pressure(roomTime);
  const kind=survival.event?.kind;
- const surge=kind==='rush'?6:kind==='bounty'?3:0;
+ const hunt=kind==='bounty'||kind==='gauntlet';
+ const surge=kind==='rush'?6:hunt?3:0;
  // Reserve the second slot before the first wave can reach the sector limit.
  const capacity=Math.min(threat.cap+surge,slots-(2-active));
  const free=capacity-enemies.length;
  if(free>0)spawnSurvivalPack(Math.min(free,threat.batch),threat);
- spawnTimer=threat.interval*(kind==='rush'?.45:kind==='bounty'?.65:1);
+ spawnTimer=threat.interval*(kind==='rush'?.45:hunt?.65:1)*(player.route?.risk ? .8 : 1);
 }
 
 function checkpointSurvivalOnHide(){
