@@ -33,7 +33,7 @@ export const voidWeapons = [
       effectId: 'stillpoint',
       statKey: 'critChance',
       values: [0.08, 0.10, 0.12, 0.14, 0.16],
-      description: 'Crit Chance: +8% / 10% / 12% / 14% / 16%. Permafrost: Critical damage increases by 12% for each frozen enemy. Absolute Zero: Frozen enemies take 25% / 30% / 35% / 40% / 45% more damage. Shatterpoint: Crystal Ascendancy splinters deal 55% ATK as guaranteed critical damage.'
+      description: 'Crit Chance: +8% / 10% / 12% / 14% / 16%. Permafrost: Gain another 12 percentage points of critical damage per frozen enemy, in addition to Frost’s 12 points. Absolute Zero: Frozen enemies take 25% / 30% / 35% / 40% / 45% more damage. Shatterpoint: Crystal Ascendancy splinters deal 55% ATK as guaranteed critical damage.'
     }
   },
   {
@@ -105,7 +105,7 @@ export const voidWeapons = [
       effectId: 'blood-dividend',
       statKey: 'hpPct',
       values: [0.25, 0.30, 0.35, 0.40, 0.45],
-      description: 'Max HP: +25% / 30% / 35% / 40% / 45%. Debt Collection: Below 50% HP, deal 20% / 25% / 30% / 35% / 40% more damage. Crimson Reprisal: While above 50% HP, each 1% of Max HP above that threshold increases final damage by 0.5% / 0.6% / 0.7% / 0.8% / 0.9%, capped at 50% / 60% / 70% / 80% / 90% bonus damage.'
+      description: 'Max HP: +25% / 30% / 35% / 40% / 45%. Debt Collection: Below 50% HP, deal 20% / 25% / 30% / 35% / 40% more damage. Crimson Reprisal: Each percentage point of HP above 50% adds 1% / 1.2% / 1.4% / 1.6% / 1.8% damage, reaching 50% / 60% / 70% / 80% / 90% at full HP.'
     }
   },
   {

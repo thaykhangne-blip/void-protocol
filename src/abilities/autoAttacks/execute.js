@@ -2,7 +2,7 @@ import { fireElementalAutoAttack } from './elemental.js?v=4';
 import { fireNatureAutoAttack } from './nature.js?v=3';
 import { fireFlashAutoAttack } from './flash.js?v=4';
 import { fireNovaAutoAttack } from './nova.js?v=3';
-import { fireProjectileAutoAttack } from './projectile.js?v=2';
+import { fireProjectileAutoAttack } from './projectile.js?v=3';
 // Core-specific primary auto-attack dispatch. Runtime state and callbacks are injected from game.js.
 export function executeAutoAttack(context) {
  const {player,blackHole,enemies,addEnergy,core,CORE_TARGET_RANGE,getPrimaryAttackTarget,aim,
