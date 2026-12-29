@@ -1,6 +1,6 @@
 /* Filter thumbnails, but show the pixel cuts at full size on the stand. */
 .pixel-icon.pixel-equipment{
- background-image:url('../../assets/pixel/equipment.webp');
+ background-image:url('../../assets/pixel/equipment.webp?v=2');
  background-size:800% 500%;
  image-rendering:auto;
 }
