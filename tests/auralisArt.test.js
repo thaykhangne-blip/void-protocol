@@ -78,3 +78,11 @@ test('five crystals converge on Q and flight trails respect reduced motion',()=>
  assert.deepEqual(render(moving,true).images,[sprites.finale,sprites.drop]);
  assert.deepEqual(render([{...drop,x:-300}]).images,[]);
 });
+
+test('missed crystals keep their flight trail while fading instead of showing the charge ring',()=>{
+ const missed={...drop,age:3.5,life:.2,homing:true,coasting:true,vx:360,vy:0,targetRef:null};
+ const moving=render([missed]);
+ assert.deepEqual(moving.images,[sprites.tail,sprites.drop]);
+ assert.equal(moving.arcs.length,0);
+ assert.deepEqual(render([missed],true).images,[sprites.drop]);
+});

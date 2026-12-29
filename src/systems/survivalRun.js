@@ -38,9 +38,6 @@ function startSurvival(resume=false){
    if(!cores.some(c=>c.id===check.coreId))throw Error('Unknown core');
   }catch{showSurvivalMenu('Unable to load this run. Your records are still available.');return;}
  }
- endUltimateCinematic();
- pausedPageNodes=null;
- roomTransition=portalTransition=null;
  survival=arena?.run||newSurvival();
  currentWorld=3;
  start(resume);

@@ -131,11 +131,17 @@ function setupInputHandlers(){
  let previous='';
  new MutationObserver(()=>{
   const heading=modal.querySelector('h2');
-  if(!heading||$('overlay').matches('.hidden,.closing'))return;
+  if(!heading||$('overlay').matches('.hidden,.closing')){
+   dismissTooltips();
+   return;
+  }
   heading.id='menuHeading';
   modal.setAttribute('aria-labelledby',heading.id);
   const page=modal.className+'|'+heading.textContent;
-  if(page!==previous)modal.scrollTop=0;
+  if(page!==previous){
+   dismissTooltips();
+   modal.scrollTop=0;
+  }
   previous=page;
   if(!modal.contains(document.activeElement)&&!$('storyDialog').open)modal.focus({preventScroll:true});
  }).observe(modal,{childList:true});

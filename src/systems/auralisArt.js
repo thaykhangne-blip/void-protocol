@@ -160,8 +160,8 @@ function field(g,c,v){
 }
 
 function flight(g,c,v,launching,target,sprites){
- const dx=launching?c.destinationX-c.originX:target.x-c.x;
- const dy=launching?c.destinationY-c.originY:target.y-c.y;
+ const dx=launching?c.destinationX-c.originX:c.vx??(target.x-c.x);
+ const dy=launching?c.destinationY-c.originY:c.vy??(target.y-c.y);
  g.rotate(Math.atan2(dy,dx)+Math.PI/2);
  if(v.reduced)return;
  const length=launching?32+50*(1-c.launchElapsed/c.launchDuration):47;
@@ -184,7 +184,8 @@ export function drawLightCrystals(g,sprites,crystals,well,v,width,height){
   g.imageSmoothingEnabled=false;
   g.translate(Math.round(c.x),Math.round(c.y));
   g.globalAlpha*=Math.min(1,c.life*3);
-  if(launching||target){
+  const inFlight=launching||target||c.coasting;
+  if(inFlight){
    flight(g,c,v,launching,target,sprites);
   }else{
    // A kill also drops XP at this exact coordinate. Float above the pickup
@@ -205,7 +206,7 @@ export function drawLightCrystals(g,sprites,crystals,well,v,width,height){
   }
   v.glow(g,'remielle',0,0,36,62,.32+.36*charge);
   g.drawImage(c.fromUltimate?sprites.finale:sprites.drop,-24,-24);
-  if(!launching&&!target&&!v.reduced){
+  if(!inFlight&&!v.reduced){
    const shine=Math.sin(age*Math.PI*2);
    if(shine>.25)glint(g,-2,-7,3*shine);
   }
