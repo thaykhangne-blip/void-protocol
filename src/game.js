@@ -20,7 +20,7 @@ import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.j
 import {campaignTitan,advanceTitan} from './systems/titans.js?v=2';
 import {impactAngle,pushOnHit,stepImpact} from './systems/impact.js';
 import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=19';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=16';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=17';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=16';
@@ -119,6 +119,14 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-29",
+    "title": "Auralis wings",
+    "changes": [
+      "Radiant Finale unfolds layered, pink and ivory wings. The outer feathers trail the downstroke as the five Light Crystals launch. Reduced motion shows a steady pair of wings."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
     "title": "Core effects and Frost",
     "changes": [
       "Each core now has its own dash trail, attack effects and casting animation. All eight signature weapons light up on impact.",
@@ -204,16 +212,6 @@ const PATCH_NOTES = [
       "Flash can recover a dash charge with Static Shock. Nature can repair living drones by dashing.",
       "Prism can trigger a burst by combining all four marks. Crimson can earn Blood Shield by hitting enemies at three Bleed stacks.",
       "Auralis can echo Lumox to another enemy. At five Rend stacks, Aether’s twin beams can shorten Event Horizon’s cooldown."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Mechanical titans and combat impacts",
-    "changes": [
-      "The Iron Wyrm and Siege Crab guard Campaign rooms 10 and 15. Their order changes between worlds. Watch their firing lanes before they strike.",
-      "All 28 world enemies have animated hulls. Direct hits push lighter enemies farther than armored ones.",
-      "Aether’s Event Horizon and Black Sun now show the pull, growth and collapse of the singularity."
     ]
   }
 ];

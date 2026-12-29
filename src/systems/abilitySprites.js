@@ -1,3 +1,4 @@
+import {drawFinaleWings} from './auralisWings.js';
 import {drawIceField,frostRadius,drawFrostStorm,drawFreeze,drawBloom,drawAccents} from './castArts.js';
 import {drawEmberCast} from './emberFx.js';
 import {drawPrismCast} from './prismFx.js?v=3';
@@ -543,6 +544,7 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
  const e=v.skillCast?(v.time-v.skillCast.start)/skillDuration:1;
  const q=v.ultimateCast?(v.time-v.ultimateCast.start)/ultimateDuration:1;
  const reduced=v.reduced;
+ const wingScale=width&&height?Math.min(1,width/640,height/460):1;
  const scale=width&&height?Math.min(1,Math.min(width,height)/530):1;
  g.save();
  g.imageSmoothingEnabled=false;
@@ -577,7 +579,14 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
  }
  else lingering(g,s,id,p,reduced?0:v.time,reduced,fxs,v);
  if(reduced){
-  if(id==='nova'&&s.lens){
+  if(id==='remielle'&&(cinematic||q<1)){
+   g.save();
+   if(!cinematic)g.translate(v.ultimateCast.x-p.x,v.ultimateCast.y-p.y);
+   if(!cinematic)g.globalAlpha*=1-q;
+   drawFinaleWings(g,s,v,stamp,0,wingScale);
+   stamp(g,s,false,0,0,58,0,.58);
+   g.restore();
+  }else if(id==='nova'&&s.lens){
    if(cinematic)horizon(g,s,32*scale,0,1,7);
   }else if(cinematic||q<1||e<1){
    const size=id==='flash'?38:cinematic||q<1?126:90;
@@ -588,6 +597,7 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
   const diameter=scale*(195+180*ease(u*2)+20*Math.sin(15*u));
   v.glow(g,id,0,0,diameter,diameter,clamp(u*4)*.73);
   if(id==='flash')flashPulse(g,s,v,u,164*scale,true,true);
+  else if(id==='remielle')drawFinaleWings(g,s,v,stamp,u-1,wingScale);
   else if(id==='nova')chargeSun(g,s,u,scale);
   else drawBloom(g,s,id,u,154*scale,true,true,v,stamp);
  }else{
@@ -599,6 +609,7 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
   if(q<1){
    g.translate(v.ultimateCast.x-p.x,v.ultimateCast.y-p.y);
    if(id==='flash')flashPulse(g,s,v,q,Math.min(245*scale,v.ultimateCast.range),true);
+   else if(id==='remielle')drawFinaleWings(g,s,v,stamp,q,wingScale);
    else if(id==='nova'){
     const sun=fxs.find(f=>f.type==='aetherBlackSun');
     const range=sun?sun.radius*(1+(p.aetherBlackSunRadiusBonus||0)):v.ultimateCast.range;

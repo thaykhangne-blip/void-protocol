@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Auralis wings
+
+- Radiant Finale unfolds layered, pink and ivory wings. The outer feathers trail the downstroke as the five Light Crystals launch. Reduced motion shows a steady pair of wings.
+
 ## v0.7.3 — 2026-12-29 — Core effects and Frost
 
 - Each core now has its own dash trail, attack effects and casting animation. All eight signature weapons light up on impact.
