@@ -103,7 +103,7 @@ export function createNarrativeSystem({dialog,getProgress,saveProgress,getPilot=
 
   const isCampaignScene=scene.room===undefined||scene.room===null;
   const brand=isCampaignScene?(String(scene.id||'').endsWith('-intro')?'V CORP // CAMPAIGN BRIEFING':'V CORP // MISSION DEBRIEF'):'V CORP // FIELD COMMS';
-  const counter=isCampaignScene?'WORLD '+String((scene.worldIndex??0)+1).padStart(2,'0')+' · '+String(index+1).padStart(2,'0')+'/'+String(scene.lines.length).padStart(2,'0'):'ROOM '+String(scene.room).padStart(2,'0')+' · '+String(index+1).padStart(2,'0')+'/'+String(scene.lines.length).padStart(2,'0');
+  const counter=isCampaignScene?'SECTOR '+String((scene.worldIndex??0)+1).padStart(2,'0')+' · '+String(index+1).padStart(2,'0')+'/'+String(scene.lines.length).padStart(2,'0'):'ROOM '+String(scene.room).padStart(2,'0')+' · '+String(index+1).padStart(2,'0')+'/'+String(scene.lines.length).padStart(2,'0');
   const header=el('div','dialogue-field-header'),channel=el('div','dialogue-channel');
   if(session.badge)header.append(session.badge);
   channel.append(el('span','dialogue-field-brand',brand),el('span','dialogue-field-room',counter));

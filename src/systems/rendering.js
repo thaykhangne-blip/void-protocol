@@ -135,6 +135,32 @@ function drawSunHologram(g){
  g.clearRect(0,0,128,128);
  drawHollowSun(g,sunTexture(),64,64,24,reducedMotion.matches?0:performance.now()*.001);
 }
+// When the well collapses, light reaches the belt through the old disk.
+function drawFirstLight(x,y,r,t){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.rotate(-.125);
+ const haze=ctx.createRadialGradient(0,0,0,0,0,r);
+ haze.addColorStop(0,'#fffde8');haze.addColorStop(.07,'#ffe793');
+ haze.addColorStop(.32,'#ffa75680');haze.addColorStop(1,'#ff896000');
+ ctx.fillStyle=haze;ctx.fillRect(-r,-r,2*r,2*r);
+ ctx.globalAlpha=.9;
+ const flare=ctx.createLinearGradient(-r,0,r,0);
+ flare.addColorStop(0,'#f9a24200');flare.addColorStop(.5,'#fffde6');flare.addColorStop(1,'#f9a24200');
+ ctx.fillStyle=flare;
+ for(let i=0;i<4;i++){
+  ctx.save();
+  ctx.rotate(i*Math.PI/4);
+  ctx.scale(i===0 ? 1 : .23+.05*Math.sin(t*.8+i*4),1);
+  ctx.beginPath();
+  ctx.moveTo(-r,0);ctx.lineTo(0,-r*.015);ctx.lineTo(r,0);ctx.lineTo(0,r*.015);
+  ctx.closePath();ctx.fill();
+  ctx.restore();
+ }
+ ctx.fillStyle='#fffde7';ctx.beginPath();ctx.arc(0,0,r*.048,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+
 function drawCinematicWorldBackdrop(wc){
  const t=reducedMotion.matches?0:performance.now()*.001;
  if(wc.id===terminus.id){
@@ -143,18 +169,21 @@ function drawCinematicWorldBackdrop(wc){
    ? narrative.sceneId===worldOutroScenes[terminus.id].id||narrative.sceneId===campaignConvergenceScene.id
    : !map&&room===terminus.rooms&&!blackHole;
   if(dawn){
-   // Once the shadow disappears, the belt sees its first sunrise.
-   const x=W*.77,y=H*.29,r=Math.min(W,H)*.42;
-   const light=ctx.createRadialGradient(x,y,0,x,y,r);
-   light.addColorStop(0,'#fffce6');light.addColorStop(.12,'#fff29c');
-   light.addColorStop(.36,'#e2c25488');light.addColorStop(1,'#dcb73b00');
-   ctx.fillStyle=light;ctx.fillRect(x-r,y-r,2*r,2*r);
-   ctx.fillStyle='#fff5bd';ctx.fillRect(x-r,y-1,2*r,2);
+   drawFirstLight(W*.77,H*.29,Math.min(W,H)*.42,t);
    return;
   }
   if(!map&&blackHole?.hollowSun&&state!=='cutscene')return;
   const depth=map||state==='cutscene' ? .17 : .1+.006*room;
-  drawHollowSun(ctx,sunTexture(),W*.77,H*.29,Math.min(W,H)*depth,t);
+  const x=W*.77,y=H*.29,r=Math.min(W,H)*depth;
+  if(!map){
+   // Occlude the distant stars while keeping the disk dimmer than attacks.
+   ctx.save();
+   ctx.globalAlpha=1;
+   ctx.fillStyle='#03030a';
+   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+   ctx.restore();
+  }
+  drawHollowSun(ctx,sunTexture(),x,y,r,t);
   return;
  }
  if(coreMedia.worlds&&wc.id>=0){
@@ -396,6 +425,11 @@ function drawMenuCinematicBackground(){
  ctx.restore();
 }
 
+function drawFlightSky(wc,x,y,time){
+ if(!reducedMotion.matches)drawAtmosphere(ctx,W,H,wc.id,x,y,time);
+ drawSectorSky(ctx,W,H,wc,stars,x,y,time);
+}
+
 function draw(){
  const overPortal=state==='portal'&&!!hoveredPortal;
  const cursor=arenaCursor(state,overPortal,saveData.attackMode==='lmb');
@@ -430,14 +464,14 @@ function draw(){
  const skyTime=reducedMotion.matches?0:briefing?performance.now()*.001:combatVisuals.time;
  ctx.fillStyle='#050916';ctx.fillRect(0,0,W,H);
  scenery.draw(ctx,W,H,!briefing&&survival?'survival':wc.id,viewX,viewY,skyTime,reducedMotion.matches);
+ // The Hollow Sun eclipses background stars. Elsewhere stars pass in front.
+ if(wc===terminus)drawFlightSky(wc,viewX,viewY,skyTime);
  ctx.save();
- ctx.globalAlpha=.34;
- // The planet sits beyond the foreground station. Keep it out of the firing lane.
+ ctx.globalAlpha=wc===terminus ? (briefing ? .68 : .46) : .34;
  if(!reducedMotion.matches)ctx.translate(-Math.sin(viewX*.00065)*W*.037,-Math.sin(viewY*.00065)*H*.037);
  drawCinematicWorldBackdrop(wc);
  ctx.restore();
- if(!reducedMotion.matches)drawAtmosphere(ctx,W,H,wc.id,viewX,viewY,skyTime);
- drawSectorSky(ctx,W,H,wc,stars,viewX,viewY,skyTime);
+ if(wc!==terminus)drawFlightSky(wc,viewX,viewY,skyTime);
  // A transmission shows only its world backdrop, including replays outside a run.
  if(state==='cutscene')return;
 // Keep the cast behind enemies, projectiles and the player's hitbox.

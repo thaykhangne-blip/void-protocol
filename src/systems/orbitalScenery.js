@@ -1,15 +1,67 @@
-// One WebP per destination. The transparent station and horizon have
-// separate bounds so narrow screens never squeeze the station or its light.
+// One WebP per destination. Pale Terminus has only dust and moon fragments.
 export const orbitalScenes={
  '-1':{name:'training',light:'#5796b8'},
  0:{name:'ashen-reach',light:'#e88750'},
  1:{name:'cryo-archive',light:'#79d8f4'},
  2:{name:'verdant-ruin',light:'#91e4a1'},
  3:{name:'event-horizon',light:'#da94ff'},
- 4:{name:'pale-terminus',light:'#f2de87'},
+ 4:{name:'pale-terminus',shards:true},
  survival:{name:'survival',light:'#ff7196'}
 };
 export const atlas={width:484,height:708,skyHeight:292,stationWidth:240,stationHeight:224};
+// A second crop keeps the starfield from stretching down a phone screen.
+const landscapeSky=[0,0,atlas.width,atlas.skyHeight];
+export const portraitSky=[308,292,176,416];
+// Square rock sprites in the transparent part of the Pale Terminus atlas.
+export const shardTiles=[
+ [0,292,208],[0,500,152],[152,500,120],[208,292,100],
+ [208,392,96],[152,620,88],[240,620,68],[0,652,56]
+];
+
+// Two streams of debris flank the route. Sprite sizes are relative to the
+// short axis, so even a portrait screen has open space around the pilot.
+// Tile, x, y, diameter, parallax. The light comes from the upper right.
+const debris=[
+ [0,.084,.58,.61,1.04],[2,.235,.395,.204,.77],[4,.255,.51,.127,1.12],
+ [6,.154,.32,.09,.65],[4,.032,.383,.08,.62],[2,.34,.30,.072,.51],
+ [6,.303,.348,.052,.71],[0,.19,.694,.083,.82],[6,.232,.605,.047,1],
+ [1,.957,.86,.46,1.42],[3,.852,.765,.178,.88],[5,.952,.623,.12,.79],
+ [7,.787,.834,.095,1.2],[3,.902,.687,.055,.66],[5,.71,.925,.075,.86]
+];
+function drawTides(g,sheet,w,h,unit,dx,dy,t){
+ const size=unit*256;
+ const paint=(tile,x,y,span,alpha)=>{
+  const [sx,sy,n]=shardTiles[tile],s=Math.round(span*size);
+  g.globalAlpha=alpha;
+  g.drawImage(sheet,sx,sy,n,n,Math.round(x-s/2),Math.round(y-s/2),s,s);
+ };
+ // Crumbs shear off the larger pieces. Accelerate and fade them into
+ // the dust band before they cross the disk. No per-frame particle state.
+ for(let i=0;i<96;i++){
+  const right=i%4===0;
+  const age=(i*.618034+t*(.015+.003*(i%5)))%1;
+  const u=age*(.52+.48*age),spread=1-u;
+  const x=right ? .98-.21*u : .08+.64*u;
+  const y=right ? .82-.49*u : .31+.24*spread**3-.086*Math.sin(u*Math.PI);
+  const px=x*w+spread*size*.13*Math.sin(i*33.8)-dx*.54;
+  const py=y*h+spread*size*.115*Math.cos(i*23.6)-dy*.54;
+  const alpha=Math.sin(age*Math.PI)*(.28+.14*Math.sin(i+t));
+  if(i%3===0){
+   const tile=(right?3:2)+2*((i/3)%3);
+   paint(tile,px,py,.016+.054*spread,alpha);
+  }else{
+   g.globalAlpha=alpha;
+   g.fillStyle=i%5?'#e4bc85':'#fff1c4';
+   g.fillRect(Math.round(px),Math.round(py),1+i%3,1);
+  }
+ }
+ for(let i=0;i<debris.length;i++){
+  const [tile,x,y,span,z]=debris[i];
+  const sway=Math.sin(t*(.07+z*.06)+i*4)*unit*2;
+  const offset=h>w&&x>.5 ? h*.066 : 0;
+  paint(tile,x*w-dx*z+sway,y*h-offset-dy*z-sway*.54,span,.52+z*.18);
+ }
+}
 
 export function createOrbitalScenery(invalidate=()=>{}){
  // Seven possible entries. Share in-flight requests across deployment, replay
@@ -24,7 +76,7 @@ export function createOrbitalScenery(invalidate=()=>{}){
   cache.set(id,entry);
   const image=new Image();
   image.decoding='async';
-  image.src=new URL('../../assets/pixel/orbits/'+scene.name+'.webp',import.meta.url).href;
+  image.src=new URL('../../assets/pixel/orbits/'+scene.name+'.webp'+(scene.shards?'?v=2':''),import.meta.url).href;
   entry.ready=image.decode().then(()=>{
    if(image.naturalWidth!==atlas.width||image.naturalHeight!==atlas.height){
     throw new Error('Unexpected atlas dimensions');
@@ -32,7 +84,7 @@ export function createOrbitalScenery(invalidate=()=>{}){
    entry.image=image;
    invalidate();
   }).catch(error=>{
-   // Leave the existing planet and starfield visible. Only a new preload
+   // Leave the main backdrop and starfield visible. Only a new preload
    // retries a failed asset, never the animation loop.
    entry.failed=true;
    console.warn('Scenery unavailable for '+scene.name,error);
@@ -46,7 +98,6 @@ export function createOrbitalScenery(invalidate=()=>{}){
   if(!entry.image)return;
   const sheet=entry.image;
   const {width:sourceWidth,skyHeight,stationWidth,stationHeight}=atlas;
-  const cityTop=skyHeight+stationHeight;
   const unit=Math.min(width,height)/256;
   const driftX=reduced?0:Math.sin(x*.002)*12+Math.sin(time*.08)*2;
   const driftY=reduced?0:Math.sin(y*.002)*12+Math.sin(time*.115)*2;
@@ -54,9 +105,17 @@ export function createOrbitalScenery(invalidate=()=>{}){
   const span=Math.ceil(width+pad*2);
   g.save();
   g.imageSmoothingEnabled=false;
-  // The distant nebula moves at 22% of the station's speed.
-  g.drawImage(sheet,0,0,sourceWidth,skyHeight,
+  // The distant nebula moves more slowly than the foreground.
+  const shards=orbitalScenes[id].shards;
+  const portrait=shards&&height>width;
+  const sky=portrait?portraitSky:landscapeSky;
+  g.drawImage(sheet,...sky,
    Math.round(-pad-driftX*unit*.22),Math.round(-pad-driftY*unit*.22),span,Math.ceil(height+pad*2));
+  if(shards){
+   drawTides(g,sheet,width,height,unit,driftX*unit,driftY*unit,reduced?0:time);
+   g.restore();
+   return;
+  }
   const ax=Math.round(width*.095-driftX*unit),ay=Math.round(height*.48-driftY*unit);
   g.globalAlpha=.75;
   g.drawImage(sheet,0,skyHeight,stationWidth,stationHeight,
@@ -64,6 +123,7 @@ export function createOrbitalScenery(invalidate=()=>{}){
    Math.round(stationWidth*unit),Math.round(stationHeight*unit));
   // Anchor the limb at 89% of the viewport. The extra dark surface below
   // the skyline covers tall phone screens without stretching the landmark.
+  const cityTop=skyHeight+stationHeight;
   const top=Math.round(height*.89-(56+driftY)*unit);
   g.drawImage(sheet,0,cityTop,sourceWidth,atlas.height-cityTop,
    Math.round(-pad-driftX*unit),top,span,Math.max(height-top,Math.ceil((atlas.height-cityTop)*unit)));

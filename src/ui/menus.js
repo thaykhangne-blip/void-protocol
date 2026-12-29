@@ -144,12 +144,12 @@ function showMainMenu(){
    <div class="launch-kicker">A COSMIC ROGUELIKE</div>
    <h2 aria-label="Void Protocol">${titleMark}</h2>
    <div class="launch-progress">
-    <span><b>${saveData.unlockedWorlds} / ${worlds.length}</b> WORLDS</span>
+    <span><b>${saveData.unlockedWorlds} / ${worlds.length}</b> SECTORS</span>
     <i class="launch-sectors" aria-hidden="true">${worlds.map((_,i)=>'<i class="'+(i<saveData.unlockedWorlds?'open':'')+'"></i>').join('')}</i>
     <span><b>${saveData.totalRuns}</b> ${saveData.totalRuns===1?'RUN':'RUNS'}</span>
    </div>
    <nav class="launch-actions" aria-label="Main menu">
-    ${checkpoint?`<button class="launch-primary" id="resumeCampaign">${menuIcon('play')}<span>RESUME RUN<small>WORLD ${Number(checkpoint.world)+1} · ROOM ${Number(checkpoint.room)}</small></span>${menuIcon('arrow')}</button>`:''}
+    ${checkpoint?`<button class="launch-primary" id="resumeCampaign">${menuIcon('play')}<span>RESUME RUN<small>SECTOR ${Number(checkpoint.world)+1} · ROOM ${Number(checkpoint.room)}</small></span>${menuIcon('arrow')}</button>`:''}
     <button class="${checkpoint?'launch-new':'launch-primary'}" id="startCampaign">${menuIcon('play')}${checkpoint?'NEW CAMPAIGN':'START CAMPAIGN'}${menuIcon('arrow')}</button>
     <button id="startSurvival" class="launch-endless">${icon('skull','☠')}<span>SURVIVAL</span><small>${survivalData.checkpoint?'RESUME · '+clockText(survivalData.checkpoint.time):'ENDLESS'}</small>${menuIcon('arrow')}</button>
     <button id="startTraining" title="${saveData.trainingComplete?'Replay training':'Practice with Ember'}">${icon("target","⌖")}TRAINING</button>
@@ -243,12 +243,12 @@ function showStoryArchive(){
  const seen=new Set(progress.seenScenes||[]),files=new Set(progress.recoveredFiles||[]);
  const scenes=allStoryScenes.filter(scene=>seen.has(scene.id));
  const memos=corporateMemos.filter(memo=>files.has(memo.id));
- const worldsWithProgress=worlds.map((w,index)=>({index,name:w.name||('WORLD '+(index+1)),recovered:memos.filter(memo=>memo.worldIndex===index).length,total:corporateMemos.filter(memo=>memo.worldIndex===index).length}));
+ const worldsWithProgress=worlds.map((w,index)=>({index,name:w.name||('SECTOR '+(index+1)),recovered:memos.filter(memo=>memo.worldIndex===index).length,total:corporateMemos.filter(memo=>memo.worldIndex===index).length}));
  const esc=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  $('overlay').classList.remove('hidden','closing');const modal=$('modal');modal.className='modal story-archive-modal';
  const sceneCards=scenes.length?scenes.map(scene=>'<button type="button" class="story-archive-scene" data-replay-scene="'+esc(scene.id)+'" style="--story-accent:'+esc(scene.accent||'#72f6ff')+'"><small>'+esc(scene.chapter)+'</small><b>'+esc(scene.title)+'</b><span>REPLAY TRANSMISSION ↗</span></button>').join(''):'<p class="story-archive-empty">No briefings recovered yet. Start a campaign assignment to begin building the archive.</p>';
- const memoCards=memos.length?memos.map(memo=>'<article class="story-memo"><div class="story-memo-code">'+esc(memo.code)+' · INTERNAL</div><h3>'+esc(memo.title)+'</h3><p class="story-memo-summary">'+esc(memo.summary)+'</p><details><summary>OPEN DOCUMENT</summary><p>'+esc(memo.body)+'</p></details></article>').join(''):'<p class="story-archive-empty">Incident reports unlock after a world is cleared. V Corp assures you the missing paperwork is a feature.</p>';
- modal.innerHTML='<div class="eyebrow">RECOVERED RECORDS · ACCESS RESTRICTED</div><h2>V CORP STORY ARCHIVE</h2><section class="story-archive-section"><div class="story-archive-heading"><h3>WORLD INVESTIGATION</h3><span>PROGRESS</span></div><div class="story-archive-grid">'+worldsWithProgress.map(world=>'<article class="story-memo"><div class="story-memo-code">WORLD '+(world.index+1)+'</div><h3>'+esc(world.name)+'</h3><p class="story-memo-summary">'+world.recovered+' / '+world.total+' records recovered</p><p class="story-memo-summary">'+(world.recovered===world.total?'Investigation complete.':'Reach Room 10 for classified evidence; clear the world to recover remaining reports.')+'</p></article>').join('')+'</div></section><section class="story-archive-section"><div class="story-archive-heading"><h3>TRANSMISSIONS</h3><span>'+scenes.length+' / '+allStoryScenes.length+' RECOVERED</span></div><div class="story-archive-grid">'+sceneCards+'</div></section><section class="story-archive-section"><div class="story-archive-heading"><h3>INTERNAL MEMOS</h3><span>'+memos.length+' / '+corporateMemos.length+' RECOVERED</span></div><div class="story-memo-list">'+memoCards+'</div></section>';
+ const memoCards=memos.length?memos.map(memo=>'<article class="story-memo"><div class="story-memo-code">'+esc(memo.code)+' · INTERNAL</div><h3>'+esc(memo.title)+'</h3><p class="story-memo-summary">'+esc(memo.summary)+'</p><details><summary>OPEN DOCUMENT</summary><p>'+esc(memo.body)+'</p></details></article>').join(''):'<p class="story-archive-empty">Incident reports unlock after a sector is cleared. V Corp assures you the missing paperwork is a feature.</p>';
+ modal.innerHTML='<div class="eyebrow">RECOVERED RECORDS · ACCESS RESTRICTED</div><h2>V CORP STORY ARCHIVE</h2><section class="story-archive-section"><div class="story-archive-heading"><h3>SECTOR REPORTS</h3><span>PROGRESS</span></div><div class="story-archive-grid">'+worldsWithProgress.map(world=>'<article class="story-memo"><div class="story-memo-code">SECTOR '+(world.index+1)+'</div><h3>'+esc(world.name)+'</h3><p class="story-memo-summary">'+world.recovered+' / '+world.total+' records recovered</p><p class="story-memo-summary">'+(world.recovered===world.total?'Investigation complete.':'Reach Room 10 for classified evidence; clear the world to recover remaining reports.')+'</p></article>').join('')+'</div></section><section class="story-archive-section"><div class="story-archive-heading"><h3>TRANSMISSIONS</h3><span>'+scenes.length+' / '+allStoryScenes.length+' RECOVERED</span></div><div class="story-archive-grid">'+sceneCards+'</div></section><section class="story-archive-section"><div class="story-archive-heading"><h3>INTERNAL MEMOS</h3><span>'+memos.length+' / '+corporateMemos.length+' RECOVERED</span></div><div class="story-memo-list">'+memoCards+'</div></section>';
  modal.querySelectorAll('[data-replay-scene]').forEach(button=>button.onclick=()=>{const scene=allStoryScenes.find(item=>item.id===button.dataset.replayScene);if(scene)narrative.replay(withEvidence(scene,progress.recoveredFiles),showStoryArchive)});
  
  addUnifiedCodexTabs('story');
@@ -413,7 +413,7 @@ function beginSelectedWorld(idx){
  hoveredWorldPreview=idx;
  worldPreviewChangedAt=performance.now();
  state='worldloading';
- $('phase').textContent='LOADING WORLD';
+ $('phase').textContent='LOADING SECTOR';
  const panel=$('modal');
  panel.inert=true;
  const ready=scenery.preload(idx);
@@ -422,7 +422,7 @@ function beginSelectedWorld(idx){
  const showLoading=setTimeout(()=>{
   if(state!=='worldloading'||currentWorld!==idx)return;
   $('overlay').classList.remove('hidden','closing');
-  panel.innerHTML=`<div class="world-loading"><div class="eyebrow">WORLD INITIALIZATION</div><h2>${world().name}</h2><p>Loading sector…</p><div class="world-loading-track"><span></span></div></div>`;
+  panel.innerHTML=`<div class="world-loading"><div class="eyebrow">SECTOR INITIALIZATION</div><h2>${world().name}</h2><p>Loading sector…</p><div class="world-loading-track"><span></span></div></div>`;
  },100);
  let entered=false;
  function enter(){
@@ -440,28 +440,28 @@ function beginSelectedWorld(idx){
 }
 
 function showWorldSelect(){
- clearToast();hoveredWorldPreview=null;state='worldselect';$('phase').textContent='WORLD SELECT';$('overlay').classList.remove('hidden','closing');
+ clearToast();hoveredWorldPreview=null;state='worldselect';$('phase').textContent='CAMPAIGN MAP';$('overlay').classList.remove('hidden','closing');
  const initial=Math.max(0,Math.min(worlds.length-1,Number(saveData.lastWorld)||0));
  let selected=initial;
  const modal=$('modal');
  modal.className='modal world-hologram-modal';
  modal.innerHTML=`<button type="button" class="world-holo-back" id="worldHoloBack" aria-label="Back to main menu" title="Back to main menu">←</button><div class="world-holo-topline"><span class="eyebrow">CAMPAIGN &nbsp; / &nbsp; 01</span><button type="button" class="world-training" id="worldTraining" aria-label="Training">${icon('target','⌖')} TRAINING</button></div>
- <h2>CHOOSE WORLD</h2>
+ <h2>CHOOSE SECTOR</h2>
 
  <div class="world-holo-stage">
    <div class="world-holo-scanline"></div>
    <div class="world-holo-planet-wrap"><div class="world-holo-orbit world-holo-orbit-a"></div><div class="world-holo-orbit world-holo-orbit-b"></div><div class="world-holo-planet" id="worldHoloPlanet"><div class="world-holo-planet-surface"></div><div class="world-holo-atmosphere"></div><div class="world-holo-planet-ring"></div></div><div class="world-holo-planet-shadow"></div><div class="world-holo-coordinate" id="worldHoloCoords">SECTOR 01 / 05</div></div>
    <div class="world-holo-data">
      <div class="world-holo-kicker" id="worldHoloKicker">DESTINATION 01 / 05</div>
-     <div class="world-holo-name-row"><h3 id="worldHoloName"></h3><button type="button" id="worldDifficultyToggle" class="world-difficulty-toggle" aria-pressed="false" disabled title="Clear all five worlds to unlock Hard difficulty"><span class="difficulty-toggle-track"><i></i></span><span class="difficulty-toggle-label">NORMAL</span></button></div>
+     <div class="world-holo-name-row"><h3 id="worldHoloName"></h3><button type="button" id="worldDifficultyToggle" class="world-difficulty-toggle" aria-pressed="false" disabled title="Clear all five sectors to unlock Hard difficulty"><span class="difficulty-toggle-track"><i></i></span><span class="difficulty-toggle-label">NORMAL</span></button></div>
      <div class="world-holo-rule"><span></span></div>
      <p class="world-holo-description" id="worldHoloDescription" aria-live="polite"></p>
      <div class="world-holo-readouts"><div><small>ROOMS</small><b id="worldHoloRooms">20</b></div><div><small>BEST CLEAR</small><b id="worldHoloBest">0 / 20</b></div><div><small>THREAT</small><b id="worldHoloThreat">MODERATE</b></div></div>
      <div class="world-holo-lock" id="worldHoloLock"></div>
-     <button class="world-holo-deploy" id="worldHoloDeploy">DEPLOY TO WORLD <span>→</span></button>
+     <button class="world-holo-deploy" id="worldHoloDeploy">ENTER SECTOR <span>→</span></button>
    </div>
  </div>
- <div class="world-holo-navigation"><button type="button" class="world-holo-step" id="worldHoloPrev" aria-label="Previous world">←</button><div class="world-holo-track" id="worldHoloTrack">${worlds.map((w,i)=>`<button type="button" class="world-holo-node" data-holo-world="${i}" style="--world-accent:${w.accent}" aria-label="Select ${w.name}">${w===terminus?'<i class="nav-planet" aria-hidden="true" style="background:url(assets/pixel/hollow-sun.webp) center/cover no-repeat"></i>':coreMedia.worlds?'<i class="nav-planet" aria-hidden="true" style="background-position:'+(i%2*100)+'% '+(i>1?100:0)+'%"></i>':'<span>'+String(i+1).padStart(2,'0')+'</span>'}<b>${w.name}</b><i></i></button>`).join('')}</div><button type="button" class="world-holo-step" id="worldHoloNext" aria-label="Next world">→</button></div>
+ <div class="world-holo-navigation"><button type="button" class="world-holo-step" id="worldHoloPrev" aria-label="Previous sector">←</button><div class="world-holo-track" id="worldHoloTrack">${worlds.map((w,i)=>`<button type="button" class="world-holo-node" data-holo-world="${i}" style="--world-accent:${w.accent}" aria-label="Select ${w.name}">${w===terminus?'<i class="nav-planet" aria-hidden="true" style="background:url(assets/pixel/hollow-sun.webp) center/cover no-repeat"></i>':coreMedia.worlds?'<i class="nav-planet" aria-hidden="true" style="background-position:'+(i%2*100)+'% '+(i>1?100:0)+'%"></i>':'<span>'+String(i+1).padStart(2,'0')+'</span>'}<b>${w.name}</b><i></i></button>`).join('')}</div><button type="button" class="world-holo-step" id="worldHoloNext" aria-label="Next sector">→</button></div>
 
 `;
  const name=$('worldHoloName'),description=$('worldHoloDescription'),planet=$('worldHoloPlanet');
@@ -493,13 +493,13 @@ function selectWorld(index,animate=true){
   if($('worldHoloCoords'))$('worldHoloCoords').textContent=['ASH BELT / 04.19.8','CRYO SECTOR / 11.02.4','VERDANT ZONE / 07.28.1','EVENT EDGE / 00.00.0','DEAD ORBIT / 00.00.1'][selected];
   if(name)name.textContent=w.name;
   const difficultyToggle=$('worldDifficultyToggle'),hardUnlocked=hardModeUnlocked(),hardSelected=hardUnlocked&&!!saveData.hardModeByWorld?.[selected];
-  if(difficultyToggle){difficultyToggle.disabled=!hardUnlocked;difficultyToggle.setAttribute('aria-pressed',String(hardSelected));difficultyToggle.classList.toggle('is-hard',hardSelected);difficultyToggle.title=hardUnlocked?'Switch this world between Normal and Hard difficulty':'Clear all five worlds to unlock Hard difficulty';const difficultyLabel=difficultyToggle.querySelector('.difficulty-toggle-label');if(difficultyLabel)difficultyLabel.textContent=hardSelected?'HARD':'NORMAL';}
+  if(difficultyToggle){difficultyToggle.disabled=!hardUnlocked;difficultyToggle.setAttribute('aria-pressed',String(hardSelected));difficultyToggle.classList.toggle('is-hard',hardSelected);difficultyToggle.title=hardUnlocked?'Switch this sector between Normal and Hard difficulty':'Clear all five sectors to unlock Hard difficulty';const difficultyLabel=difficultyToggle.querySelector('.difficulty-toggle-label');if(difficultyLabel)difficultyLabel.textContent=hardSelected?'HARD':'NORMAL';}
   if($('worldHoloRooms'))$('worldHoloRooms').textContent=String(w.rooms).padStart(2,'0');
   if($('worldHoloBest'))$('worldHoloBest').textContent=best+' / '+w.rooms;
   if($('worldHoloThreat'))$('worldHoloThreat').textContent=worldThreat[selected];
-  if($('worldHoloLock'))$('worldHoloLock').textContent=unlocked?'':'CLEAR THE PREVIOUS WORLD TO UNLOCK';
+  if($('worldHoloLock'))$('worldHoloLock').textContent=unlocked?'':'CLEAR THE PREVIOUS SECTOR TO UNLOCK';
   const worldLock=$('worldHoloLock');if(worldLock)worldLock.classList.toggle('is-locked',!unlocked);
-  const deploy=$('worldHoloDeploy');deploy.disabled=!unlocked;deploy.innerHTML=unlocked?'DEPLOY TO WORLD <span>→</span>':'DESTINATION LOCKED <span>⌁</span>';
+  const deploy=$('worldHoloDeploy');deploy.disabled=!unlocked;deploy.innerHTML=unlocked?'ENTER SECTOR <span>→</span>':'DESTINATION LOCKED <span>⌁</span>';
   $('worldHoloPrev').disabled=selected===0;$('worldHoloNext').disabled=selected===worlds.length-1;
   modal.querySelectorAll('[data-holo-world]').forEach((b,i)=>{b.classList.toggle('active',i===selected);b.classList.toggle('locked',i>=saveData.unlockedWorlds);b.setAttribute('aria-current',i===selected?'true':'false');});
   const active=modal.querySelector('[data-holo-world="'+selected+'"]');if(active)revealSelection(active);
@@ -538,10 +538,10 @@ function completeWorld(){
  const showWorldResult=()=>{
   if(!lastWorld){
    const next=worlds[completedIndex+1];state='worldcomplete';
-   showModal('WORLD CLEARED',w.name+' CONQUERED','All '+w.rooms+' rooms cleared. '+next.name+' unlocked. Your build resets when you enter a new world.',[{glyph:next.symbol,color:next.accent,title:'ENTER '+next.name,desc:'Start '+next.name+' · '+next.rooms+' rooms.',action:()=>{beginSelectedWorld(completedIndex+1)}},{glyph:'⌂',color:'#72f6ff',title:'CAMPAIGN MAP',desc:'Return to world select.',action:showWorldSelect}]);
+   showModal('WORLD CLEARED',w.name+' CONQUERED','All '+w.rooms+' rooms cleared. '+next.name+' unlocked. Your build resets when you enter the next sector.',[{glyph:next.symbol,color:next.accent,title:'ENTER '+next.name,desc:'Start '+next.name+' · '+next.rooms+' rooms.',action:()=>{beginSelectedWorld(completedIndex+1)}},{glyph:'⌂',color:'#72f6ff',title:'CAMPAIGN MAP',desc:'Return to sector selection.',action:showWorldSelect}]);
   }else{
    state='worldcomplete';
-   showModal('CAMPAIGN COMPLETE','THE VOID IS QUIET','The Hollow Sun is gone. The inhabited belt has seen its first sunrise in six months. The crew’s last transmission is in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a world and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
+   showModal('CAMPAIGN COMPLETE','THE VOID IS QUIET','The Hollow Sun is gone. The inhabited belt has seen its first sunrise in six months. The crew’s last transmission is in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a sector and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
   }
  };
  const outro=worldOutroScenes[completedIndex];
@@ -643,7 +643,7 @@ function showPauseMenu(){
   {glyph:'◈',color:'#ff9ed8',title:'ORBITAL BUILD',action:showOrbitalBuild},
   {glyph:menuIcon('settings'),color:'#c29aff',title:'SETTINGS',action:()=>showSettings('paused')},
   {glyph:'↻',color:'#ffe38a',title:'RESTART RUN',desc:'Delete checkpoint',action:()=>{confirmInGame('RESTART THIS RUN?','Your checkpoint and build will be lost. Restart from Room 1?','RESTART RUN',()=>{returnBuildPanelHome();saveData.campaignCheckpoint=null;persist();run++;start()},showPauseMenu,'CANCEL')}},
-  {glyph:'⌂',color:'#72f6ff',title:'WORLD SELECT',desc:'Save and leave',action:()=>{confirmInGame('LEAVE THIS RUN?',"Save your checkpoint and return to world selection?",'SAVE & LEAVE',()=>{saveRunCheckpoint();returnBuildPanelHome();showWorldSelect()},showPauseMenu,'STAY IN RUN')}}
+  {glyph:'⌂',color:'#72f6ff',title:'CAMPAIGN MAP',desc:'Save and leave',action:()=>{confirmInGame('LEAVE THIS RUN?',"Save your checkpoint and return to the campaign map?",'SAVE & LEAVE',()=>{saveRunCheckpoint();returnBuildPanelHome();showWorldSelect()},showPauseMenu,'STAY IN RUN')}}
  ]);
  $('modal').classList.add('pause-menu');
  const summary=document.createElement('div');
