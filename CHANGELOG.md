@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Ember Core
+
+- Ember now burns as a single animated flame that grows brighter as it evolves. Fire shots trail fine wisps and scatter small sparks on impact.
+- Ring of Fire pulses at the edge of its damage radius. Solar Flare gathers into a rising flame and spreads out in a wave of fire.
+
 ## v0.7.3 — 2026-12-29 — Survival difficulty and Echo
 
 - From wave 2, Survival enemies gain HP and ATK faster. At three minutes they spawn with 25% more HP and 15% more ATK than before, and DEF reduces incoming damage by 15%. Wounded enemies keep their current HP when a wave changes.

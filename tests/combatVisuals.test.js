@@ -122,7 +122,7 @@ test('all eight cores show E, Q charge and Q release even without the hit atlas'
  const original=globalThis.document;
  t.after(()=>{if(original)globalThis.document=original;else delete globalThis.document;});
  globalThis.document={createElement:()=>({getContext:()=>({fillRect(){}})})};
- const sprites=buildAbilitySprites(cores);
+ const sprites=buildAbilitySprites(cores,null,null,{width:2048,height:128});
  assert.equal(sprites.size,8);
  const draws=[],rings=[];
  const g={save(){},restore(){},translate(){},rotate(){},ellipse(){},scale(){},fill(){},bezierCurveTo(){},quadraticCurveTo(){},beginPath(){},stroke(){},moveTo(){},lineTo(){},fillRect(){},
@@ -226,8 +226,8 @@ test('continuous normal attacks use animated elemental wakes with a bounded tile
  }
 });
 
-test('each core uses two distinct atlas cells and its own light for shots, beams, E and Q',()=>{
- const atlas={},sprites=buildAbilitySprites(cores,atlas);
+test('each core lights its own shots and casts, with Ember on its flame strip instead of the phoenix cells',()=>{
+ const atlas={},flame={width:2048,height:128},sprites=buildAbilitySprites(cores,atlas,null,flame);
  const tiles=new Set(),lights=new Map(cores.map(({id})=>[id,{id}]));
  const v=new CombatVisuals(new Map(cores.map(({id})=>[id,{shot,hit,anchor:.8}])),lights);
  const calls=[],stack=[];
@@ -256,7 +256,8 @@ test('each core uses two distinct atlas cells and its own light for shots, beams
    assert.ok(calls.some(([image])=>image===lights.get(id)),id);
    assert.equal(stack.length,0);
    assert.equal(ctx.globalCompositeOperation,'source-over');
-   return calls.filter(([image])=>image===atlas);
+   if(id==='ember')assert.ok(!calls.some(([image])=>image===atlas));
+   return calls.filter(([image])=>image===(id==='ember'?flame:atlas));
   }
   check(()=>v.drawShot(ctx,id,10,20,1,0,40));
   check(()=>v.beam(ctx,id,10,20,180,20,.6));
@@ -276,9 +277,10 @@ test('each core uses two distinct atlas cells and its own light for shots, beams
   calls.length=0;
   paint();
   assert.equal(calls.length,1);
-  assert.equal(calls[0][0],atlas);
+  assert.equal(calls[0][0],id==='ember'?lights.get(id):atlas);
  }
- assert.equal(tiles.size,16);
+ assert.equal(tiles.size,14);
+ assert.ok(!tiles.has('0,0')&&!tiles.has('0,128'));
 });
 
 test('Frost traces its collision orbit and the Aether field follows its moving center',()=>{
@@ -837,4 +839,45 @@ test('every core filters fine details during motion and reduction at every tier'
    assert.deepEqual(log.pop(),[strip,true]);
   }
  }
+});
+
+test('Ember follows the pilot during Ring of Fire and releases Solar Flare at its original center',()=>{
+ const flame={width:2048,height:128},atlas={};
+ const sprites=buildAbilitySprites(cores,atlas,null,flame);
+ const {v,g,ops}=combatFixture();
+ const p={x:220,y:165,skillActive:3,skillRingTick:.48,skillLevel:1,emberSkillRelic:2};
+ const paint=cinematic=>{
+  ops.length=0;
+  drawAbilities(g,sprites,'ember',p,v,cinematic,[],960,540);
+  const frames=ops.filter(([op])=>op==='drawImage');
+  for(const [,image,x,y,w,h,...args] of frames){
+   assert.equal(image,flame);
+   assert.ok(x%128===0&&x>=0&&x+128<=flame.width);
+   assert.deepEqual([y,w,h],[0,128,128]);
+   assert.ok(args.every(Number.isFinite));
+  }
+  return frames;
+ };
+ v.cast('ember',p);
+ v.advance(1,p,false);
+ const pulse=paint();
+ assert.ok(pulse.length>0);
+ assert.ok(ops.some(([op,,,r])=>op==='arc'&&r===121));
+ p.skillRingTick=.05;
+ assert.notDeepEqual(paint(),pulse);
+ p.skillActive=0;
+ assert.equal(paint().length,0);
+ assert.ok(paint({timer:.6,duration:1.7}).length>0);
+ v.cast('ember',p,true,392);
+ p.x+=70;p.y-=20;
+ v.advance(.82,p,false);
+ assert.ok(paint().length>0);
+ assert.ok(ops.some(([op,x,y])=>op==='translate'&&x===-70&&y===20));
+ assert.ok(ops.some(([op,,,r])=>op==='arc'&&r===392));
+ v.advance(.09,p,true);
+ assert.equal(paint().length,0);
+ assert.ok(ops.some(([op,,,r])=>op==='arc'&&r===392));
+ v.advance(.4,p,false);
+ assert.equal(paint().length,0);
+ assert.ok(!ops.some(([op])=>op==='arc'));
 });

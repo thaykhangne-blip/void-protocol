@@ -363,7 +363,7 @@ function useCoreSkill(){if(!trainingAction("skill")||(drill&&state!=="playing"))
   }
   notify('ELEMENTAL CONVERGENCE ACTIVE · 10s · ELEMENTAL ATTACKS EMPOWERED');
  }
- else if(core.id==='ember'){burst(player.x,player.y,'#ff9a36',24);notify(`RING OF FIRE · ${player.skillActive.toFixed(1)}s`);}
+ else if(core.id==='ember'){notify(`RING OF FIRE · ${player.skillActive.toFixed(1)}s`);}
  else if(core.id==='frost'){player.skillActive=12+(player.frostSkillRelic||0)*.7;player.frostEmpowerTimer=player.skillActive;player.frostBaseFireRate??=player.fireRate;player.fireRate=player.frostBaseFireRate*1.65;burst(player.x,player.y,'#e8fdff',24);notify(`CRYSTAL ASCENDANCY · +65% ATK SPEED · EMPOWERED CRYSTAL ARROWS · ${player.skillActive.toFixed(1)}s`);}
  else if(core.id==='nature'){const droneCap=player.natureDroneCap||2;player.natureDroneCharges--;player.natureDroneChargeTimer=player.natureDroneCharges<Math.min(2,droneCap)?12:0;const haveSupport=natureDrones.some(d=>d.type==='support'&&d.hp>0);const type=haveSupport?'dps':'support';natureDrones.push({type,x:player.x+(type==='support'?-20:20),y:player.y-16,hp:droneHull(type),maxHp:droneHull(type),angle:rand(0,6.28),attackTimer:.25,healTimer:1,life:Infinity,boost:0});player.natureDrones=natureDrones;burst(player.x,player.y,'#70e58a',14);notify(type==='support'?'SUPPORT DRONE DEPLOYED':'DPS DRONE DEPLOYED');}else if(core.id==='flash'){const stunDuration=(2.8+lv*.45)*(1+(player.flashStunDurationBonus||0));const targets=enemies.filter(e=>e.hp>0).sort((a,b)=>dist(player,a)-dist(player,b)).slice(0,3);
  if(targets.length){
@@ -584,9 +584,9 @@ function resolveUltimateCast(){
  combatVisuals.cast(core.id,player,true,ultRange);
  const fxColor=core.id==='ember'?'#ff9c65':core.id==='frost'?'#8cecff':core.id==='remielle'?'#ff9ed8':'#c18aff';
  if(core.id==='ember'){
-   const dmg=(55+lv*22)*energyPower*(1+lv*.18);burst(player.x,player.y,'#ff6a2a',35);burst(player.x,player.y,'#d72638',26);
-   for(let i=0;i<enemies.length;i++){const e=enemies[i];if(e.hp<=0||!inUltRange(e))continue;applyDamage(e,dmg, '#ff9c65',true,'SOLAR');e.burn=Math.max(e.burn||0,3.1+lv*.35);e.burnDps=Math.max(e.burnDps||0,(12+lv*3)*(player.burnMult||1));e.burnFx=0;e.burnTick=0;e.burnPending=0;burst(e.x,e.y,'#ff9a36',10)}
-   if(blackHole&&inUltRange(blackHole)){applyDamage(blackHole,dmg*.8,'#ff9c65',true,'FLARE');burst(blackHole.x,blackHole.y,'#ff9a36',22)}
+   const dmg=(55+lv*22)*energyPower*(1+lv*.18);
+   for(let i=0;i<enemies.length;i++){const e=enemies[i];if(e.hp<=0||!inUltRange(e))continue;applyDamage(e,dmg, '#ff9c65',true,'SOLAR');e.burn=Math.max(e.burn||0,3.1+lv*.35);e.burnDps=Math.max(e.burnDps||0,(12+lv*3)*(player.burnMult||1));e.burnFx=0;e.burnTick=0;e.burnPending=0;}
+   if(blackHole&&inUltRange(blackHole)){applyDamage(blackHole,dmg*.8,'#ff9c65',true,'FLARE');}
    notify(`SOLAR FLARE · ${spent} ENERGY CONSUMED`);
  }else if(core.id==='frost'){
    const tickDmg=player.damage*(.34+lv*.08)*energyPower;player.frostStormTimer=8;player.frostStormTick=0;player.frostQMarkedIds=[];player.frostIcicleTick=0;player.frostIcicleAngle=0;player.frostStormPower=energyPower;player.ultLevel=lv;player.inv=Math.max(player.inv,.45);burst(player.x,player.y,'#8cecff',42);burst(player.x,player.y,'#e8fdff',24);

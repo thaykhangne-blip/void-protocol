@@ -93,7 +93,7 @@ function setup(t){
   removeAttribute(){}
  });
  install('document', {createElement:()=>({
-  setAttribute(){},
+  setAttribute(){},toDataURL(){return 'data:image/png;base64,preview';},
   getContext:()=>({
    drawImage(image,x,y,w,h){
     if(image.src)draws[image.src].push([x,y]);
@@ -156,7 +156,7 @@ test('preload waits for sound and caches every portrait, body, projectile and im
   const origin=size=>[index%4*size,Math.floor(index/4)*size];
   // Procedural cores paint both strips directly without reading a tile.
   for(const sheet of [draws.art,draws.evolved]){
-   assert.equal(sheet.some(([x,y])=>x===origin(128)[0]&&y===origin(128)[1]),!['nova','flash','elemental','vengeance'].includes(id));
+   assert.equal(sheet.some(([x,y])=>x===origin(128)[0]&&y===origin(128)[1]),!['ember','nova','flash','elemental','vengeance'].includes(id));
   }
   assert.equal(bank.evolved.get(id).body.width,48*16);
   assert.equal(bank.bosses[index].width,64*8);
@@ -170,8 +170,11 @@ test('preload waits for sound and caches every portrait, body, projectile and im
   assert.equal(bank.signatures.get(id).pieces.width,80*8);
   assert.equal(bank.signatures.get(id).emblem.image.src,'signatures');
   assert.equal(bank.signatures.get(id).emblem.index,index);
-  assert.deepEqual(draws.signatures.slice(index*2,index*2+2),[[x,y],[x,y+160]]);
-  assert.deepEqual(draws.effects.slice(index*2,index*2+2),[[x,y],[x,y+160]]);
+  // Ember draws both projectiles and the normal hit from scratch. Only
+  // the signature's impact sectors still come from its sheet.
+  const cells=sheet=>sheet.filter(([sx,sy])=>sx===x&&(sy===y||sy===y+160));
+  assert.deepEqual(cells(draws.signatures),id==='ember'?[[x,y+160]]:[[x,y],[x,y+160]]);
+  assert.deepEqual(cells(draws.effects),id==='ember'?[]:[[x,y],[x,y+160]]);
  }
 });
 
@@ -180,12 +183,13 @@ test('a corrupt or stalled download only disables that asset',async t=>{
  t.mock.method(console,'warn',()=>{});
  mocks.image=async src=>{if(src==='effects')throw new Error('Bad image');};
  const corrupt=await preloadCoreMedia(urls);
- assert.equal(corrupt.effects,null);
+ assert.deepEqual([...corrupt.effects.keys()],['ember']);
+ assert.equal(corrupt.effects.get('ember').shot.width,48*12);
  assert.equal(corrupt.art.size,8);
  assert.equal(corrupt.sounds,audio);
  mocks.image=src=>src==='art'?new Promise(()=>{}):Promise.resolve();
  const stalled=await preloadCoreMedia(urls,undefined,20);
- assert.deepEqual([...stalled.art.keys()],['flash','elemental','vengeance','nova']);
+ assert.deepEqual([...stalled.art.keys()],['ember','flash','elemental','vengeance','nova']);
  assert.equal(stalled.art.get('nova').preview.width,128*16);
  assert.equal(stalled.art.get('nova').body.width,48*16);
  assert.equal(stalled.art.get('flash').preview.width,128*16);
@@ -334,4 +338,25 @@ test('Echo shares Auralis pink in its card and orbit without recoloring other ic
  drawIcon(g,'echo',10,10,20);
  drawIcon(g,'bastion',10,10,20);
  assert.deepEqual(draws,[[tile,0,0,48,48,0,0,20,20],[atlas,96,0,48,48,0,0,20,20]]);
+});
+
+test('Ember keeps a flame portrait, mini core and furnace icon when both core atlases fail',async t=>{
+ const {mocks}=setup(t);
+ t.mock.method(console,'warn',()=>{});
+ mocks.image=async src=>{if(['art','evolved','casts'].includes(src))throw Error('offline');};
+ const bank=await preloadCoreMedia(urls);
+ assert.equal(bank.art.get('ember').mini.width,24*16);
+ assert.equal(bank.art.get('ember').preview.width,128*16);
+ const advanced=bank.evolved.get('ember');
+ assert.equal(advanced.preview.height,128);
+ advanced.sprite.toDataURL=()=>'data:image/png;base64,flame';
+ const {evolutionIcon,perkIcon,icon,drawIcon}=createIconSet(bank);
+ assert.match(icon('cinder-oath'),/pixel-flame/);
+ const orbit=[];
+ drawIcon({drawImage(img){orbit.push(img);}},'cinder-oath',10,10,24);
+ assert.deepEqual(orbit,[bank.signatures.get('ember').icon]);
+ const furnace=evolutionIcon('ember',2);
+ assert.match(furnace,/base64,flame/);
+ assert.equal(perkIcon('','PHOENIX FURNACE'),furnace);
+ assert.notEqual(evolutionIcon('ember',3),furnace);
 });
