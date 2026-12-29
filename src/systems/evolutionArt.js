@@ -1,9 +1,9 @@
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=18';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=19';
 
 const tau=Math.PI*2;
 const spectrum=['#ff678e','#ffb340','#fff697','#84ff9c','#79fbff','#6d8dff','#ca7aff','#ff90d7'];
 const palettes={
- ember:['#ff501a','#ffcb55'],frost:['#339dff','#adffff'],flash:['#ffa128','#fff58a'],
+ ember:['#ff501a','#ffcb55'],frost:['#339dff','#adffff'],flash:['#ffc328','#fff5ab'],
  nature:['#10ce71','#d5ff7a'],elemental:spectrum,vengeance:['#ec123a','#ff849d'],
  remielle:['#ff97c6','#fff3dc'],nova:['#bb984d','#fff3ad']
 };
@@ -42,7 +42,7 @@ export function drawCrest(g,id,tier,r,t){
  if(!tier||!palettes[id])return;
  const colors=palettes[id],pair=id==='nature'||id==='remielle';
  const count=pair?2*Math.min(4,tier+1):id==='frost'?6:id==='elemental'?8:id==='vengeance'&&tier===1?2:4;
- const phase=t*(id==='flash'?1.7:id==='vengeance'?-.88:.7);
+ const phase=t*(id==='flash'?0.84:id==='vengeance'?-.88:.7);
  g.save();
  g.shadowBlur=0;
  g.scale(r/50,r/50);
@@ -101,16 +101,17 @@ export function drawCrest(g,id,tier,r,t){
   }else g.rotate(i*tau/count+phase);
   if(id!=='flash')g.translate(41+tier*1.5+wave*1.6,0);
   if(id==='flash'){
-   // Segmented rails carry a pulse around the fins, with open sight lines.
-   const radius=49+tier*1.6;
+   // Slim trails stop at each orbiting stone. Leave open sky between
+   // the four settings so the inner pendants remain distinct.
+   const radius=48+tier*1.5,blue=tier>=3&&i%2===1;
    g.beginPath();
-   g.arc(0,0,radius,-.36-tier*.12,0);
-   g.strokeStyle=tier>=3&&i%2?'#9beaff':light;
-   g.lineWidth=1.15;
+   g.arc(0,0,radius,-.22-tier*.12,-.075);
+   g.strokeStyle=blue?'#9beaffad':'#ffe484bd';
+   g.lineWidth=1;
    g.stroke();
    g.translate(radius,0);
    g.rotate(Math.PI/2);
-   facet(g,5+tier+wave,2+tier*.33,0,color,'#fffde4');
+   facet(g,4+tier+wave,1.8+tier*.24,0,blue?'#5398e7':color,blue?'#cdffff':'#fffde4');
   }else if(id==='vengeance'){
    g.fillStyle=colors[0];
    g.beginPath();
@@ -141,7 +142,8 @@ export function drawCrest(g,id,tier,r,t){
    g.save();
    g.rotate(i*tau/8-phase*.93);
    g.translate(57+2*Math.sin(i+t*3),0);
-   facet(g,4+2*Math.cos(t*4+i),2,0,colors[i%colors.length],'#fff');
+   if(id==='flash')facet(g,3+Math.cos(t*3+i),1.35,0,i%2?'#83ceff':'#ffd33d','#fff');
+   else facet(g,4+2*Math.cos(t*4+i),2,0,colors[i%colors.length],'#fff');
    g.restore();
   }
  }

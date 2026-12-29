@@ -6,6 +6,7 @@ import { companions } from '../src/data/companions.js';
 import { PERKCODEXDATA } from '../src/data/perks.js';
 import { createIconSet } from '../src/ui/icons.js';
 import { cores } from '../src/data/cores.js';
+import { buildCore,coreSpriteFrame } from '../src/systems/pixelSprites.js';
 import { coreCue, coreSlots, preloadCoreMedia } from '../src/systems/coreMedia.js';
 
 const urls={perks:'perks',evolved:'evolved',signatures:'signatures',abilities:'abilities',casts:'casts',art:'art',effects:'effects',sounds:'sfx',hazards:'hazards',drones:'drones',bosses:'bosses',horizon:'horizon',worlds:'worlds',items:'items',icons:'icons'};
@@ -149,7 +150,7 @@ test('preload waits for sound and caches every portrait, body, projectile and im
  for(const [index,id] of coreSlots.entries()){
   const {portrait,sprite,body,preview}=bank.art.get(id);
   assert.equal(portrait.width,128);
-  const frames=['ember','frost','remielle'].includes(id)?32:16;
+  const frames=['ember','frost','flash','remielle'].includes(id)?32:16;
   if(index<4)assert.equal(bank.art.get(id).mini.width,24*frames);
   assert.equal(sprite.width,40);
   assert.equal(body.width,48*frames);
@@ -193,7 +194,7 @@ test('a corrupt or stalled download only disables that asset',async t=>{
  assert.deepEqual([...stalled.art.keys()],['ember','frost','flash','elemental','vengeance','remielle','nova']);
  assert.equal(stalled.art.get('nova').preview.width,128*16);
  assert.equal(stalled.art.get('nova').body.width,48*16);
- assert.equal(stalled.art.get('flash').preview.width,128*16);
+ assert.equal(stalled.art.get('flash').preview.width,128*32);
  assert.equal(stalled.art.get('vengeance').body.width,48*16);
  assert.equal(stalled.evolved.get('vengeance').preview.width,128*16);
  assert.equal(stalled.effects.size,8);
@@ -382,4 +383,21 @@ test('Luminous Feather keeps the same icon and animated flight without a signatu
  const orbit=[];
  drawIcon({drawImage(img){orbit.push(img);}},'last-light-first-dawn',0,0,24);
  assert.deepEqual(orbit,[sig.icon]);
+});
+
+test('Flash keeps its full animation in selection, combat and Prism summons without an atlas',t=>{
+ setup(t);
+ for(const evolved of [false,true]){
+  const gem=buildCore(null,coreSlots.indexOf('flash'),evolved);
+  assert.equal(gem.mini===null,evolved);
+  for(const sheet of [gem.preview,gem.body,gem.mini].filter(Boolean)){
+   assert.equal(sheet.width,sheet.height*32);
+   for(let i=0;i<32;i++){
+    const time=(i+.5)/24;
+    assert.equal(coreSpriteFrame(sheet,time,false),i);
+    assert.equal(coreSpriteFrame(sheet,time,true),0);
+   }
+   assert.equal(coreSpriteFrame(sheet,32/24,false),0);
+  }
+ }
 });
