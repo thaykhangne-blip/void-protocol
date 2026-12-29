@@ -1,3 +1,4 @@
+import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './auralisCore.js';
 import {drawFrostFrame,drawFrostArrow,drawFrostHit} from './frostArt.js';
 import {drawEmberGem} from './emberGem.js';
 import {drawFlameFrame,drawEmberShot,drawEmberHit} from './emberArt.js?v=2';
@@ -68,7 +69,7 @@ function tile(image,i,columns=4){
 export const coreFrames=16;
 const smoothFrames=32;
 
-// Keep the orbiting fire and ice smooth on the pilot, portrait and Prism mini.
+// Keep the orbiting fire, ice and Auralis wings smooth on the pilot, portrait and Prism mini.
 // Other cores retain their one-second, 16-frame animation.
 export function coreSpriteFrame(sheet,time,reduced){
  const count=sheet.width/sheet.height||coreFrames;
@@ -92,18 +93,9 @@ function shine(g,x,y,color,length){
  g.restore();
 }
 
-function coreFrame(g,base,k,t){
- const wave=Math.sin(t),accent=colors[k];
- if(k===6){
-  // Feather tips rise while the pendant and the wing roots stay still.
-  for(let x=0;x<128;x+=2){
-   const d=Math.max(0,(Math.abs(x-63.5)-27)/36);
-   const dy=Math.round(10*d*Math.sin(t-d));
-   g.drawImage(base,x,0,2,128,x,dy,2,128);
-  }
- }else{
-  g.drawImage(base,0,0);
- }
+function natureFrame(g,base,t){
+ const accent=colors[3];
+ g.drawImage(base,0,0);
  // A narrow moving reflection follows the facets, never crossing empty space.
  g.save();
  g.globalCompositeOperation='source-atop';
@@ -117,17 +109,11 @@ function coreFrame(g,base,k,t){
  g.fillRect(0,0,128,128);
  g.restore();
 
- if(k===3){
-  // Fireflies emerge between the leaves, then fade at the edge.
-  for(let n=0;n<5;n++){
-   const u=(t/turn+n/5)%1,a=n*turn/5+Math.sin(t+n)*.17;
-   const r=38+20*u;
-   shine(g,64+Math.cos(a)*r,64+Math.sin(a)*r,accent,3.5*Math.sin(u*Math.PI));
-  }
- }else if(k===6){
-  shine(g,64+24*Math.cos(t),23+5*Math.sin(t),'#ffcf80',4);
-  shine(g,64,111,'#ffc5fa',3+2.5*wave);
-  shine(g,64,59,accent,4-3*wave);
+ // Fireflies emerge between the leaves, then fade at the edge.
+ for(let n=0;n<5;n++){
+  const u=(t/turn+n/5)%1,a=n*turn/5+Math.sin(t+n)*.17;
+  const r=38+20*u;
+  shine(g,64+Math.cos(a)*r,64+Math.sin(a)*r,accent,3.5*Math.sin(u*Math.PI));
  }
 }
 
@@ -148,7 +134,7 @@ export function combatStrip(art,pixelDiameter){
 }
 
 export function buildCore(image,index,evolved=false){
- const painter=index===0?drawEmberGem:index===1?drawFrostFrame:index===2?drawFlashFrame:index===5?drawCrimsonFrame:index===4?drawPrismFrame:null;
+ const painter=[drawEmberGem,drawFrostFrame,drawFlashFrame,null,drawPrismFrame,drawCrimsonFrame,drawAuralisFrame][index];
  const base=painter||index===7?null:tile(image,index);
  let preview;
  if(index===7){
@@ -157,8 +143,8 @@ export function buildCore(image,index,evolved=false){
  }else{
   preview=strip(128,(g,i,t)=>{
    if(painter)painter(g,t,evolved);
-   else coreFrame(g,base,index,t);
-  },index<=1?smoothFrames:coreFrames);
+   else natureFrame(g,base,t);
+  },index<=1||index===6?smoothFrames:coreFrames);
  }
  // Always derive the smaller sprites directly from the finished RGBA
  // strip. An intermediate low-resolution copy would discard fine cuts.
@@ -191,9 +177,9 @@ function splitImpact(impact){
 }
 
 export function buildEffects(image,index,signature=false){
- if(index===0||index===1){
-  const paintShot=index===0?drawEmberShot:drawFrostArrow;
-  const paintHit=index===0?drawEmberHit:drawFrostHit;
+ if(index===0||index===1||(index===6&&!signature)){
+  const paintShot=index===0?drawEmberShot:index===1?drawFrostArrow:drawLumineShot;
+  const paintHit=index===0?drawEmberHit:index===1?drawFrostHit:drawLumineHit;
   const shot=minify(strip(80,(g,i,t)=>paintShot(g,t,signature),effectFrames),48);
   const anchor=heads[index]/80;
   if(signature){

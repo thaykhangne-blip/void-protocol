@@ -18,11 +18,11 @@ function featherPaints(g){
   return gradient;
  }
  const palette=[
-  ramp('#8a396d','#e076aa','#ffc2dd'),
-  ramp('#974574','#f391bf','#ffdaea'),
-  ramp('#b03d7d','#f486b5','#ffe3dc'),
-  ramp('#c45887','#ffa7c2','#fff3ed'),
-  ramp('#dc6797','#fbb8cb','#fff1db'),
+  ramp('#b96391','#e076aa','#ffc2dd'),
+  ramp('#c06893','#f391bf','#ffdaea'),
+  ramp('#d5679d','#f486b5','#ffe3dc'),
+  ramp('#ed87a5','#ffa7c2','#fff3ed'),
+  ramp('#ea80aa','#fbb8cb','#fff1db'),
   ramp('#ed8aa8','#ffd9d2','#fffbea'),
   ramp('#cb669a','#ffdfed','#fffcf2')
  ];
@@ -83,7 +83,7 @@ function feather(g,x,y,dx,dy,w,bow,shade,flight){
  }else g.bezierCurveTo(.84*l,bow+w*1.64,.30*l,bow+w*1.38,0,0);
  const palette=featherPaints(g);
  g.scale(l/100,1);g.fillStyle=palette[shade];g.fill();g.scale(100/l,1);
- g.lineWidth=flight?1.05:.76;g.strokeStyle='#8b315e95';g.stroke();
+ g.lineWidth=flight?.78:.56;g.strokeStyle='#a9477479';g.stroke();
  g.beginPath();g.moveTo(0,0);
  g.bezierCurveTo(.16*l,bow-w,.72*l,bow*.88-w*.77,l,0);
  g.bezierCurveTo(.73*l,bow*.83,.28*l,bow*1.61,0,0);
@@ -93,8 +93,8 @@ function feather(g,x,y,dx,dy,w,bow,shade,flight){
  if(flight){
   g.beginPath();g.moveTo(l*.08,bow*.26);
   g.bezierCurveTo(.29*l,bow*1.21,.72*l,bow*1.16,l,0);
-  g.lineWidth=1.6;g.strokeStyle='#a8487295';g.stroke();
-  g.lineWidth=.77;g.strokeStyle='#fff5b2';g.stroke();
+  g.lineWidth=1.4;g.strokeStyle='#ffbf367d';g.stroke();
+  g.lineWidth=.65;g.strokeStyle='#fff4b4';g.stroke();
   // Angled bars break the reflected light along the barbs.
   for(let i=0;i<6;i++){
    const k=.35+i*.073,base=4*bow*k*(1-k);
@@ -117,7 +117,7 @@ function flightRow(g,p,cover){
   const length=cover?.28+.13*i/8+.045*cos(i*1.45):1-.33*fold;
   const vx=length*(dx*cos(a)-dy*sin(a)),vy=length*(dx*sin(a)+dy*cos(a));
   const bow=curve*length+.068*vy;
-  feather(g,bx,by,vx,vy,cover?9:w,bow,(cover?2:0)+i%2,!cover);
+  feather(g,bx,by,vx,vy,cover?7.8:w*(.73+.095*i/8),bow,(cover?2:0)+i%2,!cover);
   if(!cover){
    // A glint follows the curvature of the shaft as each primary turns.
    const u=(t+1)*1.6-.68-i*.065;
@@ -138,7 +138,7 @@ function flightRow(g,p,cover){
   const dx=(endX*f+18*k+7*sin(k*PI)-ax)*length;
   const dy=(endY*f+7*k+27*sin(k*PI)-ay)*length;
   const tone=(cover?2:0)+i%2;
-  feather(g,ax,ay,dx,dy,(cover?9:13)*(1-.42*k),-9*f*length,tone,false);
+  feather(g,ax,ay,dx,dy,(cover?7.6:10.4)*(1-.42*k),-9*f*length,tone,false);
  }
 }
 
@@ -162,8 +162,8 @@ function mantle(g,p){
    const ax=9*f**3+3*ex*f*f*k+3*(x-25)*f*k*k+x*k**3;
    const ay=3*(ey-5)*f*f*k+3*(y-18)*f*k*k+(y-14)*k**3;
    const h=sin(k*PI*(row?.84:.87));
-   if(row)feather(g,ax,ay+1,6+6*h,4+9*h+sin(i*4),3+2*h,-1,4+i%2,false);
-   else feather(g,ax,ay+2,7+16*h,6+25*h+2*sin(i*4)+8*k,4+5*h,-2,2+i%2,false);
+   if(row)feather(g,ax,ay+1,6+6*h,4+9*h+sin(i*4),2.8+1.5*h,-1,4+i%2,false);
+   else feather(g,ax,ay+2,7+16*h,6+25*h+2*sin(i*4)+8*k,3.4+4.3*h,-2,2+i%2,false);
   }
   if(!row)for(let i=0;i<10;i++){
    const k=i/10;
@@ -172,8 +172,8 @@ function mantle(g,p){
  }
  g.beginPath();g.moveTo(9,0);g.bezierCurveTo(ex,ey-5,x-25,y-18,x,y-14);
  g.quadraticCurveTo(x+18,y-11,hx,hy);
- g.strokeStyle='#ffbe6552';g.lineWidth=5;g.stroke();
- g.strokeStyle='#fff6c7';g.lineWidth=1.3;g.stroke();
+ g.strokeStyle='#ffbd385a';g.lineWidth=3.7;g.stroke();
+ g.strokeStyle='#fff0a3';g.lineWidth=1.1;g.stroke();
 }
 
 // A few pinions come free on release. Each keeps its own velocity and
@@ -186,7 +186,7 @@ function drifting(g,s,stamp,t,side){
   const y=-16-i*10-94*age+release*(85+14*sin(i))+k*k*93;
   const alpha=sin(PI*age);
   const angle=-.92+sin(5*age+i)*.8+k*2;
-  stamp(g,s,true,x,y,13+9*alpha,angle,.75*alpha);
+  stamp(g,s,true,x,y,11+8*alpha,angle,.67*alpha);
  }
 }
 
@@ -234,12 +234,12 @@ export function drawFinaleWings(g,s,v,stamp,phase,scale){
  g.save();
  g.scale(span,span);
  g.imageSmoothingEnabled=true;
- g.globalAlpha*=fade;
+ g.globalAlpha*=fade*(still?1:.79);
  for(const side of [-1,1]){
   g.save();g.scale(side,1);
   if(!still){
-   v.glow(g,'remielle',p.x,p.y,256,163,.59);
-   v.glow(g,'remielle',p.x+60,p.y,245,184,.32);
+   v.glow(g,'remielle',p.x,p.y,244,138,.39);
+   v.glow(g,'remielle',p.x+60,p.y,224,161,.23);
   }
   if(layer)g.drawImage(layer,-8,-248);
   else renderWing(g,p);
@@ -247,7 +247,7 @@ export function drawFinaleWings(g,s,v,stamp,phase,scale){
    const flare=sin(PI*smooth((t+.18)/.58));
    if(flare>0){
     const x=p.x+68*cos(p.pitch),y=p.y+68*sin(p.pitch);
-    v.glow(g,'remielle',x,y,165,112,.65*flare);
+    v.glow(g,'remielle',x,y,140,89,.4*flare);
    }
    drifting(g,s,stamp,t,side);
   }

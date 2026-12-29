@@ -1,29 +1,30 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and the files in src/systems/ or src/ui/ instead.
 
-import {drawIceBurst,drawIceStatus,frostRadius} from './systems/castArts.js';
+import {drawPrismFlight} from './systems/daybreakFx.js';
+import {drawIceBurst,drawIceStatus,frostRadius} from './systems/castArts.js?v=2';
 import {drawDash} from './systems/elementFx.js';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './systems/crimsonFx.js?v=3';
 import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js?v=3';
-import {createIconSet} from './ui/icons.js?v=14';
+import {createIconSet} from './ui/icons.js?v=15';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=2';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=3';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=23';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=13';
-import { SignatureFx } from './systems/signatureFx.js?v=10';
-import {drawPrismAllies} from './systems/prismFx.js?v=3';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=24';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=14';
+import { SignatureFx } from './systems/signatureFx.js?v=11';
+import {drawPrismAllies} from './systems/prismFx.js?v=4';
 import {buildFleetArt,flashHull} from './systems/enemyArt.js?v=2';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.js';
 import {campaignTitan,advanceTitan} from './systems/titans.js?v=2';
 import {impactAngle,pushOnHit,stepImpact} from './systems/impact.js';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=19';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=17';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=20';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=18';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=16';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=17';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
 import { worlds, tutorialWorld } from './data/worlds.js?v=3';
 import { cores, elements } from './data/cores.js?v=4';
@@ -119,6 +120,16 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-29",
+    "title": "Auralis and Daybreak Waltz",
+    "changes": [
+      "Auralis now carries a rose crystal beneath a bright gold halo. Evolving adds a second halo and another fan of feathers.",
+      "Lumine fires winged darts that scatter feathers on impact. Daybreak Waltz opens two feather fans and wraps the core in a gold rim that recedes as the shield takes damage.",
+      "Radiant Finale has finer flight feathers, translucent pink tips and a softer glow."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
     "title": "Auralis wings",
     "changes": [
       "Radiant Finale unfolds layered, pink and ivory wings. The outer feathers trail the downstroke as the five Light Crystals launch. Reduced motion shows a steady pair of wings."
@@ -200,18 +211,6 @@ const PATCH_NOTES = [
       "Headings and Back buttons stay in place while the list scrolls underneath. Cards can no longer peek through the top of the panel.",
       "Patch Notes now has a timeline. Illuminated dividers, rotating icon rings and light sweeps give menus a new look.",
       "The new animations follow your device’s reduced motion setting."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Exclusive perks for every core",
-    "changes": [
-      "Reworked 32 exclusive perks and two evolutions. The Codex now lists cores in selection order.",
-      "Ember can ignite enemies along a dash. Frost can shatter frozen enemies on defeat, damaging nearby targets.",
-      "Flash can recover a dash charge with Static Shock. Nature can repair living drones by dashing.",
-      "Prism can trigger a burst by combining all four marks. Crimson can earn Blood Shield by hitting enemies at three Bleed stacks.",
-      "Auralis can echo Lumox to another enemy. At five Rend stacks, Aether’s twin beams can shorten Event Horizon’s cooldown."
     ]
   }
 ];
@@ -4551,7 +4550,6 @@ const playerArt=(tier>=3&&coreMedia.evolved?.get(core?.id))||coreMedia.art?.get(
 const playerSprite=combatStrip(playerArt,bodyRadius*2*CORE_ART_SCALE*c.width/W);
 if(!playerSprite&&player&&core?.id==='elemental'&&state==='playing'){const t=performance.now()*.001;ctx.save();ctx.translate(player.x,player.y);ctx.scale(CORE_ART_SCALE,CORE_ART_SCALE);ctx.globalAlpha=.8;const prismColors=['#ff754f','#69eaff','#ffe66d','#70ed8b'];for(let i=0;i<4;i++){const a=t*.65+i*Math.PI/2,r=player.r+7;ctx.save();ctx.rotate(a);ctx.translate(r,0);ctx.rotate(Math.PI/4);ctx.fillStyle=prismColors[i];ctx.fillRect(-2,-2,4,4);ctx.restore();}ctx.strokeStyle='#ffb9ed';ctx.globalAlpha=.45;ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,player.r+4,0,Math.PI*2);ctx.stroke();ctx.restore();}if(player&&core){
 signatures.orbit(ctx,player,core.id,drawIcon,tier);
-if(core.id==='remielle'&&(player.skillShield||0)>0&&(player.skillShieldHp||0)>0){const t=performance.now()*.012,pulse=.5+.5*Math.sin(t);ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.42+pulse*.48;const aura=ctx.createRadialGradient(player.x,player.y,player.r*.25,player.x,player.y,player.r+34+pulse*8);aura.addColorStop(0,'rgba(255,255,255,.7)');aura.addColorStop(.42,'rgba(255,255,255,.34)');aura.addColorStop(.78,'rgba(255,255,255,.12)');aura.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(player.x,player.y,player.r+39,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.7+pulse*.3;ctx.strokeStyle='#ffffff';ctx.shadowColor='#ffffff';ctx.shadowBlur=22+pulse*20;ctx.lineWidth=2.2+pulse*1.3;ctx.beginPath();ctx.arc(player.x,player.y,player.r+8+pulse*4,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.55+pulse*.4;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(player.x,player.y,player.r+17+(1-pulse)*5,0,Math.PI*2);ctx.stroke();ctx.restore();}
 if(state==='playing'){
  const manual=saveData.attackMode==='lmb';
  const pointer=manual?movement.cursor:null;
@@ -4668,8 +4666,9 @@ if(!drill&&state==='portal'&&portals.length&&player){
 }
 // Nature vine attack visuals and binding coils.
 for(const fx of skillFx){
- if(fx.type==='aetherTwinBeam'||fx.type==='natureRay'||fx.type==='natureVine'||fx.type==='lightLance'){
-  const nova=fx.type==='aetherTwinBeam',id=nova?'nova':fx.type==='lightLance'?'remielle':'nature';
+ if(fx.type==='lightLance'){drawPrismFlight(ctx,fx,combatVisuals);continue;}
+ if(fx.type==='aetherTwinBeam'||fx.type==='natureRay'||fx.type==='natureVine'){
+  const nova=fx.type==='aetherTwinBeam',id=nova?'nova':'nature';
   const x=nova?fx.x1:fx.x,y=nova?fx.y1:fx.y,tx=nova?fx.x2:fx.tx,ty=nova?fx.y2:fx.ty;
   const fade=Math.max(0,fx.life/fx.max);
   if(!combatVisuals.beam(ctx,id,x,y,tx,ty,fade,nova||fx.type==='natureRay')){

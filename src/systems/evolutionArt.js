@@ -1,4 +1,4 @@
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=16';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=17';
 
 const tau=Math.PI*2;
 const spectrum=['#ff678e','#ffb340','#fff697','#84ff9c','#79fbff','#6d8dff','#ca7aff','#ff90d7'];

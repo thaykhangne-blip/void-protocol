@@ -746,7 +746,6 @@ const playerArt=(tier>=3&&coreMedia.evolved?.get(core?.id))||coreMedia.art?.get(
 const playerSprite=combatStrip(playerArt,bodyRadius*2*CORE_ART_SCALE*c.width/W);
 if(!playerSprite&&player&&core?.id==='elemental'&&state==='playing'){const t=performance.now()*.001;ctx.save();ctx.translate(player.x,player.y);ctx.scale(CORE_ART_SCALE,CORE_ART_SCALE);ctx.globalAlpha=.8;const prismColors=['#ff754f','#69eaff','#ffe66d','#70ed8b'];for(let i=0;i<4;i++){const a=t*.65+i*Math.PI/2,r=player.r+7;ctx.save();ctx.rotate(a);ctx.translate(r,0);ctx.rotate(Math.PI/4);ctx.fillStyle=prismColors[i];ctx.fillRect(-2,-2,4,4);ctx.restore();}ctx.strokeStyle='#ffb9ed';ctx.globalAlpha=.45;ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,player.r+4,0,Math.PI*2);ctx.stroke();ctx.restore();}if(player&&core){
 signatures.orbit(ctx,player,core.id,drawIcon,tier);
-if(core.id==='remielle'&&(player.skillShield||0)>0&&(player.skillShieldHp||0)>0){const t=performance.now()*.012,pulse=.5+.5*Math.sin(t);ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.42+pulse*.48;const aura=ctx.createRadialGradient(player.x,player.y,player.r*.25,player.x,player.y,player.r+34+pulse*8);aura.addColorStop(0,'rgba(255,255,255,.7)');aura.addColorStop(.42,'rgba(255,255,255,.34)');aura.addColorStop(.78,'rgba(255,255,255,.12)');aura.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(player.x,player.y,player.r+39,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.7+pulse*.3;ctx.strokeStyle='#ffffff';ctx.shadowColor='#ffffff';ctx.shadowBlur=22+pulse*20;ctx.lineWidth=2.2+pulse*1.3;ctx.beginPath();ctx.arc(player.x,player.y,player.r+8+pulse*4,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.55+pulse*.4;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(player.x,player.y,player.r+17+(1-pulse)*5,0,Math.PI*2);ctx.stroke();ctx.restore();}
 if(state==='playing'){
  const manual=saveData.attackMode==='lmb';
  const pointer=manual?movement.cursor:null;
@@ -863,8 +862,9 @@ if(!drill&&state==='portal'&&portals.length&&player){
 }
 // Nature vine attack visuals and binding coils.
 for(const fx of skillFx){
- if(fx.type==='aetherTwinBeam'||fx.type==='natureRay'||fx.type==='natureVine'||fx.type==='lightLance'){
-  const nova=fx.type==='aetherTwinBeam',id=nova?'nova':fx.type==='lightLance'?'remielle':'nature';
+ if(fx.type==='lightLance'){drawPrismFlight(ctx,fx,combatVisuals);continue;}
+ if(fx.type==='aetherTwinBeam'||fx.type==='natureRay'||fx.type==='natureVine'){
+  const nova=fx.type==='aetherTwinBeam',id=nova?'nova':'nature';
   const x=nova?fx.x1:fx.x,y=nova?fx.y1:fx.y,tx=nova?fx.x2:fx.tx,ty=nova?fx.y2:fx.ty;
   const fade=Math.max(0,fx.life/fx.max);
   if(!combatVisuals.beam(ctx,id,x,y,tx,ty,fade,nova||fx.type==='natureRay')){

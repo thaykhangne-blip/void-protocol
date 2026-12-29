@@ -1,9 +1,10 @@
-import {drawFinaleWings} from './auralisWings.js';
-import {drawIceField,frostRadius,drawFrostStorm,drawFreeze,drawBloom,drawAccents} from './castArts.js';
+import {drawFinaleWings} from './auralisWings.js?v=2';
+import {drawDaybreakGuard,drawDaybreakCast} from './daybreakFx.js';
+import {drawIceField,frostRadius,drawFrostStorm,drawFreeze,drawBloom,drawAccents} from './castArts.js?v=2';
 import {drawEmberCast} from './emberFx.js';
-import {drawPrismCast} from './prismFx.js?v=3';
+import {drawPrismCast} from './prismFx.js?v=4';
 import {drawCrimsonCast} from './crimsonFx.js?v=3';
-import {coreSlots} from './coreMedia.js?v=23';
+import {coreSlots} from './coreMedia.js?v=24';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.
@@ -530,7 +531,7 @@ function lingering(g,s,id,p,t,reduced,fxs,v){
  let count=0;
  if(id==='frost'&&p.frostEmpowerTimer>0)count=3;
  if(id==='nature'&&p.natureUltBuffTimer>0)count=4;
- if(id==='remielle'&&p.skillActive>0)count=4;
+ if(id==='remielle')drawDaybreakGuard(g,p,v);
  for(let i=0;i<count;i++){
   const a=i*tau/count+t*1.7;
   const r=35+4*Math.sin(4*t+i);
@@ -603,6 +604,7 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
  }else{
   if(e<1){
    if(id==='flash')flashPulse(g,s,v,e,74*scale,false);
+   else if(id==='remielle')drawDaybreakCast(g,s,v,e,scale,stamp);
    else if(id==='nova')releaseSun(g,s,e,(142+(p.skillLevel||0)*10)*(1+(p.aetherWellRadiusBonus||0)),false,v);
    else drawBloom(g,s,id,e,id==='frost'?frostRadius(p):105*scale,false,false,v,stamp);
   }

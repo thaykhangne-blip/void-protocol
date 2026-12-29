@@ -1,7 +1,7 @@
 import {drawCoreLight,drawWake,drawConduit} from './elementFx.js';
-import {drawPrismShot,drawPrismImpact} from './prismFx.js?v=3';
+import {drawPrismShot,drawPrismImpact} from './prismFx.js?v=4';
 import {drawCrimsonBlade} from './crimsonFx.js?v=3';
-import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=16';
+import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=17';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal, aiming=false){
