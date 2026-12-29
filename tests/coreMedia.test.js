@@ -82,7 +82,7 @@ function setup(t){
    else delete globalThis[name];
   }
  });
- const draws = {evolved:[],signatures:[],art:[],effects:[],drones:[],bosses:[]};
+ const draws = {pixelGrids:[],evolved:[],signatures:[],art:[],effects:[],drones:[],bosses:[]};
  const audio = {duration:9.6};
  const mocks = {decode:async()=>audio, image:async()=>{}};
  install('window', {OfflineAudioContext:class {decodeAudioData(){return mocks.decode();}}});
@@ -95,7 +95,11 @@ function setup(t){
  install('document', {createElement:()=>({
   setAttribute(){},
   getContext:()=>({
-   drawImage(image,x,y){if(image.src)draws[image.src].push([x,y]);},
+   drawImage(image,x,y,w,h){
+    if(image.src)draws[image.src].push([x,y]);
+    if(image.width===64*16&&image.height===64&&w===128*16&&h===128)
+     draws.pixelGrids.push(this.imageSmoothingEnabled);
+   },
    save(){},restore(){},beginPath(){},quadraticCurveTo(){},bezierCurveTo(){},moveTo(){},scale(){},lineTo(){},arc(){},translate(){},rect(){},clip(){},clearRect(){},
    globalAlpha:1,rotate(){},ellipse(){},fill(){},stroke(){},
    createImageData(width,height){return {width,height,data:new Uint8ClampedArray(width*height*4)};},
@@ -118,6 +122,8 @@ test('preload waits for sound and caches every portrait, body, projectile and im
  release(audio);
  const bank=await ready;
  assert.equal(bank.sounds,audio);
+ // Six non-native painters, once each for base and evolved artwork.
+ assert.deepEqual(draws.pixelGrids,Array(12).fill(false));
  assert.deepEqual(progress[14],[15,'sounds']);
  assert.equal(bank.abilities.naturalWidth,384);
  assert.equal(bank.perks.naturalHeight,768);

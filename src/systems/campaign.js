@@ -260,7 +260,12 @@ function spawnMiniBoss(){
  if(enemies.length>=fleetSlots(blackHole))return;
  const lateStageFactor=currentWorld===-1||room<10?1:1.25+(room-10)*.075+Math.pow((room-10)/10,2)*.25;const lateDamageFactor=currentWorld===-1||room<10?1:1.15+(room-10)*.045+Math.pow((room-10)/10,2)*.15;const hp=Math.round((620+room*58+Math.pow(room,1.2)*2)*(1+(level-1)*.078)*(1+currentWorld*.22+Math.pow(currentWorld,2)*.012)*lateStageFactor);const colors=['#ff754f','#78eaff','#86ffc2','#d4a0ff'];const names=['CINDER JUGGERNAUT','CRYO WARDEN','VERDANT EXECUTIONER','RIFT COLOSSUS'];const color=colors[currentWorld]||'#d4a0ff';const miniBoss={id:'miniboss-'+currentWorld+'-'+room+'-'+Math.random().toString(36).slice(2),x:player.x<W/2?W-70:70,y:rand(90,H-90),r:23,hp,maxHp:hp,speed:(48+room*.7+currentWorld*5)*(1+Math.min(.15,(level-1)*.004)+currentWorld*.025)*(currentWorld!==-1&&room>=10?1.05+(room-10)*.012:1),damage:(24+room*.65+currentWorld*5)*(1+(level-1)*.025)*(1+currentWorld*.04)*lateDamageFactor,type:names[currentWorld]||'VOID CHAMPION',role:'miniboss',isMiniBoss:true,color,cd:1.25,slow:0,burn:0,frostStacks:0,frozen:0,minionTimer:2.2,shieldTriggered:false,shieldHp:0,shieldMax:0,shieldPulse:0,shieldCooldown:rand(7,11),shieldRecasts:0};
  const titan=campaignTitan(currentWorld,room);
- if(titan)Object.assign(miniBoss,titan);
+ if(titan){
+  Object.assign(miniBoss,titan);
+  const inset=Math.ceil((titan.span||titan.r*4.1)/2)+4;
+  miniBoss.x=player.x<W/2?W-inset:inset;
+  miniBoss.y=Math.max(inset,Math.min(H-inset,miniBoss.y));
+ }
  if(hardModeActive()){miniBoss.hp=Math.round(miniBoss.hp*1.65);miniBoss.maxHp=miniBoss.hp;miniBoss.damage*=1.35;miniBoss.speed*=1.12;}enemies.push(miniBoss);}
 
 function finishPortalRoom(){

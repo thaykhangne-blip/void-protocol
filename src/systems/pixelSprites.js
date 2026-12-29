@@ -162,10 +162,20 @@ export function buildCore(image,index,evolved=false){
    else coreFrame(g,base,index,t);
   },coreFrames);
  }
+ // Prism and Crimson already draw 64 logical pixels across each 128px
+ // frame. Resolve the other painters onto that same grid before making
+ // any of the smaller combat sprites, including the evolved variants.
+ if(index!==4&&index!==5){
+  const grid=minify(preview,64);
+  const art=preview.getContext('2d');
+  art.clearRect(0,0,preview.width,preview.height);
+  art.imageSmoothingEnabled=false;
+  art.drawImage(grid,0,0,preview.width,preview.height);
+ }
  const body=minify(preview,48);
  const portrait=surface(128,128);
  drawFrame(portrait.getContext('2d'),preview,0,0,0,portrait.width);
- const sprite=minify(base||portrait,40);
+ const sprite=minify(portrait,40);
  const mini=!evolved&&index<4?minify(preview,24):null;
  return {sprite,portrait,body,preview,mini};
 }

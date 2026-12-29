@@ -8,7 +8,7 @@ import { cores } from '../src/data/cores.js';
 import { arenaCursor, CombatVisuals, maxImpacts, projectileCore } from '../src/systems/combatVisuals.js';
 
 import {voidWeapons} from '../src/data/voidWeapons.js';
-import {drawCrest,evolutionTier} from '../src/systems/evolutionArt.js';
+import {drawCrest,evolutionTier,paintEvolution} from '../src/systems/evolutionArt.js';
 import {SignatureFx} from '../src/systems/signatureFx.js';
 import {panGroup} from '../src/systems/sector.js';
 import {frameNumber,frames,coreFrames,effectFrames} from '../src/systems/pixelSprites.js';
@@ -802,4 +802,25 @@ test('Aether uses the core filmstrip for stasis, moving wells, Black Sun and imp
  assert.ok(paint().at(-1)<initial.at(-1));
  field.life=0;
  assert.equal(paint(),undefined);
+});
+
+test('all core portraits and combat bodies keep the same hard pixel edges at every tier',()=>{
+ const v=new CombatVisuals(null);
+ const log=[];
+ const g=new Proxy({
+  drawImage(image){log.push([image,this.imageSmoothingEnabled]);}
+ },{get:(obj,k)=>obj[k]??(()=>{})});
+ const canvas={width:128,height:128,getContext:()=>g};
+ for(const core of cores){
+  const base={preview:{height:128}},advanced={preview:{height:128}};
+  const media={art:new Map([[core.id,base]]),evolved:new Map([[core.id,advanced]])};
+  for(let tier=0;tier<=4;tier++){
+   g.imageSmoothingEnabled=true;
+   paintEvolution(canvas,media,core.id,tier,1,false);
+   assert.deepEqual(log.pop(),[(tier>=3?advanced:base).preview,false]);
+  }
+  g.imageSmoothingEnabled=true;
+  v.drawBody(g,body,core,14,false);
+  assert.deepEqual(log.pop(),[body,false]);
+ }
 });

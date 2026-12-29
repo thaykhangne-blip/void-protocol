@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Four new titans and sharper cores
+
+- Face the Steel Basilisk and Cinder Seraph in Ashen Reach. Watch for a second venom burst from the serpent and six converging fire feathers from the angel.
+- Slip between the Rime Monarch’s ice lances in Cryo Archive and dodge the Abyss Oracle’s clustered volleys in Event Horizon.
+- All six titans now rotate through Endless Survival. Their broken rings mark the contact area. Aim for the center.
+- Ember, Frost, Flash, Nature, Auralis and Aether now match the pixel scale of Crimson and Prism in core selection and combat, including evolved forms.
+
 ## v0.7.3 — 2026-12-29 — Combat HUD and flight controls
 
 - E glows cyan and Q glows gold when ready. Look for matching marks beside your core’s HP bar.
