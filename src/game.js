@@ -6,7 +6,7 @@ import {drawDash} from './systems/elementFx.js';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './systems/crimsonFx.js?v=3';
 import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
-import {createOrbitalScenery} from './systems/orbitalScenery.js';
+import {createOrbitalScenery} from './systems/orbitalScenery.js?v=2';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js?v=3';
 import {createIconSet} from './ui/icons.js?v=18';
@@ -119,6 +119,16 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-29",
+    "title": "Faster sector entry",
+    "changes": [
+      "Campaign, Training and Survival load their scenery from compact WebP files. Changing screen size reuses the artwork.",
+      "World selection opens the core loadout as soon as the scenery is ready. Slow downloads can finish in the background.",
+      "The nebula, station and city still move in layers. The station signal, weather and drifting stars remain animated."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
     "title": "The night shift",
     "changes": [
       "Follow a signal from Dock Nine through four worlds. All 48 transmissions now play in order, including 16 calls that never reached the ship. Recovered logs reveal extra lines in room 18 and the finale.",
@@ -201,15 +211,6 @@ const PATCH_NOTES = [
       "Each core now has its own dash trail, attack effects and casting animation. All eight signature weapons light up on impact.",
       "Frost has a cut sapphire center, six ice spires and faceted arrows. Crystal Ascendancy blooms into a lattice and Snowstorm leaves icy trails behind its six orbiting blades.",
       "Nature grows flowering vines and Auralis spreads wings of light. Frozen enemies show a thin crystal outline and one timer."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Ember gemstone and Cinder Oath",
-    "changes": [
-      "Two rings of fire swirl around Ember’s orange gemstone. Solar Flare brightens the gem as it charges.",
-      "Cinder Oath’s fireballs now track the target of the original shot without Homing Guidance. At ranks 3–5, both fireballs converge on that target in auto-fire and manual mode."
     ]
   }
 ];
@@ -1393,6 +1394,7 @@ function drawCompanionCombat(ctx){
 let drill=null;
 function startTraining(){
  currentWorld=-1;
+ scenery.preload(currentWorld);
  start();
 }
 
@@ -1830,6 +1832,7 @@ function survivalBoard(label,title,content,back){
 
 function showSurvivalMenu(error=''){
  state='survivalMenu';
+ scenery.preload(4);
  $('phase').textContent='SURVIVAL';
  const {checkpoint:check,bestScore,longest,recent}=survivalData;
  const selected=cores.find(c=>c.id===check?.coreId);
@@ -3119,6 +3122,7 @@ function resumeCampaign(){
  const checkpoint=saveData.campaignCheckpoint;
  if(!checkpoint)return showWorldSelect();
  currentWorld=Math.max(0,Math.min(worlds.length-1,Number(checkpoint.world)||0));
+ scenery.preload(currentWorld);
  saveData.lastWorld=currentWorld;
  persist();
  run++;
@@ -3406,7 +3410,38 @@ function showPerkCodex(){
   return items.length?`<section id="codex-section-${g.key}" class="codex-section" style="--codex-accent:${g.accent}"><div class="codex-section-head"><h3>${g.title}</h3><p>${g.sub}</p><span>${items.length} ENTRIES</span></div><div class="codex-list">${items.map(card).join('')}</div></section>`:''}).join('');
 $('overlay').classList.remove('hidden','closing');$('modal').className='modal codex-modal';$('modal').innerHTML=`<div class="eyebrow">UPGRADES</div><h2>PERK CODEX</h2><div class="codex-feature-key"><span>✦ RARE PERKS</span><span class="codex-jump-links">${jumps}</span></div><div class="codex-sections">${sections}</div>`;$('modal').querySelectorAll('[data-codex-jump]').forEach(btn=>btn.onclick=()=>{const target=$('codex-section-'+btn.dataset.codexJump);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});});addUnifiedCodexTabs('perks');}
 
-function beginSelectedWorld(idx){currentWorld=idx;saveData.lastWorld=idx;persist();hoveredWorldPreview=idx;worldPreviewChangedAt=performance.now();state='worldloading';$('phase').textContent='LOADING WORLD';$('overlay').classList.remove('hidden','closing');const w=world();$('modal').innerHTML=`<div class="world-loading"><div class="eyebrow">WORLD INITIALIZATION</div><h2>${w.name}</h2><p>Loading sector…</p><div class="world-loading-track"><span></span></div></div>`;setTimeout(()=>{if(state!=='worldloading')return;run++;start()},650)}
+function beginSelectedWorld(idx){
+ currentWorld=idx;
+ saveData.lastWorld=idx;
+ persist();
+ hoveredWorldPreview=idx;
+ worldPreviewChangedAt=performance.now();
+ state='worldloading';
+ $('phase').textContent='LOADING WORLD';
+ const panel=$('modal');
+ panel.inert=true;
+ const ready=scenery.preload(idx);
+ // Cached sectors can open immediately. Only show a progress panel when
+ // the download is noticeable, and let a slow connection finish in flight.
+ const showLoading=setTimeout(()=>{
+  if(state!=='worldloading'||currentWorld!==idx)return;
+  $('overlay').classList.remove('hidden','closing');
+  panel.innerHTML=`<div class="world-loading"><div class="eyebrow">WORLD INITIALIZATION</div><h2>${world().name}</h2><p>Loading sector…</p><div class="world-loading-track"><span></span></div></div>`;
+ },100);
+ let entered=false;
+ function enter(){
+  if(entered)return;
+  entered=true;
+  panel.inert=false;
+  clearTimeout(showLoading);
+  clearTimeout(deadline);
+  if(state!=='worldloading'||currentWorld!==idx)return;
+  run++;
+  start();
+ }
+ const deadline=setTimeout(enter,650);
+ ready.then(enter);
+}
 
 function showWorldSelect(){
  clearToast();hoveredWorldPreview=null;state='worldselect';$('phase').textContent='WORLD SELECT';$('overlay').classList.remove('hidden','closing');
@@ -4063,7 +4098,7 @@ function skyLayer(key,width,height){
  return {key,canvas,g:canvas.getContext('2d'),frame:-1};
 }
 let titleRings,weather;
-const drawScenery=createOrbitalScenery();
+const scenery=createOrbitalScenery(()=>{canvasDirty=true;});
 function drawCinematicWorldBackdrop(wc){
  const t=reducedMotion.matches?0:performance.now()*.001;
  if(coreMedia.worlds&&wc.id>=0){
@@ -4334,7 +4369,7 @@ function draw(){
  const viewX=briefing?0:camera.x,viewY=briefing?0:camera.y;
  const skyTime=reducedMotion.matches?0:briefing?performance.now()*.001:combatVisuals.time;
  ctx.fillStyle='#050916';ctx.fillRect(0,0,W,H);
- drawScenery(ctx,W,H,!briefing&&survival?4:wc.id,viewX,viewY,skyTime,reducedMotion.matches);
+ scenery.draw(ctx,W,H,!briefing&&survival?4:wc.id,viewX,viewY,skyTime,reducedMotion.matches);
  ctx.save();
  ctx.globalAlpha=.34;
  // The planet sits beyond the foreground station. Keep it out of the firing lane.

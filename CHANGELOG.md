@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Faster sector entry
+
+- Campaign, Training and Survival load their scenery from compact WebP files. Changing screen size reuses the artwork.
+- World selection opens the core loadout as soon as the scenery is ready. Slow downloads can finish in the background.
+- The nebula, station and city still move in layers. The station signal, weather and drifting stars remain animated.
+
 ## v0.7.3 — 2026-12-29 — The night shift
 
 - Follow a signal from Dock Nine through four worlds. All 48 transmissions now play in order, including 16 calls that never reached the ship. Recovered logs reveal extra lines in room 18 and the finale.
