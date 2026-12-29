@@ -187,6 +187,7 @@ function tickSurvival(dt){
    e.scaledAt=roomTime;
    e.speed*=now.speed/before.speed;
    e.damage*=now.damage/before.damage;
+   if(Number.isFinite(e.aetherBaseDamage))e.aetherBaseDamage*=now.damage/before.damage;
   }
   if(player.repairMatrix)restoreHull(8*Math.min(3,player.repairMatrix));
   addShards(12);

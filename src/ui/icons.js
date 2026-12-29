@@ -1,4 +1,5 @@
 import {coreSlots} from '../systems/coreMedia.js?v=13';
+import {newPerks} from '../data/perks.js?v=4';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
 
 // Row-major atlas slots. Use stable IDs so sorting the catalog or adding an
@@ -75,6 +76,7 @@ const perkTiles=[
  'BLACK SUN CATALYST','COLLAPSING STAR','GRAVITATIONAL LENS','GRAVITY WELL','LUMINAL OVERDRIVE','ORBITAL RESONANCE',
  'SUPERNOVA GUIDANCE','PRISMATIC OVERDRIVE','AETHER: PRISM ECHO','PRISM FOCUS','OVERCLOCK','SPECTRUM BURN'
 ];
+const talentTiles=new Map(newPerks.map((p,index)=>[p.title.split(': ').at(-1),index]));
 const perkByName=new Map(perkTiles.map((name,index)=>[name,index]));
 perkByName.set('ABSOLUTE AEGIS RELIC',perkByName.get('ABSOLUTE AEGIS'));
 perkByName.set('SINGULARITY FOCUS',perkByName.get('BLACK SUN CATALYST'));
@@ -123,6 +125,11 @@ export function createIconSet(media){
   const key=String(title).trim().toUpperCase().replace(/\s+/g,' ')
    .replace(/^MARKET:\s*/,'').replace(/^LV\s*\d+\s*[·:]\s*/,'').replace(/ \d+$/,'');
   const name=key.replace(/^(AETHER|NOVA|NATURE|CRIMSON|PRISM|PRISM FLIGHT|AURALIS|FLASH|FROST|EMBER):\s*/,'');
+  const talent=talentTiles.get(name);
+  if(talent!==undefined){
+   const x=talent%4,y=Math.floor(talent/4);
+   return '<span aria-hidden="true" class="pixel-icon pixel-talents" style="background-position:'+x*100/3+'% '+y*50+'%"></span>';
+  }
   const milestone=evolutionByName.get(name);
   if(milestone)return evolutionIcon(milestone[0],milestone[1],glyph);
   const legacyEcho=name==='PRISM ECHO'&&(/^(AETHER|NOVA):/.test(key)||(key===name&&coreId==='nova'));

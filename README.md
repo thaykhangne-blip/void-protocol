@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.7.2-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.7.3-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -24,9 +24,28 @@ Void Protocol is a browser-based action roguelike built around quick combat, dis
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.7.2. This is an active work in progress, not a finished release.
+> **Current version:** Beta v0.7.3. This is an active work in progress, not a finished release.
 
 ## Recent changes
+
+### v0.7.3 — Perks and combat balance
+
+- Level-ups, room rewards and Survival markets offer both a shared perk and a matching core exclusive whenever both pools have stock. One choice grants one rank. A full rank or an incompatible weapon removes the option from future rolls.
+- **Close Quarters** rewards fighting within 110 px. **Phase Battery** gives energy on dash. **Second Wind** heals after a nonlethal hit leaves you at 30% HP or less, once every 45 seconds.
+- Ember moves and shoots faster. Flash gains HP, attack power and brief protection when Static Shock connects. Prism and Auralis hit harder. Attracted XP follows fast cores.
+- Frost can refresh Crystal Ascendancy without stacking its speed multiplier. Permanent attack speed upgrades survive the end of a skill. Black Sun pauses energy gains until it ends. Critical Battery and Void Siphon have 0.4s and 0.5s cooldowns.
+- In Survival, kill energy draws from a 30-point reserve. It refills at 6 points per second, plus 1 per Capacitor Killchain rank. Other energy sources work independently. After level 20, XP per enemy and automatic DEF gains stop increasing. Level-ups still grant perks, HP and ATK.
+
+| Core | New exclusive | Effect |
+| --- | --- | --- |
+| Ember | Backdraft | Burning kills take 0.6s off Ring of Fire’s cooldown. |
+| Frost | Cold Snap | Frozen kills chill nearby enemies. |
+| Flash | Static Recall | Primary critical hits take 0.8s off Static Shock’s cooldown. |
+| Nature | Thorn Weave | Vine-bound targets take 18% more damage. |
+| Prism | Crossfade | Two or more distinct marks increase damage by 22%. |
+| Crimson | Red Tide | Bleeding kills grant 3 Blood Shield. |
+| Auralis | First Light | The first Lumine hit adds an extra stack. |
+| Aether | Tidal Lock | Twin beams deal 25% more damage at five or more Rend stacks. |
 
 ## v0.6 — Void Weapon balance and combat update
 
@@ -136,7 +155,7 @@ The code is split into separate files rather than packed into one enormous HTML 
 
 ## Where development stands
 
-The current beta is **v0.7.2**. Combat, enemy behaviour, room objectives, core balance, visuals, progression, and story are all still being worked on. Expect rough edges. If something is broken, unfair, confusing, or unexpectedly hilarious, a clear bug report with steps to reproduce it is useful.
+The current beta is **v0.7.3**. Combat, enemy behaviour, room objectives, core balance, visuals, progression, and story are all still being worked on. Expect rough edges. If something is broken, unfair, confusing, or unexpectedly hilarious, a clear bug report with steps to reproduce it is useful.
 
 - [Report a bug or suggest a feature](https://github.com/thaykhangne-blip/void-protocol/issues)
 - [Browse the source](https://github.com/thaykhangne-blip/void-protocol)
