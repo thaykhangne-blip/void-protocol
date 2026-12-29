@@ -1,5 +1,5 @@
 import {drawHollowSun} from '../systems/hollowSunArt.js?v=2';
-import {drawGlobe,drawPlanetWeather} from '../systems/sectorArt.js?v=4';
+import {drawGlobe,drawPlanetWeather} from '../systems/sectorArt.js?v=5';
 
 const tau=Math.PI*2;
 // One projection for the orbit lines, painted bodies and DOM hit targets.

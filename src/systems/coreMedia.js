@@ -85,7 +85,7 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
   prepare('drones',async (url,signal)=>buildDrones(await loadImage(url,signal,128,64)),urls.drones),
   prepare('abilities',(url,signal)=>loadImage(url,signal,384,384),urls.abilities),
   prepare('casts',(url,signal)=>loadImage(url,signal,512,512),urls.casts),
-  prepare('hazards',(url,signal)=>loadImage(url,signal,384,144),urls.hazards),
+  prepare('hazards',(url,signal)=>loadImage(url,signal,384,192),urls.hazards),
   prepare('bosses',async (url,signal)=>buildBosses(await loadImage(url,signal,256,128)),urls.bosses),
   prepare('worlds',(url,signal)=>loadImage(url,signal,512,512),urls.worlds),
   prepare('horizon',(url,signal)=>loadImage(url,signal,640,360),urls.horizon),

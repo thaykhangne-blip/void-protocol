@@ -1,6 +1,6 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and the files in src/systems/ or src/ui/ instead.
 
-import {createStarChart} from './ui/starChart.js';
+import {createStarChart} from './ui/starChart.js?v=2';
 import {positionHollowSun,advanceHollowSun} from './systems/hollowSun.js';
 import {loadSun,drawHollowSun,drawJets,drawSunCollapse} from './systems/hollowSunArt.js?v=2';
 import {drawPrismFlight} from './systems/daybreakFx.js?v=4';
@@ -9,14 +9,14 @@ import {drawDash} from './systems/elementFx.js';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './systems/crimsonFx.js?v=3';
 import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
-import {createOrbitalScenery} from './systems/orbitalScenery.js?v=5';
-import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=4';
+import {createOrbitalScenery} from './systems/orbitalScenery.js?v=6';
+import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=5';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js?v=3';
 import {createIconSet} from './ui/icons.js?v=18';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=3';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=5';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=28';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=29';
 import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=17';
 import { SignatureFx } from './systems/signatureFx.js?v=15';
 import {drawPrismAllies} from './systems/prismFx.js?v=7';
@@ -122,6 +122,15 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-29",
+    "title": "Core loadout and planetary debris",
+    "changes": [
+      "Compare all eight cores in a full-screen loadout. Preview evolution tiers, check base stats and abilities, and manage your weapon and companion before deploying.",
+      "Watch for molten rock on Ashen Reach, glacier ice on Cryo Archive, moss-covered debris on Verdant Ruin and violet geodes on Event Horizon. Their comets trail fire, splintering ice, leaves and lightning respectively."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
     "title": "Campaign star chart",
     "changes": [
       "Select a planet or the Hollow Sun directly on the campaign map. Follow the gold route to open sectors and inspect locked destinations to see how to reach them.",
@@ -207,16 +216,6 @@ const PATCH_NOTES = [
     "changes": [
       "Daybreak Waltz now lifts a pair of pink and ivory wings from the shield. A gold arc of stars follows the wings as they unfold.",
       "Radiant Finale carries the same crown through its wingbeat, with longer curved feathers and trails of starlight. Reduced motion keeps both casts in a steady pose."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Auralis and Daybreak Waltz",
-    "changes": [
-      "Auralis now carries a rose crystal beneath a bright gold halo. Evolving adds a second halo and another fan of feathers.",
-      "Lumine fires winged darts that scatter feathers on impact. Daybreak Waltz opens two feather fans and wraps the core in a gold rim that recedes as the shield takes damage.",
-      "Radiant Finale has finer flight feathers, translucent pink tips and a softer glow."
     ]
   }
 ];
@@ -2898,26 +2897,71 @@ const prismAbilities={
 };
 
 function showCoreSelection(previewCoreId=null){
- $('overlay').classList.remove('companion-inventory-overlay');
+ $('overlay').classList.remove('companion-inventory-overlay','hidden','closing');
  // Backfill Companion access for existing saves that completed the campaign before this system was added.
  const campaignAlreadyPassedUnlock=(Number(saveData.bestRooms?.[0])||0)>=10||Number(saveData.lastWorld)>0||Number(saveData.campaignCheckpoint?.world)>0||(typeof allWorldsCleared==='function'&&allWorldsCleared());
  if(!survival&&!saveData.companionSystemUnlocked&&campaignAlreadyPassedUnlock){saveData=normalizeCompanionSave(saveData);saveData.companionSystemUnlocked=true;persist();}
  clearToast();state='coreselect';const modal=$('modal');let selected=Math.max(0,cores.findIndex(c=>c.id===(previewCoreId||player.coreId)));
- modal.className='modal world-hologram-modal core-hologram-modal';
- modal.innerHTML=`<button type="button" class="world-holo-back" id="coreHoloBack" aria-label="Back to ${survival?'Survival':'campaign map'}" title="Back">←</button>
- <div class="world-holo-topline"><span class="eyebrow">${survival?'SURVIVAL':'CAMPAIGN &nbsp; / &nbsp; 02'}</span><span class="world-holo-signal"><i></i> CORE LOADOUT</span></div>
- <h2>CHOOSE CORE</h2>
- <div class="world-holo-stage core-holo-stage"><div class="world-holo-scanline"></div>
- <div class="core-holo-side-icons core-holo-abilities" id="coreHoloAbilities" aria-label="Core abilities"></div>
- <div class="core-holo-side-icons core-holo-evolutions" id="coreHoloEvolutions" aria-label="Core evolution ranks"></div><div class="world-holo-planet-wrap core-holo-visual"><div class="world-holo-orbit world-holo-orbit-a"></div><div class="world-holo-orbit world-holo-orbit-b"></div>
- <div class="world-holo-planet core-holo-planet" id="coreHoloPlanet"><div class="world-holo-planet-surface"></div><div class="world-holo-atmosphere"></div><div class="world-holo-planet-ring"></div><span id="coreHoloGlyph" aria-hidden="true"></span></div></div>
- <div class="world-holo-data"><div class="world-holo-kicker" id="coreHoloKicker">ORIGIN 01 / CORE MATRIX</div><h3 id="coreHoloName"></h3><div class="world-holo-rule"><span></span></div>
- <p class="world-holo-description" id="coreHoloDescription" tabindex="0" aria-live="polite"></p>
- <div class="world-holo-readouts core-holo-readouts"><div><small>ATTACK</small><b id="coreHoloAttack">—</b></div><div><small>MAX HP</small><b id="coreHoloSpeed">—</b></div><div><small>DEF</small><b id="coreHoloHull">—</b></div><div><small>ELEMENT</small><b id="coreHoloElement">—</b></div><div><small>ATK SPEED</small><b id="coreHoloFireRate">—</b></div><div><small>SIZE</small><b id="coreHoloSize">—</b></div></div>
- <div class="core-loadout-row"><div class="void-weapon-equipment" id="coreVoidWeaponSlot"></div><div class="companion-equipment" id="coreCompanionSlot"></div></div>
- <button class="world-holo-deploy" id="coreHoloDeploy">SELECT CORE <span>→</span></button></div></div>
- <div class="world-holo-navigation"><button type="button" class="world-holo-step" id="coreHoloPrev" aria-label="Previous core">←</button><div class="world-holo-track" id="coreHoloTrack">${cores.map((c,i)=>`<button type="button" class="world-holo-node" data-holo-core="${i}" style="--world-accent:${c.color}" aria-label="Select ${c.name}"><span>${String(i+1).padStart(2,'0')}</span><b>${c.name.replace(/\s+CORE$/i, '')}</b><i></i></button>`).join('')}</div><button type="button" class="world-holo-step" id="coreHoloNext" aria-label="Next core">→</button></div>
-`;
+ modal.className='modal core-gallery';
+ const location=survival?'SURVIVAL':currentWorld<0?'TRAINING':world().name;
+ modal.innerHTML=`<div class="gallery-shell">
+  <div class="gallery-header">
+   <button type="button" id="coreHoloBack" aria-label="Back to ${survival?'Survival':'campaign map'}">←</button>
+   <h2>CORE LOADOUT</h2>
+   <div class="gallery-sector">${!survival&&currentWorld>=0?'<span>CAMPAIGN &nbsp; / &nbsp; '+String(currentWorld+1).padStart(2,'0')+'</span>':''}<b>${location}</b></div>
+  </div>
+  <div class="gallery-body">
+   <section class="gallery-hero">
+    <div class="gallery-stage">
+     <div class="gallery-orbits" aria-hidden="true">
+      <svg viewBox="-180 -180 360 360" fill="none" stroke="currentColor">
+       <circle r="153" opacity=".28"/><circle r="157" opacity=".22" stroke-dasharray="1 9.99" stroke-width="3"/>
+       <circle r="136" opacity=".38" stroke-dasharray="66 41" transform="rotate(-14)"/>
+       <ellipse rx="215" ry="79" transform="rotate(-24)" opacity=".43"/>
+       <ellipse rx="204" ry="74" transform="rotate(-24)" opacity=".14"/>
+       <path d="M-190 91l4-4 4 4-4 4z M186 -91l4-4 4 4-4 4z" fill="currentColor"/>
+       <g class="gallery-dial">
+        <circle r="153" stroke-dasharray="45 195.33" stroke-width="1.7"/>
+        <path d="M0-160l5 7-5 7-5-7z M0 160l5-7-5-7-5 7z M160 0l-7 5-7-5 7-5z M-160 0l7 5 7-5-7-5z" fill="currentColor"/>
+       </g>
+      </svg>
+     </div>
+     <div id="coreHoloPlanet"><span id="coreHoloGlyph" aria-hidden="true"></span></div>
+    </div>
+    <div class="gallery-identity" aria-live="polite">
+     <div id="coreHoloKicker"></div>
+     <h3 id="coreHoloName"></h3>
+     <p id="coreHoloDescription"></p>
+    </div>
+   </section>
+   <div class="gallery-inspector">
+    <section class="gallery-stats">
+     <h4>BASE STATS</h4>
+     <dl>
+      <div><dt>ATTACK</dt><dd id="coreHoloAttack"></dd></div>
+      <div><dt>MAX HP</dt><dd id="coreHoloSpeed"></dd></div>
+      <div><dt>DEF</dt><dd id="coreHoloHull"></dd></div>
+      <div><dt>ELEMENT</dt><dd id="coreHoloElement"></dd></div>
+      <div><dt>ATK SPEED</dt><dd id="coreHoloFireRate"></dd></div>
+      <div><dt>SIZE</dt><dd id="coreHoloSize"></dd></div>
+     </dl>
+    </section>
+    <section class="gallery-strip" id="coreHoloAbilities" aria-label="Core abilities"></section>
+    <section class="gallery-strip" id="coreHoloEvolutions"></section>
+    <div class="gallery-gear">
+     <div id="coreVoidWeaponSlot"></div><div id="coreCompanionSlot"></div>
+    </div>
+    <button type="button" id="coreHoloDeploy"></button>
+   </div>
+  </div>
+  <nav class="gallery-roster" aria-label="Choose core">
+   <button type="button" id="coreHoloPrev" aria-label="Previous core">‹</button>
+   <div id="coreHoloTrack">${cores.map((c,i)=>`<button type="button" data-holo-core="${i}" style="--tint:${c.color}" aria-label="${c.name}${isCoreUnlocked(c.id)?'':', locked'}">
+    <span>${c.glyph}</span><b>${c.name.replace(/\s+CORE$/i,'')}</b>${isCoreUnlocked(c.id)?'':icon('lock','⌁')}
+   </button>`).join('')}</div>
+   <button type="button" id="coreHoloNext" aria-label="Next core">›</button>
+  </nav>
+ </div>`;
  // Reattach cached canvases when returning from inventory or a run.
  modal.querySelectorAll('[data-holo-core]').forEach((button,i)=>{
   const sprite=coreMedia.art?.get(cores[i].id)?.sprite;
@@ -2932,10 +2976,14 @@ function showCoreSelection(previewCoreId=null){
 
 function selectCore(index,animate=true){selected=(index+cores.length)%cores.length;const c=cores[selected],unlocked=isCoreUnlocked(c.id),vals=statsFor(c);
  dismissTooltips();
- modal.style.setProperty('--world-accent',c.color||'#72f6ff');modal.style.setProperty('--world-secondary',c.color||'#174c78');modal.dataset.selectedCore=String(selected);
- $('coreHoloPlanet').className='world-holo-planet core-holo-planet core-holo-'+c.id+(c.id==='elemental'?' elemental-spectrum':'')+(animate?' is-arriving':'');
+ modal.style.setProperty('--core-accent',c.color);
+ modal.dataset.selectedCore=String(selected);
  const portrait=coreMedia.art?.get(c.id)?.portrait;
- $('coreHoloGlyph').replaceChildren(portrait || c.glyph);
+ const glyph=$('coreHoloGlyph');
+ glyph.replaceChildren(portrait||c.glyph);
+ if(animate&&!reducedMotion.matches)glyph.animate?.([
+  {opacity:.4,transform:'translateY(8px) scale(.93)'},{opacity:1,transform:'none'}
+ ],{duration:230,easing:'ease-out'});
  portraitFrame=-1;portraitTier=0;
  if(animate)playCoreSound(c.id,'preview');
  const coreIconInfo={
@@ -2951,23 +2999,38 @@ function selectCore(index,animate=true){selected=(index+cores.length)%cores.leng
  const safeAttr=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  const iconStrip=(items,ability=false)=>items.map(([glyph,title,tip,label],i)=>'<button type="button" class="core-holo-mini-icon" data-tier="'+(ability?0:i+1)+'" data-tip-title="'+safeAttr(title)+'" data-tip-desc="'+safeAttr(tip)+'" aria-label="'+safeAttr(title+': '+tip)+'">'+(ability?abilityIcon(c.id,i,glyph):evolutionIcon(c.id,i,glyph))+'<small>'+safeAttr(label||title.split(' · ')[0])+'</small></button>').join('');
  const iconInfo=coreIconInfo[c.id]||coreIconInfo.ember;
- $('coreHoloAbilities').innerHTML='<div class="core-holo-icon-heading">ABILITIES</div>'+iconStrip(iconInfo.a,true);
- $('coreHoloEvolutions').innerHTML='<div class="core-holo-icon-heading">'+(c.id==='vengeance'?'PERKS':'EVOLUTION')+'</div>'+iconStrip(iconInfo.e);
+ $('coreHoloAbilities').innerHTML='<h4>ABILITIES</h4>'+iconStrip(iconInfo.a,true);
+ $('coreHoloEvolutions').innerHTML='<h4>'+(c.id==='vengeance'?'PERKS':'EVOLUTION')+'</h4>'+iconStrip(iconInfo.e);
  $('coreHoloKicker').textContent='CORE '+String(selected+1).padStart(2,'0')+' / '+String(cores.length).padStart(2,'0')+(unlocked?'':' · LOCKED');$('coreHoloName').textContent=c.name.toUpperCase();
  $('coreHoloAttack').textContent=vals[0];$('coreHoloSpeed').textContent=vals[1];$('coreHoloHull').textContent=vals[2];$('coreHoloElement').textContent=vals[3];$('coreHoloFireRate').textContent=vals[4];$('coreHoloSize').textContent=vals[5];
- const weaponId=saveData.equippedVoidWeapons?.[c.id],equippedWeapon=weaponId?getVoidWeapon(weaponId):null,weaponSlot=$('coreVoidWeaponSlot');
- if(weaponSlot){const signatureActive=!!equippedWeapon&&equippedWeapon.signatureCoreId===c.id;weaponSlot.innerHTML=equippedWeapon?'<button type="button" class="void-weapon-slot is-equipped '+(signatureActive?'is-signature-active':'')+'" id="manageCoreWeapon" style="--weapon-accent:'+equippedWeapon.color+'"><span class="void-weapon-slot-glyph">'+itemIcon(equippedWeapon)+'</span><span class="void-weapon-slot-copy"><small>VOID WEAPON EQUIPPED</small><b>'+equippedWeapon.name+'</b><em>'+(signatureActive?'✦ SIGNATURE PASSIVE ACTIVE':'GENERAL STATS ACTIVE')+'</em></span><span class="void-weapon-slot-action">MANAGE →</span></button>':'<button type="button" class="void-weapon-slot" id="manageCoreWeapon"><span class="void-weapon-slot-glyph">'+icon('attack','＋')+'</span><span class="void-weapon-slot-copy"><small>VOID WEAPON SLOT</small><b>NO WEAPON</b><em>Equip for stat bonuses.</em></span><span class="void-weapon-slot-action">INVENTORY →</span></button>';
-  $('manageCoreWeapon')?.addEventListener('click',()=>showVoidWeaponInventory(c.id));
- }
- const companionSlot=$('coreCompanionSlot'),companionId=saveData.equippedCompanionId,companion=companionId?getCompanion(companionId):null,companionUnlocked=!!saveData.companionSystemUnlocked;
- if(companionSlot){companionSlot.innerHTML=companion?'<button type="button" class="companion-equipment-slot is-equipped" id="manageCoreCompanion" style="--companion-accent:'+companion.color+'"><span class="companion-equipment-glyph">'+itemIcon(companion)+'</span><span class="companion-equipment-copy"><small>COMPANION EQUIPPED</small><b>'+companion.name+'</b><em>✦ COMBAT SUPPORT ACTIVE</em></span><span class="companion-equipment-action">MANAGE →</span></button>':'<button type="button" class="companion-equipment-slot" id="manageCoreCompanion"><span class="companion-equipment-glyph">'+icon(companionUnlocked?'star':'lock','◇')+'</span><span class="companion-equipment-copy"><small>COMPANION SYSTEM</small><b>'+(companionUnlocked?'NO COMPANION':'COMPANION LOCKED')+'</b><em>'+(companionUnlocked?'Equip 1 companion for support.':'Clear World 1, Room 10 to unlock.')+'</em></span><span class="companion-equipment-action">'+(companionUnlocked?'ROSTER ↗':'LOCKED')+'</span></button>';
- $('manageCoreCompanion').disabled=!companionUnlocked;
- $('manageCoreCompanion')?.addEventListener('click',()=>{if(companionUnlocked)showCompanionInventory(c.id);});
- }
+ // Each slot keeps the equipment name, active bonus and the inventory action together.
+ const gear=(id,glyph,category,name,detail,action,color,disabled=false)=>
+  `<button type="button" id="${id}" style="--gear:${color}" ${disabled?'disabled':''}>
+   <span class="gear-glyph">${glyph}</span><small>${category}</small>
+   <strong>${name}</strong><em>${detail}</em><span class="gear-action">${action}</span>
+  </button>`;
+ const weapon=getVoidWeapon(saveData.equippedVoidWeapons?.[c.id]);
+ const signature=weapon?.signatureCoreId===c.id;
+ $('coreVoidWeaponSlot').innerHTML=gear('manageCoreWeapon',weapon?itemIcon(weapon):icon('attack','＋'),
+  weapon?'VOID WEAPON EQUIPPED':'VOID WEAPON SLOT',weapon?.name||'NO WEAPON',
+  weapon?(signature?'✦ SIGNATURE PASSIVE ACTIVE':'GENERAL STATS ACTIVE'):'Equip for stat bonuses.',
+  weapon?'MANAGE →':'INVENTORY →',weapon?.color||'#ffe3a7');
+ $('manageCoreWeapon').onclick=()=>showVoidWeaponInventory(c.id);
+ const companion=getCompanion(saveData.equippedCompanionId),available=!!saveData.companionSystemUnlocked;
+ $('coreCompanionSlot').innerHTML=gear('manageCoreCompanion',companion?itemIcon(companion):icon(available?'star':'lock','◇'),
+  companion?'COMPANION EQUIPPED':'COMPANION SYSTEM',companion?.name||(available?'NO COMPANION':'COMPANION LOCKED'),
+  companion?'✦ COMBAT SUPPORT ACTIVE':available?'Equip 1 companion for support.':'Clear World 1, Room 10 to unlock.',
+  companion?'MANAGE →':available?'ROSTER →':'LOCKED',companion?.color||'#a7dfff',!available);
+ if(available)$('manageCoreCompanion').onclick=()=>showCompanionInventory(c.id);
  const deploy=$('coreHoloDeploy');deploy.disabled=!unlocked;deploy.innerHTML=unlocked?'SELECT CORE <span>→</span>':'CORE LOCKED <span>⌁</span>';
  $('coreHoloPrev').disabled=selected===0;$('coreHoloNext').disabled=selected===cores.length-1;
- modal.querySelectorAll('[data-holo-core]').forEach((b,i)=>{b.classList.toggle('active',i===selected);b.classList.toggle('locked',!isCoreUnlocked(cores[i].id));b.classList.remove('has-signature-weapon');const badge=b.querySelector('.signature-weapon-badge');if(badge)badge.remove();b.setAttribute('aria-current',i===selected?'true':'false');});
- revealSelection(modal.querySelector('[data-holo-core="'+selected+'"]'));
+ const nodes=modal.querySelectorAll('[data-holo-core]');
+ nodes.forEach((button,i)=>{
+  button.classList.toggle('active',i===selected);
+  button.classList.toggle('locked',!isCoreUnlocked(cores[i].id));
+  button.setAttribute('aria-current',String(i===selected));
+ });
+ revealSelection(nodes[selected],!animate);
  desc.textContent=unlocked?c.desc:coreUnlockMessage(c.id);
  desc.scrollTop=0;
  }
@@ -4974,12 +5037,12 @@ if(roomTransition){
 // Bind to disposable selector children. The modal itself is reused by every screen.
 function setupSelectorControls(prefix){
  const modal=$('modal'), track=$(prefix+'Track');
- const stage=modal.querySelector('.world-holo-stage');
+ const stage=modal.querySelector('.gallery-body');
  let wheelDelta=0, lastStep=-Infinity;
  function step(event){
   if(event.ctrlKey || Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
-  const description=event.target.closest('#coreHoloDescription');
-  if(description&&description.scrollHeight>description.clientHeight)return;
+  const body=event.target.closest('.gallery-body');
+  if(body&&body.scrollHeight>body.clientHeight+1)return;
   // Let short viewports scroll to the loadout and deploy button.
   if(modal.scrollHeight>modal.clientHeight+1 || $('overlay').scrollHeight>$('overlay').clientHeight+1)return;
   event.preventDefault();
@@ -5046,7 +5109,7 @@ function handleGameKey(e){
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
    e.preventDefault();
    $(prefix+(e.key==='ArrowRight'?'Next':'Prev')).click();
-   if(target?.matches('.world-holo-node,[data-holo-world]'))$(prefix+'Track').querySelector('.active')?.focus({preventScroll:true});
+   if(target?.matches('[data-holo-core],[data-holo-world]'))$(prefix+'Track').querySelector('.active')?.focus({preventScroll:true});
   }else if(e.key==='Enter'&&!target?.closest('button')&&!e.repeat){
    e.preventDefault();
    $(prefix+'Deploy').click();
@@ -6037,7 +6100,7 @@ function fitGameScreen(){
  const target=Math.max(145,Math.ceil(W*H/6200));
  while(stars.length<target)stars.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()<.85?1:2,a:rand(.15,.8),p:rand(0,6)});
  stars.length=target;
- const selected=document.querySelector('#modal .world-holo-track .active');
+ const selected=document.querySelector('#coreHoloTrack .active');
  if(selected)revealSelection(selected,true);
 }
 fitGameScreen();

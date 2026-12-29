@@ -10,7 +10,7 @@ import { buildCore,coreSpriteFrame } from '../src/systems/pixelSprites.js';
 import { coreCue, coreSlots, preloadCoreMedia } from '../src/systems/coreMedia.js';
 
 const urls={perks:'perks',evolved:'evolved',signatures:'signatures',abilities:'abilities',casts:'casts',art:'art',effects:'effects',sounds:'sfx',hazards:'hazards',drones:'drones',bosses:'bosses',horizon:'horizon',worlds:'worlds',items:'items',icons:'icons'};
-const dimensions={perks:[384,768],evolved:[512,256],signatures:[320,320],abilities:[384,384],casts:[512,512],art:[512,256],effects:[320,320],items:[384,384],icons:[288,288],hazards:[384,144],drones:[128,64],bosses:[256,128],worlds:[512,512],horizon:[640,360]};
+const dimensions={perks:[384,768],evolved:[512,256],signatures:[320,320],abilities:[384,384],casts:[512,512],art:[512,256],effects:[320,320],items:[384,384],icons:[288,288],hazards:[384,192],drones:[128,64],bosses:[256,128],worlds:[512,512],horizon:[640,360]};
 
 test('each playable core has its own atlas tile and isolated cue', () => {
  assert.deepEqual([...coreSlots].sort(), cores.map(c=>c.id).sort());
@@ -146,6 +146,7 @@ test('preload waits for sound and caches every portrait, body, projectile and im
  assert.equal(bank.perks.naturalHeight,768);
  assert.equal(bank.casts.naturalWidth,512);
  assert.equal(bank.hazards.naturalWidth,384);
+ assert.equal(bank.hazards.naturalHeight,192);
  assert.equal(bank.drones.size,8);
  assert.equal(bank.bosses.length,8);
  assert.equal(bank.horizon.naturalWidth,640);

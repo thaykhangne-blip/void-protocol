@@ -75,16 +75,40 @@ test('radar clips distant patrols but pins objectives to the right bearing',()=>
  assert.deepEqual(mapPosition(-2000,1000,.1,true),{x:-53,y:26,edge:true});
 });
 
-test('hazards select a sprite for each world and comets face their velocity',()=>{
- const images=[],angles=[];
- const g={save(){},restore(){},translate(){},drawImage(...args){images.push(args);},rotate(a){angles.push(a);}};
- for(let i=0;i<4;i++){
-  for(const kind of ['debris','comet']){
-   drawHazard(g,{}, {kind,r:16,x:30,y:10,vx:0,vy:-4,angle:1},i,1,true);
-   assert.deepEqual(images.at(-1).slice(1,5),kind==='comet'?[i*96,72,96,72]:[i*96+12,0,72,72]);
-   assert.equal(angles.at(-1),kind==='comet'?-Math.PI/2:0);
-  }
+test('each planet has a distinct animated comet wake and a separate tumbling mineral sprite',()=>{
+ const atlas={},wakes=new Set();
+ function paint(kind,id,t,quiet){
+  const marks=[],angles=[],images=[];
+  let depth=0;
+  const g={
+   save(){depth++;},restore(){depth--;},rotate(a){angles.push(a);},
+   translate(x,y){assert.deepEqual([x,y],[30,10]);},scale(x,y){assert.equal(x,16/18);assert.equal(y,x);},
+   drawImage(image,...rect){assert.equal(image,atlas);images.push(rect);},
+   moveTo(...a){marks.push(a);},lineTo(...a){marks.push(a);},quadraticCurveTo(...a){marks.push(a);},
+   beginPath(){},closePath(){},fillRect(...a){marks.push(a);},fill(){},stroke(){}
+  };
+  const h=Object.freeze({kind,r:16,x:30,y:10,vx:0,vy:-4,angle:1,spin:-1.8});
+  drawHazard(g,atlas,h,id,t,quiet);
+  assert.equal(depth,0);
+  const comet=kind==='comet';
+  assert.deepEqual(images,[[id*96,comet?96:0,96,96,-21,-21,42,42]]);
+  // The tail turns with the velocity. The mineral rotates independently.
+  assert.deepEqual(angles,comet?[-Math.PI/2,quiet?0:h.angle]:[quiet?0:h.angle]);
+  assert.ok(marks.flat().every(Number.isFinite));
+  return marks;
  }
+ for(let i=0;i<4;i++){
+  const flecks=paint('debris',i,1,false);
+  assert.notDeepEqual(flecks,paint('debris',i,1.4,false));
+  assert.ok(flecks.every(([x,y])=>Math.hypot(x,y)<24));
+  assert.deepEqual(paint('debris',i,12,true),[]);
+  const frame=paint('comet',i,1,false);
+  assert.ok(frame.length);
+  wakes.add(JSON.stringify(frame));
+  assert.notDeepEqual(frame,paint('comet',i,1.22,false));
+  assert.deepEqual(paint('comet',i,1,true),paint('comet',i,7,true));
+ }
+ assert.equal(wakes.size,4);
 });
 
 test('all companion actions draw cached sprites independently of the core atlas',t=>{
