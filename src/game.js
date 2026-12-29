@@ -3,32 +3,32 @@
 import {createStarChart} from './ui/starChart.js?v=2';
 import {positionHollowSun,advanceHollowSun} from './systems/hollowSun.js';
 import {loadSun,drawHollowSun,drawJets,drawSunCollapse} from './systems/hollowSunArt.js?v=2';
-import {drawPrismFlight} from './systems/daybreakFx.js?v=4';
+import {drawPrismFlight} from './systems/daybreakFx.js?v=5';
 import {drawIceBurst,drawIceStatus,frostRadius} from './systems/castArts.js?v=2';
-import {drawDash} from './systems/elementFx.js';
+import {drawDash} from './systems/elementFx.js?v=2';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './systems/crimsonFx.js?v=3';
 import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './systems/orbitalScenery.js?v=6';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=5';
-import {createIconSet} from './ui/icons.js?v=20';
+import {createIconSet} from './ui/icons.js?v=21';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=3';
-import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=5';
+import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=6';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=30';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=19';
-import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=16';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=31';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=20';
+import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=17';
 import {drawPrismAllies} from './systems/prismFx.js?v=7';
 import {buildFleetArt,flashHull,paleHull} from './systems/enemyArt.js?v=3';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.js';
 import {campaignTitan,advanceTitan} from './systems/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact} from './systems/impact.js';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=24';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=23';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=25';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=24';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=21';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=22';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=5';
 import { worlds, tutorialWorld, terminus, restoreCampaign } from './data/worlds.js?v=5';
 import { cores, elements } from './data/cores.js?v=4';
@@ -126,6 +126,16 @@ const GAME_VERSION="0.7.3";
 const PATCH_NOTES = [
   {
     "version": "0.7.3",
+    "date": "2026-12-30",
+    "title": "Auralis",
+    "changes": [
+      "Auralis now carries a rose-quartz hourglass between two pairs of ivory wings. Each evolution adds a new layer of feathers or starlight.",
+      "Lumine shots, Light Crystals, Daybreak Waltz and Radiant Finale share a softer rose, lilac and white-gold palette.",
+      "Last Light, First Dawn now leaves twin trails behind its homing feathers and opens a pair of wings on impact."
+    ]
+  },
+  {
+    "version": "0.7.3",
     "date": "2026-12-29",
     "title": "Station flight and Aether",
     "changes": [
@@ -213,16 +223,6 @@ const PATCH_NOTES = [
       "Follow a signal from Dock Nine through four worlds. All 48 transmissions now play in order, including 16 calls that never reached the ship. Recovered logs reveal extra lines in room 18 and the finale.",
       "The pilot link displays your current core and evolution from the first line. New recordings remember that portrait in the Story Archive. Each core has its own observations along the way.",
       "Fly past a ruined dock, frozen service bays, a garden in orbit and a fractured lens. Survival has its own derelict relay. Distant nebulae and city lights drift behind the action. Reduced motion holds the new layers still."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Nature’s emerald bloom",
-    "changes": [
-      "Nature now carries a luminous sprout inside a pear-cut emerald. Folded leaves sway around it, gold buds catch the light and a dewdrop hangs beneath the stone.",
-      "Each evolution grows the vines. The buds open into ivory flowers at level 15, and a second pair blooms at level 20.",
-      "Core selection, combat and Prism’s miniature Nature share the new animation. Reduced motion keeps the leaves and gem still."
     ]
   }
 ];
@@ -5106,7 +5106,7 @@ if(featherTraps.length)drawLightCrystals(ctx,crystalSprites,featherTraps,blackHo
 for(let e of enemies){
  const extent=e.span?e.span/2+24:96;
  if(!e.telegraph&&!e.chargeWindup&&!e.salvo&&(e.x < -extent||e.x>W+extent||e.y < -extent||e.y>H+extent))continue;
- drawElementalEffectIcons(e);if((e.vineBound||0)>0&&e.hp>0){ctx.save();const pulse=.5+.18*Math.sin(performance.now()*.012);ctx.strokeStyle='#70e58a';ctx.shadowColor='#70e58a';ctx.shadowBlur=10;ctx.lineWidth=2.2;ctx.globalAlpha=.88;ctx.beginPath();ctx.arc(e.x,e.y,e.r+7+pulse*2,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.42;ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(e.x,e.y,e.r+12+pulse*2,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.restore();}if((e.lumineStacks||0)>0){ctx.save();ctx.strokeStyle='#ff9ed8';ctx.lineWidth=1.5;ctx.shadowColor='#ff9ed8';ctx.shadowBlur=7;ctx.beginPath();ctx.arc(e.x,e.y,e.r+4+(e.lumineStacks||0)*2,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff0fa';ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillText('✧'+e.lumineStacks,e.x,e.y-e.r-14);ctx.restore()}if(e.novaVuln>0){ctx.save();ctx.strokeStyle='#fff7cf';ctx.lineWidth=2;ctx.shadowColor='#fff0a6';ctx.shadowBlur=10;ctx.strokeRect(e.x-e.r-3,e.y-e.r-3,e.r*2+6,e.r*2+6);ctx.restore()}combatVisuals.drawContact(ctx,e,drawEnemyCreature);ctx.fillStyle='#dce7ff';ctx.font=e.isMiniBoss?'12px Relay,monospace':'10px Relay,monospace';ctx.textAlign='center';
+ drawElementalEffectIcons(e);if((e.vineBound||0)>0&&e.hp>0){ctx.save();const pulse=.5+.18*Math.sin(performance.now()*.012);ctx.strokeStyle='#70e58a';ctx.shadowColor='#70e58a';ctx.shadowBlur=10;ctx.lineWidth=2.2;ctx.globalAlpha=.88;ctx.beginPath();ctx.arc(e.x,e.y,e.r+7+pulse*2,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.42;ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(e.x,e.y,e.r+12+pulse*2,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.restore();}if((e.lumineStacks||0)>0){ctx.save();ctx.strokeStyle='#f2aecb';ctx.lineWidth=1.5;ctx.shadowColor='#e4a4c9';ctx.shadowBlur=5;ctx.beginPath();ctx.arc(e.x,e.y,e.r+4+(e.lumineStacks||0)*2,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff0fa';ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillText('✧'+e.lumineStacks,e.x,e.y-e.r-14);ctx.restore()}if(e.novaVuln>0){ctx.save();ctx.strokeStyle='#fff7cf';ctx.lineWidth=2;ctx.shadowColor='#fff0a6';ctx.shadowBlur=10;ctx.strokeRect(e.x-e.r-3,e.y-e.r-3,e.r*2+6,e.r*2+6);ctx.restore()}combatVisuals.drawContact(ctx,e,drawEnemyCreature);ctx.fillStyle='#dce7ff';ctx.font=e.isMiniBoss?'12px Relay,monospace':'10px Relay,monospace';ctx.textAlign='center';
  if(e.titan&&e.hp>0){
   // Keep the lanes visible over wings and align them to the actual hit
   // circle, independently of the short body recoil on incoming hits.
@@ -5247,7 +5247,7 @@ if(state==='playing'){
  const pointer=manual?movement.cursor:null;
  if(!sun&&(!manual||pointer))drawPrimaryTargetIndicator(getPrimaryAttackTarget(pointer));
 }
-if((player.lightField||0)>0){ctx.save();const rank=player.lightField,rad=82+rank*20,t=performance.now()*.0015;ctx.globalAlpha=.12+Math.sin(t*2)*.025;ctx.fillStyle='#fff0a8';ctx.beginPath();ctx.arc(player.x,player.y,rad,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.5;ctx.strokeStyle='#fff4c2';ctx.lineWidth=1.2;ctx.setLineDash([3,7]);ctx.lineDashOffset=-t*12;ctx.beginPath();ctx.arc(player.x,player.y,rad,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);for(let i=0;i<8+rank*3;i++){const a=t*(.35+(i%3)*.1)+i*Math.PI*2/(8+rank*3),rr=rad*(.72+.2*Math.sin(t+i));ctx.globalAlpha=.35+.35*Math.sin(t*2+i);ctx.fillStyle='#fff9df';ctx.beginPath();ctx.arc(player.x+Math.cos(a)*rr,player.y+Math.sin(a)*rr,1+(i%2)*.4,0,Math.PI*2);ctx.fill()}ctx.restore();}if(core.id==='frost'&&(player.skillShield||0)>0){ctx.save();const fieldRadius=92+(player.skillLevel||0)*10+(player.frostSkillRelic||0)*8;const fieldPulse=.5+.5*Math.sin(performance.now()*.004);const fieldGrad=ctx.createRadialGradient(player.x,player.y,player.r+5,player.x,player.y,fieldRadius);fieldGrad.addColorStop(0,'rgba(100,220,255,0.025)');fieldGrad.addColorStop(.62,'rgba(100,220,255,0.09)');fieldGrad.addColorStop(1,'rgba(100,220,255,0.19)');ctx.fillStyle=fieldGrad;ctx.beginPath();ctx.arc(player.x,player.y,fieldRadius,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.68+fieldPulse*.2;ctx.strokeStyle='#8cecff';ctx.lineWidth=2.2;ctx.shadowColor='#8cecff';ctx.shadowBlur=14;ctx.setLineDash([7,5]);ctx.lineDashOffset=-performance.now()*.018;ctx.beginPath();ctx.arc(player.x,player.y,fieldRadius,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=.22+fieldPulse*.12;ctx.lineWidth=1;ctx.beginPath();ctx.arc(player.x,player.y,fieldRadius*.82,0,Math.PI*2);ctx.stroke();ctx.restore();ctx.save();ctx.strokeStyle='#8cecff';ctx.lineWidth=3;ctx.globalAlpha=.65+.25*Math.sin(performance.now()*.015);ctx.shadowColor='#8cecff';ctx.shadowBlur=17;ctx.beginPath();ctx.arc(player.x,player.y,player.r+23+(player.skillLevel||0)*3,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#e1ffff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(player.x,player.y,player.r+12,0,Math.PI*2);ctx.stroke();ctx.restore();}if(core.id==='remielle'&&(player.skillActive||0)>0){ctx.save();const t=performance.now()*.004,ring=player.r+17;ctx.globalAlpha=.55+.25*Math.sin(t*1.4);ctx.strokeStyle='#ffbde9';ctx.shadowColor='#ff9ed8';ctx.shadowBlur=12;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(player.x,player.y,ring+Math.sin(t)*2,0,Math.PI*2);ctx.stroke();for(let i=0;i<8;i++){const a=t*.45+i*Math.PI/4,rr=ring+4+Math.sin(t*1.7+i)*2,x=player.x+Math.cos(a)*rr,y=player.y+Math.sin(a)*rr,size=2.3+(i%2)*.6;ctx.save();ctx.translate(x,y);ctx.rotate(a+Math.PI/4);ctx.globalAlpha=.55+.4*(.5+.5*Math.sin(t*2+i));ctx.fillStyle='#fff5fc';ctx.shadowColor='#ff9ed8';ctx.shadowBlur=9;ctx.beginPath();ctx.moveTo(0,-size*1.8);ctx.lineTo(size*.55,0);ctx.lineTo(0,size*1.8);ctx.lineTo(-size*.55,0);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(-size*1.1,0);ctx.lineTo(size*1.1,0);ctx.moveTo(0,-size*1.1);ctx.lineTo(0,size*1.1);ctx.strokeStyle='#ffbde9';ctx.lineWidth=.7;ctx.stroke();ctx.restore();}ctx.restore();}}for(const m of skillMissiles){
+if((player.lightField||0)>0){ctx.save();const rank=player.lightField,rad=82+rank*20,t=performance.now()*.0015;ctx.globalAlpha=.12+Math.sin(t*2)*.025;ctx.fillStyle='#fff0a8';ctx.beginPath();ctx.arc(player.x,player.y,rad,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.5;ctx.strokeStyle='#fff4c2';ctx.lineWidth=1.2;ctx.setLineDash([3,7]);ctx.lineDashOffset=-t*12;ctx.beginPath();ctx.arc(player.x,player.y,rad,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);for(let i=0;i<8+rank*3;i++){const a=t*(.35+(i%3)*.1)+i*Math.PI*2/(8+rank*3),rr=rad*(.72+.2*Math.sin(t+i));ctx.globalAlpha=.35+.35*Math.sin(t*2+i);ctx.fillStyle='#fff9df';ctx.beginPath();ctx.arc(player.x+Math.cos(a)*rr,player.y+Math.sin(a)*rr,1+(i%2)*.4,0,Math.PI*2);ctx.fill()}ctx.restore();}if(core.id==='frost'&&(player.skillShield||0)>0){ctx.save();const fieldRadius=92+(player.skillLevel||0)*10+(player.frostSkillRelic||0)*8;const fieldPulse=.5+.5*Math.sin(performance.now()*.004);const fieldGrad=ctx.createRadialGradient(player.x,player.y,player.r+5,player.x,player.y,fieldRadius);fieldGrad.addColorStop(0,'rgba(100,220,255,0.025)');fieldGrad.addColorStop(.62,'rgba(100,220,255,0.09)');fieldGrad.addColorStop(1,'rgba(100,220,255,0.19)');ctx.fillStyle=fieldGrad;ctx.beginPath();ctx.arc(player.x,player.y,fieldRadius,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.68+fieldPulse*.2;ctx.strokeStyle='#8cecff';ctx.lineWidth=2.2;ctx.shadowColor='#8cecff';ctx.shadowBlur=14;ctx.setLineDash([7,5]);ctx.lineDashOffset=-performance.now()*.018;ctx.beginPath();ctx.arc(player.x,player.y,fieldRadius,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=.22+fieldPulse*.12;ctx.lineWidth=1;ctx.beginPath();ctx.arc(player.x,player.y,fieldRadius*.82,0,Math.PI*2);ctx.stroke();ctx.restore();ctx.save();ctx.strokeStyle='#8cecff';ctx.lineWidth=3;ctx.globalAlpha=.65+.25*Math.sin(performance.now()*.015);ctx.shadowColor='#8cecff';ctx.shadowBlur=17;ctx.beginPath();ctx.arc(player.x,player.y,player.r+23+(player.skillLevel||0)*3,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#e1ffff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(player.x,player.y,player.r+12,0,Math.PI*2);ctx.stroke();ctx.restore();}}for(const m of skillMissiles){
  if(signatures.projectile(ctx,player,core?.id,m,camera))continue;
  const id=m.lightFeather?'remielle':m.autoSalvo?'nova':'nature';
  const fade=m.coasting?Math.min(1,m.life*3):1;

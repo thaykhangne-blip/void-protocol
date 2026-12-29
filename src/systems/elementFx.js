@@ -6,7 +6,7 @@ const ivory='#fffdeb';
 export const spectrum=['#ff8a48','#ffe655','#7fffa2','#84f5ff'];
 const tints={
  ember:'#ff892e',frost:'#92edff',flash:'#ffe258',nature:'#6cff97',
- elemental:'#ffa7f9',vengeance:'#ff2955',remielle:'#ffacd8',nova:'#ffe996'
+ elemental:'#ffa7f9',vengeance:'#ff2955',remielle:'#efb1ce',nova:'#ffe996'
 };
 
 export function shine(g,x,y,r,tint){
@@ -224,7 +224,7 @@ export function drawCoreLight(g,id,r,t,speed,energy){
     g.fillStyle='#ff99b2';g.fillRect(x-1,y-1,2,2);
     break;
    case 'remielle':
-    shine(g,x,y,1.5+active*1.7,color);
+    shine(g,x,y,1.5+active*1.7,i%2?color:'#ffe1ab');
     break;
    case 'nova':
     g.beginPath();g.ellipse(0,0,distance,distance*.31,-.136,a-.62,a);

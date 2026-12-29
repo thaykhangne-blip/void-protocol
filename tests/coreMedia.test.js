@@ -6,6 +6,7 @@ import { companions } from '../src/data/companions.js';
 import { PERKCODEXDATA } from '../src/data/perks.js';
 import { createIconSet } from '../src/ui/icons.js';
 import { cores } from '../src/data/cores.js';
+import { paintEvolution } from '../src/systems/evolutionArt.js';
 import { buildCore,coreSpriteFrame } from '../src/systems/pixelSprites.js';
 import { coreCue, coreSlots, preloadCoreMedia } from '../src/systems/coreMedia.js';
 
@@ -402,6 +403,39 @@ test('Ember keeps its generated art and furnace icon without cast or equipment a
  assert.notEqual(evolutionIcon('ember',3),furnace);
 });
 
+
+test('Auralis keeps cached combat strips and draws sharper selector and evolution poses',t=>{
+ setup(t);
+ const normal=buildCore(null,6),evolved=buildCore(null,6,true);
+ const media={art:new Map([['remielle',normal]]),evolved:new Map([['remielle',evolved]])};
+ const strokes=[];
+ const paint=normal.portrait.getContext('2d');
+ paint.bezierCurveTo=(...points)=>strokes.push(points);
+ normal.portrait.getContext=()=>paint;
+ const sample=(tier,time,reduced)=>{
+  strokes.length=0;
+  paintEvolution(normal.portrait,media,'remielle',tier,time,reduced);
+  assert.ok(strokes.length>0);
+  assert.ok(strokes.flat().every(Number.isFinite));
+  return strokes.slice();
+ };
+ const first=sample(0,0,false);
+ assert.notDeepEqual(first,sample(0,.5,false));
+ assert.deepEqual(first,sample(0,.5,true));
+ assert.notDeepEqual(first,sample(4,.5,true));
+ assert.equal(normal.portrait.width,256);
+ assert.equal(normal.preview.width,128*32);
+ assert.equal(evolved.body.width,48*32);
+ let count=0;
+ normal.preview.ownerDocument={createElement:()=>({
+  getContext:()=>paint,toDataURL:()=>'data:image/png;base64,pose'+(++count)
+ })};
+ const icons=createIconSet(media);
+ const poses=[0,1,2,3].map(i=>icons.evolutionIcon('remielle',i));
+ assert.equal(new Set(poses).size,4);
+ assert.equal(poses[3],icons.perkIcon('','LUMINOUS ARMORY'));
+ assert.equal(count,4);
+});
 
 test('Luminous Feather keeps its icon and animated flight without signature or equipment sheets',async t=>{
  const {mocks}=setup(t);

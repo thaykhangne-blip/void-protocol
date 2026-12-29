@@ -1,4 +1,4 @@
-import {pearl,gold,rim,shade,rose,silk} from './auralisLight.js';
+import {pearl,gold,rim,rose,silk} from './auralisLight.js?v=3';
 import {facet,glint,halo,ramp} from './gemArt.js';
 
 const {sin,cos,PI}=Math;
@@ -17,116 +17,239 @@ export function pinion(g,x,y,angle,len,w,bow,bright){
  g.lineTo(len*.64,bow+.39*w);
  g.lineTo(len*.67,bow+w);
  g.bezierCurveTo(len*.41,bow+1.44*w,len*.12,w+bow,0,0);
- g.fillStyle=bright?'#ff98ca':'#e257a2';g.fill();
- g.strokeStyle='#8a305d';g.lineWidth=.85;g.stroke();
+ g.fillStyle=bright?'#edbbd3':'#ab7da6';g.fill();
+ g.strokeStyle='#714870';g.lineWidth=.85;g.stroke();
  g.beginPath();g.moveTo(0,0);
  g.bezierCurveTo(len*.23,bow-w,len*.69,bow-w*.83,len,0);
  g.quadraticCurveTo(.5*len,bow*2,0,0);
  g.fillStyle=bright?pearl:silk;g.fill();
  g.beginPath();g.moveTo(0,0);
  g.quadraticCurveTo(len*.5,bow*1.9,len,0);
- g.strokeStyle=bright?gold:'#ffbdd8';g.lineWidth=.92;g.stroke();
+ g.strokeStyle=bright?gold:'#f5d8f2';g.lineWidth=.92;g.stroke();
  g.restore();
 }
 
-function wing(g,t,evolved){
- const lift=sin(t),sweep=sin(t-.46);
- const x=29+lift*1.6,y=-14-lift*5;
- // The wrist rises first. The flight feathers open in order down the fan.
- if(evolved){
-  for(let i=0;i<4;i++){
-   pinion(g,12,5,.4+i*.27+.10*sweep,42-i*3,5,5,i%2===0);
-  }
- }
- for(let i=0;i<7;i++){
-  const a=-.81+i*.376-.18*sin(t-i*.115);
-  const l=34-i*.93+cos(i*.88)*1.8;
-  pinion(g,x-i*2,y+i*2,a,l,5.25-i*.13,4-i*.56,i<3||i===5);
- }
- // Overlap the long outer feathers with a rounded inner row.
- for(let i=0;i<6;i++){
-  const k=i/5;
-  pinion(g,x-3-k*15,y+2+k*(10+4*lift),-.28+k*1.29-.13*sweep,18-4*k,4.5,2.3,true);
- }
- g.beginPath();g.moveTo(9,-3);
- g.quadraticCurveTo(x-4,y-6,x+5,y-4);
- g.quadraticCurveTo(x+12,y-3,x+20,y-10-2*sweep);
- g.strokeStyle=shade;g.lineWidth=4;g.stroke();
- g.strokeStyle=rim;g.lineWidth=2.8;g.stroke();
- g.strokeStyle=pearl;g.lineWidth=1.2;g.stroke();
- glint(g,x+5,y-4,1.8+1.4*cos(t),gold);
+// Local coordinates describe the right wing of a 128 px frame. The pale
+// barbs catch the light above a darker vane. Long feathers bend later
+// than the shoulder so the tips float through the turn of each beat.
+const ivory='#fffaf1',blush='#f5cfdf',lilac='#ae82ad',plum='#774f80';
+function feather(g,base,light,x,y,ax,ay,bx,by,u,v,cx,cy,dx,dy){
+ g.beginPath();g.moveTo(x,y);
+ g.bezierCurveTo(ax,ay,bx,by,u,v);
+ g.bezierCurveTo(cx,cy,dx,dy,x,y);
+ g.fillStyle=base;g.fill();
+ g.strokeStyle='#53355e70';g.lineWidth=.58;g.stroke();
+ g.beginPath();g.moveTo(x,y);
+ g.bezierCurveTo(ax,ay,bx,by,u,v);
+ g.bezierCurveTo(bx*.58+cx*.42,by*.58+cy*.42,ax*.48+dx*.52,ay*.48+dy*.52,x,y);
+ g.fillStyle=light;g.fill();
 }
 
-function setting(g,t,evolved){
- const reflection=4*sin(t);
- const mount=ramp(g,-17,-21,14,28,shade,gold,pearl,rim,'#d09ca3',gold,pearl);
- const face=ramp(g,-9+reflection,-15,9+reflection,16,'#fff9ec','#ff7cbb','#ff268a','#cf146e','#ff62b1',silk);
- facet(g,'#75254d',0,-30,20,-5,16,13,0,33,-16,13,-20,-5);
- facet(g,mount,0,-28,19,-5,15,12,0,31,-15,12,-19,-5);
- facet(g,'#933866',0,-22,14,-4,11,10,0,24,-11,10,-14,-4);
- facet(g,face,0,-20,12,-4,9,10,0,22,-9,10,-12,-4);
- facet(g,'#ffe5f3',0,-20,-4,-5,-12,-4);
- facet(g,'#fd71b1',0,-20,12,-4,5,-6);
- facet(g,'#b51363',12,-4,9,10,3,5);
- facet(g,'#ff92cc',-12,-4,-9,10,-4,4);
- facet(g,'#ffafce',-9,10,0,22,4,9);
- facet(g,'#ffe4ef',0,22,4,9,9,10);
- // A four-point glint inside the stone, independent of the moving crown.
- const d=9+1.5*cos(2*t);
- facet(g,pearl,0,-d,2,-1,7,0,2,2,0,d,-2,2,-7,0,-2,-1);
- for(let i=0;i<2;i++){
-  g.save();g.scale(i?1:-1,1);
-  facet(g,rim,10,-12,23,-19,17,-4,13,-4);
-  facet(g,pearl,11,-12,23,-19,15,-10);
-  facet(g,gold,14,5,22,0,17,11,4,22);
-  facet(g,shade,16,8,22,0,17,11,4,22);
-  if(evolved){
-   facet(g,gold,8,20,18,17,6,32,4,26);
-   facet(g,pearl,8,20,18,17,9,23);
-  }
+function upperWing(g,t,evolved){
+ const beat=sin(t),lag=sin(t-.68);
+ const fall=3.1*lag,fan=2.5*sin(t-1.06);
+ const wrist=22+beat,y=-34-2*beat;
+ const down=ramp(g,30,-22,19,9,plum,'#aa7fa5','#e8b8d2','#936991');
+ const flight=ramp(g,36,-32,54,36,'#fff0ed','#c898b6','#edbfd6','#fce0e9');
+ const satin=ramp(g,27,-30,52,20,ivory,'#ffebee','#f7d4e6','#fff4f1');
+ const edge=ramp(g,19,-31,18,2,'#fffefa','#ffe2dc','#efb6c9','#fff7e3');
+ g.save();
+ g.rotate(-.078*beat);
+ // The inner arch leaves a crescent of negative space beside the jewel.
+ g.beginPath();g.moveTo(4,0);
+ g.bezierCurveTo(20,-8,26,-18,wrist,y);
+ g.bezierCurveTo(45,-26,45,-5,38,1);
+ g.quadraticCurveTo(30,8,4,0);
+ g.fillStyle=down;g.fill();
+ for(let i=0;i<4;i++){
+  const x=5.5+i*4.5,y=-1-i*2,tip=21+i*4.6;
+  const h=7-i*2.15+sin(t-i*.18)*1.7;
+  feather(g,plum,down,x,y,x+10,y-4,tip-1,h-8,tip,h,tip-6,h,x+4,y+5);
+ }
+ for(let i=0;i<4;i++){
+  const x=6+i*4,y=-1-i*3.6;
+  feather(g,down,i===3?blush:'#e9bfd6',x,y,x+7,y-4,x+11,y-7,x+16,y-4+i*1.3,
+   x+10,y+2,x+6,y+3);
+ }
+ // Outer primaries overlap like shingles, with one long, hooked tip.
+ if(evolved)feather(g,flight,ivory,28,-31,48,-40,52,-17,58,-12+fall,47,-12,36,-18);
+ feather(g,lilac,flight,27,-30,44,-22,58,-2,56+fan*.4,16+fall,52,8,36,7);
+ feather(g,flight,satin,28,-27,48,-12,59,-4,43+fan,39+fall,49,14,36,8);
+ feather(g,blush,satin,27,-25,44,-14,45,5,42+fan,18+fall,34,11,33,-7);
+ feather(g,flight,satin,29,-34,45,-26,55,-20,55+fan,-10+fall,50,-16,39,-9);
+ feather(g,flight,'#fff0f5',26,-36,30,-40,40,-27,48,-27+fall*.65,41,-22,29,-24);
+ // Scapular ridge, lit from the hourglass.
+ feather(g,blush,edge,wrist,y,29,-35,38,-9,44+fan,2+fall,35,-3,28,-11);
+ feather(g,'#ecc4cc',ivory,wrist,y,27,-36,37,-27,42,-19+fall*.42,34,-24,28,-19);
+ feather(g,'#f3d2ce',ivory,wrist,y,26,-27,32,-22,33,-8+fall*.4,29,-15,22,-15);
+ g.beginPath();g.moveTo(4,0);
+ g.bezierCurveTo(10,-9,28,-10,wrist,y);
+ g.bezierCurveTo(20,-14,23,-8,4,0);
+ g.fillStyle=edge;g.fill();
+ feather(g,blush,ivory,6,-1,8,-5,14,-6,20,-6,15,-2,12,-1);
+ g.restore();
+}
+
+function lowerWing(g,t,evolved){
+ const lift=sin(t-.87),sway=sin(t-1.4);
+ g.save();g.translate(9,7);
+ g.rotate(.12*lift);
+ const long=(evolved?49:46)+2*sway;
+ const vane=ramp(g,0,0,26,38,'#976487','#deb2d1','#f4c9d9','#e7b9d2');
+ const sun=ramp(g,0,4,24,42,ivory,'#ffe4df','#fff3f6',blush);
+ feather(g,lilac,vane,0,0,6,5,3,19,2,22,9,18,7,4);
+ feather(g,lilac,vane,0,0,10,7,13,16,9,29,6,19,3,8);
+ feather(g,vane,sun,1,1,13,2,31,19,30,25,20,18,13,24);
+ feather(g,vane,sun,0,0,9,6,31,17,26+sway*2,long,22,34,10,32);
+ feather(g,blush,sun,0,0,7,6,19,12,18+sway,34,8,22,10,16);
+ feather(g,'#d397b3',sun,0,0,8,3,24,6,26,15,15,8,11,16);
+ feather(g,'#f4ccc9',ivory,0,0,9,3,14,11,19,19,9,15,5,9);
+ g.restore();
+}
+
+function gleam(g,x,y,w,h,glow=true){
+ g.save();g.translate(x,y);
+ if(glow)halo(g,0,0,w*1.6,'#ffc75f');
+ g.beginPath();g.moveTo(0,-h);
+ for(const k of [1,-1]){
+  g.bezierCurveTo(k*w*.09,-k*h*.16,k*w*.16,-k*h*.09,k*w,0);
+  g.bezierCurveTo(k*w*.16,k*h*.09,k*w*.09,k*h*.16,0,k*h);
+ }
+ if(!glow){g.lineWidth=1.6;g.strokeStyle='#ffdda87d';g.stroke();}
+ g.fillStyle=pearl;g.fill();
+ g.restore();
+}
+
+// The two drops refract the same light at their shared point. Keep
+// lavender on the outer cuts and let the gold show through the center.
+function crystal(g,t,lower){
+ g.save();
+ if(lower)g.scale(.91,-.9);
+ const shift=sin(t)*2.1;
+ const face=ramp(g,0,-35,0,0,'#a64d78','#f29db9','#ffdde1','#ffd27b','#fffbdc');
+ const edge=ramp(g,-13,-22,13,-22,ivory,'#f2a2b9','#fff6d9','#ca7894',ivory);
+ g.beginPath();g.moveTo(0,0);
+ g.bezierCurveTo(-3,-9,-13.5,-12,-13.5,-22);
+ g.bezierCurveTo(-13.5,-29,-6,-35,0,-35);
+ g.bezierCurveTo(6,-35,13.5,-29,13.5,-22);
+ g.bezierCurveTo(13.5,-12,3,-9,0,0);
+ g.fillStyle=face;g.fill();
+ g.strokeStyle=edge;g.lineWidth=1.25;g.stroke();
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1);
+  facet(g,side===1?'#bd6288':'#e78fa8',0,-35,8,-30,10,-24,5,-26,0,-30);
+  facet(g,'#ffedfb',0,-35,4,-32,8,-30,6,-30);
+  facet(g,side===1?'#dd7e99':'#ffd1d8',0,-30,5,-26,0,-16);
+  facet(g,side===1?'#f5abb9':'#fff2e9',5,-26,10,-24,5,-19,0,-16);
+  facet(g,side===1?'#b7577c':'#d5788b',10,-24,13,-21,10,-15,7,-12);
+  facet(g,'#ee9b71',10,-24,7,-12,0,-1,5,-18);
+  facet(g,'#ffcc66',5,-18,0,-1,0,-12);
+  facet(g,ivory,13,-21,10,-24,5,-26,10,-25);
+  facet(g,'#fff8edb5',0,-2,6,-15,11,-20,5,-12);
   g.restore();
  }
- const drop=35+1.7*cos(t);
- facet(g,rim,0,26,5,drop,0,drop+10,-5,drop);
- facet(g,gold,0,28,0,drop+9,-4,drop);
- facet(g,rose,0,drop-4,2.3,drop,0,drop+5,-2.3,drop);
- glint(g,-7,-10+reflection,2+sin(t),pearl);
- glint(g,0,drop+9,2+1.6*sin(t),gold);
+ const glass=ramp(g,shift-3,-28,shift+4,-14,'#fff8f7',lower?'#ffcf72':'#ffc9d8','#ffeba7');
+ facet(g,glass,0,-30,5,-25,0,-16,-5,-25);
+ facet(g,'#ffffffce',-9,-27,0,-33,-5,-25,-9,-23);
+ halo(g,shift*.35,lower?-18:-12,lower?14:11,'#ffc44b');
+ gleam(g,shift*.4,-12,2.5+.6*cos(t),5);
+ glint(g,-9,-26+shift,1.6+.7*sin(t),ivory);
+ g.restore();
 }
 
 function aureole(g,t,evolved){
- const y=-34-2*cos(t);
- const r=evolved?26:21;
- halo(g,0,y,25,gold);
- for(let i=0;i<(evolved?2:1);i++){
-  g.beginPath();
-  g.ellipse(0,y+i*5,r-i*5,5-i,.025*sin(t),0,tau);
-  g.lineWidth=i?2.3:4.6;g.strokeStyle=shade;g.stroke();
-  g.lineWidth=i?1.7:3.3;g.strokeStyle=rim;g.stroke();
-  g.lineWidth=i?.74:1.5;g.strokeStyle=pearl;g.stroke();
+ const y=-42-1.2*cos(t),r=evolved?24:22;
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1);
+  g.beginPath();g.moveTo(5,y-4.4);
+  g.bezierCurveTo(r+6,y-4,r+6,y+2.4,6,y+4);
+  g.bezierCurveTo(r+3,y+2,r+3,y-3,5,y-4.4);
+  g.fillStyle=gold;g.fill();
+  g.restore();
  }
- facet(g,rim,0,y-14,4,y-3,9,y,3,y+2,0,y+12,-3,y+2,-9,y,-4,y-3);
- facet(g,pearl,0,y-12,2,y,0,y+7,-2,y);
- glint(g,-r*cos(t),y-5*sin(t),3.4,gold);
+ gleam(g,0,y-1.4,6+.7*cos(t),10+sin(t));
+ gleam(g,0,37+cos(t),3+sin(t),5.5);
 }
 
 export function drawAuralisFrame(g,t,evolved){
- g.translate(64,65);
- halo(g,0,1,54,'#fa438d');
- for(let side=-1;side<=1;side+=2){
-  g.save();g.scale(side,1);wing(g,t,evolved);g.restore();
+ g.translate(64,64);
+ halo(g,0,-2,41,'#d784a5');
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1);
+  lowerWing(g,t,evolved);
+  upperWing(g,t,evolved);
+  g.restore();
  }
  aureole(g,t,evolved);
- setting(g,t,evolved);
+ crystal(g,t,false);
+ crystal(g,t,true);
+ gleam(g,0,0,9+cos(t),9+1.6*sin(t));
+}
+
+// Evolution adds light behind the wing pairs, leaving the hourglass clear.
+// These live accents use solid cuts so they stay crisp during flight.
+export function drawAuralisCrest(g,tier,time){
+ const phase=time*tau*.75;
+ const pulse=sin(phase);
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1);
+  // Two ribbons of light dip below the tail feathers.
+  const drop=48+2*pulse;
+  g.beginPath();g.moveTo(22,12);
+  g.bezierCurveTo(30,30,20,drop-5,2,drop);
+  g.bezierCurveTo(18,drop-8,24,31,22,12);
+  g.fillStyle='#fbd2ab';g.fill();
+  g.beginPath();g.moveTo(15,8);
+  g.bezierCurveTo(25,31,11,40,7,42);
+  g.strokeStyle=ivory;g.lineWidth=.9;g.stroke();
+  if(tier>=2){
+   // Prism Flight unfurls a separate pair of long, back-swept plumes.
+   const tip=53+sin(phase-.75)*2;
+   feather(g,'#b77a9d',blush,24,-21,49,-29,tip+4,7,tip-1,29,47,9,31,-1);
+   feather(g,'#edb9cc',ivory,24,-20,45,-20,tip,0,tip+4,8,52,-12,44,-18);
+   feather(g,lilac,'#f7d4e7',22,-19,40,-35,tip,-16,tip+3,-7,43,-19,34,-13);
+   feather(g,'#c085a0',ivory,21,-22,32,-33,46,-24,51,-15,38,-22,28,-14);
+   g.beginPath();g.moveTo(17,-24);
+   g.bezierCurveTo(43,-17,52,4,48,33+pulse*2);
+   g.lineWidth=1.1;g.strokeStyle=gold;g.stroke();
+  }
+  if(tier>=3){
+   // A crown of open feathers curves up around the floating halo.
+   const top=-52+1.7*pulse;
+   feather(g,'#d086a4',blush,16,-19,21,-44,38,-36,48,top+9,45,-27,33,-16);
+   feather(g,'#f1bccc',ivory,17,-20,19,-37,31,-38,34,top,36,-32,25,-24);
+   feather(g,'#cf8fad',ivory,15,-24,15,-35,22,-38,22,top+2,26,-40,20,-28);
+  }
+  if(tier===4){
+   // One of the four lights travels along each end of the two arcs.
+   const angle=.53+pulse*.095;
+   for(const sign of [-1,1]){
+    g.save();g.scale(1,sign);
+    g.beginPath();g.arc(0,0,59,.18,1.46);
+    g.strokeStyle='#d799aa66';g.lineWidth=3.4;g.stroke();
+    g.strokeStyle=gold;g.lineWidth=.84;g.stroke();
+    const a=sign===1?angle:angle+.31;
+    gleam(g,59*cos(a),59*sin(a),4,6,false);
+    g.restore();
+   }
+  }
+  g.restore();
+ }
+ gleam(g,0,48+2*pulse,5,7,false);
+ if(tier===4){
+  gleam(g,0,-56,7,10,false);
+  g.beginPath();g.ellipse(0,-46,19,4,0,0,tau);
+  g.strokeStyle='#fff0c4';g.lineWidth=1.1;g.stroke();
+ }
 }
 
 // Point of contact stays at (61,40). Both feather fans trail the moving
 // point, including when a side cannon fires the same Lumine projectile.
 export function drawLumineShot(g,t){
  g.translate(61,40);
- const tail=ramp(g,-60,0,0,0,'#ff4da100','#ff448d','#ff94d0',pearl);
+ const tail=ramp(g,-60,0,0,0,'#ab78c000','#bf86bc','#ffc8d7',gold,pearl);
  facet(g,tail,-60,0,-16,-3,0,0,-16,3);
- halo(g,-6,0,22,'#ff82bd');
+ halo(g,-6,0,22,'#edafcd');
  for(let s=-1;s<=1;s+=2){
   g.save();g.scale(1,s);
   for(let i=0;i<3;i++){
@@ -139,10 +262,11 @@ export function drawLumineShot(g,t){
   }
   g.restore();
  }
- facet(g,rim,-29,0,-6,-6,11,0,-6,6);
- facet(g,rose,-20,0,-6,-4,8,0,-6,4);
- facet(g,pearl,-29,0,-5,-1,11,0,-5,1);
- glint(g,0,0,4+1.6*sin(t),gold);
+ // The hot point stays fixed as the two pink vanes flex behind it.
+ facet(g,ivory,-27,0,-6,-6,3,0,-6,6);
+ facet(g,rose,-24,0,-6,-5,0,0,-6,5);
+ facet(g,'#ffcf72',-18,0,-7,-3,0,0,-7,3);
+ gleam(g,0,0,10,7+sin(t));
 }
 
 export function drawLumineHit(g,u){
@@ -160,5 +284,7 @@ export function drawLumineHit(g,u){
   }
   g.restore();
  }
- glint(g,0,0,15*(1-u)**3,gold);
+ g.beginPath();g.ellipse(0,0,4+28*d,2+9*d,-.22,0,tau);
+ g.lineWidth=1.6*(1-u)+.2;g.strokeStyle=gold;g.stroke();
+ gleam(g,0,0,15*(1-u)**3+1,11*(1-u)**2+1);
 }

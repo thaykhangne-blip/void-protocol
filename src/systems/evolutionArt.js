@@ -1,12 +1,13 @@
+import {drawAuralisCrest} from './auralisCore.js?v=3';
 import {drawEmberCrest} from './emberCrest.js';
 import {drawNatureCrest} from './natureArt.js?v=2';
 import {facet} from './gemArt.js';
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=21';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=22';
 
 const {sin,cos,PI}=Math;
 const tau=PI*2;
 const white='#fffcec',gold='#ffce64',frost='#a6fcff',sky='#368fff';
-const rose='#ff94ca',wine='#60082c',scarlet='#ff264e';
+const wine='#60082c',scarlet='#ff264e';
 
 export function evolutionTier(id,p){
  if(!p)return 0;
@@ -162,38 +163,6 @@ function crimsonCrest(g,tier,t){
  if(tier>=2)shard(g,0,30,23+tier*2,7,PI/2,wine,scarlet,ridge);
 }
 
-function auralisCrest(g,tier,t){
- const beat=sin(3*t);
- for(let side=-1;side<=1;side+=2){
-  g.save();g.scale(side,1);
-  // White-gold quills stay visible under the short pink flight feathers.
-  for(let i=0;i<tier+1;i++){
-   const length=44+4*cos(i*.9+t*3)+tier*2;
-   g.save();g.translate(11,6);
-   g.rotate(1.04-i*.25+beat*.085);
-   facet(g,'#a63369',-4,0,17,-9,length-10,-7,length,2,27,5,15,4);
-   facet(g,rose,-4,0,17,-9,length-10,-7,length,2,29,3,18,0);
-   facet(g,'#ffe4e3',-2,-1,21,-8,length,2,24,-1);
-   facet(g,white,5,-1,19,-6,length,2,23,-2);
-   facet(g,white,25,-3,38,-6,33,-2);
-   g.restore();
-  }
-  if(tier>=3){
-   shard(g,23,-9,38+beat*2,8,-.88,'#ab295a',rose,white);
-   shard(g,19,-8,32,5,-1.21,'#d89b76','#ffdea4',white);
-  }
-  g.restore();
- }
- if(tier===4){
-  arc(g,50,PI+.59,tau-.59,2,'#ffedc5');
-  for(let i=-2;i<=2;i++){
-   const a=i*.39-PI/2;
-   shard(g,41*cos(a),41*sin(a),19+beat*2,5,a,'#bf6895',rose,white);
-  }
-  shard(g,0,36,25,6,PI/2,'#be5b83',rose,white);
- }
-}
-
 // Continue the inclination and warm approaching limb of paintAetherStrip.
 // All light is behind the strip, keeping the shadow and front stream intact.
 function aetherCrest(g,tier,t){
@@ -293,7 +262,7 @@ function aetherCrest(g,tier,t){
 
 const crests={
  ember:drawEmberCrest,frost:frostCrest,flash:flashCrest,nature:drawNatureCrest,
- elemental:prismCrest,vengeance:crimsonCrest,remielle:auralisCrest,nova:aetherCrest
+ elemental:prismCrest,vengeance:crimsonCrest,remielle:drawAuralisCrest,nova:aetherCrest
 };
 
 // Draw the same live geometry in combat, story portraits and the loadout.
@@ -312,12 +281,15 @@ const portraitScale={
  ember:[1,.94,.73,.73,.65],frost:[1,.82,.79,.77,.73],
  flash:[1,.76,.76,.76,.76],nature:[1,.76,.76,.75,.74],
  elemental:[1,.81,.78,.76,.73],vengeance:[1,.86,.84,.79,.66],
- remielle:[1,.87,.79,.75,.7],nova:[1,.86,.81,.78,.73]
+ remielle:[1,.87,.81,.79,.72],nova:[1,.86,.81,.78,.73]
 };
 
 export function paintEvolution(canvas,media,id,tier,time,reduced){
  const art=(tier>=3&&media.evolved?.get(id))||media.art?.get(id);
  if(!art)return;
+ if(art.paintLarge&&canvas===media.art?.get(id)?.portrait&&canvas.width<256){
+  canvas.width=canvas.height=256;
+ }
  const g=canvas.getContext('2d'),half=canvas.width*.5;
  const r=half*(portraitScale[id]?.[tier]??1);
  g.clearRect(0,0,canvas.width,canvas.height);
@@ -325,6 +297,8 @@ export function paintEvolution(canvas,media,id,tier,time,reduced){
  g.translate(half,half);
  drawCrest(g,id,tier,r,reduced?0:time);
  g.imageSmoothingEnabled=r*2<art.preview.height;
- drawFrame(g,art.preview,coreSpriteFrame(art.preview,time,reduced),-r,-r,r*2);
+ const frame=coreSpriteFrame(art.preview,time,reduced);
+ if(art.paintLarge&&2*r>art.preview.height)art.paintLarge(g,frame,r);
+ else drawFrame(g,art.preview,frame,-r,-r,r*2);
  g.restore();
 }

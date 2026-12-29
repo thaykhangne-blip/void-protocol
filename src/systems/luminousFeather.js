@@ -1,7 +1,7 @@
-import {shine} from './elementFx.js';
-import {pearl,gold,rim,pink,rose,silk,shade,gild,star} from './auralisLight.js';
+import {shine} from './elementFx.js?v=2';
+import {pearl,gold,pink,rose,silk,mauve,amber,gild,star,hourglass} from './auralisLight.js?v=3';
 import {facet,halo,ramp,glint} from './gemArt.js';
-import {pinion} from './auralisCore.js?v=2';
+import {pinion} from './auralisCore.js?v=3';
 
 const {sin,cos,PI}=Math;
 
@@ -10,30 +10,30 @@ const {sin,cos,PI}=Math;
 function quill(g,t){
  const bend=8+4*sin(t);
  const y=u=>4*u*(1-u)*bend;
- const color=ramp(g,0,0,-58,0,pearl,silk,pink,rose,'#b73880');
+ const color=ramp(g,0,0,-58,0,gold,silk,pink,mauve,'#694973');
  for(const side of [-1,1]){
-  const width=side===1?14:10;
+  const width=side===1?12:9;
   g.beginPath();g.moveTo(0,0);
   g.bezierCurveTo(-20,1.42*bend+side*width*1.58,-41,bend+side*width,-51,y(51/56));
   g.quadraticCurveTo(-26,bend*1.58,0,0);
   g.fillStyle=side===1?color:gold;g.fill();
-  g.lineWidth=1.6;g.strokeStyle=shade;g.stroke();
+  g.lineWidth=1.1;g.strokeStyle=mauve;g.stroke();
   for(let i=0;i<6;i++){
    const u=.19+i*.092;
    const d=sin(PI*u)*width;
    const x=-56*u;
    const h=y(u);
    const tip=h+side*d-3*i/5;
-   facet(g,i%2?(side===1?pink:silk):pearl,x,h,x-12,tip,x-9,tip+side*2.4,x-4,h+side*2);
+   facet(g,i%2?(side===1?pink:amber):pearl,x,h,x-12,tip,x-9,tip+side*2.4,x-4,h+side*2);
   }
  }
- // Fine taper and diamond finial.
+ // A split shaft and a tilted ring of light distinguish Dawn's Echo.
  g.beginPath();g.moveTo(-56,0);g.quadraticCurveTo(-28,2*bend,0,0);
- gild(g,1.4);
- facet(g,shade,-16,y(.22),-2,-5,9,0,-2,7);
- facet(g,gold,-15,y(.22),-2,-4,8,0,-2,6);
- facet(g,rose,-10,y(.13),-2,-2,5,0,-2,4);
- glint(g,0,0,3.6+.9*cos(t),pearl);
+ gild(g,1.5);
+ g.beginPath();g.ellipse(-8,2,12,4,-.30,0,2*PI);gild(g,.94);
+ facet(g,amber,-20,y(.34),-5,-3,0,0,-5,5);
+ facet(g,pearl,-21,y(.35),-5,-1,0,0,-5,2);
+ star(g,0,0,5+cos(t));
  const u=(t/(2*PI)+.5)%1;
  glint(g,-56*u,y(u),3.4*sin(PI*u),pearl);
 }
@@ -64,32 +64,48 @@ export function drawFeatherIcon(g){
 // other signatures. The existing impact pool handles drift and rotation.
 export function drawFeatherPiece(g,i,angle){
  g.translate(40,40);g.rotate(angle);
- pinion(g,12,0,-.19,24-i%3,4.3,2.7,i%2===0);
+ if(i%2){
+  g.save();g.translate(23,0);g.rotate(PI/2);
+  hourglass(g,0,0,4.3);g.restore();
+ }else pinion(g,12,0,-.19,24-i%3,4.3,2.7,i%4===0);
  glint(g,31,-2,2.8,gold);
 }
 
-// Keep the contact point visible between two small rising wing fans.
+// A larger Lumox hit opens the two wings farther than a passing feather.
+// The central flash stays at contact as the upper and lower vanes part.
 export function dawnBurst(g,d,u){
+ const lift=sin(PI*u);
+ const spread=d*(.8+.18*lift);
+ g.save();
+ g.beginPath();g.ellipse(0,0,spread,spread*.32,-.22,0,2*PI);
+ gild(g,.8);
  for(const side of [-1,1]){
   g.save();g.scale(side,1);
-  const x=d*.39,y=-d*(.26+.21*sin(u*PI));
-  for(let i=0;i<5;i++){
-   const a=-.99+i*.54+u*.43;
-   const len=d*(.85-i*.08);
-   const dx=x+cos(a)*len,dy=y+sin(a)*len;
-   const w=d*.09*(1-u);
-   g.beginPath();g.moveTo(x,y);
-   g.quadraticCurveTo(x+.52*len,y-w,dx,dy);
-   g.quadraticCurveTo(x+.24*len,y+w*1.7,x,y);
-   g.fillStyle=i%2?silk:pink;g.fill();
-   g.strokeStyle=pearl;g.lineWidth=.85;g.stroke();
-  }
+  const x=spread*.54,y=-d*(.29+.23*lift);
   g.beginPath();g.moveTo(0,0);
-  g.quadraticCurveTo(x*.76,0,x,y);
-  g.quadraticCurveTo(x*.52,y-d*.31,0,y-d*.31);
-  gild(g);
+  g.quadraticCurveTo(x*.96,-d*.13,x,y);
+  gild(g,1.1);
+  for(let i=0;i<5;i++){
+   const a=-.62+i*.46-u*.36;
+   const sx=x-i*d*.064,sy=y+i*d*.062;
+   const tx=sx+d*.6*cos(a),ty=sy+d*.67*sin(a);
+   const w=d*.12*(1-u);
+   const mx=sx*.36+tx*.64,my=sy*.74+ty*.26;
+   g.beginPath();g.moveTo(sx,sy);
+   g.quadraticCurveTo(mx,my-w,tx,ty);
+   g.quadraticCurveTo(mx-w,my+w,sx,sy);
+   g.fillStyle=i%2?silk:pink;g.fill();
+   g.lineWidth=.86;g.strokeStyle=gold;g.stroke();
+  }
+  g.beginPath();g.moveTo(d*.13,d*.13);
+  g.quadraticCurveTo(d*.56,d*.17,d*.65,d*.69);
+  g.quadraticCurveTo(d*.5,d*.39,d*.13,d*.13);
+  g.fillStyle=silk;g.fill();
   shine(g,x,y,d*.095,pearl);
   g.restore();
  }
- shine(g,0,-d*.78,d*.12,gold);
+ const size=d*(.24-.1*u);
+ hourglass(g,0,0,size);
+ shine(g,0,-d*.78,d*.1,gold);
+ g.restore();
 }

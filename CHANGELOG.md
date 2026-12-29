@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Auralis
+
+- Auralis now carries a rose-quartz hourglass between two pairs of ivory wings. Each evolution adds a new layer of feathers or starlight.
+- Lumine shots, Light Crystals, Daybreak Waltz and Radiant Finale share a softer rose, lilac and white-gold palette.
+- Last Light, First Dawn now leaves twin trails behind its homing feathers and opens a pair of wings on impact.
+
 ## v0.7.3 — 2026-12-29 — Station flight and Aether
 
 - Fly around the Market, Forge, Repair Gate, Relic Lab, Perk Exchange and Anomaly in Campaign and Survival. Approach a terminal, press E or tap it, then fly out through the exit.

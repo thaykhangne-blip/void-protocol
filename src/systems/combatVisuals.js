@@ -1,8 +1,8 @@
-import {featherGlow} from './auralisLight.js?v=2';
-import {drawCoreLight,drawWake,drawConduit} from './elementFx.js';
+import {featherGlow} from './auralisLight.js?v=3';
+import {drawCoreLight,drawWake,drawConduit} from './elementFx.js?v=2';
 import {drawPrismShot,drawPrismImpact} from './prismFx.js?v=7';
 import {drawCrimsonBlade} from './crimsonFx.js?v=3';
-import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=20';
+import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=22';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal, aiming=false){
@@ -54,9 +54,9 @@ export function buildGlows(cores){
   light.addColorStop(0,'#fffbe7');
   if(id==='remielle'){
    light.addColorStop(.075,'#fff3dcf5');
-   light.addColorStop(.28,'#ffadd6bf');
-   light.addColorStop(.53,'#ff80ba59');
-   light.addColorStop(1,'#ff65ad00');
+   light.addColorStop(.28,'#ffcfdbbf');
+   light.addColorStop(.53,'#e899bd59');
+   light.addColorStop(1,'#b575aa00');
   }else{
    light.addColorStop(.12,tint+'ef');
    light.addColorStop(.36,tint+'80');
@@ -381,7 +381,7 @@ export class CombatVisuals {
   ctx.imageSmoothingEnabled=false;
   ctx.globalAlpha*=Math.min(1,fade*2);
   this.glow(ctx,id,length*.5,0,length*1.48,width,.67);
-  ctx.fillStyle=id==='nature'?'#6dfdac':id==='remielle'?'#ffa9db':id==='flash'?'#ffe27c':'#e9dc93';
+  ctx.fillStyle=id==='nature'?'#6dfdac':id==='remielle'?'#f6c1dd':id==='flash'?'#ffe27c':'#e9dc93';
   ctx.fillRect(0,-1,length,2);
   ctx.fillStyle='#fffbea';
   ctx.fillRect(0,0,length,1);
