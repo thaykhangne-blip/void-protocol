@@ -1,3 +1,12 @@
+/* Filter thumbnails, but show the pixel cuts at full size on the stand. */
+.pixel-icon.pixel-equipment{
+ background-image:url('../../assets/pixel/equipment.webp');
+ background-size:800% 500%;
+ image-rendering:auto;
+}
+#equipmentGlyph .pixel-equipment{image-rendering:pixelated}
+#modal.equipment-gallery #equipmentPlanet{grid-template:100% / 100%}
+#equipmentAura,#equipmentGlyph{grid-area:1/1}
 /* The header, display stand and selection rail are shared with Core Loadout. */
 #modal.equipment-gallery .gallery-sector{margin-right:0}
 #overlay #modal.equipment-gallery .gallery-name{

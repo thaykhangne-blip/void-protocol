@@ -12,13 +12,13 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './systems/orbitalScenery.js?v=6';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=5';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js?v=3';
-import {createIconSet} from './ui/icons.js?v=18';
+import {createIconSet} from './ui/icons.js?v=19';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=3';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=5';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=29';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=17';
-import { SignatureFx } from './systems/signatureFx.js?v=15';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=30';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=18';
+import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=16';
 import {drawPrismAllies} from './systems/prismFx.js?v=7';
 import {buildFleetArt,flashHull,paleHull} from './systems/enemyArt.js?v=3';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.js';
@@ -28,7 +28,7 @@ import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.
 import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=23';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=20';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=21';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
 import { worlds, tutorialWorld, terminus, restoreCampaign } from './data/worlds.js?v=5';
 import { cores, elements } from './data/cores.js?v=4';
@@ -64,6 +64,7 @@ const coreMedia = await preloadCoreMedia({
  hazards: document.getElementById('hazardAtlas').href,
  drones: document.getElementById('droneAtlas').href,
  items: document.getElementById('itemAtlas').href,
+ equipment: document.getElementById('equipmentAtlas').href,
  icons: document.getElementById('iconAtlas').href,
  bosses: document.getElementById('bossAtlas').href,
  worlds: document.getElementById('worldAtlas').href,
@@ -119,6 +120,16 @@ let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing'
 const GAME_VERSION="0.7.3";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
+    "title": "Solar phoenix and equipment art",
+    "changes": [
+      "Ember grows twin flame blades at level 5 and phoenix wings at level 10. A molten center and sun crown appear at level 15. At level 20, a second fan of feathers, a blazing tail and orbiting sun fragments complete the phoenix.",
+      "Each core now has four distinct visual stages in the loadout and in combat. Crimson still changes with exclusive perks. Reduced motion keeps each silhouette visible.",
+      "All 33 Void Weapons and four companions have new pixel artwork. Preview their orbit trails and auras in the loadout."
+    ]
+  },
   {
     "version": "0.7.3",
     "date": "2026-12-29",
@@ -206,16 +217,6 @@ const PATCH_NOTES = [
     "changes": [
       "Flash now carries a lightning bolt inside a faceted yellow gemstone. Fine gold curves hold two floating crystals that catch sparks from the center.",
       "Evolving Flash turns the side stones electric blue and adds small blue reflections along the gold setting. Prism’s summoned Flash uses the new base gem."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Auralis in white gold",
-    "changes": [
-      "Light Crystals now carry a rose gem and a crown of stars. Radiant Finale gives its five crystals wider wings and marks the edge of each moving wave with starlight.",
-      "Last Light, First Dawn launches curved pink feathers that leave a trail of stars and scatter into smaller feathers on impact. The same quill appears in the loadout and in orbit.",
-      "Bright white gold replaces the yellow accents on Auralis, Lumine, Daybreak Waltz and Radiant Finale."
     ]
   }
 ];
@@ -1342,13 +1343,14 @@ function drawCompanionCombat(ctx){
  const clock=performance.now(),position=companionWorldPosition(clock*.001),x=position.x,y=position.y;
  const now=reducedMotion.matches?0:combatVisuals.time,pulse=.5+.5*Math.sin(now*4);
  drawCompanionAura(ctx,combatVisuals,c.id,x,y,player,companionCombatState,skillFx);
- ctx.save();ctx.translate(x,y);ctx.scale(.5,.5);ctx.translate(-x,-y);
- if(c.id==='solace'){ctx.translate(x,y);ctx.scale(2,2);ctx.translate(-x,-y);}
+ ctx.save();ctx.translate(x,y);
+ const scale=c.id==='solace' ? 1 : coreMedia.equipment ? .63 : .5;
+ ctx.scale(scale,scale);ctx.translate(-x,-y);
  // Keep the inventory silhouette visible in orbit. The procedural bodies
  // below are also used when the icon sheet fails to load.
  const size=c.id==='solace'?26:38;
  const breath=reducedMotion.matches?1:1+.07*pulse;
- if(coreMedia.icons){
+ if(coreMedia.equipment||coreMedia.icons){
   ctx.save();
   ctx.imageSmoothingEnabled=true;
   drawIcon(ctx,c.id,x,y,size*breath);
@@ -1386,8 +1388,14 @@ function drawCompanionCombat(ctx){
   ctx.globalAlpha=.22+pulse*.16;ctx.fillStyle=c.color;ctx.shadowColor=c.color;ctx.shadowBlur=24;ctx.beginPath();ctx.arc(x,y,13.5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
   for(let i=0;i<3;i++){const a=now*.8+i*Math.PI*2/3;ctx.save();ctx.translate(x+Math.cos(a)*8,y+Math.sin(a)*8);ctx.rotate(a);ctx.fillStyle=c.color;ctx.strokeStyle='#ffe7bf';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(3,0);ctx.lineTo(0,3.5);ctx.lineTo(-3,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
  }
- // Keep the name above the companion's silhouette.
- ctx.globalAlpha=.95;ctx.fillStyle=c.color;ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillText(c.name.toUpperCase(),x,y-27);
+ ctx.restore();
+ // Keep the label on the outer side of the orbit, away from the pilot.
+ ctx.save();
+ ctx.globalAlpha=.95;ctx.fillStyle=c.color;ctx.font='bold 9px monospace';ctx.textAlign='center';
+ ctx.shadowBlur=3;ctx.shadowColor='#020817';
+ const dx=x-player.x,dy=y-player.y,d=Math.hypot(dx,dy)||1;
+ ctx.textBaseline='middle';
+ ctx.fillText(c.name.toUpperCase(),x+32*dx/d,y+24*dy/d);
  ctx.restore();
  // Draw in arena coordinates after restoring the companion portrait scale.
  drawCompanionEffects(ctx,companionSprites,c.id,player,companionCombatState,skillFx,
@@ -2415,6 +2423,33 @@ function showCompanionInventory(previewCoreId){
  showEquipmentGallery('companion',previewCoreId);
 }
 
+// Use the same orbit trails and idle companion auras as the arena. Only
+// the small transparent layer repaints. The artwork stays on its pixel grid.
+function paintEquipmentAura(canvas,time,still){
+ if(!canvas)return;
+ const g=canvas.getContext('2d'),item=canvas.item;
+ g.clearRect(0,0,canvas.width,canvas.height);
+ if(still||!item)return;
+ g.save();
+ g.translate(96,96);
+ if(item.signatureCoreId){
+  g.rotate(-.42);
+  drawSignatureWake(g,item.signatureCoreId,item.color,89,66,time*1.35,time);
+ }else if(!item.category){
+  g.scale(5,5);
+  canvas.visuals.time=time;
+  drawCompanionAura(g,canvas.visuals,item.id,0,0,{}, {},[]);
+ }
+ for(let i=0;i<8;i++){
+  const u=(time*.42+i*.137)%1,a=i*2.4+.19*time,r=56+28*u;
+  const x=Math.round(r*Math.cos(a)),y=Math.round(r*Math.sin(a));
+  g.globalAlpha=Math.sin(u*Math.PI)**2;
+  g.fillStyle=i%2?item.color:'#fffbe6';
+  g.fillRect(x-2,y,5,1);g.fillRect(x,y-3,1,7);
+ }
+ g.restore();
+}
+
 // Both screens receive the same owned entry, including its refinement and passive bonuses.
 function weaponStatMarkup({stats}){
  // Express flat weapon ATK as a share of the standard 10 ATK before core modifiers.
@@ -2527,6 +2562,11 @@ function showEquipmentGallery(kind,coreId){
   ${items.length?galleryRoster('equipment','Choose '+kind,kind,tiles):''}
  </div>`;
  const buttons=[...modal.querySelectorAll('[data-equipment-index]')];
+ const aura=document.createElement('canvas');
+ aura.id='equipmentAura';aura.width=aura.height=192;
+ if(!weapons)aura.visuals={time:0,reduced:false,glow:combatVisuals.glow.bind(combatVisuals)};
+ aura.setAttribute('aria-hidden','true');
+ $('equipmentPlanet').prepend(aura);
  const browse=$('equipmentBrowse'),details=$('equipmentDetails');
  const body=modal.querySelector('.gallery-body');
  const commit=result=>{
@@ -2538,6 +2578,8 @@ function showEquipmentGallery(kind,coreId){
   const equipped=items.find(entry=>entry&&entry.id===(weapons?saveData.equippedVoidWeapons?.[coreId]:saveData.equippedCompanionId));
   const wearing=!!item&&item===equipped;
   const glyph=$('equipmentGlyph');
+  aura.item=item;
+  portraitFrame=-1;
   modal.style.setProperty('--core-accent',item?.color||(weapons?'#ffd986':'#95b2df'));
   glyph.innerHTML=item?itemIcon(item):weapons?icon('chest','◇'):icon('lock','?');
   if(animate&&!reducedMotion.matches)glyph.animate?.([
@@ -5101,6 +5143,8 @@ ctx.globalAlpha=1;
 ctx.restore();}
 const aimStarColor=core?.id==='ember'?'#ffcf78':core?.id==='frost'?'#aaf3ff':core?.id==='nova'?'#f2e6a8':core?.id==='nature'?'#a7ffb4':core?.id==='elemental'?'#ffffff':core?.id==='vengeance'?'#ff9aaa':core?.id==='flash'?'#fff2a8':'#ffbde9';const tip=useSprite||core?.id==='nova'?bodyRadius+(tier?7:1):orbSize+5,p=.8+.2*Math.sin(performance.now()*.012);ctx.save();ctx.translate(tip,0);ctx.rotate(performance.now()*.003);ctx.globalAlpha=.85+.15*p;ctx.fillStyle='#fff';ctx.strokeStyle=aimStarColor;ctx.lineWidth=.8;ctx.shadowColor=aimStarColor;ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(0,-3.8*p);ctx.lineTo(1.25,0);ctx.lineTo(0,3.8*p);ctx.lineTo(-1.25,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-2.5,0);ctx.lineTo(2.5,0);ctx.moveTo(0,-2.5);ctx.lineTo(0,2.5);ctx.stroke();ctx.restore();ctx.shadowBlur=0;ctx.restore();
 if(!playerSprite&&core?.id!=='nova'){ctx.strokeStyle=(core?.color||'#5ce9ff')+'77';ctx.beginPath();ctx.arc(player.x,player.y,(player.r+5)*CORE_ART_SCALE,0,Math.PI*2);ctx.stroke();}
+// The companion can pass in front of a wide crest. Keep the gauges above it.
+drawCompanionCombat(ctx);
 // Compact health/shield bars float above the player; no numbers and no circular health indicator.
 const barW=34,barH=4,barX=Math.round(player.x-barW/2),barY=Math.round(player.y-Math.max(player.r+15,visualRadius+9));
 ctx.save();ctx.shadowBlur=0;ctx.fillStyle='rgba(5,8,18,.9)';ctx.fillRect(barX-1,barY-1,barW+2,barH+5);ctx.fillStyle='#283044';ctx.fillRect(barX,barY,barW,barH);ctx.fillStyle=hpRatio<.3?'#ff405f':'#ff709d';ctx.fillRect(barX,barY,barW*hpRatio,barH);ctx.fillStyle='#283044';ctx.fillRect(barX,barY+barH+1,barW,2);if(shieldNow>0){ctx.fillStyle='#ffffff';ctx.fillRect(barX,barY+barH+1,barW*shieldRatio,2);if(core?.id==='vengeance'){ctx.save();ctx.font='bold 7px monospace';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#ffd4dc';ctx.shadowColor='#ff304f';ctx.shadowBlur=4;ctx.fillText('+'+Math.ceil(shieldNow),player.x,barY-2);ctx.restore();}}ctx.restore();
@@ -5156,7 +5200,7 @@ if(player&&core&&(player.sideCannons||0)>0&&['playing','paused','portal','collap
 }
 // Elemental Q mini-cores persist between rooms and orbit the player while firing at nearby threats.
 if(core?.id==='elemental'&&elementalSummons.length&&player&&state==='playing')drawPrismAllies(ctx,elementalSummons,player,coreMedia.art,combatVisuals);
-// Nature's E summons sit above the attacks and below the companion.
+// Nature's E summons sit above the attacks.
 if(core?.id==='nature'&&player&&state==='playing'){
  drawNatureSummons(ctx,natureSummonSprites,natureDrones,player,combatVisuals);
 }
@@ -5182,7 +5226,6 @@ if(roomTransition){
  const fade=roomTransition.phase==='out'?Math.min(1,roomTransition.elapsed/roomTransition.fadeOut):1-Math.min(1,roomTransition.elapsed/roomTransition.fadeIn);
  if(fade>0){ctx.save();ctx.globalAlpha=fade;ctx.fillStyle='#020207';ctx.fillRect(0,0,W,H);ctx.restore();}
 }
- drawCompanionCombat(ctx);
  // Portal interaction takes place inside the void: hide the arena and render drifting stars.
  if(window.portalInteractionActive===true||(state==='portalTransition'&&portalTransition&&portalTransition.elapsed>=portalTransition.travelDuration)||(state==='portal'&&!$('overlay')?.classList.contains('hidden'))){
   ctx.save();ctx.globalAlpha=1;ctx.fillStyle='#020207';ctx.fillRect(0,0,W,H);
@@ -6167,7 +6210,13 @@ function frame(t){
   if(survival&&state==='playing'&&roomTime>=saveAt)saveSurvival();
   if(drill)tickTraining(dt);
  }
- if((state==='coreselect'||state==='evolution'||state==='cutscene')&&coreMedia.art){
+ if(state==='weapon-inventory'||state==='companion-inventory'){
+  const tick=reducedMotion.matches?0:Math.floor(t*.03);
+  if(portraitFrame!==tick&&!$('modal').classList.contains('browsing')){
+   paintEquipmentAura($('equipmentAura'),t*.001,reducedMotion.matches);
+   portraitFrame=tick;
+  }
+ }else if((state==='coreselect'||state==='evolution'||state==='cutscene')&&coreMedia.art){
   const tick=reducedMotion.matches?0:Math.floor(t*.03);
   if(portraitFrame!==tick||canvasDirty){
    if(state==='cutscene'){

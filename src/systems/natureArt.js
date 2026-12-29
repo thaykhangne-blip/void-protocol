@@ -172,7 +172,7 @@ export function drawNatureFrame(g,t,evolved){
 export function drawNatureCrest(g,tier,time){
  for(const side of [-1,1]){
   const sway=sin(time*2.2+side*.6);
-  const x=48+1.5*sway,y=6-10*tier;
+  const x=46+1.5*sway,y=-6-8*tier;
   g.save();
   g.scale(side,1);
   g.beginPath();
@@ -188,19 +188,37 @@ export function drawNatureCrest(g,tier,time){
    const u=.4+.16*i,v=1-u;
    g.translate(6*v**3+84*v*v*u+3*(57+2*sway)*v*u*u+x*u**3,
     27*v**3+138*v*v*u+66*v*u*u+y*u**3);
-   g.rotate(.48-i*.33+.1*sin(time*2+i+side));
+   g.rotate(.67-i*.48+.1*sin(time*2+i+side));
    facet(g,pine,-4,0,5,-5,15,-3,8,3,3,4);
    facet(g,leaf,-3,0,5,-4,14,-3,6,3);
    facet(g,lime,-2,0,5,-4,14,-3,6,0);
    g.restore();
   }
+  // The large outer leaves open first. The vine then produces a bud,
+  // twin blossoms and finally a complete flowering arch over the gem.
+  if(tier===4){
+   g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(28,-56,0,-49);
+   g.strokeStyle=gold;g.lineWidth=2;g.stroke();
+   facet(g,leaf,12,-49,19,-58,34,-58,24,-48);
+   facet(g,lime,12,-49,19,-58,34,-58,21,-55);
+  }
   g.translate(x,y);
-  if(tier===4)bloom(g,time+side);
-  else{
-   facet(g,leaf,0,5,-4,-3,0,-11,4,-3);
-   facet(g,tier===3?gold:lime,0,2,-3,-3,0,-9,3,-3);
-   facet(g,ivory,0,1,-3,-3,0,-9);
+  g.rotate(.07*sway);
+  facet(g,pine,-1,21,-7,1,1,-13,14,-20,13,1,6,14);
+  facet(g,leaf,-1,21,-5,1,3,-12,14,-20,11,0,5,11);
+  facet(g,lime,-1,21,3,-5,14,-20,10,-2);
+  facet(g,mint,-1,21,-2,9,3,-5,10,-12,4,-2);
+  if(tier>=3){
+   g.translate(-1,2);
+   bloom(g,time+side);
+  }else if(tier===2){
+   facet(g,bronze,-1,6,-10,-6,-7,-20,1,-14,5,-17,6,-4);
+   facet(g,gold,-1,4,-9,-6,-7,-18,0,-9,4,-15,4,-4);
+   facet(g,ivory,-1,1,-7,-9,-7,-18,0,-9);
   }
   g.restore();
+ }
+ if(tier===4){
+  g.save();g.translate(0,-49);bloom(g,time);g.restore();
  }
 }

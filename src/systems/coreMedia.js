@@ -1,5 +1,5 @@
 import {buildPrismCrystal} from './prismCrystal.js?v=2';
-import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=20';
+import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=21';
 
 // Each set of eight sprites and the MP3 use the same row-major order,
 // with silence at each boundary so adjacent effects never bleed through.
@@ -76,7 +76,7 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
    onProgress(++completed, name);
   }
  }
- const [art,evolved,signatures,sounds,effects,drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons,perks]=await Promise.all([
+ const [art,evolved,signatures,sounds,effects,drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons,perks,equipment]=await Promise.all([
   prepare('graphics',()=>buildCores(false)),
   prepare('evolved',()=>buildCores(true)),
   prepare('signatures',(url,signal)=>loadEffects(url,signal,true),urls.signatures),
@@ -91,9 +91,10 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
   prepare('horizon',(url,signal)=>loadImage(url,signal,640,360),urls.horizon),
   prepare('items',(url,signal)=>loadImage(url,signal,384,384),urls.items),
   prepare('icons',(url,signal)=>loadImage(url,signal,288,288),urls.icons),
-  prepare('perks',(url,signal)=>loadImage(url,signal,384,768),urls.perks)
+  prepare('perks',(url,signal)=>loadImage(url,signal,384,768),urls.perks),
+  prepare('equipment',(url,signal)=>loadImage(url,signal,1280,800),urls.equipment)
  ]);
- return {art,evolved,sounds,
+ return {art,evolved,sounds,equipment,
   signatures:signatures??new Map([['remielle',buildEffects(null,6,true)]]),
   effects:effects??new Map([['ember',buildEffects(null,0)],['frost',buildEffects(null,1)],['remielle',buildEffects(null,6)]]),drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons,perks,prismCrystal:buildPrismCrystal()};
 }

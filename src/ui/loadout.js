@@ -43,6 +43,33 @@ function showCompanionInventory(previewCoreId){
  showEquipmentGallery('companion',previewCoreId);
 }
 
+// Use the same orbit trails and idle companion auras as the arena. Only
+// the small transparent layer repaints. The artwork stays on its pixel grid.
+function paintEquipmentAura(canvas,time,still){
+ if(!canvas)return;
+ const g=canvas.getContext('2d'),item=canvas.item;
+ g.clearRect(0,0,canvas.width,canvas.height);
+ if(still||!item)return;
+ g.save();
+ g.translate(96,96);
+ if(item.signatureCoreId){
+  g.rotate(-.42);
+  drawSignatureWake(g,item.signatureCoreId,item.color,89,66,time*1.35,time);
+ }else if(!item.category){
+  g.scale(5,5);
+  canvas.visuals.time=time;
+  drawCompanionAura(g,canvas.visuals,item.id,0,0,{}, {},[]);
+ }
+ for(let i=0;i<8;i++){
+  const u=(time*.42+i*.137)%1,a=i*2.4+.19*time,r=56+28*u;
+  const x=Math.round(r*Math.cos(a)),y=Math.round(r*Math.sin(a));
+  g.globalAlpha=Math.sin(u*Math.PI)**2;
+  g.fillStyle=i%2?item.color:'#fffbe6';
+  g.fillRect(x-2,y,5,1);g.fillRect(x,y-3,1,7);
+ }
+ g.restore();
+}
+
 // Both screens receive the same owned entry, including its refinement and passive bonuses.
 function weaponStatMarkup({stats}){
  // Express flat weapon ATK as a share of the standard 10 ATK before core modifiers.
@@ -155,6 +182,11 @@ function showEquipmentGallery(kind,coreId){
   ${items.length?galleryRoster('equipment','Choose '+kind,kind,tiles):''}
  </div>`;
  const buttons=[...modal.querySelectorAll('[data-equipment-index]')];
+ const aura=document.createElement('canvas');
+ aura.id='equipmentAura';aura.width=aura.height=192;
+ if(!weapons)aura.visuals={time:0,reduced:false,glow:combatVisuals.glow.bind(combatVisuals)};
+ aura.setAttribute('aria-hidden','true');
+ $('equipmentPlanet').prepend(aura);
  const browse=$('equipmentBrowse'),details=$('equipmentDetails');
  const body=modal.querySelector('.gallery-body');
  const commit=result=>{
@@ -166,6 +198,8 @@ function showEquipmentGallery(kind,coreId){
   const equipped=items.find(entry=>entry&&entry.id===(weapons?saveData.equippedVoidWeapons?.[coreId]:saveData.equippedCompanionId));
   const wearing=!!item&&item===equipped;
   const glyph=$('equipmentGlyph');
+  aura.item=item;
+  portraitFrame=-1;
   modal.style.setProperty('--core-accent',item?.color||(weapons?'#ffd986':'#95b2df'));
   glyph.innerHTML=item?itemIcon(item):weapons?icon('chest','◇'):icon('lock','?');
   if(animate&&!reducedMotion.matches)glyph.animate?.([

@@ -48,13 +48,14 @@ function drawCompanionCombat(ctx){
  const clock=performance.now(),position=companionWorldPosition(clock*.001),x=position.x,y=position.y;
  const now=reducedMotion.matches?0:combatVisuals.time,pulse=.5+.5*Math.sin(now*4);
  drawCompanionAura(ctx,combatVisuals,c.id,x,y,player,companionCombatState,skillFx);
- ctx.save();ctx.translate(x,y);ctx.scale(.5,.5);ctx.translate(-x,-y);
- if(c.id==='solace'){ctx.translate(x,y);ctx.scale(2,2);ctx.translate(-x,-y);}
+ ctx.save();ctx.translate(x,y);
+ const scale=c.id==='solace' ? 1 : coreMedia.equipment ? .63 : .5;
+ ctx.scale(scale,scale);ctx.translate(-x,-y);
  // Keep the inventory silhouette visible in orbit. The procedural bodies
  // below are also used when the icon sheet fails to load.
  const size=c.id==='solace'?26:38;
  const breath=reducedMotion.matches?1:1+.07*pulse;
- if(coreMedia.icons){
+ if(coreMedia.equipment||coreMedia.icons){
   ctx.save();
   ctx.imageSmoothingEnabled=true;
   drawIcon(ctx,c.id,x,y,size*breath);
@@ -92,8 +93,14 @@ function drawCompanionCombat(ctx){
   ctx.globalAlpha=.22+pulse*.16;ctx.fillStyle=c.color;ctx.shadowColor=c.color;ctx.shadowBlur=24;ctx.beginPath();ctx.arc(x,y,13.5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
   for(let i=0;i<3;i++){const a=now*.8+i*Math.PI*2/3;ctx.save();ctx.translate(x+Math.cos(a)*8,y+Math.sin(a)*8);ctx.rotate(a);ctx.fillStyle=c.color;ctx.strokeStyle='#ffe7bf';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(3,0);ctx.lineTo(0,3.5);ctx.lineTo(-3,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
  }
- // Keep the name above the companion's silhouette.
- ctx.globalAlpha=.95;ctx.fillStyle=c.color;ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillText(c.name.toUpperCase(),x,y-27);
+ ctx.restore();
+ // Keep the label on the outer side of the orbit, away from the pilot.
+ ctx.save();
+ ctx.globalAlpha=.95;ctx.fillStyle=c.color;ctx.font='bold 9px monospace';ctx.textAlign='center';
+ ctx.shadowBlur=3;ctx.shadowColor='#020817';
+ const dx=x-player.x,dy=y-player.y,d=Math.hypot(dx,dy)||1;
+ ctx.textBaseline='middle';
+ ctx.fillText(c.name.toUpperCase(),x+32*dx/d,y+24*dy/d);
  ctx.restore();
  // Draw in arena coordinates after restoring the companion portrait scale.
  drawCompanionEffects(ctx,companionSprites,c.id,player,companionCombatState,skillFx,

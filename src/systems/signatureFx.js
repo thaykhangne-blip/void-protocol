@@ -210,7 +210,7 @@ const orbits={
 
 // Draw the wake in the same orbital plane as the emblem. All offsets are
 // clock-driven, so pausing cannot leave particles attached to the camera.
-function wake(g,id,color,r,minor,phase,time){
+export function drawSignatureWake(g,id,color,r,minor,phase,time){
  const flicker=Math.floor(time*14);
  for(let i=0;i<9;i++){
   const a=phase-i*.105,f=1-i/9;
@@ -441,7 +441,7 @@ export class SignatureFx{
   g.shadowBlur=0;
   g.translate(cx,cy);
   g.rotate(tilt);
-  if(!reduced&&!crystal)wake(g,id,weapon.color,radius,minor,phase,time);
+  if(!reduced&&!crystal)drawSignatureWake(g,id,weapon.color,radius,minor,phase,time);
   g.translate(radius*Math.cos(phase),minor*Math.sin(phase));
   const tangent=Math.atan2(minor*Math.cos(phase),-radius*Math.sin(phase));
   g.rotate(crystal||id==='nova'||reduced?-tilt:tangent);

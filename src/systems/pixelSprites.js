@@ -1,11 +1,11 @@
 import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './luminousFeather.js';
 import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './auralisCore.js?v=2';
 import {drawFrostFrame,drawFrostArrow,drawFrostHit} from './frostArt.js';
-import {drawEmberGem} from './emberGem.js';
+import {drawEmberGem} from './emberGem.js?v=2';
 import {drawFlameFrame,drawEmberShot,drawEmberHit} from './emberArt.js?v=2';
 import {drawPrismFrame} from './prismArt.js?v=2';
 import {drawCrimsonFrame} from './crimsonArt.js?v=5';
-import {drawNatureFrame} from './natureArt.js';
+import {drawNatureFrame} from './natureArt.js?v=2';
 import {drawFlashFrame} from './flashArt.js?v=3';
 import {paintAetherStrip} from './aetherArt.js?v=2';
 

@@ -9,8 +9,8 @@ import { cores } from '../src/data/cores.js';
 import { buildCore,coreSpriteFrame } from '../src/systems/pixelSprites.js';
 import { coreCue, coreSlots, preloadCoreMedia } from '../src/systems/coreMedia.js';
 
-const urls={perks:'perks',evolved:'evolved',signatures:'signatures',abilities:'abilities',casts:'casts',art:'art',effects:'effects',sounds:'sfx',hazards:'hazards',drones:'drones',bosses:'bosses',horizon:'horizon',worlds:'worlds',items:'items',icons:'icons'};
-const dimensions={perks:[384,768],evolved:[512,256],signatures:[320,320],abilities:[384,384],casts:[512,512],art:[512,256],effects:[320,320],items:[384,384],icons:[288,288],hazards:[384,192],drones:[128,64],bosses:[256,128],worlds:[512,512],horizon:[640,360]};
+const urls={equipment:'equipment',perks:'perks',evolved:'evolved',signatures:'signatures',abilities:'abilities',casts:'casts',art:'art',effects:'effects',sounds:'sfx',hazards:'hazards',drones:'drones',bosses:'bosses',horizon:'horizon',worlds:'worlds',items:'items',icons:'icons'};
+const dimensions={equipment:[1280,800],perks:[384,768],evolved:[512,256],signatures:[320,320],abilities:[384,384],casts:[512,512],art:[512,256],effects:[320,320],items:[384,384],icons:[288,288],hazards:[384,192],drones:[128,64],bosses:[256,128],worlds:[512,512],horizon:[640,360]};
 
 test('each playable core has its own atlas tile and isolated cue', () => {
  assert.deepEqual([...coreSlots].sort(), cores.map(c=>c.id).sort());
@@ -58,7 +58,7 @@ test('the page preloads combat sprites and audio without fetching obsolete core 
  const html = (await read('index.html')).toString();
  assert.doesNotMatch(html,/cores\/(?:evolved|cores)\.webp/);
  const paths={perkAtlas:'pixel/perks.webp',signatureAtlas:'cores/signatures.webp',combatAtlas:'cores/combat.webp',coreSounds:'cores/cores.mp3',
-  itemAtlas:'pixel/items.webp',iconAtlas:'pixel/icons.webp',
+  equipmentAtlas:'pixel/equipment.webp',itemAtlas:'pixel/items.webp',iconAtlas:'pixel/icons.webp',
   titleArt:'pixel/horizon.webp',worldAtlas:'pixel/worlds.webp',abilityAtlas:'pixel/abilities.webp',castAtlas:'pixel/casts.webp',hazardAtlas:'pixel/hazards.webp',droneAtlas:'pixel/drones.webp',bossAtlas:'pixel/bosses.webp'};
  for(const [id,file] of Object.entries(paths)){
   const path='assets/'+file;
@@ -127,7 +127,7 @@ test('preload waits for sound and caches every portrait, body, projectile and im
  const progress=[];
  const ready=preloadCoreMedia(urls,(n, name)=>progress.push([n,name]));
  await new Promise(resolve=>setImmediate(resolve));
- assert.deepEqual(progress.map(p=>p[1]).sort(),['abilities','bosses','casts','drones','effects','evolved','graphics','hazards','horizon','icons','items','perks','signatures','worlds']);
+ assert.deepEqual(progress.map(p=>p[1]).sort(),['abilities','bosses','casts','drones','effects','equipment','evolved','graphics','hazards','horizon','icons','items','perks','signatures','worlds']);
  release(audio);
  const bank=await ready;
  assert.equal(bank.sounds,audio);
@@ -141,7 +141,7 @@ test('preload waits for sound and caches every portrait, body, projectile and im
   assert.equal(preview.height,128);
   assert.ok(draws.bodySources.includes(preview));
  }
- assert.deepEqual(progress[14],[15,'sounds']);
+ assert.deepEqual(progress[15],[16,'sounds']);
  assert.equal(bank.abilities.naturalWidth,384);
  assert.equal(bank.perks.naturalHeight,768);
  assert.equal(bank.casts.naturalWidth,512);
@@ -277,8 +277,31 @@ test('each weapon uses its own core tile in the menu and arena regardless of cat
  }
 });
 
-test('Prism Paradox uses the same standalone crystal in cards and on canvas, without exposing locked art', async t=>{
+test('the equipment sheet gives every weapon and companion a distinct shared menu and orbit tile',async t=>{
  setup(t);
+ const bank=await preloadCoreMedia(urls);
+ const {itemIcon,drawIcon,icon}=createIconSet(bank);
+ const slots=new Set();
+ for(const [i,item] of [...voidWeapons,...companions].entries()){
+  const html=itemIcon(item);
+  assert.match(html,/pixel-equipment/);
+  assert.equal(itemIcon(item,true),icon('lock'));
+  assert.ok(!slots.has(html),item.id);
+  slots.add(html);
+  const ctx={drawImage(image,x,y,w,h){
+   assert.equal(image,bank.equipment);
+   assert.deepEqual([x,y,w,h],[i%8*160,Math.floor(i/8)*160,160,160],item.id);
+  }};
+  assert.equal(drawIcon(ctx,item.id,90,90,128),true);
+ }
+ assert.equal(slots.size,37);
+ assert.doesNotMatch(icon('side-cannons'),/pixel-equipment/);
+});
+
+test('Prism Paradox falls back to the standalone crystal on cards and canvas if the equipment atlas fails', async t=>{
+ const {mocks}=setup(t);
+ t.mock.method(console,'warn',()=>{});
+ mocks.image=async src=>{if(src==='equipment')throw Error('offline');};
  const media=await preloadCoreMedia(urls);
  const crystal=media.prismCrystal;
  assert.deepEqual([crystal.width,crystal.height],[24,24]);
@@ -344,10 +367,10 @@ test('Echo shares Auralis pink in its card and orbit without recoloring other ic
  assert.deepEqual(draws,[[tile,0,0,48,48,0,0,20,20],[atlas,96,0,48,48,0,0,20,20]]);
 });
 
-test('Ember keeps its generated art and furnace icon without the cast atlas',async t=>{
+test('Ember keeps its generated art and furnace icon without cast or equipment atlases',async t=>{
  const {mocks}=setup(t);
  t.mock.method(console,'warn',()=>{});
- mocks.image=async src=>{if(['art','evolved','casts'].includes(src))throw Error('offline');};
+ mocks.image=async src=>{if(['art','evolved','casts','equipment'].includes(src))throw Error('offline');};
  const bank=await preloadCoreMedia(urls);
  const gem=bank.art.get('ember');
  assert.equal(gem.mini.width,24*32);
@@ -369,10 +392,10 @@ test('Ember keeps its generated art and furnace icon without the cast atlas',asy
 });
 
 
-test('Luminous Feather keeps the same icon and animated flight without a signature sheet',async t=>{
+test('Luminous Feather keeps its icon and animated flight without signature or equipment sheets',async t=>{
  const {mocks}=setup(t);
  t.mock.method(console,'warn',()=>{});
- mocks.image=async src=>{if(src==='signatures')throw Error('offline');};
+ mocks.image=async src=>{if(src==='signatures'||src==='equipment')throw Error('offline');};
  const media=await preloadCoreMedia(urls);
  assert.deepEqual([...media.signatures.keys()],['remielle']);
  const sig=media.signatures.get('remielle');
