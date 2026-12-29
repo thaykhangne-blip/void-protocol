@@ -76,7 +76,7 @@ export function reflowArena(oldWidth,oldHeight,width,height,groups,maze,player){
 }
 
 const activeStates = new Set([
- 'playing', 'portal', 'portalDepart', 'portalTransition', 'roomTransition', 'collapse', 'levelupIntro'
+ 'playing', 'portal', 'station', 'portalDepart', 'portalTransition', 'roomTransition', 'collapse', 'levelupIntro'
 ]);
 
 export function shouldSimulate(state, roomTransition, cinematic) {

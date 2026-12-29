@@ -27,6 +27,11 @@ function reflowRoom(oldWidth,oldHeight){
   bullets,lasers,lightningArcs,skillMissiles,skillFx,signatures.pool,combatVisuals.sparks,ultFx,featherTraps,elementalSummons,natureDrones,
   companionCombatState.projectiles,particles,damageTexts,dashTrails,xpDrops,stars
  ],activeMaze,player);
+ if(station){
+  layoutStation(station,W,H);
+  movement.course=null;
+  station.hover=null;
+ }
  if(portals.length){
   layoutRoutes(portals,W,H,player?.routeFork?.side??1);
   movement.course=null;hoveredPortal=selectedPortal=null;

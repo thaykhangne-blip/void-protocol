@@ -53,6 +53,17 @@ test('every core ability and evolution has a distinct tile shared with its perk 
  assert.equal(abilityIcon('unknown',0,'?'),'?');
 });
 
+test('Aether caches four live evolution poses for the selector and Codex',()=>{
+ let frames=0;
+ const g=new Proxy({globalAlpha:1,drawImage:()=>frames++},{get:(obj,key)=>obj[key]??(()=>{})});
+ const tile={getContext:()=>g,toDataURL:()=>'data:image/png;base64,tier'+frames};
+ const preview={ownerDocument:{createElement:()=>tile},width:2048,height:128};
+ const {evolutionIcon,perkIcon}=createIconSet({art:new Map([['nova',{preview}]])});
+ for(let i=0;i<4;i++)assert.ok(evolutionIcon('nova',i).includes('tier'+(i+1)));
+ assert.equal(perkIcon('','AETHER: BLACK SUN AFTERSHOCK'),evolutionIcon('nova',3));
+ assert.equal(frames,4);
+});
+
 test('the page preloads combat sprites and audio without fetching obsolete core tiles', async () => {
  const read = path => readFile(new URL('../'+path, import.meta.url));
  const html = (await read('index.html')).toString();

@@ -1,4 +1,3 @@
-window.portalInteractionActive=false;
 // CAMPAIGN MODULE
 // Source fragment consumed by scripts/build.js. Do not import directly.
 
@@ -83,10 +82,8 @@ function start(resumeSavedRun=false){
  endUltimateCinematic();
  roomTransition=portalTransition=null;
  selectedPortal=hoveredPortal=null;
- window.portalInteractionActive=false;
+ station=null;
  collapseTimer=collapseAge=0;
- shopStock=null;
- shopPurchased=[];
  const unshownDelivery=!survival&&currentWorld>=0&&(saveData.pendingVoidWeaponRewards||[])[0];if(unshownDelivery){showVoidWeaponDelivery(unshownDelivery,()=>start(resumeSavedRun));return;}
  // Release the world-selection preview as soon as gameplay starts; previews are procedural canvas effects, not reusable run assets.
  hoveredWorldPreview=null;
@@ -275,7 +272,6 @@ function spawnMiniBoss(){
  if(hardModeActive()){miniBoss.hp=Math.round(miniBoss.hp*1.65);miniBoss.maxHp=miniBoss.hp;miniBoss.damage*=1.35;miniBoss.speed*=1.12;}enemies.push(miniBoss);}
 
 function finishPortalRoom(){
- window.portalInteractionActive=false;
  if(roomTransition||portalTransition)return;
  if(survival){if(player.routeFork)commitRoute();return;}
  roomTransition={phase:'out',elapsed:0,fadeOut:.22,fadeIn:.38,callback:finishPortalRoomNow};
@@ -284,7 +280,6 @@ function finishPortalRoom(){
 
 function finishPortalRoomNow(){
  if(player.routeFork)commitRoute();
- window.portalInteractionActive=false;
  if(player&&(player.repairMatrix||0)>0){const restored=Math.min(Math.max(0,player.maxHp-player.hp),8*Math.min(3,player.repairMatrix));if(restored>0){player.hp+=restored;recordCombatMetric('healingReceived',restored);damageTexts.push({x:player.x+rand(-4,4),y:player.y-player.r-10,vx:0,vy:-34,life:1.05,max:1.05,text:'+'+Math.round(restored)+' HP',color:'#83ffc5',crit:false});burst(player.x,player.y,'#83ffc5',5);}}cleared++;if(currentWorld>=0){saveData.campaignCheckpoint={world:currentWorld,room:Math.min(world().rooms,room+1),cleared:cleared,updatedAt:Date.now()};saveData.lastWorld=currentWorld;persist()}if(room>=world().rooms){saveData.bestRooms[currentWorld]=Math.max(saveData.bestRooms[currentWorld]||0,world().rooms);saveData.campaignCheckpoint=null;persist();completeWorld();return}room++;enterRoom();saveRunCheckpoint();state='playing';hideModal();last=performance.now();updateUI()}
 
 function continueAfterRoomClear(){
@@ -347,10 +342,11 @@ function showPortals(){
 function beginCoreCollapse(){if(state!=='playing')return;clearFxType='singularity';clearAuralisRoomEffects();clearFlashRoomEffects();clearNatureRoomEffects();state='collapse';sfx('clear');collapseTimer=2.45;collapseAge=0;pendingPortalReveal=false;const coreShardReward=blackHole?.isFinalBoss?160:blackHole?.elite?30:18;addShards(coreShardReward);notify(blackHole?.isFinalBoss?`FINAL BOSS DEFEATED · +${coreShardReward} VOID SHARDS`:`SINGULARITY DESTROYED · +${coreShardReward} VOID SHARDS`);for(const orb of xpDrops){orb.life=999;orb.corePull=true;}addEnergy(25);if(blackHole?.elite)kills++;bullets=[];enemyShots=[];supernovaBurst(blackHole.x,blackHole.y,blackHole.r||34,blackHole.hollowSun?'#e2d17c':blackHole.isFinalBoss?'#ff79b8':'#bd92ff',!!blackHole.isFinalBoss);notify('SINGULARITY COLLAPSE IMMINENT');}
 
 function beginPortalTransition(portal){
- if(state!=='portal'||portalTransition||roomTransition||!portal)return;
+ if(!['portal','station'].includes(state)||portalTransition||roomTransition||!portal)return;
+ const pilot=portal.exit?station.pilot:player;
  movement.clear();
  drill?.record('portal');
- portalTransition={route:portal,elapsed:0,startX:player.x,startY:player.y,
+ portalTransition={route:portal,elapsed:0,startX:pilot.x,startY:pilot.y,
   duration:reducedMotion.matches ? .06 : .44,travelDuration:reducedMotion.matches ? .06 : .3};
  state='portalTransition';sfx('portal');
 }

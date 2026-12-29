@@ -9,6 +9,7 @@ export function layoutRoutes(gates,width,height,side){
   g.y=height*.5+side*height*(i===mid ? .237 : .16);
   g.r=radius;
   g.side=side;
+  g.opening??=-i*.105;
  }
 }
 
@@ -18,7 +19,7 @@ export function routeHit(g,x,y){
 }
 
 const tau=Math.PI*2;
-function orbit(ctx,x,y,r,color,time,active,icon,drawIcon){
+export function orbit(ctx,x,y,r,color,time,active,icon,drawIcon){
  ctx.save();
  ctx.translate(x,y);
  const glow=ctx.createRadialGradient(0,0,0,0,0,r*1.65);
@@ -59,11 +60,30 @@ function orbit(ctx,x,y,r,color,time,active,icon,drawIcon){
 
 // Text floats outside the approach path. The same labels remain legible
 // over a bright planet or over a frozen Survival fleet.
-function caption(ctx,str,x,y,size,ink,max,font='Signal'){
+export function caption(ctx,str,x,y,size,ink,max,font='Signal'){
  ctx.font=Math.round(size)+'px '+font;
  ctx.lineJoin='round';ctx.lineWidth=Math.max(3,size*.23);
  ctx.strokeStyle='#020915e6';ctx.strokeText(str,x,y,max);
  ctx.fillStyle=ink;ctx.fillText(str,x,y,max);
+}
+
+// A dim point gathers into a full ring. Text follows once the opening
+// is large enough to read as a destination. Flight shares this timer.
+const smooth=t=>{const x=Math.max(0,Math.min(1,t));return x*x*(3-2*x);};
+export function portalBloom(ctx,gate,reduced){
+ const t=Math.max(0,gate.opening??1);
+ ctx.globalAlpha*=smooth(t*1.8);
+ if(!reduced&&t<1){
+  const {x,y,color,r}=gate;
+  const size=.055+.945*(1-(1-t)**3);
+  const light=r*1.9*Math.sin(Math.PI*t);
+  ctx.save();ctx.translate(x,y);
+  const flash=ctx.createLinearGradient(-r*2,0,r*2,0);
+  flash.addColorStop(0,color+'00');flash.addColorStop(.5,'#ffffff');flash.addColorStop(1,color+'00');
+  ctx.fillStyle=flash;ctx.fillRect(-light,-1,2*light,2);ctx.restore();
+  ctx.translate(x,y);ctx.scale(size,size);ctx.translate(-x,-y);
+ }
+ return reduced?t:smooth((t-.36)/.6);
 }
 
 export function drawRoutePortals(ctx,w,h,gates,active,player,info,time,drawIcon){
@@ -73,7 +93,7 @@ export function drawRoutePortals(ctx,w,h,gates,active,player,info,time,drawIcon)
  ctx.save();
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowBlur=0;
  if(info.endless){
-  ctx.fillStyle='#03091e66';ctx.fillRect(0,0,w,h);
+  ctx.save();ctx.globalAlpha=smooth(gates[0].opening);ctx.fillStyle='#03091e66';ctx.fillRect(0,0,w,h);ctx.restore();
  }
  if(course&&!warp){
   const point=course.gate||course;
@@ -91,6 +111,8 @@ export function drawRoutePortals(ctx,w,h,gates,active,player,info,time,drawIcon)
   const {x,y,r,color,side}=g;
   ctx.save();
   if(!focus)ctx.globalAlpha=1-warp;
+  ctx.save();
+  const labelOpacity=portalBloom(ctx,g,info.reduced);
   // Small inward streams and a dark center give each vortex depth.
   const glow=ctx.createRadialGradient(x,y,0,x,y,r*2.1);
   glow.addColorStop(0,color+'65');glow.addColorStop(.6,color+'22');glow.addColorStop(1,color+'00');
@@ -106,16 +128,18 @@ export function drawRoutePortals(ctx,w,h,gates,active,player,info,time,drawIcon)
    ctx.restore();
   }
   orbit(ctx,x,y,r*(1+(focus ? .06+warp*.44 : 0)),color,time+i*1.7,focus,g.icon,drawIcon);
+  ctx.restore();
   const max=Math.min(w*(gates.length===2 ? .36 : .292),378);
   const line=y+side*(r*1.43+12*scale);
   const detail=g.service?'Then '+g.destination:g.bonus?
    (g.risk?'SURGE':'DIRECT')+'  +'+(g.bonus+g.contract)+' shards':g.desc;
-  ctx.globalAlpha*=1-warp;
+  ctx.globalAlpha*=(1-warp)*labelOpacity;
   caption(ctx,g.label,x,side<0?line-23*scale:line,19*scale,focus?white:color,max,'Relay');
   caption(ctx,detail,x,side<0?line:line+23*scale,18*scale,focus?color:white,max);
   ctx.restore();
  }
  if(fork&&!warp){
+  ctx.globalAlpha=smooth(gates[0].opening);
   let y=fork.side<0?h-48*scale:35*scale;
   if(Math.abs(player.y-y-12*scale)<52*scale)y+=fork.side*96*scale;
   const limit=Math.min(w*.78,760);

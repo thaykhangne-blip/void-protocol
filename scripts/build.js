@@ -27,6 +27,7 @@ const fragments = [
   'src/ui/survivalMenu.js',
   'src/systems/campaign.js',
   'src/systems/routeRun.js',
+  'src/systems/stationRun.js',
   'src/ui/loadout.js',
   'src/systems/progression.js',
   'src/ui/menus.js',

@@ -11,13 +11,13 @@ import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './systems/orbitalScenery.js?v=6';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=5';
-import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=4';
-import {createIconSet} from './ui/icons.js?v=19';
+import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=5';
+import {createIconSet} from './ui/icons.js?v=20';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=3';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=5';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
 import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=30';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=18';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=19';
 import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=16';
 import {drawPrismAllies} from './systems/prismFx.js?v=7';
 import {buildFleetArt,flashHull,paleHull} from './systems/enemyArt.js?v=3';
@@ -29,7 +29,7 @@ import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=21';
-import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
+import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=5';
 import { worlds, tutorialWorld, terminus, restoreCampaign } from './data/worlds.js?v=5';
 import { cores, elements } from './data/cores.js?v=4';
 import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=6';
@@ -45,7 +45,8 @@ import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectil
 import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=7';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=3';
 import {routeChoices,routeTier,threatNames,campaignRules} from './systems/routes.js?v=1';
-import {layoutRoutes,drawRoutePortals,routeHit} from './systems/routeArt.js?v=2';
+import {layoutStation,drawStation,stationDockAt,nearDock} from './systems/stationArt.js?v=1';
+import {layoutRoutes,drawRoutePortals,routeHit} from './systems/routeArt.js?v=3';
 import {survivalKey,waveSeconds,shopSeconds,waveAt,clockText,survivalScore,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './systems/survival.js?v=8';
 import {drawSurvivalEvent,drawBossWarning} from './systems/survivalArt.js?v=4';
@@ -116,12 +117,24 @@ const audio=createGameAudio({
 const {sfx,playCoreSound}=audio;
 const movement=createMovement();
 const camera={x:0,y:0};
+let station=null;
 let selectedPortal=null,hoveredPortal=null;
-let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,shopStock=null,shopPurchased=[],ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
+let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
 const GAME_VERSION="0.7.3";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
+    "title": "Station flight and Aether",
+    "changes": [
+      "Fly around the Market, Forge, Repair Gate, Relic Lab, Perk Exchange and Anomaly in Campaign and Survival. Approach a terminal, press E or tap it, then fly out through the exit.",
+      "Watch portals grow into active rings in sequence. Reduced motion uses a short fade.",
+      "Aether now evolves through layers of lensed light, orbital streams and a Black Sun aftershock. The same art appears on the level icons.",
+      "Signature shards are hidden by default on every core. Enable **Signature Shard** in Settings to see the orbit. Equipment effects still apply."
+    ]
+  },
   {
     "version": "0.7.3",
     "date": "2026-12-29",
@@ -210,17 +223,6 @@ const PATCH_NOTES = [
       "Nature now carries a luminous sprout inside a pear-cut emerald. Folded leaves sway around it, gold buds catch the light and a dewdrop hangs beneath the stone.",
       "Each evolution grows the vines. The buds open into ivory flowers at level 15, and a second pair blooms at level 20.",
       "Core selection, combat and Prism’s miniature Nature share the new animation. Reduced motion keeps the leaves and gem still."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Core abilities and signature weapons",
-    "changes": [
-      "Snowstorm deals damage every second for 8 seconds. Stillpoint grants its own critical damage bonus and its splinters critically hit for 55% ATK.",
-      "Prism Paradox grants its critical damage bonus once. Aether’s Gravitational Resonance slows by 20% for 1.2 seconds.",
-      "Crimson’s Red Harvest, Sanguine Reservoir and Last Rites now increase damage, protection and shield gains as described. Blood Dividend reaches its listed maximum at full HP.",
-      "Prism Flight speeds up Auralis’s feathers. Void Burst now damages the Singularity, and Last Light, First Dawn boosts Void Burst. Prism Echo and Daybreak Chorus apply their full strike bonuses."
     ]
   }
 ];
@@ -454,7 +456,7 @@ function triggerChainAttack(source,damage){let from=source;const hit=new Set([so
 
 
 
-const SAVE_KEY='void_orb_save_v1';let saveData={unlockedWorlds:1,totalRuns:0,bestRooms:worlds.map(()=>0),hardModeByWorld:{},uiScale:1,lastWorld:0,coreCurrency:0,coreUpgrades:{},voidWeaponInventory:{},equippedVoidWeapons:{},voidWeaponClaims:[],pendingVoidWeaponRewards:[],storyProgress:{seenScenes:[],recoveredFiles:[]}};try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const parsed=JSON.parse(raw);saveData={...saveData,...parsed};saveData.coreCurrency=Math.max(0,Number(saveData.coreCurrency)||0);saveData.coreUpgrades=saveData.coreUpgrades&&typeof saveData.coreUpgrades==='object'?saveData.coreUpgrades:{};restoreCampaign(saveData);saveData.hardModeByWorld=saveData.hardModeByWorld&&typeof saveData.hardModeByWorld==='object'?saveData.hardModeByWorld:{}}}catch(e){}saveData=normalizeVoidWeaponSave(saveData);
+const SAVE_KEY='void_orb_save_v1';let saveData={unlockedWorlds:1,totalRuns:0,bestRooms:worlds.map(()=>0),hardModeByWorld:{},uiScale:1,showSignatureOrbit:false,lastWorld:0,coreCurrency:0,coreUpgrades:{},voidWeaponInventory:{},equippedVoidWeapons:{},voidWeaponClaims:[],pendingVoidWeaponRewards:[],storyProgress:{seenScenes:[],recoveredFiles:[]}};try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const parsed=JSON.parse(raw);saveData={...saveData,...parsed};saveData.coreCurrency=Math.max(0,Number(saveData.coreCurrency)||0);saveData.coreUpgrades=saveData.coreUpgrades&&typeof saveData.coreUpgrades==='object'?saveData.coreUpgrades:{};restoreCampaign(saveData);saveData.hardModeByWorld=saveData.hardModeByWorld&&typeof saveData.hardModeByWorld==='object'?saveData.hardModeByWorld:{}}}catch(e){}saveData=normalizeVoidWeaponSave(saveData);
 Object.assign(saveData,audioPreferences(saveData));
 if(saveData.attackMode!=='lmb')saveData.attackMode='auto';
 persist();try{const legacy=saveData.coreUpgrades||{};if(Object.values(legacy).some(v=>v&&typeof v==='object')){const shared={};for(const value of Object.values(legacy)){if(value&&typeof value==='object')for(const [key,rank] of Object.entries(value))shared[key]=Math.max(Number(shared[key])||0,Number(rank)||0)}for(const key of ['atk','crit','rate','hull','armor','speed'])if(Number.isFinite(Number(legacy[key])))shared[key]=Math.max(Number(shared[key])||0,Number(legacy[key])||0);saveData.coreUpgrades=shared;localStorage.setItem(SAVE_KEY,JSON.stringify(saveData))}}catch(e){}saveData.storyProgress=saveData.storyProgress&&typeof saveData.storyProgress==='object'?saveData.storyProgress:{seenScenes:[],recoveredFiles:[]};saveData.storyProgress.seenScenes=Array.isArray(saveData.storyProgress.seenScenes)?saveData.storyProgress.seenScenes:[];saveData.storyProgress.recoveredFiles=Array.isArray(saveData.storyProgress.recoveredFiles)?saveData.storyProgress.recoveredFiles:[];const DEV_MODE_PASSWORD_SHA256='4a1c5ba9bab4ffbd545fc0e59e31ffa673a1c7dd06e6bccccc432245d922ba14';let developerMode=false;const CORE_UNLOCK_REQUIREMENTS={remielle:{worldIndex:2,label:'WORLD 3'},nature:{worldIndex:0,label:'WORLD 1'},elemental:{worldIndex:1,label:'WORLD 2'},vengeance:{worldIndex:2,label:'WORLD 3'},nova:{worldIndex:2,label:'WORLD 3'}};let currentWorld=Math.max(0,Math.min(worlds.length-1,saveData.lastWorld||0)),settingsReturn='paused',pausedPageNodes=null,pausedOverlayVisible=false,pausedModalClassName='';
@@ -1648,6 +1650,7 @@ function resumeSurvivalMarks(clock){
 }
 
 function leaveSurvival(){
+ station=null;
  endUltimateCinematic();
  returnBuildPanelHome();
  pausedPageNodes=null;pendingCoreSkill=false;
@@ -1994,7 +1997,6 @@ function renderFieldMarket(playing){
 }
 
 
-window.portalInteractionActive=false;
 // CAMPAIGN MODULE
 // Source fragment consumed by scripts/build.js. Do not import directly.
 
@@ -2079,10 +2081,8 @@ function start(resumeSavedRun=false){
  endUltimateCinematic();
  roomTransition=portalTransition=null;
  selectedPortal=hoveredPortal=null;
- window.portalInteractionActive=false;
+ station=null;
  collapseTimer=collapseAge=0;
- shopStock=null;
- shopPurchased=[];
  const unshownDelivery=!survival&&currentWorld>=0&&(saveData.pendingVoidWeaponRewards||[])[0];if(unshownDelivery){showVoidWeaponDelivery(unshownDelivery,()=>start(resumeSavedRun));return;}
  // Release the world-selection preview as soon as gameplay starts; previews are procedural canvas effects, not reusable run assets.
  hoveredWorldPreview=null;
@@ -2271,7 +2271,6 @@ function spawnMiniBoss(){
  if(hardModeActive()){miniBoss.hp=Math.round(miniBoss.hp*1.65);miniBoss.maxHp=miniBoss.hp;miniBoss.damage*=1.35;miniBoss.speed*=1.12;}enemies.push(miniBoss);}
 
 function finishPortalRoom(){
- window.portalInteractionActive=false;
  if(roomTransition||portalTransition)return;
  if(survival){if(player.routeFork)commitRoute();return;}
  roomTransition={phase:'out',elapsed:0,fadeOut:.22,fadeIn:.38,callback:finishPortalRoomNow};
@@ -2280,7 +2279,6 @@ function finishPortalRoom(){
 
 function finishPortalRoomNow(){
  if(player.routeFork)commitRoute();
- window.portalInteractionActive=false;
  if(player&&(player.repairMatrix||0)>0){const restored=Math.min(Math.max(0,player.maxHp-player.hp),8*Math.min(3,player.repairMatrix));if(restored>0){player.hp+=restored;recordCombatMetric('healingReceived',restored);damageTexts.push({x:player.x+rand(-4,4),y:player.y-player.r-10,vx:0,vy:-34,life:1.05,max:1.05,text:'+'+Math.round(restored)+' HP',color:'#83ffc5',crit:false});burst(player.x,player.y,'#83ffc5',5);}}cleared++;if(currentWorld>=0){saveData.campaignCheckpoint={world:currentWorld,room:Math.min(world().rooms,room+1),cleared:cleared,updatedAt:Date.now()};saveData.lastWorld=currentWorld;persist()}if(room>=world().rooms){saveData.bestRooms[currentWorld]=Math.max(saveData.bestRooms[currentWorld]||0,world().rooms);saveData.campaignCheckpoint=null;persist();completeWorld();return}room++;enterRoom();saveRunCheckpoint();state='playing';hideModal();last=performance.now();updateUI()}
 
 function continueAfterRoomClear(){
@@ -2343,10 +2341,11 @@ function showPortals(){
 function beginCoreCollapse(){if(state!=='playing')return;clearFxType='singularity';clearAuralisRoomEffects();clearFlashRoomEffects();clearNatureRoomEffects();state='collapse';sfx('clear');collapseTimer=2.45;collapseAge=0;pendingPortalReveal=false;const coreShardReward=blackHole?.isFinalBoss?160:blackHole?.elite?30:18;addShards(coreShardReward);notify(blackHole?.isFinalBoss?`FINAL BOSS DEFEATED · +${coreShardReward} VOID SHARDS`:`SINGULARITY DESTROYED · +${coreShardReward} VOID SHARDS`);for(const orb of xpDrops){orb.life=999;orb.corePull=true;}addEnergy(25);if(blackHole?.elite)kills++;bullets=[];enemyShots=[];supernovaBurst(blackHole.x,blackHole.y,blackHole.r||34,blackHole.hollowSun?'#e2d17c':blackHole.isFinalBoss?'#ff79b8':'#bd92ff',!!blackHole.isFinalBoss);notify('SINGULARITY COLLAPSE IMMINENT');}
 
 function beginPortalTransition(portal){
- if(state!=='portal'||portalTransition||roomTransition||!portal)return;
+ if(!['portal','station'].includes(state)||portalTransition||roomTransition||!portal)return;
+ const pilot=portal.exit?station.pilot:player;
  movement.clear();
  drill?.record('portal');
- portalTransition={route:portal,elapsed:0,startX:player.x,startY:player.y,
+ portalTransition={route:portal,elapsed:0,startX:pilot.x,startY:pilot.y,
   duration:reducedMotion.matches ? .06 : .44,travelDuration:reducedMotion.matches ? .06 : .3};
  state='portalTransition';sfx('portal');
 }
@@ -2394,7 +2393,6 @@ function restoreRouteFork(){
   else finishPortalRoom();
   return;
  }
- window.portalInteractionActive=false;
  state='portal';
  portals=fork.gates.map(gate=>({...gate,type:'route'}));
  fork.side??=player.y>=H/2?-1:1;
@@ -2407,7 +2405,7 @@ function restoreRouteFork(){
 }
 
 function updatePortalFlight(dt){
- const entered=flyToPortal(player,movement,portals,W,H,dt);
+ const entered=flyToPortal(player,movement,portals,W,H,dt,reducedMotion.matches);
  if(entered){beginPortalTransition(entered);return;}
  selectedPortal=movement.course?.gate||hoveredPortal||null;
  if(!selectedPortal){
@@ -2423,51 +2421,27 @@ function updateRouteTransition(dt){
  const tr=portalTransition;
  tr.elapsed+=dt;
  const t=Math.min(1,tr.elapsed/tr.travelDuration),ease=t*t*(3-2*t);
- player.x=tr.startX+(tr.route.x-tr.startX)*ease;
- player.y=tr.startY+(tr.route.y-tr.startY)*ease;
+ const pilot=tr.route.exit?station.pilot:player;
+ pilot.x=tr.startX+(tr.route.x-tr.startX)*ease;
+ pilot.y=tr.startY+(tr.route.y-tr.startY)*ease;
  if(tr.elapsed<tr.duration)return;
  portalTransition=null;
  if(drill){portals=[];finishTraining();return;}
  const fork=player.routeFork;
- fork.choice=tr.route.lane;
+ if(tr.route.exit)station=null;
+ else fork.choice=tr.route.lane;
  c.setAttribute('aria-label',arenaLabel);
  selectedPortal=hoveredPortal=null;
  portals=[];
  if(tr.route.service){
   if(tr.route.service==='shop')shopVisits++;
-  saveRunCheckpoint();
   visitRouteStop(fork);
+  saveRunCheckpoint();
  }else{
   finishPortalRoom();
   // Flight already faded to black. Start the next room without flashing
   // the empty sector between the portal and the room fade.
   if(roomTransition)roomTransition.elapsed=roomTransition.fadeOut;
- }
-}
-
-function visitRouteStop(fork){
- const gate=fork.gates[fork.choice];
- c.setAttribute('aria-label',arenaLabel);
- portals=[];state='shop';
- window.portalInteractionActive=true;
- switch(gate.service){
-  case 'shop':
-   shopStock=null;
-   shopPurchased=fork.purchased??=[];
-   showShop();return;
-  case 'forge':showVoidForge();return;
-  case 'upgrade':chooseUpgrade();return;
-  case 'exchange':{
-   const offer=createGeneralPerks().find(p=>perkAvailable(p)&&!build.includes(p.title));
-   if(offer){showPerkExchange(offer);return;}
-   showModal('PERK EXCHANGE','NO NEW PERKS','All available perks are owned.',
-    [{glyph:'→',title:'CONTINUE',action:finishPortalRoom}]);return;
-  }
-  case 'event':showAnomaly();return;
-  case 'heal':
-   showModal('REPAIR GATE','HULL REPAIR','Next sector · '+gate.destination,
-    [{glyph:'✚',color:gate.color,title:'REPAIR AND CONTINUE',desc:'Restore 40% of maximum hull.',
-     action:()=>{restoreHull(Math.ceil(player.maxHp*.4));finishPortalRoom();}}]);return;
  }
 }
 
@@ -2500,6 +2474,181 @@ function tickRoomHazard(dt){
   damagePlayer((8+room*.65+currentWorld*2)*(hardModeActive()?1.35:1));
   burst(player.x,player.y,'#ff8166',12);
  });
+}
+
+
+// Station flight uses a separate set of coordinates, so the live Survival
+// fleet, its projectiles and the pilot's arrival point stay together.
+function stationInventory(fork,service){
+ switch(service){
+  case 'shop':
+   return marketItems().map(item=>{
+    const rank=item.rank?.()||0;
+    const maxRank=typeof item.maxRank==='function'?item.maxRank():item.maxRank;
+    return {...item,rank,maxRank,price:marketCost(item.cost,rank),use:item.buy,verb:'BUY',
+     used:fork.purchased?.includes(item.id),maxed:rank>=maxRank};
+   });
+  case 'forge':
+   return forgeOptions().map(item=>({...item,price:item.cost,use:item.apply,verb:'UPGRADE',
+    used:fork.forged?.includes(item.id)}));
+  case 'exchange':{
+   const pool=createGeneralPerks().filter(perkAvailable);
+   const offer=fork.trade?pool.find(p=>p.title===fork.trade):pool.find(p=>!build.includes(p.title));
+   if(!offer||fork.claimed)return [];
+   fork.trade=offer.title;
+   return [...new Set(build)].filter(Boolean).map(name=>({
+    title:name,icon:'exchange',verb:'TRADE',desc:'Receive '+offer.title+'  ·  '+offer.desc,
+    use:()=>{
+     build.splice(build.indexOf(name),1);
+     syncCoreRelics(player,build);
+     grantPerk(build,offer);
+    }
+   }));
+  }
+  case 'upgrade':
+   return chooseUpgrade(fork).map(p=>({...p,rank:p.rank?.(),verb:'INSTALL',use:()=>grantPerk(build,p)}));
+  case 'event':
+   return [
+    {title:'VOID SHARDS',icon:'shards',desc:'Collect 35 Void Shards.',verb:'COLLECT',use:()=>addShards(35)},
+    {title:'ULTIMATE ENERGY',icon:'lightning',desc:'Gain 55 ultimate energy.',verb:'CHARGE',use:()=>addEnergy(55)}
+   ];
+  case 'heal':
+   return [{title:'REPAIR ARRAY',icon:'repair',desc:'Restore 40% of maximum hull.',verb:'REPAIR',
+    use:()=>restoreHull(Math.ceil(player.maxHp*.4))}];
+ }
+}
+
+function visitRouteStop(fork){
+ const gate=fork.gates[fork.choice];
+ const bay=fork.bay??={u:.5,v:.698,page:0};
+ const items=stationInventory(fork,gate.service);
+ station={gate,bay,items,pilot:{r:player.r,speed:player.speed},
+  exit:{exit:true,icon:'launch',color:'#79f5fc',opening:0},age:0,feedback:null,hover:null};
+ portals=[];selectedPortal=hoveredPortal=null;
+ movement.clear(true);
+ state='station';last=performance.now();
+ layoutStation(station,W,H);
+ stationAnnouncement();
+ hideModal();updateUI();
+}
+
+function stationAnnouncement(){
+ const {gate,docks,pageCount,bay}=station;
+ const names=docks.map(d=>d.title+(d.price?' '+d.price+' shards':'')).join(', ');
+ c.setAttribute('aria-label',gate.label+'. Fly with WASD. Press E near a dock to interact. '+
+  (pageCount>1?'Q and R rotate stock. Bay '+(bay.page+1)+' of '+pageCount+'. ':'')+
+  names+'. Fly through the top portal to enter '+gate.destination+'.');
+}
+
+function cycleStation(step){
+ if(station.pageCount<2||state!=='station')return;
+ const {bay,pageCount}=station;
+ bay.page=(bay.page+step+pageCount)%pageCount;
+ station.hover=station.confirm=station.feedback=null;
+ movement.course=null;
+ layoutStation(station,W,H);
+ stationAnnouncement();sfx('ui');
+}
+
+function dockStatus(dock){
+ if(dock.cycle)return '';
+ if(player.routeFork.claimed)return 'CLAIMED';
+ if(dock.used)return dock.verb==='BUY'?'SOLD':'UPGRADED';
+ if(dock.maxed)return 'MAX RANK';
+ if((dock.id==='repair'||dock.verb==='REPAIR')&&!canBuyRepair())return 'FULL HULL';
+ if(dock.verb==='CHARGE'&&energy>=100)return 'FULL ENERGY';
+ if(dock.price>shards)return 'NEED '+(dock.price-shards)+' MORE SHARDS';
+ return '';
+}
+
+function interactStation(dock){
+ if(state!=='station'||!dock||nearDock(station)!==dock)return;
+ if(dock.cycle){cycleStation(1);return;}
+ const blocked=dockStatus(dock);
+ if(blocked){
+  station.feedback={text:blocked,until:station.age+1.25};
+  return;
+ }
+ const fork=player.routeFork;
+ if(dock.verb==='TRADE'&&station.confirm!==dock){
+  station.confirm=dock;station.feedback=null;sfx('ui');return;
+ }
+ const service=station.gate.service;
+ if(service==='shop'||service==='forge'){
+  const list=service==='shop'?'purchased':'forged';
+  (fork[list]??=[]).push(dock.id);
+  shards-=dock.price;
+  dock.used=true;
+ }else{
+  // A lab, anomaly, repair or trade can be used only once per visit.
+  fork.claimed=dock.title;
+ }
+ dock.use();
+ if(dock.used&&dock.maxRank)dock.rank++;
+ station.confirm=null;
+ station.feedback={text:service==='exchange'?'RECEIVED  '+fork.trade:
+  (service==='forge'?'UPGRADED  ':service==='shop'?'PURCHASED  ':'ACTIVATED  ')+dock.title,
+  until:station.age+1.6,dock};
+ sfx('level');updateUI();saveRunCheckpoint();
+}
+
+function updateStation(dt){
+ const s=station;
+ s.age+=dt;
+ const entered=flyToPortal(s.pilot,movement,[s.exit],W,H,dt,reducedMotion.matches);
+ s.pilot.y=Math.max(H*.085,Math.min(H*.79,s.pilot.y));
+ s.bay.u=s.pilot.x/W;s.bay.v=s.pilot.y/H;
+ const near=nearDock(s);
+ if(s.confirm!==near)s.confirm=null;
+ if(s.feedback?.until<=s.age)s.feedback=null;
+ if(entered)beginPortalTransition(entered);
+}
+
+function aimStation(point,id,press){
+ const dock=stationDockAt(station,point);
+ if(press&&dock&&!dock.exit&&nearDock(station)===dock){
+  interactStation(dock);
+  return;
+ }
+ if(dock?.exit){
+  movement.course={gate:dock,id};
+ }else if(dock){
+  // Approach the near side so the core doesn't cover the merchandise.
+  const direction=dock.x<W/2?1:-1;
+  const x=dock.x===W/2?dock.x:dock.x+direction*dock.r*1.86;
+  movement.course={x,y:dock.y+(x===dock.x?-dock.r*1.86:0),id};
+ }else movement.course={...point,y:Math.max(H*.085,Math.min(H*.79,point.y)),id};
+}
+
+function renderStation(){
+ const s=station,p=s.pilot;
+ const reduced=reducedMotion.matches;
+ const warp=portalTransition?Math.min(1,portalTransition.elapsed/portalTransition.duration):0;
+ const time=reduced?0:combatVisuals.time;
+ ctx.save();
+ ctx.fillStyle='#040a1a';ctx.fillRect(0,0,W,H);
+ scenery.draw(ctx,W,H,survival?'survival':world().id,p.x-W/2,p.y-H/2,time,reduced);
+ drawSectorSky(ctx,W,H,world(),stars,p.x-W/2,p.y-H/2,time);
+ drawStation(ctx,W,H,s,{shards,energy:Math.floor(energy),hp:Math.ceil(player.hp),maxHp:Math.ceil(player.maxHp),
+  time,reduced,warp,touch:touchPrompts.matches,course:movement.course,claimed:player.routeFork.claimed},
+  drawIcon,dockStatus);
+ const tier=evolutionTier(core.id,player);
+ const art=(tier>=3&&coreMedia.evolved?.get(core.id))||coreMedia.art?.get(core.id);
+ const radius=Math.min(25,Math.min(W,H)*.036)+tier;
+ const sprite=combatStrip(art,radius*2*c.width/W);
+ ctx.save();ctx.translate(p.x,p.y);
+ ctx.scale(1-warp*.92,1-warp*.92);
+ if(saveData.showSignatureOrbit===true){
+  ctx.save();ctx.translate(-player.x,-player.y);
+  signatures.orbit(ctx,player,core.id,drawIcon,tier);ctx.restore();
+ }
+ drawCrest(ctx,core.id,tier,radius,time);
+ if(sprite)combatVisuals.drawBody(ctx,sprite,core,radius,false);
+ else{ctx.fillStyle=core.color;ctx.beginPath();ctx.arc(0,0,radius*.7,0,Math.PI*2);ctx.fill();}
+ ctx.restore();
+ ctx.globalAlpha=Math.max(0,1-s.age/(reduced ? .12 : .46),warp**3);
+ ctx.fillStyle='#020715';ctx.fillRect(0,0,W,H);
+ ctx.restore();
 }
 
 
@@ -4020,6 +4169,7 @@ function showFlightManual(returnState='paused'){
   ['rapid','Dash','Space','Surge in your last direction.'],
   ['fire','Core skill','E','Build energy with your skill. The cyan mark left of your HP bar shows when it’s ready.','skill'],
   ['sun','Ultimate','Q','Spend 100 energy when the gold mark lights up on the right.','ultimate'],
+  ['shop','Stations','E','Fly near a terminal and press E or tap it to interact. Q / R rotates stock.'],
   ['void','Portals','WASD','Fly into a gate. Click, tap or drag to steer.'],
   ['attack','Room stats','T','Check damage and healing.'],
   ['settings','Pause','Esc / P','Resume or inspect your build.']
@@ -4037,7 +4187,7 @@ function hideModal(){
 
 function onEnd(e){if(e.target!==overlay||e.animationName!=='uiOverlayOut')return;overlay.removeEventListener('animationend',onEnd);finish()});setTimeout(()=>{if(overlay.classList.contains('closing'))finish()},320)}
 
-function pauseGame(){movement.clear();if(state==='paused'){restorePausedPage();return;}if(player&&core&&['playing','portal'].includes(state))saveRunCheckpoint();const nonPausable=['start','worldselect','settings','dead','menu','codex','storyarchive','cutscene','worldcomplete'];if(!player||nonPausable.includes(state))return;pausedFrom=state;const overlay=$('overlay'),modal=$('modal');pausedOverlayVisible=!overlay.classList.contains('hidden')&&!overlay.classList.contains('closing');pausedModalClassName=modal.className;pausedPageNodes=pausedOverlayVisible?Array.from(modal.childNodes):null;state='paused';showPauseMenu()}
+function pauseGame(){movement.clear();if(state==='paused'){restorePausedPage();return;}if(player&&core&&['playing','portal','station'].includes(state))saveRunCheckpoint();const nonPausable=['start','worldselect','settings','dead','menu','codex','storyarchive','cutscene','worldcomplete'];if(!player||nonPausable.includes(state))return;pausedFrom=state;const overlay=$('overlay'),modal=$('modal');pausedOverlayVisible=!overlay.classList.contains('hidden')&&!overlay.classList.contains('closing');pausedModalClassName=modal.className;pausedPageNodes=pausedOverlayVisible?Array.from(modal.childNodes):null;state='paused';showPauseMenu()}
 
 function restorePausedPage(){returnBuildPanelHome();state=pausedFrom;const overlay=$('overlay'),modal=$('modal');if(pausedOverlayVisible&&pausedPageNodes){modal.replaceChildren(...pausedPageNodes);modal.className=pausedModalClassName;overlay.classList.remove('hidden')}else hideModal();pausedPageNodes=null;pausedOverlayVisible=false;pausedModalClassName='';last=performance.now();if(pendingCoreSkill){pendingCoreSkill=false;if(state==='playing')useCoreSkill();}}
 
@@ -4069,6 +4219,7 @@ function showSettings(returnState='paused'){
  renderDeck(menuHeading('VOID PROTOCOL','SETTINGS','settings','settingsBack',returnState==='paused'?'pause menu':'main menu'),`
  <div class="settings-grid"><section><h3>DISPLAY &amp; AUDIO</h3>
  <div class="setting-row ui-scale-row"><div style="flex:1;min-width:0"><b>UI SIZE</b><input id="uiScale" aria-label="UI size" type="range" min="80" max="150" step="10" value="${Math.round(saveData.uiScale*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="uiScaleValue">${Math.round(saveData.uiScale*100)}%</b></div>
+ <div class="setting-row"><div><b>SIGNATURE SHARD</b><br><span>Show the equipped shard orbiting your core</span></div><button class="btn" id="shardToggle" aria-label="Show orbiting signature shard" aria-pressed="${saveData.showSignatureOrbit===true}">${saveData.showSignatureOrbit===true?'ON':'OFF'}</button></div>
  <div class="setting-row"><div><b>BACKGROUND MUSIC</b></div><button class="btn" id="musicToggle" aria-label="Background music" aria-pressed="${musicEnabled}">${musicEnabled?'ON':'OFF'}</button></div>
  <div class="setting-row"><div style="flex:1"><b>MUSIC VOLUME</b><input id="musicVolume" aria-label="Music volume" type="range" min="0" max="100" value="${Math.round(musicVolume*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="musicVolumeValue">${Math.round(musicVolume*100)}%</b></div>
  <div class="setting-row"><div><b>SOUND EFFECTS</b></div><button class="btn" id="sfxToggle" aria-label="Sound effects" aria-pressed="${sfxEnabled}">${sfxEnabled?'ON':'OFF'}</button></div>
@@ -4109,6 +4260,14 @@ function showSettings(returnState='paused'){
   };
  }
  updateAttackMode();
+ const shardToggle=$('shardToggle');
+ shardToggle.onclick=()=>{
+  const visible=saveData.showSignatureOrbit!==true;
+  saveData.showSignatureOrbit=visible;
+  shardToggle.setAttribute('aria-pressed',String(visible));
+  shardToggle.textContent=visible?'ON':'OFF';
+  persist();sfx('ui');
+ };
  function saveAudio(){
   persist();
   audio.activate();
@@ -4140,84 +4299,6 @@ function showSettings(returnState='paused'){
  $('settingsBack').onclick=()=>{if(returnState==='paused'){state='paused';showPauseMenu()}else if(returnState==='start'){showMainMenu()}else{state='playing';hideModal()}};
 }
 
-function perkExchangeInfo(name){
- const key=String(name||'').toUpperCase();
- const titleKey=normalizeRelicLabel(key);
- const match=PERKCODEXDATA.find(([title])=>title===titleKey);
- if(match)return {desc:match[2],rare:PERK_RARITY[match[0]]==='rare'};
- const general=createGeneralPerks().find(p=>key===p.title.toUpperCase()||key.startsWith(p.title.toUpperCase()+' '));
- if(general)return {desc:general.desc,rare:false};
- const standard={
- 'OVERCHARGED PHOTONS':'ATK +2.2.',
- 'PREDICTIVE TARGETING':'Crit Chance +5%.',
- 'REACTIVE PLATING':'+18 Max HP and restore 18 HP.',
- 'ACCELERATED CYCLE':'ATK Speed +15%.',
- 'KINETIC DRIVE':'Movement Speed +10%; ATK Speed +8%.',
- 'ULTIMATE MASTERY':'Ultimate damage +18% per mastery rank.',
- 'PIERCING PHOTONS':'Shots pierce one additional enemy.',
- 'VOID SIPHON':'Kills restore 2 HP per rank, at most once every 0.5s.',
- 'SIDE CANNONS':'Adds two side weapons per attack; rank 2 increases the total to four.',
- 'MISSILE SALVO':'Launches homing missiles automatically. Higher ranks reduce the launch interval.',
- 'RICOCHET CIRCUIT':'Attacks bounce to nearby enemies for 65% damage; ranks add bounces.',
- 'CHAIN LIGHTNING':'Hits chain to nearby enemies for 55% damage; ranks add targets.',
- 'CRITICAL PAYLOAD':'Crit Damage multiplier +25%.',
- 'SALVAGE PROTOCOL':'Gain +1 Void Shard per enemy kill.',
- 'CAPACITOR KILLCHAIN':'Gain +2 ultimate energy whenever you defeat an enemy.',
- 'MAGNETAR FIELD':'Collect XP shards from 45 pixels farther away.',
- 'PULSE REACTOR':'Releases a damaging pulse every 2.25 seconds; ranks increase range and damage.',
- 'LIGHT FIELD':'Damages nearby enemies every 0.3 seconds; ranks increase size and damage.',
- 'TEMPORAL COMPRESSION':'Ability cooldowns reduced by 10% per rank.',
- 'CORE SKILL MASTERY':'Upgrades your core E skill, improving its power or duration and reducing cooldown.',
- 'GLASS CANNON':'ATK +3.5, but Max HP -12.'
- };
- if(standard[key])return {desc:standard[key],rare:false};
- const rare=/^(EMBER:|FROST:|AETHER:|FLASH:|NATURE:|PRISM:|AURALIS:|PRISM FLIGHT:)/i.test(name)||/SPECTRUM MASTERY|INFERNAL CONFLUX|ABSOLUTE AEGIS|SUPERNOVA GUIDANCE|DAYBREAK CHORUS|WORLDTREE PROTOCOL|EVERGREEN COVENANT/i.test(name);
- const exclusive=[
-  [/CINDER MARK/,'Burning enemies take 18% more damage from your attacks.'],
-  [/SHATTER PROTOCOL/,'Deal 25% more damage to frozen enemies and 10% more damage to chilled enemies.'],
-  [/PRISM ECHO/,'Aether shard damage +15%; every fifth attack fires an empowered echo shard.'],
-  [/SPECTRUM MASTERY/,'All four elemental damage types +15%; elemental ultimate damage +10%.'],
-  [/STORM CIRCUIT/,'Adds one chain jump and +15% chain damage per rank.'],
-  [/STATIC OVERLOAD/,'Stunned enemies take 10% more damage. Static Shock heals 3 HP per enemy hit.'],
-  [/CAPACITOR CASCADE/,'Critical primary hits empower chain damage and add a chain jump per rank.'],
-  [/THUNDER GOD/,'Thunderfield strikes 30% faster and deals 20% more damage.'],
-  [/NERVOUS SYSTEM/,'Static Shock stuns last 25% longer; stunned enemies take 10% more damage.'],
-  [/PYRE CASCADE/,'Burn potency +15% per rank.'],
-  [/PRISMATIC OVERDRIVE/,'ATK +1.2 and ATK Speed +8% per rank.'],
-  [/CUBIC OVERLOAD/,'Elemental cube damage +10% and cube size +6% per rank.'],
-  [/CHAIN REACTION/,'Lightning chains hit one additional enemy and deal +15% chain damage per rank.'],
-  [/FROST LATTICE/,'Frost hits add one chill stack and freeze requires fewer stacks per rank.'],
-  [/AETHER SWARM/,'Nature cube salvos gain one homing seed missile and +5% missile damage per rank.'],
-  [/BURNING CONSTELLATION/,'Fire burn damage +20% per rank.'],
-  [/INFERNAL CONFLUX/,'Ring of Fire damage +22%, burn DPS +4, and radius +8 per rank.'],
-  [/ABSOLUTE AEGIS/,'Crystal Ascendancy gains 0.7s duration and 8 px frost field range per rank.'],
-  [/SUPERNOVA GUIDANCE/,'Homing Missiles launch two additional missiles and deal +18% damage per rank.'],
-  [/DAYBREAK CHORUS/,'Prism Flight strikes deal +22% damage and Daybreak Waltz lasts +0.7 seconds per rank.'],
-  [/WORLDTREE PROTOCOL/,'Verdant Overdrive lasts 3s longer and attack drones deal 20% more damage per rank.'],
-  [/EVERGREEN COVENANT/,'Each living drone grants +6% damage and 4% damage reduction.'],
-  [/SWIFT CURRENT/,'Prism Flight strikes 12% faster per rank.'],
-  [/LASTING RADIANCE/,'Daybreak Waltz lasts 0.8 seconds longer per rank.'],
-  [/MULTIPLICITY/,'Each Prism Flight pulse launches one additional strike per rank, up to four strikes.']
- ];
- const matched=exclusive.find(([pattern])=>pattern.test(name));
- if(matched)return {desc:matched[1],rare};
- return {desc:rare?'Core-exclusive upgrade. The effect is already active on your core.':'Previously acquired upgrade. Its effect is already active on your core.',rare};
-}
-
-function showPerkExchange(offer){
- const owned=(build||[]).map((name,index)=>({name,index,...perkExchangeInfo(name)})).filter(x=>x.name);
- if(!owned.length){showModal('PERK EXCHANGE','NO PERKS TO EXCHANGE','Collect a perk before trading.',[{glyph:'↩',color:'#72f6ff',title:'LEAVE EXCHANGE',action:finishPortalRoom}]);return}
- $('overlay').classList.remove('hidden','closing');const m=$('modal');m.className='modal trade-modal';
- let selectedIndex=null;
- const render=()=>{
-  renderDeck(menuHeading('PERK EXCHANGE','TRADE A PERK','exchange'),`<div class="exchange-grid" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px;align-items:stretch"><section style="border:1px solid #334565;background:#0c1425;border-radius:6px;padding:12px;min-width:0"><div style="font-size:10px;letter-spacing:1.5px;color:#9aabc8;margin-bottom:10px">YOUR PERKS · SELECT ONE</div><div style="display:grid;gap:7px;max-height:300px;overflow-y:auto">${owned.map(x=>`<button type="button" data-perk-index="${x.index}" class="choice" style="width:100%;border-color:${selectedIndex===x.index?'#72f6ff':'#334565'};background:${selectedIndex===x.index?'#153044':'#111a2d'}"><b style="margin:0 0 4px;color:${x.rare?'#d5a5ff':'#e5eefc'}">${perkIcon(x.glyph||'✦',x.name,core?.id)} ${x.rare?'RARE / EXCLUSIVE · ':''}${x.name}</b><small style="display:block;white-space:normal;line-height:1.4;margin-top:5px;color:#aebdd6">${x.desc}</small><small style="display:block;margin-top:5px;color:${selectedIndex===x.index?'#72f6ff':'#8498b8'}">${selectedIndex===x.index?'SELECTED FOR EXCHANGE':'SELECT TO TRADE'}</small></button>`).join('')}</div></section><section style="border:1px solid ${offer.color||'#d2a0ff'};background:linear-gradient(145deg,#201b35,#101a2a);border-radius:6px;padding:14px;min-width:0"><div style="font-size:10px;letter-spacing:1.5px;color:#c7a9ff;margin-bottom:12px">FIXED OFFER · NO REFRESH</div><div style="font-size:28px;color:${offer.color||'#d2a0ff'}">${perkIcon(offer.glyph||'✦',offer.title)}</div><h3 style="font-size:13px;color:${offer.color||'#d2a0ff'};margin:8px 0">${offer.title}</h3><p style="font-size:11px;line-height:1.5;color:#a9b8d2;margin:0">${offer.desc||'A general perk.'}</p><div style="font-size:10px;color:#ffe38a;margin-top:14px">THIS OFFER IS PREDETERMINED</div></section></div><div class="menu-actions" style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" id="declineExchange">DECLINE</button><button class="btn primary" id="acceptExchange" ${selectedIndex===null?'disabled':''}>EXCHANGE SELECTED PERK</button></div>`);
-  m.querySelectorAll('[data-perk-index]').forEach(btn=>btn.onclick=()=>{selectedIndex=Number(btn.dataset.perkIndex);render()});
-  m.querySelector('#declineExchange').onclick=finishPortalRoom;
-  m.querySelector('#acceptExchange').onclick=()=>{if(selectedIndex===null)return;const idx=build.findIndex((name,i)=>i===selectedIndex);if(idx<0)return;build.splice(idx,1);syncCoreRelics(player,build);grantPerk(build,offer);updateUI();finishPortalRoom()};
- };
- render();
-}
-
 function forgeOptions(){
  const owned=[];
  const add=(id,title,glyph,color,rank,maxRank,cost,desc,apply)=>{if(rank>0&&rank<maxRank&&perkAvailable({title}))owned.push({id,title,glyph,color,rank,maxRank,cost:cost+rank*20,desc,apply})};
@@ -4237,24 +4318,6 @@ function forgeOptions(){
  add('critical','CRITICAL PAYLOAD','✹','#ffe875',perkRank('CRITICAL PAYLOAD'),7,35,'Crit Damage multiplier +25%.',()=>{player.critDamage=(player.critDamage||1.8)+.25;build.push('Critical Payload')});
  add('salvage','SALVAGE PROTOCOL','⬡','#ffe38a',player.shardBonus||0,5,30,'Gain additional Void Shards from enemy kills.',()=>{player.shardBonus=(player.shardBonus||0)+1;build.push('Salvage Protocol')});
  return owned;
-}
-
-function showVoidForge(){
- state='forge';$('overlay').classList.remove('hidden','closing');const m=$('modal');m.className='modal trade-modal';
- const owned=forgeOptions();
- const upgradedThisVisit=new Set(player.routeFork?.forged);
- const render=()=>{const current=owned.filter(o=>o.rank<o.maxRank);renderDeck(menuHeading('VOID FORGE','UPGRADE PERKS','forge'),`<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0;color:#ffe38a;font-weight:700"><span>${icon('shards','⬡')} ${shards} VOID SHARDS</span><span>${current.length} AVAILABLE UPGRADES</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;max-height:min(52vh,430px);overflow:auto;padding:2px">${current.map(o=>{const used=upgradedThisVisit.has(o.id);return `<button type="button" data-forge-id="${o.id}" class="choice forge-choice" ${used?'disabled':''} style="--forge-accent:${o.color};text-align:left;border-color:${o.color};min-width:0;${used?'opacity:.48;cursor:not-allowed':''}"><b style="color:${o.color};display:block;margin-bottom:5px">${perkIcon(o.glyph,o.title)} ${o.title}</b><small style="display:block;color:#aebdd6;white-space:normal;line-height:1.4">${o.desc}</small><small style="display:block;margin-top:7px;color:#ffe38a">${used?'UPGRADED THIS VISIT':`RANK ${o.rank}/${o.maxRank} → ${o.rank+1}/${o.maxRank} · ${icon('shards','⬡')} ${o.cost}`}</small></button>`}).join('')||'<div style="grid-column:1/-1;padding:20px;color:#aebdd6;text-align:center">No perks available to upgrade.</div>'}</div><div class="menu-actions" style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn" id="forgeLeave">CONTINUE</button></div>`);
- m.querySelectorAll('[data-forge-id]').forEach(btn=>btn.onclick=()=>{const o=current.find(x=>x.id===btn.dataset.forgeId);if(!o||upgradedThisVisit.has(o.id))return;if(shards<o.cost){notify(shards<o?.cost?'NOT ENOUGH VOID SHARDS':'UPGRADE UNAVAILABLE');return}shards-=o.cost;o.apply();upgradedThisVisit.add(o.id);if(player.routeFork){player.routeFork.forged=[...upgradedThisVisit];saveRunCheckpoint();}updateUI();notify(o.title+' UPGRADED');render()});
- m.querySelector('#forgeLeave').onclick=finishPortalRoom;
- };
- render();
-}
-
-function showAnomaly(){
- showModal('UNCHARTED ANOMALY','DIVERT THE SIGNAL','Choose one before entering the next sector.',[
-  {title:'VOID SHARDS',glyph:'⬡',color:'#ffe38a',desc:'Collect 35 Void Shards.',action:()=>{addShards(35);finishPortalRoom();}},
-  {title:'ULTIMATE ENERGY',glyph:'ϟ',color:'#c29aff',desc:'Gain 55 ultimate energy.',action:()=>{addEnergy(55);finishPortalRoom();}}
- ]);
 }
 
 function buildCount(label){return build.filter(x=>x.toUpperCase().includes(label.toUpperCase())).length}
@@ -4347,14 +4410,17 @@ function perkRankMarkup(){
 
 function marketCost(baseCost,rank=0){const progression=survival?1+.025*(survival.wave-1):1.2+Math.max(0,room-1)*.01+Math.max(0,currentWorld)*.08;return Math.ceil((baseCost+rank*15)*progression)}
 
-function showShop(){state='shop';let items=[
+function marketItems(){
+ const items=[
  {id:'repair',title:'HP REPAIR',glyph:'✚',color:'#83ffc5',cost:20,desc:'Restore 35 HP.',buy:()=>{restoreHull(35)}},
  {id:'damage',title:'DENSE PHOTONS',glyph:'✦',color:'#ffe38a',cost:35,rank:()=>marketRank('damage'),maxRank:5,desc:'ATK +2.',buy:()=>{player.damage+=2;build.push('Market: Dense photons')}},
  {id:'rate',title:'RAPID PULSAR',glyph:'»',color:'#72f6ff',cost:30,rank:()=>marketRank('rate'),maxRank:5,desc:'ATK Speed +18%.',buy:()=>{boostAttackRate(player,1.18);build.push('Market: Rapid pulsar')}},
  {id:'hull',title:'REINFORCED SHELL',glyph:'⬡',color:'#83ffc5',cost:30,rank:()=>marketRank('hull'),maxRank:5,desc:'Max HP +20 and heal 20.',buy:()=>{player.maxHp+=20;restoreHull(20);build.push('Market: Reinforced shell')}},
  {id:'resonance',title:'AURALIS: CORE RESONANCE',glyph:'☼',color:'#ff9ed8',cost:60,rank:()=>marketRank('resonance'),maxRank:5,desc:relicByTitle.get('AURALIS: CORE RESONANCE').desc,buy:()=>makeRunPerk(relicByTitle.get('AURALIS: CORE RESONANCE')).action()},
  {id:'sidecannons',title:'SIDE CANNONS',glyph:'⊣',color:'#72f6ff',cost:65,rank:()=>marketRank('sidecannons'),maxRank:2,desc:`RANK ${Math.min(2,(player.sideCannons||0)+1)}/2 · Adds two small, glowing companion stars per rank, matching your core color; rank 2 gives four stars.`,buy:()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')}},{id:'missilesalvo',title:'MISSILE SALVO',glyph:'➤',color:'#d2a0ff',cost:70,rank:()=>marketRank('missilesalvo'),maxRank:3,desc:'Automatically launch homing missiles every few seconds. Each rank increases frequency.',buy:()=>{player.autoMissiles=Math.min(3,(player.autoMissiles||0)+1);player.autoMissileTimer=Math.min(player.autoMissileTimer||4,1);build.push('Missile Salvo '+player.autoMissiles)}},{id:'ultimate',title:'ULTIMATE MASTERY',glyph:'✹',color:core?.color||'#c29aff',cost:55,rank:()=>ultLevel,maxRank:5,desc:`Rank ${ultLevel}/5 · Ultimate damage +18% per rank.`,buy:()=>{ultLevel=getUltimateMasteryRank(ultLevel+1);build.push('Ultimate Mastery '+ultLevel)}},{id:'pierce',title:'PIERCING PHOTONS',glyph:'↠',color:'#72f6ff',cost:45,rank:()=>marketRank('pierce'),maxRank:4,desc:'Shots pierce one additional enemy.',buy:()=>{player.pierce=Math.min(4,(player.pierce||0)+1);build.push('Piercing Photons')}},{id:'siphon',title:'VOID SIPHON',glyph:'♥',color:'#ff79b8',cost:45,rank:()=>marketRank('siphon'),maxRank:5,desc:'Kills restore 2 HP per rank, at most once every 0.5s.',buy:()=>{player.lifeSiphon=(player.lifeSiphon||0)+2;build.push('Void Siphon')}},{id:'ricochet',title:'RICOCHET CIRCUIT',glyph:'↗',color:'#72f6ff',cost:65,rank:()=>marketRank('ricochet'),maxRank:3,desc:'Attacks bounce to nearby enemies for 65% damage. Each rank adds a bounce (max 3).',buy:()=>{player.ricochet=Math.min(3,(player.ricochet||0)+1);build.push('Ricochet Circuit')}},{id:'chain',title:'CHAIN LIGHTNING',glyph:'ϟ',color:'#ffe875',cost:65,rank:()=>marketRank('chain'),maxRank:3,desc:'Hits chain to nearby enemies for 55% damage. Each rank adds a target (max 3).',buy:()=>{player.chainLightning=Math.min(3,(player.chainLightning||0)+1);build.push('Chain Lightning')}},{id:'critpayload',title:'CRITICAL PAYLOAD',glyph:'✹',color:'#ffe38a',cost:55,rank:()=>marketRank('critpayload'),maxRank:7,desc:'Crit Damage multiplier +25%.',buy:()=>{player.critDamage=perkStat(player.critDamage,.25,3.5);build.push('Critical Payload')}},{id:'salvage',title:'SALVAGE PROTOCOL',glyph:'⬡',color:'#ffe38a',cost:50,rank:()=>marketRank('salvage'),maxRank:5,desc:'Gain +1 Void Shard per enemy kill.',buy:()=>{player.shardBonus=(player.shardBonus||0)+1;build.push('Salvage Protocol')}},{id:'capacitor',title:'CAPACITOR KILLCHAIN',glyph:'ϟ',color:'#c29aff',cost:55,rank:()=>marketRank('capacitor'),maxRank:5,desc:'Gain +2 extra energy per enemy kill.',buy:()=>{player.energyOnKill=(player.energyOnKill||0)+2;build.push('Capacitor Killchain')}},{id:'magnetar',title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',cost:45,rank:()=>marketRank('magnetar'),maxRank:5,desc:'XP pickup range +45.',buy:()=>{player.magnet=(player.magnet||55)+45;build.push('Magnetar Field')}},{id:'pulse',title:'PULSE REACTOR',glyph:'✺',color:'#72f6ff',cost:70,rank:()=>marketRank('pulse'),maxRank:8,desc:'Every 2.25s, release a damaging pulse (90px radius, 38% attack damage). Higher ranks increase range and damage.',buy:()=>{player.pulseAura=Math.min(170,(player.pulseAura||0)+24);player.pulseTimer=Math.min(player.pulseTimer||2.25,1);build.push('Pulse Reactor')}},{id:'lightfield',title:'LIGHT FIELD',glyph:'☼',color:'#fff0a8',cost:65,rank:()=>player.lightField||0,maxRank:3,desc:'A luminous aura deals strong elementless damage every 0.30 seconds to nearby enemies. Higher ranks increase radius and damage.',buy:()=>{player.lightField=Math.min(3,(player.lightField||0)+1);player.lightFieldTimer=0;build.push('Light Field '+player.lightField)}},{id:'cooldown',title:'TEMPORAL COMPRESSION',glyph:'◷',color:'#9deaff',cost:55,rank:()=>marketRank('cooldown'),maxRank:3,desc:'Reduce core-skill, dash, and homing-missile cooldowns by 10% per rank.',buy:()=>{player.cooldownReduction=Math.min(3,(player.cooldownReduction||0)+1);build.push('Temporal Compression '+player.cooldownReduction)}},{id:'glass',title:'GLASS CANNON',glyph:'⚔',color:'#ff5a36',cost:45,rank:()=>marketRank('glass'),maxRank:3,desc:'ATK +35%, Max HP -12.',buy:()=>{player.damage*=1.35;player.maxHp=Math.max(30,player.maxHp-12);player.hp=Math.min(player.hp,player.maxHp);build.push('Glass Cannon')}
- }];if(!shopStock){const eligibleItems=items.filter(it=>perkAvailable(it));shopStock=eligibleItems;}items=shopStock;$('overlay').classList.remove('hidden','closing');if(core?.id==='flash')items=items.filter(it=>it.id!=='chain');let m=$('modal');m.className='modal trade-modal';renderDeck(menuHeading(survival?'WAVE '+(survival.wave+1):'ROOM '+(room+1),'VOID MARKET','shop'),`<p><span style="color:#ffe38a;font-size:15px">${icon('shards','⬡')}</span> <b style="color:#ffe38a">${shards}</b> VOID SHARDS · One of each item per visit.</p><div class="choices">${items.map((it,i)=>{const rank=it.rank?it.rank():0,cost=marketCost(it.cost,rank),bought=(shopPurchased||[]).includes(it.id),maxRank=typeof it.maxRank==='function'?it.maxRank():it.maxRank,maxed=maxRank!==undefined&&rank>=maxRank,disabled=bought||maxed||shards<cost;const rankText=it.rank?(maxed?`MAX RANK ${rank}`:`RANK ${rank} → ${rank+1}`):'ONE-TIME ITEM';return `<button class="choice ${it.rarity==='rare'?'rare-choice':''}" data-item="${i}" ${disabled?'disabled':''} style="opacity:${disabled?.48:1}"><span class="orb" style="color:${it.color}">${bought?'✓':perkIcon(it.glyph,it.title)}</span><span><b>${it.title} · ${cost} ${icon('shards','⬡')}</b><small>${rankText}${bought?' · PURCHASED THIS VISIT':''}${maxed?' · MAXED OUT':''}</small><small>${it.desc}</small></span></button>`}).join('')}</div><div class="menu-actions"><button class="btn" id="leaveShop">LEAVE MARKET →</button></div>`);m.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>{let it=items[Number(b.dataset.item)],rank=it.rank?it.rank():0,cost=marketCost(it.cost,rank);const maxRank=typeof it.maxRank==='function'?it.maxRank():it.maxRank;if((shopPurchased||[]).includes(it.id)||(maxRank!==undefined&&rank>=maxRank)||shards<cost)return;shards-=cost;it.buy();shopPurchased=shopPurchased||[];shopPurchased.push(it.id);saveRunCheckpoint();notify(`${it.title} PURCHASED`);updateUI();showShop()});$('leaveShop').onclick=finishPortalRoom;updateUI()}
+ }];
+ return items.filter(it=>perkAvailable(it)&&!(core?.id==='flash'&&it.id==='chain'));
+}
 
 // Use the same exclusive pool and effects in both reward paths. Room
 // rewards retain their stronger variants of the three basic stat cards.
@@ -4373,15 +4439,10 @@ function roomPerks(){
  return options;
 }
 
-function chooseUpgrade(){
- state='upgrade';
- const pool=roomPerks(),fork=player.routeFork;
- const picks=fork?.offers?fork.offers.map(title=>pool.find(p=>p.title===title)).filter(Boolean):randomPerks(pool,3);
- if(fork&&!fork.offers){fork.offers=picks.map(p=>p.title);saveRunCheckpoint();}
- if(!picks.length){notify('ALL PERKS MAXED · CONTINUING');finishPortalRoom();return;}
- showModal('RELIC LAB','CHOOSE AN UPGRADE','',picks.map(o=>({...o,action:()=>{
-  grantPerk(build,o);updateUI();finishPortalRoom();
- }})));
+function chooseUpgrade(fork){
+ const pool=roomPerks();
+ fork.offers??=randomPerks(pool,3).map(p=>p.title);
+ return fork.offers.map(title=>pool.find(p=>p.title===title)).filter(Boolean);
 }
 
 
@@ -4819,13 +4880,17 @@ function drawFlightSky(wc,x,y,time){
 function draw(){
  if(state!=='worldselect')paintChart=null;
  const overPortal=state==='portal'&&!!hoveredPortal;
- const cursor=arenaCursor(state,overPortal,saveData.attackMode==='lmb');
+ const cursor=state==='station'?(station.hover?'pointer':'crosshair'):arenaCursor(state,overPortal,saveData.attackMode==='lmb');
  if(c.style.cursor!==cursor)c.style.cursor=cursor;
  ctx.clearRect(0,0,W,H);
  if(state==='start'||state==='patchNotes'||state==='survivalMenu'||(state==='worldselect'&&hoveredWorldPreview===null)){drawMenuCinematicBackground();return;}
  if(state==='worldloading'){const w=world();ctx.fillStyle='#050711';ctx.fillRect(0,0,W,H);ctx.save();ctx.globalAlpha=.14;ctx.fillStyle=w.secondary;ctx.fillRect(0,0,W,H);ctx.restore();ctx.save();ctx.globalAlpha=.22;drawCinematicWorldBackdrop(w);ctx.restore();for(const s of stars){ctx.globalAlpha=s.a*(.75+.25*Math.sin(performance.now()/800+s.p));ctx.fillStyle=s.s===1?'#a9c4ee':w.accent;ctx.fillRect(Math.floor(s.x),Math.floor(s.y),s.s,s.s)}ctx.globalAlpha=1;return;}
  if(state==='worldselect'){
   paintChart(hoveredWorldPreview,sunTexture(),performance.now()*.001,reducedMotion.matches,uiScale);
+  return;
+ }
+ if(station&&(state==='station'||portalTransition?.route?.exit||state==='paused'&&pausedFrom==='station')){
+  renderStation();
   return;
  }
  const briefing=state==='cutscene';
@@ -5148,7 +5213,7 @@ for(const e of enemies){if(e.hp>0&&e.flashLinkedUntil>0){ctx.beginPath();ctx.arc
 if(portals.length&&['portal','portalTransition','paused'].includes(state)){
  const fork=player.routeFork;
  drawRoutePortals(ctx,W,H,portals,portalTransition?.route||selectedPortal,player,{
-  fork,endless:!!survival,shards,touch:touchPrompts.matches,
+  fork,endless:!!survival,shards,touch:touchPrompts.matches,reduced:reducedMotion.matches,
   threat:fork?threatNames[routeTier(fork.step,!!survival)]:'',
   course:movement.course,warp:portalTransition?portalTransition.elapsed/portalTransition.duration:0
  },reducedMotion.matches?0:combatVisuals.time,drawIcon);
@@ -5176,7 +5241,7 @@ const visualRadius=sun?drawSunFace(ctx,abilitySprites.get('nova'),sun,combatVisu
 const playerArt=(tier>=3&&coreMedia.evolved?.get(core?.id))||coreMedia.art?.get(core?.id);
 const playerSprite=combatStrip(playerArt,bodyRadius*2*CORE_ART_SCALE*c.width/W);
 if(!playerSprite&&player&&core?.id==='elemental'&&state==='playing'){const t=performance.now()*.001;ctx.save();ctx.translate(player.x,player.y);ctx.scale(CORE_ART_SCALE,CORE_ART_SCALE);ctx.globalAlpha=.8;const prismColors=['#ff754f','#69eaff','#ffe66d','#70ed8b'];for(let i=0;i<4;i++){const a=t*.65+i*Math.PI/2,r=player.r+7;ctx.save();ctx.rotate(a);ctx.translate(r,0);ctx.rotate(Math.PI/4);ctx.fillStyle=prismColors[i];ctx.fillRect(-2,-2,4,4);ctx.restore();}ctx.strokeStyle='#ffb9ed';ctx.globalAlpha=.45;ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,player.r+4,0,Math.PI*2);ctx.stroke();ctx.restore();}if(player&&core){
-signatures.orbit(ctx,player,core.id,drawIcon,tier);
+if(saveData.showSignatureOrbit===true)signatures.orbit(ctx,player,core.id,drawIcon,tier);
 if(state==='playing'){
  const manual=saveData.attackMode==='lmb';
  const pointer=manual?movement.cursor:null;
@@ -5293,7 +5358,7 @@ for(const fx of skillFx){
   combatVisuals.streak(ctx,id,x,y,tx,ty,fade);
  }else if(fx.type==='vineLeaf'){ctx.save();ctx.globalAlpha=Math.min(1,fx.life/fx.max);ctx.translate(fx.x,fx.y);ctx.rotate(performance.now()*.006);ctx.fillStyle='#70e58a';ctx.shadowColor='#70e58a';ctx.shadowBlur=7;ctx.beginPath();ctx.ellipse(0,0,3,7,.6,0,Math.PI*2);ctx.fill();ctx.restore();}}
 // Side Cannons are represented visually as small companion stars matching the selected core.
-if(player&&core&&(player.sideCannons||0)>0&&['playing','paused','portal','collapse','levelup','upgrade','shop'].includes(state)){
+if(player&&core&&(player.sideCannons||0)>0&&['playing','paused','portal','collapse','levelup','upgrade'].includes(state)){
  ctx.save();
  const count=Math.min(4,Math.max(2,(player.sideCannons||0)*2));
  const color=core.color||({ember:'#ff9c65',frost:'#8cecff',nova:'#fff0a6',remielle:'#ff9ed8',nature:'#70e58a',flash:'#ffe875',elemental:'#ff71cd',vengeance:'#ff304f'}[core.id]||'#72f6ff');
@@ -5324,22 +5389,6 @@ if(roomTransition){
  const fade=roomTransition.phase==='out'?Math.min(1,roomTransition.elapsed/roomTransition.fadeOut):1-Math.min(1,roomTransition.elapsed/roomTransition.fadeIn);
  if(fade>0){ctx.save();ctx.globalAlpha=fade;ctx.fillStyle='#020207';ctx.fillRect(0,0,W,H);ctx.restore();}
 }
- // Portal interaction takes place inside the void: hide the arena and render drifting stars.
- if(window.portalInteractionActive===true){
-  ctx.save();ctx.globalAlpha=1;ctx.fillStyle='#020207';ctx.fillRect(0,0,W,H);
-  const tm=performance.now()*.001;
-  for(let i=0;i<110;i++){
-   const seed=i*127.1+311.7;
-   const x=((Math.sin(seed)*43758.5453)%1+1)%1*W;
-   const y=((Math.sin(seed*1.71)*24634.6345)%1+1)%1*H;
-   const twinkle=.25+.65*(.5+.5*Math.sin(tm*(1.1+(i%5)*.24)+i));
-   const drift=(tm*(3+(i%7)*1.5))%(H+12);
-   ctx.globalAlpha=twinkle;ctx.fillStyle=i%9===0?'#9beaff':'#e4e9ff';
-   ctx.beginPath();ctx.arc(x,(y+drift)%H, i%13===0?1.5:.65,0,Math.PI*2);ctx.fill();
-  }
-  ctx.restore();
- }
-
 }
 
 
@@ -5442,10 +5491,21 @@ function handleGameKey(e){
   }
   return;
  }
- if(!['playing','portal','shop','paused','collapse','levelup','upgrade','evolution','forge'].includes(state))return;
+ if(!['playing','portal','station','paused','collapse','levelup','upgrade','evolution'].includes(state))return;
  if(e.code==='Escape'||e.code==='KeyP'){
   e.preventDefault();
   if(!e.repeat)pauseGame();
+  return;
+ }
+ if(state==='station'){
+  if(!movementKey(e.code)&&!['KeyE','Enter','KeyQ','KeyR'].includes(e.code))return;
+  if(e.code==='Enter'&&target?.closest('button'))return;
+  e.preventDefault();
+  if(e.repeat)return;
+  station.hover=null;
+  if(movementKey(e.code))movement.key(e.code,true);
+  else if(e.code==='KeyQ'||e.code==='KeyR')cycleStation(e.code==='KeyQ'?-1:1);
+  else interactStation(nearDock(station));
   return;
  }
  if(state==='portal'){
@@ -5548,7 +5608,11 @@ function setupInputHandlers(){
  });
  c.style.touchAction='none';
  c.addEventListener('pointermove',e=>{
-  if(state==='portal'){
+  if(state==='station'){
+   const pt=point(e);
+   station.hover=stationDockAt(station,pt);
+   if(movement.course?.id===e.pointerId&&e.buttons)aimStation(pt,e.pointerId,false);
+  }else if(state==='portal'){
    hoveredPortal=portalAt(e);
    if(movement.course?.id===e.pointerId&&e.buttons)steerTo(e);
   }else if(state==='playing'&&saveData.attackMode==='lmb'&&e.pointerType==='mouse'){
@@ -5562,12 +5626,18 @@ function setupInputHandlers(){
  });
  c.addEventListener('pointerleave',e=>{
   hoveredPortal=null;
+  if(state==='station')station.hover=null;
   if(e.pointerType==='mouse')movement.cursor=null;
  });
  c.addEventListener('pointerdown',e=>{
   if(e.button!==0)return;
   c.focus({preventScroll:true});
-  if(state==='portal'){
+  if(state==='station'){
+   movement.clear();
+   station.hover=null;
+   aimStation(point(e),e.pointerId,true);
+   c.setPointerCapture(e.pointerId);
+  }else if(state==='portal'){
    movement.clear();
    steerTo(e);
    c.setPointerCapture(e.pointerId);
@@ -6078,7 +6148,7 @@ function renderHud(){
   hudDrill=drill;focusDrillControls();
   hudState = state;
   if(!playing)movement.clear();
-  c.tabIndex = playing || state==='portal' ? 0 : -1;
+  c.tabIndex = playing || state==='portal' || state==='station' ? 0 : -1;
   hud.radar.hidden=!playing;
   hud.bossStatus.hidden=true;
   hud.bossAlert.hidden=true;
@@ -6089,7 +6159,7 @@ function renderHud(){
   for(const button of [hud.ultimateHud,hud.skillHud,hud.dashHud]){
    button.style.display = playing?'grid':'none';
   }
-  hud.pauseBtn.style.display = ['playing','portal','collapse'].includes(state)?'inline-flex':'none';
+  hud.pauseBtn.style.display = ['playing','portal','station','collapse'].includes(state)?'inline-flex':'none';
   if(!playing){
    setCombatStatsOpen(false);
    hud.statusHud.style.display = 'none';
@@ -6165,6 +6235,7 @@ function resolveDefeatedEnemies(){
 }
 
 function update(dt){
+ if(state==='station'){updateStation(dt);return;}
  if(state==='portal'){updatePortalFlight(dt);return;}
  if(state==='portalTransition'&&portalTransition){updateRouteTransition(dt);return;}
 
@@ -6424,8 +6495,8 @@ function frame(t){
  last=t;
  const active=shouldSimulate(state,roomTransition,ultimateCinematic);
  if(active){
-  if(!player?.routeFork||state==='portal'||state==='portalTransition'){
-   combatVisuals.advance(dt,player,reducedMotion.matches);
+  if(!player?.routeFork||state==='portal'||state==='station'||state==='portalTransition'){
+   combatVisuals.advance(dt,station?.pilot||player,reducedMotion.matches);
    signatures.advance(dt);
   }
   update(dt);
@@ -6449,7 +6520,7 @@ function frame(t){
     const canvas=choosing?coreMedia.art.get(id)?.portrait:$('evolutionPreview');
     if(canvas?.isConnected){
      paintEvolution(canvas,coreMedia,id,choosing?portraitTier:Number(canvas.dataset.tier),t*.001,reducedMotion.matches);
-     if(choosing)signatures.portrait(canvas,id,saveData.equippedVoidWeapons?.[id],drawIcon,t*.001,reducedMotion.matches);
+     if(choosing&&saveData.showSignatureOrbit===true)signatures.portrait(canvas,id,saveData.equippedVoidWeapons?.[id],drawIcon,t*.001,reducedMotion.matches);
     }
    }
    portraitFrame=tick;
@@ -6497,6 +6568,11 @@ function reflowRoom(oldWidth,oldHeight){
   bullets,lasers,lightningArcs,skillMissiles,skillFx,signatures.pool,combatVisuals.sparks,ultFx,featherTraps,elementalSummons,natureDrones,
   companionCombatState.projectiles,particles,damageTexts,dashTrails,xpDrops,stars
  ],activeMaze,player);
+ if(station){
+  layoutStation(station,W,H);
+  movement.course=null;
+  station.hover=null;
+ }
  if(portals.length){
   layoutRoutes(portals,W,H,player?.routeFork?.side??1);
   movement.course=null;hoveredPortal=selectedPortal=null;

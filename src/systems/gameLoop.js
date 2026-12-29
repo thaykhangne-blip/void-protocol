@@ -45,6 +45,7 @@ function resolveDefeatedEnemies(){
 }
 
 function update(dt){
+ if(state==='station'){updateStation(dt);return;}
  if(state==='portal'){updatePortalFlight(dt);return;}
  if(state==='portalTransition'&&portalTransition){updateRouteTransition(dt);return;}
 
@@ -304,8 +305,8 @@ function frame(t){
  last=t;
  const active=shouldSimulate(state,roomTransition,ultimateCinematic);
  if(active){
-  if(!player?.routeFork||state==='portal'||state==='portalTransition'){
-   combatVisuals.advance(dt,player,reducedMotion.matches);
+  if(!player?.routeFork||state==='portal'||state==='station'||state==='portalTransition'){
+   combatVisuals.advance(dt,station?.pilot||player,reducedMotion.matches);
    signatures.advance(dt);
   }
   update(dt);
@@ -329,7 +330,7 @@ function frame(t){
     const canvas=choosing?coreMedia.art.get(id)?.portrait:$('evolutionPreview');
     if(canvas?.isConnected){
      paintEvolution(canvas,coreMedia,id,choosing?portraitTier:Number(canvas.dataset.tier),t*.001,reducedMotion.matches);
-     if(choosing)signatures.portrait(canvas,id,saveData.equippedVoidWeapons?.[id],drawIcon,t*.001,reducedMotion.matches);
+     if(choosing&&saveData.showSignatureOrbit===true)signatures.portrait(canvas,id,saveData.equippedVoidWeapons?.[id],drawIcon,t*.001,reducedMotion.matches);
     }
    }
    portraitFrame=tick;

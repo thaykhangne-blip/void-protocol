@@ -97,10 +97,21 @@ function handleGameKey(e){
   }
   return;
  }
- if(!['playing','portal','shop','paused','collapse','levelup','upgrade','evolution','forge'].includes(state))return;
+ if(!['playing','portal','station','paused','collapse','levelup','upgrade','evolution'].includes(state))return;
  if(e.code==='Escape'||e.code==='KeyP'){
   e.preventDefault();
   if(!e.repeat)pauseGame();
+  return;
+ }
+ if(state==='station'){
+  if(!movementKey(e.code)&&!['KeyE','Enter','KeyQ','KeyR'].includes(e.code))return;
+  if(e.code==='Enter'&&target?.closest('button'))return;
+  e.preventDefault();
+  if(e.repeat)return;
+  station.hover=null;
+  if(movementKey(e.code))movement.key(e.code,true);
+  else if(e.code==='KeyQ'||e.code==='KeyR')cycleStation(e.code==='KeyQ'?-1:1);
+  else interactStation(nearDock(station));
   return;
  }
  if(state==='portal'){
@@ -203,7 +214,11 @@ function setupInputHandlers(){
  });
  c.style.touchAction='none';
  c.addEventListener('pointermove',e=>{
-  if(state==='portal'){
+  if(state==='station'){
+   const pt=point(e);
+   station.hover=stationDockAt(station,pt);
+   if(movement.course?.id===e.pointerId&&e.buttons)aimStation(pt,e.pointerId,false);
+  }else if(state==='portal'){
    hoveredPortal=portalAt(e);
    if(movement.course?.id===e.pointerId&&e.buttons)steerTo(e);
   }else if(state==='playing'&&saveData.attackMode==='lmb'&&e.pointerType==='mouse'){
@@ -217,12 +232,18 @@ function setupInputHandlers(){
  });
  c.addEventListener('pointerleave',e=>{
   hoveredPortal=null;
+  if(state==='station')station.hover=null;
   if(e.pointerType==='mouse')movement.cursor=null;
  });
  c.addEventListener('pointerdown',e=>{
   if(e.button!==0)return;
   c.focus({preventScroll:true});
-  if(state==='portal'){
+  if(state==='station'){
+   movement.clear();
+   station.hover=null;
+   aimStation(point(e),e.pointerId,true);
+   c.setPointerCapture(e.pointerId);
+  }else if(state==='portal'){
    movement.clear();
    steerTo(e);
    c.setPointerCapture(e.pointerId);

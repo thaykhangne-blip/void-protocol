@@ -432,13 +432,17 @@ function drawFlightSky(wc,x,y,time){
 function draw(){
  if(state!=='worldselect')paintChart=null;
  const overPortal=state==='portal'&&!!hoveredPortal;
- const cursor=arenaCursor(state,overPortal,saveData.attackMode==='lmb');
+ const cursor=state==='station'?(station.hover?'pointer':'crosshair'):arenaCursor(state,overPortal,saveData.attackMode==='lmb');
  if(c.style.cursor!==cursor)c.style.cursor=cursor;
  ctx.clearRect(0,0,W,H);
  if(state==='start'||state==='patchNotes'||state==='survivalMenu'||(state==='worldselect'&&hoveredWorldPreview===null)){drawMenuCinematicBackground();return;}
  if(state==='worldloading'){const w=world();ctx.fillStyle='#050711';ctx.fillRect(0,0,W,H);ctx.save();ctx.globalAlpha=.14;ctx.fillStyle=w.secondary;ctx.fillRect(0,0,W,H);ctx.restore();ctx.save();ctx.globalAlpha=.22;drawCinematicWorldBackdrop(w);ctx.restore();for(const s of stars){ctx.globalAlpha=s.a*(.75+.25*Math.sin(performance.now()/800+s.p));ctx.fillStyle=s.s===1?'#a9c4ee':w.accent;ctx.fillRect(Math.floor(s.x),Math.floor(s.y),s.s,s.s)}ctx.globalAlpha=1;return;}
  if(state==='worldselect'){
   paintChart(hoveredWorldPreview,sunTexture(),performance.now()*.001,reducedMotion.matches,uiScale);
+  return;
+ }
+ if(station&&(state==='station'||portalTransition?.route?.exit||state==='paused'&&pausedFrom==='station')){
+  renderStation();
   return;
  }
  const briefing=state==='cutscene';
@@ -761,7 +765,7 @@ for(const e of enemies){if(e.hp>0&&e.flashLinkedUntil>0){ctx.beginPath();ctx.arc
 if(portals.length&&['portal','portalTransition','paused'].includes(state)){
  const fork=player.routeFork;
  drawRoutePortals(ctx,W,H,portals,portalTransition?.route||selectedPortal,player,{
-  fork,endless:!!survival,shards,touch:touchPrompts.matches,
+  fork,endless:!!survival,shards,touch:touchPrompts.matches,reduced:reducedMotion.matches,
   threat:fork?threatNames[routeTier(fork.step,!!survival)]:'',
   course:movement.course,warp:portalTransition?portalTransition.elapsed/portalTransition.duration:0
  },reducedMotion.matches?0:combatVisuals.time,drawIcon);
@@ -789,7 +793,7 @@ const visualRadius=sun?drawSunFace(ctx,abilitySprites.get('nova'),sun,combatVisu
 const playerArt=(tier>=3&&coreMedia.evolved?.get(core?.id))||coreMedia.art?.get(core?.id);
 const playerSprite=combatStrip(playerArt,bodyRadius*2*CORE_ART_SCALE*c.width/W);
 if(!playerSprite&&player&&core?.id==='elemental'&&state==='playing'){const t=performance.now()*.001;ctx.save();ctx.translate(player.x,player.y);ctx.scale(CORE_ART_SCALE,CORE_ART_SCALE);ctx.globalAlpha=.8;const prismColors=['#ff754f','#69eaff','#ffe66d','#70ed8b'];for(let i=0;i<4;i++){const a=t*.65+i*Math.PI/2,r=player.r+7;ctx.save();ctx.rotate(a);ctx.translate(r,0);ctx.rotate(Math.PI/4);ctx.fillStyle=prismColors[i];ctx.fillRect(-2,-2,4,4);ctx.restore();}ctx.strokeStyle='#ffb9ed';ctx.globalAlpha=.45;ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,player.r+4,0,Math.PI*2);ctx.stroke();ctx.restore();}if(player&&core){
-signatures.orbit(ctx,player,core.id,drawIcon,tier);
+if(saveData.showSignatureOrbit===true)signatures.orbit(ctx,player,core.id,drawIcon,tier);
 if(state==='playing'){
  const manual=saveData.attackMode==='lmb';
  const pointer=manual?movement.cursor:null;
@@ -906,7 +910,7 @@ for(const fx of skillFx){
   combatVisuals.streak(ctx,id,x,y,tx,ty,fade);
  }else if(fx.type==='vineLeaf'){ctx.save();ctx.globalAlpha=Math.min(1,fx.life/fx.max);ctx.translate(fx.x,fx.y);ctx.rotate(performance.now()*.006);ctx.fillStyle='#70e58a';ctx.shadowColor='#70e58a';ctx.shadowBlur=7;ctx.beginPath();ctx.ellipse(0,0,3,7,.6,0,Math.PI*2);ctx.fill();ctx.restore();}}
 // Side Cannons are represented visually as small companion stars matching the selected core.
-if(player&&core&&(player.sideCannons||0)>0&&['playing','paused','portal','collapse','levelup','upgrade','shop'].includes(state)){
+if(player&&core&&(player.sideCannons||0)>0&&['playing','paused','portal','collapse','levelup','upgrade'].includes(state)){
  ctx.save();
  const count=Math.min(4,Math.max(2,(player.sideCannons||0)*2));
  const color=core.color||({ember:'#ff9c65',frost:'#8cecff',nova:'#fff0a6',remielle:'#ff9ed8',nature:'#70e58a',flash:'#ffe875',elemental:'#ff71cd',vengeance:'#ff304f'}[core.id]||'#72f6ff');
@@ -937,20 +941,4 @@ if(roomTransition){
  const fade=roomTransition.phase==='out'?Math.min(1,roomTransition.elapsed/roomTransition.fadeOut):1-Math.min(1,roomTransition.elapsed/roomTransition.fadeIn);
  if(fade>0){ctx.save();ctx.globalAlpha=fade;ctx.fillStyle='#020207';ctx.fillRect(0,0,W,H);ctx.restore();}
 }
- // Portal interaction takes place inside the void: hide the arena and render drifting stars.
- if(window.portalInteractionActive===true){
-  ctx.save();ctx.globalAlpha=1;ctx.fillStyle='#020207';ctx.fillRect(0,0,W,H);
-  const tm=performance.now()*.001;
-  for(let i=0;i<110;i++){
-   const seed=i*127.1+311.7;
-   const x=((Math.sin(seed)*43758.5453)%1+1)%1*W;
-   const y=((Math.sin(seed*1.71)*24634.6345)%1+1)%1*H;
-   const twinkle=.25+.65*(.5+.5*Math.sin(tm*(1.1+(i%5)*.24)+i));
-   const drift=(tm*(3+(i%7)*1.5))%(H+12);
-   ctx.globalAlpha=twinkle;ctx.fillStyle=i%9===0?'#9beaff':'#e4e9ff';
-   ctx.beginPath();ctx.arc(x,(y+drift)%H, i%13===0?1.5:.65,0,Math.PI*2);ctx.fill();
-  }
-  ctx.restore();
- }
-
 }
