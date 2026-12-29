@@ -1,5 +1,6 @@
-import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './luminousFeather.js?v=3';
-import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './auralisCore.js?v=4';
+import {paintSprite,spriteLost} from './spriteCache.js';
+import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './luminousFeather.js?v=4';
+import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './auralisCore.js?v=5';
 import {drawFrostFrame,drawFrostArrow,drawFrostHit} from './frostArt.js';
 import {drawEmberGem} from './emberGem.js?v=2';
 import {drawFlameFrame,drawEmberShot,drawEmberHit} from './emberArt.js?v=2';
@@ -7,10 +8,9 @@ import {drawPrismFrame} from './prismArt.js?v=2';
 import {drawCrimsonFrame} from './crimsonArt.js?v=5';
 import {drawNatureFrame} from './natureArt.js?v=2';
 import {drawFlashFrame} from './flashArt.js?v=3';
-import {paintAetherStrip} from './aetherArt.js?v=3';
+import {paintAetherStrip} from './aetherArt.js?v=4';
 
-// Build small horizontal filmstrips once, while the loader is visible.
-// The game loop only selects source rectangles. Downsample small moving sprites during preload.
+// Cache horizontal strips so combat can select frames by source rectangle.
 export const frames = 8;
 const turn = Math.PI*2;
 const colors = ['#ff7628','#65edff','#ffdf38','#73f251','#ff7bd9','#ff304b','#ffc1ea','#ede3a0'];
@@ -37,17 +37,17 @@ function spark(g,x,y,color,s){
 }
 
 function strip(size,paint,count=frames){
- const sheet=surface(size*count,size),g=sheet.getContext('2d');
- for(let i=0;i<count;i++){
-  g.save();
-  g.translate(size*i,0);
-  g.beginPath();
-  g.rect(0,0,size,size);
-  g.clip();
-  paint(g,i,turn*i/count);
-  g.restore();
- }
- return sheet;
+ return paintSprite(surface(size*count,size),g=>{
+  for(let i=0;i<count;i++){
+   g.save();
+   g.translate(size*i,0);
+   g.beginPath();
+   g.rect(0,0,size,size);
+   g.clip();
+   paint(g,i,turn*i/count);
+   g.restore();
+  }
+ });
 }
 
 export function frameNumber(time,rate,reduced=false,count=frames){
@@ -61,9 +61,9 @@ export function drawFrame(ctx,sheet,frame,x,y,w,h=w){
 
 function tile(image,i,columns=4){
  const s=image.naturalWidth/columns;
- const c=surface(s,s);
- c.getContext('2d').drawImage(image,i%columns*s,Math.floor(i/columns)*s,s,s,0,0,s,s);
- return c;
+ return paintSprite(surface(s,s),g=>{
+  g.drawImage(image,i%columns*s,Math.floor(i/columns)*s,s,s,0,0,s,s);
+ });
 }
 
 // Each core paints its own 128px animation. Keep the full detail in
@@ -95,45 +95,59 @@ function shine(g,x,y,color,length){
  g.restore();
 }
 
-function minify(sheet,side){
- const output=surface(side*sheet.width/sheet.height,side);
- const g=output.getContext('2d');
- g.imageSmoothingEnabled=true;
- g.imageSmoothingQuality='medium';
- g.drawImage(sheet,0,0,output.width,side);
- return output;
+// Recreate downsampled copies from their source after a graphics reset.
+// A factory lets temporary full-size projectile strips be garbage collected.
+function minify(source,side,count=1){
+ return paintSprite(surface(side*count,side),(g,sheet)=>{
+  g.imageSmoothingEnabled=true;
+  g.imageSmoothingQuality='medium';
+  g.drawImage(sheet,0,0,side*count,side);
+ },source);
 }
 
 // Keep the prefiltered strip at small sizes. On high-density displays or
 // at higher evolution tiers the full strip avoids magnifying a 48px copy.
 export function combatStrip(art,pixelDiameter){
  if(!art)return null;
- return pixelDiameter>art.body.height?art.preview:art.body;
+ const primary=pixelDiameter>48?art.preview:art.body;
+ if(!spriteLost(primary))return primary;
+ const alternate=pixelDiameter>48?art.body:art.preview;
+ return spriteLost(alternate)?null:alternate;
 }
 
-export function buildCore(_image,index,evolved=false){
+// Retain the small combat copies. Only the most recent three full-size
+// strips are needed while browsing. Aether also supplies a persistent lens
+// to Black Sun and has a more expensive projection, so keep it resident.
+export function buildCore(_image,index,evolved=false,previews=new Map()){
  const painter=[drawEmberGem,drawFrostFrame,drawFlashFrame,drawNatureFrame,drawPrismFrame,drawCrimsonFrame,drawAuralisFrame][index];
- let preview;
- if(index===7){
-  preview=surface(128*smoothFrames,128);
-  paintAetherStrip(preview.getContext('2d'),smoothFrames,evolved);
- }else{
-  const count=index<=3||index===6?smoothFrames:coreFrames;
-  preview=strip(128,(g,i,t)=>painter(g,t,evolved),count);
+ const count=index===4||index===5?coreFrames:smoothFrames;
+ const lens=index===7?paintSprite(surface(128*count,128),g=>paintAetherStrip(g,count,evolved)):null;
+ function preview(){
+  if(lens)return lens;
+  let sheet=previews.get(preview);
+  if(sheet)return sheet;
+  sheet=strip(128,(g,i,t)=>painter(g,t,evolved),count);
+  if(previews.size>=3)previews.delete(previews.keys().next().value);
+  previews.set(preview,sheet);
+  return sheet;
  }
- // Always derive the smaller sprites directly from the finished RGBA
- // strip. An intermediate low-resolution copy would discard fine cuts.
- const body=minify(preview,48);
- const portrait=surface(128,128);
- drawFrame(portrait.getContext('2d'),preview,0,0,0,portrait.width);
- const sprite=minify(portrait,40);
- const mini=!evolved&&index<4?minify(preview,24):null;
- // E and Q emit individual flames, independent of the gem and its rings.
+ // Paint a single pose for the roster. Building all 16 full animations
+ // up front used to keep 28 MiB of high-resolution strips alive.
+ const portrait=paintSprite(surface(128,128),g=>{
+  if(lens)drawFrame(g,lens,0,0,0,128);
+  else{g.save();painter(g,0,evolved);g.restore();}
+ },()=>lens);
+ const sprite=minify(()=>portrait,40);
  const flame=index===0&&!evolved?strip(64,(g,i,t)=>{
   g.scale(.5,.5);
   drawFlameFrame(g,t);
  },coreFrames):null;
- return {sprite,portrait,body,preview,mini,flame};
+ let body,mini;
+ return {sprite,portrait,flame,
+  get preview(){return preview();},
+  get body(){return body??=minify(preview,48,count);},
+  get mini(){return !evolved&&index<4?(mini??=minify(preview,24,count)):null;}
+ };
 }
 
 // Centers of the bright leading facets in the eight 80px projectile tiles.
@@ -153,21 +167,19 @@ function splitImpact(impact){
 
 export function buildEffects(image,index,signature=false){
  if(index===6&&signature){
-  const shot=minify(strip(80,(g,i,t)=>drawFeatherShot(g,t),effectFrames),48);
-  const icon=surface(80,80);
-  drawFeatherIcon(icon.getContext('2d'));
+  const shot=minify(()=>strip(80,(g,i,t)=>drawFeatherShot(g,t),effectFrames),48,effectFrames);
+  const icon=paintSprite(surface(80,80),drawFeatherIcon);
   return {shot,anchor:heads[index]/80,icon,pieces:strip(80,drawFeatherPiece,8)};
  }
  if(index===0||index===1||index===6){
   const paintShot=index===0?drawEmberShot:index===1?drawFrostArrow:drawLumineShot;
   const paintHit=index===0?drawEmberHit:index===1?drawFrostHit:drawLumineHit;
-  const shot=minify(strip(80,(g,i,t)=>paintShot(g,t,signature),effectFrames),48);
+  const shot=minify(()=>strip(80,(g,i,t)=>paintShot(g,t,signature),effectFrames),48,effectFrames);
   const anchor=heads[index]/80;
   if(signature){
    if(index===1)return {shot,anchor,pieces:splitImpact(tile(image,index+8))};
    // The orbiting Cinder Oath uses the same leading flame as its volley.
-   const icon=surface(48,48);
-   drawFrame(icon.getContext('2d'),shot,0,0,0,48);
+   const icon=paintSprite(surface(48,48),g=>drawFrame(g,shot,0,0,0,48),()=>shot);
    return {shot,anchor,icon,pieces:splitImpact(tile(image,8))};
   }
   const hit=strip(80,(g,i)=>paintHit(g,i/(effectFrames-1)),effectFrames);
@@ -175,7 +187,7 @@ export function buildEffects(image,index,signature=false){
  }
  const projectile=tile(image,index),impact=tile(image,index+8);
  const color=colors[index],head=heads[index];
- const wake=strip(80,(g,i,t)=>{
+ const wake=()=>strip(80,(g,i,t)=>{
   const hinge=head-12;
   for(let x=0;x<hinge;x+=3){
    const bend=(hinge-x)/hinge;
@@ -192,7 +204,7 @@ export function buildEffects(image,index,signature=false){
   if(index===7)shine(g,head+7*Math.cos(t),40+7*Math.sin(t),color,2.3);
   else shine(g,head,40,'#fffade',1.7+1.6*Math.sin(t));
  },effectFrames);
- if(signature)return {shot:minify(wake,48),pieces:splitImpact(impact),anchor:head/80};
+ if(signature)return {shot:minify(wake,48,effectFrames),pieces:splitImpact(impact),anchor:head/80};
  const hit=strip(80,(g,i)=>{
   const u=i/(effectFrames-1);
   // Open quickly and let individual fragments outlive the bright center.
@@ -218,7 +230,7 @@ export function buildEffects(image,index,signature=false){
    shine(g,40+Math.cos(a)*r,40+Math.sin(a)*r,color,(1.5+n%3*.5)*Math.sin((.8*u+.075*(n%3))*Math.PI));
   }
  },effectFrames);
- return {shot:minify(wake,48),hit,anchor:head/80};
+ return {shot:minify(wake,48,effectFrames),hit,anchor:head/80};
 }
 
 export const droneRoles=['chaser','runner','shooter','tank','hunter','artillery','rammer','warden'];

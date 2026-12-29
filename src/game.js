@@ -3,7 +3,7 @@
 import {createStarChart} from './ui/starChart.js?v=2';
 import {positionHollowSun,advanceHollowSun} from './systems/hollowSun.js';
 import {loadSun,drawHollowSun,drawJets,drawSunCollapse} from './systems/hollowSunArt.js?v=2';
-import {drawPrismFlight} from './systems/daybreakFx.js?v=6';
+import {drawPrismFlight} from './systems/daybreakFx.js?v=7';
 import {drawIceBurst,drawIceStatus,frostRadius} from './systems/castArts.js?v=2';
 import {drawDash} from './systems/elementFx.js?v=2';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './systems/crimsonFx.js?v=3';
@@ -12,24 +12,25 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './systems/orbitalScenery.js?v=6';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=5';
-import {createIconSet} from './ui/icons.js?v=23';
+import {createIconSet} from './ui/icons.js?v=24';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=3';
-import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=6';
+import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=32';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=21';
-import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=18';
-import {drawPrismAllies} from './systems/prismFx.js?v=8';
-import {buildFleetArt,flashHull,paleHull} from './systems/enemyArt.js?v=3';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=33';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=22';
+import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=19';
+import {drawPrismAllies} from './systems/prismFx.js?v=9';
+import {paintSprite,spriteLost} from './systems/spriteCache.js';
+import {buildFleetArt,flashHull,paleHull} from './systems/enemyArt.js?v=4';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.js';
 import {campaignTitan,advanceTitan} from './systems/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=1';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=26';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=25';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=27';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=26';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=23';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=24';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=5';
 import { worlds, tutorialWorld, terminus, restoreCampaign } from './data/worlds.js?v=5';
 import { cores, elements } from './data/cores.js?v=4';
@@ -104,10 +105,14 @@ function resizeGameCanvas(){
  H=height;
  c.width=size.width;
  c.height=size.height;
+ restoreGameCanvas();
+}
+function restoreGameCanvas(){
  ctx.setTransform(c.width/W,0,0,c.height/H,0,0);
  ctx.imageSmoothingEnabled=false;
  canvasDirty=true;
 }
+c.addEventListener('contextrestored',restoreGameCanvas);
 resizeGameCanvas();
 
 const audio=createGameAudio({
@@ -125,6 +130,16 @@ let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing'
 const GAME_VERSION="0.7.3";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.7.3",
+    "date": "2026-12-30",
+    "title": "Auralis, Aether and Survival performance",
+    "changes": [
+      "Auralis returns to her curved wings, rounded hourglass and floating halo, with deeper shadows and finer pixel highlights.",
+      "Each ring of light around Aether now expands and fades before the next one appears.",
+      "Core animations and enemy hit flashes use less memory. Daybreak and Finale reuse wing poses. Combat sprites can recover after a browser graphics reset."
+    ]
+  },
   {
     "version": "0.7.3",
     "date": "2026-12-30",
@@ -213,15 +228,6 @@ const PATCH_NOTES = [
     "changes": [
       "Browse weapons and companions in the same orbital view as your core. Open the weapon grid to jump to any owned weapon and see its rarity, copies and refinement rank.",
       "Check whether a signature passive works on the selected core and see which core will give up a weapon before moving it. Compare companion roles and all three abilities before equipping one."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Core loadout and planetary debris",
-    "changes": [
-      "Compare all eight cores in a full-screen loadout. Preview evolution tiers, check base stats and abilities, and manage your weapon and companion before deploying.",
-      "Watch for molten rock on Ashen Reach, glacier ice on Cryo Archive, moss-covered debris on Verdant Ruin and violet geodes on Event Horizon. Their comets trail fire, splintering ice, leaves and lightning respectively."
     ]
   }
 ];
@@ -4809,7 +4815,7 @@ function getRenderSprite(key, width, height, drawSprite) {
  canvas.height=Math.max(1,Math.ceil(height));
  const spriteCtx=canvas.getContext('2d');
  if(!spriteCtx)return null;
- drawSprite(spriteCtx,canvas.width,canvas.height);
+ paintSprite(canvas,g=>drawSprite(g,canvas.width,canvas.height));
  renderSpriteCache.set(cacheKey,canvas);
  return canvas;
 }
@@ -5381,6 +5387,9 @@ function drawEnemyCreature(e,flash=0){
  const role=e.role||'chaser',worldIndex=Math.max(0,currentWorld);
  const strip=e.pale?paleHull(fleetArt[e.pattern]):e.titan?fleetArt[e.pattern]:e.isMiniBoss?coreMedia.bosses?.[e.art??worldIndex]:
   fleetArt.ships.get(e.type)||coreMedia.drones?.get(role);
+ if(spriteLost(strip)){
+  drawEnemyCreatureBody(e,ctx,false);return;
+ }
  if(strip){
   const size=e.span??Math.round(e.r*(e.titan?4.1:e.pattern?2.85:e.isMiniBoss?2.45:3.1));
   const x=Math.round(e.x-size/2),y=Math.round(e.y-size/2);

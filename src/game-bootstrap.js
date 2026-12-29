@@ -1,7 +1,7 @@
 import {createStarChart} from './ui/starChart.js?v=2';
 import {positionHollowSun,advanceHollowSun} from './systems/hollowSun.js';
 import {loadSun,drawHollowSun,drawJets,drawSunCollapse} from './systems/hollowSunArt.js?v=2';
-import {drawPrismFlight} from './systems/daybreakFx.js?v=6';
+import {drawPrismFlight} from './systems/daybreakFx.js?v=7';
 import {drawIceBurst,drawIceStatus,frostRadius} from './systems/castArts.js?v=2';
 import {drawDash} from './systems/elementFx.js?v=2';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './systems/crimsonFx.js?v=3';
@@ -10,24 +10,25 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './systems/orbitalScenery.js?v=6';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=5';
-import {createIconSet} from './ui/icons.js?v=23';
+import {createIconSet} from './ui/icons.js?v=24';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=3';
-import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=6';
+import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=32';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=21';
-import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=18';
-import {drawPrismAllies} from './systems/prismFx.js?v=8';
-import {buildFleetArt,flashHull,paleHull} from './systems/enemyArt.js?v=3';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=33';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=22';
+import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=19';
+import {drawPrismAllies} from './systems/prismFx.js?v=9';
+import {paintSprite,spriteLost} from './systems/spriteCache.js';
+import {buildFleetArt,flashHull,paleHull} from './systems/enemyArt.js?v=4';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.js';
 import {campaignTitan,advanceTitan} from './systems/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=1';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=26';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=25';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=27';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=26';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=23';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=24';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=5';
 import { worlds, tutorialWorld, terminus, restoreCampaign } from './data/worlds.js?v=5';
 import { cores, elements } from './data/cores.js?v=4';
@@ -102,10 +103,14 @@ function resizeGameCanvas(){
  H=height;
  c.width=size.width;
  c.height=size.height;
+ restoreGameCanvas();
+}
+function restoreGameCanvas(){
  ctx.setTransform(c.width/W,0,0,c.height/H,0,0);
  ctx.imageSmoothingEnabled=false;
  canvasDirty=true;
 }
+c.addEventListener('contextrestored',restoreGameCanvas);
 resizeGameCanvas();
 
 const audio=createGameAudio({

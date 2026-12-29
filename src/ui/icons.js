@@ -1,6 +1,7 @@
-import {paintEvolution} from '../systems/evolutionArt.js?v=21';
+import {paintSprite,spriteLost} from '../systems/spriteCache.js';
+import {paintEvolution} from '../systems/evolutionArt.js?v=22';
 import {COMPANION_BY_ID} from '../data/companions.js?v=2';
-import {coreSlots} from '../systems/coreMedia.js?v=32';
+import {coreSlots} from '../systems/coreMedia.js?v=33';
 import {newPerks} from '../data/perks.js?v=7';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
 
@@ -132,9 +133,11 @@ export function createIconSet(media){
   const small=full.ownerDocument?.createElement('canvas');
   if(small){
    small.width=320;small.height=200;
-   const ctx=small.getContext('2d');
-   ctx.imageSmoothingQuality='high';
-   ctx.drawImage(full,0,0,small.width,small.height);
+   paintSprite(small,ctx=>{
+    ctx.imageSmoothingEnabled=true;
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(full,0,0,small.width,small.height);
+   });
   }
   equipment.forEach((name,i)=>{
    register(name,'equipment',full,i,8,null,5);
@@ -220,7 +223,7 @@ export function createIconSet(media){
  function drawIcon(ctx,name,x,y,size){
   const tile=slots.get(name);
   if(!tile)return false;
-  const image=tile.thumbnail&&size<=40?tile.thumbnail:tile.image;
+  const image=tile.thumbnail&&size<=40&&!spriteLost(tile.thumbnail)?tile.thumbnail:tile.image;
   const scale=image===tile.image?1:.25;
   ctx.drawImage(image,tile.x*scale,tile.y*scale,tile.size*scale,tile.size*scale,x-size/2,y-size/2,size,size);
   return true;

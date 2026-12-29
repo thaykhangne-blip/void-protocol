@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Auralis, Aether and Survival performance
+
+- Auralis returns to her curved wings, rounded hourglass and floating halo, with deeper shadows and finer pixel highlights.
+- Each ring of light around Aether now expands and fades before the next one appears.
+- Core animations and enemy hit flashes use less memory. Daybreak and Finale reuse wing poses. Combat sprites can recover after a browser graphics reset.
+
 ## v0.7.3 — 2026-12-30 — Aether and Auralis
 
 - Light sweeps over Aether’s black center and bends into a smaller, delayed arc below. The same moving gold strands appear in stasis fields, gravity wells and Black Sun.

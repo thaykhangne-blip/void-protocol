@@ -171,7 +171,12 @@ test('Finale articulates the primaries, mirrors one wing and carries the raised 
  const {paint,ops,paths,v}=wingFixture();
  v.skillCast={start:0};
  v.time=.3;
- assert.equal(paint(),0,'Daybreak Waltz retains its own effect');
+ assert.equal(paint(),2,'Daybreak mirrors its own pair of wings');
+ const waltz=paths.filter(([op])=>op==='bezierCurveTo');
+ assert.ok(waltz.length>0);
+ v.time+=.001;
+ assert.equal(paint(),2);
+ assert.equal(paths.length,0,'a second refresh in the same pose reuses its layer');
  v.skillCast=null;
  const charge={timer:.7,duration:1.7};
  assert.equal(paint(charge),2);
@@ -179,6 +184,7 @@ test('Finale articulates the primaries, mirrors one wing and carries the raised 
  const feathers=()=>paths.filter(([op])=>op==='bezierCurveTo');
  const rising=feathers();
  assert.ok(rising.length>30);
+ assert.notDeepEqual(rising,waltz);
  assert.equal(paint(charge),2);
  assert.equal(paths.length,0,'pausing keeps the last pose');
  assert.equal(paint({...charge,timer:0}),2);
@@ -225,10 +231,10 @@ test('the crown follows both wrist stars through the Daybreak lift and Finale do
  v.skillCast={start:0};
  v.time=.1;
  paint();
- const low=checkCrown(ops);
+ const low=checkCrown(paths);
  v.time=.51;
  paint();
- assert.ok(checkCrown(ops)<low);
+ assert.ok(checkCrown(paths)<low);
  v.skillCast=null;
  paint({timer:0,duration:1.7});
  const high=checkCrown(paths);
@@ -239,15 +245,16 @@ test('the crown follows both wrist stars through the Daybreak lift and Finale do
 });
 
 test('reduced Daybreak holds its feather pose and clears it at the end of the cast',()=>{
- const {paint,ops,v}=wingFixture(true);
+ const {paint,ops,paths,v}=wingFixture(true);
  v.skillCast={start:0};
  v.time=.12;
- paint();
+ assert.equal(paint(),2);
  const still=ops.slice();
- assert.ok(still.some(([op])=>op==='bezierCurveTo'));
+ assert.ok(paths.some(([op])=>op==='bezierCurveTo'));
  v.time=.42;
  paint();
  assert.deepEqual(ops,still);
+ assert.equal(paths.length,0);
  v.time=.75;
  paint();
  assert.ok(!ops.some(([op])=>op==='bezierCurveTo'||op==='arc'||op==='drawImage'));

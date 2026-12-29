@@ -1,3 +1,4 @@
+import {paintSprite,spriteLost} from './spriteCache.js';
 import {pearl,gold,rim,pink,rose,silk,shade,amber,mauve} from './auralisLight.js?v=3';
 
 // Presentation only. All phases use the live trap or cast clock so they
@@ -23,7 +24,10 @@ function sprite(columns=1){
 }
 
 function crystalStrip(finale){
- const sheet=sprite(frames),g=sheet.getContext('2d');
+ return paintSprite(sprite(frames),g=>paintCrystal(g,finale));
+}
+
+function paintCrystal(g,finale){
  const span=finale?21:13;
  const count=finale?5:3;
  for(let frame=0;frame<frames;frame++){
@@ -95,11 +99,14 @@ function crystalStrip(finale){
   dot(-3,-8+Math.round(flash*.5),pearl);
   dot(-2,9+Math.round(flash*.5),pearl);
  }
- return sheet;
 }
 
 export function buildCrystalSprites(){
- const tail=sprite(),g=tail.getContext('2d');
+ const tail=paintSprite(sprite(),paintTail);
+ return {drop:crystalStrip(false),finale:crystalStrip(true),tail};
+}
+
+function paintTail(g){
  for(let y=0;y<46;y++){
   const half=Math.floor(3*(1-y/46)**2);
   g.fillStyle=pink+'70';
@@ -108,10 +115,14 @@ export function buildCrystalSprites(){
   g.fillRect(24,y,1,1);
   if(y%11===2)g.fillRect(24+(y%2?1:-1)*(half+3),y,1,2);
  }
- return {drop:crystalStrip(false),finale:crystalStrip(true),tail};
 }
 
 function jewel(g,sheet,time,reduced){
+ if(spriteLost(sheet)){
+  g.fillStyle=pink;g.fillRect(-4,-7,8,14);
+  glint(g,0,0,8);
+  return;
+ }
  const frame=reduced?0:Math.floor(time*18)%frames;
  g.drawImage(sheet,frame*side,0,side,side,-24,-24,side,side);
 }

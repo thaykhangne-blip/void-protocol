@@ -7,7 +7,8 @@ import { PERKCODEXDATA } from '../src/data/perks.js';
 import { createIconSet } from '../src/ui/icons.js';
 import { cores } from '../src/data/cores.js';
 import { paintEvolution } from '../src/systems/evolutionArt.js';
-import { buildCore,coreSpriteFrame } from '../src/systems/pixelSprites.js';
+import {spriteLost} from '../src/systems/spriteCache.js';
+import { buildCore,combatStrip,coreSpriteFrame } from '../src/systems/pixelSprites.js';
 import { coreCue, coreSlots, preloadCoreMedia } from '../src/systems/coreMedia.js';
 
 const urls={equipment:'equipment',perks:'perks',evolved:'evolved',signatures:'signatures',abilities:'abilities',casts:'casts',art:'art',effects:'effects',sounds:'sfx',hazards:'hazards',drones:'drones',bosses:'bosses',horizon:'horizon',worlds:'worlds',items:'items',icons:'icons'};
@@ -132,7 +133,7 @@ function setup(t){
  return {mocks, draws, audio};
 }
 
-test('preload waits for sound and caches every portrait, body, projectile and impact', async t => {
+test('preload waits for sound, prepares portraits and filters combat strips on first use', async t => {
  const {mocks, draws, audio} = setup(t);
  let release;
  mocks.decode = ()=>new Promise(resolve=>{release=resolve;});
@@ -147,12 +148,15 @@ test('preload waits for sound and caches every portrait, body, projectile and im
  assert.deepEqual(draws.upscaled,[]);
  assert.deepEqual(draws.art,[]);
  assert.deepEqual(draws.evolved,[]);
- assert.equal(draws.bodySources.length,16);
+ assert.equal(draws.bodySources.length,0);
  for(const form of [bank.art,bank.evolved])for(const id of coreSlots){
-  const {preview}=form.get(id);
+  const {preview,body}=form.get(id);
   assert.equal(preview.height,128);
+  assert.equal(body,form.get(id).body);
   assert.ok(draws.bodySources.includes(preview));
  }
+ assert.equal(draws.bodySources.length,16);
+ assert.deepEqual(draws.upscaled,[]);
  assert.deepEqual(progress[15],[16,'sounds']);
  assert.equal(bank.abilities.naturalWidth,384);
  assert.equal(bank.perks.naturalHeight,768);
@@ -403,6 +407,45 @@ test('Ember keeps its generated art and furnace icon without cast or equipment a
  assert.notEqual(evolutionIcon('ember',3),furnace);
 });
 
+
+test('browsing the entire roster bounds large strips without discarding combat frames',async t=>{
+ setup(t);
+ const bank=await preloadCoreMedia(urls);
+ const first=bank.art.get('remielle'),body=first.body,preview=first.preview;
+ const lens=bank.art.get('nova').preview;
+ for(const form of [bank.art,bank.evolved]){
+  for(const id of ['flash','ember','nature','frost'])assert.equal(form.get(id).preview.height,128);
+ }
+ assert.notEqual(first.preview,preview);
+ assert.equal(first.body,body);
+ assert.equal(bank.art.get('nova').preview,lens);
+ assert.equal(combatStrip(first,64),first.preview);
+});
+
+test('a lost combat strip falls back to the full pose and waits for its source on restore',t=>{
+ const {draws}=setup(t);
+ const canvas=document.createElement;
+ document.createElement=()=>Object.assign(new EventTarget(),canvas());
+ const art=buildCore(null,6);
+ const {body,preview}=art;
+ assert.equal(draws.bodySources.length,1);
+ body.dispatchEvent(new Event('contextlost'));
+ assert.equal(combatStrip(art,32),preview);
+ preview.dispatchEvent(new Event('contextlost'));
+ assert.equal(combatStrip(art,32),null);
+ body.dispatchEvent(new Event('contextrestored'));
+ assert.equal(draws.bodySources.length,1);
+ preview.dispatchEvent(new Event('contextrestored'));
+ assert.equal(combatStrip(art,32),body);
+ assert.equal(draws.bodySources.length,2);
+ assert.equal(draws.bodySources[1],preview);
+ // Aether's roster icon depends on the portrait, which depends on the lens.
+ const lens=buildCore(null,7);
+ const chain=[lens.sprite,lens.portrait,lens.preview];
+ for(const image of chain)image.dispatchEvent(new Event('contextlost'));
+ for(const image of chain)image.dispatchEvent(new Event('contextrestored'));
+ assert.ok(chain.every(image=>!spriteLost(image)));
+});
 
 test('Auralis uses the same pixel grid for the selector, evolutions and combat',t=>{
  setup(t);

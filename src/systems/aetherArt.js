@@ -28,8 +28,12 @@ export function paintAetherStrip(g,frames,evolved){
  const radius=evolved?23:21,tilt=.136;
  const cos=Math.cos(tilt),sin=Math.sin(tilt);
  const phases=Array.from({length:frames},(_,i)=>{
-  const t=tau*i/frames;
-  return {c:Math.cos(t),s:Math.sin(t),c2:Math.cos(2*t),s2:Math.sin(2*t)};
+  // A wave is born at the rim and travels out once. Hide both ends
+  // of the cycle so the reset cannot look like an inward contraction.
+  const age=i/frames,t=tau*age;
+  const distance=1.1+(evolved?23:20)*age;
+  const gain=clamp(age/.12)*clamp((.98-age)/.4);
+  return {distance,gain,c:Math.cos(t),s:Math.sin(t),c2:Math.cos(2*t),s2:Math.sin(2*t)};
  });
  for(let row=0;row<size;row++){
   for(let col=0;col<size;col++){
@@ -45,18 +49,15 @@ export function paintAetherStrip(g,frames,evolved){
    const rim=.93*bell((edge-.42)/.78)+.24*bell((edge-1.1)/1.58);
 
    // Map each image of the far side onto curved bands. The secondary
-   // image below the equator is compressed and arrives a little later.
+   // image below the equator is compressed into a shallower arc.
    const fold=bend(edge,ay*(up?1.52:1.95),18);
    const d=fold*(up?1:1.38)/(1-.85*clamp((ax-26)/37));
    const gate=clamp((edge-.15)/2)*clamp(ay/3)*clamp((60-ax)/20);
    const angle=Math.atan2(x,ay);
-   const delay=angle*1.58+(up?0:.95);
-   const sweepX=Math.cos(delay),sweepY=Math.sin(delay);
    const back=gate*(.25*bell((d-3.5)/2.75)+.30*bell((d-3)/.79)
-    +.17*bell((d-6.3)/.62)+.095*bell((d-9.6)/.88));
+    +.095*bell((d-6.3)/.62));
    const haze=gate*(.115*bell((d-7)/8)+.066*bell((d-14)/6));
    const corona=.085*bell((edge-1)/10)*(1-shadow);
-   const echo=evolved?gate*(.19*bell((d-16)/1.2)+.095*bell((d-18)/.75)):0;
 
    // The foreground crosses the shadow. Its innermost visible edge bows
    // slightly. The outer strands resolve into thin ellipses at the ansae.
@@ -72,7 +73,7 @@ export function paintAetherStrip(g,frames,evolved){
    // Fine variations follow the flow of the gas, staying coherent
    // between frames instead of adding random screen noise.
    const grain=.075*Math.sin(orbit*1.8+d+angle*7)+.06*Math.sin(5.5*d-angle*8);
-   const base=corona+rim+hot+veil+(back+haze+echo+disk+outer)*(1+grain);
+   const base=corona+rim+hot+veil+(back+haze+disk+outer)*(1+grain);
 
    // Opposite apparent motion across the foreground and the far side.
    // Sample the spatial harmonics once, then phase-shift each frame.
@@ -86,15 +87,13 @@ export function paintAetherStrip(g,frames,evolved){
    const scale=gate*(up?1:.86);
    let i=(row*sheet.width+col)*4;
    for(const p of phases){
-    const flux=p.c*sweepX+p.s*sweepY;
-    const drift=p.s*sweepX-p.c*sweepY;
     const shimmer=ca*p.c+sa*p.s+cb*p.c2+sb*p.s2;
-    // A bright front travels from one limb over the pole to the other.
-    // Only its light and apparent arc height pulse, never the shadow.
-    const width=8.7+2.45*flux+.72*drift;
-    const pulse=scale*(.54+.39*flux)*(.62*bell((d-width)/1.24)
-     +.22*bell((d-width)/3.4)+.32*bell((d-width-3.45)/.72));
-    const intensity=(base+shimmer+pulse*(1+grain))*limb;
+    // One narrow leading edge and a soft wake follow the lensed disk.
+    // The photon rim and opaque shadow stay at the same radius.
+    const offset=d-p.distance;
+    const ring=scale&&Math.abs(offset)<9 ? scale*p.gain*(
+     .71*bell(offset/.96)+.23*bell((offset+1.1)/2.45)) : 0;
+    const intensity=(base+shimmer+ring*(1+grain))*limb;
     // Roll off highlights where the front and back images overlap.
     const light=intensity<.65?intensity:.65+.37*(1-Math.exp(-2.7*(intensity-.65)));
     const alpha=taper*Math.max(shadow,clamp(light*3.35));

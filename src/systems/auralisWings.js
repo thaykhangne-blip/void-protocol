@@ -259,7 +259,7 @@ function renderWing(g,p){
  mantle(g,p);
 }
 
-function wingLayer(g,p){
+function wingLayer(g,p,daybreak=false){
  const doc=g.canvas?.ownerDocument??globalThis.document;
  if(!g.canvas||!doc?.createElement)return null;
  let layer=layers.get(g);
@@ -270,28 +270,34 @@ function wingLayer(g,p){
   const brush=canvas.getContext('2d');
   if(!brush)return null;
   layer={canvas,brush};
+  canvas.addEventListener?.('contextrestored',()=>{layer.phase=null;});
   layers.set(g,layer);
  }
  const {canvas,brush}=layer;
- if(layer.phase!==p.t){
+ if(layer.phase!==p.t||layer.daybreak!==daybreak){
   brush.clearRect(0,0,canvas.width,canvas.height);
   brush.save();
   brush.translate(originX,originY);
-  renderWing(brush,p);
+  if(daybreak)waltzWing(brush,p.t,p.x,p.y,p.spread,p.lift);
+  else renderWing(brush,p);
   brush.restore();
   layer.phase=p.t;
+  layer.daybreak=daybreak;
  }
  return canvas;
 }
 
 export function drawFinaleWings(g,s,v,stamp,phase,scale){
  const still=v.reduced;
- const t=still?-.55:phase;
- const open=smooth((t+1)/.34);
- const fade=still?1:open*(1-smooth((t-.40)/.6));
+ // About 30 detailed poses per second across the 1.7s charge and
+ // 1.24s release. Scale, opacity and drifting particles stay live.
+ const steps=phase<0?51:37;
+ const t=still?-.55:Math.round(phase*steps)/steps;
+ const open=smooth((phase+1)/.34);
+ const fade=still?1:open*(1-smooth((phase-.40)/.6));
  if(fade<=0)return;
  const p=pose(t),layer=wingLayer(g,p);
- const span=scale*(still?.71:(.52+.32*open+.22*beat(t,.08)));
+ const span=scale*(still?.71:(.52+.32*open+.22*beat(phase,.08)));
  g.save();
  g.scale(span,span);
  g.imageSmoothingEnabled=true;
@@ -314,7 +320,7 @@ export function drawFinaleWings(g,s,v,stamp,phase,scale){
     const x=p.x+68*cos(p.pitch),y=p.y+68*sin(p.pitch);
     v.glow(g,'remielle',x,y,140,89,.4*flare);
    }
-   drifting(g,s,stamp,t,side);
+   drifting(g,s,stamp,phase,side);
   }
   g.restore();
  }
@@ -359,7 +365,7 @@ function waltzWing(g,u,x,y,spread,lift){
 
 export function drawDaybreakCast(g,s,v,u,scale,stamp){
  const still=v.reduced;
- const phase=still?.63:u;
+ const phase=still?.63:Math.round(u*22)/22;
  const alpha=(still?.5:smooth(u/.12))*(1-smooth((u-.58)/.42));
  if(alpha<=0)return;
  g.save();
@@ -372,11 +378,14 @@ export function drawDaybreakCast(g,s,v,u,scale,stamp){
  }
  const spread=smooth(phase/.53),lift=smooth((phase-.06)/.82);
  const x=48+27*spread,y=7-45*lift;
+ // The left wing mirrors the right. Share one layer across both casts.
+ const layer=wingLayer(g,{x,y,spread,lift,t:phase},true);
  crown(g,x,y-6,59+22*phase,.45,false);
  for(const side of [-1,1]){
   g.save();g.scale(side,1);
   if(!still)v.glow(g,'remielle',x,y,118,74,.42);
-  waltzWing(g,phase,x,y,spread,lift);
+  if(layer)g.drawImage(layer,0,originY-145,184,270,-originX,-145,184,270);
+  else waltzWing(g,phase,x,y,spread,lift);
   if(!still){
    for(let i=0;i<3;i++){
     const d=51+i*24+phase*26;

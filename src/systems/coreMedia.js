@@ -1,5 +1,5 @@
 import {buildPrismCrystal} from './prismCrystal.js?v=2';
-import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=23';
+import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=24';
 
 // Each set of eight sprites and the MP3 use the same row-major order,
 // with silence at each boundary so adjacent effects never bleed through.
@@ -24,10 +24,10 @@ async function loadImage(url,signal,width,height){
 
 // All eight bodies are now drawn locally. A stalled download cannot
 // block either form or leave a missing portrait in the selector.
-async function buildCores(evolved){
+async function buildCores(evolved,previews){
  // Let the loader start the remaining network requests before painting.
  await Promise.resolve();
- return new Map(coreSlots.map((id,i)=>[id,buildCore(null,i,evolved)]));
+ return new Map(coreSlots.map((id,i)=>[id,buildCore(null,i,evolved,previews)]));
 }
 
 async function loadEffects(url,signal,signature=false){
@@ -76,9 +76,10 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
    onProgress(++completed, name);
   }
  }
+ const previews=new Map();
  const [art,evolved,signatures,sounds,effects,drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons,perks,equipment]=await Promise.all([
-  prepare('graphics',()=>buildCores(false)),
-  prepare('evolved',()=>buildCores(true)),
+  prepare('graphics',()=>buildCores(false,previews)),
+  prepare('evolved',()=>buildCores(true,previews)),
   prepare('signatures',(url,signal)=>loadEffects(url,signal,true),urls.signatures),
   prepare('sounds',loadSounds,urls.sounds),
   prepare('effects',loadEffects,urls.effects),
