@@ -5,6 +5,7 @@ import {drawEmberGem} from './emberGem.js';
 import {drawFlameFrame,drawEmberShot,drawEmberHit} from './emberArt.js?v=2';
 import {drawPrismFrame} from './prismArt.js?v=2';
 import {drawCrimsonFrame} from './crimsonArt.js?v=5';
+import {drawNatureFrame} from './natureArt.js';
 import {drawFlashFrame} from './flashArt.js?v=3';
 import {paintAetherStrip} from './aetherArt.js?v=2';
 
@@ -65,7 +66,7 @@ function tile(image,i,columns=4){
  return c;
 }
 
-// These frames are made from the 128px jewel tiles. Keep the full detail in
+// Each core paints its own 128px animation. Keep the full detail in
 // the selector, and filter once for the much smaller rotating combat bodies.
 export const coreFrames=16;
 const smoothFrames=32;
@@ -94,30 +95,6 @@ function shine(g,x,y,color,length){
  g.restore();
 }
 
-function natureFrame(g,base,t){
- const accent=colors[3];
- g.drawImage(base,0,0);
- // A narrow moving reflection follows the facets, never crossing empty space.
- g.save();
- g.globalCompositeOperation='source-atop';
- const sweep=Math.round(190*t/turn)-16;
- const reflection=g.createLinearGradient(sweep-8,0,sweep+6.4,4.8);
- reflection.addColorStop(0,'#fffbe500');
- reflection.addColorStop(.5,'#fffbe5');
- reflection.addColorStop(1,'#fffbe500');
- g.fillStyle=reflection;
- g.globalAlpha=.22;
- g.fillRect(0,0,128,128);
- g.restore();
-
- // Fireflies emerge between the leaves, then fade at the edge.
- for(let n=0;n<5;n++){
-  const u=(t/turn+n/5)%1,a=n*turn/5+Math.sin(t+n)*.17;
-  const r=38+20*u;
-  shine(g,64+Math.cos(a)*r,64+Math.sin(a)*r,accent,3.5*Math.sin(u*Math.PI));
- }
-}
-
 function minify(sheet,side){
  const output=surface(side*sheet.width/sheet.height,side);
  const g=output.getContext('2d');
@@ -134,18 +111,15 @@ export function combatStrip(art,pixelDiameter){
  return pixelDiameter>art.body.height?art.preview:art.body;
 }
 
-export function buildCore(image,index,evolved=false){
- const painter=[drawEmberGem,drawFrostFrame,drawFlashFrame,null,drawPrismFrame,drawCrimsonFrame,drawAuralisFrame][index];
- const base=painter||index===7?null:tile(image,index);
+export function buildCore(_image,index,evolved=false){
+ const painter=[drawEmberGem,drawFrostFrame,drawFlashFrame,drawNatureFrame,drawPrismFrame,drawCrimsonFrame,drawAuralisFrame][index];
  let preview;
  if(index===7){
   preview=surface(128*coreFrames,128);
   paintAetherStrip(preview.getContext('2d'),coreFrames,evolved);
  }else{
-  preview=strip(128,(g,i,t)=>{
-   if(painter)painter(g,t,evolved);
-   else natureFrame(g,base,t);
-  },index<=2||index===6?smoothFrames:coreFrames);
+  const count=index<=3||index===6?smoothFrames:coreFrames;
+  preview=strip(128,(g,i,t)=>painter(g,t,evolved),count);
  }
  // Always derive the smaller sprites directly from the finished RGBA
  // strip. An intermediate low-resolution copy would discard fine cuts.

@@ -1,5 +1,5 @@
 import {buildPrismCrystal} from './prismCrystal.js?v=2';
-import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=19';
+import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=20';
 
 // Each set of eight sprites and the MP3 use the same row-major order,
 // with silence at each boundary so adjacent effects never bleed through.
@@ -22,9 +22,12 @@ async function loadImage(url,signal,width,height){
  return image;
 }
 
-async function loadCores(url,signal,evolved=false){
- const image=await loadImage(url,signal,512,256);
- return new Map(coreSlots.map((id,i)=>[id,buildCore(image,i,evolved)]));
+// All eight bodies are now drawn locally. A stalled download cannot
+// block either form or leave a missing portrait in the selector.
+async function buildCores(evolved){
+ // Let the loader start the remaining network requests before painting.
+ await Promise.resolve();
+ return new Map(coreSlots.map((id,i)=>[id,buildCore(null,i,evolved)]));
 }
 
 async function loadEffects(url,signal,signature=false){
@@ -74,8 +77,8 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
   }
  }
  const [art,evolved,signatures,sounds,effects,drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons,perks]=await Promise.all([
-  prepare('graphics',loadCores,urls.art),
-  prepare('evolved',(url,signal)=>loadCores(url,signal,true),urls.evolved),
+  prepare('graphics',()=>buildCores(false)),
+  prepare('evolved',()=>buildCores(true)),
   prepare('signatures',(url,signal)=>loadEffects(url,signal,true),urls.signatures),
   prepare('sounds',loadSounds,urls.sounds),
   prepare('effects',loadEffects,urls.effects),
@@ -90,9 +93,7 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
   prepare('icons',(url,signal)=>loadImage(url,signal,288,288),urls.icons),
   prepare('perks',(url,signal)=>loadImage(url,signal,384,768),urls.perks)
  ]);
- // The procedural cores need no texture atlas, even on a failed download.
- const fallback=tier=>new Map(['ember','frost','flash','elemental','vengeance','remielle','nova'].map(id=>[id,buildCore(null,coreSlots.indexOf(id),tier)]));
- return {art:art??fallback(false),evolved:evolved??fallback(true),sounds,
+ return {art,evolved,sounds,
   signatures:signatures??new Map([['remielle',buildEffects(null,6,true)]]),
   effects:effects??new Map([['ember',buildEffects(null,0)],['frost',buildEffects(null,1)],['remielle',buildEffects(null,6)]]),drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons,perks,prismCrystal:buildPrismCrystal()};
 }

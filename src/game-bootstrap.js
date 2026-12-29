@@ -6,23 +6,23 @@ import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js?v=3';
-import {createIconSet} from './ui/icons.js?v=17';
+import {createIconSet} from './ui/icons.js?v=18';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=2';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=4';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=26';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=16';
-import { SignatureFx } from './systems/signatureFx.js?v=13';
-import {drawPrismAllies} from './systems/prismFx.js?v=6';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=27';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=17';
+import { SignatureFx } from './systems/signatureFx.js?v=14';
+import {drawPrismAllies} from './systems/prismFx.js?v=7';
 import {buildFleetArt,flashHull} from './systems/enemyArt.js?v=2';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.js';
 import {campaignTitan,advanceTitan} from './systems/titans.js?v=2';
 import {impactAngle,pushOnHit,stepImpact} from './systems/impact.js';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=22';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=21';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=23';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=22';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=19';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=20';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
 import { worlds, tutorialWorld } from './data/worlds.js?v=3';
 import { cores, elements } from './data/cores.js?v=4';
@@ -49,9 +49,7 @@ import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, nor
 
 window.__voidLoaderMedia?.(0);
 const coreMedia = await preloadCoreMedia({
- evolved: document.getElementById('evolvedAtlas').href,
  signatures: document.getElementById('signatureAtlas').href,
- art: document.getElementById('coreAtlas').href,
  sounds: document.getElementById('coreSounds').href,
  effects: document.getElementById('combatAtlas').href,
  perks: document.getElementById('perkAtlas').href,

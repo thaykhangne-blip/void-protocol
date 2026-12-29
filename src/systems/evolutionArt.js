@@ -1,4 +1,5 @@
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=19';
+import {drawNatureCrest} from './natureArt.js';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=20';
 
 const tau=Math.PI*2;
 const spectrum=['#ff678e','#ffb340','#fff697','#84ff9c','#79fbff','#6d8dff','#ca7aff','#ff90d7'];
@@ -40,12 +41,17 @@ function facet(g,length,width,bend,color,edge){
 // changes the jewel and the fourth adds a second, counter-moving layer.
 export function drawCrest(g,id,tier,r,t){
  if(!tier||!palettes[id])return;
- const colors=palettes[id],pair=id==='nature'||id==='remielle';
+ const colors=palettes[id],pair=id==='remielle';
  const count=pair?2*Math.min(4,tier+1):id==='frost'?6:id==='elemental'?8:id==='vengeance'&&tier===1?2:4;
  const phase=t*(id==='flash'?0.84:id==='vengeance'?-.88:.7);
  g.save();
  g.shadowBlur=0;
  g.scale(r/50,r/50);
+ if(id==='nature'){
+  drawNatureCrest(g,tier,t);
+  g.restore();
+  return;
+ }
  if(id==='ember'){
   // Each tier kindles more free-rising cinders around the gem.
   for(let i=0;i<tier*3;i++){
@@ -127,7 +133,7 @@ export function drawCrest(g,id,tier,r,t){
    g.rotate(Math.PI/2);
    facet(g,10,3,0,tier>=3?'#ffbf6d':colors[1],'#fff');
   }else{
-   const bend=id==='remielle'?7+wave*4:id==='nature'?wave*8:0;
+   const bend=id==='remielle'?7+wave*4:0;
    facet(g,6+tier*1.8+wave,2+tier*.58,bend,id==='elemental'?color:colors[0],id==='elemental'?'#fff':colors[1]);
    if(tier>=2){
     g.translate(-4,7);
