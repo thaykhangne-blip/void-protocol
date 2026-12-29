@@ -7,10 +7,6 @@ const {createCanvas}=createRequire(import.meta.url)('@napi-rs/canvas');
 
 const palettes={
  '-1':[[18,42,79],[30,92,117],'#5796b8','#255071'], // training yard
- 0:[[78,23,49],[188,70,34],'#e88750','#76374a'],
- 1:[[23,43,105],[46,147,177],'#79d8f4','#335b9c'],
- 2:[[10,65,74],[73,146,80],'#91e4a1','#287970'],
- 3:[[51,21,108],[164,53,156],'#da94ff','#6849b8'],
  4:[[56,17,81],[190,39,83],'#ff7196','#963574'] // survival
 };
 const {sin,cos,floor,PI}=Math;
@@ -117,72 +113,6 @@ function dock(g,random,light,shade){
  }
 }
 
-// Hanging service bays set in long, translucent mineral blades.
-function archive(g,random,light,shade){
- g.rotate(.31);
- for(let i=-6;i<=5;i++){
-  const x=i*11,y=random()*33-12,top=y-25-random()*56,bottom=y+20+random()*29;
-  poly(g,steel,x,top,x+9,y-9,x+4,bottom,x-7,y+9);
-  poly(g,shade+'99',x,top,x+2,y,x-7,y+9);
-  poly(g,light+'72',x,top,x+9,y-9,x+5,y-14);
-  poly(g,'#4078ad67',x+6,y,x+4,bottom,x,y+10);
-  g.fillStyle=dark;g.fillRect(x-6,y,12,9);
-  g.fillStyle=shade;g.fillRect(x-5,y+1,10,1);
-  windows(g,random,light,x-4,y+4,3);
- }
- g.fillStyle='#294669';g.fillRect(-78,22,141,2);
- for(let i=0;i<4;i++){
-  const y=i*9-11;
-  poly(g,dark,-24,y,9,y,13,y+5,-24,y+5);
-  g.fillStyle=light+'80';g.fillRect(-17,y+1,20,1);
- }
-}
-
-function garden(g,random,light,shade){
- g.rotate(-.31);
- for(let i=0;i<15;i++){
-  const a=i*tau/15;
-  if(i===3||i===4||i===9)continue;
-  ring(g,0,0,48,11,steel,a,a+.4);
-  ring(g,0,0,54,1.5,shade,a,a+.4);
-  g.save();g.rotate(a+.06);windows(g,random,light,44,3,3);
-  g.fillStyle=dark;g.fillRect(38,-4,23,6);g.restore();
- }
- g.rotate(.31);
- for(let i=0;i<44;i++){
-  const a=random()*tau,x=cos(a)*49,y=sin(a)*49;
-  const length=9+random()*55;
-  g.strokeStyle=i%3?shade+'90':dark;g.lineWidth=i%5?1:3;
-  g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x-14,y+10,x+9,y+19,x-6,y+length);g.stroke();
-  for(let j=0;j<7;j++){
-   const u=x+random()*17-10,v=y+random()*16-10;
-   g.fillStyle=['#183145','#10413e','#155652',shade][j%4];g.fillRect(u,v,6,4);
-   g.fillStyle=light+'60';g.fillRect(u+2,v,3,1);
-  }
-  if(i%4===0){g.fillStyle='#a1dcac88';g.fillRect(x-7,y+length,2,3);}
- }
-}
-
-function brokenLens(g,random,light,shade){
- // Successively smaller images of the same cracked ring.
- g.rotate(-.42);
- for(let i=0;i<4;i++){
-  const r=70-i*16;
-  for(let j=0;j<10;j++){
-   const a=j*tau/10+.35*i;
-   if(random()<.17)continue;
-   ring(g,0,0,r,6,dark,a,a+.59);
-   ring(g,0,0,r+2,1,shade,a,a+.58);
-   ring(g,0,0,r-3,.8,light+'92',a,a+.34);
-   g.save();g.rotate(a);
-   g.fillStyle=steel;g.fillRect(r-6,0,12,5);
-   windows(g,random,light,r-5,2,3);g.restore();
-  }
- }
- poly(g,shade+'aa',-122,6,4,-3,123,-5,3,4);
- poly(g,light+'88',-94,5,1,-2,82,-4,0,1);
-}
-
 // A derelict relay with torn solar panels marks the endless sector.
 function relay(g,random,light,shade){
  g.rotate(-.34);
@@ -206,10 +136,7 @@ function station(g,id,random){
  const [,,light,shade]=palettes[id];
  g.save();
  g.scale(256/282,256/282);
- if(id===0||id===-1)dock(g,random,light,shade);
- if(id===1)archive(g,random,light,shade);
- if(id===2)garden(g,random,light,shade);
- if(id===3)brokenLens(g,random,light,shade);
+ if(id===-1)dock(g,random,light,shade);
  if(id===4)relay(g,random,light,shade);
  g.restore();
 }
@@ -241,7 +168,11 @@ function city(g,id,random){
 
 // Two torn moons have left a stream of mineral dust. Keep the lane above
 // the flight path, curving toward the accretion disk in the upper right.
-function tidalSky(g,left,top,w,h,random){
+function tidalSky(g,left,top,w,h,random,id){
+ const colors=[
+  [[202,73,31],[89,33,83]],[[60,174,212],[52,69,157]],
+  [[72,184,124],[18,106,137]],[[168,77,205],[79,47,166]]
+ ][id];
  const noise=noiseField(random),image=g.createImageData(w,h),d=image.data;
  const cloud=(x,y)=>noise(x,y)*.48+noise(2*x,2*y)*.26+noise(4*x,4*y)*.15+
   noise(8*x,8*y)*.075+noise(16*x,16*y)*.04-.5;
@@ -250,7 +181,14 @@ function tidalSky(g,left,top,w,h,random){
   const a=cloud(u*3,v*3),b=cloud(u*6+2*a,5*v-1.5*a);
   const gas=cloud(9*u+b,6*v+1.2*b);
   const edge=clamp(3.2*((u-.53)**2+(v-.5)**2));
-  const ribbon=v-(.34+1.42*(u-.56)**2-.97*(u-.56)**3-.25*u*u+.11*u);
+  let ribbon;
+  switch(id){
+   case 0:ribbon=v-.27-.85*(u-.72)**2+.06*sin(8*u);break;
+   case 1:ribbon=v-.16-.61*u-.13*sin(5*u);break;
+   case 2:ribbon=v-.8+.6*u+.12*sin(7*u);break;
+   case 3:ribbon=v-.3-.35*sin(3.8*u+.9);break;
+   default:ribbon=v-(.34+1.42*(u-.56)**2-.97*(u-.56)**3-.25*u*u+.11*u);
+  }
   const flow=ribbon+.12*b+.04*gas;
   const plume=cloud(8*u,flow*23+gas*1.4);
   const band=Math.exp(-Math.abs(flow)*9)*clamp(.52+2*plume+.9*gas);
@@ -262,9 +200,15 @@ function tidalSky(g,left,top,w,h,random){
   const warm=(band*(.25+.85*rift)+rim*.7+spark*.6)*(.47+.55*edge);
   const cool=edge*clamp(.46+1.8*b+.6*a)*(.47+.53*cos(9*v+5*u+2*gas));
   const grit=(random()-.5)*(2+warm*29+cool*9);
-  d[i]=3+warm*153+cool*32+grit;
-  d[i+1]=5+warm*(108+33*rim+35*spark)+cool*42+grit;
-  d[i+2]=13+warm*(51+58*rim+59*spark)+cool*82+grit;
+  if(colors){
+   const [gasColor,skyColor]=colors;
+   const mist=warm*(.5+edge*.68)+spark*.18;
+   for(let c=0;c<3;c++)d[i+c]=[3,6,16][c]+mist*gasColor[c]+cool*skyColor[c]*.62+grit;
+  }else{
+   d[i]=3+warm*153+cool*32+grit;
+   d[i+1]=5+warm*(108+33*rim+35*spark)+cool*42+grit;
+   d[i+2]=13+warm*(51+58*rim+59*spark)+cool*82+grit;
+  }
   d[i+3]=255;
  }
  g.putImageData(image,left,top);
@@ -280,10 +224,32 @@ function tidalSky(g,left,top,w,h,random){
  g.globalAlpha=1;
 }
 
+// Light a small, battered satellite from the direction of the primary.
+// A grazing light picks out the fractured crust and the thin sunward rim.
+function satellite(g,[left,top,size],id,random){
+ const image=g.createImageData(size,size),d=image.data,noise=noiseField(random);
+ const color=[[246,107,49],[124,202,255],[91,236,183],[205,120,255]][id];
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const u=(2*x/size-1)*1.26,v=(2*y/size-1)*1.26;
+  const radius=Math.hypot(u,v),z=Math.sqrt(Math.max(0,1-radius*radius)),i=4*(y*size+x);
+  const light=clamp(.86*u-.34*v-.42*z);
+  const ridges=noise(4*u+z*2,4*v+z)+noise(14*u,14*v)*.3;
+  const heat=Math.abs(ridges-.58);
+  const relief=(.2+noise(17*u,18*v)*.43+random()*.12)*ridges;
+  const rim=Math.exp(-Math.abs(1-radius)*54);
+  const lava=id===0?clamp(1-heat*36)*.65:0;
+  const intensity=light*(relief+rim*.7)+.28*rim+lava;
+  for(let c=0;c<3;c++)d[i+c]=[4,7,16][c]+color[c]*(intensity+.056*relief);
+  d[i+3]=radius<=1?255:255*Math.exp(-(radius-1)*20)*light;
+ }
+ g.putImageData(image,left,top);
+}
+
 // Cut individual basalt shards from irregular planes. Sample the relief in
 // the direction of the light for a chipped rim and deep cast shadows. All
 // noise, surface carving and lighting are evaluated here, never in combat.
-function moonShard(g,[left,top,size],index,random){
+function moonShard(g,[left,top,size],index,random,id){
+ const tint=[[1.25,.66,.43],[.61,1.2,2.4],[.62,1.34,1.44],[1,.79,2.45]][id];
  const noise=noiseField(random),image=g.createImageData(size,size),d=image.data;
  const heights=new Float32Array(size*size).fill(-2);
  const planes=Array.from({length:26},(_,i)=>{
@@ -321,6 +287,7 @@ function moonShard(g,[left,top,size],index,random){
   d[k*4]=5+21*cold+190*heat;
   d[k*4+1]=7+27*cold+137*heat+52*heat**3;
   d[k*4+2]=15+46*cold+76*heat+74*heat**3;
+  if(tint)for(let c=0;c<3;c++)d[k*4+c]*=tint[c];
   d[k*4+3]=255;
  }
  g.putImageData(image,left,top);
@@ -334,11 +301,14 @@ for(const [key,{name,shards}] of Object.entries(orbitalScenes)){
  const page=createCanvas(atlas.width,atlas.height);
  const g=page.getContext('2d');
  if(shards){
-  const seed=1266;
-  tidalSky(g,0,0,atlas.width,atlas.skyHeight,generator(seed));
-  tidalSky(g,...portraitSky,generator(seed));
-  const rockRandom=generator(554944718);
-  shardTiles.forEach((tile,i)=>moonShard(g,tile,i,rockRandom));
+  const seed=1266+(id-4)*129;
+  tidalSky(g,0,0,atlas.width,atlas.skyHeight,generator(seed),id);
+  tidalSky(g,...portraitSky,generator(seed),id);
+  const rockRandom=generator(554944718+(id-4)*97);
+  shardTiles.forEach((tile,i)=>{
+   if(i===0&&id!==4)satellite(g,tile,id,rockRandom);
+   else moonShard(g,tile,i,rockRandom,id);
+  });
  }else{
   nebula(g,atlas.width,atlas.skyHeight,id,random);
   g.save();
@@ -353,39 +323,39 @@ for(const [key,{name,shards}] of Object.entries(orbitalScenes)){
  console.log(name,bytes.length);
 }
 
-// A 320px wide accretion disk with a 54px shadow radius. Trace the
-// far side above and below the horizon and keep the near stream in front.
+// A tilted disk viewed nearly edge-on. The far stream is lensed around
+// both sides of a 72px shadow. The near stream crosses in front of it.
 function hollowSun(){
- const canvas=createCanvas(320,200),g=canvas.getContext('2d');
- const image=g.createImageData(320,200),data=image.data;
- const random=generator(5532);
- const exp=Math.exp,abs=Math.abs;
- for(let y=0;y<200;y++)for(let x=0;x<320;x++){
-  const dx=x-159.5,dy=y-99.5;
-  const u=dx*.9922-dy*.1247,v=dy*.9922+dx*.1247;
-  const r=Math.hypot(u,v),a=Math.atan2(v,u),i=(x+320*y)*4;
-  const wide=clamp((158-abs(u))/49);
-  const corona=exp(-abs(r-55)/13);
-  const photon=exp(-abs(r-54.4)*1.27);
-  // The outer side of the disk is sheared into many thin, uneven bands.
-  const lensed=Math.hypot(u,v*(v<0?.86:1.47));
-  const bend=lensed+1.1*sin(a*5)+.3*cos(a*19);
-  const arc=exp(-abs(lensed-61)/8.5)*(.54+.22*cos(bend*1.52)+.16*sin(bend*3.72+a));
-  const stream=v-7+u*u*.00049;
-  const threads=(.75+.2*sin(stream*2+u*.04)+.09*sin(stream*4-.08*u));
-  const disk=wide*(exp(-abs(stream)/6)*threads+.44*exp(-abs(stream-1.2)*1.4));
-  const light=clamp(.74-u*.003+.23*sin(a*3.1));
-  const outside=r>=54;
-  const dust=(random()-.5)*.16;
-  const halo=outside?corona*.26+arc*(.95+dust):.02;
-  const k=(outside?halo*light+photon*.98:photon*.57)+disk*(1.18+dust-u*.002);
-  const veil=clamp((100-abs(dy))/13)*wide;
-  data[i]=6+246*Math.min(1,k*1.32);
-  data[i+1]=5+238*Math.min(1,k*1.17);
-  data[i+2]=2+126*Math.min(1,k*.9)+121*clamp((k-.68)*2.2);
-  data[i+3]=255*veil*(outside?clamp(k*6):1);
+ const w=480,h=304,surface=createCanvas(w,h),g=surface.getContext('2d');
+ const img=g.createImageData(w,h),data=img.data;
+ const random=generator(537),noise=noiseField(random);
+ const {exp,abs,hypot,atan2}=Math;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const dx=x-w/2+.5,dy=y-h/2+.5;
+  const u=dx*cos(.29)-dy*sin(.29),v=dx*sin(.29)+dy*cos(.29);
+  const r=hypot(u,v),a=atan2(v,u),i=4*(x+y*w);
+  const streak=(p,q)=>{
+   const swirl=noise(q*.021,p*.19)*2+noise(q*.044,p*.38);
+   return .22+.52*noise(q*.009,p*.68+swirl)+.24*sin(p*1.32+swirl+q*.025)+random()*.15;
+  };
+  const bend=hypot(u,v*(v<0?.84:1.12))+.8*sin(a*5);
+  const halo=exp(-abs(r-73)/26)*(.42+.4*noise(5*cos(a),5*sin(a)));
+  const arc=exp(-abs(bend-89)/10)*streak(bend,74*a);
+  const taper=smooth(clamp((232-abs(u))/89)),wide=1+abs(u)*.0018;
+  const lane=(v-13+u*u*.00034)/wide;
+  const disk=taper*(exp(-abs(lane)/8)*streak(lane,u)*1.38+
+   .58*exp(-abs(lane-1)/1.5)+.22*exp(-abs(lane+9)/2));
+  const photon=exp(-abs(r-72.6)*1.52);
+  const doppler=1.06-.34*Math.tanh(u/60);
+  const mass=(r>72 ? (.28*halo+arc+.16*exp(-abs(r-79)/3))*doppler : 0);
+  const k=mass+photon*1.13+disk*doppler;
+  const fade=smooth(clamp((w/2-abs(dx))/28))*smooth(clamp((h/2-abs(dy))/34));
+  data[i]=2+253*clamp(k*1.82);
+  data[i+1]=2+252*clamp(k*1.29);
+  data[i+2]=8+244*clamp(k*.64+clamp(k-.65)*.72)+halo*18;
+  data[i+3]=255*fade*(r<=72?1:clamp(k*5+halo*.45));
  }
- g.putImageData(image,0,0);
- return canvas;
+ g.putImageData(img,0,0);
+ return surface;
 }
-await writeFile(new URL('../hollow-sun.webp',output),await hollowSun().encode('webp',100));
+await writeFile(new URL('../hollow-sun.webp',output),await hollowSun().encode('webp',95));

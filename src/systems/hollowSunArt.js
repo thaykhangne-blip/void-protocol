@@ -5,41 +5,45 @@ export function loadSun(invalidate){
   sunImage=new Image();
   sunImage.decoding='async';
   sunImage.onload=invalidate;
-  sunImage.src=new URL('../../assets/pixel/hollow-sun.webp',import.meta.url).href;
+  sunImage.src=new URL('../../assets/pixel/hollow-sun.webp?v=2',import.meta.url).href;
  }
  return sunImage;
 }
 
-// The dark disk in the atlas has a 54 px radius. Keep its bright edge
-// aligned with the target at every scale, including the final collapse.
+// Match the physical radius of the shadow, including during collapse.
+// Faster inner orbits shear past the slower material on the outer edge.
 export function drawHollowSun(g,image,x,y,r,t,phase=1){
  g.save();
  g.translate(Math.round(x),Math.round(y));
- g.scale(r/54,r/54);
+ g.scale(r/72,r/72);
  g.imageSmoothingEnabled=false;
  if(image?.naturalWidth&&image.complete){
-  g.drawImage(image,-160,-100);
+  g.drawImage(image,-240,-152,480,304);
  }else{
-  g.strokeStyle='#c6ae59';g.lineWidth=7;
-  g.beginPath();g.ellipse(0,0,121,23,-.125,0,tau);g.stroke();
-  g.fillStyle='#020201';g.strokeStyle='#ffef99';g.lineWidth=3;
-  g.beginPath();g.arc(0,0,54,0,tau);g.fill();g.stroke();
+  g.fillStyle='#03030a';g.strokeStyle='#ffefba';g.lineWidth=3;
+  g.beginPath();g.arc(0,0,72,0,tau);g.fill();g.stroke();
+  g.strokeStyle='#f5c56b';g.lineWidth=6;
+  g.beginPath();g.ellipse(0,0,168,18,-.29,0,tau);g.stroke();
  }
- g.rotate(-.125);
+ g.rotate(-.29);
  const opacity=g.globalAlpha;
- for(let i=0;i<32+12*phase;i++){
-  const orbit=63+(i*73%76),a=i*2.4+t*62/orbit;
-  const sx=Math.round(orbit*Math.cos(a)),sy=Math.round(orbit*.202*Math.sin(a));
-  if(sy<0&&sx*sx+sy*sy<56*56)continue;
-  g.fillStyle=i%5?'#ffed95':'#fffee4';
-  g.globalAlpha=opacity*(.4+.34*Math.sin(a*3+i));
-  g.fillRect(sx,sy,1+i%5,1);
+ for(let i=0;i<56+phase*8;i++){
+  const orbit=83+(i*47%131),a=i*2.4+t*1.32*(88/orbit)**1.5;
+  const sx=Math.round(orbit*Math.cos(a)),sy=Math.sin(a);
+  const py=sy<0?sy*orbit*.18:13-sx*sx*.00034+sy*(i%19-9);
+  if(sy<0&&sx*sx+py*py<76*76)continue;
+  g.globalAlpha=opacity*(.17+.53*Math.abs(sy));
+  g.fillStyle=i%4?'#ffdb88':'#fffef1';
+  g.fillRect(sx,Math.round(py),1+Math.floor(Math.abs(sy)*(2+i%9)),1);
  }
- g.globalAlpha=opacity;
- for(let i=0;i<phase+1;i++){
-  const a=t*(.64+i*.21)+i*2.5;
-  g.lineWidth=1;g.strokeStyle=i?'#e2cd6d':'#fffbd3';
-  g.beginPath();g.arc(0,0,55+i*3,a,a+.48);g.stroke();
+ for(let i=0;i<8+phase*2;i++){
+  const a=t*(.41+i*.046)+i*2.4;
+  g.globalAlpha=opacity*(.24+.23*Math.cos(a*2));
+  g.strokeStyle=i%3?'#ffeead':'#fff';
+  g.lineWidth=i%3===0?1.7:1;
+  g.beginPath();
+  g.ellipse(0,0,82+i%5*3,97+i%5*3,0,Math.PI+Math.acos(Math.cos(a))*.86,Math.PI+.26+Math.acos(Math.cos(a))*.86);
+  g.stroke();
  }
  g.restore();
 }
