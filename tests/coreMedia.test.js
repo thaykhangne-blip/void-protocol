@@ -53,10 +53,11 @@ test('every core ability and evolution has a distinct tile shared with its perk 
  assert.equal(abilityIcon('unknown',0,'?'),'?');
 });
 
-test('the static page preloads the core art, combat sprites and audio', async () => {
+test('the page preloads combat sprites and audio without fetching obsolete core tiles', async () => {
  const read = path => readFile(new URL('../'+path, import.meta.url));
  const html = (await read('index.html')).toString();
- const paths={perkAtlas:'pixel/perks.webp',evolvedAtlas:'cores/evolved.webp',signatureAtlas:'cores/signatures.webp',coreAtlas:'cores/cores.webp',combatAtlas:'cores/combat.webp',coreSounds:'cores/cores.mp3',
+ assert.doesNotMatch(html,/cores\/(?:evolved|cores)\.webp/);
+ const paths={perkAtlas:'pixel/perks.webp',signatureAtlas:'cores/signatures.webp',combatAtlas:'cores/combat.webp',coreSounds:'cores/cores.mp3',
   itemAtlas:'pixel/items.webp',iconAtlas:'pixel/icons.webp',
   titleArt:'pixel/horizon.webp',worldAtlas:'pixel/worlds.webp',abilityAtlas:'pixel/abilities.webp',castAtlas:'pixel/casts.webp',hazardAtlas:'pixel/hazards.webp',droneAtlas:'pixel/drones.webp',bossAtlas:'pixel/bosses.webp'};
  for(const [id,file] of Object.entries(paths)){
@@ -132,6 +133,8 @@ test('preload waits for sound and caches every portrait, body, projectile and im
  assert.equal(bank.sounds,audio);
  // Every base and evolved body is filtered directly from its native strip.
  assert.deepEqual(draws.upscaled,[]);
+ assert.deepEqual(draws.art,[]);
+ assert.deepEqual(draws.evolved,[]);
  assert.equal(draws.bodySources.length,16);
  for(const form of [bank.art,bank.evolved])for(const id of coreSlots){
   const {preview}=form.get(id);
@@ -150,16 +153,12 @@ test('preload waits for sound and caches every portrait, body, projectile and im
  for(const [index,id] of coreSlots.entries()){
   const {portrait,sprite,body,preview}=bank.art.get(id);
   assert.equal(portrait.width,128);
-  const frames=['ember','frost','flash','remielle'].includes(id)?32:16;
+  const frames=['ember','frost','flash','nature','remielle'].includes(id)?32:16;
   if(index<4)assert.equal(bank.art.get(id).mini.width,24*frames);
   assert.equal(sprite.width,40);
   assert.equal(body.width,48*frames);
   assert.equal(preview.width,128*frames);
   const origin=size=>[index%4*size,Math.floor(index/4)*size];
-  // Procedural cores paint both strips directly without reading a tile.
-  for(const sheet of [draws.art,draws.evolved]){
-   assert.equal(sheet.some(([x,y])=>x===origin(128)[0]&&y===origin(128)[1]),!['ember','frost','nova','flash','elemental','vengeance','remielle'].includes(id));
-  }
   assert.equal(bank.evolved.get(id).body.width,48*frames);
   assert.equal(bank.bosses[index].width,64*8);
   assert.deepEqual(draws.bosses[index],origin(64));
@@ -189,9 +188,11 @@ test('a corrupt or stalled download only disables that asset',async t=>{
  assert.equal(corrupt.effects.get('ember').shot.width,48*12);
  assert.equal(corrupt.art.size,8);
  assert.equal(corrupt.sounds,audio);
- mocks.image=src=>src==='art'?new Promise(()=>{}):Promise.resolve();
+ mocks.image=src=>src==='casts'?new Promise(()=>{}):Promise.resolve();
  const stalled=await preloadCoreMedia(urls,undefined,20);
- assert.deepEqual([...stalled.art.keys()],['ember','frost','flash','elemental','vengeance','remielle','nova']);
+ assert.equal(stalled.casts,null);
+ assert.deepEqual([...stalled.art.keys()],coreSlots);
+ assert.deepEqual([...stalled.evolved.keys()],coreSlots);
  assert.equal(stalled.art.get('nova').preview.width,128*16);
  assert.equal(stalled.art.get('nova').body.width,48*16);
  assert.equal(stalled.art.get('flash').preview.width,128*32);
@@ -342,7 +343,7 @@ test('Echo shares Auralis pink in its card and orbit without recoloring other ic
  assert.deepEqual(draws,[[tile,0,0,48,48,0,0,20,20],[atlas,96,0,48,48,0,0,20,20]]);
 });
 
-test('Ember keeps the gem, its fire wisps, mini core and furnace icon when both core atlases fail',async t=>{
+test('Ember keeps its generated art and furnace icon without the cast atlas',async t=>{
  const {mocks}=setup(t);
  t.mock.method(console,'warn',()=>{});
  mocks.image=async src=>{if(['art','evolved','casts'].includes(src))throw Error('offline');};
@@ -385,10 +386,10 @@ test('Luminous Feather keeps the same icon and animated flight without a signatu
  assert.deepEqual(orbit,[sig.icon]);
 });
 
-test('Flash keeps its full animation in selection, combat and Prism summons without an atlas',t=>{
+for(const id of ['flash','nature'])test(id+' keeps its full animation in selection, combat and Prism summons without an atlas',t=>{
  setup(t);
  for(const evolved of [false,true]){
-  const gem=buildCore(null,coreSlots.indexOf('flash'),evolved);
+  const gem=buildCore(null,coreSlots.indexOf(id),evolved);
   assert.equal(gem.mini===null,evolved);
   for(const sheet of [gem.preview,gem.body,gem.mini].filter(Boolean)){
    assert.equal(sheet.width,sheet.height*32);

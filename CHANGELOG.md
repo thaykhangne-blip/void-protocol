@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Nature’s emerald bloom
+
+- Nature now carries a luminous sprout inside a pear-cut emerald. Folded leaves sway around it, gold buds catch the light and a dewdrop hangs beneath the stone.
+- Each evolution grows the vines. The buds open into ivory flowers at level 15, and a second pair blooms at level 20.
+- Core selection, combat and Prism’s miniature Nature share the new animation. Reduced motion keeps the leaves and gem still.
+
 ## v0.7.3 — 2026-12-29 — Core abilities and signature weapons
 
 - Snowstorm deals damage every second for 8 seconds. Stillpoint grants its own critical damage bonus and its splinters critically hit for 55% ATK.

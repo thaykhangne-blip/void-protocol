@@ -2,9 +2,9 @@ import {drawDaybreakCast,drawFinaleWings} from './auralisWings.js?v=4';
 import {drawDaybreakGuard} from './daybreakFx.js?v=3';
 import {drawIceField,frostRadius,drawFrostStorm,drawFreeze,drawBloom,drawAccents} from './castArts.js?v=2';
 import {drawEmberCast} from './emberFx.js';
-import {drawPrismCast} from './prismFx.js?v=6';
+import {drawPrismCast} from './prismFx.js?v=7';
 import {drawCrimsonCast} from './crimsonFx.js?v=3';
-import {coreSlots} from './coreMedia.js?v=26';
+import {coreSlots} from './coreMedia.js?v=27';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.

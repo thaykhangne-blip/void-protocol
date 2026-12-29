@@ -641,7 +641,7 @@ test('Crimson charge scales with missing HP and a new Surge remains visible duri
 test('Prism casts draw the correct miniature strip at each living ally and drop expired or invalid allies',()=>{
  const {g,ops,v}=combatFixture();
  const ids=['frost','ember','flash','nature'];
- const art=new Map(ids.map(id=>[id,{mini:{id,height:24,width:id==='nature'?384:768}}]));
+ const art=new Map(ids.map(id=>[id,{mini:{id,height:24,width:768}}]));
  const allies=[...ids,'nova','frost'].map((coreId,i)=>Object.freeze({
   coreId,x:18*i,y:32+i,lifeTimer:i===5?0:9
  }));
