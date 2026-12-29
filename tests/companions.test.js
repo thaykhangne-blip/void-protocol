@@ -1,4 +1,6 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 import { companions, COMPANION_BY_ID, MAX_EQUIPPED_COMPANIONS } from '../src/data/companions.js';
 import {
@@ -161,4 +163,21 @@ test('Companion combat runtime state is transient and starts clean', () => {
   assert.equal(state.signatureCooldown, 0);
   assert.deepEqual(state.projectiles, []);
   assert.equal(state.hitCount, 0);
+});
+
+test('companion loadout preserves each ability and keeps unrecruited slots anonymous', () => {
+  const source = readFileSync(new URL('../src/ui/loadout.js', import.meta.url), 'utf8');
+  const inspector = runInNewContext(source+'\ncompanionInspector', { companions, icon: () => '' });
+  const hidden = inspector(null, baseSave(), [], null);
+  assert.match(hidden, /Clear World 1, Room 10/);
+  assert.match(hidden, /disabled/);
+  for (const item of companions) {
+    const html = inspector(item, {companionSystemUnlocked:true}, [item], item);
+    assert.match(html, /UNEQUIP/);
+    assert.ok(!hidden.includes(item.name));
+    for (const ability of [item.basicAttack, item.passive, item.signature]) {
+      assert.ok(html.includes(ability.name) && html.includes(ability.description));
+      assert.ok(!hidden.includes(ability.name));
+    }
+  }
 });

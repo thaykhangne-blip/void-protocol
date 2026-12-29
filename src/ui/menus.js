@@ -254,14 +254,6 @@ function showStoryArchive(){
  addUnifiedCodexTabs('story');
 }
 
-// Both screens receive the same owned entry, including its refinement and passive bonuses.
-function weaponStatMarkup({stats}){
- // Express flat weapon ATK as a share of the standard 10 ATK before core modifiers.
- const atkPct=stats.atkFlat/BASE_ATK;
- const stat=(label,ratio)=>'<span>'+label+' <b>+'+Math.round(ratio*100)+'%</b></span>';
- return stat('ATK',atkPct)+stat('MAX HP',stats.hpPct)+stat('DEF',stats.armorPct);
-}
-
 function showVoidWeaponCodex(){
  state='voidweapon-codex';
  let category='all';
@@ -307,38 +299,6 @@ function showVoidWeaponCodex(){
 }
 
 
-
-function showCompanionInventory(previewCoreId){
- state='companion-inventory';
- const modal=$('modal');
- const render=()=>{
-  const safe=normalizeCompanionSave(saveData);
-  const owned=getOwnedCompanions(safe);
-  const equippedId=safe.equippedCompanionId||null;
-  modal.className='modal companion-inventory-modal';$('overlay').classList.add('companion-inventory-overlay');
-  const cards=companions.map(companion=>{
-   const copies=safe.companionInventory?.[companion.id]||0;
-   const isOwned=copies>0,equipped=equippedId===companion.id;
-   return '<article class="companion-inventory-card '+(equipped?'is-equipped':'')+(isOwned?'':' is-locked')+'" style="--companion-accent:'+(isOwned?companion.color:'#60718a')+'">'+
-    '<div class="companion-inventory-card-head"><span class="companion-inventory-glyph">'+itemIcon(companion,!isOwned)+'</span><div><small>'+(isOwned?companion.rarity.toUpperCase()+' · '+companion.role.map(role=>role.replace(/-/g,' ')).join(' / '):'COMPANION')+'</small><h3>'+(isOwned?companion.name:'UNDISCOVERED')+'</h3><p>'+(isOwned?companion.epithet:'')+'</p></div><span class="companion-inventory-status">'+(equipped?'EQUIPPED':isOwned?'OWNED ×'+copies:'')+'</span></div>'+
-    (isOwned?'<p class="companion-inventory-description">'+companion.visual+'</p><div class="companion-inventory-ability"><span class="companion-inventory-ability-icon" aria-hidden="true">'+icon('attack','⚔')+'</span><div><small>BASIC ATTACK · '+companion.basicAttack.name+'</small><p>'+companion.basicAttack.description+'</p></div></div><div class="companion-inventory-ability"><span class="companion-inventory-ability-icon" aria-hidden="true">'+icon('star','✧')+'</span><div><small>PASSIVE · '+companion.passive.name+'</small><p>'+companion.passive.description+'</p></div></div>'+'<div class="companion-inventory-ability companion-inventory-signature"><span class="companion-inventory-ability-icon" aria-hidden="true">'+icon('sun','✦')+'</span><div><small>SIGNATURE · '+companion.signature.name+'</small><p>'+companion.signature.description+'</p></div></div>':'<p class="companion-inventory-description">Find in Mystery Deliveries</p>')+
-    '<button type="button" class="btn companion-inventory-equip" data-companion-inventory-action="'+companion.id+'" '+(!isOwned||!safe.companionSystemUnlocked?'disabled':'')+'>'+(equipped?'UNEQUIP':!safe.companionSystemUnlocked?'LOCKED':!isOwned?'NOT RECRUITED':'EQUIP')+'</button></article>';
-  }).join('');
-  renderDeck(menuHeading('LOADOUT','COMPANIONS','wing','companionInventoryBack','core selection'),
-   '<div class="companion-inventory-summary"><div><b>'+owned.length+' / '+companions.length+'</b><small>RECRUITED</small></div><div><b>'+(equippedId?owned.find(item=>item.id===equippedId)?.name||'NONE':'NONE')+'</b><small>EQUIPPED</small></div><div><b>'+(safe.companionSystemUnlocked?'ONLINE':'LOCKED')+'</b><small>SYSTEM STATUS</small></div></div>'+
-   (!safe.companionSystemUnlocked?'<div class="companion-codex-unlock">Clear World 1, Room 10 to equip a companion.</div>':'')+
-   '<div class="companion-inventory-grid">'+cards+'</div>');
-  $('companionInventoryBack').onclick=()=>showCoreSelection(previewCoreId);
-  modal.querySelectorAll('[data-companion-inventory-action]').forEach(button=>button.onclick=()=>{
-   const id=button.dataset.companionInventoryAction;
-   const result=safe.equippedCompanionId===id?unequipCompanion(safe):equipCompanion(safe,id);
-   if(!result.equipped&&!result.unequipped){sfx('damage');return;}
-   saveData=result.saveData;persist();sfx('ui');render();
-  });
- };
- $('overlay').classList.remove('hidden','closing');
- sfx('portal');render();
-}
 
 function showCompanionCodex(){
  state='companion-codex';

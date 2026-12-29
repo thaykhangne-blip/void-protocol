@@ -495,28 +495,6 @@ function isCoreUnlocked(id){if(developerMode)return true;const req=coreUnlockReq
 
 function coreUnlockMessage(id){const req=coreUnlockRequirement(id);return req?`LOCKED · COMPLETE ${req.label} TO UNLOCK`:'CORE LOCKED';}
 
-function showVoidWeaponInventory(coreId){
- const modal=$('modal');
- const coreName=cores.find(item=>item.id===coreId)?.name||coreId.toUpperCase();
- const render=()=>{
-  const owned=getOwnedVoidWeapons(saveData);
-  const equippedId=saveData.equippedVoidWeapons?.[coreId]||null;
-  const equipped=equippedId?getVoidWeapon(equippedId):null;
-  modal.className='modal void-weapon-inventory-modal';
-  renderDeck(menuHeading('LOADOUT','VOID WEAPONS','attack','voidWeaponInventoryBack','core selection'),`
-   <p><b>${coreName}</b> can equip any weapon. Signature passives need a matching core.</p>
-   <div class="void-weapon-current">${equipped?'<span class="void-weapon-current-glyph" style="color:'+equipped.color+'">'+itemIcon(equipped)+'</span><div><small>CURRENTLY EQUIPPED</small><b>'+equipped.name+'</b><em>'+(equipped.category==='general'?'GENERAL PASSIVE ACTIVE':equipped.signatureCoreId===coreId?'SIGNATURE PASSIVE ACTIVE':'STATS ONLY · SIGNATURE INACTIVE')+'</em></div><button type="button" class="btn" id="voidWeaponUnequip">UNEQUIP</button>':'<span class="void-weapon-current-glyph">'+icon('attack','＋')+'</span><div><small>CURRENT LOADOUT</small><b>EMPTY SLOT</b><em>Equip one weapon to this core.</em></div>'}</div>
-   <div class="void-weapon-inventory-list">${owned.length?owned.map(weapon=>{const isEquipped=weapon.id===equippedId,signature=weapon.signatureCoreId===coreId;const rank=weapon.refinementLevel||0,canRefine=weapon.copies>1&&rank<MAX_VOID_WEAPON_REFINEMENT;return '<article class="void-weapon-card '+(isEquipped?'is-equipped':'')+'" style="--weapon-accent:'+weapon.color+'"><div class="void-weapon-card-head"><span class="void-weapon-card-glyph">'+itemIcon(weapon)+'</span><div><b>'+weapon.name+'</b><small>'+(weapon.rarity||'legendary').toUpperCase()+' · COPIES '+weapon.copies+' · RANK '+rank+'/'+MAX_VOID_WEAPON_REFINEMENT+'</small></div><span class="void-weapon-card-status">'+(isEquipped?'EQUIPPED':'OWNED')+'</span></div><p class="void-weapon-card-desc">'+weapon.description+'</p><div class="void-weapon-stats">'+weaponStatMarkup(weapon)+'</div><div class="void-weapon-passive"><small>'+weapon.passive.name+(weapon.category==='general'?' · GENERAL':signature?' · SIGNATURE ACTIVE':' · SIGNATURE: '+(cores.find(item=>item.id===weapon.signatureCoreId)?.name||weapon.signatureCoreId))+'</small><p>'+highlightVoidWeaponNumbers(weapon.passive.description)+'</p></div><button type="button" class="btn void-weapon-equip-button" data-equip-weapon="'+weapon.id+'" '+(isEquipped?'disabled':'')+'>'+(isEquipped?'CURRENTLY EQUIPPED':'EQUIP TO '+coreName.toUpperCase())+'</button><button type="button" class="btn void-weapon-refine-button" data-refine-weapon="'+weapon.id+'" '+(!canRefine?'disabled':'')+'>'+(rank>=MAX_VOID_WEAPON_REFINEMENT?'MAX REFINEMENT':canRefine?'REFINE · USE 1 COPY':'NEED AN EXTRA COPY')+'</button></article>';}).join(''):'<div class="void-weapon-empty"><span>'+icon('chest','◇')+'</span><b>NO WEAPONS YET</b><p>Clear milestone rooms to earn mystery deliveries. Most contain Nexus Fragments, but some hold a Void Weapon.</p></div>'}</div>`);
-  $('voidWeaponInventoryBack').onclick=()=>showCoreSelection(coreId);
-  const unequipButton=$('voidWeaponUnequip');
-  if(unequipButton)unequipButton.onclick=()=>{const result=unequipVoidWeapon(saveData,coreId);saveData=result.saveData;persist();sfx('ui');render();};
-  modal.querySelectorAll('[data-equip-weapon]').forEach(button=>button.addEventListener('click',()=>{const result=equipVoidWeapon(saveData,coreId,button.dataset.equipWeapon);if(!result.equipped){notify('COULD NOT EQUIP WEAPON');return;}saveData=result.saveData;persist();sfx('ui');render();}));
-  modal.querySelectorAll('[data-refine-weapon]').forEach(button=>button.addEventListener('click',()=>{const result=refineVoidWeapon(saveData,button.dataset.refineWeapon);if(!result.refined){notify(result.reason==='max-refinement'?'MAX RANK REACHED':'NEED AN EXTRA COPY');return;}saveData=result.saveData;persist();sfx('ui');notify('WEAPON REFINED · RANK '+result.level);render();}));
- };
- $('overlay').classList.remove('hidden','closing');
- render();
-}
-
 const prismAbilities={
  normal:'Each cube randomly carries Fire, Ice, Lightning or Nature. Hits mark targets for 8s.',
  passive:'Critical hits deal 8% more damage per distinct elemental mark on the target, up to 32% with all four.',
@@ -525,7 +503,7 @@ const prismAbilities={
 };
 
 function showCoreSelection(previewCoreId=null){
- $('overlay').classList.remove('companion-inventory-overlay','hidden','closing');
+ $('overlay').classList.remove('hidden','closing');
  // Backfill Companion access for existing saves that completed the campaign before this system was added.
  const campaignAlreadyPassedUnlock=(Number(saveData.bestRooms?.[0])||0)>=10||Number(saveData.lastWorld)>0||Number(saveData.campaignCheckpoint?.world)>0||(typeof allWorldsCleared==='function'&&allWorldsCleared());
  if(!survival&&!saveData.companionSystemUnlocked&&campaignAlreadyPassedUnlock){saveData=normalizeCompanionSave(saveData);saveData.companionSystemUnlocked=true;persist();}
@@ -534,34 +512,12 @@ function showCoreSelection(previewCoreId=null){
  const location=survival?'SURVIVAL':currentWorld<0?'TRAINING':world().name;
  modal.innerHTML=`<div class="gallery-shell">
   <div class="gallery-header">
-   <button type="button" id="coreHoloBack" aria-label="Back to ${survival?'Survival':'campaign map'}">←</button>
+   <button type="button" id="coreHoloBack" class="gallery-back" aria-label="Back to ${survival?'Survival':'campaign map'}">←</button>
    <h2>CORE LOADOUT</h2>
    <div class="gallery-sector">${!survival&&currentWorld>=0?'<span>CAMPAIGN &nbsp; / &nbsp; '+String(currentWorld+1).padStart(2,'0')+'</span>':''}<b>${location}</b></div>
   </div>
   <div class="gallery-body">
-   <section class="gallery-hero">
-    <div class="gallery-stage">
-     <div class="gallery-orbits" aria-hidden="true">
-      <svg viewBox="-180 -180 360 360" fill="none" stroke="currentColor">
-       <circle r="153" opacity=".28"/><circle r="157" opacity=".22" stroke-dasharray="1 9.99" stroke-width="3"/>
-       <circle r="136" opacity=".38" stroke-dasharray="66 41" transform="rotate(-14)"/>
-       <ellipse rx="215" ry="79" transform="rotate(-24)" opacity=".43"/>
-       <ellipse rx="204" ry="74" transform="rotate(-24)" opacity=".14"/>
-       <path d="M-190 91l4-4 4 4-4 4z M186 -91l4-4 4 4-4 4z" fill="currentColor"/>
-       <g class="gallery-dial">
-        <circle r="153" stroke-dasharray="45 195.33" stroke-width="1.7"/>
-        <path d="M0-160l5 7-5 7-5-7z M0 160l5-7-5-7-5 7z M160 0l-7 5-7-5 7-5z M-160 0l7 5 7-5-7-5z" fill="currentColor"/>
-       </g>
-      </svg>
-     </div>
-     <div id="coreHoloPlanet"><span id="coreHoloGlyph" aria-hidden="true"></span></div>
-    </div>
-    <div class="gallery-identity" aria-live="polite">
-     <div id="coreHoloKicker"></div>
-     <h3 id="coreHoloName"></h3>
-     <p id="coreHoloDescription"></p>
-    </div>
-   </section>
+   ${galleryHero('coreHolo')}
    <div class="gallery-inspector">
     <section class="gallery-stats">
      <h4>BASE STATS</h4>
@@ -582,13 +538,9 @@ function showCoreSelection(previewCoreId=null){
     <button type="button" id="coreHoloDeploy"></button>
    </div>
   </div>
-  <nav class="gallery-roster" aria-label="Choose core">
-   <button type="button" id="coreHoloPrev" aria-label="Previous core">‹</button>
-   <div id="coreHoloTrack">${cores.map((c,i)=>`<button type="button" data-holo-core="${i}" style="--tint:${c.color}" aria-label="${c.name}${isCoreUnlocked(c.id)?'':', locked'}">
+  ${galleryRoster('coreHolo','Choose core','core',cores.map((c,i)=>`<button type="button" class="gallery-tile" data-holo-core="${i}" style="--tint:${c.color}" aria-label="${c.name}${isCoreUnlocked(c.id)?'':', locked'}">
     <span>${c.glyph}</span><b>${c.name.replace(/\s+CORE$/i,'')}</b>${isCoreUnlocked(c.id)?'':icon('lock','⌁')}
-   </button>`).join('')}</div>
-   <button type="button" id="coreHoloNext" aria-label="Next core">›</button>
-  </nav>
+   </button>`).join(''))}
  </div>`;
  // Reattach cached canvases when returning from inventory or a run.
  modal.querySelectorAll('[data-holo-core]').forEach((button,i)=>{
@@ -638,10 +590,9 @@ function selectCore(index,animate=true){selected=(index+cores.length)%cores.leng
    <strong>${name}</strong><em>${detail}</em><span class="gear-action">${action}</span>
   </button>`;
  const weapon=getVoidWeapon(saveData.equippedVoidWeapons?.[c.id]);
- const signature=weapon?.signatureCoreId===c.id;
  $('coreVoidWeaponSlot').innerHTML=gear('manageCoreWeapon',weapon?itemIcon(weapon):icon('attack','＋'),
   weapon?'VOID WEAPON EQUIPPED':'VOID WEAPON SLOT',weapon?.name||'NO WEAPON',
-  weapon?(signature?'✦ SIGNATURE PASSIVE ACTIVE':'GENERAL STATS ACTIVE'):'Equip for stat bonuses.',
+  weapon?weaponStatus(weapon,c.id):'Equip for stat bonuses.',
   weapon?'MANAGE →':'INVENTORY →',weapon?.color||'#ffe3a7');
  $('manageCoreWeapon').onclick=()=>showVoidWeaponInventory(c.id);
  const companion=getCompanion(saveData.equippedCompanionId),available=!!saveData.companionSystemUnlocked;

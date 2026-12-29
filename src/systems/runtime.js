@@ -86,7 +86,7 @@ function fitGameScreen(){
  const target=Math.max(145,Math.ceil(W*H/6200));
  while(stars.length<target)stars.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()<.85?1:2,a:rand(.15,.8),p:rand(0,6)});
  stars.length=target;
- const selected=document.querySelector('#coreHoloTrack .active');
+ const selected=document.querySelector('#modal:not(.browsing) .gallery-track .active');
  if(selected)revealSelection(selected,true);
 }
 fitGameScreen();
