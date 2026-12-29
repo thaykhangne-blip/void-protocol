@@ -30,19 +30,24 @@ export function newSurvival(){
   events:0,bosses:0,nextEvent:22,event:null,deck:['shop'],nextBoss:45,arrivals:0,bossDeck:[],notice:null};
 }
 
-// Fleet size and projectile speed are bounded. The pressure after the
-// first minute comes from crossfire, elite armor and a faster replacement rate.
+// Keep wave one intact. Half of the extra growth arrives at three
+// minutes. Hull and ATK continue climbing while DEF approaches 30%.
 export function pressure(seconds){
  const minutes=seconds/60;
  const cleared=waveAt(seconds)-1;
  const late=Math.max(0,minutes-1);
+ const growth=cleared/(cleared+6);
+ const hull=7+minutes*3.15+minutes**2*.85+late**2*1.65+late**3*.55;
+ const baseDamage=9+minutes*2.25+minutes**2*.23+late**2*.64;
  return {
   cap:Math.min(24,11+Math.floor(seconds/7)),
   batch:Math.min(6,2+Math.floor(seconds/32)),
   interval:Math.max(.65,2.35/(1+minutes*.45+late*.14)),
-  hp:7+minutes*3.15+minutes**2*.85+late**2*1.65+late**3*.55,
+  hp:hull*(1+.5*growth),
+  armor:30*growth,
   speed:Math.min(196,68+minutes*19),
-  damage:9+minutes*2.25+minutes**2*.23+late**2*.64,
+  baseDamage, // Starfall and Containment keep their original hazard damage.
+  damage:baseDamage*(1+.30*growth),
   eliteChance:cleared===0?0:Math.min(.46,.02+cleared*.042),
   interceptChance:Math.min(.80,cleared*.115),
   wardenHull:20+Math.min(10,Math.floor(cleared/2)*2)

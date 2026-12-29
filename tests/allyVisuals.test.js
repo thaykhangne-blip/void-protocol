@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildNatureSummons,drawNatureSummons} from '../src/systems/natureSummons.js';
-import {drawCompanionAura} from '../src/systems/companionSprites.js';
+import {drawCompanionAura,drawCompanionEffects} from '../src/systems/companionSprites.js';
 import {buildPrismCrystal} from '../src/systems/prismCrystal.js';
 
 function surface(){
@@ -120,4 +120,19 @@ test('each companion uses its own cached halo, reacts to live casts and respects
   assert.deepEqual(calls,still);
  }
  assert.equal(silhouettes.size,4);
+});
+
+test('Echo uses the same pink on the aura arcs and both sonic attacks',()=>{
+ const {g,visuals}=surface();
+ const colors=[];
+ Object.defineProperty(g,'fillStyle',{set:color=>colors.push(color)});
+ drawCompanionAura(g,visuals,'echo',0,0,{},{},[]);
+ assert.equal(g.strokeStyle,'#ff9ed8');
+ const art={tiles:{wave:0},sheet:{}};
+ for(const type of ['companionEchoPulse','companionEchoBurst']){
+  colors.length=0;
+  const fx={type,x:0,y:0,radius:100,life:.6,max:1};
+  drawCompanionEffects(g,art,'echo',{},{projectiles:[]},[fx],[],null,1000,false);
+  assert.deepEqual(new Set(colors),new Set(['#ff9ed8','#fff0f9']));
+ }
 });

@@ -1,3 +1,6 @@
+import {COMPANION_BY_ID} from '../data/companions.js?v=2';
+
+const echoPink=COMPANION_BY_ID.echo.color;
 // Render companion abilities from small pixel masks. The sprites are made
 // once at boot and don't depend on either of the optional combat atlases.
 const masks={
@@ -9,7 +12,7 @@ const masks={
  wave:['     #  ','  +  #  ','  #  # +','+ #+ # #','# #+ # #','  #  # +','  +  #  ','     #  '],
  mark:['#      #','+#    #+',' +#  #+ ','  +##+  ','  +##+  ',' +#  #+ ','+#    #+','#      #']
 };
-const colors={heal:'#ffad43',feather:'#ffda81',shard:'#ab70ff',shield:'#f99a3e',fault:'#ff9235',wave:'#2dcfea',mark:'#db65ff'};
+const colors={heal:'#ffad43',feather:'#ffda81',shard:'#ab70ff',shield:'#f99a3e',fault:'#ff9235',wave:echoPink,mark:'#db65ff'};
 const tau=Math.PI*2;
 
 export function buildCompanionSprites(){
@@ -91,7 +94,7 @@ export function drawCompanionAura(g,visuals,id,x,y,player,combat,fxList){
   g.stroke();
  }else if(id==='echo'){
   // Paired sound arcs propagate from either side of the resonator.
-  g.strokeStyle='#94faff';g.lineWidth=1.4;
+  g.strokeStyle=echoPink;g.lineWidth=1.4;
   for(let i=0;i<2;i++){
    const u=(t*1.05+.5*i)%1;
    g.globalAlpha=light*(1-u);
@@ -130,7 +133,7 @@ function sonicWave(g,x,y,radius,alpha,phase){
  for(let i=0;i<48;i++){
   const angle=tau*i/48;
   const r=radius+Math.sin(angle*8+phase)*3;
-  g.fillStyle=i%3?'#61efff':'#ecffff';
+  g.fillStyle=i%3?echoPink:'#fff0f9';
   g.fillRect(Math.round(Math.cos(angle)*r)-1,Math.round(Math.sin(angle)*r)-1,3,3);
  }
  g.restore();

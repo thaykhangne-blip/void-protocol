@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Survival difficulty and Echo
+
+- From wave 2, Survival enemies gain HP and ATK faster. At three minutes they spawn with 25% more HP and 15% more ATK than before, and DEF reduces incoming damage by 15%. Wounded enemies keep their current HP when a wave changes.
+- Echo now shares Auralis’s light pink across its icon, glow, resonance rings, sound waves and target marks.
+
 ## v0.7.3 — 2026-12-29 — 32-bit core artwork
 
 - All eight cores now share a finer pixel-art style in the loadout, evolution screen and arena. Crimson’s ruby and crescent have new beveled edges, and light moves across Prism’s four crystal faces.

@@ -5,7 +5,7 @@ import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js?v=3';
-import {createIconSet} from './ui/icons.js?v=10';
+import {createIconSet} from './ui/icons.js?v=11';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=2';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=3';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
@@ -20,7 +20,7 @@ import {impactAngle,pushOnHit,stepImpact} from './systems/impact.js';
 import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=16';
 import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=13';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
-import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=2';
+import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=13';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
 import { worlds, tutorialWorld } from './data/worlds.js?v=3';
@@ -37,13 +37,13 @@ import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectil
 import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=6';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=3';
 import {survivalKey,waveSeconds,shopSeconds,waveAt,clockText,survivalScore,eventNames,newSurvival,pressure,survivalVolley,creditKill,
- nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './systems/survival.js?v=6';
+ nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './systems/survival.js?v=7';
 import {drawSurvivalEvent,drawBossWarning} from './systems/survivalArt.js?v=3';
 import {createDrill,drills} from './systems/training.js';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, grantVoidWeapon as grantVoidWeaponToSave, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=3';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, grantVoidWeapon as grantVoidWeaponToSave, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=4';
 import { voidWeapons } from './data/voidWeapons.js?v=2';
-import { companions } from './data/companions.js';
-import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, grantCompanion, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js';
+import { companions } from './data/companions.js?v=2';
+import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, grantCompanion, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=2';
 
 window.__voidLoaderMedia?.(0);
 const coreMedia = await preloadCoreMedia({
@@ -113,6 +113,15 @@ let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing'
 const GAME_VERSION="0.7.3";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
+    "title": "Survival difficulty and Echo",
+    "changes": [
+      "From wave 2, Survival enemies gain HP and ATK faster. At three minutes they spawn with 25% more HP and 15% more ATK than before, and DEF reduces incoming damage by 15%. Wounded enemies keep their current HP when a wave changes.",
+      "Echo now shares Auralis’s light pink across its icon, glow, resonance rings, sound waves and target marks."
+    ]
+  },
   {
     "version": "0.7.3",
     "date": "2026-12-29",
@@ -205,17 +214,6 @@ const PATCH_NOTES = [
       "Survival has its own checkpoint and score history. Fight increasingly difficult waves, chain kills and trade at timed markets during combat.",
       "Prism’s ultimate now summons distinct mini-cores. Crimson gained a winged ruby crest, piercing blades and new Blood Moon effects.",
       "Flash gained new lightning effects for normal attacks, Static Shock and Thunderfield."
-    ]
-  },
-  {
-    "version": "0.7.2",
-    "date": "2026-12-28",
-    "title": "Core art, sound and weapon fixes",
-    "changes": [
-      "Each world has its own music. All eight cores have distinct sounds for normal attacks, skills and ultimates.",
-      "Cores appear 25% larger in combat with unchanged hitboxes. Signature weapons now match their cores in the loadout and in flight.",
-      "Companions light up when they act. Nature’s support and attack drones now have distinct silhouettes.",
-      "Void Weapons display ATK as a percentage. Fixed three passive ATK mismatches and restored the final refinement to rank five."
     ]
   }
 ];
@@ -720,7 +718,13 @@ function supernovaBurst(x,y,r,color='#aabaff',boss=false){const palette=boss?['#
 
 function floatDamage(x,y,amount,color,crit=false,tag=''){const value=Math.max(1,Math.round(amount));damageTexts.push({x:x+rand(-5,5),y:y-7,vx:rand(-10,10),vy:crit?-42:-28,life:crit?1.05:.78,max:crit?1.05:.78,text:(crit?'CRIT ':'')+value,color,crit});}
 
+// Standard hits, companion attacks and burn all respect Survival DEF.
+function enemyDamageFactor(target){
+ return survival?1-Math.min(.30,Math.max(0,target.armor||0)/100):1;
+}
+
 function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,projectile=null){if(!target||amount<=0)return 0;const appliesAetherRend=/AETHER|BLACK SUN|SINGULARITY SHARD|EVENTIDE ARRAY/i.test(String(tag||''))||(core?.id==='nova'&&target===blackHole);if(appliesAetherRend){target.aetherRendStacks=Math.min(10,(target.aetherRendStacks||0)+((player?.aetherRendPulseBonus&&/GRAVITY|STASIS|BLACK SUN/i.test(String(tag||'')))?2:1));if(Number.isFinite(target.damage)){if(!Number.isFinite(target.aetherBaseDamage))target.aetherBaseDamage=target.damage;target.damage=target.aetherBaseDamage*(1-target.aetherRendStacks*.05);}}let multiplier=getCompanionDamageAmplification(target,performance.now());const isCompanionDamage=String(tag||'').startsWith('COMPANION ');if(!isCompanionDamage){if((target.echoMarkUntil||0)>performance.now())multiplier*=1.10;if(activeCompanion()?.id==='echo'&&(companionCombatState.signatureTimer||0)>0)multiplier*=1.15;}if((target.aetherRendStacks||0)>0)multiplier*=1+(target.aetherRendStacks||0)*.05;if(player?.voidWeaponPassive==='blood-dividend'){const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1)),healthPct=100*Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp))),lowHealthBonus=healthPct<50?[.20,.25,.30,.35,.40][rank-1]:0,perPoint=[.005,.006,.007,.008,.009][rank-1],cap=[.50,.60,.70,.80,.90][rank-1],highHealthBonus=Math.min(cap,Math.max(0,healthPct-50)*perPoint);multiplier*=1+lowHealthBonus+highHealthBonus;}if(player?.voidWeaponPassive==='verdant-covenant'){const activeDrones=Math.min(5,natureDrones.filter(d=>d.hp>0).length);multiplier*=1+activeDrones*([.05,.06,.07,.08,.09][(player.voidWeaponRank||1)-1]||.05);}if(player?.voidWeaponPassive==='stillpoint'&&(target.frozen||0)>0)multiplier*=1+([.25,.30,.35,.40,.45][(player.voidWeaponRank||1)-1]||.25);if(player?.voidWeaponPassive==='cinder-oath'&&(target.burn||0)>0)multiplier*=1+([.25,.30,.35,.40,.45][(player.voidWeaponRank||1)-1]||.25);if(player?.voidWeaponPassive==='prism-paradox'){const effectNames=Object.entries(target.elementalEffects||{}).filter(([name,remaining])=>remaining>0).map(([name])=>name);const effectCount=Math.min(3,new Set(effectNames).size);if(effectCount)multiplier*=1+effectCount*([.08,.10,.12,.14,.16][(player.voidWeaponRank||1)-1]||.08);}if(target===blackHole&&target.isFinalBoss&&(target.bossPhase||1)===2&&(target.breakStun||0)<=0)multiplier*=.20;if((target.stunned||0)>0)multiplier*=(target.stunDamageTaken||1.25)*(core?.id==='flash'?1+(player?.flashStunDamageBonus||0):1);const activeElementCount=core?.id==='elemental'?Object.values(target.elementalEffects||{}).filter(remaining=>remaining>0).length:0;if(core?.id==='nature'){const activeDrones=natureDrones.filter(d=>d.hp>0).length;if(activeDrones)multiplier*=1+.10*activeDrones;if(player?.natureEvergreenCovenant&&activeDrones)multiplier*=1+.06*activeDrones;}if(core?.id==='flash'&&(target.flashUltVulnerabilityUntil||0)>performance.now()&&/(SOLAR|FLARE|SNOWSTORM|RADIANT FINALE|VERDANT OVERDRIVE|THUNDERFIELD|PRISMATIC CATACLYSM|BLACK SUN|PHASE NOVA|VOIDFLARE|VOID BURST)/i.test(String(tag)))multiplier*=1.25;if(core?.id==='frost'&&player?.shatterglass&&target.slow>0)multiplier*=1.15;if(core?.id==='ember'&&player?.infernoCrown&&target.burn>0)multiplier*=1.2;if((core?.id==='nova'||core?.id==='elemental')&&target.novaVuln>0)multiplier*=1.2;if(core?.id==='nova'&&player?.aetherOrbitalResonance&&skillFx.some(fx=>['aetherWell','aetherStasis','aetherBlackSun','aetherUltWell'].includes(fx.type)&&fx.life>0&&dist(target,fx)<(fx.radius||0)))multiplier*=1.15;if(core?.id==='ember'&&player?.cinderMark&&(target.burn||0)>0)multiplier*=1.18;if(core?.id==='frost'&&player?.shatterProtocol){if((target.frozen||0)>0)multiplier*=1.25;else if((target.slow||0)>0)multiplier*=1.10;}if(core?.id==='frost'&&player?.frostFractureBonus&&(target.frozen||0)>0)multiplier*=1+player.frostFractureBonus;if(core?.id==='remielle'&&player?.prismatic&&(target.lumineStacks||0)>0)multiplier*=1.15;if(player?.lastStand>0&&player.hp<=player.maxHp*.35)multiplier*=1+.15*Math.min(2,player.lastStand);if((player?.dashMomentumTimer||0)>0&&(player?.phaseMomentumRank||0)>0)multiplier*=1+.10*Math.min(2,player.phaseMomentumRank);if((player?.singularityHunter||0)>0&&(target===blackHole||target.isMiniBoss||target.isFinalBoss))multiplier*=1+.12*Math.min(3,player.singularityHunter);if(core?.id==='vengeance'&&(player.bloodlettingTimer||0)>0&&String(tag).startsWith('CRIMSON REAVER')){const missing=1-Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp)));multiplier*=1.25+.5*missing;}let prismEffectNames=player?.voidWeaponPassive==='prism-paradox'?Object.entries(target.elementalEffects||{}).filter(([name,remaining])=>remaining>0).map(([name])=>name):[];const prismEffectCount=new Set(prismEffectNames).size;const prismThreshold=[3,3,2,2,2][Math.max(1,Math.min(5,player?.voidWeaponRank||1))-1];let prismDetonation=player?.voidWeaponPassive==='prism-paradox'&&prismEffectCount>=prismThreshold&&!String(tag).includes('PRISMATIC DETONATION');
+ multiplier*=enemyDamageFactor(target);
  const finisher=player?.vengeanceRuthlessPursuit&&tag==='CRIMSON REAVER'&&target.bleedDuration>0&&target.hp<target.maxHp*.3;
  const crit=!!forceCrit||!!finisher||(allowCrit&&Math.random()<(player?.critChance??.12));target.lastHitWasCrit=crit;
  if(crit&&player.criticalBattery&&!(player.batteryCd>0)&&!blackSunActive()){
@@ -1247,9 +1251,9 @@ function drawCompanionCombat(ctx){
   const blink=.18+.82*Math.pow(Math.max(0,Math.sin(now*5.2)),3),starR=5+blink*3.5,ray=9+blink*6;ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.globalAlpha=.55+blink*.45;ctx.fillStyle='#fff';ctx.shadowColor='#fff4c7';ctx.shadowBlur=8+blink*18;ctx.beginPath();ctx.moveTo(0,-ray);ctx.quadraticCurveTo(starR*.38,-starR*.38,ray,0);ctx.quadraticCurveTo(starR*.38,starR*.38,0,ray);ctx.quadraticCurveTo(-starR*.38,starR*.38,-ray,0);ctx.quadraticCurveTo(-starR*.38,-starR*.38,0,-ray);ctx.closePath();ctx.fill();ctx.restore();
  }else if(c.id==='echo'){
   ctx.globalAlpha=.20+pulse*.18;ctx.fillStyle=c.color;ctx.shadowColor=c.color;ctx.shadowBlur=27;ctx.beginPath();ctx.arc(x,y,15+pulse*2,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-  ctx.save();ctx.translate(x,y);ctx.rotate(now*.9);ctx.strokeStyle='#d9fbff';ctx.lineWidth=1.5;ctx.globalAlpha=.95;ctx.beginPath();ctx.ellipse(0,0,18,8,0,0,Math.PI*2);ctx.stroke();ctx.rotate(Math.PI/2);ctx.beginPath();ctx.ellipse(0,0,18,8,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+  ctx.save();ctx.translate(x,y);ctx.rotate(now*.9);ctx.strokeStyle='#ffe5f4';ctx.lineWidth=1.5;ctx.globalAlpha=.95;ctx.beginPath();ctx.ellipse(0,0,18,8,0,0,Math.PI*2);ctx.stroke();ctx.rotate(Math.PI/2);ctx.beginPath();ctx.ellipse(0,0,18,8,0,0,Math.PI*2);ctx.stroke();ctx.restore();
   for(let i=0;i<4;i++){const a=now*.55+i*Math.PI/2;ctx.save();ctx.translate(x+Math.cos(a)*12,y+Math.sin(a)*12);ctx.rotate(a);ctx.strokeStyle='#ffffff';ctx.fillStyle=c.color;ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,3.2,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
-  ctx.fillStyle='#15343b';ctx.strokeStyle='#d9fbff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#451837';ctx.strokeStyle='#ffe5f4';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fill();
  }else{
   ctx.globalAlpha=.22+pulse*.16;ctx.fillStyle=c.color;ctx.shadowColor=c.color;ctx.shadowBlur=24;ctx.beginPath();ctx.arc(x,y,13.5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
   for(let i=0;i<3;i++){const a=now*.8+i*Math.PI*2/3;ctx.save();ctx.translate(x+Math.cos(a)*8,y+Math.sin(a)*8);ctx.rotate(a);ctx.fillStyle=c.color;ctx.strokeStyle='#ffe7bf';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(3,0);ctx.lineTo(0,3.5);ctx.lineTo(-3,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
@@ -1466,6 +1470,14 @@ function startSurvival(resume=false){
   xpNext=required;
  }
  elementalSummons=activePrismSummons(elementalSummons,core.id,ultLevel);
+ // Earlier saves predate DEF and used the unboosted attack curve.
+ // Upgrade once, preserving missing HP and the ratio of Aether's ATK debuff.
+ for(const e of enemies)if(e.armor==null){
+  const sample=pressure(e.scaledAt??roomTime);
+  e.scaledAt??=roomTime;
+  scaleSurvivalAttack(e,sample.damage/sample.baseDamage);
+  e.armor=sample.armor;
+ }
  for(const e of enemies)for(const key of ['companionDeathMarkUntil','echoMarkUntil']){
   if(e[key])e[key]=performance.now()+Math.max(0,e[key]-arena.clock);
  }
@@ -1526,7 +1538,7 @@ function spawnSurvivalPack(count,threat,boss=false){
    role:boss?'miniboss':spec.role,type:spec.type,
    r:boss?34:elite?15:spec.role==='tank'?13:10,color:elite?'#ffd168':spec.color,
    ...chief,isBoss:boss,
-   hp,maxHp:hp,scaledAt:roomTime,isMiniBoss:boss,isElite:elite,cd:rand(1.1,1.9),
+   hp,maxHp:hp,armor:threat.armor,scaledAt:roomTime,isMiniBoss:boss,isElite:elite,cd:rand(1.1,1.9),
    speed:threat.speed*(chief?.titan ? .74 : boss ? .86 : spec.speed),
    damage:threat.damage*(boss?1.35:spec.damage)*(elite?1.3:1),
    slow:0,burn:0,frozen:0,frostStacks:0,telegraph:0,shieldHp:0,shieldMax:0,
@@ -1613,7 +1625,7 @@ function tickEncounter(dt){
  if(outcome==='active'){
   if(event.kind==='storm'||event.kind==='ring'){
    advanceHazard(event,player,movement,dt,()=>{
-    damagePlayer(pressure(roomTime).damage*1.15);
+    damagePlayer(pressure(roomTime).baseDamage*1.15);
     burst(player.x,player.y,'#ff8166',12);
    });
   }
@@ -1623,6 +1635,11 @@ function tickEncounter(dt){
  survival.event=null;
  survival.nextEvent=roomTime+rand(7,11)-(event.tier??0);
  locateSurvivalEvent();
+}
+
+function scaleSurvivalAttack(e,factor){
+ if(Number.isFinite(e.damage))e.damage*=factor;
+ if(Number.isFinite(e.aetherBaseDamage))e.aetherBaseDamage*=factor;
 }
 
 function tickSurvival(dt){
@@ -1637,8 +1654,9 @@ function tickSurvival(dt){
    const before=pressure(e.scaledAt??Math.max(0,roomTime-waveSeconds));
    e.scaledAt=roomTime;
    e.speed*=now.speed/before.speed;
-   e.damage*=now.damage/before.damage;
-   if(Number.isFinite(e.aetherBaseDamage))e.aetherBaseDamage*=now.damage/before.damage;
+   scaleSurvivalAttack(e,now.damage/before.damage);
+   // HP is locked at spawn so crossing a wave never heals a wounded enemy.
+   e.armor=now.armor;
   }
   if(player.repairMatrix)restoreHull(8*Math.min(3,player.repairMatrix));
   addShards(12);
@@ -5574,7 +5592,7 @@ const wardenAuraGrid=enemies.some(e=>e.role==='warden'&&e.hp>0&&e.shieldPulse<=d
 if(wardenAuraGrid)for(const enemy of enemies){if(enemy.hp<=0)continue;const gx=Math.floor(enemy.x/wardenAuraCellSize),gy=Math.floor(enemy.y/wardenAuraCellSize),key=gx+','+gy;let bucket=wardenAuraGrid.get(key);if(!bucket){bucket=[];wardenAuraGrid.set(key,bucket);}bucket.push(enemy);}
 for(let e of enemies){
  if(e.impact)stepImpact(e,dt);
- if(e.rooted>0)e.rooted=Math.max(0,e.rooted-dt);if(e.hp<=0)continue;if(e.isMiniBoss&&!survival){e.minionTimer=(e.minionTimer??2.2)-dt;if(e.minionTimer<=0){e.minionTimer=4.2;if(enemies.filter(m=>m.hp>0&&m.guardianMinion).length<8){spawnBossMinion('mini');burst(e.x,e.y,e.color||'#a8f6ff',12);skillFx.push({type:'bossSummonPulse',x:e.x,y:e.y,life:.55,max:.55,radius:42,color:e.color||'#a8f6ff'});sfx('portal');notify('MINI-BOSS · CORE WARDENS SUMMONED');}}if(!e.shieldTriggered&&e.hp<=e.maxHp*.55){e.shieldTriggered=true;e.shieldMax=Math.round(e.maxHp*.40);e.shieldHp=e.shieldMax;e.shieldPulse=0;burst(e.x,e.y,'#a8f6ff',32);skillFx.push({type:'bossShieldPulse',x:e.x,y:e.y,life:.8,max:.8,radius:62,color:e.color||'#a8f6ff'});sfx('ultimate');notify('MINI-BOSS AEGIS · 40% SHIELD ACTIVE');}if(e.shieldTriggered&&(e.shieldHp||0)<=0&&e.hp>0){e.shieldCooldown=(e.shieldCooldown??rand(8,12))-dt;if(e.shieldCooldown<=0&&e.shieldRecasts<2){e.shieldRecasts=(e.shieldRecasts||0)+1;e.shieldMax=Math.round(e.maxHp*(e.shieldRecasts===1?.24:.18));e.shieldHp=e.shieldMax;e.shieldPulse=0;e.shieldCooldown=rand(9,13);burst(e.x,e.y,e.color||'#a8f6ff',24);skillFx.push({type:'bossShieldPulse',x:e.x,y:e.y,life:.75,max:.75,radius:68,color:e.color||'#a8f6ff'});sfx('ultimate');notify(`MINI-BOSS AEGIS · ${Math.round(e.shieldMax/e.maxHp*100)}% SHIELD REACTIVATED`);}}if((e.shieldHp||0)>0)e.shieldPulse=(e.shieldPulse||0)+dt*5;}if(e.novaVuln>0)e.novaVuln=Math.max(0,e.novaVuln-dt);if(e.lumineTimer>0){e.lumineTimer=Math.max(0,e.lumineTimer-dt);if(e.lumineTimer===0)e.lumineStacks=0;}if(e.voidflareDotTimer>0){e.voidflareDotTimer=Math.max(0,e.voidflareDotTimer-dt);e.voidflareDotTick=(e.voidflareDotTick||0)+dt;if(e.voidflareDotTick>=.5){const ticks=Math.floor(e.voidflareDotTick/.5);e.voidflareDotTick-=ticks*.5;const dot=(e.voidflareDotDps||0)*.5*ticks; if(dot>0){applyDamage(e,dot,'#ff9ed8',false,'VOID BURST');burst(e.x+rand(-e.r,e.r),e.y+rand(-e.r,e.r),'#ffd8f0',1);}}}if((e.lightCrystalWaveDotTimer||0)>0){e.lightCrystalWaveDotTimer=Math.max(0,e.lightCrystalWaveDotTimer-dt);e.lightCrystalWaveDotTick=(e.lightCrystalWaveDotTick??.5)-dt;if(e.lightCrystalWaveDotTick<=0){e.lightCrystalWaveDotTick+=.5;applyDamage(e,(e.lightCrystalWaveDotDps||0)*.5,'#ffb9e9',false,'CRYSTAL WAVE DOT');}}if(e.bleedDuration>0)tickBladeBleed(e,dt);if(e.burn>0){e.burn-=dt;const dot=(e.burnDps||8)*dt*Math.max(1,e.burnStacks||1);if(e.burn<=0)e.burnStacks=0;e.hp-=dot;e.burnPending=(e.burnPending||0)+dot;e.burnTick=(e.burnTick||0)-dt;if(e.burnTick<=0){floatDamage(e.x,e.y,e.burnPending,'#ff9c65',false,'BURN');e.burnPending=0;e.burnTick=.28;}e.burnFx=(e.burnFx||0)-dt;if(e.burnFx<=0){e.burnFx=.12;burst(e.x+rand(-e.r,e.r),e.y+rand(-e.r,e.r),'#ff6b32',2);if(Math.random()<.65)burst(e.x+rand(-e.r,e.r),e.y-e.r,'#ffc45c',1)}}if(e.vineBound>0)e.vineBound=Math.max(0,e.vineBound-dt);if(e.slow>0)e.slow=Math.max(0,e.slow-dt);if(e.frozen>0)e.frozen=Math.max(0,e.frozen-dt);if(e.stunned>0)e.stunned=Math.max(0,e.stunned-dt);const liveNatureDrones=core?.id==='nature'?natureDrones.filter(d=>d.hp>0):[];if(e.natureTargetDroneId===undefined&&liveNatureDrones.length&&Math.random()<.48)e.natureTargetDroneId=liveNatureDrones[Math.floor(Math.random()*liveNatureDrones.length)].id;let enemyTarget=['defense','escort'].includes(roomType)&&defenseShip?defenseShip:player;if(core?.id==='nature'&&liveNatureDrones.length&&e.natureTargetDroneId!==undefined){const chosen=liveNatureDrones.find(d=>d.id===e.natureTargetDroneId);if(chosen)enemyTarget=chosen;else{e.natureTargetDroneId=undefined;}}const targetX=enemyTarget.x,targetY=enemyTarget.y;let ex=targetX-e.x,ey=targetY-e.y,el=Math.hypot(ex,ey)||1;if(hardModeActive()&&!e.isMiniBoss&&!e.isFinalBoss&&e.role!=='warden'){if((e.hardShieldActive||0)>0){e.hardShieldActive=Math.max(0,e.hardShieldActive-dt);if(e.hardShieldActive===0){e.shieldHp=0;e.shieldMax=0;e.hardShieldTimer=e.hardShieldCycle||rand(11,15);}}else{e.hardShieldTimer=(e.hardShieldTimer??rand(5,9))-dt;if(e.hardShieldTimer<=0){e.hardShieldMax=Math.round(e.maxHp*.22);e.shieldMax=Math.max(e.shieldMax||0,e.hardShieldMax);e.shieldHp=Math.max(e.shieldHp||0,e.hardShieldMax);e.hardShieldActive=2.8;e.hardShieldCycle=rand(11,15);e.shieldPulse=0;burst(e.x,e.y,'#ffe38a',9);skillFx.push({type:'bossShieldPulse',x:e.x,y:e.y,life:.55,max:.55,radius:34,color:'#ffe38a'});}}}const moveFactor=(e.frozen>0||e.stunned>0||e.vineBound>0)?0:e.slow>0?.55:survival?.event?.haste??(survival?.event?.kind==='rush'?1.2:1);
+ if(e.rooted>0)e.rooted=Math.max(0,e.rooted-dt);if(e.hp<=0)continue;if(e.isMiniBoss&&!survival){e.minionTimer=(e.minionTimer??2.2)-dt;if(e.minionTimer<=0){e.minionTimer=4.2;if(enemies.filter(m=>m.hp>0&&m.guardianMinion).length<8){spawnBossMinion('mini');burst(e.x,e.y,e.color||'#a8f6ff',12);skillFx.push({type:'bossSummonPulse',x:e.x,y:e.y,life:.55,max:.55,radius:42,color:e.color||'#a8f6ff'});sfx('portal');notify('MINI-BOSS · CORE WARDENS SUMMONED');}}if(!e.shieldTriggered&&e.hp<=e.maxHp*.55){e.shieldTriggered=true;e.shieldMax=Math.round(e.maxHp*.40);e.shieldHp=e.shieldMax;e.shieldPulse=0;burst(e.x,e.y,'#a8f6ff',32);skillFx.push({type:'bossShieldPulse',x:e.x,y:e.y,life:.8,max:.8,radius:62,color:e.color||'#a8f6ff'});sfx('ultimate');notify('MINI-BOSS AEGIS · 40% SHIELD ACTIVE');}if(e.shieldTriggered&&(e.shieldHp||0)<=0&&e.hp>0){e.shieldCooldown=(e.shieldCooldown??rand(8,12))-dt;if(e.shieldCooldown<=0&&e.shieldRecasts<2){e.shieldRecasts=(e.shieldRecasts||0)+1;e.shieldMax=Math.round(e.maxHp*(e.shieldRecasts===1?.24:.18));e.shieldHp=e.shieldMax;e.shieldPulse=0;e.shieldCooldown=rand(9,13);burst(e.x,e.y,e.color||'#a8f6ff',24);skillFx.push({type:'bossShieldPulse',x:e.x,y:e.y,life:.75,max:.75,radius:68,color:e.color||'#a8f6ff'});sfx('ultimate');notify(`MINI-BOSS AEGIS · ${Math.round(e.shieldMax/e.maxHp*100)}% SHIELD REACTIVATED`);}}if((e.shieldHp||0)>0)e.shieldPulse=(e.shieldPulse||0)+dt*5;}if(e.novaVuln>0)e.novaVuln=Math.max(0,e.novaVuln-dt);if(e.lumineTimer>0){e.lumineTimer=Math.max(0,e.lumineTimer-dt);if(e.lumineTimer===0)e.lumineStacks=0;}if(e.voidflareDotTimer>0){e.voidflareDotTimer=Math.max(0,e.voidflareDotTimer-dt);e.voidflareDotTick=(e.voidflareDotTick||0)+dt;if(e.voidflareDotTick>=.5){const ticks=Math.floor(e.voidflareDotTick/.5);e.voidflareDotTick-=ticks*.5;const dot=(e.voidflareDotDps||0)*.5*ticks; if(dot>0){applyDamage(e,dot,'#ff9ed8',false,'VOID BURST');burst(e.x+rand(-e.r,e.r),e.y+rand(-e.r,e.r),'#ffd8f0',1);}}}if((e.lightCrystalWaveDotTimer||0)>0){e.lightCrystalWaveDotTimer=Math.max(0,e.lightCrystalWaveDotTimer-dt);e.lightCrystalWaveDotTick=(e.lightCrystalWaveDotTick??.5)-dt;if(e.lightCrystalWaveDotTick<=0){e.lightCrystalWaveDotTick+=.5;applyDamage(e,(e.lightCrystalWaveDotDps||0)*.5,'#ffb9e9',false,'CRYSTAL WAVE DOT');}}if(e.bleedDuration>0)tickBladeBleed(e,dt);if(e.burn>0){e.burn-=dt;const dot=(e.burnDps||8)*dt*Math.max(1,e.burnStacks||1)*enemyDamageFactor(e);if(e.burn<=0)e.burnStacks=0;e.hp-=dot;e.burnPending=(e.burnPending||0)+dot;e.burnTick=(e.burnTick||0)-dt;if(e.burnTick<=0){floatDamage(e.x,e.y,e.burnPending,'#ff9c65',false,'BURN');e.burnPending=0;e.burnTick=.28;}e.burnFx=(e.burnFx||0)-dt;if(e.burnFx<=0){e.burnFx=.12;burst(e.x+rand(-e.r,e.r),e.y+rand(-e.r,e.r),'#ff6b32',2);if(Math.random()<.65)burst(e.x+rand(-e.r,e.r),e.y-e.r,'#ffc45c',1)}}if(e.vineBound>0)e.vineBound=Math.max(0,e.vineBound-dt);if(e.slow>0)e.slow=Math.max(0,e.slow-dt);if(e.frozen>0)e.frozen=Math.max(0,e.frozen-dt);if(e.stunned>0)e.stunned=Math.max(0,e.stunned-dt);const liveNatureDrones=core?.id==='nature'?natureDrones.filter(d=>d.hp>0):[];if(e.natureTargetDroneId===undefined&&liveNatureDrones.length&&Math.random()<.48)e.natureTargetDroneId=liveNatureDrones[Math.floor(Math.random()*liveNatureDrones.length)].id;let enemyTarget=['defense','escort'].includes(roomType)&&defenseShip?defenseShip:player;if(core?.id==='nature'&&liveNatureDrones.length&&e.natureTargetDroneId!==undefined){const chosen=liveNatureDrones.find(d=>d.id===e.natureTargetDroneId);if(chosen)enemyTarget=chosen;else{e.natureTargetDroneId=undefined;}}const targetX=enemyTarget.x,targetY=enemyTarget.y;let ex=targetX-e.x,ey=targetY-e.y,el=Math.hypot(ex,ey)||1;if(hardModeActive()&&!e.isMiniBoss&&!e.isFinalBoss&&e.role!=='warden'){if((e.hardShieldActive||0)>0){e.hardShieldActive=Math.max(0,e.hardShieldActive-dt);if(e.hardShieldActive===0){e.shieldHp=0;e.shieldMax=0;e.hardShieldTimer=e.hardShieldCycle||rand(11,15);}}else{e.hardShieldTimer=(e.hardShieldTimer??rand(5,9))-dt;if(e.hardShieldTimer<=0){e.hardShieldMax=Math.round(e.maxHp*.22);e.shieldMax=Math.max(e.shieldMax||0,e.hardShieldMax);e.shieldHp=Math.max(e.shieldHp||0,e.hardShieldMax);e.hardShieldActive=2.8;e.hardShieldCycle=rand(11,15);e.shieldPulse=0;burst(e.x,e.y,'#ffe38a',9);skillFx.push({type:'bossShieldPulse',x:e.x,y:e.y,life:.55,max:.55,radius:34,color:'#ffe38a'});}}}const moveFactor=(e.frozen>0||e.stunned>0||e.vineBound>0)?0:e.slow>0?.55:survival?.event?.haste??(survival?.event?.kind==='rush'?1.2:1);
 if(e.frozen<=0&&(e.stunned||0)<=0){
 if((survival||e.titan)&&e.isMiniBoss){
  // Hold position while aiming so the marked lines stay reliable.

@@ -315,3 +315,23 @@ test('every distinct exclusive perk has its own tile across the codex, choices a
  assert.equal(perkIcon('','Prism Echo','nova'),perkIcon('','Aether: Prism Echo'));
  assert.equal(createIconSet({}).perkIcon('ϟ','FLASH: LIVE WIRE'),'ϟ');
 });
+
+test('Echo shares Auralis pink in its card and orbit without recoloring other icons',()=>{
+ const echo=companions.find(c=>c.id==='echo');
+ assert.equal(echo.color,cores.find(c=>c.id==='remielle').color);
+ const source=[],draws=[];
+ const pixels={data:new Uint8ClampedArray([64,223,255,180,255,255,255,255,0,0,0,0])};
+ const tile={getContext:()=>({
+  drawImage:(...args)=>source.push(args),getImageData:()=>pixels,putImageData(){}
+ }),toDataURL:()=>'data:image/png;base64,pink'};
+ const atlas={naturalWidth:288,ownerDocument:{createElement:()=>tile}};
+ const {itemIcon,drawIcon}=createIconSet({icons:atlas});
+ assert.deepEqual(source,[[atlas,144,0,48,48,0,0,48,48]]);
+ assert.deepEqual([...pixels.data],[255,158,216,180,255,255,255,255,0,0,0,0]);
+ assert.match(itemIcon(echo),/pixel-echo.*base64,pink/);
+ assert.doesNotMatch(itemIcon(echo,true),/pixel-echo/);
+ const g={drawImage:(...args)=>draws.push(args)};
+ drawIcon(g,'echo',10,10,20);
+ drawIcon(g,'bastion',10,10,20);
+ assert.deepEqual(draws,[[tile,0,0,48,48,0,0,20,20],[atlas,96,0,48,48,0,0,20,20]]);
+});

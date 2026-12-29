@@ -71,6 +71,14 @@ function startSurvival(resume=false){
   xpNext=required;
  }
  elementalSummons=activePrismSummons(elementalSummons,core.id,ultLevel);
+ // Earlier saves predate DEF and used the unboosted attack curve.
+ // Upgrade once, preserving missing HP and the ratio of Aether's ATK debuff.
+ for(const e of enemies)if(e.armor==null){
+  const sample=pressure(e.scaledAt??roomTime);
+  e.scaledAt??=roomTime;
+  scaleSurvivalAttack(e,sample.damage/sample.baseDamage);
+  e.armor=sample.armor;
+ }
  for(const e of enemies)for(const key of ['companionDeathMarkUntil','echoMarkUntil']){
   if(e[key])e[key]=performance.now()+Math.max(0,e[key]-arena.clock);
  }
@@ -131,7 +139,7 @@ function spawnSurvivalPack(count,threat,boss=false){
    role:boss?'miniboss':spec.role,type:spec.type,
    r:boss?34:elite?15:spec.role==='tank'?13:10,color:elite?'#ffd168':spec.color,
    ...chief,isBoss:boss,
-   hp,maxHp:hp,scaledAt:roomTime,isMiniBoss:boss,isElite:elite,cd:rand(1.1,1.9),
+   hp,maxHp:hp,armor:threat.armor,scaledAt:roomTime,isMiniBoss:boss,isElite:elite,cd:rand(1.1,1.9),
    speed:threat.speed*(chief?.titan ? .74 : boss ? .86 : spec.speed),
    damage:threat.damage*(boss?1.35:spec.damage)*(elite?1.3:1),
    slow:0,burn:0,frozen:0,frostStacks:0,telegraph:0,shieldHp:0,shieldMax:0,
@@ -218,7 +226,7 @@ function tickEncounter(dt){
  if(outcome==='active'){
   if(event.kind==='storm'||event.kind==='ring'){
    advanceHazard(event,player,movement,dt,()=>{
-    damagePlayer(pressure(roomTime).damage*1.15);
+    damagePlayer(pressure(roomTime).baseDamage*1.15);
     burst(player.x,player.y,'#ff8166',12);
    });
   }
@@ -228,6 +236,11 @@ function tickEncounter(dt){
  survival.event=null;
  survival.nextEvent=roomTime+rand(7,11)-(event.tier??0);
  locateSurvivalEvent();
+}
+
+function scaleSurvivalAttack(e,factor){
+ if(Number.isFinite(e.damage))e.damage*=factor;
+ if(Number.isFinite(e.aetherBaseDamage))e.aetherBaseDamage*=factor;
 }
 
 function tickSurvival(dt){
@@ -242,8 +255,9 @@ function tickSurvival(dt){
    const before=pressure(e.scaledAt??Math.max(0,roomTime-waveSeconds));
    e.scaledAt=roomTime;
    e.speed*=now.speed/before.speed;
-   e.damage*=now.damage/before.damage;
-   if(Number.isFinite(e.aetherBaseDamage))e.aetherBaseDamage*=now.damage/before.damage;
+   scaleSurvivalAttack(e,now.damage/before.damage);
+   // HP is locked at spawn so crossing a wave never heals a wounded enemy.
+   e.armor=now.armor;
   }
   if(player.repairMatrix)restoreHull(8*Math.min(3,player.repairMatrix));
   addShards(12);

@@ -97,7 +97,7 @@ Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A
 
 ## Survival
 
-Choose **Survival** below Campaign to start an endless run with your unlocked cores and equipment. Waves last 30 seconds. Elite enemies join on wave 2. Packs close in faster, cut across your path and refill faster as you clear them. After the first minute, enemy health and damage climb more steeply. Repair Matrix triggers between waves.
+Choose **Survival** below Campaign to start an endless run with your unlocked cores and equipment. Waves last 30 seconds. Elite enemies join on wave 2. Packs close in faster, cut across your path and refill faster as you clear them. Starting in wave 2, enemies spawn with faster-growing HP and ATK. Each new wave raises ATK and DEF for surviving enemies without restoring HP. DEF reduces incoming damage by 15% at three minutes and approaches 30% in long runs. Repair Matrix triggers between waves.
 
 The Steel Basilisk arrives at **0:45**. Every other boss slot advances through the six titans, with the Cinder Seraph next at **2:45** if the previous bosses are cleared on time. The remaining slots rotate through the three other bosses. The gap between bosses starts at 60 seconds, drops to 45 seconds at 2:45 and reaches 30 seconds at 5:00. From 3:30, two bosses can fight together. The Dread Warden fires a fan, the Solar Tyrant fires a full circle and the Rift Reaper fires two angled volleys. Move out of the marked lanes before the shots launch. At half health, bosses fire faster and add more shots.
 
