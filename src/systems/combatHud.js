@@ -1,6 +1,6 @@
 // The arena HUD lives outside the reusable modal. Its nodes survive every room.
 const hud = Object.fromEntries([
- 'particlePanel', 'pauseBtn', 'radar', 'minimap', 'roomHud', 'roomTitle', 'roomDetails', 'roomObjective', 'taskMeter',
+ 'particlePanel', 'pauseBtn', 'radar', 'minimap', 'roomHud', 'roomTitle', 'roomDetails', 'roomObjective', 'taskMeter', 'bossStatus', 'bossOne', 'bossTwo', 'bossAlert',
  'hptext', 'hpbar', 'shieldbar', 'shieldValue', 'shieldTrack', 'shardCountHud', 'levelText', 'xpbar',
  'ultimateHud', 'ultimatePct', 'skillHud', 'skillStatus', 'dashHud', 'dashStatus', 'statusHud',
  'combatStatsToggle', 'combatStatsPanel', 'companionMetrics'
@@ -235,6 +235,7 @@ function renderHud(){
   if(!playing)movement.clear();
   c.tabIndex = playing || state==='portal' ? 0 : -1;
   hud.radar.hidden=!playing;
+  hud.bossStatus.hidden=true;
   radarTime=-Infinity;
   hud.roomHud.hidden = !playing && state!=='portal';
   hud.particlePanel.style.display = playing?'block':'none';

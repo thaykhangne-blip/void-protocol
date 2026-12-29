@@ -21,9 +21,9 @@ function showSurvivalMenu(error=''){
    <div>${icon('clock','◷')}<span>LONGEST RUN<b>${clockText(longest)}</b></span></div>
   </div>
   <div class="endless-rules">
-   <p>${icon('attack','⚔')}<span><b>Hold out against the horde.</b> Tougher waves every 30s. Watch for flanking packs and a Dread Warden every third wave.</span></p>
-   <p>${icon('star','✦')}<span>Earn 10 points per second. Chain kills within 4 seconds for up to 2× points. Collect XP for perks.</span></p>
-   <p>${icon('shop','▣')}<span>Follow the gold markers. Markets last ${shopSeconds} seconds. Enter the ring and tap a perk or press 1–3 while fighting.</span></p>
+   <p>${icon('attack','⚔')}<span><b>Hold out against the horde.</b> Waves intensify every 30s. The first boss arrives at 45s. Dodge the marked firing lanes.</span></p>
+   <p>${icon('star','✦')}<span>Earn 10 points per second. Chain kills within 4 seconds for up to 2× points. Collect XP for perks and tackle timed events for bonus points.</span></p>
+   <p>${icon('shop','▣')}<span>Follow the gold markers. Markets last 14–${shopSeconds} seconds. Enter the ring and tap a perk or press 1–3 while fighting.</span></p>
   </div>
   ${error?'<p role="alert">'+error+'</p>':''}
   <div class="endless-actions">
@@ -63,7 +63,7 @@ function showSurvivalResult(result,record){
  survivalBoard(record?'NEW HIGH SCORE':'SIGNAL LOST','SURVIVAL',`
   <div class="endless-score"><b>${metricFormat.format(score)}</b> PTS</div>
   <div class="endless-results">
-   ${[['Time',clockText(time)],['Wave',wave],['Kills',kills],['Best chain',combo],['Wardens',bosses],['Level',level]]
+   ${[['Time',clockText(time)],['Wave',wave],['Kills',kills],['Best chain',combo],['Bosses',bosses],['Level',level]]
     .map(([label,value])=>`<div>${label}<b>${value}</b></div>`).join('')}
   </div>
   <div class="endless-note">${core.name} · ${Math.floor(time)*10} time + ${survival.killScore} combat + ${survival.eventScore} events</div>
@@ -73,6 +73,40 @@ function showSurvivalResult(result,record){
  $('leaveSurvival').onclick=leaveSurvival;
 }
 
+function renderBossStatus(run){
+ let count=0;
+ for(const boss of enemies){
+  if(!boss.isMiniBoss||boss.hp<=0)continue;
+  const row=count++===0?hud.bossOne:hud.bossTwo;
+  const percent=Math.ceil(100*boss.hp/boss.maxHp);
+  const angry=boss.hp<=boss.maxHp*.5;
+  row.hidden=false;
+  setHudText(row,boss.type+(angry?' · RAGE':'')+' · '+percent+'%');
+  row.style.setProperty('--boss-health',percent+'%');
+  row.style.setProperty('--boss-color',angry?'#ff7185':boss.color);
+ }
+ const remaining=Math.ceil(run.nextBoss-roomTime);
+ const warning=remaining>0&&remaining<=8&&count<(run.nextBoss>=210?2:1);
+ hud.bossOne.hidden=count<1;
+ hud.bossTwo.hidden=count<2;
+ hud.bossAlert.hidden=!warning;
+ if(warning)setHudText(hud.bossAlert,'BOSS IN '+remaining+'s');
+ hud.bossStatus.hidden=!count&&!warning;
+}
+
+function encounterLabel(event){
+ const inside=dist(player,event)<=event.r;
+ switch(event.kind){
+  case 'rush':return 'FRENZY · 2× PTS';
+  case 'relay':return (inside?'HOLD ':'RESCUE · HOLD ')+Math.ceil((event.goal??4)-event.held)+'s';
+  case 'bounty':return 'BOUNTY · KILLS '+event.count+'/'+event.goal;
+  case 'circuit':return 'SIGNAL RUN · '+event.count+'/'+event.goal;
+  case 'storm':return 'STARFALL · DODGE';
+  case 'ring':return inside?'STAY INSIDE':'RETURN IN '+Math.ceil(event.pulse)+'s';
+  default:return eventNames[event.kind];
+ }
+}
+
 function renderSurvivalHud(){
  const run=survival,event=run.event;
  const points=metricFormat.format(survivalScore(run,roomTime));
@@ -80,16 +114,12 @@ function renderSurvivalHud(){
  setHudText(hud.roomTitle,'WAVE '+run.wave+'  ·  '+clockText(roomTime));
  setHudText(hud.roomDetails,points+' PTS · '+kills+' KILLS'+chain);
  let text='Next wave in '+Math.ceil(waveSeconds*run.wave-roomTime)+'s';
- if(run.wave%3===2)text='Warden in '+Math.ceil(waveSeconds*run.wave-roomTime)+'s';
- if(event){
-  const inside=dist(player,event)<=event.r;
-  const label=event.kind==='rush'?'FRENZY · 2× PTS':event.kind==='relay'&&inside?'HOLD · '+Math.ceil(4-event.held)+'s':eventNames[event.kind];
-  text=label+' · '+Math.ceil(event.left)+'s';
- }
+ renderBossStatus(run);
+ if(event)text=encounterLabel(event)+' · '+Math.ceil(event.left)+'s';
  if(!event&&run.notice?.until>roomTime)text=run.notice.text;
  if(!survivalSaved)text='Save unavailable';
  setHudText(hud.roomObjective,text);
- hud.roomObjective.classList.toggle('critical',!!event&&event.left<5);
+ hud.roomObjective.classList.toggle('critical',!!event&&(event.left<5||event.kind==='ring'&&dist(player,event)>event.r));
  renderTaskMeter(event?event.left:roomTime%waveSeconds,event?event.duration:waveSeconds);
 }
 

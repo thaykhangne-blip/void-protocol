@@ -41,7 +41,44 @@ function getPrimaryAttackTarget(aim=null){
  return selectPrimaryAttackTarget({player,core,coreTargetRange:CORE_TARGET_RANGE,nearestTarget,aim,enemies,blackHole});
 }
 
-function drawPrimaryTargetIndicator(target){if(!target)return;const pulse=.5+.5*Math.sin(performance.now()*.006),radius=(target.r||10)+14+pulse*1.2,elementalRainbow=core?.id==='elemental';ctx.save();ctx.translate(target.x,target.y);ctx.globalAlpha=.95;ctx.lineWidth=elementalRainbow?2.2:1.8;ctx.shadowBlur=10+pulse*5+(elementalRainbow?5:0);for(let i=0;i<4;i++){const a=i*Math.PI/2+.32,color=elementalRainbow?rainbowCoreColor(i*90+performance.now()*.04):(core?.color||'#72f6ff');ctx.strokeStyle=color;ctx.shadowColor=color;ctx.beginPath();ctx.arc(0,0,radius,a,(i+1)*Math.PI/2-.32);ctx.stroke();}ctx.shadowBlur=0;ctx.globalAlpha=.9;ctx.lineWidth=elementalRainbow?2:1.2;for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4+performance.now()*.00012,x=Math.cos(a),y=Math.sin(a),color=elementalRainbow?rainbowCoreColor(i*90+45+performance.now()*.04):'#ffffff';ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(x*(radius+2),y*(radius+2));ctx.lineTo(x*(radius+(elementalRainbow?7:6)),y*(radius+(elementalRainbow?7:6)));ctx.stroke();}ctx.fillStyle=elementalRainbow?rainbowCoreColor(180+performance.now()*.04):(core?.color||'#72f6ff');ctx.globalAlpha=.95;ctx.beginPath();ctx.arc(0,0,elementalRainbow?2.2:1.8,0,Math.PI*2);ctx.fill();ctx.restore()}
+function drawPrimaryTargetIndicator(target){
+ if(!target)return;
+ const now=reducedMotion.matches?0:performance.now();
+ const manual=saveData.attackMode==='lmb',prism=core?.id==='elemental';
+ const pulse=.5+.5*Math.sin(now*.006),radius=(target.r||10)+14+pulse*1.2;
+ const accent=core?.color||'#72f6ff';
+ ctx.save();ctx.translate(target.x,target.y);ctx.globalAlpha=.95;
+ for(let i=0;i<4;i++){
+  const color=prism?rainbowCoreColor(i*90+now*.04):accent;
+  ctx.beginPath();ctx.arc(0,0,radius,i*Math.PI/2+.32,(i+1)*Math.PI/2-.32);
+  if(manual){
+   // Keep the selected target legible through bright beams and boss warnings.
+   ctx.lineWidth=5;ctx.shadowBlur=0;ctx.strokeStyle='#05091b';ctx.stroke();
+  }
+  ctx.lineWidth=manual?2.5:prism?2.2:1.8;
+  ctx.shadowBlur=10+pulse*5+(prism?5:0);
+  ctx.strokeStyle=color;ctx.shadowColor=color;ctx.stroke();
+ }
+ ctx.shadowBlur=0;ctx.globalAlpha=.95;
+ for(let i=0;i<4;i++){
+  if(manual){
+   ctx.rotate(Math.PI/2);
+   ctx.beginPath();ctx.moveTo(radius-5,0);ctx.lineTo(radius+3,-4);
+   ctx.lineTo(radius+3,4);ctx.closePath();
+   ctx.lineWidth=2;ctx.strokeStyle='#05091b';ctx.stroke();
+   ctx.fillStyle='#ffffff';ctx.fill();
+  }else{
+   const a=i*Math.PI/2+Math.PI/4+now*.00012,x=Math.cos(a),y=Math.sin(a);
+   ctx.strokeStyle=prism?rainbowCoreColor(i*90+45+now*.04):'#ffffff';
+   ctx.lineWidth=prism?2:1.2;ctx.beginPath();
+   ctx.moveTo(x*(radius+2),y*(radius+2));
+   ctx.lineTo(x*(radius+(prism?7:6)),y*(radius+(prism?7:6)));ctx.stroke();
+  }
+ }
+ ctx.fillStyle=prism?rainbowCoreColor(180+now*.04):accent;
+ ctx.beginPath();ctx.arc(0,0,prism?2.2:1.8,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
 
 function droneHull(type){
  return (type==='support'?42:34)+(player.natureSeedling?6:0);
@@ -648,7 +685,7 @@ function killEnemy(e){
   burst(e.x,e.y,'#ffd8f0',5);
   sfx('crystal_spawn',(e.x-player.x)/CORE_TARGET_RANGE);
  }
- sfx('kill',(e.x-player.x)/CORE_TARGET_RANGE);addEnergy(survival?killEnergy(player):3+(player.energyOnKill||0));addShards(Math.floor(rand(3,7)+(player.shardBonus||0)));if(e.isMiniBoss){const bonusShards=55+room*2;addShards(bonusShards);gainXP(70+room*7);notify(`MINI-BOSS DEFEATED · +${bonusShards} SHARDS · BONUS XP`);supernovaBurst(e.x,e.y,e.r||22,e.color||'#fff',true);}
+ sfx('kill',(e.x-player.x)/CORE_TARGET_RANGE);addEnergy(survival?killEnergy(player):3+(player.energyOnKill||0));addShards(Math.floor(rand(3,7)+(player.shardBonus||0)));if(e.isMiniBoss){const bonusShards=55+room*2;addShards(bonusShards);gainXP(70+room*7);notify(`${survival?e.type:'MINI-BOSS'} DEFEATED · +${bonusShards} SHARDS · BONUS XP`);supernovaBurst(e.x,e.y,e.r||22,e.color||'#fff',true);}
  if(player.lifeSiphon&&!(player.siphonCd>0)&&
     (player.hp<player.maxHp||player.vengeanceBloodConversion)){
   restoreHull(player.lifeSiphon);player.siphonCd=.5;

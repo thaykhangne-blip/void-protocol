@@ -170,16 +170,19 @@ function setupInputHandlers(){
   if(state==='portal'){
    hoveredPortal=portalAt(e);
    if(hoveredPortal)selectedPortal=hoveredPortal;
-  }else if(state==='playing'&&movement.fire?.held&&e.pointerType==='mouse'){
+  }else if(state==='playing'&&saveData.attackMode==='lmb'&&e.pointerType==='mouse'){
    const {x,y}=point(e);
-   if(e.buttons&1)movement.aimAt(e.pointerId,x,y);
-   else movement.releaseFire(e.pointerId);
+   if(!(e.buttons&1))movement.releaseFire(e.pointerId);
+   movement.aimAt(e.pointerId,x,y);
   }else if(state==='playing'&&movement.touch?.id===e.pointerId){
    const {x,y}=point(e);
    movement.touchAt(e.pointerId,x,y,player);
   }
  });
- c.addEventListener('pointerleave',()=>{hoveredPortal=null;});
+ c.addEventListener('pointerleave',e=>{
+  hoveredPortal=null;
+  if(e.pointerType==='mouse')movement.cursor=null;
+ });
  c.addEventListener('pointerdown',e=>{
   if(e.button!==0)return;
   c.focus({preventScroll:true});
@@ -200,6 +203,9 @@ function setupInputHandlers(){
  for(const event of ['pointerup','pointercancel','lostpointercapture']){
   c.addEventListener(event,e=>{
    movement.releaseTouch(e.pointerId);
+   if(e.pointerType==='mouse'&&(event==='pointercancel'||(event==='lostpointercapture'&&movement.fire?.held))){
+    movement.cursor=null;
+   }
    movement.releaseFire(e.pointerId,event!=='pointerup');
   });
  }

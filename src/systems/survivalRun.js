@@ -56,6 +56,13 @@ function startSurvival(resume=false){
   elementalSummons,skillMissiles,skillFx,ultFx,featherTraps,remielleFeathersSpawnedThisRoom,
   environmentHazards,hazardSpawnTimer,hazardHitCooldown,companionCombatState,roomCombatStats,
   ultimateCinematic}=arena);
+ // Runs from before the boss clock may already have a Warden or a pending arrival.
+ if(!Number.isFinite(survival.nextBoss)){
+  survival.bossDeck=[];
+  survival.nextBoss=survival.bossPending?roomTime:Math.max(45,roomTime+10);
+  delete survival.bossPending;
+  for(const e of enemies)if(e.isMiniBoss)Object.assign(e,{isBoss:true,pattern:'fan',art:7});
+ }
  // Carry the fraction earned on an older XP bar into the new table once.
  const required=survivalXPRequired(level);
  if(xpNext!==required){
@@ -115,18 +122,21 @@ function spawnSurvivalPack(count,threat,boss=false){
   const pool=worlds[Math.floor(Math.random()*Math.min(4,wave))].enemies;
   const roles=pool.filter(s=>({chaser:1,runner:1,shooter:2,tank:3,hunter:3,rammer:4,artillery:5,warden:6}[s.role]||1)<=wave);
   const spec=pick(roles);
+  const chief=boss?nextBoss(survival,enemies):null;
   const elite=!boss&&threat.eliteChance>0&&Math.random()<threat.eliteChance;
   const hp=Math.round(threat.hp*(boss?threat.wardenHull:spec.hp*(elite?2.3:1)));
   const e={...spec,id:'horde-'+Math.random().toString(36).slice(2),
    x:player.x+Math.cos(a)*distance,y:player.y+Math.sin(a)*distance,
-   role:boss?'miniboss':spec.role,type:boss?'DREAD WARDEN':spec.type,
-   r:boss?24:elite?15:spec.role==='tank'?13:10,color:boss?'#ff9572':elite?'#ffd168':spec.color,
+   role:boss?'miniboss':spec.role,type:spec.type,
+   r:boss?34:elite?15:spec.role==='tank'?13:10,color:elite?'#ffd168':spec.color,
+   ...chief,isBoss:boss,
    hp,maxHp:hp,scaledAt:roomTime,isMiniBoss:boss,isElite:elite,cd:rand(1.1,1.9),
    speed:threat.speed*(boss?.86:spec.speed),
    damage:threat.damage*(boss?1.35:spec.damage)*(elite?1.3:1),
    slow:0,burn:0,frozen:0,frostStacks:0,telegraph:0,shieldHp:0,shieldMax:0,
    shieldPulse:rand(1,2),chargeTime:0,chargeWindup:0,chargeVx:0,chargeVy:0};
   enemies.push(e);
+  if(boss)sfx('portal');
   burst(e.x,e.y,e.color,boss?26:5);
  }
 }
@@ -134,21 +144,22 @@ function spawnSurvivalPack(count,threat,boss=false){
 function locateSurvivalEvent(){
  const event=survival.event;
  // Use the existing sector camera, radar, and resize path for beacons.
- objectiveNodes=event&&event.kind!=='rush'?[event]:[];
+ objectiveNodes=event&&['shop','relay','cache','circuit','ring'].includes(event.kind)?[event]:[];
 }
 
 function openEncounter(){
  const kind=nextEncounter(survival);
- const duration={shop:shopSeconds,cache:14,relay:19,rush:14}[kind];
- const event={kind,duration,left:duration,held:0,r:kind==='shop'?106:kind==='relay'?82:40,
-  ...eventPoint(player,W,H,rand(0,Math.PI*2))};
+ const event=encounterRules(kind,survival.wave);
+ const point=kind==='ring'?player:eventPoint(player,W,H,rand(0,Math.PI*2));
+ event.x=point.x;
+ event.y=point.y;
  if(kind==='shop'){
   const picks=randomPerks(levelPerks(),2);
   event.stock=picks.map((perk,i)=>({title:perk.title,cost:25+10*i+3*(survival.wave-1),sold:false}));
   event.stock.push({repair:true,title:'HULL REPAIR',cost:15,sold:false});
  }
  survival.event=event;
- survival.nextEvent=roomTime+duration+rand(10,17);
+ survival.notice=null;
  locateSurvivalEvent();
  sfx('portal');
 }
@@ -179,11 +190,49 @@ function buySurvivalItem(index){
  saveSurvival();
 }
 
+function secureEncounter(event){
+ const {kind}=event;
+ const points={relay:450,cache:200,circuit:400,bounty:500,storm:300,ring:350}[kind]+(event.tier??0)*75;
+ survival.events++;
+ survival.eventScore+=points;
+ survival.notice={text:eventNames[kind]+' · +'+points+' PTS',until:roomTime+2.4};
+ addShards(kind==='relay'?45:30);
+ addEnergy(kind==='relay'?35:15);
+ if(kind==='relay')restoreHull(Math.ceil(player.maxHp*.25));
+ if(kind==='cache')for(const orb of xpDrops){orb.x=player.x;orb.y=player.y;}
+ burst(player.x,player.y,'#84ffd4',28);
+ sfx('level');
+}
+
+function tickEncounter(dt){
+ const event=survival.event;
+ if(!event)return;
+ const outcome=updateEvent(event,dt,dist(player,event)<=event.r);
+ if(outcome==='advance'){
+  burst(event.x,event.y,'#89aaff',16);
+  Object.assign(event,eventPoint(player,W,H,rand(0,Math.PI*2)));
+  sfx('portal');
+  return;
+ }
+ if(outcome==='active'){
+  if(event.kind==='storm'||event.kind==='ring'){
+   advanceHazard(event,player,movement,dt,()=>{
+    damagePlayer(pressure(roomTime).damage*1.15);
+    burst(player.x,player.y,'#ff8166',12);
+   });
+  }
+  return;
+ }
+ if(outcome==='secured')secureEncounter(event);
+ survival.event=null;
+ survival.nextEvent=roomTime+rand(7,11)-(event.tier??0);
+ locateSurvivalEvent();
+}
+
 function tickSurvival(dt){
  const wave=waveAt(roomTime);
  if(wave>survival.wave){
   survival.wave=wave;
-  if(wave%3===0)survival.bossPending=true;
   // A full screen of early enemies cannot freeze the difficulty curve.
   const now=pressure(roomTime);
   for(const e of enemies){
@@ -200,39 +249,30 @@ function tickSurvival(dt){
   spawnTimer=0;
  }
  if(!survival.event&&roomTime>=survival.nextEvent)openEncounter();
- const event=survival.event;
- if(event){
-  const outcome=updateEvent(event,dt,dist(player,event)<=event.r);
-  if(outcome==='secured'){
-   const rescue=event.kind==='relay';
-   survival.events++;
-   survival.eventScore+=rescue?450:200;
-   survival.notice={text:rescue?'RESCUED · +450 PTS':'SALVAGE · +200 PTS',until:roomTime+2.4};
-   addShards(rescue?45:30);
-   addEnergy(rescue?35:15);
-   if(rescue)restoreHull(Math.ceil(player.maxHp*.25));
-   else for(const orb of xpDrops){orb.x=player.x;orb.y=player.y;}
-   burst(event.x,event.y,'#84ffd4',28);sfx('level');
-  }
-  if(outcome!=='active'){
-   survival.event=null;
-   locateSurvivalEvent();
-  }
- }
+ tickEncounter(dt);
+ if(state==='dead')return;
  spawnTimer-=dt;
- if(spawnTimer<=0){
-  const threat=pressure(roomTime);
-  const capacity=Math.min(threat.cap+(event?.kind==='rush'?6:0),fleetSlots(blackHole));
-  let bossActive=enemies.some(e=>e.isMiniBoss);
-  if(survival.bossPending&&enemies.length<fleetSlots(blackHole)&&!bossActive){
-   spawnSurvivalPack(1,threat,true);
-   survival.bossPending=false;bossActive=true;
-  }
-  // Keep a slot free for the next Warden even if no one has died.
-  const free=Math.min(capacity,fleetSlots(blackHole)-(bossActive?0:1))-enemies.length;
-  if(free>0)spawnSurvivalPack(Math.min(free,threat.batch),threat);
-  spawnTimer=threat.interval*(event?.kind==='rush'?.45:1);
+ const due=roomTime>=survival.nextBoss;
+ if(spawnTimer>0&&!due)return;
+ const slots=fleetSlots(blackHole);
+ let active=0;
+ for(const enemy of enemies)if(enemy.isMiniBoss&&enemy.hp>0)active++;
+ // From the fourth arrival onward a surviving boss can have company.
+ // A delayed arrival cannot build up a queue of back-to-back spawns.
+ if(due&&active<(roomTime>=210?2:1)&&enemies.length<slots){
+  spawnSurvivalPack(1,pressure(roomTime),true);
+  active++;
+  survival.nextBoss=roomTime+bossInterval(roomTime);
  }
+ if(spawnTimer>0)return;
+ const threat=pressure(roomTime);
+ const kind=survival.event?.kind;
+ const surge=kind==='rush'?6:kind==='bounty'?3:0;
+ // Reserve the second slot before the first wave can reach the sector limit.
+ const capacity=Math.min(threat.cap+surge,slots-(2-active));
+ const free=capacity-enemies.length;
+ if(free>0)spawnSurvivalPack(Math.min(free,threat.batch),threat);
+ spawnTimer=threat.interval*(kind==='rush'?.45:kind==='bounty'?.65:1);
 }
 
 function checkpointSurvivalOnHide(){

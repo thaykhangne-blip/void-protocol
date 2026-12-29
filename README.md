@@ -77,14 +77,22 @@ The game is still in beta. Things will break, balance will change, and some idea
 
 ## Survival
 
-Choose **Survival** below Campaign to start an endless run with your unlocked cores and equipment. Waves last 30 seconds. Packs grow, close in faster and start cutting across your path. Elites arrive from wave 2. After two minutes, enemy health and damage climb more steeply. A Dread Warden attacks every third wave, firing five shots at wave 3, seven at wave 6 and nine from wave 9 onward. Collect XP and choose perks as usual. Repair Matrix triggers between waves.
+Choose **Survival** below Campaign to start an endless run with your unlocked cores and equipment. Waves last 30 seconds. Elite enemies join on wave 2. Packs close in faster, cut across your path and refill faster as you clear them. After the first minute, enemy health and damage climb more steeply. Repair Matrix triggers between waves.
 
-Earn 10 points per second and chain kills within four seconds for up to double points. Watch the radar for gold markers.
+The first boss arrives at **0:45**. The gap between bosses starts at 60 seconds, drops to 45 seconds at 2:45 and reaches 30 seconds at 5:00. From 3:30, two bosses can fight together. The Dread Warden fires a fan, the Solar Tyrant fires a full circle and the Rift Reaper fires two angled volleys. Move out of the marked lanes before the shots launch. At half health, bosses fire faster and add more shots.
 
-- **Void Market** stays open for 18 seconds. Enter its ring and use **1–3** or tap an offer to spend shards. Combat continues while you shop.
-- **Rescue Beacon** awards 450 points, healing, energy and shards for holding the ring for four seconds.
-- **Salvage Drop** awards 200 points, shards and energy, and pulls in loose XP.
-- **Frenzy** speeds up the horde and doubles kill points.
+Earn 10 points per second and chain kills within four seconds for up to double points. The first market opens at 22 seconds. Events get tougher every three waves through wave 13. Completed objectives and hazard events pay extra points as the difficulty rises.
+
+| Event | What to do |
+| --- | --- |
+| Void Market | Enter the gold ring and press **1–3** or tap an offer. The store window shrinks from 18 to 14 seconds. |
+| Rescue Beacon | Hold the beacon for 4–6 seconds to recover hull, energy and shards. |
+| Salvage Drop | Reach the cache before it expires in 8–14 seconds to pull in loose XP. |
+| Frenzy | Chain kills for double points while faster packs rush in. |
+| Signal Run | Fly through 3–5 beacons in order. Follow the arrow to the next one. |
+| Bounty | Destroy 8–20 enemies before time runs out. |
+| Starfall | Dodge the marked impact circles. Later barrages cover multiple escape routes. |
+| Containment | Get inside the contracting ring before each damage pulse. |
 
 Survival uses a slower XP curve. Level 2 takes 44 XP, and each level after 20 costs 60 XP more than the last. Evolution milestones stay at levels 5, 10, 15 and 20.
 
@@ -102,7 +110,7 @@ Move with **WASD** or drag on a touchscreen. In **Settings → Controls → Norm
 
 | Key | Action |
 | --- | --- |
-| Left mouse button | In LMB mode, click for one normal attack or hold to keep firing toward the cursor at your current attack speed. |
+| Left mouse button | In LMB mode, the target ring shows which enemy you are aiming at. Click for one attack or hold to fire at your current attack speed. |
 | E | Use the core skill |
 | Q | Cast the ultimate at 100 energy |
 | Space | Dash in the current or last movement direction |
