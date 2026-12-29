@@ -42,11 +42,11 @@ import { fireCinderBarrage, guideCinderFireball } from './abilities/autoAttacks/
 import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectiles.js';
 import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=7';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=3';
-import {routeChoices,routeTier,threatNames,campaignRules} from './systems/routes.js?v=1';
-import {layoutStation,drawStation,stationDockAt,nearDock} from './systems/stationArt.js?v=2';
-import {layoutRoutes,drawRoutePortals,routeHit} from './systems/routeArt.js?v=3';
+import {routeChoices,routeTier,threatNames,campaignRules} from './systems/routes.js?v=2';
+import {layoutStation,drawStation,stationDockAt,nearDock} from './systems/stationArt.js?v=3';
+import {layoutRoutes,drawRoutePortals,routeHit} from './systems/routeArt.js?v=4';
 import {survivalKey,waveSeconds,shopSeconds,waveAt,clockText,survivalScore,eventNames,newSurvival,pressure,survivalVolley,creditKill,
- nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './systems/survival.js?v=8';
+ nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './systems/survival.js?v=9';
 import {drawSurvivalEvent,drawBossWarning} from './systems/survivalArt.js?v=4';
 import {createDrill,drills} from './systems/training.js?v=2';
 import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, grantVoidWeapon as grantVoidWeaponToSave, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=6';

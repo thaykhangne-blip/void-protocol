@@ -273,7 +273,7 @@ function spawnMiniBoss(){
 
 function finishPortalRoom(){
  if(roomTransition||portalTransition)return;
- if(survival){if(player.routeFork)commitRoute();return;}
+ if(survival)return;
  roomTransition={phase:'out',elapsed:0,fadeOut:.22,fadeIn:.38,callback:finishPortalRoomNow};
  state='roomTransition';hideModal();return;
 }

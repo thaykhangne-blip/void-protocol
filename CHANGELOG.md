@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Continuous Survival
+
+- Survival waves now flow straight into the next wave. Timed objectives, hazards and bosses continue during combat. Meteor Hunt joins the rotation from wave 7.
+- The first Void Market opens at 22 seconds. Enter its gold ring and tap an offer or press 1–3 to buy. Tap the reroll button or press R to refresh unsold perks for free.
+- Survival saves at a portal or station resume in the arena with purchases intact. Campaign routes are unchanged.
+
 ## v0.7.3 — 2026-12-30 — Void Market
 
 - The Void Market now rolls fresh offers on each visit in Campaign and Survival. Use the center terminal or press Q or R to reroll for free.

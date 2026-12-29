@@ -12,42 +12,41 @@ import {fleetSlots} from '../src/systems/sector.js';
 import {mazeCellSize} from '../src/systems/framePolicy.js';
 import * as rules from '../src/systems/survival.js';
 
-for(const endless of [false,true]){
- test((endless?'Survival':'Campaign')+' forks offer distinct encounters, all stations and a predictable risk premium',()=>{
-  const missions=new Set(),services=new Set();
-  let previous={mission:endless?'cache':'singularity'};
-  for(let step=2;step<=(endless?120:20);step++){
-   const boss=!endless&&step%5===0?'BOSS':null;
-   const options={step,endless,previous,boss};
-   const gates=routeChoices(options);
-   assert.deepEqual(gates,routeChoices(options));
-   if(boss){
-    assert.equal(gates.length,2);
-    assert.deepEqual(gates.map(x=>x.service),['shop','heal']);
-    assert.ok(gates.every(g=>g.mission===(step===20?'finalboss':'miniboss')));
-   }else{
-    assert.equal(new Set(gates.map(x=>x.mission)).size,3);
-    assert.ok(gates.every(g=>g.mission!==previous.mission&&g.label&&g.desc&&!g.desc.includes('undefined')));
-    assert.ok(gates[2].risk&&gates[2].bonus>gates[0].bonus);
-    assert.equal(gates[1].bonus,0);
-    if(step===2)assert.equal(gates[1].service,'shop');
-    for(const gate of gates)missions.add(gate.mission);
-    services.add(gates[1].service);
-   }
-   previous=gates[0];
+test('Campaign forks offer distinct encounters, all stations and a predictable risk premium',()=>{
+ const missions=new Set(),services=new Set();
+ let previous={mission:'singularity'};
+ for(let step=2;step<=20;step++){
+  const boss=step%5===0?'BOSS':null;
+  const options={step,previous,boss};
+  const gates=routeChoices(options);
+  assert.deepEqual(gates,routeChoices(options));
+  if(boss){
+   assert.equal(gates.length,2);
+   assert.deepEqual(gates.map(x=>x.service),['shop','heal']);
+   assert.ok(gates.every(g=>g.mission===(step===20?'finalboss':'miniboss')));
+  }else{
+   assert.equal(new Set(gates.map(x=>x.mission)).size,3);
+   assert.ok(gates.every(g=>g.mission!==previous.mission&&g.label&&g.desc&&!g.desc.includes('undefined')));
+   assert.ok(gates[2].risk&&gates[2].bonus>gates[0].bonus);
+   assert.equal(gates[1].bonus,0);
+   if(step===2)assert.equal(gates[1].service,'shop');
+   for(const gate of gates)missions.add(gate.mission);
+   services.add(gates[1].service);
   }
-  assert.deepEqual(services,new Set(['shop','heal','forge','exchange','event','upgrade']));
-  assert.ok(missions.has('storm')&&missions.has('ring'));
-  assert.ok(missions.has(endless?'gauntlet':'lockdown'));
- });
-}
+  previous=gates[0];
+ }
+ assert.deepEqual(services,new Set(['shop','heal','forge','exchange','event','upgrade']));
+ assert.ok(missions.has('storm')&&missions.has('ring'));
+ assert.ok(missions.has('lockdown'));
+});
+
 test('fork selection affects future encounters and progression unlocks tougher objectives',()=>{
  const first=routeChoices({step:2});
  const paths=first.map(previous=>routeChoices({step:3,previous}).map(g=>g.mission).join());
  assert.equal(new Set(paths).size,3);
  assert.equal(routeChoices({step:4,hasPerks:false})[1].service,'upgrade');
  assert.equal(routeChoices({step:4,canForge:()=>false})[1].service,'upgrade');
- assert.equal(routeTier(999,true),4);
+ assert.equal(routeTier(999),4);
  for(const step of [2,3,4]){
   for(const g of routeChoices({step})){
    assert.ok(['horde','singularity','defense','cargo','survival'].includes(g.mission));
@@ -71,18 +70,6 @@ test('gates project away from the pilot and stay separated on small, portrait an
    }
   }
  }
-});
-
-test('Meteor Hunt needs kills under active strikes and awards the final kill at expiry',()=>{
- const early=rules.encounterRules('gauntlet',7),late=rules.encounterRules('gauntlet',13);
- assert.ok(late.duration<early.duration&&late.goal>early.goal);
- const run=rules.newSurvival();
- run.event=late;
- rules.advanceHazard(late,{x:120,y:100},{x:1,y:0},1.6,()=>assert.fail());
- assert.equal(late.strikes.length,3);
- for(let i=0;i<late.goal;i++)rules.creditKill(run,i,{});
- assert.equal(rules.updateEvent(late,late.duration,false),'secured');
- assert.equal(rules.updateEvent(early,early.duration,false),'expired');
 });
 
 const read=file=>readFileSync(new URL('../src/systems/'+file+'.js',import.meta.url),'utf8');

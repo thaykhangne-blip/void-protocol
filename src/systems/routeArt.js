@@ -59,7 +59,7 @@ export function orbit(ctx,x,y,r,color,time,active,icon,drawIcon){
 }
 
 // Text floats outside the approach path. The same labels remain legible
-// over a bright planet or over a frozen Survival fleet.
+// over a bright planet.
 export function caption(ctx,str,x,y,size,ink,max,font='Signal'){
  ctx.font=Math.round(size)+'px '+font;
  ctx.lineJoin='round';ctx.lineWidth=Math.max(3,size*.23);
@@ -92,9 +92,6 @@ export function drawRoutePortals(ctx,w,h,gates,active,player,info,time,drawIcon)
  const center=w/2,white='#f1fcff';
  ctx.save();
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowBlur=0;
- if(info.endless){
-  ctx.save();ctx.globalAlpha=smooth(gates[0].opening);ctx.fillStyle='#03091e66';ctx.fillRect(0,0,w,h);ctx.restore();
- }
  if(course&&!warp){
   const point=course.gate||course;
   ctx.save();
@@ -143,7 +140,7 @@ export function drawRoutePortals(ctx,w,h,gates,active,player,info,time,drawIcon)
   let y=fork.side<0?h-48*scale:35*scale;
   if(Math.abs(player.y-y-12*scale)<52*scale)y+=fork.side*96*scale;
   const limit=Math.min(w*.78,760);
-  const stage=(info.endless?'WAVE ':'ROOM ')+String(fork.step).padStart(2,'0');
+  const stage='ROOM '+String(fork.step).padStart(2,'0');
   const heading=stage+'   /   '+(fork.boss?'BOSS':info.threat+' THREAT')+'    ·    '+info.shards+' SHARDS';
   const hint=info.touch?'Fly into a portal  ·  Tap or drag to steer':'Fly into a portal  ·  WASD or click to steer';
   const line=active?active.benefit+'   ·   '+active.desc:hint;

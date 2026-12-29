@@ -4,28 +4,18 @@ const arenaLabel=c.getAttribute('aria-label');
 
 function advanceRoomClock(dt){
  roomTime+=dt;
- if(survival&&roomTime>=survival.wave*waveSeconds){
-  roomTime=survival.wave*waveSeconds;
-  openRouteFork();
-  return;
- }
  if(roomObjective.hazard)tickRoomHazard(dt);
 }
 
 function openRouteFork(){
- if(player.routeFork)return;
- const step=1+(survival?survival.wave:room);
- const boss=survival?null:step===world().rooms?world().boss:
+ if(survival||player.routeFork)return;
+ const step=room+1;
+ const boss=step===world().rooms?world().boss:
   [5,10,15].includes(step)?campaignBossName(step):null;
- const gates=routeChoices({step,world:survival?0:currentWorld,endless:!!survival,
-  previous:player.route??{mission:survival?.event?.kind||(survival?.routed?'cache':roomType)},
+ const gates=routeChoices({step,world:currentWorld,previous:player.route??{mission:roomType},
   boss,hasPerks:build.length>0,canForge:()=>forgeOptions().length>0});
  player.routeFork={step,gates,boss,side:player.y>=H/2?-1:1};
  if(player.route?.bonus)addShards(player.route.bonus);
- if(survival){
-  survival.event=null;
-  locateSurvivalEvent();
- }
  restoreRouteFork();
  saveRunCheckpoint();
 }
@@ -34,7 +24,6 @@ function restoreRouteFork(){
  const fork=player.routeFork;
  movement.clear(true);
  last=performance.now();
- if(survival)survival.routeClock=last;
  if(fork.choice!=null){
   if(fork.gates[fork.choice].service)visitRouteStop(fork);
   else finishPortalRoom();
@@ -44,7 +33,7 @@ function restoreRouteFork(){
  portals=fork.gates.map(gate=>({...gate,type:'route'}));
  fork.side??=player.y>=H/2?-1:1;
  layoutRoutes(portals,W,H,fork.side);
- if(!survival)blackHole=null;
+ blackHole=null;
  selectedPortal=hoveredPortal=null;
  c.setAttribute('aria-label','Fly into a portal with WASD, click or tap. '+portals.map((g,i)=>
   (i+1)+' from left. '+g.label+'. '+g.benefit+'. '+(g.service?g.destination+'. ':'')+g.desc).join('. '));
@@ -97,21 +86,8 @@ function commitRoute(){
  if(fork.bay?.stock)player.lastMarketStock=fork.bay.stock;
  player.route=fork.gates[fork.choice];
  delete player.routeFork;
- if(!survival){
-  player.portalEntryEdge=['left','top','right'][fork.choice];
-  roomPlan[fork.step]=player.route.mission;
-  return;
- }
- // Keep the live arena, including wounded bosses, projectiles and combo.
- // Frozen projectiles can be sitting on the exit point.
- player.inv=Math.max(player.inv||0,1.25);
- resumeSurvivalMarks(survival.routeClock);
- advanceSurvivalWave();
- survival.routed=true;
- survival.nextEvent=Infinity;
- openEncounter(player.route.mission);
- state='playing';hideModal();last=performance.now();
- updateUI();saveSurvival();
+ player.portalEntryEdge=['left','top','right'][fork.choice];
+ roomPlan[fork.step]=player.route.mission;
 }
 
 function tickRoomHazard(dt){

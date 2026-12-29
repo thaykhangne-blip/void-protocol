@@ -1,5 +1,5 @@
 // The dock footprints are shared by navigation, touch input and artwork.
-import {orbit,portalBloom,caption,routeHit} from './routeArt.js?v=3';
+import {orbit,portalBloom,caption,routeHit} from './routeArt.js?v=4';
 
 const tau=Math.PI*2;
 const symbols={

@@ -765,8 +765,8 @@ for(const e of enemies){if(e.hp>0&&e.flashLinkedUntil>0){ctx.beginPath();ctx.arc
 if(portals.length&&['portal','portalTransition','paused'].includes(state)){
  const fork=player.routeFork;
  drawRoutePortals(ctx,W,H,portals,portalTransition?.route||selectedPortal,player,{
-  fork,endless:!!survival,shards,touch:touchPrompts.matches,reduced:reducedMotion.matches,
-  threat:fork?threatNames[routeTier(fork.step,!!survival)]:'',
+  fork,shards,touch:touchPrompts.matches,reduced:reducedMotion.matches,
+  threat:fork?threatNames[routeTier(fork.step)]:'',
   course:movement.course,warp:portalTransition?portalTransition.elapsed/portalTransition.duration:0
  },reducedMotion.matches?0:combatVisuals.time,drawIcon);
 }

@@ -150,6 +150,7 @@ export function nextEncounter(run,random=Math.random){
   const draw=()=>pool.splice(Math.floor(random()*pool.length),1)[0];
   run.deck.push(draw());
   pool.push('relay','cache','rush');
+  if(run.wave>=7)pool.push('gauntlet');
   while(pool.length){
    run.deck.push(draw());
    if(pool.length===5||pool.length===3||pool.length===0)run.deck.push('shop');

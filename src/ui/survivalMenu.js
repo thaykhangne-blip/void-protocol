@@ -24,7 +24,7 @@ function showSurvivalMenu(error=''){
   <div class="endless-rules">
    <p>${icon('attack','⚔')}<span><b>Hold out against the horde.</b> Waves intensify every 30s. The first boss arrives at 45s. Dodge the marked firing lanes.</span></p>
    <p>${icon('star','✦')}<span>Earn 10 points per second. Chain kills within 4 seconds for up to 2× points. Collect XP for perks and tackle timed events for bonus points.</span></p>
-   <p>${icon('shop','▣')}<span>Fly into a portal between waves. Combat pauses while you choose, shop or repair. Surviving enemies carry over.</span></p>
+   <p>${icon('shop','▣')}<span>Combat continues between waves. Enter the gold market ring to buy perks or repairs. Tap an offer or press 1–3. R rerolls unsold perks for free.</span></p>
   </div>
   ${error?'<p role="alert">'+error+'</p>':''}
   <div class="endless-actions">
@@ -92,9 +92,9 @@ function renderSurvivalHud(){
  const run=survival,event=run.event;
  const points=metricFormat.format(survivalScore(run,roomTime));
  const chain=roomTime<run.comboUntil&&run.combo>1?' · '+run.combo+' CHAIN':'';
- setHudText(hud.roomTitle,'WAVE '+run.wave+'  ·  '+clockText(roomTime)+(player.route?.risk?'  ·  SURGE':''));
+ setHudText(hud.roomTitle,'WAVE '+run.wave+'  ·  '+clockText(roomTime));
  setHudText(hud.roomDetails,points+' PTS · '+kills+' KILLS'+chain);
- let text='Next portal in '+Math.ceil(waveSeconds*run.wave-roomTime)+'s';
+ let text='Next wave in '+Math.ceil(waveSeconds*run.wave-roomTime)+'s';
  if(event)text=encounterLabel(event)+' · '+Math.ceil(event.left)+'s';
  if(!event&&run.notice?.until>roomTime)text=run.notice.text;
  if(!survivalSaved)text='Save unavailable';
@@ -111,8 +111,8 @@ function renderFieldMarket(playing){
   displayedMarket=null;
   return;
  }
- if(displayedMarket!==event||marketBuildSize!==build.length){
-  displayedMarket=event;marketBuildSize=build.length;
+ if(displayedMarket!==event.stock||marketBuildSize!==build.length){
+  displayedMarket=event.stock;marketBuildSize=build.length;
   const perks=levelPerks();
   panel.replaceChildren();
   event.stock.forEach((item,i)=>{
@@ -128,6 +128,16 @@ function renderFieldMarket(playing){
    button.onclick=()=>buySurvivalItem(i);
    panel.append(button);
   });
+  const reroll=document.createElement('button');
+  reroll.type='button';
+  reroll.className='field-reroll';
+  reroll.title='Reroll unsold perks for free (R)';
+  reroll.setAttribute('aria-label',reroll.title);
+  reroll.setAttribute('aria-keyshortcuts','R');
+  reroll.innerHTML='<kbd>R</kbd>↻';
+  reroll.disabled=!event.stock.some(item=>!item.sold&&!item.repair)||!fieldMarketAlternatives(event.stock,perks).length;
+  reroll.onclick=rerollSurvivalMarket;
+  panel.append(reroll);
  }
  panel.hidden=false;
  for(let i=0;i<event.stock.length;i++){
