@@ -67,6 +67,11 @@ function roomObjectiveText(){
  switch(roomType){
   case 'horde':
   case 'ambush': return `Defeat enemies  ${roomObjective.kills||0}/${roomObjective.target}`;
+  case 'storm':return 'Dodge impacts  ·  '+Math.ceil(roomObjective.hazard.left)+'s';
+  case 'ring':{
+   const ring=roomObjective.hazard;
+   return (dist(player,ring)>ring.r?'Return in '+Math.ceil(ring.pulse)+'s':'Stay inside')+'  ·  '+Math.ceil(ring.left)+'s';
+  }
   case 'survival': return `Survive  ${Math.max(0,Math.ceil(roomObjective.duration-roomTime))}s`;
   case 'defense': return `Ship ${Math.ceil(defenseShip?.hp||0)} HP  ·  Hold ${Math.max(0,Math.ceil(roomObjective.duration-roomTime))}s`;
   case 'escort': return `Escort  ${escortRoute?.index||0}/${escortRoute?.points?.length||0}  ·  ${Math.ceil(defenseShip?.hp||0)} HP`;
@@ -210,7 +215,7 @@ function renderRoomHud(){
  const destination=world();
  const count=enemies.length+(blackHole&&!blackHole.inactive&&blackHole.hp>0?1:0);
  setHudText(hud.roomTitle,destination.name+'  ·  ROOM '+String(room).padStart(2,'0')+' / '+destination.rooms);
- setHudText(hud.roomDetails,roomTypeName()+'  ·  '+count+' HOSTILE'+(count===1?'':'S'));
+ setHudText(hud.roomDetails,roomTypeName()+(player.route?.risk?'  ·  SURGE':'')+'  ·  '+count+' HOSTILE'+(count===1?'':'S'));
  setHudText(hud.roomObjective,roomObjectiveText());
  hud.roomObjective.classList.toggle('critical',roomType==='defense'&&defenseShip?.hp<70);
  switch(roomType){
@@ -220,7 +225,7 @@ function renderRoomHud(){
   case 'lockdown':return renderTaskMeter(keyNodes.filter(k=>k.collected).length,keyNodes.length);
   case 'cargo': return renderTaskMeter(cargoRoute?.delivered,cargoRoute?.total);
   case 'escort':return renderTaskMeter(escortRoute?.index,escortRoute?.points?.length);
-  case 'defense':case 'survival':return renderTaskMeter(roomTime,roomObjective.duration);
+  case 'storm':case 'ring':case 'defense':case 'survival':return renderTaskMeter(roomTime,roomObjective.duration);
   default:return renderTaskMeter(0,0);
  }
 }
@@ -382,7 +387,7 @@ function renderHud(){
   hud.bossStatus.hidden=true;
   hud.bossAlert.hidden=true;
   radarTime=-Infinity;
-  hud.roomHud.hidden = !playing && state!=='portal';
+  hud.roomHud.hidden = !playing && (state!=='portal'||!!player?.routeFork);
   hud.particlePanel.style.display = playing?'block':'none';
   hud.combatStatsToggle.style.display = playing?'flex':'none';
   for(const button of [hud.ultimateHud,hud.skillHud,hud.dashHud]){

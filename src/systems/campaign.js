@@ -41,12 +41,12 @@ function nativeElementForCore(id){return elements.find(e=>e.name===({ember:'FIRE
 
 function randomCargoDock(exclude){let pt={x:W/2,y:H/2};for(let i=0;i<40;i++){pt={x:rand(95,W-95),y:rand(85,H-85)};if(!exclude||dist(pt,exclude)>=Math.min(390,Math.min(W,H)*.72))break;}return pt;}
 
-function createCargoRoute(delivered=0,total=10){const from=randomCargoDock(),to=randomCargoDock(from),swap=Math.random()<.5;return{from:swap?to:from,to:swap?from:to,fromLabel:swap?'B':'A',toLabel:swap?'A':'B',picked:false,delivered,total};}
+function createCargoRoute(delivered=0,total=3){const from=randomCargoDock(),to=randomCargoDock(from),swap=Math.random()<.5;return{from:swap?to:from,to:swap?from:to,fromLabel:swap?'B':'A',toLabel:swap?'A':'B',picked:false,delivered,total};}
 
 function saveRunCheckpoint(){
  if(survival)return saveSurvival();
  if(currentWorld<0||!player||!core)return;
- saveData.campaignCheckpoint={world:currentWorld,room:Math.max(1,Math.min(world().rooms,room||1)),cleared:cleared||0,updatedAt:Date.now(),runState:{coreId:core.id,player:JSON.parse(JSON.stringify(player)),build:JSON.parse(JSON.stringify(build||[])),level,xp,xpNext,shards,energy,kills,ultLevel,shopVisits,stageXpEarned,stageXpCap,roomPlan:JSON.parse(JSON.stringify(roomPlan||[])),worldState:{width:W,height:H,camera:{...camera},roomTime,spawnTimer,roomKills,roomType,roomObjective:JSON.parse(JSON.stringify(roomObjective||{})),blackHole:blackHole?(()=>{const savedHole=JSON.parse(JSON.stringify(blackHole));for(const key of ['hp','maxHp','fire','gravityTick'])if(savedHole[key]===null&&blackHole[key]===Infinity)savedHole[key]=Infinity;return savedHole})():null,enemies:JSON.parse(JSON.stringify(enemies||[])),natureDrones:JSON.parse(JSON.stringify(natureDrones||[])),elementalSummons:activePrismSummons(elementalSummons,core.id,ultLevel),enemyShots:JSON.parse(JSON.stringify(enemyShots||[])),bullets:JSON.parse(JSON.stringify(bullets||[])),lasers:JSON.parse(JSON.stringify(lasers||[])),xpDrops:JSON.parse(JSON.stringify(xpDrops||[])),portals:JSON.parse(JSON.stringify(portals||[])),environmentHazards:JSON.parse(JSON.stringify(environmentHazards||[])),defenseShip:defenseShip?JSON.parse(JSON.stringify(defenseShip)):null,cargoRoute:cargoRoute?JSON.parse(JSON.stringify(cargoRoute)):null,escortRoute:escortRoute?JSON.parse(JSON.stringify(escortRoute)):null,objectiveNodes:JSON.parse(JSON.stringify(objectiveNodes||[])),keyNodes:JSON.parse(JSON.stringify(keyNodes||[])),keyMaze:keyMaze?JSON.parse(JSON.stringify(keyMaze)):null,challengeModifier:challengeModifier?JSON.parse(JSON.stringify(challengeModifier)):null,hazardSpawnTimer,hazardHitCooldown,objectiveClearing,collapseTimer,collapseAge,roomTypeName:roomType,checkpointState:state}}};
+ saveData.campaignCheckpoint={world:currentWorld,room:Math.max(1,Math.min(world().rooms,room||1)),cleared:cleared||0,updatedAt:Date.now(),runState:{coreId:core.id,player:JSON.parse(JSON.stringify(player)),build:JSON.parse(JSON.stringify(build||[])),level,xp,xpNext,shards,energy,kills,ultLevel,shopVisits,stageXpEarned,stageXpCap,roomPlan:JSON.parse(JSON.stringify(roomPlan||[])),worldState:{width:W,height:H,camera:{...camera},roomTime,spawnTimer,roomKills,roomType,roomObjective:JSON.parse(JSON.stringify(roomObjective||{})),blackHole:blackHole?(()=>{const savedHole=JSON.parse(JSON.stringify(blackHole));for(const key of ['hp','maxHp','fire','gravityTick'])if(savedHole[key]===null&&blackHole[key]===Infinity)savedHole[key]=Infinity;return savedHole})():null,enemies:JSON.parse(JSON.stringify(enemies||[])),natureDrones:JSON.parse(JSON.stringify(natureDrones||[])),elementalSummons:activePrismSummons(elementalSummons,core.id,ultLevel),enemyShots:JSON.parse(JSON.stringify(enemyShots||[])),bullets:JSON.parse(JSON.stringify(bullets||[])),lasers:JSON.parse(JSON.stringify(lasers||[])),xpDrops:JSON.parse(JSON.stringify(xpDrops||[])),portals:player.routeFork?[]:JSON.parse(JSON.stringify(portals||[])),environmentHazards:JSON.parse(JSON.stringify(environmentHazards||[])),defenseShip:defenseShip?JSON.parse(JSON.stringify(defenseShip)):null,cargoRoute:cargoRoute?JSON.parse(JSON.stringify(cargoRoute)):null,escortRoute:escortRoute?JSON.parse(JSON.stringify(escortRoute)):null,objectiveNodes:JSON.parse(JSON.stringify(objectiveNodes||[])),keyNodes:JSON.parse(JSON.stringify(keyNodes||[])),keyMaze:keyMaze?JSON.parse(JSON.stringify(keyMaze)):null,challengeModifier:challengeModifier?JSON.parse(JSON.stringify(challengeModifier)):null,hazardSpawnTimer,hazardHitCooldown,objectiveClearing,collapseTimer,collapseAge,roomTypeName:roomType,checkpointState:state}}};
  saveData.lastWorld=currentWorld;persist();
 }
 
@@ -154,6 +154,7 @@ function start(resumeSavedRun=false){
    // A campaign-menu save is taken from a paused active room. Never resume into a stale room-clear/collapse state.
    objectiveClearing=!!ws.objectiveClearing;collapseTimer=Number(ws.collapseTimer)||0;collapseAge=Number(ws.collapseAge)||0;pendingPortalReveal=!!ws.pendingPortalReveal;pendingWorldComplete=!!ws.pendingWorldComplete;
   }
+  if(player.routeFork){restoreRouteFork();return;}
   state='playing';hideModal();updateUI();last=performance.now();notify(saved.worldState?'RUN RESTORED · ROOM STATE RECOVERED':'RUN RESTORED · CORE, STATS AND BUILD RECOVERED');
  }
  else showCoreSelection();
@@ -161,34 +162,10 @@ function start(resumeSavedRun=false){
 
 function makeRoomPlan(){
  if(currentWorld===-1)return Array(drills.length+1).fill('training');
- const total=world().rooms,plan=Array(total+1).fill('singularity');
- // Encounter pacing is deliberately authored in four acts: teach, vary, combine, then test mastery.
- // Boss rooms remain fixed milestones. Each act introduces mechanics before asking players to handle them under pressure.
- const acts={
-  early:['singularity','singularity','horde','singularity'],
-  standard:['horde','defense','cargo','survival','singularity','horde'],
-  advanced:['ambush','escort','multiObjective','defense','cargo','horde','survival'],
-  elite:['lockdown','challenge','ambush','escort','multiObjective','challenge']
- };
- let previous='';
- const choose=(pool)=>{let options=pool.filter(type=>type!==previous);if(!options.length)options=pool;const type=pick(options);previous=type;return type;};
- for(let n=1;n<=total;n++){
-  if([5,10,15].includes(n)){plan[n]='miniboss';previous='miniboss';continue;}
-  if(n===total){plan[n]='finalboss';continue;}
-  let pool;
-  if(n<=4)pool=acts.early;
-  else if(n<=9)pool=acts.standard;
-  else if(n<=14)pool=acts.advanced;
-  else pool=acts.elite;
-  // Seed a recognizable ramp: early rooms teach the core loop; advanced objectives arrive only after the first miniboss.
-  if(n===1)plan[n]='singularity';
-  else if(n===2)plan[n]='horde';
-  else if(n===3)plan[n]='singularity';
-  else if(n===4)plan[n]='horde';
-  else plan[n]=choose(pool);
- }
- // Keep the fixed milestones readable and guarantee at least one introduction to each advanced objective by the late game.
- if(total>=20){plan[16]='lockdown';plan[18]='challenge';plan[19]='multiObjective';}
+ const plan=Array(world().rooms+1).fill(null);
+ plan[1]='singularity';
+ for(const n of [5,10,15])plan[n]='miniboss';
+ plan[world().rooms]='finalboss';
  return plan;
 }
 
@@ -196,7 +173,7 @@ function restorePhaseFlowStats(){if(!player)return;if(player.phaseFlowBaseRate!=
 
 function clearAuralisRoomEffects(){if(core?.id!=='remielle'||!player)return;restorePhaseFlowStats();player.skillActive=0;player.phaseFlowTick=0;skillFx=skillFx.filter(fx=>fx.type!=='lightLance');updateUI();}
 
-function roomTypeName(){return ({singularity:'SINGULARITY HUNT',miniboss:'MINI-BOSS ENCOUNTER',finalboss:'FINAL BOSS',horde:'HOSTILE SWARM',defense:'SHIP DEFENSE',cargo:'CARGO RUN',survival:'SURVIVAL',ambush:'AMBUSH WAVES',escort:'SHIP ESCORT',multiObjective:'BEACON CONTROL',lockdown:'KEY HUNT',challenge:'HIGH-RISK CHALLENGE'})[roomType]||'COMBAT'}
+function roomTypeName(){return ({singularity:'SINGULARITY HUNT',miniboss:'MINI-BOSS ENCOUNTER',finalboss:'FINAL BOSS',horde:'HOSTILE SWARM',defense:'SHIP DEFENSE',cargo:'CARGO RUN',survival:'LAST STAND',ambush:'AMBUSH',escort:'SHIP ESCORT',multiObjective:'BEACON CONTROL',lockdown:'KEY HUNT',challenge:'ELITE CONTRACT',storm:'STARFALL',ring:'CONTAINMENT'})[roomType]||'COMBAT'}
 
 function clearFlashRoomEffects(){if(player){player.flashFieldTimer=0;player.flashFieldTick=0;player.flashLinkTimer=0;player.flashLinkTargets=[];}for(const e of enemies){e.flashLinkedUntil=0;e.flashLinkGroup=[];e.stunned=0;}lightningArcs=[];skillFx=skillFx.filter(fx=>fx.type!=='flashLinkPulse');}
 
@@ -213,7 +190,7 @@ function enterRoom(){
  movement.clear();
  combatVisuals.reset();
  signatures.reset();
- // Start each new room from the edge selected when the core entered the portal.
+ // Fly into the next room from the chosen lane.
  if(player){
   const entry=player.portalEntryEdge?{edge:player.portalEntryEdge}:randomCoreEdge(),pad=(player.r||12)+10;
   player.portalEntryEdge=null;
@@ -229,14 +206,26 @@ function enterRoom(){
    if(typeof toast==='function')toast('CLASSIFIED RECORD RECOVERED');
   }
  }companionCombatState.projectiles=[];roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};combatStatsDirty=true;clearRoomProjectiles();clearFlashRoomEffects();clearAuralisRoomEffects();clearNatureRoomEffects();featherTraps=[];remielleFeathersSpawnedThisRoom=0;skillFx=[];ultFx=[];if(player){if(player.frostBaseFireRate!=null){player.fireRate=player.frostBaseFireRate;delete player.frostBaseFireRate;player.frostEmpowerTimer=0;}
- if(player.phaseFlowBaseRate!==null&&player.phaseFlowBaseRate!==undefined)restorePhaseFlowStats();if((player.natureUltBuffTimer||0)>0){player.damage/=player.natureUltDamageMult||1;player.fireRate/=player.natureUltRateMult||1;}player.natureUltBuffTimer=0;player.natureOverdrive=0;player.natureUltDamageMult=1;player.natureUltRateMult=1;player.natureUltHealMult=1;player.frostStormTimer=0;player.frostStormTick=0;player.frostStormPower=1;player.flashFieldTimer=0;player.flashFieldTick=0;player.flashFieldPower=1;player.voidflareDotTimer=0;player.voidflareDotDps=0;player.voidflareDotTick=0;player.ultHaste=0;if(core?.id==='vengeance'&&(player.bloodlettingMaxHpPenalty||0)>0){player.maxHp+=player.bloodlettingMaxHpPenalty;player.bloodlettingMaxHpPenalty=0;player.bloodlettingTimer=0;player.hp=Math.min(player.hp,player.maxHp);}player.vengeanceUltTimer=0;player.vengeanceShieldHp=0;player.vengeanceShieldCap=0;player.vengeanceShieldDuration=0;player.skillActive=0;player.skillShield=0;player.skillShieldHp=0;player.skillShieldMax=0;player.inv=0;player.bound=0;player.frozen=0;player.slow=0;player.burn=0;player.burnDps=0;player.burnTick=0;player.natureBind=0;player.natureOverdriveBind=0;player.flashFieldTimer=0;player.flashLinkTimer=0;player.flashLinkTargets=[];}stageXpEarned=0;stageXpCap=Math.max(36,Math.round(xpRequired(level)*1.25));portals=[];clearRoomProjectiles();enemies=[];roomTime=0;spawnTimer=.8;objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';roomKills=0;defenseShip=null;cargoRoute=null;escortRoute=null;objectiveNodes=[];keyNodes=[];challengeModifier=null;const miniBossRoom=currentWorld!==-1&&[5,10,15].includes(room),finalBossRoom=currentWorld!==-1&&room===20;roomType=miniBossRoom?'miniboss':finalBossRoom?'finalboss':(roomPlan[room]||'singularity');const coreActive=['singularity','miniboss','finalboss'].includes(roomType);roomObjective={type:roomType,kills:0,target:roomType==='ambush'?12+Math.ceil(room*.65)+currentWorld*2:10+Math.ceil(room*1.1)+currentWorld*2+Math.floor(Math.max(0,level-1)/8),duration:['survival','escort'].includes(roomType)?(currentWorld===-1?22:30+Math.min(15,room*.35)):currentWorld===-1?18:35,progress:0,bonus:0};const lateStageCoreFactor=currentWorld===-1||room<10?1:1.25+(room-10)*.075+Math.pow((room-10)/10,2)*.25;const coreHp=Math.round((finalBossRoom?1850+currentWorld*420:135+room*17)*(1+(level-1)*.078)*(1+currentWorld*.18+Math.pow(currentWorld,2)*.012)*(1+room*.022+Math.pow(room,1.2)*.003+Math.pow(room/20,2)*.08)*(currentWorld===-1?1:finalBossRoom?2.4:miniBossRoom?2.0:(2.5+currentWorld*.75)*(room>=10?1.35:1))*lateStageCoreFactor);if(coreActive){const progression=1+Math.max(0,level-1)*.035+Math.max(0,cleared)*.012;blackHole={x:rand(170,W-170),y:rand(120,H-120),r:finalBossRoom?43:19,baseR:finalBossRoom?43:19,hp:Math.round(coreHp*(finalBossRoom?progression*1.18:progression)),maxHp:Math.round(coreHp*(finalBossRoom?progression*1.18:progression)),spin:0,elite:finalBossRoom||miniBossRoom,isFinalBoss:finalBossRoom,fire:finalBossRoom?.95:miniBossRoom?1.15:1.6,gravityTick:finalBossRoom?.9:1.2,age:0,kills:0,dangerRadius:finalBossRoom?220:miniBossRoom?190:172,shieldHp:0,shieldMax:0,shieldRecasts:0,shieldCooldown:rand(10,14),singularityShieldTimer:rand(8,12),singularityShieldActive:0,halfHpMinionsSpawned:false,minionTimer:2.8,bossPhase:1,breakVulnerable:0,breakRecover:0,breakMaxHp:Math.round(coreHp*(.18+currentWorld*.025)),breakHp:Math.round(coreHp*(.18+currentWorld*.025)),debuffTimer:5,variant:(room===5?0:room===10?1:2)};}else{blackHole={x:-1000,y:-1000,r:1,baseR:1,hp:Infinity,maxHp:Infinity,spin:0,elite:false,isFinalBoss:false,inactive:true,fire:Infinity,gravityTick:Infinity,age:0,kills:0,dangerRadius:0};}if(hardModeActive()&&blackHole&&!blackHole.inactive&&Number.isFinite(blackHole.hp)){blackHole.hp=Math.round(blackHole.hp*1.65);blackHole.maxHp=blackHole.hp;blackHole.dangerRadius*=1.12;blackHole.fire=Math.max(.55,(blackHole.fire||1)*.82);blackHole.gravityTick=Math.max(.55,(blackHole.gravityTick||1)*.82);}if(roomType==='defense'||roomType==='escort')defenseShip={x:W*.5,y:H*.5,r:22,hp:currentWorld===-1?900:roomType==='escort'?560:420,maxHp:currentWorld===-1?900:roomType==='escort'?560:420};if(hardModeActive()&&defenseShip){defenseShip.hp=Math.round(defenseShip.hp*1.35);defenseShip.maxHp=defenseShip.hp;}if(roomType==='escort'){escortRoute={points:[{x:W*.18,y:H*.25},{x:W*.82,y:H*.25},{x:W*.82,y:H*.75},{x:W*.18,y:H*.75},{x:W*.5,y:H*.5}],index:0,speed:Math.max(34,Math.min(W,H)*.13)};roomObjective.duration=currentWorld===-1?22:42;}if(roomType==='cargo')cargoRoute=createCargoRoute(0,currentWorld===-1?3:10);if(roomType==='multiObjective'){objectiveNodes=Array.from({length:3},(_,i)=>({x:W*(.22+i*.28),y:H*(i===1?.72:.30),r:25,progress:0,captured:false,label:['A','B','C'][i],color:['#72f6ff','#ffe38a','#c29aff'][i]}));roomObjective.target=3;}if(roomType==='lockdown'){keyMaze=createKeyMaze();keyNodes=keyMaze.keys;roomObjective.target=3;}if(roomType==='challenge'){challengeModifier=pick([{name:'OVERCHARGED',enemyHp:1.18,enemyDamage:1.48,bonusShards:110+room*5},{name:'FRAGILE REALITY',enemyHp:1.55,enemyDamage:1.15,bonusShards:120+room*5},{name:'NO SAFE ZONE',enemyHp:1.28,enemyDamage:1.30,bonusShards:130+room*5}]);roomObjective.target=8+Math.floor(room/4)+Math.max(0,currentWorld);roomObjective.kills=0;roomObjective.bonus=challengeModifier.bonusShards;}player.x=W/2;player.y=H/2;if(player.roomEntry){player.x=player.roomEntry.startX;player.y=player.roomEntry.startY;}if(roomType==='lockdown'&&keyMaze){
+ if(player.phaseFlowBaseRate!==null&&player.phaseFlowBaseRate!==undefined)restorePhaseFlowStats();if((player.natureUltBuffTimer||0)>0){player.damage/=player.natureUltDamageMult||1;player.fireRate/=player.natureUltRateMult||1;}player.natureUltBuffTimer=0;player.natureOverdrive=0;player.natureUltDamageMult=1;player.natureUltRateMult=1;player.natureUltHealMult=1;player.frostStormTimer=0;player.frostStormTick=0;player.frostStormPower=1;player.flashFieldTimer=0;player.flashFieldTick=0;player.flashFieldPower=1;player.voidflareDotTimer=0;player.voidflareDotDps=0;player.voidflareDotTick=0;player.ultHaste=0;if(core?.id==='vengeance'&&(player.bloodlettingMaxHpPenalty||0)>0){player.maxHp+=player.bloodlettingMaxHpPenalty;player.bloodlettingMaxHpPenalty=0;player.bloodlettingTimer=0;player.hp=Math.min(player.hp,player.maxHp);}player.vengeanceUltTimer=0;player.vengeanceShieldHp=0;player.vengeanceShieldCap=0;player.vengeanceShieldDuration=0;player.skillActive=0;player.skillShield=0;player.skillShieldHp=0;player.skillShieldMax=0;player.inv=0;player.bound=0;player.frozen=0;player.slow=0;player.burn=0;player.burnDps=0;player.burnTick=0;player.natureBind=0;player.natureOverdriveBind=0;player.flashFieldTimer=0;player.flashLinkTimer=0;player.flashLinkTargets=[];}stageXpEarned=0;stageXpCap=Math.max(36,Math.round(xpRequired(level)*1.25));portals=[];clearRoomProjectiles();enemies=[];roomTime=0;spawnTimer=.8;objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';roomKills=0;defenseShip=null;cargoRoute=null;escortRoute=null;objectiveNodes=[];keyNodes=[];challengeModifier=null;const miniBossRoom=currentWorld!==-1&&[5,10,15].includes(room),finalBossRoom=currentWorld!==-1&&room===20;roomType=miniBossRoom?'miniboss':finalBossRoom?'finalboss':(roomPlan[room]||'singularity');const coreActive=['singularity','miniboss','finalboss'].includes(roomType);
+ const rules=campaignRules(roomType,room,currentWorld);
+ roomObjective={type:roomType,kills:0,target:rules.target,duration:rules.duration,progress:0,bonus:0};
+ if(['storm','ring'].includes(roomType)){
+  roomObjective.hazard={...encounterRules(roomType,1+rules.tier*3),
+   x:W/2,y:H/2,duration:rules.duration,left:rules.duration};
+ }
+ const lateStageCoreFactor=currentWorld===-1||room<10?1:1.25+(room-10)*.075+Math.pow((room-10)/10,2)*.25;const coreHp=Math.round((finalBossRoom?1850+currentWorld*420:135+room*17)*(1+(level-1)*.078)*(1+currentWorld*.18+Math.pow(currentWorld,2)*.012)*(1+room*.022+Math.pow(room,1.2)*.003+Math.pow(room/20,2)*.08)*(currentWorld===-1?1:finalBossRoom?2.4:miniBossRoom?2.0:(2.5+currentWorld*.75)*(room>=10?1.35:1))*lateStageCoreFactor);if(coreActive){const progression=1+Math.max(0,level-1)*.035+Math.max(0,cleared)*.012;blackHole={x:rand(170,W-170),y:rand(120,H-120),r:finalBossRoom?43:19,baseR:finalBossRoom?43:19,hp:Math.round(coreHp*(finalBossRoom?progression*1.18:progression)),maxHp:Math.round(coreHp*(finalBossRoom?progression*1.18:progression)),spin:0,elite:finalBossRoom||miniBossRoom,isFinalBoss:finalBossRoom,fire:finalBossRoom?.95:miniBossRoom?1.15:1.6,gravityTick:finalBossRoom?.9:1.2,age:0,kills:0,dangerRadius:finalBossRoom?220:miniBossRoom?190:172,shieldHp:0,shieldMax:0,shieldRecasts:0,shieldCooldown:rand(10,14),singularityShieldTimer:rand(8,12),singularityShieldActive:0,halfHpMinionsSpawned:false,minionTimer:2.8,bossPhase:1,breakVulnerable:0,breakRecover:0,breakMaxHp:Math.round(coreHp*(.18+currentWorld*.025)),breakHp:Math.round(coreHp*(.18+currentWorld*.025)),debuffTimer:5,variant:(room===5?0:room===10?1:2)};}else{blackHole={x:-1000,y:-1000,r:1,baseR:1,hp:Infinity,maxHp:Infinity,spin:0,elite:false,isFinalBoss:false,inactive:true,fire:Infinity,gravityTick:Infinity,age:0,kills:0,dangerRadius:0};}if(hardModeActive()&&blackHole&&!blackHole.inactive&&Number.isFinite(blackHole.hp)){blackHole.hp=Math.round(blackHole.hp*1.65);blackHole.maxHp=blackHole.hp;blackHole.dangerRadius*=1.12;blackHole.fire=Math.max(.55,(blackHole.fire||1)*.82);blackHole.gravityTick=Math.max(.55,(blackHole.gravityTick||1)*.82);}if(roomType==='defense'||roomType==='escort')defenseShip={x:W*.5,y:H*.5,r:22,hp:currentWorld===-1?900:roomType==='escort'?560:420,maxHp:currentWorld===-1?900:roomType==='escort'?560:420};if(hardModeActive()&&defenseShip){defenseShip.hp=Math.round(defenseShip.hp*1.35);defenseShip.maxHp=defenseShip.hp;}if(roomType==='escort'){escortRoute={points:[{x:W*.18,y:H*.25},{x:W*.82,y:H*.25},{x:W*.82,y:H*.75},{x:W*.18,y:H*.75},{x:W*.5,y:H*.5}],index:0,speed:Math.max(34,Math.min(W,H)*.13)};roomObjective.duration=currentWorld===-1?22:42;}if(roomType==='cargo')cargoRoute=createCargoRoute(0,rules.deliveries);if(roomType==='multiObjective'){objectiveNodes=Array.from({length:3},(_,i)=>({x:W*(.22+i*.28),y:H*(i===1?.72:.30),r:25,progress:0,captured:false,label:['A','B','C'][i],color:['#72f6ff','#ffe38a','#c29aff'][i]}));roomObjective.target=3;}if(roomType==='lockdown'){keyMaze=createKeyMaze();keyNodes=keyMaze.keys;roomObjective.target=3;}
+ if(roomType==='challenge'){
+  challengeModifier=rules.modifier;
+  roomObjective.bonus=challengeModifier.bonusShards;
+ }
+ player.x=W/2;player.y=H/2;if(player.roomEntry){player.x=player.roomEntry.startX;player.y=player.roomEntry.startY;}if(roomType==='lockdown'&&keyMaze){
   if(player.roomEntry){
    player.roomEntry.targetX=keyMaze.start.x;
    player.roomEntry.targetY=keyMaze.start.y;
   }else{player.x=keyMaze.start.x;player.y=keyMaze.start.y;}
  }
  if(finalBossRoom&&currentWorld===terminus.id)positionHollowSun(blackHole,W,H,player.roomEntry);
- player.inv=1.5;if(miniBossRoom)spawnMiniBoss();if(finalBossRoom)notify(`${world().name} · FINAL BOSS: ${world().boss}`);else if(miniBossRoom)notify(`${world().name} · MINI-BOSS DETECTED`);else if(roomType==='singularity')notify(`${world().name} · GRAVITY WELL DETECTED`);else if(roomType==='horde')notify(`CLEAR THE SWARM · ELIMINATE ${roomObjective.target} HOSTILES`);else if(roomType==='defense')notify('SHIP DEFENSE · SURVIVE FOR 35 SECONDS');else if(roomType==='cargo')notify('CARGO RUN · COMPLETE 10 SHIP-TO-SHIP DELIVERIES');else if(roomType==='survival')notify(`SURVIVE FOR ${roomObjective.duration} SECONDS`);else if(roomType==='ambush')notify(`AMBUSH · ELIMINATE ${roomObjective.target} HOSTILES`);else if(roomType==='escort')notify(`SHIP ESCORT · REACH ALL ${escortRoute.points.length} WAYPOINTS`);else if(roomType==='multiObjective')notify('BEACON CONTROL · CAPTURE ALL 3 BEACONS');else if(roomType==='lockdown')notify('KEY HUNT · FIND ALL 3 ACCESS KEYS');else if(roomType==='challenge')notify(`HIGH-RISK CONTRACT · ${challengeModifier.name} · ELIMINATE ${roomObjective.target} HOSTILES · BONUS ${challengeModifier.bonusShards} SHARDS`);$('phase').textContent=`S${currentWorld+1} · RUN ${String(run).padStart(2,'0')} · ${String(room).padStart(2,'0')}/${world().rooms}`;}
+ player.inv=1.5;if(miniBossRoom)spawnMiniBoss();if(finalBossRoom)notify(`${world().name} · FINAL BOSS: ${world().boss}`);else if(miniBossRoom)notify(`${world().name} · MINI-BOSS DETECTED`);else if(roomType==='singularity')notify(`${world().name} · GRAVITY WELL DETECTED`);else if(roomType==='horde')notify(`CLEAR THE SWARM · ELIMINATE ${roomObjective.target} HOSTILES`);else if(roomType==='defense')notify('SHIP DEFENSE · HOLD FOR '+roomObjective.duration+' SECONDS');else if(roomType==='cargo')notify('CARGO RUN · COMPLETE '+cargoRoute.total+' DELIVERIES');else if(roomObjective.hazard)notify(roomTypeName()+' · '+roomObjective.duration+' SECONDS');else if(roomType==='survival')notify(`LAST STAND · SURVIVE FOR ${roomObjective.duration} SECONDS`);else if(roomType==='ambush')notify(`AMBUSH · ELIMINATE ${roomObjective.target} HOSTILES`);else if(roomType==='escort')notify(`SHIP ESCORT · REACH ALL ${escortRoute.points.length} WAYPOINTS`);else if(roomType==='multiObjective')notify('BEACON CONTROL · CAPTURE ALL 3 BEACONS');else if(roomType==='lockdown')notify('KEY HUNT · FIND ALL 3 ACCESS KEYS');else if(roomType==='challenge')notify(`HIGH-RISK CONTRACT · ${challengeModifier.name} · ELIMINATE ${roomObjective.target} HOSTILES · BONUS ${challengeModifier.bonusShards} SHARDS`);$('phase').textContent=`S${currentWorld+1} · RUN ${String(run).padStart(2,'0')} · ${String(room).padStart(2,'0')}/${world().rooms}`;}
 
 function createKeyMaze(){const cols=15,rows=9,cell=mazeCellSize(W,H,cols,rows),ox=Math.round((W-cols*cell)/2),oy=Math.round((H-rows*cell)/2);const grid=Array.from({length:rows},()=>Array(cols).fill(1)),stack=[[1,1]];grid[1][1]=0;while(stack.length){const [x,y]=stack[stack.length-1],dirs=[[0,-2],[2,0],[0,2],[-2,0]].sort(()=>Math.random()-.5),next=dirs.map(([dx,dy])=>[x+dx,y+dy,dx,dy]).find(([nx,ny])=>nx>0&&ny>0&&nx<cols-1&&ny<rows-1&&grid[ny][nx]===1);if(!next){stack.pop();continue;}const [nx,ny,dx,dy]=next;grid[y+dy/2][x+dx/2]=0;grid[ny][nx]=0;stack.push([nx,ny]);}const walls=[];for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(grid[y][x])walls.push({x:ox+x*cell,y:oy+y*cell,w:cell,h:cell});const start={x:ox+cell*1.5,y:oy+cell*1.5};const queue=[[1,1,0]],seen=new Set(['1,1']),reachable=[];while(queue.length){const [x,y,d]=queue.shift();if(grid[y]?.[x]===0)reachable.push({x,y,d});for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(nx>0&&ny>0&&nx<cols-1&&ny<rows-1&&grid[ny][nx]===0&&!seen.has(k)){seen.add(k);queue.push([nx,ny,d+1]);}}}reachable.sort((a,b)=>b.d-a.d);const picks=[reachable[Math.floor(reachable.length*.18)],reachable[Math.floor(reachable.length*.52)],reachable[0]].filter(Boolean);const keys=picks.map((p,i)=>({x:ox+(p.x+.5)*cell,y:oy+(p.y+.5)*cell,r:10,collected:false,index:i+1}));return {cols,rows,cell,ox,oy,walls,start,keys};}
 
@@ -256,10 +245,10 @@ function enemyApproach(){
  return point;
 }
 
-function spawnEnemy(){
+function spawnEnemy(entry){
  if(enemies.length>=fleetSlots(blackHole))return false;
  if(currentWorld===-1)return false;
- const {x,y}=enemyApproach();
+ const {x,y}=entry||enemyApproach();
  const allEnemySpecs=world().enemies;let enemyPool;{const roleUnlockRoom={chaser:1,runner:1,shooter:1,tank:5,hunter:8,artillery:11,rammer:14,warden:17};enemyPool=allEnemySpecs.filter(spec=>(roleUnlockRoom[spec.role]??20)<=room);if(room>=20)enemyPool=allEnemySpecs;}const spec=pick(enemyPool);const lateStageFactor=currentWorld===-1||room<10?1:1.25+(room-10)*.075+Math.pow((room-10)/10,2)*.25;const lateDamageFactor=currentWorld===-1||room<10?1:1.15+(room-10)*.045+Math.pow((room-10)/10,2)*.15;const lateSpeedFactor=currentWorld===-1||room<10?1:1.05+(room-10)*.012;const nexusUpgrades=saveData.coreUpgrades||{};const nexusThreatBonus=Math.min(.42,(Number(nexusUpgrades.atk)||0)*.035+(Number(nexusUpgrades.rate)||0)*.018+(Number(nexusUpgrades.hull)||0)*.012+(Number(nexusUpgrades.armor)||0)*.012+(Number(nexusUpgrades.speed)||0)*.01);const runThreatBonus=Math.min(.24,Math.max(0,level-1)*.006);const scale=(1+room*.078+(level-1)*.07+Math.pow(room/20,2)*.08)*(currentWorld===-1?.48:(1+currentWorld*.19+Math.pow(currentWorld,2)*.018))*(1+nexusThreatBonus+runThreatBonus)*lateStageFactor*(challengeModifier?.enemyHp||1);const baseHp=['tank','warden'].includes(spec.role)?48+room*3.2:['shooter','artillery'].includes(spec.role)?34+room*2.5:29+room*2.2;const hp=Math.round(baseHp*scale*spec.hp);const speedBase=({shooter:58,artillery:48,tank:rand(42,55),warden:47,rammer:rand(65,78),hunter:rand(112,132),runner:rand(105,124)})[spec.role]??rand(72,94);const damageBase=({tank:22,warden:15,shooter:12,artillery:16,runner:15,hunter:16,rammer:21})[spec.role]??17;const enemy={id:'enemy-'+Math.random().toString(36).slice(2),x,y,r:['tank','warden'].includes(spec.role)?12:['shooter','artillery'].includes(spec.role)?9:8,hp,maxHp:hp,speed:(speedBase+room*(['tank','warden'].includes(spec.role)?.5:1.2))*spec.speed*(currentWorld===-1?.78:(1+Math.min(.28,level*.008)+room*.001+currentWorld*.018))*lateSpeedFactor,damage:damageBase*(1+room*.021+(level-1)*.028+Math.pow(room/20,2)*.045)*(currentWorld===-1?.42:(1+currentWorld*.065+Math.pow(currentWorld,2)*.012))*(1+Math.min(.22,nexusThreatBonus*.55+runThreatBonus*.45))*lateDamageFactor*spec.damage*(challengeModifier?.enemyDamage||1),type:spec.type,role:spec.role,color:spec.color,cd:rand(.8,1.6),slow:0,burn:0,frostStacks:0,frozen:0,telegraph:0,shieldHp:0,shieldMax:0,shieldPulse:rand(.5,1.6),chargeTime:0,chargeWindup:0,chargeX:0,chargeY:0,chargeVx:0,chargeVy:0};if(roomType==='challenge'){enemy.isElite=true;enemy.hp=Math.round(enemy.hp*2.15);enemy.maxHp=enemy.hp;enemy.damage*=1.7;enemy.speed*=1.12;enemy.shieldMax=Math.round(enemy.hp*.22);enemy.shieldHp=enemy.shieldMax;}if(hardModeActive()){enemy.hp=Math.round(enemy.hp*1.65);enemy.maxHp=enemy.hp;enemy.damage*=1.35;enemy.speed*=1.12;enemy.hardShieldTimer=rand(5,9);enemy.hardShieldActive=0;enemy.hardShieldCycle=rand(11,15);}enemies.push(enemy)}
 
 function spawnBossMinion(kind='mini'){
@@ -268,9 +257,14 @@ function spawnBossMinion(kind='mini'){
 
 function applyWorldBossDebuff(bh){if(!player||!bh)return;const worldIndex=Math.max(0,currentWorld);if(worldIndex===0){player.burn=Math.max(player.burn||0,3.5);player.burnDps=Math.max(player.burnDps||0,Math.max(4,player.maxHp*.025));burst(player.x,player.y,'#ff9c65',12);notify('BOSS CURSE · IGNITED');}else if(worldIndex===1){player.frozen=Math.max(player.frozen||0,1.1);player.slow=Math.max(player.slow||0,2.4);burst(player.x,player.y,'#8cecff',14);notify('BOSS CURSE · FROSTBOUND');}else if(worldIndex===2){player.bound=Math.max(player.bound||0,1.8);burst(player.x,player.y,'#8bffc7',14);notify('BOSS CURSE · ROOT BIND');}else{const angle=Math.atan2(player.y-bh.y,player.x-bh.x);for(let i=0;i<3;i++){const a=angle+(i-1)*.32;enemyShots.push({x:bh.x+Math.cos(a)*bh.r,y:bh.y+Math.sin(a)*bh.r,vx:Math.cos(a)*235,vy:Math.sin(a)*235,r:6,life:4,color:'#d6a0ff',homing:true,turnRate:2.2,damage:18+currentWorld*4});}burst(bh.x,bh.y,'#d6a0ff',12);notify('BOSS CURSE · HOMING MISSILES');}sfx('damage');}
 
+function campaignBossName(step){
+ return campaignTitan(currentWorld,step)?.type||
+  ['CINDER JUGGERNAUT','CRYO WARDEN','VERDANT EXECUTIONER','RIFT COLOSSUS'][currentWorld]||'VOID CHAMPION';
+}
+
 function spawnMiniBoss(){
  if(enemies.length>=fleetSlots(blackHole))return;
- const lateStageFactor=currentWorld===-1||room<10?1:1.25+(room-10)*.075+Math.pow((room-10)/10,2)*.25;const lateDamageFactor=currentWorld===-1||room<10?1:1.15+(room-10)*.045+Math.pow((room-10)/10,2)*.15;const hp=Math.round((620+room*58+Math.pow(room,1.2)*2)*(1+(level-1)*.078)*(1+currentWorld*.22+Math.pow(currentWorld,2)*.012)*lateStageFactor);const colors=['#ff754f','#78eaff','#86ffc2','#d4a0ff'];const names=['CINDER JUGGERNAUT','CRYO WARDEN','VERDANT EXECUTIONER','RIFT COLOSSUS'];const color=colors[currentWorld]||'#d4a0ff';const miniBoss={id:'miniboss-'+currentWorld+'-'+room+'-'+Math.random().toString(36).slice(2),x:player.x<W/2?W-70:70,y:rand(90,H-90),r:23,hp,maxHp:hp,speed:(48+room*.7+currentWorld*5)*(1+Math.min(.15,(level-1)*.004)+currentWorld*.025)*(currentWorld!==-1&&room>=10?1.05+(room-10)*.012:1),damage:(24+room*.65+currentWorld*5)*(1+(level-1)*.025)*(1+currentWorld*.04)*lateDamageFactor,type:names[currentWorld]||'VOID CHAMPION',role:'miniboss',isMiniBoss:true,color,cd:1.25,slow:0,burn:0,frostStacks:0,frozen:0,minionTimer:2.2,shieldTriggered:false,shieldHp:0,shieldMax:0,shieldPulse:0,shieldCooldown:rand(7,11),shieldRecasts:0};
+ const lateStageFactor=currentWorld===-1||room<10?1:1.25+(room-10)*.075+Math.pow((room-10)/10,2)*.25;const lateDamageFactor=currentWorld===-1||room<10?1:1.15+(room-10)*.045+Math.pow((room-10)/10,2)*.15;const hp=Math.round((620+room*58+Math.pow(room,1.2)*2)*(1+(level-1)*.078)*(1+currentWorld*.22+Math.pow(currentWorld,2)*.012)*lateStageFactor);const colors=['#ff754f','#78eaff','#86ffc2','#d4a0ff'];const color=colors[currentWorld]||'#d4a0ff';const miniBoss={id:'miniboss-'+currentWorld+'-'+room+'-'+Math.random().toString(36).slice(2),x:player.x<W/2?W-70:70,y:rand(90,H-90),r:23,hp,maxHp:hp,speed:(48+room*.7+currentWorld*5)*(1+Math.min(.15,(level-1)*.004)+currentWorld*.025)*(currentWorld!==-1&&room>=10?1.05+(room-10)*.012:1),damage:(24+room*.65+currentWorld*5)*(1+(level-1)*.025)*(1+currentWorld*.04)*lateDamageFactor,type:campaignBossName(room),role:'miniboss',isMiniBoss:true,color,cd:1.25,slow:0,burn:0,frostStacks:0,frozen:0,minionTimer:2.2,shieldTriggered:false,shieldHp:0,shieldMax:0,shieldPulse:0,shieldCooldown:rand(7,11),shieldRecasts:0};
  const titan=campaignTitan(currentWorld,room);
  if(titan){
   Object.assign(miniBoss,titan);
@@ -283,11 +277,13 @@ function spawnMiniBoss(){
 function finishPortalRoom(){
  window.portalInteractionActive=false;
  if(roomTransition||portalTransition)return;
+ if(survival){if(player.routeFork)commitRoute();return;}
  roomTransition={phase:'out',elapsed:0,fadeOut:.22,fadeIn:.38,callback:finishPortalRoomNow};
  state='roomTransition';hideModal();return;
 }
 
 function finishPortalRoomNow(){
+ if(player.routeFork)commitRoute();
  window.portalInteractionActive=false;
  if(player&&(player.repairMatrix||0)>0){const restored=Math.min(Math.max(0,player.maxHp-player.hp),8*Math.min(3,player.repairMatrix));if(restored>0){player.hp+=restored;recordCombatMetric('healingReceived',restored);damageTexts.push({x:player.x+rand(-4,4),y:player.y-player.r-10,vx:0,vy:-34,life:1.05,max:1.05,text:'+'+Math.round(restored)+' HP',color:'#83ffc5',crit:false});burst(player.x,player.y,'#83ffc5',5);}}cleared++;if(currentWorld>=0){saveData.campaignCheckpoint={world:currentWorld,room:Math.min(world().rooms,room+1),cleared:cleared,updatedAt:Date.now()};saveData.lastWorld=currentWorld;persist()}if(room>=world().rooms){saveData.bestRooms[currentWorld]=Math.max(saveData.bestRooms[currentWorld]||0,world().rooms);saveData.campaignCheckpoint=null;persist();completeWorld();return}room++;enterRoom();saveRunCheckpoint();state='playing';hideModal();last=performance.now();updateUI()}
 
@@ -305,6 +301,7 @@ function randomCoreEdge(){
  return {edge:'right',x:W-pad,y:H/2};
 }
 function showPortals(){
+ if(player.routeFork)return;
  // Companion access unlocks after clearing World 1, Room 10. Persist before showing the milestone delivery.
  if(currentWorld===0&&room>=10&&!saveData.companionSystemUnlocked){
   const unlock=unlockCompanionSystemAfterClear(saveData,currentWorld,room);
@@ -342,41 +339,25 @@ function showPortals(){
   narrative.play(sceneForPlay,{force:true,markSeen:true,presentation:'field',onComplete:()=>showPortals()});return;
  }
  awardCoreCurrency();
- // Exit toward a random edge, then enter portal selection from the opposite side.
- const exit=randomCoreEdge(),opposite={top:'bottom',bottom:'top',left:'right',right:'left'}[exit.edge];
- player.portalExitEdge=exit.edge;
- player.portalDeparture={elapsed:0,duration:.55,startX:player.x,startY:player.y,targetX:exit.x,targetY:exit.y,edge:exit.edge,arrivalEdge:opposite};
- player.portalArrival=null;
- clearRoomProjectiles();clearAuralisRoomEffects();clearNatureRoomEffects();featherTraps=[];state='portalDepart';blackHole=null;enemies=[];
- const perksInBuild=(build||[]).filter(Boolean);
- const exchangeFrom=perksInBuild.length?pick(perksInBuild):'No existing perk';
- const exchangeOptions=createGeneralPerks().filter(p=>perkAvailable(p));
- const exchangeTo=exchangeOptions.length?pick(exchangeOptions):null;
- const pool=[
-  {type:'heal',color:'#83ffc5',glyph:'✚',label:'REPAIR GATE',desc:'Restore 40% HP'},
-  {type:'exchange',color:'#d2a0ff',glyph:'⇄',label:'PERK EXCHANGE',desc:exchangeTo?'Exchange '+exchangeFrom+' for '+exchangeTo.title:'No available perk exchange',exchangeFrom,exchangeTo},
-  {type:'event',color:'#ff79b8',glyph:'?',label:'ANOMALY',desc:'Choose a cosmic reward'},
-  {type:'shop',color:'#b28cff',glyph:'▣',label:'VOID MARKET',desc:'Buy combat perks with Void Shards'},
-  {type:'forge',color:'#ffe38a',glyph:'⚒',label:'VOID FORGE',desc:'Rank up owned perks with Void Shards'}
- ];
- const count=Math.floor(rand(2,5)),chosen=[];while(chosen.length<count){const i=Math.floor(Math.random()*pool.length);if(!chosen.includes(pool[i]))chosen.push(pool[i])}
- const portalSpreadX=Math.min(W*.13,190),portalSpreadY=Math.min(H*.14,115);const spots=count===2?[{x:W/2-portalSpreadX*.8,y:H/2},{x:W/2+portalSpreadX*.8,y:H/2}]:count===3?[{x:W/2-portalSpreadX,y:H/2-portalSpreadY},{x:W/2+portalSpreadX,y:H/2-portalSpreadY},{x:W/2,y:H/2+portalSpreadY}]:[{x:W/2-portalSpreadX,y:H/2-portalSpreadY},{x:W/2+portalSpreadX,y:H/2-portalSpreadY},{x:W/2-portalSpreadX,y:H/2+portalSpreadY},{x:W/2+portalSpreadX,y:H/2+portalSpreadY}];
- portals=chosen.map((p,i)=>({...p,...spots[i],r:25,pulse:rand(0,6),age:0}));player.x=W/2;player.y=H/2;player.inv=0;
- selectedPortal=portals[0];hoveredPortal=null;
- $('phase').textContent=`S${currentWorld+1} · ${world().name} · PORTAL SELECT`;updateUI()
+ clearRoomProjectiles();clearAuralisRoomEffects();clearNatureRoomEffects();
+ featherTraps=[];blackHole=null;enemies=[];
+ openRouteFork();
 }
 
 function beginCoreCollapse(){if(state!=='playing')return;clearFxType='singularity';clearAuralisRoomEffects();clearFlashRoomEffects();clearNatureRoomEffects();state='collapse';sfx('clear');collapseTimer=2.45;collapseAge=0;pendingPortalReveal=false;const coreShardReward=blackHole?.isFinalBoss?160:blackHole?.elite?30:18;addShards(coreShardReward);notify(blackHole?.isFinalBoss?`FINAL BOSS DEFEATED · +${coreShardReward} VOID SHARDS`:`SINGULARITY DESTROYED · +${coreShardReward} VOID SHARDS`);for(const orb of xpDrops){orb.life=999;orb.corePull=true;}addEnergy(25);if(blackHole?.elite)kills++;bullets=[];enemyShots=[];supernovaBurst(blackHole.x,blackHole.y,blackHole.r||34,blackHole.hollowSun?'#e2d17c':blackHole.isFinalBoss?'#ff79b8':'#bd92ff',!!blackHole.isFinalBoss);notify('SINGULARITY COLLAPSE IMMINENT');}
 
 function beginPortalTransition(portal){
  if(state!=='portal'||portalTransition||roomTransition||!player||!portal)return;
+ if(player.routeFork){
+  portalTransition={route:portal,elapsed:0,duration:reducedMotion.matches ? .05 : .52};
+  state='portalTransition';sfx('portal');return;
+ }
  drill?.record('portal');
  portals.forEach(candidate=>{candidate.selected=candidate===portal;});
- portalTransition={type:portal.type,portalData:{exchangeFrom:portal.exchangeFrom,exchangeTo:portal.exchangeTo},x:portal.x,y:portal.y,startX:player.x,startY:player.y,color:portal.color||core?.color||'#72f6ff',glyph:portal.glyph||'◉',label:portal.label||'DESTINATION',elapsed:0,travelDuration:1.05,duration:1.62,hold:0,seed:Math.random()*Math.PI*2};
+ portalTransition={x:portal.x,y:portal.y,startX:player.x,startY:player.y,color:portal.color||core?.color||'#72f6ff',glyph:portal.glyph||'◉',label:portal.label||'DESTINATION',elapsed:0,travelDuration:1.05,duration:1.62,hold:0,seed:Math.random()*Math.PI*2};
  state='portalTransition';sfx('portal');
 }
 
-function enterPortal(type,portalData=null){
- if(drill){finishTraining();return;}
- window.portalInteractionActive=true;state='portal';environmentHazards=[];hazardSpawnTimer=Math.max(1.8,4.2-(Math.max(0,currentWorld)*.35));hazardHitCooldown=0;portals=[];burst(player.x,player.y,'#72f6ff',12);if(type==='heal'){const healed=restoreHull(Math.ceil(player.maxHp*.4));updateUI();showModal('REPAIR GATE','CORE RESTORED',`Restored ${Number(healed.toFixed(1)).toLocaleString('en-US',{maximumFractionDigits:1})} HP.`,[{glyph:'✚',color:'#83ffc5',title:'CONTINUE',action:finishPortalRoom}]);return}if(type==='exchange'){const oldPerk=portalData?.exchangeFrom||'No existing perk';const offer=portalData?.exchangeTo||null;if(!offer){showModal('PERK EXCHANGE','NO VALID OFFER','No perks available to trade.',[{glyph:'→',title:'CONTINUE',action:finishPortalRoom}]);return}showPerkExchange(offer);return}if(type==='event'){showAnomaly();return}if(type==='shop'){shopVisits++;shopStock=null;shopPurchased=[];showShop();return}if(type==='forge'){showVoidForge();return}}
-
+function enterPortal(){
+ if(drill)finishTraining();
+}

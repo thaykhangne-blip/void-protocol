@@ -86,7 +86,7 @@ function drawBoundary(g,e,d){
 
 export function drawSurvivalEvent(g,e,p,w,h,v){
  if(!e||e.kind==='rush'||e.kind==='bounty')return;
- if(e.kind==='storm')return drawStarfall(g,e.strikes);
+ if(e.kind==='storm'||e.kind==='gauntlet')return drawStarfall(g,e.strikes);
  const t=v.reduced?0:v.time,dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
  const color=e.kind==='shop'?'#ffcc5d':e.kind==='cache'?'#8ceaff':e.kind==='circuit'?'#bbb1ff':'#6affbf';
  const dark=e.kind==='shop'?'#bc5c24':e.kind==='cache'?'#466eca':e.kind==='circuit'?'#654ec7':'#218976';

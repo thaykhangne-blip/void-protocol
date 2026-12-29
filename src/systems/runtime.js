@@ -21,9 +21,9 @@ function reflowRoom(oldWidth,oldHeight){
  }
  const activeMaze=roomType==='lockdown'?keyMaze:null;
  reflowArena(oldWidth,oldHeight,W,H,[
-  [player,blackHole,defenseShip,cargoRoute?.from,cargoRoute?.to,portalTransition,
-   player?.roomEntry,player?.portalDeparture,player?.portalArrival,movement.touch,movement.fire,movement.cursor,combatVisuals.ultimateCast],
-  escortRoute?.points,objectiveNodes,survival?.event?.strikes,keyNodes,portals,enemies,environmentHazards,enemyShots,
+  [player,blackHole,roomObjective?.hazard,defenseShip,cargoRoute?.from,cargoRoute?.to,portalTransition,
+   player?.roomEntry,movement.touch,movement.fire,movement.cursor,combatVisuals.ultimateCast],
+  escortRoute?.points,objectiveNodes,roomObjective?.hazard?.strikes,survival?.event?.strikes,keyNodes,portals,enemies,environmentHazards,enemyShots,
   bullets,lasers,lightningArcs,skillMissiles,skillFx,signatures.pool,combatVisuals.sparks,ultFx,featherTraps,elementalSummons,natureDrones,
   companionCombatState.projectiles,particles,damageTexts,dashTrails,xpDrops,stars
  ],activeMaze,player);
@@ -50,6 +50,10 @@ function followCore(dt){
  panPoint(cargoRoute?.to,dx,dy);
  if(escortRoute)panGroup(escortRoute.points,dx,dy);
  panGroup(objectiveNodes,dx,dy);
+ if(roomObjective?.hazard){
+  panPoint(roomObjective.hazard,dx,dy);
+  if(roomObjective.hazard.strikes)panGroup(roomObjective.hazard.strikes,dx,dy);
+ }
  if(survival?.event?.strikes)panGroup(survival.event.strikes,dx,dy);
  panGroup(enemies,dx,dy);
  panGroup(environmentHazards,dx,dy);
