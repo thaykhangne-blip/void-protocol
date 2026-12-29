@@ -1,4 +1,6 @@
-import {createOrbitalScenery} from '../src/systems/orbitalScenery.js';
+import {atlas,createOrbitalScenery,orbitalScenes} from '../src/systems/orbitalScenery.js';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {approachPoint, fleetSlots, followAxis, hostileLimit, panGroup, restoreFleet, wrapSector} from '../src/systems/sector.js';
@@ -130,43 +132,124 @@ test('title rings and each planet have independent, deterministic animated layer
  assert.notDeepEqual(trace(drawHorizonRings,.1),trace(drawHorizonRings,.9));
 });
 
-test('each flight reuses its two sky layers, covers the viewport and respects reduced motion',t=>{
- const old=globalThis.document;
- t.after(()=>{if(old)globalThis.document=old;else delete globalThis.document;});
- let count=0,depth=0;
- const colors=new Set(),layouts=[];
- const painter={
-  createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
-  putImageData(image){
-   const pixel=image.data.slice(0,4);
-   assert.equal(pixel[3],255);
-   colors.add(pixel.join());
-  },
-  save(){depth++;},restore(){depth--;},fillRect(){},translate(){},rotate(){},scale(){},
-  arc(){},beginPath(){},moveTo(){},lineTo(){},bezierCurveTo(){},closePath(){},fill(){},stroke(){}
- };
- globalThis.document={createElement(){return {key:++count,getContext:()=>painter};}};
- const draw=createOrbitalScenery();
- for(const id of [-1,0,1,2,3,4]){
-  const w=id%2?480:320,h=id%2?320:480;
-  function sample(x,y,time,reduced){
-   const pos=[];
-   draw({...painter,drawImage(image,left,top,width,height){
-    assert.ok(left<=0&&top<=0&&left+width>=w&&top+height>=h);
-    pos.push([image.key,left,top]);
-   }},w,h,id,x,y,time,reduced);
-   assert.equal(pos.length,2);
-   assert.equal(depth,0);
-   return pos;
+function images(t){
+ const previous=globalThis.Image,requests=[];
+ globalThis.Image=class{
+  naturalWidth=atlas.width;
+  naturalHeight=atlas.height;
+  decode(){
+   requests.push(this);
+   return new Promise((res,rej)=>{this.finish=res;this.fail=rej;});
   }
-  const before=count;
-  const still=sample(0,0,0,true);
-  assert.deepEqual(still,sample(555,-2301,3,true));
-  const moving=sample(555,-2301,3,false);
-  assert.notDeepEqual(still,moving);
-  assert.equal(count,before+2);
-  layouts.push(moving[0][0]);
+ };
+ t.after(()=>{if(previous)globalThis.Image=previous;else delete globalThis.Image;});
+ return requests;
+}
+
+function traceScenery(sky,id,w,h,x=0,y=0,time=0,reduced=false){
+ const layers=[],marks=[];
+ let depth=0;
+ sky.draw({save(){depth++;},restore(){depth--;},
+  drawImage(image,...args){layers.push({image,source:args.slice(0,4),dest:args.slice(4)});},
+  fillRect(...rect){marks.push([this.globalAlpha,...rect]);}
+ },w,h,id,x,y,time,reduced);
+ assert.equal(depth,0);
+ return {layers,marks};
+}
+
+test('six independent WebP atlases load on demand and preserve parallax, signal and reduced motion',async t=>{
+ const requests=images(t);
+ const sky=createOrbitalScenery();
+ assert.equal(requests.length,0);
+ const urls=new Set();
+ for(const id of [-1,0,1,2,3,4]){
+  const ready=sky.preload(id);
+  assert.equal(sky.preload(id),ready);
+  const image=requests.at(-1);
+  urls.add(image.src);
+  const bytes=readFileSync(new URL(image.src));
+  assert.ok(image.src.endsWith('/'+orbitalScenes[id].name+'.webp'));
+  assert.equal(bytes.toString('ascii',0,4),'RIFF');
+  assert.equal(bytes.readUInt32LE(4)+8,bytes.length);
+  assert.equal(bytes.toString('ascii',8,16),'WEBPVP8X');
+  assert.ok(bytes[20]&16,'station and city need transparency');
+  assert.equal(bytes.readUIntLE(24,3)+1,atlas.width);
+  assert.equal(bytes.readUIntLE(27,3)+1,atlas.height);
+  image.finish();
+  await ready;
+  for(const [w,h] of [[900,540],[540,1170],[1920,480],[512,2048]]){
+   const trace=(...args)=>traceScenery(sky,id,w,h,...args);
+   const still=trace(0,0,0,true);
+   assert.deepEqual(still,trace(780,-780,15,true));
+   const start=trace(),moved=trace(785,-785,1);
+   assert.equal(moved.layers.length,3);
+   for(const {image:sheet,source:[x,y,sw,sh]} of moved.layers){
+    assert.equal(sheet,image);
+    assert.ok(x>=0&&y>=0&&sw>0&&sh>0&&x+sw<=atlas.width&&y+sh<=atlas.height);
+   }
+   const [far,station,city]=moved.layers.map(l=>l.dest);
+   assert.ok(far[0]<=0&&far[1]<=0&&far[0]+far[2]>=w&&far[1]+far[3]>=h);
+   assert.ok(city[0]<=0&&city[0]+city[2]>=w&&city[1]+city[3]>=h);
+   assert.ok(Math.abs(station[2]/station[3]-atlas.stationWidth/atlas.stationHeight)<.01);
+   const shifts=moved.layers.map((l,i)=>l.dest[0]-start.layers[i].dest[0]);
+   assert.ok(shifts[0]<0&&shifts[1]<shifts[0]);
+   assert.ok(Math.abs(shifts[0]/shifts[1]-.22)<.06);
+   assert.ok(Math.abs(shifts[1]-shifts[2])<=1);
+   assert.notEqual(start.marks[0][0],trace(0,0,3).marks[0][0]);
+  }
  }
- assert.equal(colors.size,6);
- assert.equal(new Set(layouts).size,6);
+ assert.equal(requests.length,6);
+ assert.equal(urls.size,6);
+});
+
+test('replay, resize and late or failed scenery downloads cannot swap sectors or stall drawing',async t=>{
+ const requests=images(t);
+ let invalidated=0;
+ const sky=createOrbitalScenery(()=>invalidated++);
+ const paint=id=>traceScenery(sky,id,960,540).layers;
+ assert.deepEqual(paint(1),[]);
+ const first=sky.preload(1),second=sky.preload(2);
+ requests[1].finish();await second;
+ requests[0].finish();await first;
+ assert.equal(invalidated,2);
+ assert.equal(paint(2)[0].image,requests[1]);
+ assert.equal(paint(1)[0].image,requests[0]);
+ t.mock.method(console,'warn',()=>{});
+ const failed=sky.preload(3);
+ requests[2].fail(Error('offline'));await failed;
+ for(let i=0;i<10;i++)assert.deepEqual(paint(3),[]);
+ assert.equal(requests.length,3);
+ const wrong=sky.preload(3);
+ requests[3].naturalWidth=10;requests[3].finish();await wrong;
+ assert.deepEqual(paint(3),[]);
+ const retry=sky.preload(3);
+ requests[4].finish();await retry;
+ assert.equal(invalidated,3);
+ assert.equal(paint(3)[0].image,requests[4]);
+});
+
+test('deployment starts once on decode or timeout and ignores abandoned loads',async()=>{
+ const menus=readFileSync(new URL('../src/ui/menus.js',import.meta.url),'utf8');
+ const source=menus.slice(menus.indexOf('function beginSelectedWorld('),menus.indexOf('function showWorldSelect('));
+ for(const kind of ['cached','slow','cancelled']){
+  let finish,starts=0;
+  const ready=new Promise(res=>{finish=res;});
+  const timers=new Map(),modal={classList:{remove(){}}};
+  const env={saveData:{},persist(){},performance:{now:()=>0},$:()=>modal,world:()=>({name:'TEST'}),
+   scenery:{preload:()=>ready},run:0,start(){starts++;},setTimeout(fn,ms){timers.set(ms,fn);return ms;},
+   clearTimeout(ms){timers.delete(ms);}};
+  runInNewContext(source+'\nbeginSelectedWorld(1)',env);
+  assert.equal(modal.inert,true);
+  if(kind==='cancelled')env.state='start';
+  if(kind==='slow'){
+   timers.get(100)();
+   assert.match(modal.innerHTML,/Loading sector/);
+   timers.get(650)();
+   assert.equal(starts,1);
+  }
+  finish();await ready;
+  assert.equal(timers.size,0);
+  assert.equal(modal.inert,false);
+  assert.equal(starts,kind==='cancelled'?0:1);
+ }
 });

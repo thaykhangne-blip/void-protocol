@@ -129,7 +129,7 @@ function skyLayer(key,width,height){
  return {key,canvas,g:canvas.getContext('2d'),frame:-1};
 }
 let titleRings,weather;
-const drawScenery=createOrbitalScenery();
+const scenery=createOrbitalScenery(()=>{canvasDirty=true;});
 function drawCinematicWorldBackdrop(wc){
  const t=reducedMotion.matches?0:performance.now()*.001;
  if(coreMedia.worlds&&wc.id>=0){
@@ -400,7 +400,7 @@ function draw(){
  const viewX=briefing?0:camera.x,viewY=briefing?0:camera.y;
  const skyTime=reducedMotion.matches?0:briefing?performance.now()*.001:combatVisuals.time;
  ctx.fillStyle='#050916';ctx.fillRect(0,0,W,H);
- drawScenery(ctx,W,H,!briefing&&survival?4:wc.id,viewX,viewY,skyTime,reducedMotion.matches);
+ scenery.draw(ctx,W,H,!briefing&&survival?4:wc.id,viewX,viewY,skyTime,reducedMotion.matches);
  ctx.save();
  ctx.globalAlpha=.34;
  // The planet sits beyond the foreground station. Keep it out of the firing lane.

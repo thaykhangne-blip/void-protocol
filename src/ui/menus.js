@@ -118,6 +118,7 @@ function resumeCampaign(){
  const checkpoint=saveData.campaignCheckpoint;
  if(!checkpoint)return showWorldSelect();
  currentWorld=Math.max(0,Math.min(worlds.length-1,Number(checkpoint.world)||0));
+ scenery.preload(currentWorld);
  saveData.lastWorld=currentWorld;
  persist();
  run++;
@@ -405,7 +406,38 @@ function showPerkCodex(){
   return items.length?`<section id="codex-section-${g.key}" class="codex-section" style="--codex-accent:${g.accent}"><div class="codex-section-head"><h3>${g.title}</h3><p>${g.sub}</p><span>${items.length} ENTRIES</span></div><div class="codex-list">${items.map(card).join('')}</div></section>`:''}).join('');
 $('overlay').classList.remove('hidden','closing');$('modal').className='modal codex-modal';$('modal').innerHTML=`<div class="eyebrow">UPGRADES</div><h2>PERK CODEX</h2><div class="codex-feature-key"><span>✦ RARE PERKS</span><span class="codex-jump-links">${jumps}</span></div><div class="codex-sections">${sections}</div>`;$('modal').querySelectorAll('[data-codex-jump]').forEach(btn=>btn.onclick=()=>{const target=$('codex-section-'+btn.dataset.codexJump);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});});addUnifiedCodexTabs('perks');}
 
-function beginSelectedWorld(idx){currentWorld=idx;saveData.lastWorld=idx;persist();hoveredWorldPreview=idx;worldPreviewChangedAt=performance.now();state='worldloading';$('phase').textContent='LOADING WORLD';$('overlay').classList.remove('hidden','closing');const w=world();$('modal').innerHTML=`<div class="world-loading"><div class="eyebrow">WORLD INITIALIZATION</div><h2>${w.name}</h2><p>Loading sector…</p><div class="world-loading-track"><span></span></div></div>`;setTimeout(()=>{if(state!=='worldloading')return;run++;start()},650)}
+function beginSelectedWorld(idx){
+ currentWorld=idx;
+ saveData.lastWorld=idx;
+ persist();
+ hoveredWorldPreview=idx;
+ worldPreviewChangedAt=performance.now();
+ state='worldloading';
+ $('phase').textContent='LOADING WORLD';
+ const panel=$('modal');
+ panel.inert=true;
+ const ready=scenery.preload(idx);
+ // Cached sectors can open immediately. Only show a progress panel when
+ // the download is noticeable, and let a slow connection finish in flight.
+ const showLoading=setTimeout(()=>{
+  if(state!=='worldloading'||currentWorld!==idx)return;
+  $('overlay').classList.remove('hidden','closing');
+  panel.innerHTML=`<div class="world-loading"><div class="eyebrow">WORLD INITIALIZATION</div><h2>${world().name}</h2><p>Loading sector…</p><div class="world-loading-track"><span></span></div></div>`;
+ },100);
+ let entered=false;
+ function enter(){
+  if(entered)return;
+  entered=true;
+  panel.inert=false;
+  clearTimeout(showLoading);
+  clearTimeout(deadline);
+  if(state!=='worldloading'||currentWorld!==idx)return;
+  run++;
+  start();
+ }
+ const deadline=setTimeout(enter,650);
+ ready.then(enter);
+}
 
 function showWorldSelect(){
  clearToast();hoveredWorldPreview=null;state='worldselect';$('phase').textContent='WORLD SELECT';$('overlay').classList.remove('hidden','closing');
