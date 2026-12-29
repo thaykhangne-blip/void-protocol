@@ -4,7 +4,7 @@ function survivalBoard(label,title,content,back){
  $('overlay').classList.remove('hidden','closing');
  const modal=$('modal');
  modal.className='modal survival-board';
- modal.innerHTML=menuHeading(label,title,'skull','survivalBack',back===showMainMenu?'main menu':'Survival')+content;
+ renderDeck(menuHeading(label,title,'skull','survivalBack',back===showMainMenu?'main menu':'Survival'),content);
  $('survivalBack').onclick=back;
  $('overlay').scrollTop=0;
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Menu and scrolling improvements
+
+- Headings and Back buttons stay in place while the list scrolls underneath. Cards can no longer peek through the top of the panel.
+- Patch Notes now has a timeline. Illuminated dividers, rotating icon rings and light sweeps give menus a new look.
+- The new animations follow your device’s reduced motion setting.
+
 ## v0.7.3 — 2026-12-29 — Exclusive perks for every core
 
 - Reworked 32 exclusive perks and two evolutions. The Codex now lists cores in selection order.
