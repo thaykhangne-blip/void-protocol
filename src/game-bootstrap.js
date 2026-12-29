@@ -1,4 +1,4 @@
-import {drawPrismFlight} from './systems/daybreakFx.js';
+import {drawPrismFlight} from './systems/daybreakFx.js?v=2';
 import {drawIceBurst,drawIceStatus,frostRadius} from './systems/castArts.js?v=2';
 import {drawDash} from './systems/elementFx.js';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './systems/crimsonFx.js?v=3';
@@ -19,7 +19,7 @@ import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.j
 import {campaignTitan,advanceTitan} from './systems/titans.js?v=2';
 import {impactAngle,pushOnHit,stepImpact} from './systems/impact.js';
 import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=20';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=18';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=19';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=17';

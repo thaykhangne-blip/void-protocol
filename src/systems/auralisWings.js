@@ -1,4 +1,4 @@
-// Radiant Finale. Coordinates describe the right wing in the plane of the
+// Daybreak Waltz and Radiant Finale. Coordinates describe the right wing in the plane of the
 // arena. The left wing uses the same joints and the opposite handedness.
 import {shine} from './elementFx.js';
 
@@ -18,13 +18,13 @@ function featherPaints(g){
   return gradient;
  }
  const palette=[
-  ramp('#b96391','#e076aa','#ffc2dd'),
-  ramp('#c06893','#f391bf','#ffdaea'),
-  ramp('#d5679d','#f486b5','#ffe3dc'),
-  ramp('#ed87a5','#ffa7c2','#fff3ed'),
-  ramp('#ea80aa','#fbb8cb','#fff1db'),
-  ramp('#ed8aa8','#ffd9d2','#fffbea'),
-  ramp('#cb669a','#ffdfed','#fffcf2')
+  ramp('#b94284','#ff84c3','#fff1ca'),
+  ramp('#c95897','#ff9ec5','#fffbea'),
+  ramp('#d75292','#ffb1cf','#fff2ca'),
+  ramp('#fa77ad','#ffd7dc','#fffdf4'),
+  ramp('#fa9c9b','#ffe69c','#fffbdd'),
+  ramp('#ff9ec1','#ffe9df','#fffef2'),
+  ramp('#ed89af','#fff2f6','#fffeeb')
  ];
  paints.set(g,palette);
  return palette;
@@ -38,12 +38,12 @@ function smooth(x){
 // Root on the hand, tip relative to the wrist, width and camber. The outer
 // primaries have separated tips. The inner ones overlap the secondaries.
 const primaries=[
- [51,-17,143,-87, 9,15],
- [48,-13,154,-56,11,13],
- [43, -9,149,-24,12,11],
- [37, -6,136,  6,13, 9],
- [30, -3,119, 32,14, 6],
- [23,  0,100, 54,14, 4],
+ [51,-17,144,-91, 8,23],
+ [48,-13,157,-56,10,18],
+ [43, -9,148,-22,11,15],
+ [37, -6,137,  8,12,11],
+ [30, -3,118, 32,13, 7],
+ [23,  0, 98, 53,13, 4],
  [16,  3, 79, 72,14, 1],
  [10,  4, 56, 84,14,-3],
  [ 3,  3, 34, 94,14,-6]
@@ -93,8 +93,8 @@ function feather(g,x,y,dx,dy,w,bow,shade,flight){
  if(flight){
   g.beginPath();g.moveTo(l*.08,bow*.26);
   g.bezierCurveTo(.29*l,bow*1.21,.72*l,bow*1.16,l,0);
-  g.lineWidth=1.4;g.strokeStyle='#ffbf367d';g.stroke();
-  g.lineWidth=.65;g.strokeStyle='#fff4b4';g.stroke();
+  g.lineWidth=1.85;g.strokeStyle='#ffa926a8';g.stroke();
+  g.lineWidth=.85;g.strokeStyle='#fff9c9';g.stroke();
   // Angled bars break the reflected light along the barbs.
   for(let i=0;i<6;i++){
    const k=.35+i*.073,base=4*bow*k*(1-k);
@@ -103,6 +103,78 @@ function feather(g,x,y,dx,dy,w,bow,shade,flight){
    g.fillStyle='#fffade83';g.fill();
   }
  }
+ g.restore();
+}
+
+// A fine warm penumbra around a single-pixel gold line. Avoid shadow
+// filters here, especially on the moving tips.
+function gild(g,width=1){
+ g.lineWidth=width*4;g.strokeStyle='#ff983448';g.stroke();
+ g.lineWidth=width;g.strokeStyle='#ffe58b';g.stroke();
+}
+
+// A four-point star with an ivory center and a longer vertical ray.
+function star(g,x,y,r){
+ if(r<1)return;
+ g.save();g.translate(x,y);
+ g.beginPath();g.moveTo(0,-r*1.45);
+ for(let i=0;i<2;i++){
+  const k=i?-1:1;
+  g.quadraticCurveTo(k*r*.12,-k*r*.13,k*r,0);
+  g.quadraticCurveTo(k*r*.12,k*r*.13,0,k*r*1.45);
+ }
+ g.fillStyle='#ffde65';g.fill();
+ g.lineWidth=2.6;g.strokeStyle='#ffae3550';g.stroke();
+ shine(g,0,0,r*.54,'#fff9cc');
+ g.restore();
+}
+
+// Fit the crown through both wrist stars and the central jewel. Solving
+// for the radius from the height keeps it attached through the downstroke.
+function crown(g,x,y,height,light,finale){
+ const rise=y+height;
+ const radius=(x*x+rise*rise)/(2*rise);
+ const angle=2*atan2(rise,x);
+ const top=-PI/2,cy=radius-height;
+ g.beginPath();g.arc(0,cy,radius,top-angle,top+angle);
+ gild(g);
+ g.beginPath();g.arc(0,cy,radius-6,top-angle*.8,top+angle*.8);
+ g.lineWidth=.85;g.strokeStyle='#ffaccfb0';g.stroke();
+ for(let i=-3;i<=3;i++){
+  if(!i)continue;
+  const a=angle*i/4,dx=sin(a),dy=-cos(a);
+  const h=(i%2?1:.45)*(finale?16:8);
+  const sx=radius*dx,sy=cy+radius*dy;
+  g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+h*dx,sy+h*dy);
+  g.strokeStyle='#ffdc8ca8';g.stroke();
+  star(g,sx,sy,i%2?2.2:4.2);
+ }
+ const size=(finale?13:7)*(1+.26*light);
+ g.save();g.translate(0,-height);
+ if(finale){
+  // A pair of fine rays opens out behind the jewel at full charge.
+  const w=size*(1.15+.55*light);
+  g.beginPath();g.moveTo(-w,-size);g.lineTo(w,size);
+  g.moveTo(w,-size);g.lineTo(-w,size);
+  gild(g,.75);
+  star(g,0,2.54*size,3);
+ }
+ g.beginPath();g.moveTo(0,-2*size);g.lineTo(size,0);
+ g.lineTo(0,2*size);g.lineTo(-size,0);g.lineTo(0,-2*size);
+ g.fillStyle='#a23c779c';g.fill();gild(g);
+ star(g,0,0,size);
+ g.restore();
+}
+
+// An illuminated thread extends the curve of a feather shaft. The star
+// travels with the tip while the thinner streamer bends behind it.
+function streamer(g,x,y,dx,dy,bow,tail,twinkle){
+ g.save();g.translate(x+dx,y+dy);g.rotate(atan2(dy,dx));
+ const h=bow+.35*tail;
+ g.beginPath();g.moveTo(-.33*hypot(dx,dy),bow*.86);
+ g.quadraticCurveTo(0,1,tail,-h);
+ gild(g,.94);
+ star(g,tail*.83,-h*.69,twinkle);
  g.restore();
 }
 
@@ -119,6 +191,9 @@ function flightRow(g,p,cover){
   const bow=curve*length+.068*vy;
   feather(g,bx,by,vx,vy,cover?7.8:w*(.73+.095*i/8),bow,(cover?2:0)+i%2,!cover);
   if(!cover){
+   if(i<5&&i%2===0){
+    streamer(g,bx,by,vx,vy,bow,19-2*i,4+1.7*sin(t*7-i));
+   }
    // A glint follows the curvature of the shaft as each primary turns.
    const u=(t+1)*1.6-.68-i*.065;
    if(u>0&&u<1){
@@ -172,8 +247,14 @@ function mantle(g,p){
  }
  g.beginPath();g.moveTo(9,0);g.bezierCurveTo(ex,ey-5,x-25,y-18,x,y-14);
  g.quadraticCurveTo(x+18,y-11,hx,hy);
- g.strokeStyle='#ffbd385a';g.lineWidth=3.7;g.stroke();
- g.strokeStyle='#fff0a3';g.lineWidth=1.1;g.stroke();
+ gild(g,1.35);
+ // Two chains meet at the wrist. Keep both ends fixed during the stroke.
+ g.beginPath();g.moveTo(15,3);
+ g.quadraticCurveTo(ex+6,ey+15,x+2,y-11);
+ g.quadraticCurveTo(x+27,y+7,hx,hy);
+ gild(g,1.1);
+ star(g,x+2,y-12,10+1.6*sin(6*p.t));
+ star(g,hx,hy,4);
 }
 
 // A few pinions come free on release. Each keeps its own velocity and
@@ -193,6 +274,8 @@ function drifting(g,s,stamp,t,side){
 // Composite the plumage before applying opacity. One small scratch canvas
 // serves both wings and every subsequent cast. No animation frames are kept.
 const layers=new WeakMap();
+// Leave room for the streamers above the raised primaries.
+const originX=8,originY=274;
 function renderWing(g,p){
  flightRow(g,p,false);
  mantle(g,p);
@@ -204,8 +287,8 @@ function wingLayer(g,p){
  let layer=layers.get(g);
  if(!layer){
   const canvas=doc.createElement('canvas');
-  canvas.width=320;
-  canvas.height=400;
+  canvas.width=336;
+  canvas.height=416;
   const brush=canvas.getContext('2d');
   if(!brush)return null;
   layer={canvas,brush};
@@ -215,7 +298,7 @@ function wingLayer(g,p){
  if(layer.phase!==p.t){
   brush.clearRect(0,0,canvas.width,canvas.height);
   brush.save();
-  brush.translate(8,248);
+  brush.translate(originX,originY);
   renderWing(brush,p);
   brush.restore();
   layer.phase=p.t;
@@ -227,21 +310,25 @@ export function drawFinaleWings(g,s,v,stamp,phase,scale){
  const still=v.reduced;
  const t=still?-.55:phase;
  const open=smooth((t+1)/.34);
- const fade=still?.62:open*(1-smooth((t-.40)/.6));
+ const fade=still?1:open*(1-smooth((t-.40)/.6));
  if(fade<=0)return;
  const p=pose(t),layer=wingLayer(g,p);
  const span=scale*(still?.71:(.52+.32*open+.22*beat(t,.08)));
  g.save();
  g.scale(span,span);
  g.imageSmoothingEnabled=true;
- g.globalAlpha*=fade*(still?1:.79);
+ g.globalAlpha*=fade*(still?.62:.9);
+ const light=sin(PI*smooth((t+.46)/.78));
+ const height=127-33*p.pitch;
+ crown(g,p.x+2,p.y-12,height,light,true);
+ if(!still)v.glow(g,'remielle',0,-height,105,147,.41+.35*light);
  for(const side of [-1,1]){
   g.save();g.scale(side,1);
   if(!still){
    v.glow(g,'remielle',p.x,p.y,244,138,.39);
    v.glow(g,'remielle',p.x+60,p.y,224,161,.23);
   }
-  if(layer)g.drawImage(layer,-8,-248);
+  if(layer)g.drawImage(layer,-originX,-originY);
   else renderWing(g,p);
   if(!still){
    const flare=sin(PI*smooth((t+.18)/.58));
@@ -253,5 +340,69 @@ export function drawFinaleWings(g,s,v,stamp,phase,scale){
   }
   g.restore();
  }
+ g.restore();
+}
+
+// The smaller pair starts at the shield rim. The wrist leads the upsweep,
+// then the longer feathers catch up and fan out above the core.
+function waltzWing(g,u,x,y,spread,lift){
+ g.save();g.translate(x,y);
+ const pitch=.46-1.02*lift;
+ g.rotate(pitch);
+ for(let i=0;i<9;i++){
+  const k=i/8;
+  const a=-.69+1.99*k+.34*(lift-smooth((u-.07-.14*(1-k))/.82));
+  const len=(65-35*k+11*sin(k*PI))*(.58+.42*spread);
+  const dx=cos(a)*len,dy=sin(a)*len,bow=13-16*k;
+  feather(g,-9*k,6*k,dx,dy,6.4+2*sin(k*PI),bow,i%2,true);
+  if(i===0||i===3)streamer(g,-9*k,6*k,dx,dy,bow,14,4+sin(10*u+i));
+ }
+ for(let i=0;i<7;i++){
+  const a=-.3+i*.28;
+  feather(g,-6,1,cos(a)*(32-i),sin(a)*(32-i),5,5-i,2+i%2,false);
+ }
+ g.restore();
+ // The layered coverts sweep from the shield to the wrist.
+ for(let i=0;i<10;i++){
+  const k=i/9;
+  const ax=24+(x-24)*k,ay=5+(y-5)*k*k-8*k;
+  feather(g,ax,ay,7+17*k,12+12*k+9*sin(k*PI),4.8,-4,2+i%2,false);
+ }
+ for(let i=0;i<9;i++){
+  const k=i/9;
+  feather(g,24+(x-24)*k,5+(y-5)*k*k-8*k,6+8*k,7+6*k,4,-2,4+i%2,false);
+ }
+ g.beginPath();g.moveTo(24,5);
+ g.quadraticCurveTo(x*.77,1,x,y-8);
+ g.quadraticCurveTo(x+19,y-2,x+33*cos(pitch),y+33*sin(pitch)-7);
+ gild(g,1.2);
+ star(g,x,y-6,7+1.8*sin(PI*u));
+}
+
+export function drawDaybreakCast(g,s,v,u,scale,stamp){
+ const still=v.reduced;
+ const phase=still?.63:u;
+ const alpha=(still?.5:smooth(u/.12))*(1-smooth((u-.58)/.42));
+ if(alpha<=0)return;
+ g.save();
+ g.globalAlpha*=alpha;
+ const size=scale*(still?.74:1);
+ g.scale(size,size);
+ if(!still)v.glow(g,'remielle',0,0,183,121,.33);
+ const spread=smooth(phase/.53),lift=smooth((phase-.06)/.82);
+ const x=48+27*spread,y=7-45*lift;
+ crown(g,x,y-6,59+22*phase,.45,false);
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1);
+  waltzWing(g,phase,x,y,spread,lift);
+  if(!still){
+   for(let i=0;i<3;i++){
+    const d=51+i*24+phase*26;
+    stamp(g,s,true,d,14-93*phase*phase+13*sin(i*3+5*phase),(14-i)*(1-.42*phase),phase*3+i,.52);
+   }
+  }
+  g.restore();
+ }
+ if(still)stamp(g,s,false,0,0,32,0,.38);
  g.restore();
 }

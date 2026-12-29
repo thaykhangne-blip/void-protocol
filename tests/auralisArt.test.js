@@ -105,7 +105,7 @@ function wingFixture(reduced=false){
  const layer={getContext:()=>brush};
  let allocations=0;
  const ctx=new Proxy({
-  globalAlpha:1,canvas:{ownerDocument:{createElement(tag){
+  globalAlpha:1,createLinearGradient:()=>({addColorStop(){}}),canvas:{ownerDocument:{createElement(tag){
    assert.equal(tag,'canvas');
    allocations++;
    return layer;
@@ -157,7 +157,7 @@ test('Finale scales the same pose for narrow arenas and holds still with reduced
  const scale=()=>ops.find(([op,x,y])=>op==='scale'&&x===y)[1];
  assert.equal(paint({timer:1.4,duration:1.7}),2);
  const wide=scale();
- assert.equal(paint({timer:.4,duration:1.7},320),2);
+ assert.equal(paint({timer:.4,duration:1.7},336),2);
  assert.equal(scale(),wide*.5);
  assert.equal(paths.length,0);
  v.ultimateCast={start:0,x:300,y:200,range:380};
@@ -166,6 +166,48 @@ test('Finale scales the same pose for narrow arenas and holds still with reduced
  assert.equal(paths.length,0);
  v.ultimateCast=null;
  assert.equal(paint(),0);
+});
+
+test('the crown follows both wrist stars through the Daybreak lift and Finale downstroke',()=>{
+ const {paint,ops,paths,v}=wingFixture();
+ function checkCrown(wing){
+  const [,cx,cy,r,a,b]=ops.find(([op])=>op==='arc');
+  const x=cx+r*Math.cos(b),y=cy+r*Math.sin(b);
+  assert.ok(x>0&&r>0);
+  assert.ok(Math.abs(cx+r*Math.cos(a)+x)<1e-6);
+  assert.ok(Math.abs(cy+r*Math.sin(a)-y)<1e-6);
+  assert.ok(wing.some(([op,dx,dy])=>op==='translate'&&Math.hypot(x-dx,y-dy)<1e-6));
+  return y;
+ }
+ v.skillCast={start:0};
+ v.time=.1;
+ paint();
+ const low=checkCrown(ops);
+ v.time=.51;
+ paint();
+ assert.ok(checkCrown(ops)<low);
+ v.skillCast=null;
+ paint({timer:0,duration:1.7});
+ const high=checkCrown(paths);
+ v.ultimateCast={start:v.time,x:player.x,y:player.y,range:360};
+ v.time+=.62;
+ paint();
+ assert.ok(checkCrown(paths)>high);
+});
+
+test('reduced Daybreak holds its feather pose and clears it at the end of the cast',()=>{
+ const {paint,ops,v}=wingFixture(true);
+ v.skillCast={start:0};
+ v.time=.12;
+ paint();
+ const still=ops.slice();
+ assert.ok(still.some(([op])=>op==='bezierCurveTo'));
+ v.time=.42;
+ paint();
+ assert.deepEqual(ops,still);
+ v.time=.75;
+ paint();
+ assert.ok(!ops.some(([op])=>op==='bezierCurveTo'||op==='arc'||op==='drawImage'));
 });
 
 function daybreakTrace(draw,data,reduced=false,time=1){
