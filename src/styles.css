@@ -350,6 +350,8 @@ html,body{width:100%!important;height:100%!important;min-height:0!important;marg
  overscroll-behavior:contain;
 }
 #storyDialog[open]{display:flex;flex-direction:column}
+/* The entrance animation can extend below the dialog. Only the copy scrolls. */
+#storyDialog:has(> .dialogue-field-frame){overflow:clip}
 #storyDialog::backdrop{background:linear-gradient(#03061724,#05072257 53%,#020417d9)}
 .narrative-frame{--story-accent:#72f6ff;border:1px solid color-mix(in srgb,var(--story-accent) 54%,#293754);border-radius:9px;padding:clamp(16px,3vw,30px);background:linear-gradient(145deg,#10182bdc,#080d19f5 72%);box-shadow:0 20px 70px #0008,inset 0 0 34px color-mix(in srgb,var(--story-accent) 5%,transparent);animation:narrativeIn .22s ease-out}
 .narrative-masthead,.narrative-progress-row,.narrative-footer,.narrative-speaker-row,.narrative-heading,.narrative-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -396,7 +398,8 @@ html,body{width:100%!important;height:100%!important;min-height:0!important;marg
 .dialogue-field-copy{
  position:relative;
  padding:0 var(--inset);
- overflow:auto;
+ overflow-x:hidden;
+ overflow-y:auto;
  overscroll-behavior:contain;
  scrollbar-width:thin;
  scrollbar-color:var(--story-accent) var(--deck);
@@ -4308,7 +4311,8 @@ button.global-back-button { transition: opacity .18s ease; }
 #overlay #modal .manual-keys article[data-action=skill]{--signal:var(--skill-signal)}
 #overlay #modal .manual-keys article[data-action=ultimate]{--signal:var(--ultimate-signal)}
 #overlay #modal .manual-keys article[data-action]{box-shadow:inset 3px 0 var(--signal)}
-#storyDialog .dialogue-field-header{position:relative}
+/* Keep the sweeping trace inside the header, even after it fades out. */
+#storyDialog .dialogue-field-header{position:relative;overflow:clip}
 #storyDialog .dialogue-field-brand::before{
  content:"";display:inline-block;width:15px;height:10px;margin-right:8px;
  background:repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 5px);
