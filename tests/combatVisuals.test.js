@@ -176,16 +176,16 @@ test('Aether keeps the capture boundary accurate as the disk grows and motion is
  const p={...player,aetherBlackSunRadiusBonus:.25};
  const fx={type:'aetherBlackSun',x:30,y:50,radius:200,life:4,max:10,capturedEnemies:new Set()};
  function paint(reduced){
-  const rings=[],disk=[],rotations=[],moves=[];
+  const rings=[],disk=[],rotations=[],moves=[],phases=[];
   const g={globalAlpha:1,save(){},restore(){},beginPath(){},stroke(){},fillRect(){},
    translate(x,y){moves.push([x,y]);},rotate(a){rotations.push(a);},
    drawImage(sheet,...args){assert.ok(args.every(Number.isFinite));},
-   ellipse(...args){assert.ok(args.every(Number.isFinite));disk.push(args[2]);},
+   ellipse(...args){assert.ok(args.every(Number.isFinite));disk.push(args[2]);phases.push(args[5]);},
    arc(x,y,r){rings.push(r);}
   };
   v.advance(.15,p,reduced);
   drawAbilities(g,sprites,'nova',p,v,null,[fx]);
-  return {rings,disk,rotations,moves};
+  return {rings,disk,rotations,moves,phases};
  }
  const start=paint(false);
  assert.deepEqual(start.rings,[250]);
@@ -194,7 +194,8 @@ test('Aether keeps the capture boundary accurate as the disk grows and motion is
  const growing=paint(false);
  assert.ok(growing.disk[0]>start.disk[0]);
  assert.deepEqual(growing.rings,start.rings);
- assert.notDeepEqual(start.rotations,growing.rotations);
+ assert.deepEqual(start.rotations,growing.rotations,'fixed disk inclination');
+ assert.notDeepEqual(start.phases,growing.phases,'filaments orbit independently');
  assert.deepEqual(paint(true),paint(true));
  Object.assign(fx,{type:'aetherStasis',phase:'moving'});
  const moving=paint(false);
@@ -727,22 +728,78 @@ test('manual play shows a crosshair only inside active combat',()=>{
  assert.equal(arenaCursor('paused',false,true),'auto');
 });
 
-test('impact recoil is local, short lived and absent under reduced motion',()=>{
+test('impact recoil, hull flash and debris use independent lifetimes and honor reduced motion',()=>{
  const {v,g,ops}=combatFixture();
  const enemy=Object.freeze({x:12,y:10,r:8});
- let bodies=0;
- const render=e=>{assert.equal(e,enemy);bodies++;};
+ const flashes=[];
+ const render=(e,flash)=>{assert.equal(e,enemy);flashes.push(flash);};
  g.globalAlpha=1;
  v.contact(enemy,player,false,'#ffbe83');
  v.drawContact(g,enemy,render);
- assert.ok(ops.some(([op,x])=>op==='translate'&&x>0&&x<2));
- assert.equal(ops.filter(([op])=>op==='fillRect').length,5);
+ assert.ok(ops.some(([op,x])=>op==='translate'&&x===3));
+ assert.ok(ops.some(([op,x,y])=>op==='scale'&&x<1&&y>1));
+ assert.ok(flashes[0]>.5);
  ops.length=0;
  v.advance(.15,player,false);
  v.drawContact(g,enemy,render);
+ assert.equal(flashes[1],0);
+ assert.deepEqual(ops,[]);
+ v.drawSparks(g);
+ assert.ok(ops.some(([op])=>op==='arc'));
+ assert.ok(ops.filter(([op])=>op==='fillRect').length>=5);
+ ops.length=0;
  v.advance(.01,player,true);
  v.contact(enemy,player,true,'#ffbe83');
  v.drawContact(g,enemy,render);
- assert.equal(bodies,3);
+ v.drawSparks(g);
+ assert.equal(flashes[2],0);
  assert.deepEqual(ops,[]);
+ v.advance(.1,player,false);
+ assert.equal(v.sparkCount,0);
+});
+
+
+test('clear and pan affect the hit debris pool even after enemies are removed',()=>{
+ const {v}=combatFixture();
+ for(let i=0;i<100;i++)v.contact({x:20,y:30,r:10},player,true,'#aaaccc',0);
+ assert.equal(v.sparkCount,maxImpacts);
+ const spark=v.sparks[0],x=spark.x;
+ panGroup(v.sparks,5,7,v.sparkCount);
+ assert.equal(spark.x,x-5);
+ assert.equal(spark.y,23);
+ v.reset();
+ assert.equal(v.sparkCount,0);
+});
+
+test('Aether uses the core filmstrip for stasis, moving wells, Black Sun and implosion',()=>{
+ const lens={width:2048,height:128},atlas={};
+ const sprites=buildAbilitySprites(cores,atlas,lens);
+ const {g,v,ops}=combatFixture();
+ g.globalAlpha=1;
+ const field={type:'aetherStasis',x:81,y:50,radius:150,max:10,life:7,phase:'stasis',vx:.8,vy:.6};
+ function paint(reduced=false){
+  ops.length=0;
+  v.advance(.11,player,reduced);
+  drawAbilities(g,sprites,'nova',player,v,null,[field]);
+  const images=ops.filter(([op])=>op==='drawImage');
+  assert.ok(images.every(([,image])=>image!==atlas));
+  assert.ok(ops.flat().every(value=>typeof value!=='number'||Number.isFinite(value)));
+  return images.find(([,image])=>image===lens);
+ }
+ const start=paint();
+ assert.notEqual(start[2],paint()[2]);
+ field.phase='moving';
+ assert.ok(paint().at(-1)>start.at(-1));
+ assert.ok(ops.some(([op,angle])=>op==='rotate'&&angle===Math.atan2(.6,.8)));
+ Object.assign(field,{type:'aetherBlackSun',phase:null,capturedEnemies:new Set()});
+ const sun=paint();
+ field.capturedEnemies.add('enemy');
+ assert.ok(paint().at(-1)>sun.at(-1));
+ assert.deepEqual(paint(true),paint(true));
+ Object.assign(field,{type:'aetherCollapse',ultimate:true,life:.77,max:.78});
+ const initial=paint();
+ field.life=.69;
+ assert.ok(paint().at(-1)<initial.at(-1));
+ field.life=0;
+ assert.equal(paint(),undefined);
 });

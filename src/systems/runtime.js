@@ -24,7 +24,7 @@ function reflowRoom(oldWidth,oldHeight){
   [player,blackHole,defenseShip,cargoRoute?.from,cargoRoute?.to,portalTransition,
    player?.roomEntry,player?.portalDeparture,player?.portalArrival,movement.touch,movement.fire,movement.cursor,combatVisuals.ultimateCast],
   escortRoute?.points,objectiveNodes,survival?.event?.strikes,keyNodes,portals,enemies,environmentHazards,enemyShots,
-  bullets,lasers,lightningArcs,skillMissiles,skillFx,signatures.pool,ultFx,featherTraps,elementalSummons,natureDrones,
+  bullets,lasers,lightningArcs,skillMissiles,skillFx,signatures.pool,combatVisuals.sparks,ultFx,featherTraps,elementalSummons,natureDrones,
   companionCombatState.projectiles,particles,damageTexts,dashTrails,xpDrops,stars
  ],activeMaze,player);
  combatVisuals.lastX=combatVisuals.lastY=null;
@@ -71,6 +71,7 @@ function followCore(dt){
  panPoint(combatVisuals.ultimateCast,dx,dy);
  panGroup(signatures.pool,dx,dy,signatures.count);
  panGroup(combatVisuals.pool,dx,dy,combatVisuals.count);
+ panGroup(combatVisuals.sparks,dx,dy,combatVisuals.sparkCount);
  if(combatVisuals.lastX!==null){
   combatVisuals.lastX-=dx;
   combatVisuals.lastY-=dy;

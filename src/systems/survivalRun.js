@@ -124,14 +124,14 @@ function spawnSurvivalPack(count,threat,boss=false){
   const spec=pick(roles);
   const chief=boss?nextBoss(survival,enemies):null;
   const elite=!boss&&threat.eliteChance>0&&Math.random()<threat.eliteChance;
-  const hp=Math.round(threat.hp*(boss?threat.wardenHull:spec.hp*(elite?2.3:1)));
+  const hp=Math.round(threat.hp*(boss?threat.wardenHull*(chief.titan?1.28:1):spec.hp*(elite?2.3:1)));
   const e={...spec,id:'horde-'+Math.random().toString(36).slice(2),
    x:player.x+Math.cos(a)*distance,y:player.y+Math.sin(a)*distance,
    role:boss?'miniboss':spec.role,type:spec.type,
    r:boss?34:elite?15:spec.role==='tank'?13:10,color:elite?'#ffd168':spec.color,
    ...chief,isBoss:boss,
    hp,maxHp:hp,scaledAt:roomTime,isMiniBoss:boss,isElite:elite,cd:rand(1.1,1.9),
-   speed:threat.speed*(boss?.86:spec.speed),
+   speed:threat.speed*(chief?.titan ? .74 : boss ? .86 : spec.speed),
    damage:threat.damage*(boss?1.35:spec.damage)*(elite?1.3:1),
    slow:0,burn:0,frozen:0,frostStacks:0,telegraph:0,shieldHp:0,shieldMax:0,
    shieldPulse:rand(1,2),chargeTime:0,chargeWindup:0,chargeVx:0,chargeVy:0};
