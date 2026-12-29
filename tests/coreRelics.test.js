@@ -4,6 +4,9 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {executeAutoAttack} from '../src/abilities/autoAttacks/execute.js';
 import {applyVoidWeaponStats,getVoidWeaponBonuses,getVoidWeapon} from '../src/systems/voidWeapons.js';
+import {dashForms,drawDashEffect} from '../src/systems/dashForms.js';
+import {PERK_MAX_RANK,normalizeRelicLabel} from '../src/data/perks.js';
+import {perkOwner} from '../src/systems/perkRules.js';
 import {pointSegmentDistance} from '../src/utils/geometry.js';
 import {emberRadius} from '../src/systems/abilitySprites.js';
 import {createRicochetSystem} from '../src/systems/ricochet.js';
@@ -31,7 +34,7 @@ const engine=[
 const enemy=(x=140,y=100)=>({hp:1000,maxHp:1000,x,y,r:8,type:'drone',damage:5});
 function arena(id,upgrades={}){
  const noop=()=>{},one=()=>1;
- const a={core:{id},player:{x:100,y:100,r:8,damage:20,hp:100,maxHp:100,armor:0,skillCooldown:0,critChance:0,
+ const a={PERK_MAX_RANK,normalizeRelicLabel,perkOwner,dashForms,enemyShots:[],core:{id},player:{x:100,y:100,r:8,damage:20,hp:100,maxHp:100,armor:0,skillCooldown:0,critChance:0,
   dashCharges:1,inv:0,shots:1,...upgrades},enemies:[enemy()],blackHole:null,build:[],state:'playing',roomType:'horde',
   roomObjective:{kills:0,target:10},roomCombatStats:{},stageXpCap:100,stageXpEarned:0,room:1,level:1,
   W:800,H:600,roomKills:0,kills:0,xpDrops:[],energy:0,shards:0,survival:null,drill:null,element:null,
@@ -43,7 +46,7 @@ function arena(id,upgrades={}){
   absorbCompanionShields:d=>d,beginCompanionIncomingDamage:noop,trainingAction:one,
   notify:noop,updateUI:noop,impactAngle:noop,pushOnHit:noop,compactEffectsByLife:noop};
  runInNewContext(engine,a);
- a.burst=noop;a.floatDamage=noop;
+ a.burst=noop;
  a.hit=(type,flags={})=>{
   const {x,y}=a.enemies[0];
   a.bullets=[{x,y,r:6,life:1,type,damage:10,vx:0,vy:0,...flags}];
@@ -487,4 +490,124 @@ test('Swift Current increases strike rate without accelerating the first shot',(
  a.updateCoreSkill(.002);
  near(a.player.phaseFlowTick,.42/1.24-.001);
  near(a.enemies[0].hp,1000-20*.14);
+});
+
+test('dash intercepts only live shots along its path, granting energy once per dash',()=>{
+ const a=arena('ember');
+ a.enemyShots=[{x:117,y:100,r:4,life:2},{x:172,y:111,r:3,life:2},{x:125,y:116,r:4,life:2}];
+ a.performDash();
+ assert.deepEqual(a.enemyShots.map(s=>s.life),[0,0,2]);
+ assert.equal(a.energy,4);
+ assert.equal(a.skillFx.filter(f=>f.id==='guard').length,2);
+ a.player.dashCharges=1;a.performDash();
+ assert.equal(a.energy,4);
+});
+
+test('dash thresholds exclude duplicates, foreign perks and evolution labels',()=>{
+ const a=arena('remielle');
+ a.build.push('Market: Light Resonance','AURALIS: CORE RESONANCE 2','LV 5 · PRISMATIC SNARE','PRISM: CROSSFADE','Phase Drive');
+ assert.equal(a.equippedExclusives().size,1);
+ a.build.push('Prism Flight: Prism Echo 2','Auralis: First Light');
+ assert.equal(a.equippedExclusives().size,3);
+ a.build.pop();
+ assert.equal(a.equippedExclusives().size,2);
+});
+
+for(const id of Object.keys(dashForms))test(id+' dash has a distinct effect and a stronger three-exclusive form',()=>{
+ for(const count of [0,1,3]){
+  const a=arena(id);
+  const t=enemy(224);
+  Object.assign(t,{burn:1,slow:1,bleedDuration:2});
+  a.enemies=[t,enemy(230),enemy(240),enemy(248)];
+  a.natureDrones=[{hp:50,maxHp:100}];
+  a.build.push(...Object.keys(PERK_MAX_RANK).filter(title=>perkOwner(title)===id).slice(0,count));
+  a.performDash();
+  const fx=a.skillFx.filter(f=>f.type==='dashEffect');
+  if(!count){
+   assert.equal(fx.length,0);
+   assert.equal(t.hp,1000);
+   continue;
+  }
+  const boost=count===3;
+  assert.equal(fx[0].id,id);
+  assert.equal(fx[0].boost,boost);
+  switch(id){
+   case 'ember':assert.equal(t.burn,3);assert.equal(t.hp<1000,boost);break;
+   case 'frost':assert.equal(t.frostStacks,boost?0:2);assert.equal(t.frozen>0,boost);break;
+   case 'flash':assert.equal(a.lightningArcs.length,boost?4:2);assert.equal(t.stunned>0,boost);break;
+   case 'nature':assert.equal(t.vineBound,2);assert.equal(a.natureDrones[0].hp,boost?70:50);break;
+   case 'elemental':assert.equal(Object.keys(t.elementalEffects).length,boost?2:1);break;
+   case 'vengeance':assert.equal(t.bleedStacks,1);assert.equal(a.player.vengeanceShieldHp||0,boost?4:0);break;
+   case 'remielle':assert.equal(t.lumineStacks,boost?2:1);assert.equal(a.enemies[2].lumineStacks||0,boost?2:0);break;
+   case 'nova':assert.ok(t.x<224);assert.equal(t.aetherRendStacks,boost?2:1);assert.equal(t.damage,boost?4.5:4.75);break;
+  }
+  let paints=0;
+  const g={save(){},restore(){},rotate(){},translate(){},fillRect(...args){assert.ok(args.every(Number.isFinite));paints++;}};
+  for(const reduced of [false,true])for(const effect of fx)drawDashEffect(g,effect,reduced);
+  assert.ok(paints>0);
+ }
+});
+
+test('exclusive kill effects leap from a dying foe to nearby survivors',()=>{
+ for(const [id,field] of [['ember','emberBackdraft'],['frost','frostColdSnap'],['vengeance','crimsonRedTide']]){
+  const a=arena(id,{[field]:1,skillCooldown:2});
+  const t=a.enemies[0],other=enemy(160);
+  Object.assign(t,{hp:0,burn:1,frozen:1,bleedDuration:1});
+  other.slow=1;
+  a.enemies.push(other);
+  a.killEnemy(t);
+  assert.ok(a.skillFx.some(f=>f.id===id));
+  if(id==='ember'){assert.equal(other.burn,3);assert.equal(a.player.skillCooldown,1.4);}
+  if(id==='frost')assert.equal(other.frozen,.8);
+  if(id==='vengeance'){assert.equal(other.bleedStacks,1);assert.equal(a.player.vengeanceShieldHp,3);}
+ }
+});
+
+test('attack exclusives trigger real secondary effects and cannot recursively bounce',()=>{
+ for(const [id,field] of [['flash','flashStaticRecall'],['nature','natureThornWeave'],['elemental','prismCrossfade'],['remielle','auralisFirstLight'],['nova','aetherTidalLock']]){
+  const a=arena(id,{[field]:1,skillCooldown:2});
+  const t=a.enemies[0],other=enemy(160);
+  a.enemies.push(other);
+  if(id==='flash'){
+   for(let i=0;i<2;i++)a.applyDamage(t,10,'#fff',true,'LIGHTNING',true);
+   assert.equal(other.hp,989);
+   tickPerkTimers(a.player,.81);
+   a.applyDamage(t,10,'#fff',true,'LIGHTNING',true);
+   assert.equal(other.hp,978);
+  }
+  if(id==='nature'){
+   t.vineBound=other.vineBound=2;
+   a.applyDamage(t,10,'#fff',false,'VINE');
+   assert.equal(other.hp,988.2);
+  }
+  if(id==='elemental'){
+   a.applyElementalStrike(t,'FIRE',10);
+   assert.equal(other.hp,1000);
+   a.applyElementalStrike(t,'FROST',10);
+   assert.ok(other.elementalEffects.FROST>0);
+   assert.equal(other.hp,989);
+  }
+  if(id==='remielle'){
+   a.applyLumineBuildup(t);
+   assert.equal(t.lumineStacks,2);assert.equal(other.lumineStacks,1);
+  }
+  if(id==='nova'){
+   for(let i=0;i<6;i++)a.applyDamage(t,10,'#fff',false,'AETHER TWIN BEAM');
+   assert.equal(other.aetherRendStacks,1);
+  }
+  assert.ok(a.skillFx.some(f=>f.id===id));
+ }
+});
+
+test('damage labels aggregate ticks per target and separate shield loss from hull damage',()=>{
+ const a=arena('ember'),t=a.enemies[0];
+ t.shieldHp=15;
+ a.applyDamage(t,10,'#fff',false,'BURN');
+ assert.equal(a.damageTexts.length,1);
+ a.applyDamage(t,10,'#fff',false,'BURN');
+ assert.deepEqual(a.damageTexts.map(d=>d.text),['15','5']);
+ a.applyDamage(t,10,'#fff',false,'BURN');
+ assert.deepEqual(a.damageTexts.map(d=>d.text),['15','15']);
+ a.applyDamage(t,10,'#fff',true,'BURN',true);
+ assert.equal(a.damageTexts.length,3);
 });

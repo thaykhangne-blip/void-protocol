@@ -12,7 +12,7 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './systems/orbitalScenery.js?v=6';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=5';
-import {createIconSet} from './ui/icons.js?v=21';
+import {createIconSet} from './ui/icons.js?v=22';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=3';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=6';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
@@ -23,7 +23,8 @@ import {drawPrismAllies} from './systems/prismFx.js?v=7';
 import {buildFleetArt,flashHull,paleHull} from './systems/enemyArt.js?v=3';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.js';
 import {campaignTitan,advanceTitan} from './systems/titans.js?v=3';
-import {impactAngle,pushOnHit,stepImpact} from './systems/impact.js';
+import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
+import {dashForms,drawDashEffect} from './systems/dashForms.js?v=1';
 import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=25';
 import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=24';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
@@ -32,8 +33,8 @@ import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSpr
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=5';
 import { worlds, tutorialWorld, terminus, restoreCampaign } from './data/worlds.js?v=5';
 import { cores, elements } from './data/cores.js?v=4';
-import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=6';
-import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=2';
+import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=7';
+import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=3';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
 import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence } from './data/story.js?v=4';
@@ -47,8 +48,8 @@ import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=3';
 import {routeChoices,routeTier,threatNames,campaignRules} from './systems/routes.js?v=2';
 import {layoutStation,drawStation,stationDockAt,nearDock} from './systems/stationArt.js?v=3';
 import {layoutRoutes,drawRoutePortals,routeHit} from './systems/routeArt.js?v=4';
-import {survivalKey,waveSeconds,shopSeconds,waveAt,clockText,survivalScore,eventNames,newSurvival,pressure,survivalVolley,creditKill,
- nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './systems/survival.js?v=9';
+import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
+ nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './systems/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './systems/survivalArt.js?v=4';
 import {createDrill,drills} from './systems/training.js?v=2';
 import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, grantVoidWeapon as grantVoidWeaponToSave, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=6';
@@ -124,6 +125,17 @@ let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing'
 const GAME_VERSION="0.7.3";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.7.3",
+    "date": "2026-12-30",
+    "title": "Combat and core builds",
+    "changes": [
+      "Dash through enemy shots to clear them and gain 4 Energy once per dash. Gold brackets warn when a shot is about to hit. Rapid damage ticks now share a number and shield loss appears separately.",
+      "Your first core-exclusive perk unlocks a special dash. Three different exclusives enhance it. Check your next milestone on the level-up screen or open Orbital Build.",
+      "Backdraft, Cold Snap, Static Recall, Thorn Weave, Crossfade, Red Tide, First Light and Tidal Lock now spread attacks or status effects to other enemies.",
+      "Survival awards permanent Nexus Fragments. Earn 1 per wave cleared, 2 per objective secured and 5 per boss defeated. Pause to check your earnings."
+    ]
+  },
   {
     "version": "0.7.3",
     "date": "2026-12-30",
@@ -211,17 +223,6 @@ const PATCH_NOTES = [
       "Select a planet or the Hollow Sun directly on the campaign map. Follow the gold route to open sectors and inspect locked destinations to see how to reach them.",
       "Fly over the lava of Ashen Reach, the ice rings of Cryo Archive, the cloud forests of Verdant Ruin and the violet storms of Event Horizon. Each sky has a moon, drifting debris and a new nebula.",
       "In Pale Terminus, light bends around the Hollow Sun. Tumbling fragments glow along their edges and fast comets trail sparks. Only the rock at the head can hit you."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Pale Terminus and the Hollow Sun",
-    "changes": [
-      "Clear Event Horizon to enter Pale Terminus, a final 20-room stretch of uninhabitable space. Existing clears open the route automatically and keep earned Hard mode access.",
-      "Fly through streams of moon fragments and pale gold dust, face three gilded sentinels and destroy the planet-sized Hollow Sun. Watch the yellow lanes before its twin jets sweep across the arena.",
-      "Follow the crew home through 12 new transmissions and two recovered records. Pale Terminus has its own soundtrack and four milestone rewards.",
-      "Auralis now casts a consistent rose and ivory glow across her shots, signature feathers, Daybreak shield and Finale crystals. The light stays with the crystals as they launch and land."
     ]
   }
 ];
@@ -424,6 +425,132 @@ function echoLumox(origin){
  applyDamage(target,player.damage*.35*player.coreResonance,'#ffc3eb',false,'LUMOX ECHO');
 }
 
+// Build labels are shared by level-ups, stations, field markets and saves.
+// A rank-up improves the original perk but never counts as a second perk.
+function equippedExclusives(){
+ const names=new Set();
+ for(const label of build){
+  const key=normalizeRelicLabel(label);
+  if(PERK_MAX_RANK[key]&&perkOwner(key)===core.id)names.add(key);
+ }
+ return names;
+}
+
+function dashEffect(id,target,radius,boost=false,origin=null){
+ const life=boost ? .46 : .34;
+ skillFx.push({type:'dashEffect',id,x:target.x,y:target.y,life,max:life,radius,boost,
+  color:dashForms[id]?.color||'#ffdf92',dx:origin?origin.x-target.x:0,dy:origin?origin.y-target.y:0});
+}
+
+function interceptShots(x,y){
+ let count=0;
+ for(const shot of enemyShots){
+  if(shot.life<=0||pointSegmentDistance(shot.x,shot.y,x,y,player.x,player.y)>shot.r+player.r)continue;
+  shot.life=0;
+  if(++count<=4)dashEffect('guard',shot,19);
+ }
+ if(count){
+  addEnergy(4);
+  sfx('shield');
+ }
+}
+
+function castDashForm(){
+ const owned=equippedExclusives(),id=core.id,form=dashForms[id];
+ if(!form||!owned.size)return;
+ const boost=owned.size>=3;
+ const pool=enemies.filter(e=>e.hp>0&&!e.inactive);
+ if(blackHole&&!blackHole.inactive&&blackHole.hp>0)pool.push(blackHole);
+ const near=pool.filter(e=>dist(e,player)<=form.radius).sort((a,b)=>dist(player,a)-dist(player,b));
+ const strike=(e,power)=>applyDamage(e,player.damage*power,form.color,false,form.name);
+ const link=e=>dashEffect(id,e,22,boost,player);
+ dashEffect(id,player,Math.min(form.radius,76),boost);
+ switch(id){
+  case 'ember':
+   for(const e of near.slice(0,3)){
+    if(e.hp<=0)continue;
+    const lit=e.burn>0;
+    igniteFromRelic(e);link(e);
+    if(boost&&lit)relicPulse(e,60,.55,form.color,'FIREBRAND');
+   }
+   break;
+  case 'frost':
+   for(const e of near){
+    const chilled=e.slow>0||e.frostStacks>0||e.frozen>0;
+    e.slow=Math.max(e.slow||0,1.6);
+    e.iced=true;
+    e.frostStacks=(e.frostStacks||0)+2;
+    if(e.frostStacks>=5||(boost&&chilled)){
+     e.frozen=Math.max(e.frozen||0,1.2);
+     e.frostStacks=0;
+     if(boost&&player.rimePlating)relicState().rime=true;
+    }
+   }
+   break;
+  case 'flash':{
+   let from=player;
+   for(let i=0;i<(boost?4:2);i++){
+    const next=pool.filter(e=>e.hp>0&&dist(e,from)<=form.radius).sort((a,b)=>dist(from,a)-dist(from,b))[0];
+    if(!next)break;
+    pool.splice(pool.indexOf(next),1);
+    addLightningArc(from,next,'shock');
+    strike(next,.65);
+    if(boost&&next!==blackHole)next.stunned=Math.max(next.stunned||0,.5);
+    from=next;
+   }
+   break;
+  }
+  case 'nature':
+   for(const e of near.slice(0,2)){
+    e.vineBound=Math.max(e.vineBound||0,2);link(e);
+    if(boost){
+     if(e!==blackHole)e.rooted=Math.max(e.rooted||0,2);
+     for(const d of natureDrones)if(d.hp>0)d.hp=Math.min(d.maxHp,d.hp+.1*d.maxHp);
+    }
+   }
+   break;
+  case 'elemental':{
+   const target=near[0];
+   if(!target)break;
+   // Prefer missing marks, then refresh the oldest. Don't fire a duplicate
+   // when all four elements are already active.
+   const time=spec=>target.elementalEffects?.[spec.name]||0;
+   const order=[...ELEMENTAL_CORE_ELEMENTS].sort((a,b)=>time(a)-time(b));
+   link(target);
+   for(const spec of order.slice(0,boost?2:1)){
+    applyElementalStrike(target,spec.name,player.damage*.6,false,'SPLIT SPECTRUM');
+   }
+   break;
+  }
+  case 'vengeance':{
+   let bleeding=0;
+   for(const e of near){
+    if(e.bleedDuration>0)bleeding++;
+    applyBladeBleed(e,1);strike(e,.5);
+   }
+   if(boost&&bleeding)grantVengeanceShield(4*Math.min(3,bleeding));
+   break;
+  }
+  case 'remielle':
+   for(const e of near.slice(0,boost?3:2)){
+    if(e.hp<=0)continue;
+    link(e);applyLumineBuildup(e,boost?2:1);
+   }
+   break;
+  case 'nova':
+   for(const e of near){
+    if(e!==blackHole&&!e.isBoss&&!e.isMiniBoss&&!e.telegraph&&!e.chargeTime&&!e.chargeWindup&&!e.rooted&&!e.frozen&&!e.vineBound&&roomType!=='lockdown'){
+     const distance=dist(e,player);
+     const pull=Math.min(36,Math.max(0,distance-player.r-e.r-15))/Math.max(1,distance);
+     e.x+=(player.x-e.x)*pull;e.y+=(player.y-e.y)*pull;
+    }
+    if(boost&&e!==blackHole)e.slow=Math.max(e.slow||0,1.5);
+    applyRend(e,boost?2:1);
+   }
+   break;
+ }
+}
+
 
 // COMBAT MODULE
 // Source fragment consumed by scripts/build.js. Do not import directly.
@@ -517,7 +644,15 @@ function blackSunActive(){
 
 function applyLumineBuildup(target,amount=1){
  if(core?.id!=='remielle'||!target||target.hp<=0)return;
- if(player.auralisFirstLight&&!target.lumineStacks)amount++;
+ if(player.auralisFirstLight&&!target.lumineStacks){
+  amount++;
+  // Seed directly so First Light can't bounce back onto the original target.
+  const other=nearestRelicTarget(target,145);
+  if(other&&!other.lumineStacks){
+   other.lumineStacks=1;other.lumineTimer=5;
+   dashEffect('remielle',other,23,false,target);
+  }
+ }
  target.lumineStacks=(target.lumineStacks||0)+amount;
  target.lumineTimer=5;
  if(target.lumineStacks>=4){
@@ -610,12 +745,21 @@ function drawElementalEffectIcons(target){
 
 function applyElementalStrike(target,elementName,damage,boosted=false,source='ELEMENTAL AUTO ATTACK',projectile=null){
  const spec=ELEMENTAL_CORE_ELEMENTS.find(e=>e.name===elementName);if(!target||target.hp<=0||!spec)return;
- const fresh=player.elementalAftershock&&!(target.elementalEffects?.[elementName]>0)
+ const fresh=(player.elementalAftershock||player.prismCrossfade)&&!(target.elementalEffects?.[elementName]>0)
   &&Object.values(target.elementalEffects||{}).some(n=>n>0);
  addElementalEffect(target,elementName);
  const bonus=(player?.elementalDamageMult||1)*(boosted?1.12:1)*(1);
  applyDamage(target,damage*bonus,spec.color,true,source+' · '+spec.name,false,projectile);
- if(fresh&&target.hp>0)applyDamage(target,player.damage*.45,spec.color,false,'ELEMENTAL AFTERSHOCK');
+ if(fresh&&player.prismCrossfade&&!(relicState().refractionCd>0)){
+  const other=nearestRelicTarget(target,145);
+  if(other){
+   relicState().refractionCd=.9;
+   addElementalEffect(other,elementName);
+   dashEffect('elemental',other,24,false,target);
+   applyDamage(other,player.damage*.55,spec.color,false,'CROSSFADE');
+  }
+ }
+ if(fresh&&player.elementalAftershock&&target.hp>0)applyDamage(target,player.damage*.45,spec.color,false,'ELEMENTAL AFTERSHOCK');
  if(player.fourfoldResonance&&!(relicState().fourfoldCd>0)&&ELEMENTAL_CORE_ELEMENTS.every(({name})=>target.elementalEffects?.[name]>0)){
   relicState().fourfoldCd=1.5;
   relicPulse(target,90,.75*player.fourfoldResonance,'#ff71cd','FOURFOLD RESONANCE');
@@ -730,14 +874,42 @@ function burst(x,y,color,n=8){for(let i=0;i<n;i++){let a=rand(0,Math.PI*2),v=ran
 
 function supernovaBurst(x,y,r,color='#aabaff',boss=false){const palette=boss?['#ffffff','#aabaff','#bd92ff','#72f6ff','#ff79b8','#ffcf8a']:[color,'#ffffff','#72f6ff','#bd92ff'];const count=boss?150:88;for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,heavy=Math.random()<.22,speed=heavy?rand(190,420):rand(65,270),life=heavy?rand(.65,1.35):rand(.35,.95),c=palette[Math.floor(Math.random()*palette.length)],start=rand(0,Math.max(4,r*.72));pushParticle({x:x+Math.cos(a)*start,y:y+Math.sin(a)*start,vx:Math.cos(a)*speed+rand(-24,24),vy:Math.sin(a)*speed+rand(-24,24),life,max:life,color:c,size:heavy?rand(2.5,5.5):rand(1,3.4),drag:.94});}for(let i=0;i<(boss?3:2);i++)ultFx.push({type:'shockwave',x,y,r:Math.max(8,r*.25),maxR:r*(boss?5.5:4),life:.75+i*.16,max:.75+i*.16,color:palette[i%palette.length]});burst(x,y,'#ffffff',boss?35:20);}
 
-function floatDamage(x,y,amount,color,crit=false,tag=''){const value=Math.max(1,Math.round(amount));damageTexts.push({x:x+rand(-5,5),y:y-7,vx:rand(-10,10),vy:crit?-42:-28,life:crit?1.05:.78,max:crit?1.05:.78,text:(crit?'CRIT ':'')+value,color,crit});}
+// Coalesce rapid ticks from the same source on the same target. Keep
+// critical hits, shield absorption and pilot damage in separate lanes.
+function floatDamage(x,y,amount,color,crit=false,tag='',target=null){
+ if(!(amount>0))return;
+ const shield=tag==='SHIELD',prefix=crit?'CRIT ':tag==='-'?'−':'';
+ if(target&&!crit){
+  for(let i=damageTexts.length-1;i>=0;i--){
+   const d=damageTexts[i];
+   if(d.target!==target||d.crit||d.tag!==tag||d.max-d.life>.15)continue;
+   d.amount+=amount;
+   d.text=prefix+Math.max(1,Math.round(d.amount));
+   return;
+  }
+ }
+ const max=crit ? .94 : .72;
+ if(damageTexts.length>=64)damageTexts.shift();
+ damageTexts.push({x:x+(shield?-13:crit?9:0)+rand(-3,3),y:y-(crit?22:shield?16:7),
+  vx:shield?-14:crit?11:rand(-6,6),vy:crit?-47:-30,life:max,max,amount,tag,target,
+  text:prefix+Math.max(1,Math.round(amount)),color,crit});
+}
 
 // Standard hits, companion attacks and burn all respect Survival DEF.
 function enemyDamageFactor(target){
  return survival?1-Math.min(.30,Math.max(0,target.armor||0)/100):1;
 }
 
-function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,projectile=null){if(!target||amount<=0)return 0;const appliesAetherRend=/AETHER|BLACK SUN|SINGULARITY SHARD|EVENTIDE ARRAY/i.test(String(tag||''))||(core?.id==='nova'&&target===blackHole);if(appliesAetherRend){target.aetherRendStacks=Math.min(10,(target.aetherRendStacks||0)+((player?.aetherRendPulseBonus&&/GRAVITY|STASIS|BLACK SUN/i.test(String(tag||'')))?2:1));if(Number.isFinite(target.damage)){if(!Number.isFinite(target.aetherBaseDamage))target.aetherBaseDamage=target.damage;target.damage=target.aetherBaseDamage*(1-target.aetherRendStacks*.05);}}let multiplier=getCompanionDamageAmplification(target,performance.now());const isCompanionDamage=String(tag||'').startsWith('COMPANION ');if(!isCompanionDamage){if((target.echoMarkUntil||0)>performance.now())multiplier*=1.10;if(activeCompanion()?.id==='echo'&&(companionCombatState.signatureTimer||0)>0)multiplier*=1.15;}if((target.aetherRendStacks||0)>0)multiplier*=1+(target.aetherRendStacks||0)*.05;
+function applyRend(target,stacks){
+ target.aetherRendStacks=Math.min(10,(target.aetherRendStacks||0)+stacks);
+ if(Number.isFinite(target.damage)){
+  if(!Number.isFinite(target.aetherBaseDamage))target.aetherBaseDamage=target.damage;
+  target.damage=target.aetherBaseDamage*(1-target.aetherRendStacks*.05);
+ }
+}
+
+function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,projectile=null){if(!target||amount<=0)return 0;const appliesAetherRend=/AETHER|BLACK SUN|SINGULARITY SHARD|EVENTIDE ARRAY/i.test(String(tag||''))||(core?.id==='nova'&&target===blackHole);if(appliesAetherRend)applyRend(target,player?.aetherRendPulseBonus&&/GRAVITY|STASIS|BLACK SUN/i.test(String(tag||''))?2:1);
+ let multiplier=getCompanionDamageAmplification(target,performance.now());const isCompanionDamage=String(tag||'').startsWith('COMPANION ');if(!isCompanionDamage){if((target.echoMarkUntil||0)>performance.now())multiplier*=1.10;if(activeCompanion()?.id==='echo'&&(companionCombatState.signatureTimer||0)>0)multiplier*=1.15;}if((target.aetherRendStacks||0)>0)multiplier*=1+(target.aetherRendStacks||0)*.05;
  if(player?.voidWeaponPassive==='blood-dividend'){
   const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));
   const health=Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp)));
@@ -761,15 +933,37 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   energy=Math.min(100,energy+2*Math.min(3,player.criticalBattery));
   player.batteryCd=.4;
  }
- if(crit&&player.flashStaticRecall&&tag==='LIGHTNING')player.skillCooldown=Math.max(0,player.skillCooldown-.8);
+ if(crit&&player.flashStaticRecall&&tag==='LIGHTNING'){
+  player.skillCooldown=Math.max(0,player.skillCooldown-.8);
+  if(!(relicState().recallCd>0)){
+   const other=nearestRelicTarget(target,160);
+   if(other){
+    relicState().recallCd=.8;
+    addLightningArc(target,other,'chain');
+    dashEffect('flash',other,24);
+    applyDamage(other,player.damage*.55,'#fff399',false,'STATIC RECALL');
+   }
+  }
+ }
  if(player.closeQuarters&&dist(player,target)<=110)multiplier*=1+.12*player.closeQuarters;
- if(player.natureThornWeave&&target.vineBound>0)multiplier*=1.18;
+ if(player.natureThornWeave&&target.vineBound>0){
+  multiplier*=1.18;
+  if(!isCompanionDamage&&!(relicState().thornCd>0)){
+   relicState().thornCd=1;
+   dashEffect('nature',target,68);
+   for(const e of enemies)if(e!==target&&e.hp>0&&dist(e,target)<=68){
+    applyDamage(e,player.damage*.5,'#a2ff90',false,'THORN WEAVE');
+   }
+  }
+ }
  if(player.prismCrossfade&&activeElementCount>=2)multiplier*=1.22;
  if(player.aetherTidalLock&&tag==='AETHER TWIN BEAM'&&target.aetherRendStacks>=5){
   multiplier*=1.25;
-  if(player.skillCooldown>0&&!(relicState().tidalCd>0)){
-   player.skillCooldown=Math.max(0,player.skillCooldown-.5);
+  if(!(relicState().tidalCd>0)){
+   player.skillCooldown=Math.max(0,(player.skillCooldown||0)-.5);
    relicState().tidalCd=1;
+   dashEffect('nova',target,84);
+   for(const e of enemies)if(e!==target&&e.hp>0&&dist(e,target)<=84)applyRend(e,1);
   }
  }
  if(player.stillwaterFocus&&projectile?.type==='ice'){
@@ -781,7 +975,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   // Frost and Stillpoint each grant 12 percentage points per frozen enemy.
   critDamageMultiplier+=frozenCount*(player.voidWeaponPassive==='stillpoint' ? .24 : .12);
  }
- if(crit&&core?.id==='ember'&&(target.burn||0)>0)critDamageMultiplier+=.25+Math.max(1,level)*.01;if(crit&&core?.id==='elemental'&&activeElementCount>0)critDamageMultiplier*=1+.08*Math.min(5,activeElementCount);if(crit&&core?.id==='nova'&&tag==='AETHER')critDamageMultiplier+=player?.novaLaserCritBonus||0;const dealt=amount*multiplier*(crit?critDamageMultiplier:1);let remaining=dealt;if(target===blackHole&&target.isFinalBoss&&!target.hollowSun&&(target.bossPhase||1)===2&&(target.breakStun||0)<=0){target.breakHp=Math.max(0,(target.breakHp??target.breakMaxHp)-amount*(crit?(player?.critDamage??1.8):1));if(target.breakHp<=0){target.breakStun=4.5;target.breakFlash=1.2;target.breakHp=0;target.stunned=4.5;target.stunDamageTaken=1;burst(target.x,target.y,'#ffffff',46);skillFx.push({type:'bossShieldPulse',x:target.x,y:target.y,life:1.1,max:1.1,radius:112,color:'#ffffff'});sfx('ultimate');notify('BREAK STUN · BOSS VULNERABLE');}}const bossBroken=target===blackHole&&target.isFinalBoss&&!target.hollowSun&&(target.bossPhase||1)===2&&(target.breakStun||0)>0;if((target.shieldHp||0)>0&&!bossBroken){const absorbed=Math.min(target.shieldHp,remaining);target.shieldHp-=absorbed;remaining-=absorbed;if(absorbed>0)floatDamage(target.x,target.y,absorbed,'#9f9cff',false,'SHIELD');}const actualHpDamage=Math.max(0,Math.min(Math.max(0,target.hp),remaining));recordCombatMetric('damageDealt',actualHpDamage+Math.max(0,dealt-remaining));if(String(tag).startsWith('COMPANION '))recordCombatMetric('companionDamageDealt',Math.max(0,actualHpDamage+Math.max(0,dealt-remaining)));target.hp-=remaining;
+ if(crit&&core?.id==='ember'&&(target.burn||0)>0)critDamageMultiplier+=.25+Math.max(1,level)*.01;if(crit&&core?.id==='elemental'&&activeElementCount>0)critDamageMultiplier*=1+.08*Math.min(5,activeElementCount);if(crit&&core?.id==='nova'&&tag==='AETHER')critDamageMultiplier+=player?.novaLaserCritBonus||0;const dealt=amount*multiplier*(crit?critDamageMultiplier:1);let remaining=dealt;if(target===blackHole&&target.isFinalBoss&&!target.hollowSun&&(target.bossPhase||1)===2&&(target.breakStun||0)<=0){target.breakHp=Math.max(0,(target.breakHp??target.breakMaxHp)-amount*(crit?(player?.critDamage??1.8):1));if(target.breakHp<=0){target.breakStun=4.5;target.breakFlash=1.2;target.breakHp=0;target.stunned=4.5;target.stunDamageTaken=1;burst(target.x,target.y,'#ffffff',46);skillFx.push({type:'bossShieldPulse',x:target.x,y:target.y,life:1.1,max:1.1,radius:112,color:'#ffffff'});sfx('ultimate');notify('BREAK STUN · BOSS VULNERABLE');}}const bossBroken=target===blackHole&&target.isFinalBoss&&!target.hollowSun&&(target.bossPhase||1)===2&&(target.breakStun||0)>0;if((target.shieldHp||0)>0&&!bossBroken){const absorbed=Math.min(target.shieldHp,remaining);target.shieldHp-=absorbed;remaining-=absorbed;if(absorbed>0)floatDamage(target.x,target.y,absorbed,'#9f9cff',false,'SHIELD',target);}const actualHpDamage=Math.max(0,Math.min(Math.max(0,target.hp),remaining));recordCombatMetric('damageDealt',actualHpDamage+Math.max(0,dealt-remaining));if(String(tag).startsWith('COMPANION '))recordCombatMetric('companionDamageDealt',Math.max(0,actualHpDamage+Math.max(0,dealt-remaining)));target.hp-=remaining;
  if(harvest){
   // Only actual damage to hull or shields counts. Overkill never grants shield.
   const damageDealt=actualHpDamage+Math.max(0,dealt-remaining);
@@ -799,7 +993,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   }
   if(!signatures.hit(player,core?.id,target,tag))combatVisuals.hit(core?.id,target,crit,tag);
  }
- floatDamage(target.x,target.y,dealt,color||core?.color||'#eaf5ff',crit,tag);if(crit)burst(target.x,target.y,color||core?.color||'#fff',5);if(core?.id==='flash'&&player?.flashLinkTimer>0&&!String(tag).startsWith('LINK SHARE')){const group=target.flashLinkGroup||[];for(const linked of enemies){if(linked!==target&&linked.hp>0&&linked.flashLinkedUntil>0&&group.includes(linked.id??linked.flashLinkId)){const share=Math.min(linked.hp,dealt*.42);linked.hp-=share;floatDamage(linked.x,linked.y,share,'#ffe875',false,'LINK SHARE');addLightningArc(target,linked);}}}if(prismDetonation){const rank=Math.max(1,Math.min(5,player?.voidWeaponRank||1));const detonationDamage=player.damage*([1.5,1.75,2,2.25,2.5][rank-1]);const spreadRange=82;const spreadTargets=enemies.filter(nearby=>nearby!==target&&nearby.hp>0&&dist(nearby,target)<=spreadRange);if(coreMedia.signatures){
+ floatDamage(target.x,target.y,remaining,color||core?.color||'#eaf5ff',crit,tag,target);if(crit)burst(target.x,target.y,color||core?.color||'#fff',5);if(core?.id==='flash'&&player?.flashLinkTimer>0&&!String(tag).startsWith('LINK SHARE')){const group=target.flashLinkGroup||[];for(const linked of enemies){if(linked!==target&&linked.hp>0&&linked.flashLinkedUntil>0&&group.includes(linked.id??linked.flashLinkId)){const share=Math.min(linked.hp,dealt*.42);linked.hp-=share;floatDamage(linked.x,linked.y,share,'#ffe875',false,'LINK SHARE',linked);addLightningArc(target,linked);}}}if(prismDetonation){const rank=Math.max(1,Math.min(5,player?.voidWeaponRank||1));const detonationDamage=player.damage*([1.5,1.75,2,2.25,2.5][rank-1]);const spreadRange=82;const spreadTargets=enemies.filter(nearby=>nearby!==target&&nearby.hp>0&&dist(nearby,target)<=spreadRange);if(coreMedia.signatures){
  signatures.emit('elemental',target,46);
  for(let i=0;i<Math.min(6,spreadTargets.length);i++)signatures.emit('elemental',spreadTargets[i],19,target);
 }else skillFx.push({type:'prismDetonation',x:target.x,y:target.y,life:.32,max:.32,radius:spreadRange,color:'#ff71cd',targets:spreadTargets.slice(0,6).map(nearby=>({x:nearby.x,y:nearby.y}))});ultFx.push({type:'shockwave',x:target.x,y:target.y,r:4,maxR:spreadRange,life:.3,max:.3,color:'#ff71cd'});if(target.hp>0)applyDamage(target,detonationDamage,'#ff71cd',false,'PRISMATIC DETONATION');for(const nearby of spreadTargets){for(const effectName of prismEffectNames){if(!(nearby.elementalEffects||{})[effectName])addElementalEffect(nearby,effectName);}burst(nearby.x,nearby.y,'#ff71cd',3);if(!coreMedia.signatures)skillFx.push({type:'prismDetonationHit',x:nearby.x,y:nearby.y,life:.28,max:.28,color:'#ff71cd'});}burst(target.x,target.y,'#fff0ff',8);}return dealt}
@@ -1269,6 +1463,7 @@ function killEnemy(e){
  if(survival){
   if(state==='dead')return;
   creditKill(survival,roomTime,e);
+  if(e.isMiniBoss)saveAt=0;
  }
  if(drill){
   drill.record('attack');
@@ -1286,11 +1481,20 @@ function killEnemy(e){
  }
  onRelicKill(e);
  if(e.burn>0&&player.emberAppetite)restoreHull(2);
- if(e.burn>0&&player.emberBackdraft)player.skillCooldown=Math.max(0,player.skillCooldown-.6);
- if(e.bleedDuration>0&&player.crimsonRedTide)grantVengeanceShield(3);
+ if(e.burn>0&&player.emberBackdraft){
+  player.skillCooldown=Math.max(0,player.skillCooldown-.6);
+  const next=nearestRelicTarget(e,112);
+  if(next){igniteFromRelic(next);dashEffect('ember',next,27,false,e);}
+ }
+ if(e.bleedDuration>0&&player.crimsonRedTide){
+  grantVengeanceShield(3);
+  const next=nearestRelicTarget(e,122);
+  if(next){applyBladeBleed(next,1);dashEffect('vengeance',next,26,false,e);}
+ }
  if(e.frozen>0&&player.frostColdSnap){
-  burst(e.x,e.y,'#8cecff',7);
+  dashEffect('frost',e,90);
   for(const other of enemies)if(other.hp>0&&other!==e&&dist(e,other)<=90){
+   if(other.slow>0)other.frozen=Math.max(other.frozen||0,.8);
    other.slow=Math.max(other.slow||0,1.5);other.iced=true;
   }
  }
@@ -1555,6 +1759,22 @@ function storeSurvival(data){
  return survivalSaved;
 }
 
+// Write the receipt in the same save as the balance. Replaying a checkpoint
+// after a reload or an interrupted save can only pay the difference.
+function bankSurvivalFragments(){
+ const total=survivalFragments(survival);
+ if(!total)return true;
+ const receipt=saveData.lastSurvivalAward;
+ const paid=receipt?.id===survival.rewardId?receipt.total:0;
+ if(total<=paid)return true;
+ saveData.coreCurrency=(saveData.coreCurrency||0)+total-paid;
+ saveData.lastSurvivalAward={id:survival.rewardId,total};
+ if(persist())return true;
+ saveData.coreCurrency-=total-paid;
+ saveData.lastSurvivalAward=receipt;
+ return false;
+}
+
 function saveSurvival(){
  if(!survival||!core||!player||player.hp<=0||state==='dead')return false;
  saveAt=roomTime+12;
@@ -1566,8 +1786,10 @@ function saveSurvival(){
    environmentHazards,hazardSpawnTimer,hazardHitCooldown,companionCombatState,roomCombatStats,
    ultimateCinematic,clock:performance.now()
   });
-  return storeSurvival({...survivalData,checkpoint:{version:1,coreId:core.id,level,time:roomTime,
+  const stored=storeSurvival({...survivalData,checkpoint:{version:1,coreId:core.id,level,time:roomTime,
    score:survivalScore(survival,roomTime),payload}});
+  survivalSaved=stored&&bankSurvivalFragments();
+  return survivalSaved;
  }catch{survivalSaved=false;return false;}
 }
 
@@ -1581,6 +1803,8 @@ function startSurvival(resume=false){
   }catch{showSurvivalMenu('Unable to load this run. Your records are still available.');return;}
  }
  survival=arena?.run||newSurvival();
+ // A checkpoint from before fragment awards gets one stable receipt key.
+ if(!survival.rewardId)survival.rewardId='legacy-'+arena.clock+'-'+arena.roomTime;
  currentWorld=3;
  start(resume);
  if(!arena){
@@ -1625,9 +1849,8 @@ function startSurvival(resume=false){
  // Portal-era runs stopped the event clock after a single encounter.
  // Keep any live objective, purchases and fleet, then restart the rotation.
  if(survival.routed||player.routeFork||player.route){
-  const fresh=newSurvival();
-  survival.deck=fresh.deck;
-  survival.nextEvent=Math.max(fresh.nextEvent,roomTime+7);
+  survival.deck=['shop'];
+  survival.nextEvent=Math.max(firstMarketAt,roomTime+7);
   if(player.routeFork){
    // A saved fork already paid its route bonus, but not the wave reward.
    player.inv=Math.max(player.inv||0,1.25);
@@ -1677,9 +1900,11 @@ function finishSurvival(){
  if(state==='dead')return;
  state='dead';movement.clear(true);sfx('defeat');
  const result={coreId:core.id,time:roomTime,wave:survival.wave,kills,level,
-  score:survivalScore(survival,roomTime),combo:survival.bestCombo,bosses:survival.bosses};
+  score:survivalScore(survival,roomTime),combo:survival.bestCombo,bosses:survival.bosses,fragments:survivalFragments(survival)};
  const record=result.score>survivalData.bestScore;
+ const paid=bankSurvivalFragments();
  storeSurvival(recordSurvival(survivalData,result));
+ survivalSaved=survivalSaved&&paid;
  showSurvivalResult(result,record);
 }
 
@@ -1788,6 +2013,7 @@ function secureEncounter(event){
  const {kind}=event;
  const points={relay:450,cache:200,circuit:400,bounty:500,gauntlet:750,storm:300,ring:350}[kind]+(event.tier??0)*75;
  survival.events++;
+ saveAt=0;
  survival.eventScore+=points;
  survival.notice={text:eventNames[kind]+' · +'+points+' PTS',until:roomTime+2.4};
  addShards(kind==='relay'?45:30);
@@ -1846,6 +2072,7 @@ function advanceSurvivalWave(){
   }
   if(player.repairMatrix)restoreHull(8*Math.min(3,player.repairMatrix));
   addShards(12);
+  saveAt=0;
   spawnTimer=0;
  }
 }
@@ -1911,7 +2138,7 @@ function showSurvivalMenu(error=''){
   </div>
   <div class="endless-rules">
    <p>${icon('attack','⚔')}<span><b>Hold out against the horde.</b> Waves intensify every 30s. The first boss arrives at 45s. Dodge the marked firing lanes.</span></p>
-   <p>${icon('star','✦')}<span>Earn 10 points per second. Chain kills within 4 seconds for up to 2× points. Collect XP for perks and tackle timed events for bonus points.</span></p>
+   <p>${icon('star','✦')}<span>Earn 10 points per second. Chain kills within 4 seconds for up to 2× points. Earn Nexus Fragments for each wave cleared (+1), objective secured (+2) and boss defeated (+5).</span></p>
    <p>${icon('shop','▣')}<span>Combat continues between waves. Enter the gold market ring to buy perks or repairs. Tap an offer or press 1–3. R rerolls unsold perks for free.</span></p>
   </div>
   ${error?'<p role="alert">'+error+'</p>':''}
@@ -1920,7 +2147,7 @@ function showSurvivalMenu(error=''){
    <button id="newSurvival" class="${resume?'':'endless-play'}">${resume?'NEW RUN':'CHOOSE CORE'} →</button>
   </div>
   ${recent.length?`<details class="endless-history"><summary>Recent runs</summary>${recent.map(row=>
-    `<div><b>${cores.find(c=>c.id===row.coreId)?.name||'CORE'}</b><span>${clockText(row.time)}</span><strong>${metricFormat.format(row.score)} PTS</strong></div>`).join('')}</details>`:''}
+    `<div><b>${cores.find(c=>c.id===row.coreId)?.name||'CORE'}</b><span>${clockText(row.time)}${row.fragments!=null?" · "+row.fragments+" fragments":""}</span><strong>${metricFormat.format(row.score)} PTS</strong></div>`).join('')}</details>`:''}
   <div class="endless-note">${survivalSaved?'Separate save in this browser · Campaign progress stays intact':'Browser storage unavailable · Progress may not persist'}</div>`,showMainMenu);
  if(resume)$('resumeSurvival').onclick=()=>startSurvival(true);
  $('newSurvival').onclick=()=>{
@@ -1931,7 +2158,7 @@ function showSurvivalMenu(error=''){
 
 function pauseSurvival(){
  returnBuildPanelHome();
- const summary='WAVE '+survival.wave+' · '+clockText(roomTime)+' · '+metricFormat.format(survivalScore(survival,roomTime))+' PTS';
+ const summary='WAVE '+survival.wave+' · '+clockText(roomTime)+' · '+metricFormat.format(survivalScore(survival,roomTime))+' PTS · '+survivalFragments(survival)+' NEXUS FRAGMENTS';
  showModal('SURVIVAL PAUSED',summary,'',[
   {glyph:menuIcon('play'),title:'RESUME RUN',action:resumeGame},
   {glyph:'◈',title:'ORBITAL BUILD',action:showOrbitalBuild},
@@ -1955,6 +2182,7 @@ function showSurvivalResult(result,record){
    ${[['Time',clockText(time)],['Wave',wave],['Kills',kills],['Best chain',combo],['Bosses',bosses],['Level',level]]
     .map(([label,value])=>`<div>${label}<b>${value}</b></div>`).join('')}
   </div>
+  <div class="survival-payout">${icon('fragments','✦')} +${result.fragments} NEXUS FRAGMENTS</div>
   <div class="endless-note">${core.name} · ${Math.floor(time)*10} time + ${survival.killScore} combat + ${survival.eventScore} events</div>
   <div class="endless-actions"><button id="retrySurvival" class="endless-play">PLAY AGAIN</button><button id="leaveSurvival">RECORDS</button></div>
   ${survivalSaved?'':'<p role="alert">Result saved in memory only. Browser storage is unavailable.</p>'}`,leaveSurvival);
@@ -3235,7 +3463,7 @@ function perkAvailable({title}){
 }
 
 function randomPerks(options,count=3){
- return drawPerks(options.filter(perkAvailable),count);
+ return drawPerks(options.filter(perkAvailable),count,Math.random,equippedExclusives());
 }
 
 function makeRunPerk(p){
@@ -3322,7 +3550,7 @@ function showLevelUp(){
  if(levelUpsPending<=0||state!=='playing')return;
  sfx('level');state='levelup';
  const picks=randomPerks(levelPerks(),3);
- if(!picks.length){levelUpsPending--;notify('ALL PERKS MAXED · LEVEL BONUS RETAINED');if(levelUpsPending>0){state='playing';if(coreEvolutionQueue.length)showCoreEvolution();else showLevelUp()}else if(coreEvolutionQueue.length){state='playing';showCoreEvolution()}else{hideModal();last=performance.now();if(pendingWorldComplete){pendingWorldComplete=false;completeWorld()}else if(pendingPortalReveal){continueAfterRoomClear()}else state='playing'}return}showModal('LEVEL '+level,'CHOOSE AN UPGRADE','',picks.map(o=>({title:o.title,glyph:o.glyph,color:o.color,desc:o.desc,rarity:o.rarity,action:()=>{grantPerk(build,o);levelUpsPending--;updateUI();if(levelUpsPending>0){state='playing';if(coreEvolutionQueue.length)showCoreEvolution();else showLevelUp()}else if(coreEvolutionQueue.length){state='playing';showCoreEvolution()}else{hideModal();last=performance.now();if(pendingWorldComplete){pendingWorldComplete=false;completeWorld()}else if(pendingPortalReveal){pendingPortalReveal=false;showPortals()}else state='playing'}}})));}
+ if(!picks.length){levelUpsPending--;notify('ALL PERKS MAXED · LEVEL BONUS RETAINED');if(levelUpsPending>0){state='playing';if(coreEvolutionQueue.length)showCoreEvolution();else showLevelUp()}else if(coreEvolutionQueue.length){state='playing';showCoreEvolution()}else{hideModal();last=performance.now();if(pendingWorldComplete){pendingWorldComplete=false;completeWorld()}else if(pendingPortalReveal){continueAfterRoomClear()}else state='playing'}return}showModal('LEVEL '+level,'CHOOSE AN UPGRADE',dashBuildMarkup(),picks.map(o=>({title:o.title,glyph:o.glyph,color:o.color,desc:o.desc,rarity:o.rarity,action:()=>{grantPerk(build,o);levelUpsPending--;updateUI();if(levelUpsPending>0){state='playing';if(coreEvolutionQueue.length)showCoreEvolution();else showLevelUp()}else if(coreEvolutionQueue.length){state='playing';showCoreEvolution()}else{hideModal();last=performance.now();if(pendingWorldComplete){pendingWorldComplete=false;completeWorld()}else if(pendingPortalReveal){pendingPortalReveal=false;showPortals()}else state='playing'}}})));}
 
 function cooldownFactor(){return 1-.10*Math.min(3,player?.cooldownReduction||0)}
 
@@ -3330,7 +3558,29 @@ function dashChargeCapacity(){return 1+Math.min(1,player?.extraDashChargeRank||0
 
 function dashCooldownDuration(){return Math.max(1.4,3.5-Math.min(3,player?.dashPower||0)*.55)*cooldownFactor()}
 
-function performDash(){if(!trainingAction("dash")||state!=='playing'||!player||(player.dashCharges||0)<=0)return;drill?.record('dash');sfx('dash');const ox=player.x,oy=player.y;const {headingX:dx,headingY:dy}=movement;dashTrails.push({x:ox,y:oy,dx,dy,life:.26,max:.26,active:true,color:core?.id==='elemental'?rainbowCoreColor(rand(0,180)):(core?.color||'#72f6ff'),phase:rand(0,Math.PI*2)});if(dashTrails.length>8)dashTrails.shift();dash=.17;if(dashCooldown<=0)dashCooldown=dashCooldownDuration();player.dashCharges=Math.max(0,(player.dashCharges||0)-1);if((player.phaseMomentumRank||0)>0)player.dashMomentumTimer=2.5;if(player.phaseBattery)addEnergy(4*player.phaseBattery);player.inv=Math.max(player.inv,.25);player.x=Math.max(12,Math.min(W-12,player.x+dx*86));player.y=Math.max(12,Math.min(H-12,player.y+dy*86));onRelicDash(ox,oy);}
+function performDash(){
+ if(!trainingAction('dash')||state!=='playing'||!player||(player.dashCharges||0)<=0)return;
+ drill?.record('dash');
+ sfx('dash');
+ const ox=player.x,oy=player.y;
+ const {headingX:dx,headingY:dy}=movement;
+ const color=core?.id==='elemental'?rainbowCoreColor(rand(0,180)):(core?.color||'#72f6ff');
+ dashTrails.push({x:ox,y:oy,dx,dy,life:.26,max:.26,active:true,color,phase:rand(0,Math.PI*2)});
+ if(dashTrails.length>8)dashTrails.shift();
+ dash=.17;
+ if(dashCooldown<=0)dashCooldown=dashCooldownDuration();
+ player.dashCharges=Math.max(0,player.dashCharges-1);
+ if(player.phaseMomentumRank>0)player.dashMomentumTimer=2.5;
+ if(player.phaseBattery)addEnergy(4*player.phaseBattery);
+ player.inv=Math.max(player.inv,.25);
+ player.x=Math.max(12,Math.min(W-12,player.x+dx*86));
+ player.y=Math.max(12,Math.min(H-12,player.y+dy*86));
+ if(!drill){
+  interceptShots(ox,oy);
+  castDashForm();
+ }
+ onRelicDash(ox,oy);
+}
 
 function newPlayer(){return{x:W/2,y:H/2,r:8,hp:100,maxHp:100,speed:190,damage:BASE_ATK,fireRate:1,shotSpeed:400,shots:1,inv:0,element:null,core:null,dashPower:0,magnet:55,ultHaste:0,critChance:.12,critDamage:1.8,armor:0,evoTier:0,pierce:0,orbitals:0,orbitalStates:[],lifeSiphon:0,shardBonus:0,energyOnKill:0,pulseAura:0,pulseTimer:0,extraDashChargeRank:0,dashCharges:1,afterglowCapacitor:0,salvageDividend:0,lastStand:0,phaseMomentumRank:0,dashMomentumTimer:0,repairMatrix:0,criticalBattery:0,singularityHunter:0,aegisCircuit:0,overclockRelay:0,lightField:0,lightFieldTimer:0,cooldownReduction:0,skillLevel:0,emberSkillRelic:0,frostSkillRelic:0,novaSkillRelic:0,remielleSkillRelic:0,skillCooldown:0,skillActive:0,skillRingTick:0,skillShield:0,skillShieldHp:0,skillShieldMax:0,frostFieldTick:0,frostStormTimer:0,frostStormTick:0,sideCannons:0,autoMissiles:0,autoMissileTimer:4,voidflares:0,maxVoidflares:3,luminizeMult:1,prismatic:false,phaseFlowBonus:0,phaseFlowTick:0,phaseFlowAttackCount:0,phaseFlowCadence:0,phaseFlowDuration:0,phaseFlowPower:0,phaseFlowExtraStrikes:0,elementalEmpowerTimer:0,elementalDamageMult:1,elementalUltMult:1,elementalCooldownBonus:0,elementalSignature:false,elementalCubeSizeBonus:0,elementalCubeOverload:0,elementalChainBonus:0,elementalChainPower:1,elementalChainReaction:0,elementalFrostBonus:0,elementalFrostLattice:0,elementalMissileBonus:0,elementalMissilePower:1,elementalVerdantSwarm:0,elementalBurnPower:1,elementalBurningConstellation:0,bloodlettingTimer:0,bloodlettingMaxHpPenalty:0,vengeanceUltTimer:0,vengeanceShieldCap:0,vengeanceShieldHp:0,vengeanceShieldDuration:0,natureDrones:[],natureDroneCharges:2,natureDroneCap:2,natureDroneChargeTimer:0,natureOverdrive:0,natureAttackTimer:0,flashLinkTimer:0,flashFieldTimer:0,flashFieldTick:0,flashLinkTargets:[]}}
 
@@ -3671,6 +3921,18 @@ function renderDeck(heading,content=''){
  return pane;
 }
 
+function dashBuildMarkup(){
+ const form=dashForms[core.id];
+ if(!form)return '';
+ const count=equippedExclusives().size;
+ const tier=count>=3?'ENHANCED':count?'ACTIVE':'LOCKED';
+ return `<span class="dash-build" style="--dash-ink:${form.color}">
+  <strong>${form.name} · DASH</strong><b>${tier} · ${Math.min(count,3)}/3 DISTINCT EXCLUSIVES</b>
+  <span class="${count?'earned':''}"><i>1</i> ${form.base}</span>
+  <span class="${count>=3?'earned':''}"><i>3</i> ${form.boost}</span>
+ </span>`;
+}
+
 function showModal(eyebrow,title,desc,choices){
  dismissTooltips();
  $('overlay').classList.remove('hidden','closing');
@@ -3684,11 +3946,13 @@ function showModal(eyebrow,title,desc,choices){
    const rare=PERK_RARITY[String(item.title||'').trim().toUpperCase()]==='rare';
    const symbol=item.evolution?evolutionIcon(item.evolution.core,item.evolution.level/5-1,item.glyph):perkIcon(item.glyph||'✦',item.title);
    const limit=upgrade&&!item.evolution?PERK_MAX_RANK[item.title]:0;
+   const unique=limit&&perkOwner(item.title)===core?.id;
+   const tag=unique?'<em class="exclusive-tag">'+(perkRank(item.title)?'RANK UP':'EXCLUSIVE')+'</em>':'';
    const nextRank=limit>1?' · '+Math.min(limit,perkRank(item.title)+1)+'/'+limit:'';
    const detail=String(item.desc||'').replace(/^RARE ·\s*/,'').replace(/\bhull\b/gi,'HP').replace(/\barmor\b/gi,'DEF');
    return `<button class="choice ${rare?'rare-choice':''}" data-i="${i}" ${numbered?'aria-keyshortcuts="'+(i+1)+'"':''}>
     <span class="orb" style="color:${item.color||'#72f6ff'}">${symbol}</span>
-    <span class="choice-copy"><b>${item.title}${nextRank}${rare?'<em class="rare-tag">RARE</em>':''}</b>${detail?'<small>'+detail+'</small>':''}</span>
+    <span class="choice-copy"><b>${item.title}${nextRank}${tag}${rare?'<em class="rare-tag">RARE</em>':''}</b>${detail?'<small>'+detail+'</small>':''}</span>
     ${numbered?'<kbd>'+(i+1)+'</kbd>':''}</button>`;
   }).join('')+'</div>');
  m.querySelectorAll('[data-i]').forEach((b,i)=>b.onclick=()=>{sfx('ui');choices[i].action()});
@@ -4012,8 +4276,9 @@ function showPerkCodex(){
  const card=(p)=>{const rare=PERK_RARITY[String(p[0]||'').trim().toUpperCase()]==='rare';return `<article class="codex-entry ${rare?'codex-featured':''}"><b>${perkIcon(p[1],p[0])} ${p[0]}${rare?'<span class="codex-rarity">RARE</span>':''}</b><small>${String(p[2]||'').replace(/^RARE ·\s*/,'')}</small></article>`;};
  const jumps=cores.map(c=>`<button type="button" data-codex-jump="${c.id}">${c.name.replace(/ CORE$/,'')}</button>`).join('');
  const sections=[general,...groups].map(g=>{
-  const items=g.items;
-  return items.length?`<section id="codex-section-${g.key}" class="codex-section" style="--codex-accent:${g.accent}"><div class="codex-section-head"><h3>${g.title}</h3><p>${g.sub}</p><span>${items.length} ENTRIES</span></div><div class="codex-list">${items.map(card).join('')}</div></section>`:''}).join('');
+  const items=g.items,form=dashForms[g.key];
+  const dash=form?`<div class="dash-codex"><strong>${form.name} · DASH</strong> 1 exclusive · ${form.base} 3 distinct exclusives · ${form.boost}</div>`:'';
+  return items.length?`<section id="codex-section-${g.key}" class="codex-section" style="--codex-accent:${g.accent}"><div class="codex-section-head"><h3>${g.title}</h3><p>${g.sub}</p><span>${items.length} ENTRIES</span></div>${dash}<div class="codex-list">${items.map(card).join('')}</div></section>`:''}).join('');
 $('overlay').classList.remove('hidden','closing');$('modal').className='modal codex-modal';$('modal').innerHTML=`<div class="eyebrow">UPGRADES</div><h2>PERK CODEX</h2><div class="codex-feature-key"><span>✦ RARE PERKS</span><span class="codex-jump-links">${jumps}</span></div><div class="codex-sections">${sections}</div>`;$('modal').querySelectorAll('[data-codex-jump]').forEach(btn=>btn.onclick=()=>{const target=$('codex-section-'+btn.dataset.codexJump);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});});addUnifiedCodexTabs('perks');}
 
 function beginSelectedWorld(idx){
@@ -4444,9 +4709,9 @@ function perkRankMarkup(){
   ...active.map(([name,rank,glyph,desc])=>({name,rank,glyph,desc,acquired:false})),
   ...extras.map(({name,rank,glyph,desc})=>({name,rank,glyph,desc,acquired:rank==='✓'}))
  ];
- if(!displayRows.length)return '<div class="upgrade" style="color:#72819e">No perks acquired yet.</div>';
+ if(!displayRows.length)return dashBuildMarkup()+'<div class="upgrade" style="color:#72819e">No perks acquired yet.</div>';
  const colorFor=name=>/NATURE|WORLDTREE|EVERGREEN|SYMBIOSIS|ROOT NETWORK|PREDATOR BLOOM|SEEDLING/i.test(name)?'#70e58a':/FLASH|LIGHTNING|STORM CIRCUIT|LIVE WIRE|THUNDER GOD|STATIC OVERLOAD|NERVOUS SYSTEM|CAPACITOR CASCADE/i.test(name)?'#ffe875':/EMBER|PYRE|CINDER|INFERNAL CONFLUX/i.test(name)?'#ff9b68':/FROST|CRYSTAL|AEGIS|SHATTER/i.test(name)?'#8cecff':/AURALIS|PRISM FLIGHT|DAYBREAK CHORUS|LUMINOUS WINGS/i.test(name)?'#ff9ed8':/NOVA|SUPERNOVA|PRISMATIC OVERDRIVE/i.test(name)?'#c29aff':'#ffe38a';
- return '<div class="perk-icon-grid">'+displayRows.map(({name,rank,glyph,desc,acquired})=>{
+ return dashBuildMarkup()+'<div class="perk-icon-grid">'+displayRows.map(({name,rank,glyph,desc,acquired})=>{
   const color=colorFor(name);
   const rankLabel=acquired?'Acquired this run':('rank '+rank);
   const safeName=String(name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -5217,6 +5482,17 @@ if(enemyShots.length){
  ctx.save();
  ctx.imageSmoothingEnabled=false;
  for(const b of enemyShots){
+  if(b.life<=0)continue;
+  if(incomingShot(b,player)){
+   const r=Math.ceil(b.r)+3,x=Math.round(b.x),y=Math.round(b.y);
+   ctx.fillStyle='#210c24';
+   ctx.fillRect(x-r-1,y-r-1,2*r+2,2*r+2);
+   ctx.fillStyle='#ffdb9a';
+   for(const side of [-1,1]){
+    ctx.fillRect(x-2,y+side*r-1,4,2);
+    ctx.fillRect(x+side*r-1,y-2,2,4);
+   }
+  }
   if(b.titan){
    drawTitanShot(ctx,b,combatVisuals);
    continue;
@@ -5238,7 +5514,9 @@ if(enemyShots.length){
  }
  ctx.restore();
 }
-drawParticleBatches(ctx,particles);for(const fx of skillFx){if(fx.type==='natureHeal'||fx.type==='aetherShockwave'){
+drawParticleBatches(ctx,particles);for(const fx of skillFx){
+ if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches);continue;}
+ if(fx.type==='natureHeal'||fx.type==='aetherShockwave'){
  const u=1-fx.life/fx.max;
  ctx.save();
  ctx.strokeStyle=fx.color;
@@ -6168,7 +6446,7 @@ function renderAbilities(){
  const cooldown=dashCooldown>0?Math.max(.1,dashCooldown).toFixed(1)+'s':'';
  const dashReady=setAbilityMeter(hud.dashHud,'dash',charges>0,charges>=cap?1:1-dashCooldown/dashCooldownDuration());
  setHudText(hud.dashStatus,!trainingAction('dash')?'—':(cap>1?pips+' ':'')+(dashReady&&charges>=cap?'READY':cooldown||'WAIT'));
- setHudTitle(hud.dashHud,`Dash along your last movement direction · SPACE · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
+ setHudTitle(hud.dashHud,`Dash through hostile shots to clear them and gain 4 Energy once per dash · SPACE · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
 
  if(core?.id==='nature'){
   const count=player.natureDroneCharges||0,max=Math.min(2,player.natureDroneCap||2);
@@ -6534,7 +6812,25 @@ else if(e.role==='warden'){e.x+=ex/el*e.speed*moveFactor*dt;e.y+=ey/el*e.speed*m
 else{const flank=e.role==='hunter'?Math.sin(roomTime*3+(e.x+camera.x+e.y+camera.y)*.02)*24:0;e.x+=((ex/el)*e.speed*moveFactor-(ey/el)*flank*.45)*dt;e.y+=((ey/el)*e.speed*moveFactor+(ex/el)*flank*.45)*dt;}
 if(['defense','escort'].includes(roomType)&&defenseShip&&dist(e,defenseShip)<e.r+defenseShip.r){defenseShip.hp=Math.max(0,defenseShip.hp-(e.damage||18)*.42*dt*(challengeModifier?.enemyDamage||1));if(defenseShip.hp<=0){failDefense();return;}}if(dist(e,player)<e.r+player.r+2)enemyContactDamage(e)}}
 resolveDefeatedEnemies();if(['horde','ambush'].includes(roomType)&&roomObjective.kills>=roomObjective.target){completeObjectiveRoom();return}
-for(let b of enemyShots){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;let droneHit=false;if(core?.id==='nature'){for(const d of natureDrones){if(d.hp>0&&dist(b,d)<b.r+9){d.hp=Math.max(0,d.hp-(b.damage??10));burst(d.x,d.y,'#ff9d83',3);b.life=0;droneHit=true;break;}}}if(!droneHit&&dist(b,player)<b.r+player.r){damagePlayer((b.damage??(12*(1+room*.02+(level-1)*.025)))*(challengeModifier?.enemyDamage||1));b.life=0}if(['defense','escort'].includes(roomType)&&defenseShip&&dist(b,defenseShip)<b.r+defenseShip.r){defenseShip.hp=Math.max(0,defenseShip.hp-5);b.life=0;if(defenseShip.hp<=0){failDefense();return}}let dd=dist(b,bh);if(!bh.inactive&&dd<bh.r+b.r)b.life=0}enemyShots=enemyShots.filter(b=>b.life>0&&b.x>-20&&b.x<W+20&&b.y>-20&&b.y<H+20);
+const convoy=(roomType==='defense'||roomType==='escort')?defenseShip:null;
+for(const b of enemyShots){
+ if(b.life<=0)continue;
+ const step=Math.min(dt,b.life);
+ const hit=shotContact(b,step,player,core?.id==='nature'?natureDrones:null,convoy,bh);
+ b.x+=b.vx*step;b.y+=b.vy*step;b.life-=dt;
+ if(!hit)continue;
+ b.life=0;
+ if(hit===player){
+  damagePlayer((b.damage??(12*(1+room*.02+(level-1)*.025)))*(challengeModifier?.enemyDamage||1));
+ }else if(hit===convoy){
+  convoy.hp=Math.max(0,convoy.hp-5);
+  if(convoy.hp<=0){failDefense();return;}
+ }else if(hit!==bh){
+  hit.hp=Math.max(0,hit.hp-(b.damage??10));
+  burst(hit.x,hit.y,'#ff9d83',3);
+ }
+}
+enemyShots=enemyShots.filter(b=>b.life>0&&b.x>-20&&b.x<W+20&&b.y>-20&&b.y<H+20);
 if(bh.hp<=0&&state==='playing'&&!enemies.some(e=>e.isMiniBoss&&e.hp>0)){bh.hp=0;beginCoreCollapse()}for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}compactEffectsByLife(particles);updateUI()}
 
 let lastPaint=-Infinity,paintedState,paintedPreview;
@@ -6592,7 +6888,10 @@ function frame(t){
 // RUNTIME MODULE
 // Source fragment consumed by scripts/build.js. Do not import directly.
 
-function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(saveData))}catch(e){}}
+function persist(){
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(saveData));return true;}
+ catch{return false;}
+}
 
 function applyUiScale(value=saveData.uiScale){
  const preference=Math.max(.8,Math.min(1.5,Number(value)||1));

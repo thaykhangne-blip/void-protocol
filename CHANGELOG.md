@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Combat and core builds
+
+- Dash through enemy shots to clear them and gain 4 Energy once per dash. Gold brackets warn when a shot is about to hit. Rapid damage ticks now share a number and shield loss appears separately.
+- Your first core-exclusive perk unlocks a special dash. Three different exclusives enhance it. Check your next milestone on the level-up screen or open Orbital Build.
+- Backdraft, Cold Snap, Static Recall, Thorn Weave, Crossfade, Red Tide, First Light and Tidal Lock now spread attacks or status effects to other enemies.
+- Survival awards permanent Nexus Fragments. Earn 1 per wave cleared, 2 per objective secured and 5 per boss defeated. Pause to check your earnings.
+
 ## v0.7.3 — 2026-12-30 — Continuous Survival
 
 - Survival waves now flow straight into the next wave. Timed objectives, hazards and bosses continue during combat. Meteor Hunt joins the rotation from wave 7.

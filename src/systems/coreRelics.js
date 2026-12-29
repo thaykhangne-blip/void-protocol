@@ -195,3 +195,129 @@ function echoLumox(origin){
  burst(target.x,target.y,'#ffb5e2',6);
  applyDamage(target,player.damage*.35*player.coreResonance,'#ffc3eb',false,'LUMOX ECHO');
 }
+
+// Build labels are shared by level-ups, stations, field markets and saves.
+// A rank-up improves the original perk but never counts as a second perk.
+function equippedExclusives(){
+ const names=new Set();
+ for(const label of build){
+  const key=normalizeRelicLabel(label);
+  if(PERK_MAX_RANK[key]&&perkOwner(key)===core.id)names.add(key);
+ }
+ return names;
+}
+
+function dashEffect(id,target,radius,boost=false,origin=null){
+ const life=boost ? .46 : .34;
+ skillFx.push({type:'dashEffect',id,x:target.x,y:target.y,life,max:life,radius,boost,
+  color:dashForms[id]?.color||'#ffdf92',dx:origin?origin.x-target.x:0,dy:origin?origin.y-target.y:0});
+}
+
+function interceptShots(x,y){
+ let count=0;
+ for(const shot of enemyShots){
+  if(shot.life<=0||pointSegmentDistance(shot.x,shot.y,x,y,player.x,player.y)>shot.r+player.r)continue;
+  shot.life=0;
+  if(++count<=4)dashEffect('guard',shot,19);
+ }
+ if(count){
+  addEnergy(4);
+  sfx('shield');
+ }
+}
+
+function castDashForm(){
+ const owned=equippedExclusives(),id=core.id,form=dashForms[id];
+ if(!form||!owned.size)return;
+ const boost=owned.size>=3;
+ const pool=enemies.filter(e=>e.hp>0&&!e.inactive);
+ if(blackHole&&!blackHole.inactive&&blackHole.hp>0)pool.push(blackHole);
+ const near=pool.filter(e=>dist(e,player)<=form.radius).sort((a,b)=>dist(player,a)-dist(player,b));
+ const strike=(e,power)=>applyDamage(e,player.damage*power,form.color,false,form.name);
+ const link=e=>dashEffect(id,e,22,boost,player);
+ dashEffect(id,player,Math.min(form.radius,76),boost);
+ switch(id){
+  case 'ember':
+   for(const e of near.slice(0,3)){
+    if(e.hp<=0)continue;
+    const lit=e.burn>0;
+    igniteFromRelic(e);link(e);
+    if(boost&&lit)relicPulse(e,60,.55,form.color,'FIREBRAND');
+   }
+   break;
+  case 'frost':
+   for(const e of near){
+    const chilled=e.slow>0||e.frostStacks>0||e.frozen>0;
+    e.slow=Math.max(e.slow||0,1.6);
+    e.iced=true;
+    e.frostStacks=(e.frostStacks||0)+2;
+    if(e.frostStacks>=5||(boost&&chilled)){
+     e.frozen=Math.max(e.frozen||0,1.2);
+     e.frostStacks=0;
+     if(boost&&player.rimePlating)relicState().rime=true;
+    }
+   }
+   break;
+  case 'flash':{
+   let from=player;
+   for(let i=0;i<(boost?4:2);i++){
+    const next=pool.filter(e=>e.hp>0&&dist(e,from)<=form.radius).sort((a,b)=>dist(from,a)-dist(from,b))[0];
+    if(!next)break;
+    pool.splice(pool.indexOf(next),1);
+    addLightningArc(from,next,'shock');
+    strike(next,.65);
+    if(boost&&next!==blackHole)next.stunned=Math.max(next.stunned||0,.5);
+    from=next;
+   }
+   break;
+  }
+  case 'nature':
+   for(const e of near.slice(0,2)){
+    e.vineBound=Math.max(e.vineBound||0,2);link(e);
+    if(boost){
+     if(e!==blackHole)e.rooted=Math.max(e.rooted||0,2);
+     for(const d of natureDrones)if(d.hp>0)d.hp=Math.min(d.maxHp,d.hp+.1*d.maxHp);
+    }
+   }
+   break;
+  case 'elemental':{
+   const target=near[0];
+   if(!target)break;
+   // Prefer missing marks, then refresh the oldest. Don't fire a duplicate
+   // when all four elements are already active.
+   const time=spec=>target.elementalEffects?.[spec.name]||0;
+   const order=[...ELEMENTAL_CORE_ELEMENTS].sort((a,b)=>time(a)-time(b));
+   link(target);
+   for(const spec of order.slice(0,boost?2:1)){
+    applyElementalStrike(target,spec.name,player.damage*.6,false,'SPLIT SPECTRUM');
+   }
+   break;
+  }
+  case 'vengeance':{
+   let bleeding=0;
+   for(const e of near){
+    if(e.bleedDuration>0)bleeding++;
+    applyBladeBleed(e,1);strike(e,.5);
+   }
+   if(boost&&bleeding)grantVengeanceShield(4*Math.min(3,bleeding));
+   break;
+  }
+  case 'remielle':
+   for(const e of near.slice(0,boost?3:2)){
+    if(e.hp<=0)continue;
+    link(e);applyLumineBuildup(e,boost?2:1);
+   }
+   break;
+  case 'nova':
+   for(const e of near){
+    if(e!==blackHole&&!e.isBoss&&!e.isMiniBoss&&!e.telegraph&&!e.chargeTime&&!e.chargeWindup&&!e.rooted&&!e.frozen&&!e.vineBound&&roomType!=='lockdown'){
+     const distance=dist(e,player);
+     const pull=Math.min(36,Math.max(0,distance-player.r-e.r-15))/Math.max(1,distance);
+     e.x+=(player.x-e.x)*pull;e.y+=(player.y-e.y)*pull;
+    }
+    if(boost&&e!==blackHole)e.slow=Math.max(e.slow||0,1.5);
+    applyRend(e,boost?2:1);
+   }
+   break;
+ }
+}

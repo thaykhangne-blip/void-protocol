@@ -21,6 +21,18 @@ function renderDeck(heading,content=''){
  return pane;
 }
 
+function dashBuildMarkup(){
+ const form=dashForms[core.id];
+ if(!form)return '';
+ const count=equippedExclusives().size;
+ const tier=count>=3?'ENHANCED':count?'ACTIVE':'LOCKED';
+ return `<span class="dash-build" style="--dash-ink:${form.color}">
+  <strong>${form.name} · DASH</strong><b>${tier} · ${Math.min(count,3)}/3 DISTINCT EXCLUSIVES</b>
+  <span class="${count?'earned':''}"><i>1</i> ${form.base}</span>
+  <span class="${count>=3?'earned':''}"><i>3</i> ${form.boost}</span>
+ </span>`;
+}
+
 function showModal(eyebrow,title,desc,choices){
  dismissTooltips();
  $('overlay').classList.remove('hidden','closing');
@@ -34,11 +46,13 @@ function showModal(eyebrow,title,desc,choices){
    const rare=PERK_RARITY[String(item.title||'').trim().toUpperCase()]==='rare';
    const symbol=item.evolution?evolutionIcon(item.evolution.core,item.evolution.level/5-1,item.glyph):perkIcon(item.glyph||'✦',item.title);
    const limit=upgrade&&!item.evolution?PERK_MAX_RANK[item.title]:0;
+   const unique=limit&&perkOwner(item.title)===core?.id;
+   const tag=unique?'<em class="exclusive-tag">'+(perkRank(item.title)?'RANK UP':'EXCLUSIVE')+'</em>':'';
    const nextRank=limit>1?' · '+Math.min(limit,perkRank(item.title)+1)+'/'+limit:'';
    const detail=String(item.desc||'').replace(/^RARE ·\s*/,'').replace(/\bhull\b/gi,'HP').replace(/\barmor\b/gi,'DEF');
    return `<button class="choice ${rare?'rare-choice':''}" data-i="${i}" ${numbered?'aria-keyshortcuts="'+(i+1)+'"':''}>
     <span class="orb" style="color:${item.color||'#72f6ff'}">${symbol}</span>
-    <span class="choice-copy"><b>${item.title}${nextRank}${rare?'<em class="rare-tag">RARE</em>':''}</b>${detail?'<small>'+detail+'</small>':''}</span>
+    <span class="choice-copy"><b>${item.title}${nextRank}${tag}${rare?'<em class="rare-tag">RARE</em>':''}</b>${detail?'<small>'+detail+'</small>':''}</span>
     ${numbered?'<kbd>'+(i+1)+'</kbd>':''}</button>`;
   }).join('')+'</div>');
  m.querySelectorAll('[data-i]').forEach((b,i)=>b.onclick=()=>{sfx('ui');choices[i].action()});
@@ -362,8 +376,9 @@ function showPerkCodex(){
  const card=(p)=>{const rare=PERK_RARITY[String(p[0]||'').trim().toUpperCase()]==='rare';return `<article class="codex-entry ${rare?'codex-featured':''}"><b>${perkIcon(p[1],p[0])} ${p[0]}${rare?'<span class="codex-rarity">RARE</span>':''}</b><small>${String(p[2]||'').replace(/^RARE ·\s*/,'')}</small></article>`;};
  const jumps=cores.map(c=>`<button type="button" data-codex-jump="${c.id}">${c.name.replace(/ CORE$/,'')}</button>`).join('');
  const sections=[general,...groups].map(g=>{
-  const items=g.items;
-  return items.length?`<section id="codex-section-${g.key}" class="codex-section" style="--codex-accent:${g.accent}"><div class="codex-section-head"><h3>${g.title}</h3><p>${g.sub}</p><span>${items.length} ENTRIES</span></div><div class="codex-list">${items.map(card).join('')}</div></section>`:''}).join('');
+  const items=g.items,form=dashForms[g.key];
+  const dash=form?`<div class="dash-codex"><strong>${form.name} · DASH</strong> 1 exclusive · ${form.base} 3 distinct exclusives · ${form.boost}</div>`:'';
+  return items.length?`<section id="codex-section-${g.key}" class="codex-section" style="--codex-accent:${g.accent}"><div class="codex-section-head"><h3>${g.title}</h3><p>${g.sub}</p><span>${items.length} ENTRIES</span></div>${dash}<div class="codex-list">${items.map(card).join('')}</div></section>`:''}).join('');
 $('overlay').classList.remove('hidden','closing');$('modal').className='modal codex-modal';$('modal').innerHTML=`<div class="eyebrow">UPGRADES</div><h2>PERK CODEX</h2><div class="codex-feature-key"><span>✦ RARE PERKS</span><span class="codex-jump-links">${jumps}</span></div><div class="codex-sections">${sections}</div>`;$('modal').querySelectorAll('[data-codex-jump]').forEach(btn=>btn.onclick=()=>{const target=$('codex-section-'+btn.dataset.codexJump);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});});addUnifiedCodexTabs('perks');}
 
 function beginSelectedWorld(idx){
@@ -794,9 +809,9 @@ function perkRankMarkup(){
   ...active.map(([name,rank,glyph,desc])=>({name,rank,glyph,desc,acquired:false})),
   ...extras.map(({name,rank,glyph,desc})=>({name,rank,glyph,desc,acquired:rank==='✓'}))
  ];
- if(!displayRows.length)return '<div class="upgrade" style="color:#72819e">No perks acquired yet.</div>';
+ if(!displayRows.length)return dashBuildMarkup()+'<div class="upgrade" style="color:#72819e">No perks acquired yet.</div>';
  const colorFor=name=>/NATURE|WORLDTREE|EVERGREEN|SYMBIOSIS|ROOT NETWORK|PREDATOR BLOOM|SEEDLING/i.test(name)?'#70e58a':/FLASH|LIGHTNING|STORM CIRCUIT|LIVE WIRE|THUNDER GOD|STATIC OVERLOAD|NERVOUS SYSTEM|CAPACITOR CASCADE/i.test(name)?'#ffe875':/EMBER|PYRE|CINDER|INFERNAL CONFLUX/i.test(name)?'#ff9b68':/FROST|CRYSTAL|AEGIS|SHATTER/i.test(name)?'#8cecff':/AURALIS|PRISM FLIGHT|DAYBREAK CHORUS|LUMINOUS WINGS/i.test(name)?'#ff9ed8':/NOVA|SUPERNOVA|PRISMATIC OVERDRIVE/i.test(name)?'#c29aff':'#ffe38a';
- return '<div class="perk-icon-grid">'+displayRows.map(({name,rank,glyph,desc,acquired})=>{
+ return dashBuildMarkup()+'<div class="perk-icon-grid">'+displayRows.map(({name,rank,glyph,desc,acquired})=>{
   const color=colorFor(name);
   const rankLabel=acquired?'Acquired this run':('rank '+rank);
   const safeName=String(name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');

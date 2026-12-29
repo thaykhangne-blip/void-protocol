@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {dashForms} from '../src/systems/dashForms.js';
 import {cores} from '../src/data/cores.js';
 import * as perks from '../src/data/perks.js';
 import * as rules from '../src/systems/perkRules.js';
@@ -13,7 +14,8 @@ function fragment(path,start,end){
  assert.ok(i>=0&&j>i);
  return source.slice(i,j);
 }
-const offers=fragment('systems/progression','perkRank','showLevelUp')+
+const offers=fragment('systems/coreRelics','equippedExclusives','dashEffect')+
+ fragment('systems/progression','perkRank','showLevelUp')+
  fragment('ui/menus','buildCount','marketRank')+fragment('ui/menus','roomPerks','chooseUpgrade');
 function arena(core){
  const env={...perks,...rules,core,build:[],survival:null,ultLevel:0,updateUI(){},restoreHull(){},
@@ -249,7 +251,7 @@ test('legacy build labels restore ranks once and exchanges remove the correspond
 
 test('Codex jump links and sections match the selection roster and point to unique groups',()=>{
  const modal={querySelectorAll:()=>[],classList:{remove(){}}};
- const env={...perks,perkOwner:rules.perkOwner,cores,$:()=>modal,perkIcon:()=>'',addUnifiedCodexTabs(){},state:null};
+ const env={...perks,dashForms,perkOwner:rules.perkOwner,cores,$:()=>modal,perkIcon:()=>'',addUnifiedCodexTabs(){},state:null};
  runInNewContext(fragment('ui/menus','showPerkCodex','showWorldSelect'),env);
  env.showPerkCodex();
  const links=[...modal.innerHTML.matchAll(/data-codex-jump="([^"]+)">([^<]+)/g)];
@@ -268,4 +270,15 @@ test('Codex jump links and sections match the selection roster and point to uniq
   const section=modal.innerHTML.split('id="codex-section-'+rules.perkOwner(p.title)+'"')[1].split('</section>')[0];
   assert.ok(section.includes(p.desc),p.title);
  }
+});
+
+test('while building a dash the guaranteed exclusive prefers new effects without suppressing rank-ups',()=>{
+ const shared={title:'PHASE BATTERY'},rank={title:'EMBER: KINDLED ENGINE'},fresh={title:'EMBER: CINDER MARK'};
+ const pool=[rank,shared,fresh];
+ const owned=new Set([rank.title]);
+ const mixed=rules.drawPerks(pool,2,()=>0,owned);
+ assert.ok(mixed.includes(fresh)&&mixed.includes(shared));
+ assert.ok(rules.drawPerks(pool,3,()=>0,owned).includes(rank));
+ owned.add('EMBER: PYRE CASCADE');owned.add('EMBER: SCORCHING WAKE');
+ assert.ok(rules.drawPerks(pool,2,()=>0,owned).includes(rank));
 });

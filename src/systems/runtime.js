@@ -1,7 +1,10 @@
 // RUNTIME MODULE
 // Source fragment consumed by scripts/build.js. Do not import directly.
 
-function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(saveData))}catch(e){}}
+function persist(){
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(saveData));return true;}
+ catch{return false;}
+}
 
 function applyUiScale(value=saveData.uiScale){
  const preference=Math.max(.8,Math.min(1.5,Number(value)||1));

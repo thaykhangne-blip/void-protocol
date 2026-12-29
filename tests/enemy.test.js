@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {impactAngle,pushOnHit,stepImpact} from '../src/systems/impact.js';
+import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from '../src/systems/impact.js';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from '../src/systems/titanArt.js';
 import {advanceTitan,campaignTitan,titans} from '../src/systems/titans.js';
 import {worlds} from '../src/data/worlds.js';
@@ -138,4 +138,24 @@ test('all six titans are reachable and the four larger bodies have unique rage v
    assert.equal(ink.filter(([op])=>op==='save').length,ink.filter(([op])=>op==='restore').length);
   }
  }
+});
+
+test('fast hostile shots hit the first body on their path and threats only light up on approach',()=>{
+ const shot={x:0,y:90,vx:500,vy:0,r:3};
+ const player={x:100,y:90,r:8},convoy={x:131,y:90,r:22},drone={x:45,y:90,hp:2};
+ assert.equal(shotContact(shot,.3,player,[drone],convoy),drone);
+ drone.hp=0;
+ assert.equal(shotContact(shot,.3,player,[drone],convoy),player);
+ const hole={x:50,y:90,r:20};
+ assert.equal(shotContact(shot,.3,player,[],convoy,hole),hole);
+ const muzzle={...shot,x:hole.x+hole.r};
+ assert.equal(shotContact(muzzle,1/240,player,[],null,hole),null);
+ assert.equal(shotContact(muzzle,.1,player,[],null,hole),player);
+ assert.equal(shotContact({...muzzle,vx:-500},1/240,player,[],null,hole),hole);
+ assert.equal(shotContact(shot,.12,player),null);
+ assert.ok(incomingShot(shot,player));
+ assert.equal(incomingShot({...shot,vy:160},player),false);
+ assert.equal(incomingShot({...shot,x:103},player),false);
+ assert.equal(incomingShot({...shot,vx:0},player),false);
+ assert.equal(shotContact({...shot,y:102},.3,player),null);
 });

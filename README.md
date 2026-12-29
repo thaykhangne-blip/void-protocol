@@ -30,6 +30,23 @@ The game is still in beta. Things will break, balance will change, and some idea
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
 
+### v0.7.3 — Combat and core builds
+
+Gold brackets mark hostile shots on course to hit you within a quarter second. Dash through shots to clear them and earn 4 Energy once per dash. This stacks with Phase Battery. A shot hits only the first body it reaches. Rapid damage ticks on one target share a number, with shield and hull damage shown separately.
+
+Your first exclusive perk unlocks a special dash. Three **different** exclusives enhance it. Extra ranks still improve the original perk. Level-ups, markets and Relic Labs favor a new exclusive until the enhanced dash unlocks. Check the upgrade screen, Orbital Build or the Perk Codex for details.
+
+| Core | First exclusive | Three different exclusives |
+| --- | --- | --- |
+| Ember | Firebrand ignites up to three targets. | Burning targets erupt. |
+| Frost | Icebound applies two Chill stacks. | Chilled foes freeze and can prime Rime Plating. |
+| Flash | Arc Step chains through two targets. | The chain stuns and hits up to four targets. |
+| Nature | Briar Gate binds the nearest two foes. | Roots both and heals living drones. |
+| Prism | Split Spectrum strikes with a missing element when possible. | Strikes again with another element. |
+| Crimson | Bloodletting cuts nearby enemies and applies Bleed. | Harvest Blood Shield from already bleeding targets. |
+| Auralis | Dawn Chorus gives two targets a Lumine stack each. | Up to three targets gain two stacks each. |
+| Aether | Periapsis pulls ships inward and applies Rend. | A second Rend stack and a 1.5s slow. |
+
 ### v0.7.3 — Perks and combat balance
 
 - Level-ups and Relic Labs offer both a shared perk and a matching core exclusive whenever both pools have stock. One choice grants one rank. A full rank or an incompatible weapon removes the option from future rolls.
@@ -38,16 +55,16 @@ Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A
 - Frost can refresh Crystal Ascendancy without stacking its speed multiplier. Permanent attack speed upgrades survive the end of a skill. Black Sun pauses energy gains until it ends. Critical Battery and Void Siphon have 0.4s and 0.5s cooldowns.
 - In Survival, kill energy draws from a 30-point reserve. It refills at 6 points per second, plus 1 per Capacitor Killchain rank. Other energy sources work independently. After level 20, XP per enemy and automatic DEF gains stop increasing. Level-ups still grant perks, HP and ATK.
 
-| Core | New exclusive | Effect |
+| Core | Exclusive | Effect |
 | --- | --- | --- |
-| Ember | Backdraft | Burning kills take 0.6s off Ring of Fire’s cooldown. |
-| Frost | Cold Snap | Frozen kills chill nearby enemies. |
-| Flash | Static Recall | Primary critical hits take 0.8s off Static Shock’s cooldown. |
-| Nature | Thorn Weave | Vine-bound targets take 18% more damage. |
-| Prism | Crossfade | Two or more distinct marks increase damage by 22%. |
-| Crimson | Red Tide | Bleeding kills grant 3 Blood Shield. |
-| Auralis | First Light | The first Lumine hit adds an extra stack. |
-| Aether | Tidal Lock | At five or more Rend stacks, twin beams deal 25% more damage and cut 0.5s from Event Horizon’s cooldown once per second. |
+| Ember | Backdraft | Burning kills ignite the nearest foe within 112 px and cut 0.6s from Ring of Fire’s cooldown. |
+| Frost | Cold Snap | Frozen kills chill foes within 90 px for 1.5s. Already chilled foes freeze for 0.8s. |
+| Flash | Static Recall | Primary crits cut 0.8s from Static Shock and arc to another foe for 55% ATK once per 0.8s. |
+| Nature | Thorn Weave | Bound targets take 18% more damage. Hits on them spray thorns for 50% ATK within 68 px once per second. |
+| Prism | Crossfade | Deal 22% more damage at 2+ marks. A new element on a marked foe echoes to another for 55% ATK once per 0.9s. |
+| Crimson | Red Tide | Bleeding kills grant 3 Blood Shield and pass Bleed to the nearest foe within 122 px. |
+| Auralis | First Light | First Lumine hits add an extra stack and seed 1 stack on the nearest foe within 145 px if unmarked. |
+| Aether | Tidal Lock | At 5+ Rend, beams deal 25% more damage. Once per second, spread 1 Rend within 84 px and cut 0.5s from Event Horizon. |
 
 ## v0.6 — Void Weapon balance and combat update
 
@@ -132,6 +149,8 @@ Earn 10 points per second and chain kills within four seconds for up to double p
 | Containment | Get inside the contracting ring before each damage pulse. |
 
 Survival uses a slower XP curve. Level 2 takes 44 XP, and each level after 20 costs 60 XP more than the last. Evolution milestones stay at levels 5, 10, 15 and 20.
+
+Earn permanent **Nexus Fragments** alongside your run's Void Shards. Each cleared wave pays 1, each secured objective pays 2 and each boss defeated pays 5. Fragments go straight to your shared balance at checkpoints and run end. Saving and resuming keeps your earnings. Check Pause or the results screen for your total.
 
 Survival keeps a separate browser checkpoint, high score, longest time and five recent results. Pause and choose **Save & Leave** to switch modes. Death closes only the active Survival run.
 

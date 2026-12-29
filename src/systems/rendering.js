@@ -721,6 +721,17 @@ if(enemyShots.length){
  ctx.save();
  ctx.imageSmoothingEnabled=false;
  for(const b of enemyShots){
+  if(b.life<=0)continue;
+  if(incomingShot(b,player)){
+   const r=Math.ceil(b.r)+3,x=Math.round(b.x),y=Math.round(b.y);
+   ctx.fillStyle='#210c24';
+   ctx.fillRect(x-r-1,y-r-1,2*r+2,2*r+2);
+   ctx.fillStyle='#ffdb9a';
+   for(const side of [-1,1]){
+    ctx.fillRect(x-2,y+side*r-1,4,2);
+    ctx.fillRect(x+side*r-1,y-2,2,4);
+   }
+  }
   if(b.titan){
    drawTitanShot(ctx,b,combatVisuals);
    continue;
@@ -742,7 +753,9 @@ if(enemyShots.length){
  }
  ctx.restore();
 }
-drawParticleBatches(ctx,particles);for(const fx of skillFx){if(fx.type==='natureHeal'||fx.type==='aetherShockwave'){
+drawParticleBatches(ctx,particles);for(const fx of skillFx){
+ if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches);continue;}
+ if(fx.type==='natureHeal'||fx.type==='aetherShockwave'){
  const u=1-fx.life/fx.max;
  ctx.save();
  ctx.strokeStyle=fx.color;

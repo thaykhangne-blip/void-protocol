@@ -90,7 +90,15 @@ function blackSunActive(){
 
 function applyLumineBuildup(target,amount=1){
  if(core?.id!=='remielle'||!target||target.hp<=0)return;
- if(player.auralisFirstLight&&!target.lumineStacks)amount++;
+ if(player.auralisFirstLight&&!target.lumineStacks){
+  amount++;
+  // Seed directly so First Light can't bounce back onto the original target.
+  const other=nearestRelicTarget(target,145);
+  if(other&&!other.lumineStacks){
+   other.lumineStacks=1;other.lumineTimer=5;
+   dashEffect('remielle',other,23,false,target);
+  }
+ }
  target.lumineStacks=(target.lumineStacks||0)+amount;
  target.lumineTimer=5;
  if(target.lumineStacks>=4){
@@ -183,12 +191,21 @@ function drawElementalEffectIcons(target){
 
 function applyElementalStrike(target,elementName,damage,boosted=false,source='ELEMENTAL AUTO ATTACK',projectile=null){
  const spec=ELEMENTAL_CORE_ELEMENTS.find(e=>e.name===elementName);if(!target||target.hp<=0||!spec)return;
- const fresh=player.elementalAftershock&&!(target.elementalEffects?.[elementName]>0)
+ const fresh=(player.elementalAftershock||player.prismCrossfade)&&!(target.elementalEffects?.[elementName]>0)
   &&Object.values(target.elementalEffects||{}).some(n=>n>0);
  addElementalEffect(target,elementName);
  const bonus=(player?.elementalDamageMult||1)*(boosted?1.12:1)*(1);
  applyDamage(target,damage*bonus,spec.color,true,source+' · '+spec.name,false,projectile);
- if(fresh&&target.hp>0)applyDamage(target,player.damage*.45,spec.color,false,'ELEMENTAL AFTERSHOCK');
+ if(fresh&&player.prismCrossfade&&!(relicState().refractionCd>0)){
+  const other=nearestRelicTarget(target,145);
+  if(other){
+   relicState().refractionCd=.9;
+   addElementalEffect(other,elementName);
+   dashEffect('elemental',other,24,false,target);
+   applyDamage(other,player.damage*.55,spec.color,false,'CROSSFADE');
+  }
+ }
+ if(fresh&&player.elementalAftershock&&target.hp>0)applyDamage(target,player.damage*.45,spec.color,false,'ELEMENTAL AFTERSHOCK');
  if(player.fourfoldResonance&&!(relicState().fourfoldCd>0)&&ELEMENTAL_CORE_ELEMENTS.every(({name})=>target.elementalEffects?.[name]>0)){
   relicState().fourfoldCd=1.5;
   relicPulse(target,90,.75*player.fourfoldResonance,'#ff71cd','FOURFOLD RESONANCE');
@@ -303,14 +320,42 @@ function burst(x,y,color,n=8){for(let i=0;i<n;i++){let a=rand(0,Math.PI*2),v=ran
 
 function supernovaBurst(x,y,r,color='#aabaff',boss=false){const palette=boss?['#ffffff','#aabaff','#bd92ff','#72f6ff','#ff79b8','#ffcf8a']:[color,'#ffffff','#72f6ff','#bd92ff'];const count=boss?150:88;for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,heavy=Math.random()<.22,speed=heavy?rand(190,420):rand(65,270),life=heavy?rand(.65,1.35):rand(.35,.95),c=palette[Math.floor(Math.random()*palette.length)],start=rand(0,Math.max(4,r*.72));pushParticle({x:x+Math.cos(a)*start,y:y+Math.sin(a)*start,vx:Math.cos(a)*speed+rand(-24,24),vy:Math.sin(a)*speed+rand(-24,24),life,max:life,color:c,size:heavy?rand(2.5,5.5):rand(1,3.4),drag:.94});}for(let i=0;i<(boss?3:2);i++)ultFx.push({type:'shockwave',x,y,r:Math.max(8,r*.25),maxR:r*(boss?5.5:4),life:.75+i*.16,max:.75+i*.16,color:palette[i%palette.length]});burst(x,y,'#ffffff',boss?35:20);}
 
-function floatDamage(x,y,amount,color,crit=false,tag=''){const value=Math.max(1,Math.round(amount));damageTexts.push({x:x+rand(-5,5),y:y-7,vx:rand(-10,10),vy:crit?-42:-28,life:crit?1.05:.78,max:crit?1.05:.78,text:(crit?'CRIT ':'')+value,color,crit});}
+// Coalesce rapid ticks from the same source on the same target. Keep
+// critical hits, shield absorption and pilot damage in separate lanes.
+function floatDamage(x,y,amount,color,crit=false,tag='',target=null){
+ if(!(amount>0))return;
+ const shield=tag==='SHIELD',prefix=crit?'CRIT ':tag==='-'?'−':'';
+ if(target&&!crit){
+  for(let i=damageTexts.length-1;i>=0;i--){
+   const d=damageTexts[i];
+   if(d.target!==target||d.crit||d.tag!==tag||d.max-d.life>.15)continue;
+   d.amount+=amount;
+   d.text=prefix+Math.max(1,Math.round(d.amount));
+   return;
+  }
+ }
+ const max=crit ? .94 : .72;
+ if(damageTexts.length>=64)damageTexts.shift();
+ damageTexts.push({x:x+(shield?-13:crit?9:0)+rand(-3,3),y:y-(crit?22:shield?16:7),
+  vx:shield?-14:crit?11:rand(-6,6),vy:crit?-47:-30,life:max,max,amount,tag,target,
+  text:prefix+Math.max(1,Math.round(amount)),color,crit});
+}
 
 // Standard hits, companion attacks and burn all respect Survival DEF.
 function enemyDamageFactor(target){
  return survival?1-Math.min(.30,Math.max(0,target.armor||0)/100):1;
 }
 
-function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,projectile=null){if(!target||amount<=0)return 0;const appliesAetherRend=/AETHER|BLACK SUN|SINGULARITY SHARD|EVENTIDE ARRAY/i.test(String(tag||''))||(core?.id==='nova'&&target===blackHole);if(appliesAetherRend){target.aetherRendStacks=Math.min(10,(target.aetherRendStacks||0)+((player?.aetherRendPulseBonus&&/GRAVITY|STASIS|BLACK SUN/i.test(String(tag||'')))?2:1));if(Number.isFinite(target.damage)){if(!Number.isFinite(target.aetherBaseDamage))target.aetherBaseDamage=target.damage;target.damage=target.aetherBaseDamage*(1-target.aetherRendStacks*.05);}}let multiplier=getCompanionDamageAmplification(target,performance.now());const isCompanionDamage=String(tag||'').startsWith('COMPANION ');if(!isCompanionDamage){if((target.echoMarkUntil||0)>performance.now())multiplier*=1.10;if(activeCompanion()?.id==='echo'&&(companionCombatState.signatureTimer||0)>0)multiplier*=1.15;}if((target.aetherRendStacks||0)>0)multiplier*=1+(target.aetherRendStacks||0)*.05;
+function applyRend(target,stacks){
+ target.aetherRendStacks=Math.min(10,(target.aetherRendStacks||0)+stacks);
+ if(Number.isFinite(target.damage)){
+  if(!Number.isFinite(target.aetherBaseDamage))target.aetherBaseDamage=target.damage;
+  target.damage=target.aetherBaseDamage*(1-target.aetherRendStacks*.05);
+ }
+}
+
+function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,projectile=null){if(!target||amount<=0)return 0;const appliesAetherRend=/AETHER|BLACK SUN|SINGULARITY SHARD|EVENTIDE ARRAY/i.test(String(tag||''))||(core?.id==='nova'&&target===blackHole);if(appliesAetherRend)applyRend(target,player?.aetherRendPulseBonus&&/GRAVITY|STASIS|BLACK SUN/i.test(String(tag||''))?2:1);
+ let multiplier=getCompanionDamageAmplification(target,performance.now());const isCompanionDamage=String(tag||'').startsWith('COMPANION ');if(!isCompanionDamage){if((target.echoMarkUntil||0)>performance.now())multiplier*=1.10;if(activeCompanion()?.id==='echo'&&(companionCombatState.signatureTimer||0)>0)multiplier*=1.15;}if((target.aetherRendStacks||0)>0)multiplier*=1+(target.aetherRendStacks||0)*.05;
  if(player?.voidWeaponPassive==='blood-dividend'){
   const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));
   const health=Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp)));
@@ -334,15 +379,37 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   energy=Math.min(100,energy+2*Math.min(3,player.criticalBattery));
   player.batteryCd=.4;
  }
- if(crit&&player.flashStaticRecall&&tag==='LIGHTNING')player.skillCooldown=Math.max(0,player.skillCooldown-.8);
+ if(crit&&player.flashStaticRecall&&tag==='LIGHTNING'){
+  player.skillCooldown=Math.max(0,player.skillCooldown-.8);
+  if(!(relicState().recallCd>0)){
+   const other=nearestRelicTarget(target,160);
+   if(other){
+    relicState().recallCd=.8;
+    addLightningArc(target,other,'chain');
+    dashEffect('flash',other,24);
+    applyDamage(other,player.damage*.55,'#fff399',false,'STATIC RECALL');
+   }
+  }
+ }
  if(player.closeQuarters&&dist(player,target)<=110)multiplier*=1+.12*player.closeQuarters;
- if(player.natureThornWeave&&target.vineBound>0)multiplier*=1.18;
+ if(player.natureThornWeave&&target.vineBound>0){
+  multiplier*=1.18;
+  if(!isCompanionDamage&&!(relicState().thornCd>0)){
+   relicState().thornCd=1;
+   dashEffect('nature',target,68);
+   for(const e of enemies)if(e!==target&&e.hp>0&&dist(e,target)<=68){
+    applyDamage(e,player.damage*.5,'#a2ff90',false,'THORN WEAVE');
+   }
+  }
+ }
  if(player.prismCrossfade&&activeElementCount>=2)multiplier*=1.22;
  if(player.aetherTidalLock&&tag==='AETHER TWIN BEAM'&&target.aetherRendStacks>=5){
   multiplier*=1.25;
-  if(player.skillCooldown>0&&!(relicState().tidalCd>0)){
-   player.skillCooldown=Math.max(0,player.skillCooldown-.5);
+  if(!(relicState().tidalCd>0)){
+   player.skillCooldown=Math.max(0,(player.skillCooldown||0)-.5);
    relicState().tidalCd=1;
+   dashEffect('nova',target,84);
+   for(const e of enemies)if(e!==target&&e.hp>0&&dist(e,target)<=84)applyRend(e,1);
   }
  }
  if(player.stillwaterFocus&&projectile?.type==='ice'){
@@ -354,7 +421,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   // Frost and Stillpoint each grant 12 percentage points per frozen enemy.
   critDamageMultiplier+=frozenCount*(player.voidWeaponPassive==='stillpoint' ? .24 : .12);
  }
- if(crit&&core?.id==='ember'&&(target.burn||0)>0)critDamageMultiplier+=.25+Math.max(1,level)*.01;if(crit&&core?.id==='elemental'&&activeElementCount>0)critDamageMultiplier*=1+.08*Math.min(5,activeElementCount);if(crit&&core?.id==='nova'&&tag==='AETHER')critDamageMultiplier+=player?.novaLaserCritBonus||0;const dealt=amount*multiplier*(crit?critDamageMultiplier:1);let remaining=dealt;if(target===blackHole&&target.isFinalBoss&&!target.hollowSun&&(target.bossPhase||1)===2&&(target.breakStun||0)<=0){target.breakHp=Math.max(0,(target.breakHp??target.breakMaxHp)-amount*(crit?(player?.critDamage??1.8):1));if(target.breakHp<=0){target.breakStun=4.5;target.breakFlash=1.2;target.breakHp=0;target.stunned=4.5;target.stunDamageTaken=1;burst(target.x,target.y,'#ffffff',46);skillFx.push({type:'bossShieldPulse',x:target.x,y:target.y,life:1.1,max:1.1,radius:112,color:'#ffffff'});sfx('ultimate');notify('BREAK STUN · BOSS VULNERABLE');}}const bossBroken=target===blackHole&&target.isFinalBoss&&!target.hollowSun&&(target.bossPhase||1)===2&&(target.breakStun||0)>0;if((target.shieldHp||0)>0&&!bossBroken){const absorbed=Math.min(target.shieldHp,remaining);target.shieldHp-=absorbed;remaining-=absorbed;if(absorbed>0)floatDamage(target.x,target.y,absorbed,'#9f9cff',false,'SHIELD');}const actualHpDamage=Math.max(0,Math.min(Math.max(0,target.hp),remaining));recordCombatMetric('damageDealt',actualHpDamage+Math.max(0,dealt-remaining));if(String(tag).startsWith('COMPANION '))recordCombatMetric('companionDamageDealt',Math.max(0,actualHpDamage+Math.max(0,dealt-remaining)));target.hp-=remaining;
+ if(crit&&core?.id==='ember'&&(target.burn||0)>0)critDamageMultiplier+=.25+Math.max(1,level)*.01;if(crit&&core?.id==='elemental'&&activeElementCount>0)critDamageMultiplier*=1+.08*Math.min(5,activeElementCount);if(crit&&core?.id==='nova'&&tag==='AETHER')critDamageMultiplier+=player?.novaLaserCritBonus||0;const dealt=amount*multiplier*(crit?critDamageMultiplier:1);let remaining=dealt;if(target===blackHole&&target.isFinalBoss&&!target.hollowSun&&(target.bossPhase||1)===2&&(target.breakStun||0)<=0){target.breakHp=Math.max(0,(target.breakHp??target.breakMaxHp)-amount*(crit?(player?.critDamage??1.8):1));if(target.breakHp<=0){target.breakStun=4.5;target.breakFlash=1.2;target.breakHp=0;target.stunned=4.5;target.stunDamageTaken=1;burst(target.x,target.y,'#ffffff',46);skillFx.push({type:'bossShieldPulse',x:target.x,y:target.y,life:1.1,max:1.1,radius:112,color:'#ffffff'});sfx('ultimate');notify('BREAK STUN · BOSS VULNERABLE');}}const bossBroken=target===blackHole&&target.isFinalBoss&&!target.hollowSun&&(target.bossPhase||1)===2&&(target.breakStun||0)>0;if((target.shieldHp||0)>0&&!bossBroken){const absorbed=Math.min(target.shieldHp,remaining);target.shieldHp-=absorbed;remaining-=absorbed;if(absorbed>0)floatDamage(target.x,target.y,absorbed,'#9f9cff',false,'SHIELD',target);}const actualHpDamage=Math.max(0,Math.min(Math.max(0,target.hp),remaining));recordCombatMetric('damageDealt',actualHpDamage+Math.max(0,dealt-remaining));if(String(tag).startsWith('COMPANION '))recordCombatMetric('companionDamageDealt',Math.max(0,actualHpDamage+Math.max(0,dealt-remaining)));target.hp-=remaining;
  if(harvest){
   // Only actual damage to hull or shields counts. Overkill never grants shield.
   const damageDealt=actualHpDamage+Math.max(0,dealt-remaining);
@@ -372,7 +439,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   }
   if(!signatures.hit(player,core?.id,target,tag))combatVisuals.hit(core?.id,target,crit,tag);
  }
- floatDamage(target.x,target.y,dealt,color||core?.color||'#eaf5ff',crit,tag);if(crit)burst(target.x,target.y,color||core?.color||'#fff',5);if(core?.id==='flash'&&player?.flashLinkTimer>0&&!String(tag).startsWith('LINK SHARE')){const group=target.flashLinkGroup||[];for(const linked of enemies){if(linked!==target&&linked.hp>0&&linked.flashLinkedUntil>0&&group.includes(linked.id??linked.flashLinkId)){const share=Math.min(linked.hp,dealt*.42);linked.hp-=share;floatDamage(linked.x,linked.y,share,'#ffe875',false,'LINK SHARE');addLightningArc(target,linked);}}}if(prismDetonation){const rank=Math.max(1,Math.min(5,player?.voidWeaponRank||1));const detonationDamage=player.damage*([1.5,1.75,2,2.25,2.5][rank-1]);const spreadRange=82;const spreadTargets=enemies.filter(nearby=>nearby!==target&&nearby.hp>0&&dist(nearby,target)<=spreadRange);if(coreMedia.signatures){
+ floatDamage(target.x,target.y,remaining,color||core?.color||'#eaf5ff',crit,tag,target);if(crit)burst(target.x,target.y,color||core?.color||'#fff',5);if(core?.id==='flash'&&player?.flashLinkTimer>0&&!String(tag).startsWith('LINK SHARE')){const group=target.flashLinkGroup||[];for(const linked of enemies){if(linked!==target&&linked.hp>0&&linked.flashLinkedUntil>0&&group.includes(linked.id??linked.flashLinkId)){const share=Math.min(linked.hp,dealt*.42);linked.hp-=share;floatDamage(linked.x,linked.y,share,'#ffe875',false,'LINK SHARE',linked);addLightningArc(target,linked);}}}if(prismDetonation){const rank=Math.max(1,Math.min(5,player?.voidWeaponRank||1));const detonationDamage=player.damage*([1.5,1.75,2,2.25,2.5][rank-1]);const spreadRange=82;const spreadTargets=enemies.filter(nearby=>nearby!==target&&nearby.hp>0&&dist(nearby,target)<=spreadRange);if(coreMedia.signatures){
  signatures.emit('elemental',target,46);
  for(let i=0;i<Math.min(6,spreadTargets.length);i++)signatures.emit('elemental',spreadTargets[i],19,target);
 }else skillFx.push({type:'prismDetonation',x:target.x,y:target.y,life:.32,max:.32,radius:spreadRange,color:'#ff71cd',targets:spreadTargets.slice(0,6).map(nearby=>({x:nearby.x,y:nearby.y}))});ultFx.push({type:'shockwave',x:target.x,y:target.y,r:4,maxR:spreadRange,life:.3,max:.3,color:'#ff71cd'});if(target.hp>0)applyDamage(target,detonationDamage,'#ff71cd',false,'PRISMATIC DETONATION');for(const nearby of spreadTargets){for(const effectName of prismEffectNames){if(!(nearby.elementalEffects||{})[effectName])addElementalEffect(nearby,effectName);}burst(nearby.x,nearby.y,'#ff71cd',3);if(!coreMedia.signatures)skillFx.push({type:'prismDetonationHit',x:nearby.x,y:nearby.y,life:.28,max:.28,color:'#ff71cd'});}burst(target.x,target.y,'#fff0ff',8);}return dealt}
@@ -842,6 +909,7 @@ function killEnemy(e){
  if(survival){
   if(state==='dead')return;
   creditKill(survival,roomTime,e);
+  if(e.isMiniBoss)saveAt=0;
  }
  if(drill){
   drill.record('attack');
@@ -859,11 +927,20 @@ function killEnemy(e){
  }
  onRelicKill(e);
  if(e.burn>0&&player.emberAppetite)restoreHull(2);
- if(e.burn>0&&player.emberBackdraft)player.skillCooldown=Math.max(0,player.skillCooldown-.6);
- if(e.bleedDuration>0&&player.crimsonRedTide)grantVengeanceShield(3);
+ if(e.burn>0&&player.emberBackdraft){
+  player.skillCooldown=Math.max(0,player.skillCooldown-.6);
+  const next=nearestRelicTarget(e,112);
+  if(next){igniteFromRelic(next);dashEffect('ember',next,27,false,e);}
+ }
+ if(e.bleedDuration>0&&player.crimsonRedTide){
+  grantVengeanceShield(3);
+  const next=nearestRelicTarget(e,122);
+  if(next){applyBladeBleed(next,1);dashEffect('vengeance',next,26,false,e);}
+ }
  if(e.frozen>0&&player.frostColdSnap){
-  burst(e.x,e.y,'#8cecff',7);
+  dashEffect('frost',e,90);
   for(const other of enemies)if(other.hp>0&&other!==e&&dist(e,other)<=90){
+   if(other.slow>0)other.frozen=Math.max(other.frozen||0,.8);
    other.slow=Math.max(other.slow||0,1.5);other.iced=true;
   }
  }
