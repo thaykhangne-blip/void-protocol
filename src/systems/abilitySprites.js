@@ -1,7 +1,7 @@
 import {drawEmberCast} from './emberFx.js';
-import {drawPrismCast} from './prismFx.js';
+import {drawPrismCast} from './prismFx.js?v=2';
 import {drawCrimsonCast} from './crimsonFx.js?v=3';
-import {coreSlots} from './coreMedia.js?v=21';
+import {coreSlots} from './coreMedia.js?v=22';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.

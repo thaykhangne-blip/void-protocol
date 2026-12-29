@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Ember gemstone and Cinder Oath
+
+- Two rings of fire swirl around Ember’s orange gemstone. Solar Flare brightens the gem as it charges.
+- Cinder Oath’s fireballs now track the target of the original shot without Homing Guidance. At ranks 3–5, both fireballs converge on that target in auto-fire and manual mode.
+
 ## v0.7.3 — 2026-12-29 — Ember Core
 
 - Ember now burns as a single animated flame that grows brighter as it evolves. Fire shots trail fine wisps and scatter small sparks on impact.

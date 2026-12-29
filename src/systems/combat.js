@@ -239,11 +239,7 @@ function configureVoidWeaponAutoAttack(target){
  }else if(effect==='thunderclap-protocol'&&player.voidWeaponAutoCount>=[6,5,4,3,3][rank-1]){
   player.voidWeaponAutoCount=0;player.voidWeaponChargedAttack=true;player.voidWeaponChargedTarget=target;
  }else if(effect==='cinder-oath'){
-  const fireballCount=[1,1,2,2,2][rank-1];
-  for(let n=0;n<fireballCount;n++){
-   const angle=Math.atan2(target.y-player.y,target.x-player.x)+(n-(rank-1)/2)*.12;
-   bullets.push({x:player.x+Math.cos(angle)*12,y:player.y+Math.sin(angle)*12,vx:Math.cos(angle)*Math.max(220,player.shotSpeed*.76),vy:Math.sin(angle)*Math.max(220,player.shotSpeed*.76),r:3.5,life:3.2,rangeLeft:CORE_TARGET_RANGE*2,damage:player.damage*.42,color:'#ff5a36',type:'voidWeaponFireball',pierce:0,hitEnemies:[],homingTarget:target,homingTargetLocked:true,homingTargetLost:false,fromVoidWeapon:true});
-  }
+  fireCinderBarrage(bullets,player,target,rank,CORE_TARGET_RANGE);
  }
 }
 

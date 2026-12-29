@@ -1,5 +1,5 @@
 import {COMPANION_BY_ID} from '../data/companions.js?v=2';
-import {coreSlots} from '../systems/coreMedia.js?v=21';
+import {coreSlots} from '../systems/coreMedia.js?v=22';
 import {newPerks} from '../data/perks.js?v=5';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
 
@@ -143,7 +143,7 @@ export function createIconSet(media){
  function itemIcon(item,hidden=false){
   return hidden?icon('lock','?'):icon(item.id,item.glyph);
  }
- // Use a still from the evolved flame for the level-15 reward, including
+ // Use a still from the evolved gem for the level-15 reward, including
  // its archived perk label in the Codex and existing builds.
  const furnace=media.evolved?.get('ember')?.sprite?.toDataURL?.();
  function coreTile(id,column){

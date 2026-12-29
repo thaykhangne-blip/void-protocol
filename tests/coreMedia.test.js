@@ -97,7 +97,7 @@ function setup(t){
   getContext:()=>({
    drawImage(image,x,y,w,h){
     if(image.src)draws[image.src].push([x,y]);
-    if(image.width===16*image.height&&w===16*h){
+    if([16,32].includes(image.width/image.height)&&w/h===image.width/image.height){
      if(h>image.height)draws.upscaled.push([image.height,h]);
      if(h===48)draws.bodySources.push(image);
     }
@@ -149,16 +149,17 @@ test('preload waits for sound and caches every portrait, body, projectile and im
  for(const [index,id] of coreSlots.entries()){
   const {portrait,sprite,body,preview}=bank.art.get(id);
   assert.equal(portrait.width,128);
-  if(index<4)assert.equal(bank.art.get(id).mini.width,24*16);
+  const frames=id==='ember'?32:16;
+  if(index<4)assert.equal(bank.art.get(id).mini.width,24*frames);
   assert.equal(sprite.width,40);
-  assert.equal(body.width,48*16);
-  assert.equal(preview.width,128*16);
+  assert.equal(body.width,48*frames);
+  assert.equal(preview.width,128*frames);
   const origin=size=>[index%4*size,Math.floor(index/4)*size];
   // Procedural cores paint both strips directly without reading a tile.
   for(const sheet of [draws.art,draws.evolved]){
    assert.equal(sheet.some(([x,y])=>x===origin(128)[0]&&y===origin(128)[1]),!['ember','nova','flash','elemental','vengeance'].includes(id));
   }
-  assert.equal(bank.evolved.get(id).body.width,48*16);
+  assert.equal(bank.evolved.get(id).body.width,48*frames);
   assert.equal(bank.bosses[index].width,64*8);
   assert.deepEqual(draws.bosses[index],origin(64));
   assert.deepEqual(draws.drones[index],origin(32));
@@ -340,13 +341,16 @@ test('Echo shares Auralis pink in its card and orbit without recoloring other ic
  assert.deepEqual(draws,[[tile,0,0,48,48,0,0,20,20],[atlas,96,0,48,48,0,0,20,20]]);
 });
 
-test('Ember keeps a flame portrait, mini core and furnace icon when both core atlases fail',async t=>{
+test('Ember keeps the gem, its fire wisps, mini core and furnace icon when both core atlases fail',async t=>{
  const {mocks}=setup(t);
  t.mock.method(console,'warn',()=>{});
  mocks.image=async src=>{if(['art','evolved','casts'].includes(src))throw Error('offline');};
  const bank=await preloadCoreMedia(urls);
- assert.equal(bank.art.get('ember').mini.width,24*16);
- assert.equal(bank.art.get('ember').preview.width,128*16);
+ const gem=bank.art.get('ember');
+ assert.equal(gem.mini.width,24*32);
+ assert.equal(gem.preview.width,128*32);
+ assert.equal(gem.flame.width,64*16);
+ assert.notEqual(gem.flame,gem.preview);
  const advanced=bank.evolved.get('ember');
  assert.equal(advanced.preview.height,128);
  advanced.sprite.toDataURL=()=>'data:image/png;base64,flame';

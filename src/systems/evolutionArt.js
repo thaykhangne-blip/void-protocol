@@ -1,4 +1,4 @@
-import {coreFrames, drawFrame, frameNumber} from './pixelSprites.js?v=14';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=15';
 
 const tau=Math.PI*2;
 const spectrum=['#ff678e','#ffb340','#fff697','#84ff9c','#79fbff','#6d8dff','#ca7aff','#ff90d7'];
@@ -47,7 +47,7 @@ export function drawCrest(g,id,tier,r,t){
  g.shadowBlur=0;
  g.scale(r/50,r/50);
  if(id==='ember'){
-  // Each tier kindles more free-rising cinders outside the flame.
+  // Each tier kindles more free-rising cinders around the gem.
   for(let i=0;i<tier*3;i++){
    const u=(t*.75+i*.382)%1,side=i%2?1:-1;
    const x=side*(29+(i*7%11)-7*u)+3*Math.sin(t*4+i);
@@ -158,6 +158,6 @@ export function paintEvolution(canvas,media,id,tier,time,reduced){
  g.translate(half,half);
  drawCrest(g,id,tier,r,reduced?0:time);
  g.imageSmoothingEnabled=r*2<art.preview.height;
- drawFrame(g,art.preview,frameNumber(time,16,reduced,coreFrames),-r,-r,r*2);
+ drawFrame(g,art.preview,coreSpriteFrame(art.preview,time,reduced),-r,-r,r*2);
  g.restore();
 }

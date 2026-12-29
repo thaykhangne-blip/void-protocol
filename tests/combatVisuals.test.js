@@ -11,7 +11,7 @@ import {voidWeapons} from '../src/data/voidWeapons.js';
 import {drawCrest,evolutionTier,paintEvolution} from '../src/systems/evolutionArt.js';
 import {SignatureFx} from '../src/systems/signatureFx.js';
 import {panGroup} from '../src/systems/sector.js';
-import {combatStrip,frameNumber,frames,coreFrames,effectFrames} from '../src/systems/pixelSprites.js';
+import {combatStrip,coreSpriteFrame,frameNumber,frames,coreFrames,effectFrames} from '../src/systems/pixelSprites.js';
 
 const shot={height:48},hit={height:80},body={height:48};
 const effects = new Map([['ember',{shot,hit,anchor:.825}]]);
@@ -638,7 +638,7 @@ test('Crimson charge scales with missing HP and a new Surge remains visible duri
 test('Prism casts draw the correct miniature strip at each living ally and drop expired or invalid allies',()=>{
  const {g,ops,v}=combatFixture();
  const ids=['frost','ember','flash','nature'];
- const art=new Map(ids.map(id=>[id,{mini:{id,height:24,width:384}}]));
+ const art=new Map(ids.map(id=>[id,{mini:{id,height:24,width:id==='ember'?768:384}}]));
  const allies=[...ids,'nova','frost'].map((coreId,i)=>Object.freeze({
   coreId,x:18*i,y:32+i,lifeTimer:i===5?0:9
  }));
@@ -650,6 +650,7 @@ test('Prism casts draw the correct miniature strip at each living ally and drop 
   assert.deepEqual(frames.map(([,sheet])=>sheet.id),ids);
   for(const [i,frame] of frames.entries()){
    assert.equal(frame[1],art.get(ids[i]).mini);
+   assert.equal(frame[2],24*coreSpriteFrame(frame[1],v.time,v.reduced));
    assert.deepEqual(frame.slice(3),[0,24,24,-12,-12,24,24]);
    assert.ok(ops.some(([op,x,y])=>op==='translate'&&x===allies[i].x&&y===allies[i].y));
   }
@@ -880,4 +881,17 @@ test('Ember follows the pilot during Ring of Fire and releases Solar Flare at it
  v.advance(.4,p,false);
  assert.equal(paint().length,0);
  assert.ok(!ops.some(([op])=>op==='arc'));
+});
+
+test('the Ember fire rings cycle smoothly at every scale and freeze with reduced motion',()=>{
+ for(const size of [24,48,128]){
+  const gem={width:size*32,height:size};
+  for(let i=0;i<32;i++){
+   const time=(i+.5)/24;
+   assert.equal(coreSpriteFrame(gem,time,false),i);
+   assert.equal(coreSpriteFrame(gem,time,true),0);
+  }
+  assert.equal(coreSpriteFrame(gem,32/24,false),0);
+  assert.equal(coreSpriteFrame({width:size*16,height:size},.5,false),8);
+ }
 });
