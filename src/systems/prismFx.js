@@ -1,6 +1,6 @@
 // All animation runs on the combat clock. No new random samples, target
 // choices or projectile data are needed for the elemental colour and motion.
-import {coreSpriteFrame,drawFrame} from './pixelSprites.js?v=25';
+import {coreSpriteFrame,drawFrame} from './pixelSprites.js?v=26';
 const tau=2*Math.PI;
 const facets=[
  {id:'ember',name:'FIRE',shade:'#b42345',color:'#ff653d',lit:'#ffe394'},
