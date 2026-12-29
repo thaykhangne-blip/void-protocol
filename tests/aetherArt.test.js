@@ -16,8 +16,8 @@ function render(evolved){
 }
 
 const strips=[render(false),render(true)];
-test('Aether has a black shadow, a descending pale-yellow disk and moving strands at both tiers',()=>{
- assert.ok(aetherTilt>.25&&aetherTilt<.36);
+test('Aether has a black shadow, a left-tilted pale-yellow disk and moving strands at both tiers',()=>{
+ assert.ok(aetherTilt<-.25&&aetherTilt>-.36);
  for(const pixel of strips){
   const phases=new Set();
   for(let f=0;f<frames;f++){
@@ -27,9 +27,9 @@ test('Aether has a black shadow, a descending pale-yellow disk and moving strand
    assert.equal(pixel(f,0,0)[3],0);
    const [r,g,b]=pixel(f,64,67);
    assert.ok(r>190&&g>r*.9&&b<g*.7);
-   assert.ok(pixel(f,19,50)[0]>pixel(f,19,78)[0]+100);
-   assert.ok(pixel(f,109,78)[0]>pixel(f,109,50)[0]+80);
-   // Sample the near edge as it sweeps from upper left to lower right.
+   assert.ok(pixel(f,19,78)[0]>pixel(f,19,50)[0]+100);
+   assert.ok(pixel(f,109,50)[0]>pixel(f,109,78)[0]+80);
+   // Sample the near edge as it sweeps from lower left to upper right.
    const band=[26,45,61,73,83,101].map(x=>{
     const y=Math.round(66.5+Math.tan(aetherTilt)*(x-64));
     return pixel(f,x,y).join();
@@ -95,9 +95,39 @@ test('both arcs hold the same radius and similar brightness throughout the loop'
    assert.ok(Math.abs(top.outer-bottom.outer)<=1);
    assert.ok(bottom.light>top.light*.85&&bottom.light<=top.light*1.05);
    assert.equal(pixel(f,64,14)[3],0);
-   assert.ok(pixel(f,45,54)[1]>235);
-   assert.ok(pixel(f,84,71)[1]>235);
-   assert.ok(pixel(f,19,50)[1]>pixel(f,109,78)[1]*1.5,'brighter approaching side');
+  }
+ }
+});
+
+test('both hot folds stop at the circular shadow, including beside the foreground band',()=>{
+ const c=Math.cos(aetherTilt),s=Math.sin(aetherTilt);
+ for(const [tier,pixel] of strips.entries()){
+  const radius=tier?23:21;
+  for(let f=0;f<frames;f++){
+   // Check every pixel around the circumference. Only the foreground
+   // band and the one-pixel antialiased edge can interrupt the boundary.
+   for(let y=38;y<90;y++)for(let x=38;x<90;x++){
+    const dx=x+.5-64,dy=y+.5-64;
+    const height=dy*c-dx*s;
+    if(height>0&&height<7)continue;
+    const distance=Math.hypot(dx,dy)-radius;
+    if(distance<=-.5){
+     const [r,g,b,a]=pixel(f,x,y);
+     assert.ok(r<5&&g<5&&b<5&&a===255,'clear black interior');
+    }else if(distance>=.5&&distance<1.5){
+     assert.ok(pixel(f,x,y)[1]>175,'continuous bright inner edge');
+    }
+   }
+   const sample=(x,y)=>pixel(f,Math.floor(64+x*c-y*s),Math.floor(64+x*s+y*c));
+   assert.ok(sample(-24,-3)[1]>235);
+   assert.ok(sample(24,0)[1]>235);
+   let left=0,right=0;
+   for(let x=37;x<=48;x++)for(let y=-4;y<=4;y++){
+    const a=sample(-x,y),b=sample(x,y);
+    left+=a[1]*a[3];
+    right+=b[1]*b[3];
+   }
+   assert.ok(left>right*1.4,'brighter approaching side');
   }
  }
 });

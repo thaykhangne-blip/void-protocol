@@ -4,7 +4,7 @@ import {createStarChart} from './ui/starChart.js?v=2';
 import {positionHollowSun,advanceHollowSun} from './systems/hollowSun.js';
 import {loadSun,drawHollowSun,drawJets,drawSunCollapse} from './systems/hollowSunArt.js?v=2';
 import {drawPrismFlight} from './systems/daybreakFx.js?v=7';
-import {drawIceBurst,drawIceStatus,frostRadius} from './systems/castArts.js?v=2';
+import {drawIceBurst,drawIceStatus,frostRadius} from './systems/castArts.js?v=3';
 import {drawDash} from './systems/elementFx.js?v=2';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './systems/crimsonFx.js?v=3';
 import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
@@ -12,25 +12,25 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './systems/orbitalScenery.js?v=6';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=5';
-import {createIconSet} from './ui/icons.js?v=27';
+import {createIconSet} from './ui/icons.js?v=28';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=3';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=36';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=25';
-import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=22';
-import {drawPrismAllies} from './systems/prismFx.js?v=12';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=37';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=26';
+import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=23';
+import {drawPrismAllies} from './systems/prismFx.js?v=13';
 import {paintSprite,spriteLost} from './systems/spriteCache.js';
 import {buildFleetArt,flashHull,paleHull} from './systems/enemyArt.js?v=4';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.js';
 import {campaignTitan,advanceTitan} from './systems/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=1';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=30';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=29';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=31';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=30';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=27';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=28';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=5';
 import { worlds, tutorialWorld, terminus, restoreCampaign } from './data/worlds.js?v=5';
 import { cores, elements } from './data/cores.js?v=4';
@@ -133,6 +133,14 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-30",
+    "title": "Aether’s circular shadow",
+    "changes": [
+      "Aether’s left edge now dips below the right. The two bright bends follow the circular shadow, and only the foreground band crosses the center. The evolutions, polar jets and Black Sun share the new angle."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-30",
     "title": "Aether’s light arcs",
     "changes": [
       "The upper and lower arcs around Aether’s shadow now have matching curves and a more even glow across all four evolutions. The tilted disk still flows in front of the shadow."
@@ -212,17 +220,6 @@ const PATCH_NOTES = [
       "Auralis now carries a rose-quartz hourglass between two pairs of ivory wings. Each evolution adds a new layer of feathers or starlight.",
       "Lumine shots, Light Crystals, Daybreak Waltz and Radiant Finale share a softer rose, lilac and white-gold palette.",
       "Last Light, First Dawn now leaves twin trails behind its homing feathers and opens a pair of wings on impact."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Station flight and Aether",
-    "changes": [
-      "Fly around the Market, Forge, Repair Gate, Relic Lab, Perk Exchange and Anomaly in Campaign and Survival. Approach a terminal, press E or tap it, then fly out through the exit.",
-      "Watch portals grow into active rings in sequence. Reduced motion uses a short fade.",
-      "Aether now evolves through layers of lensed light, orbital streams and a Black Sun aftershock. The same art appears on the level icons.",
-      "Signature shards are hidden by default on every core. Enable **Signature Shard** in Settings to see the orbit. Equipment effects still apply."
     ]
   }
 ];
