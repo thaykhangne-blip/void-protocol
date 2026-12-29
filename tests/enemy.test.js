@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {impactAngle,pushOnHit,stepImpact} from '../src/systems/impact.js';
+import {drawTitanShot,drawTitanCharge,drawTitanPlate} from '../src/systems/titanArt.js';
 import {advanceTitan,campaignTitan,titans} from '../src/systems/titans.js';
 import {worlds} from '../src/data/worlds.js';
 import {buildFleetArt,flashHull,titanFrames} from '../src/systems/enemyArt.js';
@@ -80,7 +81,18 @@ test('each world enemy has its own animated strip and repeated hull flashes reus
  const previous=globalThis.document;
  t.after(()=>{if(previous)globalThis.document=previous;else delete globalThis.document;});
  globalThis.document={createElement:()=>{allocations++;return {getContext:()=>g};}};
- const fleet=buildFleetArt(worlds);
+ const pending=[];
+ const fleet=buildFleetArt(worlds,work=>pending.push(work));
+ const large=titans.filter(type=>type.span);
+ for(const type of large)assert.equal(fleet[type.pattern].width,fleet[type.pattern].height);
+ while(pending.length){
+  assert.equal(pending.length,1);
+  pending.shift()();
+  for(const type of large){
+   const strip=fleet[type.pattern];
+   assert.ok([1,titanFrames].includes(strip.width/strip.height));
+  }
+ }
  assert.equal(fleet.ships.size,28);
  assert.equal(new Set(fleet.ships.values()).size,28);
  for(const strip of fleet.ships.values())assert.equal(strip.width,strip.height*8);
@@ -92,4 +104,38 @@ test('each world enemy has its own animated strip and repeated hull flashes reus
   assert.equal(allocations,before+1);
  }
  assert.ok(draws>1000);
+});
+
+test('all six titans are reachable and the four larger bodies have unique rage volleys',()=>{
+ const roster=new Set();
+ for(let world=0;world<4;world++)for(const room of [10,15])roster.add(campaignTitan(world,room).pattern);
+ assert.deepEqual(roster,new Set(titans.map(t=>t.pattern)));
+ const patterns={serpent:[6,8,2],seraph:[6,10,1],monarch:[7,11,1],oracle:[12,15,1]};
+ for(const type of titans.filter(t=>t.span)){
+  const [normal,rage,bursts]=patterns[type.pattern];
+  assert.ok(type.span>=240&&type.r<50);
+  for(const hp of [100,50]){
+   const e=ship({...type,cd:0,hp,x:230,y:180}),shots=[];
+   advanceTitan(e,.01,420,250,null,shots,10);
+   const {angles,mounts,warning}=e.salvo;
+   assert.equal(angles.length,hp===100?normal:rage);
+   assert.equal(e.salvo.bursts,bursts);
+   assert.ok(warning>=1);
+   if(type.pattern==='monarch')assert.equal(new Set(angles).size,1);
+   if(type.pattern==='seraph')for(const [i,m] of mounts.slice(0,6).entries()){
+    assert.equal(angles[i],Math.atan2(70-m.y,190-m.x));
+   }
+   const ink=[],lights=[];
+   const g=new Proxy({},{get:(obj,k)=>obj[k]??((...args)=>ink.push([k,...args]))});
+   const v={glow:(g,id,...args)=>{assert.ok(id);lights.push(args);}};
+   drawTitanPlate(g,e,300);
+   drawTitanCharge(g,e,v);
+   assert.ok(lights.length>=1);
+   advanceTitan(e,warning+.01,0,0,null,shots,10);
+   for(const shot of shots)drawTitanShot(g,shot,v);
+   assert.equal(lights.length,shots.length+new Set(mounts.map(m=>m.x+','+m.y)).size);
+   assert.ok(ink.flat().every(value=>typeof value!=='number'||Number.isFinite(value)));
+   assert.equal(ink.filter(([op])=>op==='save').length,ink.filter(([op])=>op==='restore').length);
+  }
+ }
 });

@@ -75,15 +75,31 @@ Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A
 - **Build as you go.** Collect perks, combine upgrades, and evolve your core as the run gets harder.
 - **Do more than survive a wave.** Rooms can ask you to destroy a singularity, defend a ship, deliver cargo, escort an evacuation, capture zones, hunt for keys in a maze, survive escalating attacks, or take on a high-risk challenge.
 - **Read the armor.** Direct hits push light enemies back along the shot direction. Tanks and wardens resist the push. Bosses hold their ground. Critical hits kick harder.
-- **Fight the titans.** Rooms 10 and 15 feature the Iron Wyrm and Siege Crab. Aim for the armored center. The Wyrm breathes three successive bursts down the marked lanes. The crab fires from both claws, then adds a central cannon at half hull.
+- **Fight the titans.** In rooms 10 and 15, aim for the armored center inside the broken ring. Coils, wings, and tentacles can pass over you safely. Watch for the glowing points where shots will start.
 - **Watch Aether’s disk.** The marks around E count down stasis before the well launches. During Q, the dark center grows with captured enemies. The outer ring shows the actual pull radius.
 - **Follow the story.** The Story Archive lets you revisit transmissions and internal memos as the bigger picture comes together.
+
+## Campaign titans
+
+| World | Room 10 | Room 15 |
+| --- | --- | --- |
+| Ashen Reach | Steel Basilisk | Cinder Seraph |
+| Cryo Archive | Siege Crab | Rime Monarch |
+| Verdant Ruin | Iron Wyrm | Steel Basilisk |
+| Event Horizon | Cinder Seraph | Abyss Oracle |
+
+- **Steel Basilisk** winds its mechanical spine around a pair of glowing fangs. Wait for the second venom burst before crossing the marked lanes.
+- **Cinder Seraph** locks all six burning wings onto your position. Move away from the crossing point before the feathers converge.
+- **Rime Monarch** summons a wall of parallel ice lances. Slip between the marked lines.
+- **Abyss Oracle** opens its eye and fires three shots per cluster. Look for the wide gaps between clusters.
+- **Iron Wyrm** breathes three successive bursts down the same lanes.
+- **Siege Crab** fires from both claws, then adds a central cannon at half hull.
 
 ## Survival
 
 Choose **Survival** below Campaign to start an endless run with your unlocked cores and equipment. Waves last 30 seconds. Elite enemies join on wave 2. Packs close in faster, cut across your path and refill faster as you clear them. After the first minute, enemy health and damage climb more steeply. Repair Matrix triggers between waves.
 
-The Iron Wyrm arrives at **0:45**. It alternates with the Siege Crab in every other boss slot. The remaining slots rotate through the three other bosses. The gap between bosses starts at 60 seconds, drops to 45 seconds at 2:45 and reaches 30 seconds at 5:00. From 3:30, two bosses can fight together. The Dread Warden fires a fan, the Solar Tyrant fires a full circle and the Rift Reaper fires two angled volleys. Move out of the marked lanes before the shots launch. At half health, bosses fire faster and add more shots.
+The Steel Basilisk arrives at **0:45**. Every other boss slot advances through the six titans, with the Cinder Seraph next at **2:45** if the previous bosses are cleared on time. The remaining slots rotate through the three other bosses. The gap between bosses starts at 60 seconds, drops to 45 seconds at 2:45 and reaches 30 seconds at 5:00. From 3:30, two bosses can fight together. The Dread Warden fires a fan, the Solar Tyrant fires a full circle and the Rift Reaper fires two angled volleys. Move out of the marked lanes before the shots launch. At half health, bosses fire faster and add more shots.
 
 Earn 10 points per second and chain kills within four seconds for up to double points. The first market opens at 22 seconds. Events get tougher every three waves through wave 13. Completed objectives and hazard events pay extra points as the difficulty rises.
 

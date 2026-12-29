@@ -7,18 +7,19 @@ import {createIconSet} from './ui/icons.js?v=10';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=2';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=3';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=18';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=8';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=19';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=9';
 import { SignatureFx } from './systems/signatureFx.js?v=9';
 import {drawPrismAllies} from './systems/prismFx.js';
-import {buildFleetArt,flashHull,titanFrames} from './systems/enemyArt.js';
-import {campaignTitan,advanceTitan} from './systems/titans.js';
+import {buildFleetArt,flashHull} from './systems/enemyArt.js?v=2';
+import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.js';
+import {campaignTitan,advanceTitan} from './systems/titans.js?v=2';
 import {impactAngle,pushOnHit,stepImpact} from './systems/impact.js';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=14';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=15';
 import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=13';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=2';
-import {buildWell, drawFrame, frameNumber} from './systems/pixelSprites.js?v=11';
+import {buildWell, drawFrame, frameNumber} from './systems/pixelSprites.js?v=12';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
 import { worlds, tutorialWorld } from './data/worlds.js?v=3';
 import { cores, elements } from './data/cores.js?v=4';
@@ -34,7 +35,7 @@ import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectil
 import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=6';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=3';
 import {survivalKey,waveSeconds,shopSeconds,waveAt,clockText,survivalScore,eventNames,newSurvival,pressure,survivalVolley,creditKill,
- nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './systems/survival.js?v=5';
+ nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './systems/survival.js?v=6';
 import {drawSurvivalEvent,drawBossWarning} from './systems/survivalArt.js?v=3';
 import {createDrill,drills} from './systems/training.js';
 import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, grantVoidWeapon as grantVoidWeaponToSave, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=3';
@@ -72,7 +73,10 @@ const combatVisuals=new CombatVisuals(coreMedia.effects,buildGlows([...cores,...
 const signatures=new SignatureFx(coreMedia.signatures,combatVisuals);
 const crystalSprites=buildCrystalSprites();
 const abilitySprites=buildAbilitySprites(cores,coreMedia.casts,coreMedia.art?.get('nova')?.preview);
-const fleetArt=buildFleetArt(worlds);
+const fleetArt=buildFleetArt(worlds,paint=>{
+ if(window.requestIdleCallback)window.requestIdleCallback(paint,{timeout:250});
+ else setTimeout(paint,32);
+});
 const companionSprites=buildCompanionSprites();
 const natureSummonSprites=buildNatureSummons();
 const {icon,itemIcon,perkIcon,abilityIcon,evolutionIcon,drawIcon}=createIconSet(coreMedia);

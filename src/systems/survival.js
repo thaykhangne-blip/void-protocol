@@ -1,4 +1,4 @@
-import {titans} from './titans.js';
+import {titans} from './titans.js?v=2';
 
 // Survival has its own clock and local save. Nothing in this module advances
 // the campaign's room plan, story, delivery counters or world unlocks.
@@ -74,8 +74,12 @@ export function nextBoss(run,enemies,random=Math.random){
  const arrival=run.arrivals??0;
  run.arrivals=arrival+1;
  if(arrival%2===0){
-  const choice=arrival/2%titans.length;
-  return enemies.some(e=>e.pattern===titans[choice].pattern)?titans[1-choice]:titans[choice];
+  const start=arrival/2%titans.length;
+  for(let offset=0;offset<titans.length;offset++){
+   const candidate=titans[(start+offset)%titans.length];
+   if(!enemies.some(e=>e.hp>0&&e.pattern===candidate.pattern))return candidate;
+  }
+  return titans[start];
  }
  if(!run.bossDeck.length)run.bossDeck=bosses.map((_,i)=>i);
  const available=run.bossDeck.filter(i=>i!==run.lastBoss&&!enemies.some(e=>e.pattern===bosses[i].pattern));

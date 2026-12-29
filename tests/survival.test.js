@@ -287,7 +287,7 @@ test('resuming an old Survival slot preserves XP progress and migrates only once
 test('boss clock is independent of wave and pack timers, alternates titans and regular bosses, then accelerates',()=>{
  const a=arena(),run=a.runState(),arrivals=[];
  run.nextEvent=900;
- for(const time of [45,105,165,210,255,300,330,360,390]){
+ for(const time of [45,105,165,210,255,300,330,360,390,420,450,480,510]){
   a.roomTime=time-.01;
   a.tickSurvival(.01);
   assert.ok(!a.enemies.some(e=>e.isMiniBoss));
@@ -300,7 +300,7 @@ test('boss clock is independent of wave and pack timers, alternates titans and r
   assert.equal(run.nextBoss,time+rules.bossInterval(time));
   a.enemies=[];
  }
- assert.deepEqual(arrivals.filter((_,i)=>i%2===0),['wyrm','crab','wyrm','crab','wyrm']);
+ assert.deepEqual(arrivals.filter((_,i)=>i%2===0),['serpent','seraph','wyrm','monarch','crab','oracle','serpent']);
  const regular=arrivals.filter((_,i)=>i%2===1);
  assert.deepEqual(regular.slice(0,3).sort(),['fan','fork','nova']);
  assert.notEqual(regular[3],regular[2]);
@@ -438,4 +438,14 @@ test('migrating a previous checkpoint preserves the current market and pending b
  a.tickSurvival(.01);
  assert.equal(a.enemies.filter(e=>e.isBoss).length,1);
  assert.equal(a.runState().nextBoss,a.roomTime+60);
+});
+
+test('a delayed titan arrival skips a matching live pattern, including at rotation wrap',()=>{
+ const lineup=['serpent','seraph','wyrm','monarch','crab','oracle'];
+ for(const [i,pattern] of lineup.entries()){
+  const run={arrivals:2*i};
+  const boss=rules.nextBoss(run,[{pattern,hp:1}]);
+  assert.equal(boss.pattern,lineup[(i+1)%lineup.length]);
+  assert.equal(run.arrivals,2*i+1);
+ }
 });

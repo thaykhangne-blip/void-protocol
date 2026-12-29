@@ -1,7 +1,10 @@
+import {ink,joint,steel,edge,silver,white,poly,box,mirror,bolt,core} from './hullPixels.js';
+import {grandFrame} from './titans.js?v=2';
+import {grandHulls} from './titanArt.js';
+
 // Pixel-scale hulls are assembled once at load. Each joint is drawn at its
 // animated position, so small silhouettes and their highlights stay crisp.
 const tau=2*Math.PI;
-const ink='#0b0e23',joint='#22243f',steel='#495373',edge='#91a7c4',silver='#d3e4f0',white='#fffbe0';
 const foundries=[
  ['#461c38','#932e37','#f15b35','#ffaf4c','#ffe583'],
  ['#142854','#32519b','#568de0','#70e8ff','#d4fbff'],
@@ -16,60 +19,19 @@ function canvas(w,h){
  return c;
 }
 
+function paintFrame(image,i,frames,paint){
+ const side=image.height,g=image.getContext('2d');
+ g.save();g.translate(side*i,0);
+ g.beginPath();g.rect(0,0,side,side);g.clip();
+ g.translate(side/2,side/2);
+ paint(g,tau*i/frames);
+ g.restore();
+}
+
 function sheet(side,frames,paint){
- const image=canvas(side*frames,side),g=image.getContext('2d');
- for(let i=0;i<frames;i++){
-  g.save();g.translate(side*i,0);
-  g.beginPath();g.rect(0,0,side,side);g.clip();
-  g.translate(side/2,side/2);
-  paint(g,tau*i/frames);
-  g.restore();
- }
+ const image=canvas(side*frames,side);
+ for(let i=0;i<frames;i++)paintFrame(image,i,frames,paint);
  return image;
-}
-
-// Rasterize angled armor panels using whole horizontal pixel spans.
-function poly(g,color,...points){
- const n=points.length;
- let bottom=-Infinity,top=Infinity;
- for(let i=1;i<n;i+=2){
-  bottom=Math.max(bottom,points[i]);top=Math.min(top,points[i]);
- }
- g.fillStyle=color;
- const xs=[];
- for(let y=Math.round(top);y<Math.round(bottom);y++){
-  xs.length=0;
-  for(let i=0,j=n-2;i<n;j=i,i+=2){
-   const a=points[i+1],b=points[j+1];
-   if((a>y+.5)===(b>y+.5))continue;
-   xs.push(Math.round(points[i]+(y+.5-a)*(points[j]-points[i])/(b-a)));
-  }
-  xs.sort((a,b)=>a-b);
-  for(let i=1;i<xs.length;i+=2)g.fillRect(xs[i-1],y,xs[i]-xs[i-1],1);
- }
-}
-
-function box(g,color,x,y,w=1,h=1){
- g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),w,h);
-}
-function mirror(g,paint){
- g.save();paint();g.scale(-1,1);paint();g.restore();
-}
-function bolt(g,x,y,r,light){
- box(g,ink,x-r,y-r,2*r,2*r);
- box(g,steel,x-r+1,y-r+1,r*2-2,r*2-2);
- box(g,silver,x-r+1,y-r+1,r,1);
- box(g,light,x-1,y-1,2,2);
-}
-function core(g,x,y,r,outer,light){
- for(let i=0;i<r;i++){
-  const w=Math.round(Math.sqrt(r*r-i*i));
-  const c=i>r*.77?outer:i<r*.35?white:light;
-  for(const dy of [i,-i-1]){
-   box(g,outer,x-w,y+dy,w*2,1);
-   if(w>2)box(g,c,x-w+2,y+dy,w*2-4,1);
-  }
- }
 }
 
 // Each world's armor has a different silhouette: vent blades, split ice
@@ -392,12 +354,35 @@ function leviathan(g,t){
 }
 
 export const titanFrames=20;
-export function buildFleetArt(worlds){
+export function buildFleetArt(worlds,schedule){
  const ships=new Map();
  for(const world of worlds)for(const enemy of world.enemies){
   ships.set(enemy.type,sheet(32,8,(g,t)=>drone(g,enemy.role,world.id,t)));
  }
- return {ships,wyrm:sheet(160,titanFrames,wyvern),crab:sheet(160,titanFrames,leviathan)};
+ const fleet={ships,wyrm:sheet(160,titanFrames,wyvern),crab:sheet(160,titanFrames,leviathan)};
+ // A resumed encounter can appear immediately. Keep one complete pose
+ // available until every frame (and hence the hit mask) is ready.
+ for(const [pattern,paint] of Object.entries(grandHulls)){
+  fleet[pattern]=sheet(grandFrame,schedule?1:titanFrames,paint);
+ }
+ if(schedule){
+  const queue=Object.entries(grandHulls);
+  function next(){
+   const [pattern,paint]=queue.shift();
+   const strip=canvas(grandFrame*titanFrames,grandFrame);
+   strip.getContext('2d').drawImage(fleet[pattern],0,0);
+   let i=1;
+   function bake(){
+    paintFrame(strip,i++,titanFrames,paint);
+    if(i<titanFrames)return schedule(bake);
+    fleet[pattern]=strip;
+    if(queue.length)schedule(next);
+   }
+   schedule(bake);
+  }
+  schedule(next);
+ }
+ return fleet;
 }
 
 // Lazily generate a matching white silhouette only for hulls that take a hit.
