@@ -3839,10 +3839,102 @@ button.global-back-button { transition: opacity .18s ease; }
 .screen #roomHud.training #roomDetails{font:18px/1.3 var(--font-ui)!important;color:#f5f7ff}
 .screen #roomHud.task-done #roomObjective{color:#71ffca!important}
 .screen #taskMeter{height:4px;margin-top:8px;background:#233953;overflow:hidden}
-.screen #roomHud #bossStatus[hidden],.screen #bossStatus [hidden]{display:none}
-.screen #bossStatus{margin-top:6px;font:600 11px/1.4 var(--font-ui);letter-spacing:.035em}
+/* Let the boss readout follow the encounter even when the target leaves
+   the viewport. Keep pointer events on the arena and on market buttons. */
+#encounterHud{display:contents}
+.screen #bossStatus[hidden],.screen #bossStatus [hidden],.screen #roomHud #bossAlert[hidden]{display:none}
 .screen #bossAlert{color:#ffbe90;margin-top:4px}
-@media(max-width:600px),(max-height:500px){.screen #bossStatus{font-size:9px}}
+#encounterHud:has(#bossStatus:not([hidden])){
+ position:absolute;inset:0 0 auto;z-index:5;pointer-events:none;
+ display:flex;align-items:center;flex-direction:column;gap:6px;padding-top:12px;
+ --boss-width:min(620px,100% - 540px);
+}
+.screen #bossStatus{
+ width:var(--boss-width);display:grid;gap:4px;
+ color:#eff6ff;font:14px/1.2 var(--font-ui);font-variant-numeric:tabular-nums;
+ filter:drop-shadow(0 3px 5px #02061199);
+}
+.screen #bossStatus:not([hidden])~#roomHud{max-width:246px;min-width:0}
+.screen #bossStatus:not([hidden])~#fieldMarket:not([hidden]){
+ position:static;transform:none;width:min(500px,var(--boss-width));
+}
+#bossStatus>div{
+ --hull:#ff806f;--edge:#f34b79;
+ padding:7px 14px 8px;background:linear-gradient(105deg,#211729ef,#081426f5 68%);
+ border-block:1px solid #815063;clip-path:var(--cut);
+}
+#bossStatus>div.critical{--hull:#ff526c;--edge:#d42559;border-color:#ff566d}
+.boss-heading,.boss-defenses,.boss-defenses span{display:flex;align-items:center;gap:.65em}
+.boss-heading{margin-bottom:4px}
+.boss-heading strong{
+ font:normal 1.25em/1.15 var(--font-ui);letter-spacing:.05em;color:#fff;
+ min-width:0;overflow-wrap:anywhere;
+}
+.boss-heading strong::before{
+ content:"";display:inline-block;margin:0 .55em .12em .1em;width:.4em;height:.4em;
+ transform:rotate(45deg);background:var(--hull);box-shadow:0 0 7px var(--hull);
+}
+.boss-heading span,.boss-percent,.boss-defenses b{white-space:nowrap}
+.boss-phase{color:#ffda91;text-transform:uppercase;font-size:.88em}
+.boss-hp{margin-left:auto;color:#e0eaf9}
+.boss-percent{color:#ffb6ae;font:normal 1em var(--display)}
+.boss-track,.boss-defenses span{position:relative;overflow:hidden}
+.boss-track{height:9px;background:#39243a;transform:skewX(-22deg)}
+.boss-track i{display:block;height:100%;background:linear-gradient(90deg,var(--edge),var(--hull));box-shadow:inset 0 2px #ffffff42}
+.boss-track::after{
+ content:"";position:absolute;inset:0;
+ background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#0a0c20ad 0 10%);
+}
+.boss-defenses span{flex:1;margin-top:4px;font-size:.9em;gap:.5em}
+.boss-defenses b{font-weight:normal}
+.boss-defenses em{flex:1;min-width:0;background:#243753}
+.boss-defenses i{display:block;height:4px;background:currentColor;box-shadow:0 0 6px currentColor}
+.boss-shield{color:#82edff}
+.broken .boss-shield{color:#a0afc8}
+.boss-guard{color:#ffda85}
+.boss-effects{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;text-align:center;font-size:.94em}
+.boss-effects span{margin-top:5px;padding:1px 6px;overflow-wrap:anywhere}
+.boss-buffs{color:#ffe197;background:#f5ac2824}
+.boss-buffs::before{content:"▲ ";font-size:.75em}
+.boss-debuffs{color:#b8e4ff;background:#57acff24}
+.boss-debuffs::before{content:"▼ ";font-size:.75em}
+.boss-effects span:empty,.boss-phase:empty{display:none}
+@container arena (max-width:940px){
+ #encounterHud:has(#bossStatus:not([hidden])){--boss-width:calc(100% - 400px)}
+ .screen #bossStatus:not([hidden])~#roomHud{max-width:178px}
+}
+@container arena (max-width:940px) or (max-height:540px){
+ .screen #bossStatus{font-size:12px;gap:3px}
+ #bossStatus>div{padding:4px 9px 5px}
+ .boss-heading{gap:.45em;flex-wrap:wrap;row-gap:2px;margin-bottom:3px}
+ .boss-heading strong{font-size:1.1em;letter-spacing:.02em}
+ .boss-track{height:6px}
+ .boss-effects span{margin-top:3px}
+}
+@container arena (max-width:740px){
+ #encounterHud:has(#bossStatus:not([hidden])){
+  --boss-width:calc(100% - 124px);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;padding-top:7px;
+ }
+ .screen #bossStatus{grid-area:1/1/2/-1;justify-self:center}
+ .screen #bossStatus:not([hidden])~#radar{position:static;grid-area:2/2;align-self:start;margin-right:8px}
+ .screen #bossStatus:not([hidden])~#roomHud{
+  position:relative;inset:auto;grid-area:2/1;place-self:start;margin-left:8px;max-width:calc(100% - 8px);padding:4px 7px;
+ }
+ .screen #bossStatus:not([hidden])~#roomHud :is(#roomDetails,#roomObjective){font-size:11px!important}
+ .screen #bossStatus:not([hidden])~#fieldMarket:not([hidden]){
+  grid-area:3/1/4/-1;justify-self:center;width:min(480px,100% - 24px);
+ }
+}
+@container arena (max-width:520px){
+ .boss-heading{display:grid;grid-template-columns:1fr auto;gap:1px 4px}
+ .boss-hp{grid-column:1;grid-row:2;margin-left:0}
+ .boss-percent{grid-column:2;grid-row:1;text-align:right}
+ .boss-phase{grid-column:2;grid-row:2;text-align:right}
+ .boss-heading strong::before{display:none}
+ .boss-defenses{flex-wrap:wrap;gap:0}
+ .boss-defenses span{flex-basis:100%}
+}
 .screen #taskMeter[hidden]{display:none!important}
 .screen #taskMeter i{display:block;height:100%}
 .screen #roomHud.training #taskMeter{
@@ -3893,12 +3985,6 @@ button.global-back-button { transition: opacity .18s ease; }
 .screen #roomHud #roomObjective.critical,.screen #particlePanel.low-hp #hptext{color:#ff92a4!important}
 .screen #roomHud #taskMeter i{background:linear-gradient(90deg,color-mix(in srgb,var(--lamp) 65%,#0c426c),var(--lamp))}
 .screen #roomHud #bossAlert:not(:empty){border-left:2px solid #ffa277;padding-left:6px}
-.screen #roomHud #bossStatus :is(#bossOne,#bossTwo){
- margin-top:4px;padding-bottom:4px;color:var(--boss-color);
- background:
-  repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#131628 0 10%) left bottom/100% 3px no-repeat,
-  linear-gradient(to right,var(--boss-color) var(--boss-health),#33273f var(--boss-health)) left bottom/100% 3px no-repeat;
-}
 .screen #particlePanel .stat:not(.shield-stat,.shard-stat){color:#b5cfe5}
 .screen #particlePanel .shard-stat{
  color:#ffda86;border-bottom:1px solid #7096b53d;padding-bottom:4px;
@@ -4113,7 +4199,7 @@ button.global-back-button { transition: opacity .18s ease; }
    the compact shortcuts. Move status chips up while it is open. */
 @container arena (max-height:490px) and (max-width:1029px){
  .screen #fieldMarket:not([hidden]){inset:auto 180px 8px min(34cqw,240px);width:auto;transform:none}
- .screen #fieldMarket:not([hidden])~#statusHud{bottom:68px;right:8px;left:auto;transform:none;width:156px}
+ .screen #encounterHud:has(#fieldMarket:not([hidden]))~#statusHud{bottom:68px;right:8px;left:auto;transform:none;width:156px}
  #fieldMarket button{font-size:10px;padding:4px;grid-template-columns:1fr;min-height:42px}
  #fieldMarket button :is(kbd,.pixel-icon){display:none}
  #fieldMarket button span:not(.pixel-icon),#fieldMarket button b{grid-area:auto}

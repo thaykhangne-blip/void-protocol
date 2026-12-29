@@ -74,27 +74,6 @@ function showSurvivalResult(result,record){
  $('leaveSurvival').onclick=leaveSurvival;
 }
 
-function renderBossStatus(run){
- let count=0;
- for(const boss of enemies){
-  if(!boss.isMiniBoss||boss.hp<=0)continue;
-  const row=count++===0?hud.bossOne:hud.bossTwo;
-  const percent=Math.ceil(100*boss.hp/boss.maxHp);
-  const angry=boss.hp<=boss.maxHp*.5;
-  row.hidden=false;
-  setHudText(row,boss.type+(angry?' · RAGE':'')+' · '+percent+'%');
-  row.style.setProperty('--boss-health',percent+'%');
-  row.style.setProperty('--boss-color',angry?'#ff7185':boss.color);
- }
- const remaining=Math.ceil(run.nextBoss-roomTime);
- const warning=remaining>0&&remaining<=8&&count<(run.nextBoss>=210?2:1);
- hud.bossOne.hidden=count<1;
- hud.bossTwo.hidden=count<2;
- hud.bossAlert.hidden=!warning;
- if(warning)setHudText(hud.bossAlert,'BOSS IN '+remaining+'s');
- hud.bossStatus.hidden=!count&&!warning;
-}
-
 function encounterLabel(event){
  const inside=dist(player,event)<=event.r;
  switch(event.kind){
@@ -115,7 +94,6 @@ function renderSurvivalHud(){
  setHudText(hud.roomTitle,'WAVE '+run.wave+'  ·  '+clockText(roomTime));
  setHudText(hud.roomDetails,points+' PTS · '+kills+' KILLS'+chain);
  let text='Next wave in '+Math.ceil(waveSeconds*run.wave-roomTime)+'s';
- renderBossStatus(run);
  if(event)text=encounterLabel(event)+' · '+Math.ceil(event.left)+'s';
  if(!event&&run.notice?.until>roomTime)text=run.notice.text;
  if(!survivalSaved)text='Save unavailable';
