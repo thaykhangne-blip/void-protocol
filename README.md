@@ -72,14 +72,16 @@ The game is still in beta. Things will break, balance will change, and some idea
 - **Watch the perimeter.** Moving brings in patrols faster. Each encounter allows up to 24 hostiles including bosses and reinforcements, with smaller waves in earlier rooms.
 - **Build as you go.** Collect perks, combine upgrades, and evolve your core as the run gets harder.
 - **Do more than survive a wave.** Rooms can ask you to destroy a singularity, defend a ship, deliver cargo, escort an evacuation, capture zones, hunt for keys in a maze, survive escalating attacks, or take on a high-risk challenge.
-- **Take on tougher enemies and bosses.** Some rooms are a breather. Others are a reminder that the universe has a deeply personal issue with you.
+- **Read the armor.** Direct hits push light enemies back along the shot direction. Tanks and wardens resist the push. Bosses hold their ground. Critical hits kick harder.
+- **Fight the titans.** Rooms 10 and 15 feature the Iron Wyrm and Siege Crab. Aim for the armored center. The Wyrm breathes three successive bursts down the marked lanes. The crab fires from both claws, then adds a central cannon at half hull.
+- **Watch Aether’s disk.** The marks around E count down stasis before the well launches. During Q, the dark center grows with captured enemies. The outer ring shows the actual pull radius.
 - **Follow the story.** The Story Archive lets you revisit transmissions and internal memos as the bigger picture comes together.
 
 ## Survival
 
 Choose **Survival** below Campaign to start an endless run with your unlocked cores and equipment. Waves last 30 seconds. Elite enemies join on wave 2. Packs close in faster, cut across your path and refill faster as you clear them. After the first minute, enemy health and damage climb more steeply. Repair Matrix triggers between waves.
 
-The first boss arrives at **0:45**. The gap between bosses starts at 60 seconds, drops to 45 seconds at 2:45 and reaches 30 seconds at 5:00. From 3:30, two bosses can fight together. The Dread Warden fires a fan, the Solar Tyrant fires a full circle and the Rift Reaper fires two angled volleys. Move out of the marked lanes before the shots launch. At half health, bosses fire faster and add more shots.
+The Iron Wyrm arrives at **0:45**. It alternates with the Siege Crab in every other boss slot. The remaining slots rotate through the three other bosses. The gap between bosses starts at 60 seconds, drops to 45 seconds at 2:45 and reaches 30 seconds at 5:00. From 3:30, two bosses can fight together. The Dread Warden fires a fan, the Solar Tyrant fires a full circle and the Rift Reaper fires two angled volleys. Move out of the marked lanes before the shots launch. At half health, bosses fire faster and add more shots.
 
 Earn 10 points per second and chain kills within four seconds for up to double points. The first market opens at 22 seconds. Events get tougher every three waves through wave 13. Completed objectives and hazard events pay extra points as the difficulty rises.
 

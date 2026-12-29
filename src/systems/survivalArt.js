@@ -19,15 +19,18 @@ export function drawBossWarning(g,boss,v){
   g.beginPath();g.arc(0,0,radius,a,a+.62);g.stroke();
  }
  if(boss.salvo){
-  const progress=1-boss.salvo.left/.72;
+  const progress=boss.salvo.fired?1:1-boss.salvo.left/(boss.salvo.warning??.72);
   // These guides start at the muzzle. Their ends point along the actual shots.
   g.globalAlpha=.4+progress*.45;
   g.lineWidth=1.5;
   g.setLineDash([6,5]);
-  for(const angle of boss.salvo.angles){
-   g.save();g.rotate(angle);
-   g.beginPath();g.moveTo(radius,0);g.lineTo(radius+190,0);g.stroke();
-   g.fillStyle='#fff2cc';g.fillRect(radius+progress*46,-2,5,4);g.restore();
+  for(let i=0;i<boss.salvo.angles.length;i++){
+   const mount=boss.salvo.mounts?.[i],start=mount?0:radius;
+   g.save();
+   if(mount)g.translate(mount.x,mount.y);
+   g.rotate(boss.salvo.angles[i]);
+   g.beginPath();g.moveTo(start,0);g.lineTo(radius+(mount?290:190),0);g.stroke();
+   g.fillStyle='#fff2cc';g.fillRect(start+progress*76,-2,5,4);g.restore();
   }
   g.setLineDash([]);
   g.lineWidth=3;g.strokeStyle='#fff5ce';

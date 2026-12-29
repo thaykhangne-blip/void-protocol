@@ -114,7 +114,7 @@ const prism=['#ff8153','#74e9ff','#ffe064','#76ff9c'];
 const tau=Math.PI*2;
 
 // Each pair of atlas rows contains four emblems followed by their moving parts.
-export function buildAbilitySprites(cores,atlas){
+export function buildAbilitySprites(cores,atlas,lens){
  const sprites=new Map();
  for(const {id,color} of cores){
   const rows=art[id];
@@ -140,6 +140,7 @@ export function buildAbilitySprites(cores,atlas){
   });
   sprites.set(id,{image,color});
  }
+ if(lens&&sprites.has('nova'))sprites.get('nova').lens=lens;
  return sprites;
 }
 
@@ -303,46 +304,52 @@ function release(g,s,id,u,r,large,vfx){
  if(u<.32)glint(g,0,0,(1-u/.32)*(large?36:14),s.color);
 }
 
-// Aether uses one inclined disk with a dark center. Material on inner orbits
-// travels faster. Particles brighten on the approaching side and disappear
-// behind the shadow before crossing the front of the disk.
-const paleGold='#f2e6a8';
-function accretion(g,r,t,alpha,streams){
- g.save();
- g.rotate(-.15+.09*Math.sin(t*.82));
- for(let i=0;i<streams;i++){
-  const distance=1.3+i*.31;
-  const rate=6.2/Math.pow(distance,1.5);
-  const a=i*goldenAngle+t*rate;
-  const major=r*distance,minor=major*.175;
-  const band=r*(.2+.035*i);
-  const x=major*Math.cos(a),y=minor*Math.sin(a)+band;
-  const opacity=alpha*(.67+.28*Math.cos(a));
-  g.globalAlpha=opacity;
-  g.lineWidth=Math.max(1,r*.075);
-  g.strokeStyle=i%2?paleGold:'#c9ad61';
-  g.beginPath();
-  // Clip the rear arc so the actual horizon remains opaque.
-  const gap=Math.acos(1/distance);
-  g.ellipse(0,band,major,minor,0,-gap,Math.PI+gap);
-  g.stroke();
-  if(Math.sin(a)<0&&Math.abs(x)<r)continue;
-  for(let j=0;j<11;j++){
-   const b=a-j*.036,px=major*Math.cos(b),py=band+minor*Math.sin(b);
-   if(Math.sin(b)<0&&Math.abs(px)<r)break;
-   g.globalAlpha=opacity*(1-j/11);
-   g.fillStyle=j<4?'#fffdeb':paleGold;
-   g.fillRect(Math.round(px),Math.round(py),Math.max(2,r*.11),2);
-  }
-  if(i%3===0)glint(g,x,y,3,'#fff6b0');
- }
+// Draw the same lensed shadow as the pilot, aligned along the same disk.
+// The outer filaments orbit independently. Keep their far side behind the
+// opaque shadow, so the bright equator only passes in front once.
+const paleGold='#ffe79f',tilt=-.136;
+function lensFrame(g,lens,r,t,alpha){
+ const side=lens.height,count=lens.width/side;
+ const frame=Math.floor(t*18)%count;
+ const diameter=r*side/21;
+ g.save();g.globalAlpha*=alpha;g.imageSmoothingEnabled=false;
+ g.drawImage(lens,frame*side,0,side,side,-diameter*.5,-diameter*.5,diameter,diameter);
  g.restore();
 }
 
+// The near side of Black Sun passes in front of captured ships. Repaint
+// only the central shadow after hit labels, leaving the outer arena clear.
+export function drawSunFace(g,s,fx,v){
+ const r=sunSize(fx);
+ if(s.lens){
+  g.save();g.translate(fx.x,fx.y);
+  g.beginPath();g.arc(0,0,r+2,0,tau);g.clip();
+  lensFrame(g,s.lens,r,v.reduced?0:v.time*1.2,1);
+  g.restore();
+ }
+ return r;
+}
+
+function sunSize(fx){
+ return 40+Math.min(1,(fx.capturedEnemies?.size||0)/10)*13;
+}
+
 function horizon(g,s,r,t,alpha,streams){
- // The eclipse tile has a black center 38% of its width.
- stamp(g,s,true,0,0,r*5.2,t*.17,alpha);
- accretion(g,r,t,alpha,streams);
+ if(r<1||alpha<=0)return;
+ g.save();
+ g.rotate(tilt);
+ for(let i=0;i<streams;i++){
+  const a=t*(2.7-i*.135)+i*goldenAngle;
+  const major=r*(2.16+i*.172),minor=major*(.112+.013*Math.sin(i+t));
+  g.beginPath();g.ellipse(0,0,major,minor,0,a,a+.36+i*.043);
+  g.strokeStyle=i%3===0?'#fff6cd':'#edb461';g.lineWidth=i%3?1:1.6;
+  g.globalAlpha=alpha*(.68-i*.041);g.stroke();
+  const x=Math.cos(a)*major,y=Math.sin(a)*minor;
+  g.fillStyle=i%3?'#ffd778':'#fffef2';g.fillRect(Math.round(x),Math.round(y),3,2);
+ }
+ g.restore();
+ if(s.lens)lensFrame(g,s.lens,r,t,alpha);
+ else stamp(g,s,true,0,0,r*5.2,0,alpha);
 }
 
 function infall(g,t,outer,inner,count,opacity){
@@ -356,87 +363,131 @@ function infall(g,t,outer,inner,count,opacity){
   for(let j=0;j<4;j++){
    const b=a-j*.013*speed,d=distance+j*age*1.5;
    g.globalAlpha=fade*(1-j*.24);
-   g.fillStyle=j?'#d5b567':'#fffbe0';
+   g.fillStyle=j?'#d5a258':'#fffbe0';
    g.fillRect(Math.round(Math.cos(b)*d),Math.round(Math.sin(b)*d),i%3?2:3,2);
   }
  }
  g.restore();
 }
 
-function chargeSun(g,s,u,scale){
- const t=1.7*u,opening=ease(u*2.4),pinch=ease((u-.8)*5);
- const r=scale*(10+44*opening)*(1-.78*pinch);
- stamp(g,s,false,0,0,r*7.3,-t*.96,.52*opening);
- stamp(g,s,false,0,0,r*5.4,t*.57,.35*opening);
- infall(g,t+u*u,scale*327,r,48,opening);
- horizon(g,s,r,t*1.4,opening,10);
- // Launch opposed, needle-thin jets from the poles as the disk compresses.
- g.save();
- g.rotate(-.15+.09*Math.sin(t*.82));
- for(let i=0;i<18;i++){
-  const v=(u*3+i*.21)%1;
-  const x=Math.sin(i*2.1)*(1+v*v*12)*scale;
-  const y=(i%2?1:-1)*(r+v*scale*(85+130*u));
-  g.globalAlpha=opening*(1-v);
-  g.fillStyle=i%3?'#fff8c8':'#bb9f4c';
-  g.fillRect(Math.round(x),Math.round(y),2,scale*(7+14*pinch));
+// Thin polar jets build during the transformation and flare on collapse.
+function jets(g,t,r,length,alpha){
+ g.save();g.rotate(tilt);
+ for(let i=0;i<30;i++){
+  const age=(t*1.64+i*goldenAngle)%1;
+  const x=Math.sin(i*2.1)*(1+age*age*13);
+  const y=(i%2?1:-1)*(r+age*length);
+  g.globalAlpha=alpha*(1-age);
+  g.fillStyle=i%3?'#fff8c8':'#e7a94b';
+  g.fillRect(Math.round(x),Math.round(y),2,Math.ceil(length*.075));
  }
  g.restore();
 }
 
+function chargeSun(g,s,u,scale){
+ const t=1.7*u,opening=ease(u*2.4),pinch=ease((u-.8)*5);
+ const r=scale*(12+44*opening)*(1-.78*pinch);
+ if(!s.lens){
+  stamp(g,s,false,0,0,r*7.3,-t*.96,.52*opening);
+  stamp(g,s,false,0,0,r*5.4,t*.57,.35*opening);
+ }
+ infall(g,t+u*u,scale*327,r,48,opening);
+ jets(g,t,r,scale*(90+180*u),opening);
+ horizon(g,s,r,t*1.4,.94,10);
+}
+
 function releaseSun(g,s,u,r,large,vfx){
- const radius=large?61:30,fade=clamp((1-u)*1.8);
- const d=radius*(.37+ease(u*4))*(1-u*.55);
- vfx.glow(g,'nova',0,0,d*8,d*6,.65*fade);
- const front=r*ease(u);
+ const fade=clamp((1-u)*1.8),front=r*ease(u);
+ const d=(large?51:22)*(.37+ease(u*4))*(1-u*.55);
+ vfx.glow(g,'nova',0,0,d*8,d*4,.48*fade);
  rim(g,front,paleGold,large?2:1,fade*.63);
  if(large){
   rim(g,front*.94,'#d4c37b',1,.43*fade);
-  sparks(g,s,u,r,32,false);
-  infall(g,u*2,r,d,33,fade);
-  stamp(g,s,false,0,0,front*1.28,u*2.35,fade*.47);
+  if(s.lens)jets(g,u,34,front*.69,fade);
+  else{
+   sparks(g,s,u,r,32,false);
+   stamp(g,s,false,0,0,front*1.28,u*2.35,fade*.47);
+  }
  }
- stamp(g,s,false,0,0,front*1.82,-u*2,fade*.47);
- horizon(g,s,d,u*3,fade,large?11:6);
+ if(!s.lens){
+  stamp(g,s,false,0,0,front*1.82,-u*2,fade*.47);
+  horizon(g,s,d,u*3,fade,large?11:6);
+ }
 }
 
-function gravity(g,s,p,fx,t,reduced){
- const sun=fx.type==='aetherBlackSun';
- const collapse=fx.type==='aetherCollapse';
+// Count down stasis with hour marks. Once the well launches its wake is
+// drawn opposite its actual flight vector, even on a diagonal.
+function stasisMarks(g,fx,r,reduced){
+ const left=1-clamp((fx.max-fx.life)/(5+(fx.stasisBonus||0)));
+ g.save();
+ for(let i=0;i<40;i++){
+  const a=tau*(i/40-.25),long=i%5===0;
+  g.save();g.rotate(a);
+  g.globalAlpha=i/40<left?.88:.2;
+  g.fillStyle=long?'#fffae1':'#f3b653';
+  g.fillRect(r-(long?11:6),-1,long?9:4,2);
+  g.restore();
+ }
+ if(!reduced){
+  const a=tau*(left-.25);
+  glint(g,Math.cos(a)*r,Math.sin(a)*r,4,'#ffdf87');
+ }
+ g.restore();
+}
+
+function wake(g,fx,d,t){
+ g.save();g.rotate(Math.atan2(fx.vy,fx.vx));
+ for(let i=0;i<30;i++){
+  const u=(t*1.48+i*.618)%1,y=Math.sin(i*2.07+u*3)*d*(1-u*.6);
+  g.globalAlpha=(1-u)*.73;g.fillStyle=i%3?'#ffca68':'#fff9d3';
+  g.fillRect(-Math.round(d+u*153),Math.round(y),4+Math.round(12*u),2);
+ }
+ g.restore();
+}
+
+function gravity(g,s,p,fx,t,reduced,transformed){
+ const sun=fx.type==='aetherBlackSun',collapse=fx.type==='aetherCollapse';
  if(!collapse&&!sun&&fx.type!=='aetherStasis'&&fx.type!=='aetherWell'&&fx.type!=='aetherUltWell')return;
  if(fx.phase==='collapse'||fx.life<=0)return;
  const r=fx.radius*(sun?1+(p.aetherBlackSunRadiusBonus||0):1);
  g.save();
  g.translate(fx.x-p.x,fx.y-p.y);
  if(collapse){
-  const u=clamp(1-fx.life/fx.max);
-  const shrink=1-ease(u*2.5);
-  stamp(g,s,false,0,0,r*(reduced?1:.15+shrink*1.77),reduced?0:-u*4,1-u);
-  if(!reduced){
-   const shock=clamp((u-.22)/.78);
-   stamp(g,s,true,0,0,Math.min(300,r)*(shrink+.9*ease(shock)),u,.9*(1-shock));
-   if(shock>0){
-    const size=r*ease(shock);
-    rim(g,size,'#fffbe1',2,1-shock);
-    sparks(g,s,shock,r,32,false);
+  const u=clamp(1-fx.life/fx.max),shrink=1-ease(u*2.8);
+  const shock=clamp((u-.22)/.78),reach=r*ease(shock);
+  if(!reduced&&shrink>0){
+   infall(g,t+u*3,r*shrink,5,fx.ultimate?44:24,1-u);
+   horizon(g,s,(fx.ultimate?49:26)*shrink,t,1-u,8);
+  }
+  if(reduced||shock>0){
+   rim(g,reduced?r:reach,'#fffbd1',fx.ultimate?3:2,1-shock);
+   if(!reduced&&s.lens){
+    rim(g,reach*.89,'#e9a755',1.5,(1-shock)*.78);
+    jets(g,shock,0,reach,.8*(1-shock));
+    g.save();g.rotate(tilt);
+    g.globalAlpha=1-shock;g.fillStyle='#ffecab';
+    g.fillRect(-reach,-2,reach*2,4);
+    g.fillStyle='#fffdec';g.fillRect(-reach*.56,-4,reach*1.12,8);
+    g.restore();
    }
   }
  }else{
-  // The quiet edge always marks the true capture radius, even when moving.
-  const moving=fx.phase==='moving';
+  const moving=fx.phase==='moving',stasis=fx.phase==='stasis';
   const power=sun?Math.min(1,(fx.capturedEnemies?.size||0)/10):0;
-  const disk=sun?42+power*9:moving?28:20;
+  const disk=sun?sunSize(fx):moving?26:stasis?17:20;
   const phase=t*(moving?1.8:sun?1.2:.78);
   rim(g,r,paleGold,1.35,.46);
-  stamp(g,s,false,0,0,r*1.96,-phase,sun?.32:.39);
+  if(stasis)stasisMarks(g,fx,r,reduced);
   if(!reduced){
-   infall(g,phase,r,disk,sun?44:23,.83);
+   if(moving&&Number.isFinite(fx.vx))wake(g,fx,disk,phase);
+   if(!stasis)infall(g,phase,r,disk,sun?58:23,.85);
+   if(sun)jets(g,phase,disk,70+power*72,.55+power*.3);
    for(let i=0;i<6;i++){
     const a=phase*.34+i*tau/6;
     glint(g,Math.cos(a)*r,Math.sin(a)*r,2,paleGold);
    }
   }
-  horizon(g,s,disk,phase,sun?.95:.85,sun?10:6);
+  if(!stasis||!transformed)horizon(g,s,disk,phase,1,sun?11:6);
  }
  g.restore();
 }
@@ -558,7 +609,10 @@ function lingering(g,s,id,p,t,reduced,fxs){
    stamp(g,s,true,Math.cos(a)*82,Math.sin(a)*62,46,a+Math.PI/2,1);
   }
  }
- if(id==='nova')for(const fx of fxs)gravity(g,s,p,fx,t,reduced);
+ if(id==='nova'){
+  const sun=fxs.some(f=>f.type==='aetherBlackSun'&&f.life>0);
+  for(const fx of fxs)gravity(g,s,p,fx,t,reduced,sun);
+ }
  let count=0;
  if(id==='frost'&&p.frostEmpowerTimer>0)count=3;
  if(id==='nature'&&p.natureUltBuffTimer>0)count=4;
@@ -604,7 +658,9 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
  }
  else lingering(g,s,id,p,reduced?0:v.time,reduced,fxs);
  if(reduced){
-  if(cinematic||q<1||e<1){
+  if(id==='nova'&&s.lens){
+   if(cinematic)horizon(g,s,32*scale,0,1,7);
+  }else if(cinematic||q<1||e<1){
    const size=id==='flash'?38:cinematic||q<1?126:90;
    stamp(g,s,id==='nova'&&!!cinematic,0,id==='flash'?-42:-25,size,0,cinematic ? .55 : .72*(1-Math.min(e,q)));
   }
@@ -624,7 +680,11 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
   if(q<1){
    g.translate(v.ultimateCast.x-p.x,v.ultimateCast.y-p.y);
    if(id==='flash')flashPulse(g,s,v,q,Math.min(245*scale,v.ultimateCast.range),true);
-   else if(id==='nova')releaseSun(g,s,q,v.ultimateCast.range,true,v);
+   else if(id==='nova'){
+    const sun=fxs.find(f=>f.type==='aetherBlackSun');
+    const range=sun?sun.radius*(1+(p.aetherBlackSunRadiusBonus||0)):v.ultimateCast.range;
+    releaseSun(g,s,q,range,true,v);
+   }
    else release(g,s,id,q,v.ultimateCast.range,true,v);
   }
  }

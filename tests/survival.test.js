@@ -138,7 +138,7 @@ test('intercepting packs approach from ahead without shortening the warp distanc
  a.spawnSurvivalPack(1,threat,true);
  const boss=a.enemies[1];
  assert.equal(boss.isElite,false);
- assert.equal(boss.maxHp,Math.round(threat.hp*threat.wardenHull));
+ assert.equal(boss.maxHp,Math.round(threat.hp*threat.wardenHull*1.28));
  assert.notEqual(boss.y,a.player.y);
 });
 
@@ -283,7 +283,7 @@ test('resuming an old Survival slot preserves XP progress and migrates only once
  assert.equal(a.store.get('void_orb_save_v1'),'original campaign');
 });
 
-test('boss clock is independent of wave and pack timers, cycles three bosses, then accelerates',()=>{
+test('boss clock is independent of wave and pack timers, alternates titans and regular bosses, then accelerates',()=>{
  const a=arena(),run=a.runState(),arrivals=[];
  run.nextEvent=900;
  for(const time of [45,105,165,210,255,300,330,360,390]){
@@ -299,10 +299,10 @@ test('boss clock is independent of wave and pack timers, cycles three bosses, th
   assert.equal(run.nextBoss,time+rules.bossInterval(time));
   a.enemies=[];
  }
- for(let i=0;i<arrivals.length;i+=3){
-  assert.deepEqual(arrivals.slice(i,i+3).sort(),['fan','fork','nova']);
-  if(i)assert.notEqual(arrivals[i],arrivals[i-1]);
- }
+ assert.deepEqual(arrivals.filter((_,i)=>i%2===0),['wyrm','crab','wyrm','crab','wyrm']);
+ const regular=arrivals.filter((_,i)=>i%2===1);
+ assert.deepEqual(regular.slice(0,3).sort(),['fan','fork','nova']);
+ assert.notEqual(regular[3],regular[2]);
 });
 
 test('a boss locks its warning lanes for 720 ms and gains shots below half hull',()=>{

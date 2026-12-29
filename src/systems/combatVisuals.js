@@ -84,6 +84,7 @@ export class CombatVisuals {
  constructor(effects,glows){
   this.glows=glows;
   this.effects=effects;
+  this.sparks=Array.from({length:maxImpacts},()=>({}));
   this.pool=Array.from({length:maxImpacts},()=>({}));
   this.reset();
  }
@@ -92,7 +93,7 @@ export class CombatVisuals {
   this.time=0;
   this.lastX=this.lastY=null;
   this.bank=this.speed=this.kick=0;
-  this.count=this.serial=0;
+  this.count=this.serial=this.sparkCount=0;
   this.skillCast=this.ultimateCast=null;
   this.recent=new WeakMap();
   this.contacts=new WeakMap();
@@ -111,6 +112,13 @@ export class CombatVisuals {
   this.lastX=player.x;
   this.lastY=player.y;
   this.kick*=Math.exp(-dt*9);
+  for(let i=this.sparkCount-1;i>=0;i--){
+   const spark=this.sparks[i];
+   if(this.time>=spark.start+spark.life){
+    this.sparks[i]=this.sparks[--this.sparkCount];
+    this.sparks[this.sparkCount]=spark;
+   }
+  }
   for(let i=this.count-1;i>=0;i--){
    const e=this.pool[i];
    e.age+=dt;
@@ -121,53 +129,84 @@ export class CombatVisuals {
   }
  }
 
- // Keep recoil out of enemy coordinates, collision tests and checkpoints.
- contact(target,source,critical,color){
+ // Separate contact flashes from world-space debris. A destroyed ship
+ // can disappear immediately without cutting its impact animation short.
+ contact(target,source,critical,color,angle,blocked=false){
   if(this.reduced||!target||!source)return;
   let hit=this.contacts.get(target);
-  if(hit&&this.time-hit.start<.12)return;
+  if(hit&&this.time-hit.start<.1&&(!critical||hit.critical))return;
   if(!hit){
    hit={};
    this.contacts.set(target,hit);
   }
   hit.start=this.time;
-  hit.angle=Math.atan2(target.y-source.y,target.x-source.x);
+  hit.angle=angle??Math.atan2(target.y-source.y,target.x-source.x);
   hit.critical=critical;
-  hit.color=color||'#ffe9b0';
+  hit.heavy=target.isMiniBoss||target.isBoss||target.role==='tank'||target.role==='warden';
+  if(this.sparkCount===maxImpacts)return;
+  const s=this.sparks[this.sparkCount++];
+  const r=(target.r||10)*.75;
+  s.x=target.x-Math.cos(hit.angle)*r;
+  s.y=target.y-Math.sin(hit.angle)*r;
+  s.color=blocked?'#98eeff':color||'#ffe9b0';
+  s.angle=hit.angle;
+  s.critical=critical;
+  s.start=this.time;
+  s.life=critical?.26:.19;
  }
 
  drawContact(ctx,target,drawBody){
   const hit=this.contacts.get(target);
   if(!hit||this.reduced||this.time-hit.start>=.14){
-   drawBody?.(target);
+   drawBody(target,0);
    return;
   }
   const u=(this.time-hit.start)/.14,fade=1-u;
+  const recoil=(hit.critical?4.5:3)*fade*fade*(hit.heavy?.36:1);
+  const squash=(hit.heavy?.04:.12)*Math.cos(u*5)*fade;
   ctx.save();
-  if(drawBody){
-   const recoil=(hit.critical?2:1.4)*fade*fade*((target.isMiniBoss||target.isBoss) ? .35 : 1);
-   ctx.translate(Math.cos(hit.angle)*recoil,Math.sin(hit.angle)*recoil);
-   drawBody(target);
-  }
   ctx.translate(target.x,target.y);
   ctx.rotate(hit.angle);
-  ctx.translate(-.72*(target.r||10),0);
-  ctx.shadowBlur=0;
-  const opacity=ctx.globalAlpha;
-  ctx.globalAlpha=opacity*fade*fade*.82;
-  ctx.fillStyle='#fffbe0';
-  ctx.fillRect(-1,-4,2,8);
-  ctx.fillRect(-4,-1,8,2);
-  const travel=3+(1-fade*fade)*(hit.critical?11:8);
-  for(let i=-1;i<=1;i++){
-   ctx.save();
-   ctx.rotate(i*.86);
-   ctx.globalAlpha=opacity*fade*.86;
-   ctx.fillStyle=i?hit.color:'#fffce8';
-   ctx.fillRect(-travel-(i?0:2),-.7,1+3*fade,1.4);
+  ctx.translate(recoil,0);
+  ctx.scale(1-squash,1+squash);
+  ctx.rotate(-hit.angle);
+  ctx.translate(-target.x,-target.y);
+  drawBody(target,Math.max(0,1-u*1.8)*(hit.critical?.92:.68));
+  ctx.restore();
+ }
+
+ drawSparks(ctx){
+  if(this.reduced)return;
+  for(let i=0;i<this.sparkCount;i++){
+   const s=this.sparks[i],u=(this.time-s.start)/s.life,fade=1-u;
+   ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle);
+   ctx.shadowBlur=0;
+   ctx.globalCompositeOperation='lighter';
+   const size=s.critical?15:10;
+   // A sharp cross collapses into two curved pressure fronts.
+   ctx.globalAlpha=.96*fade*fade;
+   ctx.fillStyle='#fff6d8';
+   ctx.fillRect(-2,-size*fade,4,2*size*fade);
+   ctx.fillRect(-size*fade,-1,2*size*fade,2);
+   ctx.strokeStyle=s.color;ctx.lineWidth=1+2*fade;
+   const radius=3+(1-fade*fade)*size*1.65;
+   ctx.beginPath();ctx.arc(0,0,radius,1.84,4.44);ctx.stroke();
+   if(s.critical){
+    ctx.strokeStyle='#fff1bc';
+    ctx.beginPath();ctx.arc(0,0,radius*.72,-1.36,1.36);ctx.stroke();
+   }
+   const n=s.critical?9:5;
+   for(let j=0;j<n;j++){
+    const a=1.38+3.52*j/(n-1);
+    const distance=radius*(.76+(j*7%5)*.21);
+    ctx.globalAlpha=fade*.92;
+    ctx.fillStyle=j%2?s.color:'#fff9d9';
+    ctx.rotate(a);
+    ctx.fillRect(distance,-1,2+fade*(j%3+1)*2,2);
+    ctx.rotate(-a);
+   }
    ctx.restore();
   }
-  ctx.restore();
  }
 
  hit(id,target,critical,tag=''){

@@ -1,3 +1,5 @@
+import {titans} from './titans.js';
+
 // Survival has its own clock and local save. Nothing in this module advances
 // the campaign's room plan, story, delivery counters or world unlocks.
 export const survivalKey='void_orb_survival_v1';
@@ -25,7 +27,7 @@ export function survivalXPRequired(level){
 
 export function newSurvival(){
  return {wave:1,killScore:0,eventScore:0,combo:0,comboUntil:0,bestCombo:0,
-  events:0,bosses:0,nextEvent:22,event:null,deck:['shop'],nextBoss:45,bossDeck:[],notice:null};
+  events:0,bosses:0,nextEvent:22,event:null,deck:['shop'],nextBoss:45,arrivals:0,bossDeck:[],notice:null};
 }
 
 // Fleet size and projectile speed are bounded. The pressure after the
@@ -68,6 +70,13 @@ export function bossInterval(seconds){
 }
 
 export function nextBoss(run,enemies,random=Math.random){
+ // Alternate new heavy hulls and the existing three-boss rotation.
+ const arrival=run.arrivals??0;
+ run.arrivals=arrival+1;
+ if(arrival%2===0){
+  const choice=arrival/2%titans.length;
+  return enemies.some(e=>e.pattern===titans[choice].pattern)?titans[1-choice]:titans[choice];
+ }
  if(!run.bossDeck.length)run.bossDeck=bosses.map((_,i)=>i);
  const available=run.bossDeck.filter(i=>i!==run.lastBoss&&!enemies.some(e=>e.pattern===bosses[i].pattern));
  // If the last unused boss is still alive from the previous rotation,
