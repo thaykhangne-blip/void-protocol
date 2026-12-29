@@ -1,8 +1,8 @@
-import {drawAuralisCrest} from './auralisCore.js?v=3';
+import {drawAuralisCrest} from './auralisCore.js?v=4';
 import {drawEmberCrest} from './emberCrest.js';
 import {drawNatureCrest} from './natureArt.js?v=2';
 import {facet} from './gemArt.js';
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=22';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=23';
 
 const {sin,cos,PI}=Math;
 const tau=PI*2;
@@ -168,7 +168,7 @@ function crimsonCrest(g,tier,t){
 function aetherCrest(g,tier,t){
  g.rotate(-.136);
  g.lineCap='round';
- const phase=.5+.5*sin(t*1.9);
+ const phase=.5+.5*sin(t*1.9),alpha=g.globalAlpha;
  const radius=tier>=3?26:23;
  // The far side of the disk bends back down into the equatorial plane.
  // Layer a diffuse image, two narrow echoes and a hotter approaching edge.
@@ -176,7 +176,10 @@ function aetherCrest(g,tier,t){
   g.save();g.scale(1,side);
   for(let i=0;i<=tier;i++){
    const r=radius+i*2.6;
-   const rise=r*(side===-1?1.27:1.05);
+   // Echo the projected disk's pulse outward, with the lower image trailing.
+   const crest=cos(t*tau*.75-(side===-1?0:.95)-i*.32);
+   const rise=r*(side===-1?1.27:1.05)+2.2*crest;
+   g.globalAlpha=alpha*(.78+.22*crest);
    g.beginPath();
    g.moveTo(-r*1.86,0);
    g.bezierCurveTo(-r*.91,-1,-r*.98,rise,0,rise);
@@ -287,9 +290,6 @@ const portraitScale={
 export function paintEvolution(canvas,media,id,tier,time,reduced){
  const art=(tier>=3&&media.evolved?.get(id))||media.art?.get(id);
  if(!art)return;
- if(art.paintLarge&&canvas===media.art?.get(id)?.portrait&&canvas.width<256){
-  canvas.width=canvas.height=256;
- }
  const g=canvas.getContext('2d'),half=canvas.width*.5;
  const r=half*(portraitScale[id]?.[tier]??1);
  g.clearRect(0,0,canvas.width,canvas.height);
@@ -298,7 +298,6 @@ export function paintEvolution(canvas,media,id,tier,time,reduced){
  drawCrest(g,id,tier,r,reduced?0:time);
  g.imageSmoothingEnabled=r*2<art.preview.height;
  const frame=coreSpriteFrame(art.preview,time,reduced);
- if(art.paintLarge&&2*r>art.preview.height)art.paintLarge(g,frame,r);
- else drawFrame(g,art.preview,frame,-r,-r,r*2);
+ drawFrame(g,art.preview,frame,-r,-r,r*2);
  g.restore();
 }

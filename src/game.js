@@ -3,7 +3,7 @@
 import {createStarChart} from './ui/starChart.js?v=2';
 import {positionHollowSun,advanceHollowSun} from './systems/hollowSun.js';
 import {loadSun,drawHollowSun,drawJets,drawSunCollapse} from './systems/hollowSunArt.js?v=2';
-import {drawPrismFlight} from './systems/daybreakFx.js?v=5';
+import {drawPrismFlight} from './systems/daybreakFx.js?v=6';
 import {drawIceBurst,drawIceStatus,frostRadius} from './systems/castArts.js?v=2';
 import {drawDash} from './systems/elementFx.js?v=2';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './systems/crimsonFx.js?v=3';
@@ -12,24 +12,24 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './systems/orbitalScenery.js?v=6';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=5';
-import {createIconSet} from './ui/icons.js?v=22';
+import {createIconSet} from './ui/icons.js?v=23';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=3';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=6';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=31';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=20';
-import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=17';
-import {drawPrismAllies} from './systems/prismFx.js?v=7';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=32';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=21';
+import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=18';
+import {drawPrismAllies} from './systems/prismFx.js?v=8';
 import {buildFleetArt,flashHull,paleHull} from './systems/enemyArt.js?v=3';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.js';
 import {campaignTitan,advanceTitan} from './systems/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=1';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=25';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=24';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=26';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=25';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=22';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=23';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=5';
 import { worlds, tutorialWorld, terminus, restoreCampaign } from './data/worlds.js?v=5';
 import { cores, elements } from './data/cores.js?v=4';
@@ -128,6 +128,15 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-30",
+    "title": "Aether and Auralis",
+    "changes": [
+      "Light sweeps over Aether’s black center and bends into a smaller, delayed arc below. The same moving gold strands appear in stasis fields, gravity wells and Black Sun.",
+      "Auralis has layered crystal feathers, a faceted rose-quartz hourglass and a white-gold halo. Its portrait, evolutions and combat sprite now share the same pixel art."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-30",
     "title": "Combat and core builds",
     "changes": [
       "Dash through enemy shots to clear them and gain 4 Energy once per dash. Gold brackets warn when a shot is about to hit. Rapid damage ticks now share a number and shield loss appears separately.",
@@ -213,16 +222,6 @@ const PATCH_NOTES = [
     "changes": [
       "Compare all eight cores in a full-screen loadout. Preview evolution tiers, check base stats and abilities, and manage your weapon and companion before deploying.",
       "Watch for molten rock on Ashen Reach, glacier ice on Cryo Archive, moss-covered debris on Verdant Ruin and violet geodes on Event Horizon. Their comets trail fire, splintering ice, leaves and lightning respectively."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Campaign star chart",
-    "changes": [
-      "Select a planet or the Hollow Sun directly on the campaign map. Follow the gold route to open sectors and inspect locked destinations to see how to reach them.",
-      "Fly over the lava of Ashen Reach, the ice rings of Cryo Archive, the cloud forests of Verdant Ruin and the violet storms of Event Horizon. Each sky has a moon, drifting debris and a new nebula.",
-      "In Pale Terminus, light bends around the Hollow Sun. Tumbling fragments glow along their edges and fast comets trail sparks. Only the rock at the head can hit you."
     ]
   }
 ];

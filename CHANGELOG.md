@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Aether and Auralis
+
+- Light sweeps over Aether’s black center and bends into a smaller, delayed arc below. The same moving gold strands appear in stasis fields, gravity wells and Black Sun.
+- Auralis has layered crystal feathers, a faceted rose-quartz hourglass and a white-gold halo. Its portrait, evolutions and combat sprite now share the same pixel art.
+
 ## v0.7.3 — 2026-12-30 — Combat and core builds
 
 - Dash through enemy shots to clear them and gain 4 Energy once per dash. Gold brackets warn when a shot is about to hit. Rapid damage ticks now share a number and shield loss appears separately.

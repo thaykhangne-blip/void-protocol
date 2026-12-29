@@ -1,5 +1,5 @@
-import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './luminousFeather.js?v=2';
-import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './auralisCore.js?v=3';
+import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './luminousFeather.js?v=3';
+import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './auralisCore.js?v=4';
 import {drawFrostFrame,drawFrostArrow,drawFrostHit} from './frostArt.js';
 import {drawEmberGem} from './emberGem.js?v=2';
 import {drawFlameFrame,drawEmberShot,drawEmberHit} from './emberArt.js?v=2';
@@ -7,7 +7,7 @@ import {drawPrismFrame} from './prismArt.js?v=2';
 import {drawCrimsonFrame} from './crimsonArt.js?v=5';
 import {drawNatureFrame} from './natureArt.js?v=2';
 import {drawFlashFrame} from './flashArt.js?v=3';
-import {paintAetherStrip} from './aetherArt.js?v=2';
+import {paintAetherStrip} from './aetherArt.js?v=3';
 
 // Build small horizontal filmstrips once, while the loader is visible.
 // The game loop only selects source rectangles. Downsample small moving sprites during preload.
@@ -115,8 +115,8 @@ export function buildCore(_image,index,evolved=false){
  const painter=[drawEmberGem,drawFrostFrame,drawFlashFrame,drawNatureFrame,drawPrismFrame,drawCrimsonFrame,drawAuralisFrame][index];
  let preview;
  if(index===7){
-  preview=surface(128*coreFrames,128);
-  paintAetherStrip(preview.getContext('2d'),coreFrames,evolved);
+  preview=surface(128*smoothFrames,128);
+  paintAetherStrip(preview.getContext('2d'),smoothFrames,evolved);
  }else{
   const count=index<=3||index===6?smoothFrames:coreFrames;
   preview=strip(128,(g,i,t)=>painter(g,t,evolved),count);
@@ -133,14 +133,7 @@ export function buildCore(_image,index,evolved=false){
   g.scale(.5,.5);
   drawFlameFrame(g,t);
  },coreFrames):null;
- // Large portraits can resolve individual feather edges. Keep the live
- // flight path entirely on the cached 32-frame strips.
- const paintLarge=index===6?(g,frame,r)=>{
-  g.scale(r/64,r/64);
-  g.translate(-64,-64);
-  drawAuralisFrame(g,frame*turn/smoothFrames,evolved);
- }:null;
- return {sprite,portrait,body,preview,mini,flame,paintLarge};
+ return {sprite,portrait,body,preview,mini,flame};
 }
 
 // Centers of the bright leading facets in the eight 80px projectile tiles.

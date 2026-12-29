@@ -166,7 +166,7 @@ test('preload waits for sound and caches every portrait, body, projectile and im
  for(const [index,id] of coreSlots.entries()){
   const {portrait,sprite,body,preview}=bank.art.get(id);
   assert.equal(portrait.width,128);
-  const frames=['ember','frost','flash','nature','remielle'].includes(id)?32:16;
+  const frames=['ember','frost','flash','nature','remielle','nova'].includes(id)?32:16;
   if(index<4)assert.equal(bank.art.get(id).mini.width,24*frames);
   assert.equal(sprite.width,40);
   assert.equal(body.width,48*frames);
@@ -206,8 +206,8 @@ test('a corrupt or stalled download only disables that asset',async t=>{
  assert.equal(stalled.casts,null);
  assert.deepEqual([...stalled.art.keys()],coreSlots);
  assert.deepEqual([...stalled.evolved.keys()],coreSlots);
- assert.equal(stalled.art.get('nova').preview.width,128*16);
- assert.equal(stalled.art.get('nova').body.width,48*16);
+ assert.equal(stalled.art.get('nova').preview.width,128*32);
+ assert.equal(stalled.art.get('nova').body.width,48*32);
  assert.equal(stalled.art.get('flash').preview.width,128*32);
  assert.equal(stalled.art.get('vengeance').body.width,48*16);
  assert.equal(stalled.evolved.get('vengeance').preview.width,128*16);
@@ -404,26 +404,30 @@ test('Ember keeps its generated art and furnace icon without cast or equipment a
 });
 
 
-test('Auralis keeps cached combat strips and draws sharper selector and evolution poses',t=>{
+test('Auralis uses the same pixel grid for the selector, evolutions and combat',t=>{
  setup(t);
  const normal=buildCore(null,6),evolved=buildCore(null,6,true);
  const media={art:new Map([['remielle',normal]]),evolved:new Map([['remielle',evolved]])};
- const strokes=[];
+ const draws=[];
  const paint=normal.portrait.getContext('2d');
- paint.bezierCurveTo=(...points)=>strokes.push(points);
+ paint.drawImage=(...args)=>draws.push(args);
  normal.portrait.getContext=()=>paint;
  const sample=(tier,time,reduced)=>{
-  strokes.length=0;
+  draws.length=0;
   paintEvolution(normal.portrait,media,'remielle',tier,time,reduced);
-  assert.ok(strokes.length>0);
-  assert.ok(strokes.flat().every(Number.isFinite));
-  return strokes.slice();
+  assert.equal(draws.length,1);
+  const [sheet,x,y,w,h]=draws[0];
+  assert.equal(sheet,tier>=3?evolved.preview:normal.preview);
+  assert.deepEqual([y,w,h],[0,128,128]);
+  assert.equal(x/128,coreSpriteFrame(normal.body,time,reduced));
+  return x;
  };
- const first=sample(0,0,false);
- assert.notDeepEqual(first,sample(0,.5,false));
- assert.deepEqual(first,sample(0,.5,true));
- assert.notDeepEqual(first,sample(4,.5,true));
- assert.equal(normal.portrait.width,256);
+ for(let tier=0;tier<=4;tier++){
+  assert.equal(sample(tier,0,false),0);
+  assert.equal(sample(tier,.5,false),12*128);
+  assert.equal(sample(tier,.5,true),0);
+ }
+ assert.equal(normal.portrait.width,128);
  assert.equal(normal.preview.width,128*32);
  assert.equal(evolved.body.width,48*32);
  let count=0;

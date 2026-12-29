@@ -1,6 +1,6 @@
-import {paintEvolution} from '../systems/evolutionArt.js?v=20';
+import {paintEvolution} from '../systems/evolutionArt.js?v=21';
 import {COMPANION_BY_ID} from '../data/companions.js?v=2';
-import {coreSlots} from '../systems/coreMedia.js?v=31';
+import {coreSlots} from '../systems/coreMedia.js?v=32';
 import {newPerks} from '../data/perks.js?v=7';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
 
