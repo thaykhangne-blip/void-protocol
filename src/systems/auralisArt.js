@@ -1,4 +1,4 @@
-import {pearl,gold,rim,pink,rose,silk,shade} from './auralisLight.js';
+import {pearl,gold,rim,pink,rose,silk,shade,amber,mauve} from './auralisLight.js?v=3';
 
 // Presentation only. All phases use the live trap or cast clock so they
 // freeze on pause and stay aligned with the damage zone and moving waves.
@@ -13,7 +13,7 @@ function circle(g,r,color,width,portion=1){
 }
 
 // Bake each pose onto an odd pixel grid. Both wing roots stay attached to
-// the same diamond while the outer tips rise ahead of the inner feathers.
+// the same hourglass while the outer tips rise ahead of the inner feathers.
 const side=49,frames=12;
 function sprite(columns=1){
  const image=document.createElement('canvas');
@@ -46,7 +46,7 @@ function crystalStrip(finale){
      const y=(-2+1.6*j)*(1-u)+tip*u+(4-5*k)*Math.sin(Math.PI*u);
      const w=Math.round((finale?2:1.3)*Math.sin(Math.PI*u));
      for(let v=-w;v<=w;v++){
-      const tint=v===-w?gold:v===w?rose:v<0?pearl:v>0?pink:silk;
+      const tint=v===-w?gold:v===w?mauve:v<0?pearl:v>0?pink:silk;
       dot(x,y+v,tint);
      }
     }
@@ -68,32 +68,32 @@ function crystalStrip(finale){
     dot(sign*wrist+j,h,pearl);
    }
   }
-  // The cut is deliberately asymmetric in light, symmetric in silhouette.
-  for(let y=-12;y<=15;y++){
-   const w=Math.round(6*(1-Math.abs(y+1)/(y<0?11:16)));
-   for(let x=-w;x<=w;x++){
-    const edge=w-Math.abs(x);
-    let tint=x<0?(y<0?silk:rose):(y<0?pink:'#c42a76');
-    if(x===0)tint=rose;
-    if(y>=0&&x<0&&x<-.54*w)tint='#b7236b';
-    if(y>0&&x>0&&x>=w*.45)tint=pink;
-    if(y<0&&x<0&&x>-.7*w)tint=pink;
-    if(edge===1)tint=x<0?pearl:rim;
-    if(edge===0)tint=y>0?shade:gold;
-    dot(x,y,tint);
+  // Two mirrored drops have a bright waist even at the small pickup size.
+  for(const sign of [-1,1]){
+   for(let row=0;row<=13;row++){
+    const w=[1,1,2,2,3,4,5,5,6,6,5,4,3,1][row];
+    const y=sign*row;
+    for(let x=-w;x<=w;x++){
+     const edge=w-Math.abs(x);
+     let tint=sign===1?amber:pink;
+     if(x>w*.35)tint=sign===1?rose:mauve;
+     if(x<0)tint=sign===1?gold:silk;
+     if(row<6)tint=amber;
+     if(edge===1)tint=x<0?pearl:rim;
+     if(edge===0)tint=x>0?shade:gold;
+     dot(x,y,tint);
+    }
    }
   }
   for(let k=-4;k<=4;k++){
-   if(Math.abs(k)<4)dot(0,k-1,pearl);
-   if(Math.abs(k)<3){dot(k,-1,pearl);dot(k,-15,pearl);}
-   if(Math.abs(k)<4)dot(0,k-15,gold);
+   dot(0,k,pearl);dot(k,0,pearl);
+   if(Math.abs(k)<3)dot(k,-16,pearl);
+   if(Math.abs(k)<4)dot(0,k-16,gold);
   }
-  dot(0,14,pearl);dot(0,16,gold);dot(0,17,silk);
-  dot(0,-1,pearl);
-  dot(0,-15,pearl);
-  const flash=frame-8;
-  dot(-4,flash,pearl);
-  dot(-3,flash+1,pearl);
+  dot(0,15,pearl);dot(0,16,gold);dot(0,17,silk);
+  const flash=frame-6;
+  dot(-3,-8+Math.round(flash*.5),pearl);
+  dot(-2,9+Math.round(flash*.5),pearl);
  }
  return sheet;
 }
@@ -102,7 +102,7 @@ export function buildCrystalSprites(){
  const tail=sprite(),g=tail.getContext('2d');
  for(let y=0;y<46;y++){
   const half=Math.floor(3*(1-y/46)**2);
-  g.fillStyle='#ff8cdc70';
+  g.fillStyle=pink+'70';
   g.fillRect(24-half,y,2*half+1,1);
   if(y<34)g.fillStyle=pearl+'d9';
   g.fillRect(24,y,1,1);
@@ -147,11 +147,16 @@ function field(g,c,v){
  const bloom=v.reduced?1:Math.min(1,c.zoneAge*4);
  for(let i=0;i<finaleCount;i++){
   g.rotate(turn/finaleCount);
-  g.strokeStyle='#ff9ed86b';
+  g.strokeStyle=pink+'79';
   g.lineWidth=1;
   g.beginPath();
   g.ellipse(0,-r*.52,12*bloom,r*.46*bloom,0,0,turn);
   g.stroke();
+  // An inner glint runs from the jewel to each petal's tip.
+  if(!v.reduced){
+   const u=(c.zoneAge*.83+i*.2)%1;
+   glint(g,Math.sin(u*Math.PI)*7,-r*(.25+.7*u),2.2*Math.sin(Math.PI*u));
+  }
   g.beginPath();g.arc(0,0,r*.91,-1.88,-1.26);
   g.strokeStyle=gold+'92';g.stroke();
   if(!v.reduced)v.glow(g,'remielle',0,-r,32,32,.31*bloom);
@@ -219,6 +224,11 @@ export function drawLightCrystals(g,sprites,crystals,well,v,width,height){
   // Maintain the same light at the jewel through release and homing.
   v.glow(g,'remielle',0,0,52,76,inFlight||c.fromUltimate ? .68 : .38+.30*charge);
   jewel(g,c.fromUltimate?sprites.finale:sprites.drop,time,v.reduced);
+  if(c.fromWeaponCrystal){
+   // Dawn's Echo drops carry a gold pair of pin lights.
+   const a=v.reduced?0:time*2;
+   for(const side of [-1,1])glint(g,side*16*Math.cos(a),side*7*Math.sin(a),2);
+  }
   if(!inFlight&&!v.reduced){
    const shine=Math.sin(age*Math.PI*2);
    if(shine>.25)glint(g,-2,-7,3*shine);

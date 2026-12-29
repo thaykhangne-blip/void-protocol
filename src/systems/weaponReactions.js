@@ -1,5 +1,5 @@
-import {dawnBurst} from './luminousFeather.js';
-import {shine,filament,plume,crystal,spectrum} from './elementFx.js';
+import {dawnBurst} from './luminousFeather.js?v=2';
+import {shine,filament,plume,crystal,spectrum} from './elementFx.js?v=2';
 
 const {sin,cos,PI}=Math;
 const turn=2*PI;

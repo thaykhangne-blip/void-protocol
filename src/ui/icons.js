@@ -1,6 +1,6 @@
-import {paintEvolution} from '../systems/evolutionArt.js?v=19';
+import {paintEvolution} from '../systems/evolutionArt.js?v=20';
 import {COMPANION_BY_ID} from '../data/companions.js?v=2';
-import {coreSlots} from '../systems/coreMedia.js?v=30';
+import {coreSlots} from '../systems/coreMedia.js?v=31';
 import {newPerks} from '../data/perks.js?v=5';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
 
@@ -167,22 +167,23 @@ export function createIconSet(media){
  // Use a still from the evolved gem for the level-15 reward, including
  // its archived perk label in the Codex and existing builds.
  const furnace=media.evolved?.get('ember')?.sprite?.toDataURL?.();
- // Rasterize Aether's four live poses once for the small milestone tiles.
- const horizonTiles=[];
- const tile=media.art?.get('nova')?.preview?.ownerDocument?.createElement('canvas');
- if(tile){
+ // Rasterize the live poses just once for the small milestone tiles.
+ const stages=new Map();
+ for(const id of ['nova','remielle']){
+  const tile=media.art?.get(id)?.preview?.ownerDocument?.createElement('canvas');
+  if(!tile)continue;
   tile.width=tile.height=80;
+  const images=[];
   for(let tier=1;tier<=4;tier++){
-   paintEvolution(tile,media,'nova',tier,0,true);
-   horizonTiles.push(tile.toDataURL());
+   paintEvolution(tile,media,id,tier,0,true);
+   images.push(tile.toDataURL());
   }
+  stages.set(id,images);
  }
  function coreTile(id,column){
-  if(id==='nova'&&horizonTiles[column-4]){
-   return '<span aria-hidden="true" class="pixel-icon pixel-abilities" style="background-image:url('+horizonTiles[column-4]+');background-size:100% 100%"></span>';
-  }
-  if(id==='ember'&&column===6&&furnace){
-   return '<span aria-hidden="true" class="pixel-icon pixel-abilities" style="background-image:url('+furnace+');background-size:100% 100%"></span>';
+  const pose=id==='ember'&&column===6?furnace:stages.get(id)?.[column-4];
+  if(pose){
+   return '<span aria-hidden="true" class="pixel-icon pixel-abilities" style="background-image:url('+pose+');background-size:100% 100%"></span>';
   }
   const row=coreSlots.indexOf(id);
   if(!media.abilities||row<0||!Number.isInteger(column)||column<0||column>=8)return null;

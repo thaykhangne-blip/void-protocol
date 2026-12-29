@@ -1,6 +1,6 @@
-import {pink,gold,pearl} from './auralisLight.js';
-import {pinion} from './auralisCore.js?v=2';
-import {filament,shine,crystal} from './elementFx.js';
+import {pink,gold,pearl,amber,star,hourglass} from './auralisLight.js?v=3';
+import {pinion} from './auralisCore.js?v=3';
+import {filament,shine} from './elementFx.js?v=2';
 
 const {cos,sin,PI}=Math;
 const turn=2*PI;
@@ -20,7 +20,7 @@ export function drawDaybreakGuard(g,p,v){
   // Light the shield itself and the two moving ends of its health arc.
   v.glow(g,'remielle',0,0,r*3,r*3,.23+.1*ratio);
   g.beginPath();g.arc(0,0,r,0,turn);
-  filament(g,pink,1,'#ff9ecd96');
+  filament(g,pink,1,'#edbfd695');
   g.beginPath();g.arc(0,0,r,PI*(.5-ratio),PI*(.5+ratio));
   filament(g,gold,1.24,pearl);
   for(let side=-1;side<=1;side+=2){
@@ -28,7 +28,7 @@ export function drawDaybreakGuard(g,p,v){
    v.glow(g,'remielle',r*cos(a),r*sin(a),23,23,.36);
    shine(g,r*cos(a),r*sin(a),2.6,gold);
   }
-  crystal(g,0,r,PI/2,10,3,gold);
+  hourglass(g,0,r,3.4);
  }
  // The two trains of feathers belong to Prism Flight. They continue
  // orbiting after the shield is broken and stop when the buff expires.
@@ -44,7 +44,7 @@ export function drawDaybreakGuard(g,p,v){
     const k=a-.17*j;
     pinion(g,orbit*cos(k),orbit*sin(k),k-1.38-j*.22,15-j*2+2*pulse,2.8-j*.42,1.3,j===0);
    }
-   shine(g,orbit*cos(a),orbit*sin(a),2+1.3*pulse,gold);
+   star(g,orbit*cos(a),orbit*sin(a),3.4+1.3*pulse);
   }
  }
  g.restore();
@@ -75,7 +75,11 @@ export function drawPrismFlight(g,fx,v){
    pinion(g,x,0,PI+side*.32,Math.min(x,26)*fade+4,3.4,2.2*side,true);
   }
   v.glow(g,'remielle',x,0,58,40,.72);
-  shine(g,x,0,5,gold);
+  star(g,x,0,5);
+  // The two streams meet at the target and leave a fading sunlit ring.
+  g.beginPath();g.ellipse(d,0,4+7*u,3+4*u,0,0,turn);
+  g.strokeStyle=amber;g.lineWidth=1.2;g.stroke();
+  star(g,d,0,4.2*fade);
   for(let i=0;i<6;i++){
    const k=(i/6+.63*u)%1;
    shine(g,d*k,sin(i*7)*arc*2*k*(1-k),2.4*sin(PI*k),i%2?pink:gold);

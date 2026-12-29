@@ -70,7 +70,7 @@ test('each crystal pose has centered wings, a rose jewel and white-gold crown in
    assert.equal(pose.left+pose.right,48);
    assert.equal(pose.right-pose.left+1,sheet===drop?27:43);
    assert.ok(pose.top>0&&pose.bottom<48);
-   assert.ok(pose.colors.has('#ff58af')&&pose.colors.has('#fff3dc'));
+   assert.ok(pose.colors.has('#d57ea3')&&pose.colors.has('#fff3dc')&&pose.colors.has('#ffd17c'));
   }
  }
  assert.ok(tail.poses[0].right-tail.poses[0].left<10);

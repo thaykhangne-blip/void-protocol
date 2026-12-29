@@ -1,7 +1,7 @@
 // Daybreak Waltz and Radiant Finale. Coordinates describe the right wing in the plane of the
 // arena. The left wing uses the same joints and the opposite handedness.
-import {gild,star,pearl,gold,rim} from './auralisLight.js';
-import {shine} from './elementFx.js';
+import {gild,star,pearl,gold,rim,hourglass} from './auralisLight.js?v=3';
+import {shine} from './elementFx.js?v=2';
 
 const {cos,sin,atan2,hypot,PI}=Math;
 
@@ -19,13 +19,13 @@ function featherPaints(g){
   return gradient;
  }
  const palette=[
-  ramp('#b94284','#ff84c3',gold),
-  ramp('#c95897','#ff9ec5',pearl),
-  ramp('#d75292','#ffb1cf',gold),
-  ramp('#fa77ad','#ffd7dc',pearl),
-  ramp('#ea9eae',gold,pearl),
-  ramp('#ff9ec1','#ffe9df',pearl),
-  ramp('#ed89af','#fff2f6',pearl)
+  ramp('#794d80','#c08fb4','#ffe2ea'),
+  ramp('#98628f','#ddb0cd','#ffebef'),
+  ramp('#b87c9c','#edbcd4',gold),
+  ramp('#cc91ac','#f8d3df',pearl),
+  ramp('#dfacaf',gold,pearl),
+  ramp('#efbfd0','#ffe7de',pearl),
+  ramp('#d4a5bf','#fff2f1',pearl)
  ];
  paints.set(g,palette);
  return palette;
@@ -84,7 +84,7 @@ function feather(g,x,y,dx,dy,w,bow,shade,flight){
  }else g.bezierCurveTo(.84*l,bow+w*1.64,.30*l,bow+w*1.38,0,0);
  const palette=featherPaints(g);
  g.scale(l/100,1);g.fillStyle=palette[shade];g.fill();g.scale(100/l,1);
- g.lineWidth=flight?.78:.56;g.strokeStyle='#a9477479';g.stroke();
+ g.lineWidth=flight?.78:.56;g.strokeStyle='#7c507780';g.stroke();
  g.beginPath();g.moveTo(0,0);
  g.bezierCurveTo(.16*l,bow-w,.72*l,bow*.88-w*.77,l,0);
  g.bezierCurveTo(.73*l,bow*.83,.28*l,bow*1.61,0,0);
@@ -117,7 +117,7 @@ function crown(g,x,y,height,light,finale){
  g.beginPath();g.arc(0,cy,radius,top-angle,top+angle);
  gild(g);
  g.beginPath();g.arc(0,cy,radius-6,top-angle*.8,top+angle*.8);
- g.lineWidth=.85;g.strokeStyle='#ffaccfb0';g.stroke();
+ g.lineWidth=.85;g.strokeStyle='#efbcd9b0';g.stroke();
  for(let i=-3;i<=3;i++){
   if(!i)continue;
   const a=angle*i/4,dx=sin(a),dy=-cos(a);
@@ -137,10 +137,10 @@ function crown(g,x,y,height,light,finale){
   gild(g,.75);
   star(g,0,2.54*size,3);
  }
- g.beginPath();g.moveTo(0,-2*size);g.lineTo(size,0);
- g.lineTo(0,2*size);g.lineTo(-size,0);g.lineTo(0,-2*size);
- g.fillStyle='#a23c779c';g.fill();gild(g);
- star(g,0,0,size);
+ g.beginPath();g.ellipse(0,-2.05*size,1.36*size,.3*size,0,0,PI*2);
+ gild(g,.88);
+ hourglass(g,0,0,size);
+ star(g,0,-2.12*size,size*.35);
  g.restore();
 }
 
@@ -205,7 +205,7 @@ function mantle(g,p){
  g.quadraticCurveTo(x+22,y-12,hx,hy);
  g.quadraticCurveTo(x+28,y+20,x+2,y+24);
  g.quadraticCurveTo(ex+13,ey+27,8,7);
- g.fillStyle='#f393bc';g.fill();
+ g.fillStyle='#ddadca';g.fill();
  flightRow(g,p,true);
  // Sample the leading edge itself so the shoulder plumage stays attached
  // as the elbow extends. The down feathers point into the outer flight row.

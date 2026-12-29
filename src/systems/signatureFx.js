@@ -1,9 +1,9 @@
-import {gold,pearl,featherGlow} from './auralisLight.js?v=2';
-import {drawReaction} from './weaponReactions.js?v=2';
-import {drawWake,shine} from './elementFx.js';
+import {gold,pearl,pink,amber,featherGlow,star} from './auralisLight.js?v=3';
+import {drawReaction} from './weaponReactions.js?v=3';
+import {drawWake,shine} from './elementFx.js?v=2';
 import {drawCrimsonBlade} from './crimsonFx.js?v=3';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
-import {drawFrame, frameNumber, effectFrames} from './pixelSprites.js?v=20';
+import {drawFrame, frameNumber, effectFrames} from './pixelSprites.js?v=22';
 
 const weapons=new Map(voidWeapons.filter(w=>w.signatureCoreId).map(w=>[w.signatureCoreId,w]));
 const spectrum=['#ff6075','#ffa53e','#fff988','#8aff8d','#54efff','#65a4ff','#b385ff','#ff87d4'];
@@ -47,13 +47,20 @@ function ribbon(g,trail,b,camera,time,color,id){
   const f=1-age;
   g.globalAlpha=opacity*.65*f;
   if(id==='remielle'){
-   line(g,px,py,tx,ty,color,3.4*f);
+   line(g,px,py,tx,ty,pink,3.4*f);
+   const dx=px-tx,dy=py-ty;
+   const scale=Math.sin(age*Math.PI)*5/Math.max(1,Math.hypot(dx,dy));
+   // Two fine strands open away from the recorded curve and rejoin.
+   for(const sign of [-1,1]){
+    const ox=dy*scale*sign,oy=-dx*scale*sign;
+    line(g,px+ox,py+oy,tx+ox,ty+oy,sign===1?amber:pink,f);
+   }
    line(g,px,py,tx,ty,pearl,f);
    // Place the stars on alternating sides of the recorded path.
    if(i%3===1){
     const a=Math.atan2(py-ty,px-tx)+(i%2?1:-1)*Math.PI/2;
     const distance=4+age*8;
-    shine(g,tx+distance*Math.cos(a),ty+distance*Math.sin(a),2.8*f,gold);
+    star(g,tx+distance*Math.cos(a),ty+distance*Math.sin(a),3.2*f);
    }
   }else{
    line(g,px,py,tx,ty,color,5*f);
@@ -242,7 +249,7 @@ export function drawSignatureWake(g,id,color,r,minor,phase,time){
    g.lineWidth=f;
    g.strokeStyle=gold;
    g.beginPath();g.ellipse(0,0,r+4,minor+4,0,a-.11,a);g.stroke();
-   if(i%3===1)shine(g,x,y+3*Math.sin(time*3+i),3*f,pearl);
+   if(i%3===1)star(g,x,y+3*Math.sin(time*3+i),3.5*f);
   }else if(id==='frost'&&i%3===0){
    const len=f*3;
    g.fillStyle='#d3fbff';

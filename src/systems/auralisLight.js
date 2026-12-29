@@ -1,9 +1,28 @@
-import {shine} from './elementFx.js';
+import {shine} from './elementFx.js?v=2';
 
 // Auralis's white gold has a warm reflection, a near-white face and a
 // rose-tinted shadow. Keep these values local to the Lumine effects.
 export const pearl='#fffefd',gold='#fff3dc',rim='#efd5bd',shade='#ae7588';
-export const pink='#ff7cbd',rose='#ff58af',silk='#ffd5ea';
+export const pink='#efa9c7',rose='#d57ea3',silk='#ffe2ed';
+
+export const mauve='#9e719e',amber='#ffd17c';
+
+// A tiny version of the pilot's two suspended drops. No gradients or
+// blur filters are allocated on the live cast and impact paths.
+export function hourglass(g,x,y,size){
+ for(const sign of [-1,1]){
+  const h=sign*size;
+  g.beginPath();g.moveTo(x,y);
+  g.bezierCurveTo(x-.21*size,y-.63*h,x-1.4*size,y-1.6*h,x,y-2*h);
+  g.bezierCurveTo(x+1.4*size,y-1.6*h,x+.21*size,y-.63*h,x,y);
+  g.fillStyle=sign===1?rose:amber;g.fill();
+  g.lineWidth=.10*size;g.strokeStyle=gold;g.stroke();
+  g.beginPath();g.moveTo(x,y-.22*h);
+  g.lineTo(x-.35*size,y-1.24*h);g.lineTo(x,y-1.78*h);g.lineTo(x+.26*size,y-1.10*h);
+  g.fillStyle=sign===1?silk:gold;g.fill();
+ }
+ shine(g,x,y,size*.7,pearl);
+}
 
 // Standard shots and signature feathers have the same leading-edge anchor.
 export function featherGlow(g,visuals,size){

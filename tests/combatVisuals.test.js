@@ -359,6 +359,29 @@ test('only live matching passives use signature effects, with independent fragme
  }
 });
 
+test('Last Light, First Dawn fires and blooms without drawing its orbit',()=>{
+ for(const reduced of [false,true]){
+  const {g,ops,fx,v}=combatFixture(reduced);
+  const pilot={voidWeaponPassive:'last-light-first-dawn',voidWeaponRank:3};
+  const b={x:10,y:22,vx:100,vy:5,lightFeather:true};
+  assert.equal(fx.projectile(g,{},'remielle',b,{x:0,y:0}),false);
+  for(let i=0;i<5;i++){
+   v.advance(.02,player,reduced);
+   b.x+=2;
+   assert.equal(fx.projectile(g,pilot,'remielle',b,{x:1,y:4}),true);
+  }
+  assert.equal(ops.filter(([op])=>op==='drawImage').length,5);
+  assert.equal(ops.some(([op])=>op==='lineTo'),!reduced);
+  assert.ok(fx.hit(pilot,'remielle',{x:62,y:24},'LUMOX'));
+  assert.ok(fx.hit(pilot,'remielle',{x:88,y:27},'DAWN FEATHER'));
+  fx.advance(.1);ops.length=0;fx.draw(g);
+  assert.equal(ops.filter(([op])=>op==='drawImage').length,16);
+  assert.equal(ops.some(([op])=>op==='bezierCurveTo'),!reduced);
+  assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
+  fx.advance(1);assert.equal(fx.count,0);
+ }
+});
+
 test('a chain follows the sector and makes contact in hit order after the moving front',()=>{
  const {g,ops,fx}=combatFixture();
  const a={x:10,y:11},b={x:60,y:11},c={x:60,y:61};
