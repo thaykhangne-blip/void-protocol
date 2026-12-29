@@ -111,6 +111,11 @@ function resumeCampaign(){
  start(true);
 }
 
+function latestPatchId(){
+ const {version,date,title}=PATCH_NOTES[0];
+ return [version,date,title].join('|');
+}
+
 function showMainMenu(){
  clearToast();
  hoveredWorldPreview=null;
@@ -118,6 +123,7 @@ function showMainMenu(){
  $('phase').textContent='CAMPAIGN MENU';
  $('overlay').classList.remove('hidden','closing');
  const modal=$('modal'), checkpoint=saveData.campaignCheckpoint;
+ const unread=saveData.lastPatchRead!==latestPatchId();
  modal.className='modal main-menu-modal';
  modal.innerHTML=`
   <div class="launch-menu">
@@ -135,6 +141,7 @@ function showMainMenu(){
     <button id="startTraining" title="${saveData.trainingComplete?'Replay training':'Practice with Ember'}">${icon("target","⌖")}TRAINING</button>
     <button id="openCoreUpgrade">${menuIcon('shop')}VOID SHOP</button>
     <button id="openUnifiedCodex">${menuIcon('codex')}CODEX</button>
+    <button type="button" id="openPatchNotes"${unread?' data-unread aria-label="Patch notes, new updates"':''}>${icon('clock','◷')}PATCH NOTES</button>
     <button id="openSettings">${menuIcon('settings')}SETTINGS</button>
     <button id="openCredits">${menuIcon('credits')}CREDITS</button>
    </nav>
@@ -149,9 +156,46 @@ function showMainMenu(){
  if(checkpoint)$('resumeCampaign').onclick=resumeCampaign;
  $('openCoreUpgrade').onclick=()=>showCoreUpgradeSystem(showMainMenu);
  $('openUnifiedCodex').onclick=()=>showUnifiedCodex('perks');
+ $('openPatchNotes').onclick=showPatchNotes;
  $('openCredits').onclick=showCredits;
  $('openSettings').onclick=()=>showSettings('start');
 }
+
+function showPatchNotes(){
+ state='patchNotes';
+ $('phase').textContent='PATCH NOTES';
+ const overlay=$('overlay'),modal=$('modal');
+ overlay.classList.remove('hidden','closing');
+ modal.className='modal patch-notes-modal';
+ const dateFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+ // Notes are plain text from the bundled changelog, never executable markup.
+ const text=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ const entries=PATCH_NOTES.map(({version,date,title,changes},index)=>`
+  <details class="patch-entry"${index===0?' open':''}>
+   <summary tabindex="0">
+    <span class="patch-meta">
+     ${index===0?'<strong>LATEST</strong>':''}
+     <span>v${version}</span>
+     <time datetime="${date}">${dateFormat.format(new Date(date))}</time>
+    </span>
+    <span class="patch-title">${text(title)}</span>
+   </summary>
+   <ul>${changes.map(change=>'<li>'+text(change)+'</li>').join('')}</ul>
+  </details>`).join('');
+ modal.innerHTML=menuHeading('BETA v'+GAME_VERSION,'PATCH NOTES','clock','patchNotesBack','main menu')+
+  '<div class="patch-history">'+entries+'</div>';
+ overlay.scrollTop=modal.scrollTop=0;
+ $('patchNotesBack').onclick=()=>{
+  showMainMenu();
+  $('openPatchNotes').focus();
+ };
+ $('patchNotesBack').focus({preventScroll:true});
+ if(saveData.lastPatchRead!==latestPatchId()){
+  saveData.lastPatchRead=latestPatchId();
+  persist();
+ }
+}
+
 function showUnifiedCodex(tab='perks'){
  if(tab==='weapons')showVoidWeaponCodex();
  else if(tab==='companions')showCompanionCodex();

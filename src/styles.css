@@ -3533,7 +3533,6 @@ button.global-back-button { transition: opacity .18s ease; }
 .screen #overlay #modal:focus{outline:none}
 #modal.main-menu-modal .launch-actions #startCampaign.launch-new{grid-column:auto}
 #modal.main-menu-modal .launch-actions #startCampaign.launch-new .menu-arrow{display:none}
-#modal.main-menu-modal #startCampaign.launch-primary+#startTraining{grid-column:1/-1}
 #modal.main-menu-modal #startTraining{background:linear-gradient(115deg,#153747f5,#0d2038ed);border-color:#3b718c}
 #overlay #modal .world-holo-topline:has(.world-training){
  display:flex!important;align-items:center;min-height:34px;justify-content:space-between
@@ -3857,7 +3856,7 @@ button.global-back-button { transition: opacity .18s ease; }
 }
 
 /* Survival sits directly below Campaign, regardless of either save slot. */
-#modal.main-menu-modal .launch-actions :is(#startCampaign.launch-new,#startSurvival,#startTraining){grid-column:1/-1}
+#modal.main-menu-modal .launch-actions :is(#startCampaign.launch-new,#startSurvival){grid-column:1/-1}
 #modal.main-menu-modal .launch-actions #startSurvival{
  color:#ffe5f0;border-color:#ce659b;background:linear-gradient(110deg,#592444f7,#221736f5);
 }
@@ -3942,4 +3941,51 @@ button.global-back-button { transition: opacity .18s ease; }
  #modal.main-menu-modal .launch-actions{gap:6px;margin-block:12px}
  #modal.main-menu-modal .launch-actions button{min-height:39px}
  #modal.main-menu-modal .launch-actions .launch-primary{min-height:46px}
+}
+
+/* Pair Patch Notes with the Codex, keeping the menu height with either save slot. */
+@container (max-width:390px){
+ #modal.main-menu-modal .launch-actions button:not(.launch-primary,.launch-new,.launch-endless){
+  padding-inline:2.6cqi;gap:2cqi
+ }
+}
+#modal.main-menu-modal #openPatchNotes{position:relative}
+#openPatchNotes[data-unread]::after{
+ content:"";position:absolute;top:6px;right:7px;width:6px;height:6px;
+ background:#ffe28d;box-shadow:0 0 7px #ffbb50
+}
+#modal.patch-notes-modal{text-align:left}
+.patch-history{width:min(100%,860px);margin-inline:auto}
+.patch-entry{
+ color:#d4e5f8;background:#0c182bad;border:1px solid #2e465f;
+ border-left:3px solid #42607f;margin-bottom:10px;
+ font:16px/1.48 var(--font-ui);overflow-wrap:anywhere
+}
+.patch-entry[open]{border-color:#3d708b;border-left-color:var(--ice);background:linear-gradient(110deg,#10304999,#0b1829)}
+.patch-entry summary{
+ display:grid;grid-template-columns:1fr auto;gap:8px 14px;
+ align-items:center;list-style:none;cursor:pointer;padding:16px 20px;
+}
+.patch-entry summary::-webkit-details-marker{display:none}
+.patch-entry summary:hover{background:#67dffc0c}
+.patch-entry summary:focus-visible{outline:2px solid #e1fbff;outline-offset:-4px}
+.patch-entry summary::after{
+ content:"";grid-area:1/2/3/3;width:8px;height:8px;margin:0 4px 0 0;
+ border:solid var(--ice);border-width:0 3px 3px 0;transform:rotate(-45deg)
+}
+.patch-entry[open] summary::after{transform:rotate(45deg)}
+.patch-meta{
+ display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;
+ font:12px/1.35 var(--display);color:var(--ice)
+}
+.patch-meta strong{font-size:10px;font-weight:400;background:#ffe19a;color:#141d32;padding:3px 6px}
+.patch-meta time{color:#b1c6dd;font:14px var(--font-ui)}
+.patch-title{font:clamp(15px,2cqw,19px)/1.35 var(--display);color:#f0f9ff}
+.patch-entry ul{display:grid;gap:8px;list-style:square;padding:14px 0 18px 19px;margin:0 20px;border-top:1px solid #31516a}
+.patch-entry li::marker{color:var(--ice)}
+@container arena (max-width:560px){
+ .patch-entry{font-size:14px}
+ .patch-entry summary{gap:6px 8px;padding:12px}
+ .patch-meta{font-size:11px;gap:5px 8px}
+ .patch-entry ul{margin-inline:12px;padding:12px 0 14px 16px}
 }

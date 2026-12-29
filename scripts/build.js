@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { readPatchNotes } from './patchNotes.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFile(resolve(root, path), 'utf8');
@@ -14,6 +15,7 @@ if (placeholderIndex < 0) throw new Error(`Build placeholder missing in ${bootst
 
 const prefix = bootstrap.slice(0, placeholderIndex).trimEnd();
 const { version } = JSON.parse(await read('package.json'));
+const notes = readPatchNotes(await read('CHANGELOG.md'));
 const runtimePrelude = `const GAME_VERSION=${JSON.stringify(version)};`;
 
 const fragments = [
@@ -38,6 +40,7 @@ const output = [
   '// GENERATED FILE. Edit src/game-bootstrap.js and the files in src/systems/ or src/ui/ instead.',
   prefix,
   runtimePrelude,
+  `const PATCH_NOTES = ${JSON.stringify(notes, null, 2)};`,
   ...sections,
   '',
 ].join('\n\n') + '\n})();\n';

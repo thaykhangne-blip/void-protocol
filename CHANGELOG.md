@@ -1,12 +1,55 @@
-## v0.7.2 — Expanded general weapons and legendary pity
-- Removed redundant universal-compatibility sentences from all general weapon passive descriptions.
-- Added 10 Rare, 6 Unique, and 3 Legendary general weapons to the shared weapon catalog and mystery-box rarity pools.
-- Added persistent Legendary pity: the 60th consecutive pull without a Legendary guarantees one. If that pity Legendary is general, the next Legendary is guaranteed to be Signature. Pity resets whenever a Legendary is obtained.
+# Changelog
 
-## v0.7.1 — Nexus Exchange duplicate conversion
-- Added a premium floating −10% badge above the 10-pull button; ten pulls cost 4,500 Nexus Fragments instead of 5,000.
-- Mystery-shop weapon duplicates are tracked by total copies owned, independent of refinement rank. Copies 1–5 are retained; each copy from the sixth onward converts immediately to Nexus Fragments (Rare: 100, Unique: 150, Legendary: 250).
-- Applied the same five-copy inventory cap and automatic conversion to system-granted weapons, including milestone deliveries, without changing existing copies or refinement ranks.
+## v0.7.3 — 2026-12-29 — Exclusive perks for every core
+
+- Reworked 32 exclusive perks and two evolutions. The Codex now lists cores in selection order.
+- Ember can ignite enemies along a dash. Frost can shatter frozen enemies on defeat, damaging nearby targets.
+- Flash can recover a dash charge with Static Shock. Nature can repair living drones by dashing.
+- Prism can trigger a burst by combining all four marks. Crimson can earn Blood Shield by hitting enemies at three Bleed stacks.
+- Auralis can echo Lumox to another enemy. At five Rend stacks, Aether’s twin beams can shorten Event Horizon’s cooldown.
+
+## v0.7.3 — 2026-12-29 — Mechanical titans and combat impacts
+
+- The Iron Wyrm and Siege Crab guard Campaign rooms 10 and 15. Their order changes between worlds. Watch their firing lanes before they strike.
+- All 28 world enemies have animated hulls. Direct hits push lighter enemies farther than armored ones.
+- Aether’s Event Horizon and Black Sun now show the pull, growth and collapse of the singularity.
+
+## v0.7.3 — 2026-12-29 — Survival bosses and manual aim
+
+- The Iron Wyrm arrives 45 seconds into Survival. Bosses arrive more often as the run continues, and two can overlap after 3 minutes 30 seconds.
+- Survival adds four timed events. Try Signal Run, Bounty, Starfall and Containment.
+- For manual fire, choose LMB under Normal Attack in Settings. Hold the left mouse button to keep firing. A ring marks your target. Auto remains the default.
+- Missed Auralis crystals keep flying. Starting another run clears old tooltips.
+
+## v0.7.3 — 2026-12-29 — More choices on level-up
+
+- Added one exclusive perk for each core and three shared perks. Close Quarters rewards nearby hits, Phase Battery restores energy on dash, and Second Wind heals you after a close call.
+- Level-ups, room rewards and Survival markets offer a shared perk and a matching exclusive whenever both are available.
+- Permanent attack speed upgrades now survive temporary skills. Black Sun no longer refills its own energy while active.
+
+## v0.7.2 — 2026-12-28 — Endless Survival
+
+- Survival has its own checkpoint and score history. Fight increasingly difficult waves, chain kills and trade at timed markets during combat.
+- Prism’s ultimate now summons distinct mini-cores. Crimson gained a winged ruby crest, piercing blades and new Blood Moon effects.
+- Flash gained new lightning effects for normal attacks, Static Shock and Thunderfield.
+
+## v0.7.2 — 2026-12-28 — Core art, sound and weapon fixes
+
+- Each world has its own music. All eight cores have distinct sounds for normal attacks, skills and ultimates.
+- Cores appear 25% larger in combat with unchanged hitboxes. Signature weapons now match their cores in the loadout and in flight.
+- Companions light up when they act. Nature’s support and attack drones now have distinct silhouettes.
+- Void Weapons display ATK as a percentage. Fixed three passive ATK mismatches and restored the final refinement to rank five.
+
+## v0.7.2 — 2026-10-24 — General weapons and Legendary pity
+
+- Added 10 Rare, 6 Unique and 3 Legendary general weapons to the shared catalog and mystery boxes. Shortened general weapon passive descriptions.
+- After 59 pulls without a Legendary, your next pull guarantees one. If that guaranteed Legendary is a general weapon, your next Legendary will be a Signature. Pulling any Legendary resets the counter.
+
+## v0.7.1 — 2026-10-24 — Nexus Exchange duplicate conversion
+
+- Ten pulls now cost 4,500 Nexus Fragments, a 10% discount.
+- Keep the first five copies of a weapon, regardless of refinement rank. Each extra copy converts into 100 Nexus Fragments for Rare, 150 for Unique or 250 for Legendary.
+- The same rule applies to milestone deliveries and other weapon rewards. Existing copies and refinement ranks stay intact.
 
 ## Core-exclusive perk expansion
 - Audited all eight playable cores and expanded each exclusive pool to ten distinct perks.
@@ -40,7 +83,7 @@
 - The epilogue acknowledges whether records from all four worlds have been recovered without blocking completion for older saves or players who skipped optional clues.
 - Preserved all existing scene and memo IDs for save compatibility.
 
-# Changelog
+## Earlier changes
 
 - Rebuffed Vengeance Core base attack damage from 0.63 to 0.78, a 23.8% increase from the previous value.
 

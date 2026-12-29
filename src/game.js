@@ -108,6 +108,92 @@ let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing'
 
 const GAME_VERSION="0.7.3";
 
+const PATCH_NOTES = [
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
+    "title": "Exclusive perks for every core",
+    "changes": [
+      "Reworked 32 exclusive perks and two evolutions. The Codex now lists cores in selection order.",
+      "Ember can ignite enemies along a dash. Frost can shatter frozen enemies on defeat, damaging nearby targets.",
+      "Flash can recover a dash charge with Static Shock. Nature can repair living drones by dashing.",
+      "Prism can trigger a burst by combining all four marks. Crimson can earn Blood Shield by hitting enemies at three Bleed stacks.",
+      "Auralis can echo Lumox to another enemy. At five Rend stacks, Aether’s twin beams can shorten Event Horizon’s cooldown."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
+    "title": "Mechanical titans and combat impacts",
+    "changes": [
+      "The Iron Wyrm and Siege Crab guard Campaign rooms 10 and 15. Their order changes between worlds. Watch their firing lanes before they strike.",
+      "All 28 world enemies have animated hulls. Direct hits push lighter enemies farther than armored ones.",
+      "Aether’s Event Horizon and Black Sun now show the pull, growth and collapse of the singularity."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
+    "title": "Survival bosses and manual aim",
+    "changes": [
+      "The Iron Wyrm arrives 45 seconds into Survival. Bosses arrive more often as the run continues, and two can overlap after 3 minutes 30 seconds.",
+      "Survival adds four timed events. Try Signal Run, Bounty, Starfall and Containment.",
+      "For manual fire, choose LMB under Normal Attack in Settings. Hold the left mouse button to keep firing. A ring marks your target. Auto remains the default.",
+      "Missed Auralis crystals keep flying. Starting another run clears old tooltips."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
+    "title": "More choices on level-up",
+    "changes": [
+      "Added one exclusive perk for each core and three shared perks. Close Quarters rewards nearby hits, Phase Battery restores energy on dash, and Second Wind heals you after a close call.",
+      "Level-ups, room rewards and Survival markets offer a shared perk and a matching exclusive whenever both are available.",
+      "Permanent attack speed upgrades now survive temporary skills. Black Sun no longer refills its own energy while active."
+    ]
+  },
+  {
+    "version": "0.7.2",
+    "date": "2026-12-28",
+    "title": "Endless Survival",
+    "changes": [
+      "Survival has its own checkpoint and score history. Fight increasingly difficult waves, chain kills and trade at timed markets during combat.",
+      "Prism’s ultimate now summons distinct mini-cores. Crimson gained a winged ruby crest, piercing blades and new Blood Moon effects.",
+      "Flash gained new lightning effects for normal attacks, Static Shock and Thunderfield."
+    ]
+  },
+  {
+    "version": "0.7.2",
+    "date": "2026-12-28",
+    "title": "Core art, sound and weapon fixes",
+    "changes": [
+      "Each world has its own music. All eight cores have distinct sounds for normal attacks, skills and ultimates.",
+      "Cores appear 25% larger in combat with unchanged hitboxes. Signature weapons now match their cores in the loadout and in flight.",
+      "Companions light up when they act. Nature’s support and attack drones now have distinct silhouettes.",
+      "Void Weapons display ATK as a percentage. Fixed three passive ATK mismatches and restored the final refinement to rank five."
+    ]
+  },
+  {
+    "version": "0.7.2",
+    "date": "2026-10-24",
+    "title": "General weapons and Legendary pity",
+    "changes": [
+      "Added 10 Rare, 6 Unique and 3 Legendary general weapons to the shared catalog and mystery boxes. Shortened general weapon passive descriptions.",
+      "After 59 pulls without a Legendary, your next pull guarantees one. If that guaranteed Legendary is a general weapon, your next Legendary will be a Signature. Pulling any Legendary resets the counter."
+    ]
+  },
+  {
+    "version": "0.7.1",
+    "date": "2026-10-24",
+    "title": "Nexus Exchange duplicate conversion",
+    "changes": [
+      "Ten pulls now cost 4,500 Nexus Fragments, a 10% discount.",
+      "Keep the first five copies of a weapon, regardless of refinement rank. Each extra copy converts into 100 Nexus Fragments for Rare, 150 for Unique or 250 for Legendary.",
+      "The same rule applies to milestone deliveries and other weapon rewards. Existing copies and refinement ranks stay intact."
+    ]
+  }
+];
+
 // Combat events for exclusive perks. Counters live on the pilot so pausing
 // and saving preserve progress. Secondary hits use tags, never fake shots.
 function relicState(){
@@ -2847,6 +2933,11 @@ function resumeCampaign(){
  start(true);
 }
 
+function latestPatchId(){
+ const {version,date,title}=PATCH_NOTES[0];
+ return [version,date,title].join('|');
+}
+
 function showMainMenu(){
  clearToast();
  hoveredWorldPreview=null;
@@ -2854,6 +2945,7 @@ function showMainMenu(){
  $('phase').textContent='CAMPAIGN MENU';
  $('overlay').classList.remove('hidden','closing');
  const modal=$('modal'), checkpoint=saveData.campaignCheckpoint;
+ const unread=saveData.lastPatchRead!==latestPatchId();
  modal.className='modal main-menu-modal';
  modal.innerHTML=`
   <div class="launch-menu">
@@ -2871,6 +2963,7 @@ function showMainMenu(){
     <button id="startTraining" title="${saveData.trainingComplete?'Replay training':'Practice with Ember'}">${icon("target","⌖")}TRAINING</button>
     <button id="openCoreUpgrade">${menuIcon('shop')}VOID SHOP</button>
     <button id="openUnifiedCodex">${menuIcon('codex')}CODEX</button>
+    <button type="button" id="openPatchNotes"${unread?' data-unread aria-label="Patch notes, new updates"':''}>${icon('clock','◷')}PATCH NOTES</button>
     <button id="openSettings">${menuIcon('settings')}SETTINGS</button>
     <button id="openCredits">${menuIcon('credits')}CREDITS</button>
    </nav>
@@ -2885,9 +2978,46 @@ function showMainMenu(){
  if(checkpoint)$('resumeCampaign').onclick=resumeCampaign;
  $('openCoreUpgrade').onclick=()=>showCoreUpgradeSystem(showMainMenu);
  $('openUnifiedCodex').onclick=()=>showUnifiedCodex('perks');
+ $('openPatchNotes').onclick=showPatchNotes;
  $('openCredits').onclick=showCredits;
  $('openSettings').onclick=()=>showSettings('start');
 }
+
+function showPatchNotes(){
+ state='patchNotes';
+ $('phase').textContent='PATCH NOTES';
+ const overlay=$('overlay'),modal=$('modal');
+ overlay.classList.remove('hidden','closing');
+ modal.className='modal patch-notes-modal';
+ const dateFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+ // Notes are plain text from the bundled changelog, never executable markup.
+ const text=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ const entries=PATCH_NOTES.map(({version,date,title,changes},index)=>`
+  <details class="patch-entry"${index===0?' open':''}>
+   <summary tabindex="0">
+    <span class="patch-meta">
+     ${index===0?'<strong>LATEST</strong>':''}
+     <span>v${version}</span>
+     <time datetime="${date}">${dateFormat.format(new Date(date))}</time>
+    </span>
+    <span class="patch-title">${text(title)}</span>
+   </summary>
+   <ul>${changes.map(change=>'<li>'+text(change)+'</li>').join('')}</ul>
+  </details>`).join('');
+ modal.innerHTML=menuHeading('BETA v'+GAME_VERSION,'PATCH NOTES','clock','patchNotesBack','main menu')+
+  '<div class="patch-history">'+entries+'</div>';
+ overlay.scrollTop=modal.scrollTop=0;
+ $('patchNotesBack').onclick=()=>{
+  showMainMenu();
+  $('openPatchNotes').focus();
+ };
+ $('patchNotesBack').focus({preventScroll:true});
+ if(saveData.lastPatchRead!==latestPatchId()){
+  saveData.lastPatchRead=latestPatchId();
+  persist();
+ }
+}
+
 function showUnifiedCodex(tab='perks'){
  if(tab==='weapons')showVoidWeaponCodex();
  else if(tab==='companions')showCompanionCodex();
@@ -3977,7 +4107,7 @@ function draw(){
  const cursor=arenaCursor(state,overPortal,saveData.attackMode==='lmb');
  if(c.style.cursor!==cursor)c.style.cursor=cursor;
  ctx.clearRect(0,0,W,H);
- if(state==='start'||state==='survivalMenu'||(state==='worldselect'&&hoveredWorldPreview===null)){drawMenuCinematicBackground();return;}
+ if(state==='start'||state==='patchNotes'||state==='survivalMenu'||(state==='worldselect'&&hoveredWorldPreview===null)){drawMenuCinematicBackground();return;}
  if(state==='worldloading'){const w=world();ctx.fillStyle='#050711';ctx.fillRect(0,0,W,H);ctx.save();ctx.globalAlpha=.14;ctx.fillStyle=w.secondary;ctx.fillRect(0,0,W,H);ctx.restore();ctx.save();ctx.globalAlpha=.22;drawCinematicWorldBackdrop(w);ctx.restore();for(const s of stars){ctx.globalAlpha=s.a*(.75+.25*Math.sin(performance.now()/800+s.p));ctx.fillStyle=s.s===1?'#a9c4ee':w.accent;ctx.fillRect(Math.floor(s.x),Math.floor(s.y),s.s,s.s)}ctx.globalAlpha=1;return;}
  if(state==='worldselect'){
   // Tutorial hover intentionally reuses the main-menu scene; campaign previews never retain its singularity ring.
@@ -4587,7 +4717,7 @@ function handleGameKey(e){
   e.preventDefault();setCombatStatsOpen(false);return;
  }
  if(e.code==='Escape'){
-  const back=document.querySelector('#modal .cancel-action, #survivalBack, #buildBack, #manualBack, #settingsBack, #creditsBack, #coreUpgradeBack, #voidWeaponInventoryBack, #companionInventoryBack, #coreDetailsBack, #coreHoloBack, #worldHoloBack, .unified-codex-back');
+  const back=document.querySelector('#modal .cancel-action, #survivalBack, #buildBack, #manualBack, #settingsBack, #patchNotesBack, #creditsBack, #coreUpgradeBack, #voidWeaponInventoryBack, #companionInventoryBack, #coreDetailsBack, #coreHoloBack, #worldHoloBack, .unified-codex-back');
   if(back && !$('overlay').classList.contains('hidden') && !$('overlay').classList.contains('closing')){
    e.preventDefault();
    if(!e.repeat)back.click();

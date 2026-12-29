@@ -28,6 +28,8 @@ The game is still in beta. Things will break, balance will change, and some idea
 
 ## Recent changes
 
+Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
 ### v0.7.3 — Perks and combat balance
 
 - Level-ups, room rewards and Survival markets offer both a shared perk and a matching core exclusive whenever both pools have stock. One choice grants one rank. A full rank or an incompatible weapon removes the option from future rolls.
@@ -45,7 +47,7 @@ The game is still in beta. Things will break, balance will change, and some idea
 | Prism | Crossfade | Two or more distinct marks increase damage by 22%. |
 | Crimson | Red Tide | Bleeding kills grant 3 Blood Shield. |
 | Auralis | First Light | The first Lumine hit adds an extra stack. |
-| Aether | Tidal Lock | Twin beams deal 25% more damage at five or more Rend stacks. |
+| Aether | Tidal Lock | At five or more Rend stacks, twin beams deal 25% more damage and cut 0.5s from Event Horizon’s cooldown once per second. |
 
 ## v0.6 — Void Weapon balance and combat update
 
@@ -196,3 +198,9 @@ The browser entry point is the generated `src/game.js` bundle. Edit the authored
 - `src/systems/audio.js` and `src/systems/soundtrack.js`: imported Web Audio mixer, sound effects and adaptive world music
 
 After editing the source fragments, run `npm run build` to regenerate `src/game.js`. Run `npm run check` to rebuild and check the generated bundle and source files. The fragments share the existing runtime closure; this keeps current game-state behavior intact while making feature ownership clearer.
+
+### Updating the in-game patch notes
+
+Prepend a dated section to [CHANGELOG.md](CHANGELOG.md) using the format `## vX.Y.Z — YYYY-MM-DD — Update title` and one plain-text bullet per change. Use the current beta version and the UTC date. Give each update a distinct title when several ship on the same day.
+
+Run `npm run build` and include the regenerated `src/game.js` with the changelog. The menu bundles the ten most recent dated entries and works without a separate network request.
