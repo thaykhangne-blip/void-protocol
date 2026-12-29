@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Flash’s citrine core
+
+- Flash now carries a lightning bolt inside a faceted yellow gemstone. Fine gold curves hold two floating crystals that catch sparks from the center.
+- Evolving Flash turns the side stones electric blue and adds small blue reflections along the gold setting. Prism’s summoned Flash uses the new base gem.
+
 ## v0.7.3 — 2026-12-29 — Auralis in white gold
 
 - Light Crystals now carry a rose gem and a crown of stars. Radiant Finale gives its five crystals wider wings and marks the edge of each moving wave with starlight.

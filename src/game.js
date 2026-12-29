@@ -8,23 +8,23 @@ import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js?v=3';
-import {createIconSet} from './ui/icons.js?v=16';
+import {createIconSet} from './ui/icons.js?v=17';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=2';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=4';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=25';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=15';
-import { SignatureFx } from './systems/signatureFx.js?v=12';
-import {drawPrismAllies} from './systems/prismFx.js?v=5';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=26';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=16';
+import { SignatureFx } from './systems/signatureFx.js?v=13';
+import {drawPrismAllies} from './systems/prismFx.js?v=6';
 import {buildFleetArt,flashHull} from './systems/enemyArt.js?v=2';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.js';
 import {campaignTitan,advanceTitan} from './systems/titans.js?v=2';
 import {impactAngle,pushOnHit,stepImpact} from './systems/impact.js';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=21';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=20';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=22';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=21';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=18';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=19';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
 import { worlds, tutorialWorld } from './data/worlds.js?v=3';
 import { cores, elements } from './data/cores.js?v=4';
@@ -120,6 +120,15 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-29",
+    "title": "Flash’s citrine core",
+    "changes": [
+      "Flash now carries a lightning bolt inside a faceted yellow gemstone. Fine gold curves hold two floating crystals that catch sparks from the center.",
+      "Evolving Flash turns the side stones electric blue and adds small blue reflections along the gold setting. Prism’s summoned Flash uses the new base gem."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
     "title": "Auralis in white gold",
     "changes": [
       "Light Crystals now carry a rose gem and a crown of stars. Radiant Finale gives its five crystals wider wings and marks the edge of each moving wave with starlight.",
@@ -198,17 +207,6 @@ const PATCH_NOTES = [
     "changes": [
       "All eight cores now share a finer pixel-art style in the loadout, evolution screen and arena. Crimson’s ruby and crescent have new beveled edges, and light moves across Prism’s four crystal faces.",
       "Evolved cores and pilots on high-density displays keep the fine detail of the original 128×128 artwork. Core size and hitboxes are unchanged."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Four new titans and sharper cores",
-    "changes": [
-      "Face the Steel Basilisk and Cinder Seraph in Ashen Reach. Watch for a second venom burst from the serpent and six converging fire feathers from the angel.",
-      "Slip between the Rime Monarch’s ice lances in Cryo Archive and dodge the Abyss Oracle’s clustered volleys in Event Horizon.",
-      "All six titans now rotate through Endless Survival. Their broken rings mark the contact area. Aim for the center.",
-      "Ember, Frost, Flash, Nature, Auralis and Aether now match the pixel scale of Crimson and Prism in core selection and combat, including evolved forms."
     ]
   }
 ];

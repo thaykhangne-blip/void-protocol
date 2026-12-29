@@ -5,7 +5,7 @@ import {drawEmberGem} from './emberGem.js';
 import {drawFlameFrame,drawEmberShot,drawEmberHit} from './emberArt.js?v=2';
 import {drawPrismFrame} from './prismArt.js?v=2';
 import {drawCrimsonFrame} from './crimsonArt.js?v=5';
-import {drawFlashFrame} from './flashArt.js?v=2';
+import {drawFlashFrame} from './flashArt.js?v=3';
 import {paintAetherStrip} from './aetherArt.js?v=2';
 
 // Build small horizontal filmstrips once, while the loader is visible.
@@ -70,8 +70,8 @@ function tile(image,i,columns=4){
 export const coreFrames=16;
 const smoothFrames=32;
 
-// Keep the orbiting fire, ice and Auralis wings smooth on the pilot, portrait and Prism mini.
-// Other cores retain their one-second, 16-frame animation.
+// The pilot, portrait and Prism mini share a clock. The longer strips
+// play at 24 fps and the original 16-frame loops still last one second.
 export function coreSpriteFrame(sheet,time,reduced){
  const count=sheet.width/sheet.height||coreFrames;
  return frameNumber(time,count===smoothFrames?24:16,reduced,count);
@@ -145,7 +145,7 @@ export function buildCore(image,index,evolved=false){
   preview=strip(128,(g,i,t)=>{
    if(painter)painter(g,t,evolved);
    else natureFrame(g,base,t);
-  },index<=1||index===6?smoothFrames:coreFrames);
+  },index<=2||index===6?smoothFrames:coreFrames);
  }
  // Always derive the smaller sprites directly from the finished RGBA
  // strip. An intermediate low-resolution copy would discard fine cuts.
