@@ -92,8 +92,8 @@ window.addEventListener('resize',fitGameScreen);
 reducedMotion.addEventListener('change',()=>{canvasDirty=true;});
 
 prewarmRenderAssets();
+const dismissTooltips=setupTooltipHandlers();
 setupInputHandlers();
-setupTooltipHandlers();
 setupCombatHudHandlers();
 hud.ultimateHud.onclick=()=>{sfx('ui');castUltimate();};
 hud.skillHud.onclick=()=>{sfx('ui');useCoreSkill();};

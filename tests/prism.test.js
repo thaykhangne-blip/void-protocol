@@ -21,6 +21,7 @@ function arena(){
   enemies:[{x:100,hp:50},{x:1000,hp:50}],blackHole:{x:60,hp:75},dist:(a,b)=>Math.abs(a.x-b.x),
   playCoreSound:noop,drill:null,combatVisuals:{cast:noop},applyDamage:(target,n)=>hits.push(n),
   burst:noop,pick:()=>({}),ELEMENTAL_CORE_ELEMENTS:[],notify:noop,updateUI:noop,
+  resetRunInterface:noop,endUltimateCinematic:noop,window:{},
   movement:{clear:noop},survival:null,currentWorld:1,saveData:{},persist:noop,
   resetCompanionCombatRuntime:noop,newPlayer:()=>({}),makeRoomPlan:()=>[],enterRoom:noop,
   showCoreSelection:noop,$:()=>({})};

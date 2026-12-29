@@ -2,10 +2,6 @@
 let drill=null;
 function startTraining(){
  currentWorld=-1;
- endUltimateCinematic();
- returnBuildPanelHome();
- pausedPageNodes=null;
- roomTransition=portalTransition=null;
  start();
 }
 

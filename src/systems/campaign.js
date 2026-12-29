@@ -44,8 +44,35 @@ function restoreRunPlayer(snapshot){
  applyVoidWeaponStats(player,getVoidWeaponBonuses(saveData,core.id),{restoring:true});
 }
 
+function resetRunInterface(){
+ returnBuildPanelHome();
+ clearToast();
+ setCombatStatsOpen(false);
+ for(const button of [hud.skillHud,hud.ultimateHud,hud.dashHud]){
+  clearTimeout(unavailableTimers.get(button));
+  unavailableTimers.delete(button);
+  button.classList.remove('unavailable');
+ }
+ renderFieldMarket(false);
+ $('fieldMarket').replaceChildren();
+ hudState=undefined;
+ pausedFrom='playing';
+ pausedPageNodes=null;
+ pausedOverlayVisible=false;
+ pausedModalClassName='';
+ pendingCoreSkill=false;
+}
+
 function start(resumeSavedRun=false){
+ resetRunInterface();
  movement.clear(true);
+ endUltimateCinematic();
+ roomTransition=portalTransition=null;
+ selectedPortal=hoveredPortal=null;
+ window.portalInteractionActive=false;
+ collapseTimer=collapseAge=0;
+ shopStock=null;
+ shopPurchased=[];
  const unshownDelivery=!survival&&currentWorld>=0&&(saveData.pendingVoidWeaponRewards||[])[0];if(unshownDelivery){showVoidWeaponDelivery(unshownDelivery,()=>start(resumeSavedRun));return;}
  // Release the world-selection preview as soon as gameplay starts; previews are procedural canvas effects, not reusable run assets.
  hoveredWorldPreview=null;

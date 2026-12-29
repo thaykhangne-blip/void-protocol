@@ -9,6 +9,7 @@ function menuHeading(section,title,symbol,backId='',destination=''){
 }
 
 function showModal(eyebrow,title,desc,choices){
+ dismissTooltips();
  $('overlay').classList.remove('hidden','closing');
  const m=$('modal');
  const upgrade=/CHOOSE AN UPGRADE|EVOLUTION/i.test(title+' '+eyebrow);
@@ -448,7 +449,14 @@ function completeWorld(){
 
 const buildPanelNode=document.querySelector('.build-panel');const buildPanelHome=buildPanelNode?.parentNode;const buildPanelMarker=document.createComment('Orbital Build returns to its home outside the arena');if(buildPanelNode&&buildPanelHome)buildPanelHome.insertBefore(buildPanelMarker,buildPanelNode);
 
-function returnBuildPanelHome(){if(buildPanelNode&&buildPanelMarker.parentNode)buildPanelMarker.parentNode.insertBefore(buildPanelNode,buildPanelMarker.nextSibling);buildPanelNode?.classList.remove('pause-build-panel');const stats=$('orbitalCurrentStats'),perks=$('orbitalEarnedPerks');if(stats)stats.remove();if(perks)perks.remove()}
+function returnBuildPanelHome(){
+ // Removing a hovered or focused perk need not fire mouseout or focusout.
+ dismissTooltips();
+ if(buildPanelNode&&buildPanelMarker.parentNode)buildPanelMarker.parentNode.insertBefore(buildPanelNode,buildPanelMarker.nextSibling);
+ buildPanelNode?.classList.remove('pause-build-panel');
+ $('orbitalCurrentStats')?.remove();
+ $('orbitalEarnedPerks')?.remove();
+}
 
 function showOrbitalBuild(){if(state!=='paused')return;const modal=$('modal');
  modal.className='modal build-modal';
@@ -502,7 +510,9 @@ function showFlightManual(returnState='paused'){
  $('manualBack').onclick=()=>showSettings(returnState);
 }
 
-function hideModal(){const overlay=$('overlay'),modal=$('modal');if(overlay.classList.contains('hidden'))return;overlay.classList.remove('closing');void overlay.offsetWidth;overlay.classList.add('closing');const finish=()=>{if(overlay.classList.contains('closing')){overlay.classList.add('hidden');overlay.classList.remove('closing')}modal.style.animation='';};overlay.addEventListener('animationend',
+function hideModal(){
+ dismissTooltips();
+ const overlay=$('overlay'),modal=$('modal');if(overlay.classList.contains('hidden'))return;overlay.classList.remove('closing');void overlay.offsetWidth;overlay.classList.add('closing');const finish=()=>{if(overlay.classList.contains('closing')){overlay.classList.add('hidden');overlay.classList.remove('closing')}modal.style.animation='';};overlay.addEventListener('animationend',
 
 function onEnd(e){if(e.target!==overlay||e.animationName!=='uiOverlayOut')return;overlay.removeEventListener('animationend',onEnd);finish()});setTimeout(()=>{if(overlay.classList.contains('closing'))finish()},320)}
 

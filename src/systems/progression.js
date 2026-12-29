@@ -149,8 +149,9 @@ function gainXP(amount){
  if((coreEvolutionQueue.length||levelUpsPending>0)&&state==='playing'){
   playCoreLevelUpEffect();
   state='levelupIntro';
+  const levelingPlayer=player;
   setTimeout(()=>{
-   if(state!=='levelupIntro')return;
+   if(player!==levelingPlayer||state!=='levelupIntro')return;
    state='playing';
    if(coreEvolutionQueue.length)showCoreEvolution();
    else if(levelUpsPending>0)showLevelUp();
@@ -581,6 +582,7 @@ function showCoreSelection(previewCoreId=null){
   return [(BASE_ATK*c.dmg).toFixed(1),c.maxHp,c.armor??(id==='vengeance'?30:0),element,c.fireRate.toFixed(2)+'/s',size];};
 
 function selectCore(index,animate=true){selected=(index+cores.length)%cores.length;const c=cores[selected],unlocked=isCoreUnlocked(c.id),vals=statsFor(c);
+ dismissTooltips();
  modal.style.setProperty('--world-accent',c.color||'#72f6ff');modal.style.setProperty('--world-secondary',c.color||'#174c78');modal.dataset.selectedCore=String(selected);
  $('coreHoloPlanet').className='world-holo-planet core-holo-planet core-holo-'+c.id+(c.id==='elemental'?' elemental-spectrum':'')+(animate?' is-arriving':'');
  const portrait=coreMedia.art?.get(c.id)?.portrait;

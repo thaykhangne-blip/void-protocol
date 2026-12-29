@@ -7,7 +7,8 @@ import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeat
 import { createMovement, movementKey, nextPortal } from './systems/controls.js';
 import {createIconSet} from './ui/icons.js?v=9';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=2';
-import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=2';
+import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=3';
+import {advanceCrystalFlight} from './abilities/auralisCrystal.js';
 import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=17';
 import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=7';
 import { SignatureFx } from './systems/signatureFx.js?v=8';
@@ -802,10 +803,6 @@ function drawCompanionCombat(ctx){
 let drill=null;
 function startTraining(){
  currentWorld=-1;
- endUltimateCinematic();
- returnBuildPanelHome();
- pausedPageNodes=null;
- roomTransition=portalTransition=null;
  start();
 }
 
@@ -972,9 +969,6 @@ function startSurvival(resume=false){
    if(!cores.some(c=>c.id===check.coreId))throw Error('Unknown core');
   }catch{showSurvivalMenu('Unable to load this run. Your records are still available.');return;}
  }
- endUltimateCinematic();
- pausedPageNodes=null;
- roomTransition=portalTransition=null;
  survival=arena?.run||newSurvival();
  currentWorld=3;
  start(resume);
@@ -1346,8 +1340,35 @@ function restoreRunPlayer(snapshot){
  applyVoidWeaponStats(player,getVoidWeaponBonuses(saveData,core.id),{restoring:true});
 }
 
+function resetRunInterface(){
+ returnBuildPanelHome();
+ clearToast();
+ setCombatStatsOpen(false);
+ for(const button of [hud.skillHud,hud.ultimateHud,hud.dashHud]){
+  clearTimeout(unavailableTimers.get(button));
+  unavailableTimers.delete(button);
+  button.classList.remove('unavailable');
+ }
+ renderFieldMarket(false);
+ $('fieldMarket').replaceChildren();
+ hudState=undefined;
+ pausedFrom='playing';
+ pausedPageNodes=null;
+ pausedOverlayVisible=false;
+ pausedModalClassName='';
+ pendingCoreSkill=false;
+}
+
 function start(resumeSavedRun=false){
+ resetRunInterface();
  movement.clear(true);
+ endUltimateCinematic();
+ roomTransition=portalTransition=null;
+ selectedPortal=hoveredPortal=null;
+ window.portalInteractionActive=false;
+ collapseTimer=collapseAge=0;
+ shopStock=null;
+ shopPurchased=[];
  const unshownDelivery=!survival&&currentWorld>=0&&(saveData.pendingVoidWeaponRewards||[])[0];if(unshownDelivery){showVoidWeaponDelivery(unshownDelivery,()=>start(resumeSavedRun));return;}
  // Release the world-selection preview as soon as gameplay starts; previews are procedural canvas effects, not reusable run assets.
  hoveredWorldPreview=null;
@@ -1787,8 +1808,9 @@ function gainXP(amount){
  if((coreEvolutionQueue.length||levelUpsPending>0)&&state==='playing'){
   playCoreLevelUpEffect();
   state='levelupIntro';
+  const levelingPlayer=player;
   setTimeout(()=>{
-   if(state!=='levelupIntro')return;
+   if(player!==levelingPlayer||state!=='levelupIntro')return;
    state='playing';
    if(coreEvolutionQueue.length)showCoreEvolution();
    else if(levelUpsPending>0)showLevelUp();
@@ -2219,6 +2241,7 @@ function showCoreSelection(previewCoreId=null){
   return [(BASE_ATK*c.dmg).toFixed(1),c.maxHp,c.armor??(id==='vengeance'?30:0),element,c.fireRate.toFixed(2)+'/s',size];};
 
 function selectCore(index,animate=true){selected=(index+cores.length)%cores.length;const c=cores[selected],unlocked=isCoreUnlocked(c.id),vals=statsFor(c);
+ dismissTooltips();
  modal.style.setProperty('--world-accent',c.color||'#72f6ff');modal.style.setProperty('--world-secondary',c.color||'#174c78');modal.dataset.selectedCore=String(selected);
  $('coreHoloPlanet').className='world-holo-planet core-holo-planet core-holo-'+c.id+(c.id==='elemental'?' elemental-spectrum':'')+(animate?' is-arriving':'');
  const portrait=coreMedia.art?.get(c.id)?.portrait;
@@ -2308,6 +2331,7 @@ function menuHeading(section,title,symbol,backId='',destination=''){
 }
 
 function showModal(eyebrow,title,desc,choices){
+ dismissTooltips();
  $('overlay').classList.remove('hidden','closing');
  const m=$('modal');
  const upgrade=/CHOOSE AN UPGRADE|EVOLUTION/i.test(title+' '+eyebrow);
@@ -2747,7 +2771,14 @@ function completeWorld(){
 
 const buildPanelNode=document.querySelector('.build-panel');const buildPanelHome=buildPanelNode?.parentNode;const buildPanelMarker=document.createComment('Orbital Build returns to its home outside the arena');if(buildPanelNode&&buildPanelHome)buildPanelHome.insertBefore(buildPanelMarker,buildPanelNode);
 
-function returnBuildPanelHome(){if(buildPanelNode&&buildPanelMarker.parentNode)buildPanelMarker.parentNode.insertBefore(buildPanelNode,buildPanelMarker.nextSibling);buildPanelNode?.classList.remove('pause-build-panel');const stats=$('orbitalCurrentStats'),perks=$('orbitalEarnedPerks');if(stats)stats.remove();if(perks)perks.remove()}
+function returnBuildPanelHome(){
+ // Removing a hovered or focused perk need not fire mouseout or focusout.
+ dismissTooltips();
+ if(buildPanelNode&&buildPanelMarker.parentNode)buildPanelMarker.parentNode.insertBefore(buildPanelNode,buildPanelMarker.nextSibling);
+ buildPanelNode?.classList.remove('pause-build-panel');
+ $('orbitalCurrentStats')?.remove();
+ $('orbitalEarnedPerks')?.remove();
+}
 
 function showOrbitalBuild(){if(state!=='paused')return;const modal=$('modal');
  modal.className='modal build-modal';
@@ -2801,7 +2832,9 @@ function showFlightManual(returnState='paused'){
  $('manualBack').onclick=()=>showSettings(returnState);
 }
 
-function hideModal(){const overlay=$('overlay'),modal=$('modal');if(overlay.classList.contains('hidden'))return;overlay.classList.remove('closing');void overlay.offsetWidth;overlay.classList.add('closing');const finish=()=>{if(overlay.classList.contains('closing')){overlay.classList.add('hidden');overlay.classList.remove('closing')}modal.style.animation='';};overlay.addEventListener('animationend',
+function hideModal(){
+ dismissTooltips();
+ const overlay=$('overlay'),modal=$('modal');if(overlay.classList.contains('hidden'))return;overlay.classList.remove('closing');void overlay.offsetWidth;overlay.classList.add('closing');const finish=()=>{if(overlay.classList.contains('closing')){overlay.classList.add('hidden');overlay.classList.remove('closing')}modal.style.animation='';};overlay.addEventListener('animationend',
 
 function onEnd(e){if(e.target!==overlay||e.animationName!=='uiOverlayOut')return;overlay.removeEventListener('animationend',onEnd);finish()});setTimeout(()=>{if(overlay.classList.contains('closing'))finish()},320)}
 
@@ -4141,11 +4174,17 @@ function setupInputHandlers(){
  let previous='';
  new MutationObserver(()=>{
   const heading=modal.querySelector('h2');
-  if(!heading||$('overlay').matches('.hidden,.closing'))return;
+  if(!heading||$('overlay').matches('.hidden,.closing')){
+   dismissTooltips();
+   return;
+  }
   heading.id='menuHeading';
   modal.setAttribute('aria-labelledby',heading.id);
   const page=modal.className+'|'+heading.textContent;
-  if(page!==previous)modal.scrollTop=0;
+  if(page!==previous){
+   dismissTooltips();
+   modal.scrollTop=0;
+  }
   previous=page;
   if(!modal.contains(document.activeElement)&&!$('storyDialog').open)modal.focus({preventScroll:true});
  }).observe(modal,{childList:true});
@@ -4202,39 +4241,95 @@ function setupInputHandlers(){
 
 
 function setupTooltipHandlers(){
-const perkGlobalTooltip=document.createElement('div');perkGlobalTooltip.id='perkGlobalTooltip';perkGlobalTooltip.setAttribute('role','tooltip');perkGlobalTooltip.innerHTML='<b></b><em></em><span></span>';document.body.appendChild(perkGlobalTooltip);let activePerkIcon=null;
+ // These two overlays live outside the modal so its scroll area cannot clip them.
+ function makeTooltip(id,markup){
+  const tip=document.createElement('div');
+  tip.id=id;
+  tip.setAttribute('role','tooltip');
+  tip.innerHTML=markup;
+  document.body.appendChild(tip);
+  return tip;
+ }
+ const perkTip=makeTooltip('perkGlobalTooltip','<b></b><em></em><span></span>');
+ const coreTip=makeTooltip('coreGlobalTooltip','<b></b><p></p>');
+ const perkSelector='.perk-icon-item';
+ const coreSelector='.core-ability-icon,.core-evo-icon,.core-exclusive-icons>span,.core-holo-mini-icon';
+ let anchor=null;
 
-function showPerkTooltip(icon){if(!icon)return;const card=icon.querySelector('.perk-hover-card');if(!card)return;activePerkIcon=icon;const title=card.querySelector('b')?.textContent||'Perk',rank=card.querySelector('em')?.textContent||'',desc=card.querySelector('span')?.textContent||'';perkGlobalTooltip.querySelector('b').textContent=title;perkGlobalTooltip.querySelector('em').textContent=rank;perkGlobalTooltip.querySelector('span').textContent=desc;const color=getComputedStyle(icon).getPropertyValue('--perk-color').trim()||'#ffe38a';perkGlobalTooltip.style.setProperty('--perk-color',color);perkGlobalTooltip.classList.add('visible');const r=icon.getBoundingClientRect(),w=perkGlobalTooltip.offsetWidth;const left=Math.max(10,Math.min(window.innerWidth-w-10,r.left+r.width/2-w/2));perkGlobalTooltip.style.left=left+'px';const h=perkGlobalTooltip.getBoundingClientRect().height;let top=r.top-h-9;if(top<8)top=Math.min(window.innerHeight-h-8,r.bottom+9);top=Math.max(8,Math.min(window.innerHeight-h-8,top));perkGlobalTooltip.style.top=top+'px'}
+ function dismiss(){
+  anchor=null;
+  perkTip.classList.remove('visible');
+  coreTip.classList.remove('visible');
+  if(portraitTier){portraitTier=0;portraitFrame=-1;}
+ }
 
-function hidePerkTooltip(icon){if(icon&&activePerkIcon!==icon)return;activePerkIcon=null;perkGlobalTooltip.classList.remove('visible')}document.addEventListener('mouseover',e=>{const icon=e.target.closest?.('.perk-icon-item');if(icon)showPerkTooltip(icon)});document.addEventListener('mouseout',e=>{const icon=e.target.closest?.('.perk-icon-item');if(icon&&!icon.contains(e.relatedTarget))hidePerkTooltip(icon)});document.addEventListener('focusin',e=>{const icon=e.target.closest?.('.perk-icon-item');if(icon)showPerkTooltip(icon)});document.addEventListener('focusout',e=>{const icon=e.target.closest?.('.perk-icon-item');if(icon&&!icon.contains(e.relatedTarget))hidePerkTooltip(icon)});document.addEventListener('scroll',()=>{if(activePerkIcon?.isConnected)showPerkTooltip(activePerkIcon);else hidePerkTooltip() },true);window.addEventListener('resize',()=>{if(activePerkIcon?.isConnected)showPerkTooltip(activePerkIcon);else hidePerkTooltip()});const coreGlobalTooltip=document.createElement('div');coreGlobalTooltip.id='coreGlobalTooltip';coreGlobalTooltip.setAttribute('role','tooltip');coreGlobalTooltip.innerHTML='<b></b><p></p>';document.body.appendChild(coreGlobalTooltip);let activeCoreTip=null;
+ function show(el){
+  if(!el?.isConnected||$('overlay').matches('.hidden,.closing')){
+   dismiss();
+   return;
+  }
+  if(anchor!==el)dismiss();
+  let tip;
+  if(el.matches(perkSelector)){
+   const card=el.querySelector('.perk-hover-card');
+   if(!card)return;
+   tip=perkTip;
+   for(const tag of ['b','em','span'])tip.querySelector(tag).textContent=card.querySelector(tag)?.textContent||'';
+   tip.style.setProperty('--perk-color',getComputedStyle(el).getPropertyValue('--perk-color').trim()||'#ffe38a');
+  }else{
+   const desc=el.dataset.tipDesc||el.querySelector('.core-hover-tip p')?.textContent||el.getAttribute('title')||el.getAttribute('aria-label');
+   if(!desc)return;
+   tip=coreTip;
+   tip.querySelector('b').textContent=el.dataset.tipTitle||el.querySelector('.core-hover-tip b')?.textContent||el.getAttribute('title')||el.querySelector('small')?.textContent||'Details';
+   tip.querySelector('p').textContent=desc;
+   if(state==='coreselect'){portraitTier=Number(el.dataset.tier)||0;portraitFrame=-1;}
+  }
+  anchor=el;
+  tip.classList.add('visible');
+  const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.getBoundingClientRect().height;
+  tip.style.left=Math.max(10,Math.min(window.innerWidth-w-10,r.left+r.width/2-w/2))+'px';
+  const above=r.top-h-9;
+  tip.style.top=Math.max(8,Math.min(window.innerHeight-h-8,above<8?r.bottom+9:above))+'px';
+ }
 
-const coreTipSelector='.core-ability-icon,.core-evo-icon,.core-exclusive-icons>span,.core-holo-mini-icon';
-function showCoreGlobalTip(el){if(!el||!el.matches(coreTipSelector))return;
- if(state==='coreselect'){portraitTier=Number(el.dataset.tier)||0;portraitFrame=-1;}
- const title=el.dataset.tipTitle||el.querySelector('.core-hover-tip b')?.textContent||el.getAttribute('title')||el.querySelector('small')?.textContent||'Details';const desc=el.dataset.tipDesc||el.querySelector('.core-hover-tip p')?.textContent||el.getAttribute('title')||el.getAttribute('aria-label')||'';if(!desc)return;activeCoreTip=el;coreGlobalTooltip.querySelector('b').textContent=title;coreGlobalTooltip.querySelector('p').textContent=desc;coreGlobalTooltip.classList.add('visible');const r=el.getBoundingClientRect(),w=coreGlobalTooltip.offsetWidth;let left=Math.max(10,Math.min(window.innerWidth-w-10,r.left+r.width/2-w/2));coreGlobalTooltip.style.left=left+'px';const h=coreGlobalTooltip.getBoundingClientRect().height;let top=r.top-h-9;if(top<8)top=Math.min(window.innerHeight-h-8,r.bottom+9);coreGlobalTooltip.style.top=Math.max(8,top)+'px'}
-
-function hideCoreGlobalTip(el){if(el&&activeCoreTip!==el)return;
- if(portraitTier){portraitTier=0;portraitFrame=-1;}
- activeCoreTip=null;coreGlobalTooltip.classList.remove('visible')}
-// Replacing the ability icons under a stationary pointer fires mouseover.
-// Require real pointer movement so arrow-key navigation can dismiss the tip.
-document.addEventListener('mousemove',e=>{
- if(e.target===c)return;
- const el=e.target.closest?.(coreTipSelector);
- if(el&&el!==activeCoreTip)showCoreGlobalTip(el);
-});
-document.addEventListener('mouseout',e=>{const el=e.target.closest?.(coreTipSelector);if(el&&!el.contains(e.relatedTarget))hideCoreGlobalTip(el)});document.addEventListener('focusin',e=>{const el=e.target.closest?.(coreTipSelector);if(el)showCoreGlobalTip(el)});document.addEventListener('focusout',e=>{const el=e.target.closest?.(coreTipSelector);if(el&&!el.contains(e.relatedTarget))hideCoreGlobalTip(el)});document.addEventListener('keydown',e=>{
- if(activeCoreTip && ['Escape','ArrowLeft','ArrowRight','Enter'].includes(e.key))hideCoreGlobalTip();
-});
-document.addEventListener('pointerdown',e=>{
- if(!e.target.closest?.('.core-holo-mini-icon'))hideCoreGlobalTip();
-});
-document.addEventListener('click',e=>{
- const button=e.target.closest?.('.core-holo-mini-icon');
- if(button)showCoreGlobalTip(button);
- else if(activeCoreTip&&!activeCoreTip.isConnected)hideCoreGlobalTip();
-});
-document.addEventListener('scroll',()=>{if(activeCoreTip?.isConnected)showCoreGlobalTip(activeCoreTip);else hideCoreGlobalTip()},true);window.addEventListener('resize',()=>{if(activeCoreTip?.isConnected)showCoreGlobalTip(activeCoreTip);else hideCoreGlobalTip()});
+ // Replacing the core selector under a stationary pointer fires mouseover.
+ // Require real movement there so keyboard navigation can dismiss the tip.
+ document.addEventListener('mouseover',e=>{
+  const el=e.target.closest?.(perkSelector);
+  if(el)show(el);
+ });
+ document.addEventListener('mousemove',e=>{
+  if(anchor&&!anchor.isConnected)dismiss();
+  if(e.target===c)return;
+  const el=e.target.closest?.(coreSelector);
+  if(el&&el!==anchor)show(el);
+ });
+ document.addEventListener('focusin',e=>{
+  const el=e.target.closest?.(perkSelector+','+coreSelector);
+  if(el)show(el);
+  else if(anchor)dismiss();
+ });
+ function leave(e){
+  if(anchor?.contains(e.target)&&!anchor.contains(e.relatedTarget))dismiss();
+ }
+ document.addEventListener('mouseout',leave);
+ document.addEventListener('focusout',leave);
+ document.addEventListener('keydown',e=>{
+  if(anchor&&['Escape','ArrowLeft','ArrowRight','Enter','p','P'].includes(e.key))dismiss();
+ });
+ document.addEventListener('pointerdown',e=>{
+  if(anchor&&!anchor.contains(e.target))dismiss();
+ });
+ document.addEventListener('click',e=>{
+  const button=e.target.closest?.('.core-holo-mini-icon');
+  if(button)show(button);
+  else if(anchor&&!anchor.isConnected)dismiss();
+ });
+ const reposition=()=>{if(anchor)show(anchor);};
+ document.addEventListener('scroll',reposition,true);
+ window.addEventListener('resize',reposition);
+ window.addEventListener('blur',dismiss);
+ return dismiss;
 }
 
 
@@ -4627,7 +4722,29 @@ if(player?.voidWeaponPassive==='verdant-covenant'&&core?.id==='nature'&&state===
  }
 }
 advanceLightningArcs(dt);
-if(state==='collapse'){collapseAge+=dt;collapseTimer-=dt;if(blackHole){blackHole.spin+=dt*5;blackHole.r=Math.max(1,blackHole.r*(1-dt*.85));}for(const orb of xpDrops){orb.pulse+=dt*8;const dx=player.x-orb.x,dy=player.y-orb.y,d=Math.hypot(dx,dy)||1;const speed=360+Math.min(620,d*1.5);orb.x+=dx/d*speed*dt;orb.y+=dy/d*speed*dt;if(d<player.r+orb.r+8){sfx('xp');gainXP(orb.value);orb.life=0;burst(player.x,player.y,'#ff79b8',4)}}compactEffectsByLife(xpDrops);for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}compactEffectsByLife(particles);if(collapseTimer<=0&&(xpDrops.length===0||(currentWorld>=0&&[5,10,15,20].includes(room)))){environmentHazards=[];hazardSpawnTimer=3.5;hazardHitCooldown=0;const defeatedFinalBoss=!!blackHole?.isFinalBoss;let newlyAwardedMilestoneReward=null;if(currentWorld>=0&&[5,10,15,20].includes(room)){const milestoneReward=resolveVoidWeaponMilestoneReward(saveData,currentWorld,room);if(milestoneReward.awarded){saveData=milestoneReward.saveData;newlyAwardedMilestoneReward=milestoneReward.reward||null;persist();}}blackHole=null;const pendingDelivery=newlyAwardedMilestoneReward||(saveData.pendingVoidWeaponRewards||[]).find(item=>Number(item.worldId)===Number(currentWorld)&&Number(item.roomNumber)===Number(room));const continueAfterCollapse=()=>{if(levelUpsPending>0||coreEvolutionQueue.length){state='playing';pendingWorldComplete=defeatedFinalBoss;pendingPortalReveal=!defeatedFinalBoss;if(coreEvolutionQueue.length)showCoreEvolution();else showLevelUp()}else if(defeatedFinalBoss){completeWorld()}else showPortals()};if(pendingDelivery){pendingPortalReveal=false;pendingWorldComplete=false;showVoidWeaponDelivery(pendingDelivery,continueAfterCollapse)}else continueAfterCollapse()}return}if(state==='portalDepart'){if(player?.portalDeparture){const a=player.portalDeparture;a.elapsed+=dt;const t=Math.min(1,a.elapsed/a.duration),e=t*t*(3-2*t);player.x=a.startX+(a.targetX-a.startX)*e;player.y=a.startY+(a.targetY-a.startY)*e;if(t>=1){const edge=a.arrivalEdge,pad=(player.r||12)*2;player.portalArrival={elapsed:0,duration:.72,startX:edge==='left'?-pad:edge==='right'?W+pad:W/2,startY:edge==='top'?-pad:edge==='bottom'?H+pad:H/2,targetX:W/2,targetY:H/2};player.portalDeparture=null;state='portal';}}return}if(state==='portal'){if(portals.length===0&&$('overlay')?.classList.contains('hidden')&&!portalTransition&&!roomTransition){showPortals();return;}if(player?.portalArrival){const a=player.portalArrival;a.elapsed+=dt;const t=Math.min(1,a.elapsed/a.duration),e=t*t*(3-2*t);player.x=a.startX+(a.targetX-a.startX)*e;player.y=a.startY+(a.targetY-a.startY)*e;if(t>=1){player.x=a.targetX;player.y=a.targetY;player.portalArrival=null;}}environmentHazards=[];hazardSpawnTimer=3.5;hazardHitCooldown=0;for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}compactEffectsByLife(particles);for(const portal of portals){portal.pulse=(portal.pulse||0)+dt;portal.age=(portal.age||0)+dt}return}if(state!=='playing')return;if(player?.roomEntry){const a=player.roomEntry;a.elapsed+=dt;const t=Math.min(1,a.elapsed/a.duration),e=t*t*(3-2*t);player.x=a.startX+(a.targetX-a.startX)*e;player.y=a.startY+(a.targetY-a.startY)*e;if(t>=1){player.x=a.targetX;player.y=a.targetY;player.roomEntry=null;}else{return;}}roomTime+=dt;if(((['defense','survival'].includes(roomType)&&((roomType==='defense')?defenseShip:true)))){if(roomTime>=roomObjective.duration){completeObjectiveRoom();return;}if(state!=='playing')return;}if(roomType==='escort'&&defenseShip&&escortRoute){const target=escortRoute.points[escortRoute.index];if(target){const dx=target.x-defenseShip.x,dy=target.y-defenseShip.y,d=Math.hypot(dx,dy)||1,step=Math.min(d,escortRoute.speed*dt);defenseShip.x+=dx/d*step;defenseShip.y+=dy/d*step;if(d<5){escortRoute.index++;if(escortRoute.index>=escortRoute.points.length){completeObjectiveRoom();return;}notify(`ESCORT WAYPOINT ${escortRoute.index+1}/${escortRoute.points.length} SECURED`);}}}if(roomType==='multiObjective'&&objectiveNodes.length){for(const node of objectiveNodes){if(node.captured)continue;const contested=enemies.some(e=>e.hp>0&&dist(e,node)<58);if(!contested&&dist(player,node)<68){node.progress=Math.min(9,node.progress+dt);if(node.progress>=9){node.captured=true;roomObjective.kills=(roomObjective.kills||0)+1;addEnergy(5);burst(node.x,node.y,node.color,18);notify(`BEACON ${node.label} CAPTURED · ${roomObjective.kills}/3`);}}else node.progress=Math.max(0,node.progress-dt*.5);}if(objectiveNodes.every(n=>n.captured)){completeObjectiveRoom();return;}}if(roomType==='lockdown'&&keyNodes.length){for(const key of keyNodes){if(!key.collected&&dist(player,key)<key.r+player.r+4){key.collected=true;roomObjective.kills=(roomObjective.kills||0)+1;addEnergy(4);burst(key.x,key.y,'#ffe38a',12);notify(`ACCESS KEY ${key.index}/3 RECOVERED`);}}if(keyNodes.every(k=>k.collected)){completeObjectiveRoom();return;}}if(roomType==='cargo'&&cargoRoute){if(!cargoRoute.picked&&Math.hypot(player.x-cargoRoute.from.x,player.y-cargoRoute.from.y)<32){cargoRoute.picked=true;notify(`CARGO ${cargoRoute.delivered+1}/${cargoRoute.total} SECURED · DELIVER TO SHIP ${cargoRoute.toLabel}`);}if(cargoRoute.picked&&Math.hypot(player.x-cargoRoute.to.x,player.y-cargoRoute.to.y)<34){cargoRoute.delivered++;if(cargoRoute.delivered>=cargoRoute.total){completeObjectiveRoom();return;}const delivered=cargoRoute.delivered,total=cargoRoute.total;cargoRoute=createCargoRoute(delivered,total);notify(`DELIVERY ${cargoRoute.delivered}/${cargoRoute.total} COMPLETE · PICK UP AT SHIP ${cargoRoute.fromLabel}`);}}updateCoreSkill(dt);if(core?.id==='remielle'){featherTraps=featherTraps.filter(feather=>feather&&typeof feather==='object');for(const feather of featherTraps){if(feather.fromUltimate&&(feather.launchElapsed||0)<(feather.launchDuration||.38)){feather.launchElapsed=(feather.launchElapsed||0)+dt;const launchT=Math.min(1,feather.launchElapsed/(feather.launchDuration||.38)),launchEase=1-Math.pow(1-launchT,3);feather.x=feather.originX+(feather.destinationX-feather.originX)*launchEase;feather.y=feather.originY+(feather.destinationY-feather.originY)*launchEase;if(launchT>=1){feather.x=feather.destinationX;feather.y=feather.destinationY;burst(feather.x,feather.y,'#ffd8f0',5);sfx('finale_land');}}else feather.age=(feather.age||0)+dt;if(feather.crystalZone&&!feather.homing&&feather.launchElapsed>=(feather.launchDuration||.38)){feather.zoneAge=(feather.zoneAge||0)+dt;feather.zoneTick=(feather.zoneTick??.5)-dt;feather.waveTimer=(feather.waveTimer??.72)-dt;feather.waveRings=feather.waveRings||[];if(feather.waveTimer<=0){feather.waveTimer+=.72;feather.waveRings.push({radius:10,life:.48,maxLife:.48,hitIds:[]});}for(const wave of feather.waveRings){wave.radius+=220*dt;wave.life-=dt;for(const e of enemies){if(e.hp>0&&!wave.hitIds.includes(e.id)&&Math.abs(dist(feather,e)-wave.radius)<=Math.max(9,e.r*.45)){wave.hitIds.push(e.id);applyDamage(e,feather.damage*.12,'#ff9ed8',false,'LIGHT CRYSTAL WAVE');e.lightCrystalWaveDotTimer=Math.max(e.lightCrystalWaveDotTimer||0,1.5);e.lightCrystalWaveDotDps=Math.max(e.lightCrystalWaveDotDps||0,feather.damage*.12);e.lightCrystalWaveDotTick=.5;burst(e.x,e.y,'#ffd8f0',3);}}if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&!wave.hitCore&&Math.abs(dist(feather,blackHole)-wave.radius)<=Math.max(9,blackHole.r*.45)){wave.hitCore=true;applyDamage(blackHole,feather.damage*.12,'#ff9ed8',false,'LIGHT CRYSTAL WAVE');}}feather.waveRings=feather.waveRings.filter(w=>w.life>0);if(feather.zoneTick<=0){feather.zoneTick+=.5;for(const e of enemies){if(e.hp>0&&dist(feather,e)<=feather.zoneRadius+e.r){applyDamage(e,feather.damage*.22,'#ff9ed8',false,'LIGHT CRYSTAL');burst(e.x,e.y,'#ffd8f0',2);}}if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&dist(feather,blackHole)<=feather.zoneRadius+blackHole.r)applyDamage(blackHole,feather.damage*.22,'#ff9ed8',false,'LIGHT CRYSTAL');}if(feather.zoneAge>=3){feather.homing=true;feather.crystalZone=false;const target=getPriorityTarget(feather,Infinity);feather.targetId=target&&target!==blackHole?(target.id??null):null;feather.targetCore=target===blackHole;feather.targetRef=target&&target!==blackHole?target:null;feather.targetedOnCast=false;}}else if(!feather.homing&&feather.age>=3){feather.homing=true;const target=getPriorityTarget(feather,Infinity);feather.targetId=target&&target!==blackHole?(target.id??null):null;feather.targetCore=target===blackHole;feather.targetRef=target&&target!==blackHole?target:null;}if(feather.homing&&!feather.hit){let target=feather.targetCore&&blackHole&&!blackHole.inactive&&blackHole.hp>0?blackHole:(feather.targetRef&&feather.targetRef.hp>0?feather.targetRef:(feather.targetId!=null?enemies.find(e=>e.id===feather.targetId&&e.hp>0):null));if(!target){target=getPriorityTarget(feather,Infinity);if(target){feather.targetId=target===blackHole?null:(target.id??null);feather.targetCore=target===blackHole;feather.targetRef=target===blackHole?null:target;}}if(target){const dx=target.x-feather.x,dy=target.y-feather.y,d=Math.hypot(dx,dy)||1,step=Math.min(d,360*dt);feather.x+=dx/d*step;feather.y+=dy/d*step;if(d<=target.r+9){applyDamage(target,feather.damage,'#ff9ed8',false,'HOMING FEATHER');applyLumineBuildup(target,1);burst(target.x,target.y,'#ffd8f0',7);sfx('crystal_strike',(target.x-player.x)/CORE_TARGET_RANGE);feather.hit=true;feather.life=0;}}else feather.life-=dt;}else if(!feather.homing&&!feather.crystalZone&&feather.age<3)feather.life=8-feather.age;}featherTraps=featherTraps.filter(f=>!f.hit&&f.life>0);}else featherTraps=[];if((player.autoMissiles||0)>0){player.autoMissileTimer=(player.autoMissileTimer??4)-dt;if(player.autoMissileTimer<=0){const rank=player.autoMissiles;player.autoMissileTimer=(rank===1?5:rank===2?3.8:2.8)*cooldownFactor();const target=getPriorityTarget(player,Infinity);if(target){skillMissiles.push({x:player.x,y:player.y,vx:0,vy:0,speed:300+rank*25,damage:player.damage*(.7+rank*.12),life:4.5,targetId:target.id??'core',targetCore:target===blackHole,color:'#d2a0ff',r:4,autoSalvo:true});burst(player.x,player.y,'#d2a0ff',5);}}}if(player.pulseAura){player.pulseTimer=(player.pulseTimer||0)-dt;if(player.pulseTimer<=0){player.pulseTimer=2.25;const radius=player.pulseAura;burst(player.x,player.y,core?.color||'#c29aff',14);ultFx.push({x:player.x,y:player.y,r:radius,life:.28,max:.28,color:core?.color||'#c29aff'});for(const e of enemies){updateElementalEffects(e,dt);if(e.hp>0&&dist(player,e)<radius)applyDamage(e,player.damage*.38,core?.color||'#c29aff',false,'PULSE');}if(blackHole&&dist(player,blackHole)<radius+blackHole.r)applyDamage(blackHole,player.damage*.25,core?.color||'#c29aff',false,'PULSE');}}if(player.lightField>0){player.lightFieldTimer=(player.lightFieldTimer||0)-dt;if(player.lightFieldTimer<=0){player.lightFieldTimer=.30;const rank=player.lightField,radius=82+rank*20,dot=player.damage*(.24+rank*.09);for(const e of enemies){if(e.hp>0&&dist(player,e)<=radius+e.r)applyDamage(e,dot,'#fff0a8',false,'LIGHT FIELD');}if(Math.random()<.65)burst(player.x+rand(-radius*.65,radius*.65),player.y+rand(-radius*.65,radius*.65),'#fff0a8',1);}}if(core?.id==='vengeance'){if((player.bloodlettingTimer||0)>0){player.bloodlettingTimer=Math.max(0,player.bloodlettingTimer-dt);if(player.bloodlettingTimer===0){player.skillActive=0;notify('CRIMSON SURGE ENDED');updateUI();}}if((player.vengeanceShieldDuration||0)>0){player.vengeanceShieldDuration=Math.max(0,player.vengeanceShieldDuration-dt);if(player.vengeanceShieldDuration===0){player.vengeanceShieldHp=0;player.vengeanceShieldCap=0;notify('VENGEANCE SHIELD EXPIRED');updateUI();}}if((player.vengeanceUltTimer||0)>0){player.vengeanceUltTimer=Math.max(0,player.vengeanceUltTimer-dt);player.vengeanceShieldRegenTimer=(player.vengeanceShieldRegenTimer||1)-dt;if(player.vengeanceShieldRegenTimer<=0){player.vengeanceShieldRegenTimer+=1;const regen=grantVengeanceShield(player.maxHp*.05*1.30);player.vengeanceShieldCap=player.vengeanceShieldHp;burst(player.x+rand(-player.r,player.r),player.y+rand(-player.r,player.r),'#ff526b',3);updateUI();}if(player.vengeanceUltTimer===0){notify('SANGUINE RAMPAGE ENDED');updateUI();}}}if(player.inv>0)player.inv-=dt;if(player.contactInv>0)player.contactInv=Math.max(0,player.contactInv-dt);if(dash>0){dash-=dt;const trail=dashTrails[dashTrails.length-1];if(trail?.active){trail.x=player.x;trail.y=player.y;trail.life=.22;if(dash<=0)trail.active=false;}}for(const trail of dashTrails)if(!trail.active)trail.life-=dt;compactEffectsByLife(dashTrails);if(dashCooldown>0)dashCooldown=Math.max(0,dashCooldown-dt);if(player&&dashCooldown<=0&&(player.dashCharges||0)<dashChargeCapacity()){player.dashCharges=(player.dashCharges||0)+1;if(player.dashCharges<dashChargeCapacity())dashCooldown=dashCooldownDuration();}if(shootCd>0)shootCd-=dt;if(shootCd<=0&&trainingAction("attack"))shoot();if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0){$('toast').classList.remove('show');toastPriority=0}}if(player.ultHaste>0)player.ultHaste=Math.max(0,player.ultHaste-dt);for(const fx of ultFx)fx.life-=dt;compactEffectsByLife(ultFx);
+if(state==='collapse'){collapseAge+=dt;collapseTimer-=dt;if(blackHole){blackHole.spin+=dt*5;blackHole.r=Math.max(1,blackHole.r*(1-dt*.85));}for(const orb of xpDrops){orb.pulse+=dt*8;const dx=player.x-orb.x,dy=player.y-orb.y,d=Math.hypot(dx,dy)||1;const speed=360+Math.min(620,d*1.5);orb.x+=dx/d*speed*dt;orb.y+=dy/d*speed*dt;if(d<player.r+orb.r+8){sfx('xp');gainXP(orb.value);orb.life=0;burst(player.x,player.y,'#ff79b8',4)}}compactEffectsByLife(xpDrops);for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}compactEffectsByLife(particles);if(collapseTimer<=0&&(xpDrops.length===0||(currentWorld>=0&&[5,10,15,20].includes(room)))){environmentHazards=[];hazardSpawnTimer=3.5;hazardHitCooldown=0;const defeatedFinalBoss=!!blackHole?.isFinalBoss;let newlyAwardedMilestoneReward=null;if(currentWorld>=0&&[5,10,15,20].includes(room)){const milestoneReward=resolveVoidWeaponMilestoneReward(saveData,currentWorld,room);if(milestoneReward.awarded){saveData=milestoneReward.saveData;newlyAwardedMilestoneReward=milestoneReward.reward||null;persist();}}blackHole=null;const pendingDelivery=newlyAwardedMilestoneReward||(saveData.pendingVoidWeaponRewards||[]).find(item=>Number(item.worldId)===Number(currentWorld)&&Number(item.roomNumber)===Number(room));const continueAfterCollapse=()=>{if(levelUpsPending>0||coreEvolutionQueue.length){state='playing';pendingWorldComplete=defeatedFinalBoss;pendingPortalReveal=!defeatedFinalBoss;if(coreEvolutionQueue.length)showCoreEvolution();else showLevelUp()}else if(defeatedFinalBoss){completeWorld()}else showPortals()};if(pendingDelivery){pendingPortalReveal=false;pendingWorldComplete=false;showVoidWeaponDelivery(pendingDelivery,continueAfterCollapse)}else continueAfterCollapse()}return}if(state==='portalDepart'){if(player?.portalDeparture){const a=player.portalDeparture;a.elapsed+=dt;const t=Math.min(1,a.elapsed/a.duration),e=t*t*(3-2*t);player.x=a.startX+(a.targetX-a.startX)*e;player.y=a.startY+(a.targetY-a.startY)*e;if(t>=1){const edge=a.arrivalEdge,pad=(player.r||12)*2;player.portalArrival={elapsed:0,duration:.72,startX:edge==='left'?-pad:edge==='right'?W+pad:W/2,startY:edge==='top'?-pad:edge==='bottom'?H+pad:H/2,targetX:W/2,targetY:H/2};player.portalDeparture=null;state='portal';}}return}if(state==='portal'){if(portals.length===0&&$('overlay')?.classList.contains('hidden')&&!portalTransition&&!roomTransition){showPortals();return;}if(player?.portalArrival){const a=player.portalArrival;a.elapsed+=dt;const t=Math.min(1,a.elapsed/a.duration),e=t*t*(3-2*t);player.x=a.startX+(a.targetX-a.startX)*e;player.y=a.startY+(a.targetY-a.startY)*e;if(t>=1){player.x=a.targetX;player.y=a.targetY;player.portalArrival=null;}}environmentHazards=[];hazardSpawnTimer=3.5;hazardHitCooldown=0;for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}compactEffectsByLife(particles);for(const portal of portals){portal.pulse=(portal.pulse||0)+dt;portal.age=(portal.age||0)+dt}return}if(state!=='playing')return;if(player?.roomEntry){const a=player.roomEntry;a.elapsed+=dt;const t=Math.min(1,a.elapsed/a.duration),e=t*t*(3-2*t);player.x=a.startX+(a.targetX-a.startX)*e;player.y=a.startY+(a.targetY-a.startY)*e;if(t>=1){player.x=a.targetX;player.y=a.targetY;player.roomEntry=null;}else{return;}}roomTime+=dt;if(((['defense','survival'].includes(roomType)&&((roomType==='defense')?defenseShip:true)))){if(roomTime>=roomObjective.duration){completeObjectiveRoom();return;}if(state!=='playing')return;}if(roomType==='escort'&&defenseShip&&escortRoute){const target=escortRoute.points[escortRoute.index];if(target){const dx=target.x-defenseShip.x,dy=target.y-defenseShip.y,d=Math.hypot(dx,dy)||1,step=Math.min(d,escortRoute.speed*dt);defenseShip.x+=dx/d*step;defenseShip.y+=dy/d*step;if(d<5){escortRoute.index++;if(escortRoute.index>=escortRoute.points.length){completeObjectiveRoom();return;}notify(`ESCORT WAYPOINT ${escortRoute.index+1}/${escortRoute.points.length} SECURED`);}}}if(roomType==='multiObjective'&&objectiveNodes.length){for(const node of objectiveNodes){if(node.captured)continue;const contested=enemies.some(e=>e.hp>0&&dist(e,node)<58);if(!contested&&dist(player,node)<68){node.progress=Math.min(9,node.progress+dt);if(node.progress>=9){node.captured=true;roomObjective.kills=(roomObjective.kills||0)+1;addEnergy(5);burst(node.x,node.y,node.color,18);notify(`BEACON ${node.label} CAPTURED · ${roomObjective.kills}/3`);}}else node.progress=Math.max(0,node.progress-dt*.5);}if(objectiveNodes.every(n=>n.captured)){completeObjectiveRoom();return;}}if(roomType==='lockdown'&&keyNodes.length){for(const key of keyNodes){if(!key.collected&&dist(player,key)<key.r+player.r+4){key.collected=true;roomObjective.kills=(roomObjective.kills||0)+1;addEnergy(4);burst(key.x,key.y,'#ffe38a',12);notify(`ACCESS KEY ${key.index}/3 RECOVERED`);}}if(keyNodes.every(k=>k.collected)){completeObjectiveRoom();return;}}if(roomType==='cargo'&&cargoRoute){if(!cargoRoute.picked&&Math.hypot(player.x-cargoRoute.from.x,player.y-cargoRoute.from.y)<32){cargoRoute.picked=true;notify(`CARGO ${cargoRoute.delivered+1}/${cargoRoute.total} SECURED · DELIVER TO SHIP ${cargoRoute.toLabel}`);}if(cargoRoute.picked&&Math.hypot(player.x-cargoRoute.to.x,player.y-cargoRoute.to.y)<34){cargoRoute.delivered++;if(cargoRoute.delivered>=cargoRoute.total){completeObjectiveRoom();return;}const delivered=cargoRoute.delivered,total=cargoRoute.total;cargoRoute=createCargoRoute(delivered,total);notify(`DELIVERY ${cargoRoute.delivered}/${cargoRoute.total} COMPLETE · PICK UP AT SHIP ${cargoRoute.fromLabel}`);}}updateCoreSkill(dt);if(core?.id==='remielle'){featherTraps=featherTraps.filter(feather=>feather&&typeof feather==='object');for(const feather of featherTraps){if(feather.fromUltimate&&(feather.launchElapsed||0)<(feather.launchDuration||.38)){feather.launchElapsed=(feather.launchElapsed||0)+dt;const launchT=Math.min(1,feather.launchElapsed/(feather.launchDuration||.38)),launchEase=1-Math.pow(1-launchT,3);feather.x=feather.originX+(feather.destinationX-feather.originX)*launchEase;feather.y=feather.originY+(feather.destinationY-feather.originY)*launchEase;if(launchT>=1){feather.x=feather.destinationX;feather.y=feather.destinationY;burst(feather.x,feather.y,'#ffd8f0',5);sfx('finale_land');}}else feather.age=(feather.age||0)+dt;if(feather.crystalZone&&!feather.homing&&feather.launchElapsed>=(feather.launchDuration||.38)){feather.zoneAge=(feather.zoneAge||0)+dt;feather.zoneTick=(feather.zoneTick??.5)-dt;feather.waveTimer=(feather.waveTimer??.72)-dt;feather.waveRings=feather.waveRings||[];if(feather.waveTimer<=0){feather.waveTimer+=.72;feather.waveRings.push({radius:10,life:.48,maxLife:.48,hitIds:[]});}for(const wave of feather.waveRings){wave.radius+=220*dt;wave.life-=dt;for(const e of enemies){if(e.hp>0&&!wave.hitIds.includes(e.id)&&Math.abs(dist(feather,e)-wave.radius)<=Math.max(9,e.r*.45)){wave.hitIds.push(e.id);applyDamage(e,feather.damage*.12,'#ff9ed8',false,'LIGHT CRYSTAL WAVE');e.lightCrystalWaveDotTimer=Math.max(e.lightCrystalWaveDotTimer||0,1.5);e.lightCrystalWaveDotDps=Math.max(e.lightCrystalWaveDotDps||0,feather.damage*.12);e.lightCrystalWaveDotTick=.5;burst(e.x,e.y,'#ffd8f0',3);}}if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&!wave.hitCore&&Math.abs(dist(feather,blackHole)-wave.radius)<=Math.max(9,blackHole.r*.45)){wave.hitCore=true;applyDamage(blackHole,feather.damage*.12,'#ff9ed8',false,'LIGHT CRYSTAL WAVE');}}feather.waveRings=feather.waveRings.filter(w=>w.life>0);if(feather.zoneTick<=0){feather.zoneTick+=.5;for(const e of enemies){if(e.hp>0&&dist(feather,e)<=feather.zoneRadius+e.r){applyDamage(e,feather.damage*.22,'#ff9ed8',false,'LIGHT CRYSTAL');burst(e.x,e.y,'#ffd8f0',2);}}if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&dist(feather,blackHole)<=feather.zoneRadius+blackHole.r)applyDamage(blackHole,feather.damage*.22,'#ff9ed8',false,'LIGHT CRYSTAL');}
+ if(feather.zoneAge>=3){
+  feather.homing=true;
+  feather.crystalZone=false;
+  feather.targetedOnCast=false;
+ }
+}else if(!feather.homing&&feather.age>=3)feather.homing=true;
+
+if(feather.homing&&!feather.hit){
+ const target=advanceCrystalFlight(feather,dt,enemies,blackHole,getPriorityTarget);
+ if(target){
+  applyDamage(target,feather.damage,'#ff9ed8',false,'HOMING FEATHER');
+  applyLumineBuildup(target,1);
+  burst(target.x,target.y,'#ffd8f0',7);
+  sfx('crystal_strike',(target.x-player.x)/CORE_TARGET_RANGE);
+  feather.hit=true;
+  feather.life=0;
+ }
+}else if(!feather.homing&&!feather.crystalZone&&feather.age<3)feather.life=8-feather.age;
+}
+featherTraps=featherTraps.filter(f=>!f.hit&&f.life>0);
+}else featherTraps=[];
+if((player.autoMissiles||0)>0){player.autoMissileTimer=(player.autoMissileTimer??4)-dt;if(player.autoMissileTimer<=0){const rank=player.autoMissiles;player.autoMissileTimer=(rank===1?5:rank===2?3.8:2.8)*cooldownFactor();const target=getPriorityTarget(player,Infinity);if(target){skillMissiles.push({x:player.x,y:player.y,vx:0,vy:0,speed:300+rank*25,damage:player.damage*(.7+rank*.12),life:4.5,targetId:target.id??'core',targetCore:target===blackHole,color:'#d2a0ff',r:4,autoSalvo:true});burst(player.x,player.y,'#d2a0ff',5);}}}if(player.pulseAura){player.pulseTimer=(player.pulseTimer||0)-dt;if(player.pulseTimer<=0){player.pulseTimer=2.25;const radius=player.pulseAura;burst(player.x,player.y,core?.color||'#c29aff',14);ultFx.push({x:player.x,y:player.y,r:radius,life:.28,max:.28,color:core?.color||'#c29aff'});for(const e of enemies){updateElementalEffects(e,dt);if(e.hp>0&&dist(player,e)<radius)applyDamage(e,player.damage*.38,core?.color||'#c29aff',false,'PULSE');}if(blackHole&&dist(player,blackHole)<radius+blackHole.r)applyDamage(blackHole,player.damage*.25,core?.color||'#c29aff',false,'PULSE');}}if(player.lightField>0){player.lightFieldTimer=(player.lightFieldTimer||0)-dt;if(player.lightFieldTimer<=0){player.lightFieldTimer=.30;const rank=player.lightField,radius=82+rank*20,dot=player.damage*(.24+rank*.09);for(const e of enemies){if(e.hp>0&&dist(player,e)<=radius+e.r)applyDamage(e,dot,'#fff0a8',false,'LIGHT FIELD');}if(Math.random()<.65)burst(player.x+rand(-radius*.65,radius*.65),player.y+rand(-radius*.65,radius*.65),'#fff0a8',1);}}if(core?.id==='vengeance'){if((player.bloodlettingTimer||0)>0){player.bloodlettingTimer=Math.max(0,player.bloodlettingTimer-dt);if(player.bloodlettingTimer===0){player.skillActive=0;notify('CRIMSON SURGE ENDED');updateUI();}}if((player.vengeanceShieldDuration||0)>0){player.vengeanceShieldDuration=Math.max(0,player.vengeanceShieldDuration-dt);if(player.vengeanceShieldDuration===0){player.vengeanceShieldHp=0;player.vengeanceShieldCap=0;notify('VENGEANCE SHIELD EXPIRED');updateUI();}}if((player.vengeanceUltTimer||0)>0){player.vengeanceUltTimer=Math.max(0,player.vengeanceUltTimer-dt);player.vengeanceShieldRegenTimer=(player.vengeanceShieldRegenTimer||1)-dt;if(player.vengeanceShieldRegenTimer<=0){player.vengeanceShieldRegenTimer+=1;const regen=grantVengeanceShield(player.maxHp*.05*1.30);player.vengeanceShieldCap=player.vengeanceShieldHp;burst(player.x+rand(-player.r,player.r),player.y+rand(-player.r,player.r),'#ff526b',3);updateUI();}if(player.vengeanceUltTimer===0){notify('SANGUINE RAMPAGE ENDED');updateUI();}}}if(player.inv>0)player.inv-=dt;if(player.contactInv>0)player.contactInv=Math.max(0,player.contactInv-dt);if(dash>0){dash-=dt;const trail=dashTrails[dashTrails.length-1];if(trail?.active){trail.x=player.x;trail.y=player.y;trail.life=.22;if(dash<=0)trail.active=false;}}for(const trail of dashTrails)if(!trail.active)trail.life-=dt;compactEffectsByLife(dashTrails);if(dashCooldown>0)dashCooldown=Math.max(0,dashCooldown-dt);if(player&&dashCooldown<=0&&(player.dashCharges||0)<dashChargeCapacity()){player.dashCharges=(player.dashCharges||0)+1;if(player.dashCharges<dashChargeCapacity())dashCooldown=dashCooldownDuration();}if(shootCd>0)shootCd-=dt;if(shootCd<=0&&trainingAction("attack"))shoot();if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0){$('toast').classList.remove('show');toastPriority=0}}if(player.ultHaste>0)player.ultHaste=Math.max(0,player.ultHaste-dt);for(const fx of ultFx)fx.life-=dt;compactEffectsByLife(ultFx);
 const haste=core?.id==='remielle'&&(player.skillActive||0)>0?1.25:1;
 let step=player.speed*haste*(dash>0?2.8:1)*dt;
 if(movement.touch)step=Math.min(step,movement.updateTouch(player));
@@ -4855,8 +4972,8 @@ window.addEventListener('resize',fitGameScreen);
 reducedMotion.addEventListener('change',()=>{canvasDirty=true;});
 
 prewarmRenderAssets();
+const dismissTooltips=setupTooltipHandlers();
 setupInputHandlers();
-setupTooltipHandlers();
 setupCombatHudHandlers();
 hud.ultimateHud.onclick=()=>{sfx('ui');castUltimate();};
 hud.skillHud.onclick=()=>{sfx('ui');useCoreSkill();};
