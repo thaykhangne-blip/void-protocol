@@ -13,6 +13,22 @@ function storeSurvival(data){
  return survivalSaved;
 }
 
+// Write the receipt in the same save as the balance. Replaying a checkpoint
+// after a reload or an interrupted save can only pay the difference.
+function bankSurvivalFragments(){
+ const total=survivalFragments(survival);
+ if(!total)return true;
+ const receipt=saveData.lastSurvivalAward;
+ const paid=receipt?.id===survival.rewardId?receipt.total:0;
+ if(total<=paid)return true;
+ saveData.coreCurrency=(saveData.coreCurrency||0)+total-paid;
+ saveData.lastSurvivalAward={id:survival.rewardId,total};
+ if(persist())return true;
+ saveData.coreCurrency-=total-paid;
+ saveData.lastSurvivalAward=receipt;
+ return false;
+}
+
 function saveSurvival(){
  if(!survival||!core||!player||player.hp<=0||state==='dead')return false;
  saveAt=roomTime+12;
@@ -24,8 +40,10 @@ function saveSurvival(){
    environmentHazards,hazardSpawnTimer,hazardHitCooldown,companionCombatState,roomCombatStats,
    ultimateCinematic,clock:performance.now()
   });
-  return storeSurvival({...survivalData,checkpoint:{version:1,coreId:core.id,level,time:roomTime,
+  const stored=storeSurvival({...survivalData,checkpoint:{version:1,coreId:core.id,level,time:roomTime,
    score:survivalScore(survival,roomTime),payload}});
+  survivalSaved=stored&&bankSurvivalFragments();
+  return survivalSaved;
  }catch{survivalSaved=false;return false;}
 }
 
@@ -39,6 +57,8 @@ function startSurvival(resume=false){
   }catch{showSurvivalMenu('Unable to load this run. Your records are still available.');return;}
  }
  survival=arena?.run||newSurvival();
+ // A checkpoint from before fragment awards gets one stable receipt key.
+ if(!survival.rewardId)survival.rewardId='legacy-'+arena.clock+'-'+arena.roomTime;
  currentWorld=3;
  start(resume);
  if(!arena){
@@ -83,9 +103,8 @@ function startSurvival(resume=false){
  // Portal-era runs stopped the event clock after a single encounter.
  // Keep any live objective, purchases and fleet, then restart the rotation.
  if(survival.routed||player.routeFork||player.route){
-  const fresh=newSurvival();
-  survival.deck=fresh.deck;
-  survival.nextEvent=Math.max(fresh.nextEvent,roomTime+7);
+  survival.deck=['shop'];
+  survival.nextEvent=Math.max(firstMarketAt,roomTime+7);
   if(player.routeFork){
    // A saved fork already paid its route bonus, but not the wave reward.
    player.inv=Math.max(player.inv||0,1.25);
@@ -135,9 +154,11 @@ function finishSurvival(){
  if(state==='dead')return;
  state='dead';movement.clear(true);sfx('defeat');
  const result={coreId:core.id,time:roomTime,wave:survival.wave,kills,level,
-  score:survivalScore(survival,roomTime),combo:survival.bestCombo,bosses:survival.bosses};
+  score:survivalScore(survival,roomTime),combo:survival.bestCombo,bosses:survival.bosses,fragments:survivalFragments(survival)};
  const record=result.score>survivalData.bestScore;
+ const paid=bankSurvivalFragments();
  storeSurvival(recordSurvival(survivalData,result));
+ survivalSaved=survivalSaved&&paid;
  showSurvivalResult(result,record);
 }
 
@@ -246,6 +267,7 @@ function secureEncounter(event){
  const {kind}=event;
  const points={relay:450,cache:200,circuit:400,bounty:500,gauntlet:750,storm:300,ring:350}[kind]+(event.tier??0)*75;
  survival.events++;
+ saveAt=0;
  survival.eventScore+=points;
  survival.notice={text:eventNames[kind]+' · +'+points+' PTS',until:roomTime+2.4};
  addShards(kind==='relay'?45:30);
@@ -304,6 +326,7 @@ function advanceSurvivalWave(){
   }
   if(player.repairMatrix)restoreHull(8*Math.min(3,player.repairMatrix));
   addShards(12);
+  saveAt=0;
   spawnTimer=0;
  }
 }

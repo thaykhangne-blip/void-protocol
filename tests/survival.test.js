@@ -103,7 +103,8 @@ test('score and longest time are independent and only five results are retained'
 const fragment=readFileSync(new URL('../src/systems/survivalRun.js',import.meta.url),'utf8');
 function arena(){
  const noop=()=>{},store=new Map([['void_orb_save_v1','original campaign']]);
- const env={...rules,syncCoreRelics,activePrismSummons,store,worlds,fleetSlots,Set,
+ const env={...rules,saveData:{coreCurrency:8,campaignCheckpoint:{room:4}},persist:()=>true,
+  syncCoreRelics,activePrismSummons,store,worlds,fleetSlots,Set,
   localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},
   window:{addEventListener:noop},performance:{now:()=>1200},movement:{clear:noop},$:()=>({}),
   reflowRoom:noop,hideModal:noop,updateUI:noop,showSurvivalResult:noop,burst:noop,sfx:noop,
@@ -648,4 +649,45 @@ test('field rerolls require proximity and preserve purchases, prices, time and s
  assert.equal(a.runState().event.left,event.left);
  assert.deepEqual(a.runState().event.stock,structuredClone(event.stock));
  assert.equal(a.shards,20);
+});
+
+test('Survival banks permanent fragments once across reload, death and a fresh run',()=>{
+ const a=arena();
+ const run=a.runState();
+ assert.equal(rules.survivalFragments(run),0);
+ assert.ok(a.saveSurvival());
+ const old=a.store.get(rules.survivalKey);
+ Object.assign(run,{wave:4,events:2,bosses:1});
+ assert.ok(a.saveSurvival());
+ assert.equal(a.saveData.coreCurrency,20);
+ assert.ok(a.saveSurvival());
+ a.startSurvival(true);
+ assert.equal(a.saveData.coreCurrency,20);
+ assert.equal(a.shards,45);
+ assert.equal(a.saveData.campaignCheckpoint.room,4);
+ // Replaying a stale arena cannot claim milestones a second time.
+ runInNewContext('survivalData=readSurvival('+JSON.stringify(old)+')',a);
+ a.startSurvival(true);
+ a.runState().wave=3;
+ assert.ok(a.saveSurvival());
+ assert.equal(a.saveData.coreCurrency,20);
+ Object.assign(a.runState(),{wave:5,events:2,bosses:1});
+ a.finishSurvival();a.finishSurvival();
+ assert.equal(a.saveData.coreCurrency,21);
+ assert.equal(rules.readSurvival(a.store.get(rules.survivalKey)).recent[0].fragments,13);
+ a.startSurvival();
+ a.state='playing';a.runState().wave=2;
+ a.finishSurvival();
+ assert.equal(a.saveData.coreCurrency,22);
+});
+
+test('a failed wallet write can be retried without duplicating or losing a reward',()=>{
+ const a=arena();
+ a.runState().events=1;
+ a.persist=()=>false;
+ assert.equal(a.saveSurvival(),false);
+ assert.equal(a.saveData.coreCurrency,8);
+ a.persist=()=>true;
+ assert.ok(a.saveSurvival());
+ assert.equal(a.saveData.coreCurrency,10);
 });

@@ -294,7 +294,25 @@ else if(e.role==='warden'){e.x+=ex/el*e.speed*moveFactor*dt;e.y+=ey/el*e.speed*m
 else{const flank=e.role==='hunter'?Math.sin(roomTime*3+(e.x+camera.x+e.y+camera.y)*.02)*24:0;e.x+=((ex/el)*e.speed*moveFactor-(ey/el)*flank*.45)*dt;e.y+=((ey/el)*e.speed*moveFactor+(ex/el)*flank*.45)*dt;}
 if(['defense','escort'].includes(roomType)&&defenseShip&&dist(e,defenseShip)<e.r+defenseShip.r){defenseShip.hp=Math.max(0,defenseShip.hp-(e.damage||18)*.42*dt*(challengeModifier?.enemyDamage||1));if(defenseShip.hp<=0){failDefense();return;}}if(dist(e,player)<e.r+player.r+2)enemyContactDamage(e)}}
 resolveDefeatedEnemies();if(['horde','ambush'].includes(roomType)&&roomObjective.kills>=roomObjective.target){completeObjectiveRoom();return}
-for(let b of enemyShots){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;let droneHit=false;if(core?.id==='nature'){for(const d of natureDrones){if(d.hp>0&&dist(b,d)<b.r+9){d.hp=Math.max(0,d.hp-(b.damage??10));burst(d.x,d.y,'#ff9d83',3);b.life=0;droneHit=true;break;}}}if(!droneHit&&dist(b,player)<b.r+player.r){damagePlayer((b.damage??(12*(1+room*.02+(level-1)*.025)))*(challengeModifier?.enemyDamage||1));b.life=0}if(['defense','escort'].includes(roomType)&&defenseShip&&dist(b,defenseShip)<b.r+defenseShip.r){defenseShip.hp=Math.max(0,defenseShip.hp-5);b.life=0;if(defenseShip.hp<=0){failDefense();return}}let dd=dist(b,bh);if(!bh.inactive&&dd<bh.r+b.r)b.life=0}enemyShots=enemyShots.filter(b=>b.life>0&&b.x>-20&&b.x<W+20&&b.y>-20&&b.y<H+20);
+const convoy=(roomType==='defense'||roomType==='escort')?defenseShip:null;
+for(const b of enemyShots){
+ if(b.life<=0)continue;
+ const step=Math.min(dt,b.life);
+ const hit=shotContact(b,step,player,core?.id==='nature'?natureDrones:null,convoy,bh);
+ b.x+=b.vx*step;b.y+=b.vy*step;b.life-=dt;
+ if(!hit)continue;
+ b.life=0;
+ if(hit===player){
+  damagePlayer((b.damage??(12*(1+room*.02+(level-1)*.025)))*(challengeModifier?.enemyDamage||1));
+ }else if(hit===convoy){
+  convoy.hp=Math.max(0,convoy.hp-5);
+  if(convoy.hp<=0){failDefense();return;}
+ }else if(hit!==bh){
+  hit.hp=Math.max(0,hit.hp-(b.damage??10));
+  burst(hit.x,hit.y,'#ff9d83',3);
+ }
+}
+enemyShots=enemyShots.filter(b=>b.life>0&&b.x>-20&&b.x<W+20&&b.y>-20&&b.y<H+20);
 if(bh.hp<=0&&state==='playing'&&!enemies.some(e=>e.isMiniBoss&&e.hp>0)){bh.hp=0;beginCoreCollapse()}for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}compactEffectsByLife(particles);updateUI()}
 
 let lastPaint=-Infinity,paintedState,paintedPreview;

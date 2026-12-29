@@ -22,7 +22,7 @@ export function supportsPerk(id,title){
 
 // Guarantee a mixed hand while both pools have stock. Randomize positions
 // so none of the keyboard shortcuts is preferentially a rare/exclusive roll.
-export function drawPerks(options,count=3,random=Math.random){
+export function drawPerks(options,count=3,random=Math.random,owned=null){
  const pool=[...new Map(options.map(o=>[o.title,o])).values()];
  const exclusive=pool.filter(o=>perkOwner(o.title));
  const shared=pool.filter(o=>!perkOwner(o.title));
@@ -33,7 +33,13 @@ export function drawPerks(options,count=3,random=Math.random){
   pool.splice(pool.indexOf(item),1);
   hand.push(item);
  }
- if(both){take(exclusive);take(shared);}
+ if(both){
+  // Keep a route to each dash milestone while the third slot can still
+  // roll a rank-up. After the enhanced dash, all ranks have equal weight.
+  const fresh=owned&&owned.size<3?exclusive.filter(p=>!owned.has(p.title)):[];
+  take(fresh.length?fresh:exclusive);
+  take(shared);
+ }
  while(hand.length<count&&pool.length)take(pool);
  for(let i=hand.length-1;i>0;i--){
   const j=Math.floor(random()*(i+1));
@@ -55,7 +61,7 @@ export function perkStat(value,bonus,cap){
 }
 
 const cooldowns=['secondWindCd','siphonCd','batteryCd'];
-const relicTimers=['blueCd','oathCd','lastSparkCd','fourfoldCd','tidalCd'];
+const relicTimers=['blueCd','oathCd','lastSparkCd','fourfoldCd','tidalCd','refractionCd','recallCd','thornCd'];
 export function tickPerkTimers(player,dt){
  const state=player.relicState;
  if(state)for(const key of relicTimers){

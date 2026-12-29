@@ -240,7 +240,7 @@ function perkAvailable({title}){
 }
 
 function randomPerks(options,count=3){
- return drawPerks(options.filter(perkAvailable),count);
+ return drawPerks(options.filter(perkAvailable),count,Math.random,equippedExclusives());
 }
 
 function makeRunPerk(p){
@@ -327,7 +327,7 @@ function showLevelUp(){
  if(levelUpsPending<=0||state!=='playing')return;
  sfx('level');state='levelup';
  const picks=randomPerks(levelPerks(),3);
- if(!picks.length){levelUpsPending--;notify('ALL PERKS MAXED · LEVEL BONUS RETAINED');if(levelUpsPending>0){state='playing';if(coreEvolutionQueue.length)showCoreEvolution();else showLevelUp()}else if(coreEvolutionQueue.length){state='playing';showCoreEvolution()}else{hideModal();last=performance.now();if(pendingWorldComplete){pendingWorldComplete=false;completeWorld()}else if(pendingPortalReveal){continueAfterRoomClear()}else state='playing'}return}showModal('LEVEL '+level,'CHOOSE AN UPGRADE','',picks.map(o=>({title:o.title,glyph:o.glyph,color:o.color,desc:o.desc,rarity:o.rarity,action:()=>{grantPerk(build,o);levelUpsPending--;updateUI();if(levelUpsPending>0){state='playing';if(coreEvolutionQueue.length)showCoreEvolution();else showLevelUp()}else if(coreEvolutionQueue.length){state='playing';showCoreEvolution()}else{hideModal();last=performance.now();if(pendingWorldComplete){pendingWorldComplete=false;completeWorld()}else if(pendingPortalReveal){pendingPortalReveal=false;showPortals()}else state='playing'}}})));}
+ if(!picks.length){levelUpsPending--;notify('ALL PERKS MAXED · LEVEL BONUS RETAINED');if(levelUpsPending>0){state='playing';if(coreEvolutionQueue.length)showCoreEvolution();else showLevelUp()}else if(coreEvolutionQueue.length){state='playing';showCoreEvolution()}else{hideModal();last=performance.now();if(pendingWorldComplete){pendingWorldComplete=false;completeWorld()}else if(pendingPortalReveal){continueAfterRoomClear()}else state='playing'}return}showModal('LEVEL '+level,'CHOOSE AN UPGRADE',dashBuildMarkup(),picks.map(o=>({title:o.title,glyph:o.glyph,color:o.color,desc:o.desc,rarity:o.rarity,action:()=>{grantPerk(build,o);levelUpsPending--;updateUI();if(levelUpsPending>0){state='playing';if(coreEvolutionQueue.length)showCoreEvolution();else showLevelUp()}else if(coreEvolutionQueue.length){state='playing';showCoreEvolution()}else{hideModal();last=performance.now();if(pendingWorldComplete){pendingWorldComplete=false;completeWorld()}else if(pendingPortalReveal){pendingPortalReveal=false;showPortals()}else state='playing'}}})));}
 
 function cooldownFactor(){return 1-.10*Math.min(3,player?.cooldownReduction||0)}
 
@@ -335,7 +335,29 @@ function dashChargeCapacity(){return 1+Math.min(1,player?.extraDashChargeRank||0
 
 function dashCooldownDuration(){return Math.max(1.4,3.5-Math.min(3,player?.dashPower||0)*.55)*cooldownFactor()}
 
-function performDash(){if(!trainingAction("dash")||state!=='playing'||!player||(player.dashCharges||0)<=0)return;drill?.record('dash');sfx('dash');const ox=player.x,oy=player.y;const {headingX:dx,headingY:dy}=movement;dashTrails.push({x:ox,y:oy,dx,dy,life:.26,max:.26,active:true,color:core?.id==='elemental'?rainbowCoreColor(rand(0,180)):(core?.color||'#72f6ff'),phase:rand(0,Math.PI*2)});if(dashTrails.length>8)dashTrails.shift();dash=.17;if(dashCooldown<=0)dashCooldown=dashCooldownDuration();player.dashCharges=Math.max(0,(player.dashCharges||0)-1);if((player.phaseMomentumRank||0)>0)player.dashMomentumTimer=2.5;if(player.phaseBattery)addEnergy(4*player.phaseBattery);player.inv=Math.max(player.inv,.25);player.x=Math.max(12,Math.min(W-12,player.x+dx*86));player.y=Math.max(12,Math.min(H-12,player.y+dy*86));onRelicDash(ox,oy);}
+function performDash(){
+ if(!trainingAction('dash')||state!=='playing'||!player||(player.dashCharges||0)<=0)return;
+ drill?.record('dash');
+ sfx('dash');
+ const ox=player.x,oy=player.y;
+ const {headingX:dx,headingY:dy}=movement;
+ const color=core?.id==='elemental'?rainbowCoreColor(rand(0,180)):(core?.color||'#72f6ff');
+ dashTrails.push({x:ox,y:oy,dx,dy,life:.26,max:.26,active:true,color,phase:rand(0,Math.PI*2)});
+ if(dashTrails.length>8)dashTrails.shift();
+ dash=.17;
+ if(dashCooldown<=0)dashCooldown=dashCooldownDuration();
+ player.dashCharges=Math.max(0,player.dashCharges-1);
+ if(player.phaseMomentumRank>0)player.dashMomentumTimer=2.5;
+ if(player.phaseBattery)addEnergy(4*player.phaseBattery);
+ player.inv=Math.max(player.inv,.25);
+ player.x=Math.max(12,Math.min(W-12,player.x+dx*86));
+ player.y=Math.max(12,Math.min(H-12,player.y+dy*86));
+ if(!drill){
+  interceptShots(ox,oy);
+  castDashForm();
+ }
+ onRelicDash(ox,oy);
+}
 
 function newPlayer(){return{x:W/2,y:H/2,r:8,hp:100,maxHp:100,speed:190,damage:BASE_ATK,fireRate:1,shotSpeed:400,shots:1,inv:0,element:null,core:null,dashPower:0,magnet:55,ultHaste:0,critChance:.12,critDamage:1.8,armor:0,evoTier:0,pierce:0,orbitals:0,orbitalStates:[],lifeSiphon:0,shardBonus:0,energyOnKill:0,pulseAura:0,pulseTimer:0,extraDashChargeRank:0,dashCharges:1,afterglowCapacitor:0,salvageDividend:0,lastStand:0,phaseMomentumRank:0,dashMomentumTimer:0,repairMatrix:0,criticalBattery:0,singularityHunter:0,aegisCircuit:0,overclockRelay:0,lightField:0,lightFieldTimer:0,cooldownReduction:0,skillLevel:0,emberSkillRelic:0,frostSkillRelic:0,novaSkillRelic:0,remielleSkillRelic:0,skillCooldown:0,skillActive:0,skillRingTick:0,skillShield:0,skillShieldHp:0,skillShieldMax:0,frostFieldTick:0,frostStormTimer:0,frostStormTick:0,sideCannons:0,autoMissiles:0,autoMissileTimer:4,voidflares:0,maxVoidflares:3,luminizeMult:1,prismatic:false,phaseFlowBonus:0,phaseFlowTick:0,phaseFlowAttackCount:0,phaseFlowCadence:0,phaseFlowDuration:0,phaseFlowPower:0,phaseFlowExtraStrikes:0,elementalEmpowerTimer:0,elementalDamageMult:1,elementalUltMult:1,elementalCooldownBonus:0,elementalSignature:false,elementalCubeSizeBonus:0,elementalCubeOverload:0,elementalChainBonus:0,elementalChainPower:1,elementalChainReaction:0,elementalFrostBonus:0,elementalFrostLattice:0,elementalMissileBonus:0,elementalMissilePower:1,elementalVerdantSwarm:0,elementalBurnPower:1,elementalBurningConstellation:0,bloodlettingTimer:0,bloodlettingMaxHpPenalty:0,vengeanceUltTimer:0,vengeanceShieldCap:0,vengeanceShieldHp:0,vengeanceShieldDuration:0,natureDrones:[],natureDroneCharges:2,natureDroneCap:2,natureDroneChargeTimer:0,natureOverdrive:0,natureAttackTimer:0,flashLinkTimer:0,flashFieldTimer:0,flashFieldTick:0,flashLinkTargets:[]}}
 

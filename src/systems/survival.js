@@ -5,9 +5,15 @@ import {titans} from './titans.js?v=2';
 export const survivalKey='void_orb_survival_v1';
 export const waveSeconds=30;
 export const shopSeconds=18;
+export const firstMarketAt=22;
 export const waveAt=seconds=>1+Math.floor(seconds/waveSeconds);
 export const clockText=seconds=>String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(Math.floor(seconds%60)).padStart(2,'0');
 export const survivalScore=(run,seconds)=>Math.floor(seconds)*10+run.killScore+run.eventScore;
+// Only earned milestones count. An unfinished wave and expired objectives pay nothing.
+export function survivalFragments(run){
+ return Math.max(0,run.wave-1)+2*(run.events||0)+5*(run.bosses||0);
+}
+
 export const eventNames={
  shop:'VOID MARKET',relay:'RESCUE BEACON',cache:'SALVAGE DROP',rush:'FRENZY',
  circuit:'SIGNAL RUN',bounty:'BOUNTY',storm:'STARFALL',ring:'CONTAINMENT',gauntlet:'METEOR HUNT'
@@ -26,8 +32,8 @@ export function survivalXPRequired(level){
 }
 
 export function newSurvival(){
- return {wave:1,killScore:0,eventScore:0,combo:0,comboUntil:0,bestCombo:0,
-  events:0,bosses:0,nextEvent:22,event:null,deck:['shop'],nextBoss:45,arrivals:0,bossDeck:[],notice:null};
+ return {rewardId:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),wave:1,killScore:0,eventScore:0,combo:0,comboUntil:0,bestCombo:0,
+  events:0,bosses:0,nextEvent:firstMarketAt,event:null,deck:['shop'],nextBoss:45,arrivals:0,bossDeck:[],notice:null};
 }
 
 // Keep wave one intact. Half of the extra growth arrives at three

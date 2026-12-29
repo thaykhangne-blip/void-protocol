@@ -23,7 +23,7 @@ function showSurvivalMenu(error=''){
   </div>
   <div class="endless-rules">
    <p>${icon('attack','⚔')}<span><b>Hold out against the horde.</b> Waves intensify every 30s. The first boss arrives at 45s. Dodge the marked firing lanes.</span></p>
-   <p>${icon('star','✦')}<span>Earn 10 points per second. Chain kills within 4 seconds for up to 2× points. Collect XP for perks and tackle timed events for bonus points.</span></p>
+   <p>${icon('star','✦')}<span>Earn 10 points per second. Chain kills within 4 seconds for up to 2× points. Earn Nexus Fragments for each wave cleared (+1), objective secured (+2) and boss defeated (+5).</span></p>
    <p>${icon('shop','▣')}<span>Combat continues between waves. Enter the gold market ring to buy perks or repairs. Tap an offer or press 1–3. R rerolls unsold perks for free.</span></p>
   </div>
   ${error?'<p role="alert">'+error+'</p>':''}
@@ -32,7 +32,7 @@ function showSurvivalMenu(error=''){
    <button id="newSurvival" class="${resume?'':'endless-play'}">${resume?'NEW RUN':'CHOOSE CORE'} →</button>
   </div>
   ${recent.length?`<details class="endless-history"><summary>Recent runs</summary>${recent.map(row=>
-    `<div><b>${cores.find(c=>c.id===row.coreId)?.name||'CORE'}</b><span>${clockText(row.time)}</span><strong>${metricFormat.format(row.score)} PTS</strong></div>`).join('')}</details>`:''}
+    `<div><b>${cores.find(c=>c.id===row.coreId)?.name||'CORE'}</b><span>${clockText(row.time)}${row.fragments!=null?" · "+row.fragments+" fragments":""}</span><strong>${metricFormat.format(row.score)} PTS</strong></div>`).join('')}</details>`:''}
   <div class="endless-note">${survivalSaved?'Separate save in this browser · Campaign progress stays intact':'Browser storage unavailable · Progress may not persist'}</div>`,showMainMenu);
  if(resume)$('resumeSurvival').onclick=()=>startSurvival(true);
  $('newSurvival').onclick=()=>{
@@ -43,7 +43,7 @@ function showSurvivalMenu(error=''){
 
 function pauseSurvival(){
  returnBuildPanelHome();
- const summary='WAVE '+survival.wave+' · '+clockText(roomTime)+' · '+metricFormat.format(survivalScore(survival,roomTime))+' PTS';
+ const summary='WAVE '+survival.wave+' · '+clockText(roomTime)+' · '+metricFormat.format(survivalScore(survival,roomTime))+' PTS · '+survivalFragments(survival)+' NEXUS FRAGMENTS';
  showModal('SURVIVAL PAUSED',summary,'',[
   {glyph:menuIcon('play'),title:'RESUME RUN',action:resumeGame},
   {glyph:'◈',title:'ORBITAL BUILD',action:showOrbitalBuild},
@@ -67,6 +67,7 @@ function showSurvivalResult(result,record){
    ${[['Time',clockText(time)],['Wave',wave],['Kills',kills],['Best chain',combo],['Bosses',bosses],['Level',level]]
     .map(([label,value])=>`<div>${label}<b>${value}</b></div>`).join('')}
   </div>
+  <div class="survival-payout">${icon('fragments','✦')} +${result.fragments} NEXUS FRAGMENTS</div>
   <div class="endless-note">${core.name} · ${Math.floor(time)*10} time + ${survival.killScore} combat + ${survival.eventScore} events</div>
   <div class="endless-actions"><button id="retrySurvival" class="endless-play">PLAY AGAIN</button><button id="leaveSurvival">RECORDS</button></div>
   ${survivalSaved?'':'<p role="alert">Result saved in memory only. Browser storage is unavailable.</p>'}`,leaveSurvival);

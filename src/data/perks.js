@@ -5,14 +5,14 @@ export const newPerks=[
  {title:'CLOSE QUARTERS',field:'closeQuarters',glyph:'◎',color:'#ffad6d',max:2,desc:'Deal 12% more damage per rank to targets within 110 px.'},
  {title:'PHASE BATTERY',field:'phaseBattery',glyph:'ϟ',color:'#87eaff',max:2,desc:'Dashing restores 4 Ultimate Energy per rank.'},
  {title:'SECOND WIND',field:'secondWind',glyph:'✚',color:'#83ffc5',max:1,rare:true,desc:'After surviving a hit at 30% HP or lower, heal 15% of Max HP. Recharges in 45s.'},
- {title:'EMBER: BACKDRAFT',field:'emberBackdraft',glyph:'♨',color:'#ff9c65',max:1,desc:'Each burning enemy defeated takes 0.6s off Ring of Fire’s cooldown.'},
- {title:'FROST: COLD SNAP',field:'frostColdSnap',glyph:'❄',color:'#8cecff',max:1,desc:'Defeating a frozen enemy chills nearby enemies within 90 px for 1.5s.'},
- {title:'FLASH: STATIC RECALL',field:'flashStaticRecall',glyph:'ϟ',color:'#ffe875',max:1,desc:'Critical hits from your primary bolt take 0.8s off Static Shock’s cooldown.'},
- {title:'NATURE: THORN WEAVE',field:'natureThornWeave',glyph:'❧',color:'#70e58a',max:1,desc:'You and your drones deal 18% more damage to vine-bound enemies.'},
- {title:'PRISM: CROSSFADE',field:'prismCrossfade',glyph:'◈',color:'#ff71cd',max:1,desc:'Deal 22% more damage to targets bearing at least two different elemental marks.'},
- {title:'CRIMSON: RED TIDE',field:'crimsonRedTide',glyph:'⟡',color:'#ff526b',max:1,desc:'Defeating a bleeding enemy grants 3 Blood Shield.'},
- {title:'AURALIS: FIRST LIGHT',field:'auralisFirstLight',glyph:'✧',color:'#ff9ed8',max:1,desc:'The first Lumine hit on an unmarked target adds an extra stack.'},
- {title:'AETHER: TIDAL LOCK',field:'aetherTidalLock',glyph:'◉',color:'#fff0a6',max:1,desc:'At 5 or more Rend stacks, twin beams deal 25% more damage and cut 0.5s from Event Horizon’s cooldown once per second.'}
+ {title:'EMBER: BACKDRAFT',field:'emberBackdraft',glyph:'♨',color:'#ff9c65',max:1,desc:'Burning kills ignite the nearest foe within 112 px and cut 0.6s from Ring of Fire’s cooldown.'},
+ {title:'FROST: COLD SNAP',field:'frostColdSnap',glyph:'❄',color:'#8cecff',max:1,desc:'Frozen kills chill foes within 90 px for 1.5s. Already chilled foes freeze for 0.8s.'},
+ {title:'FLASH: STATIC RECALL',field:'flashStaticRecall',glyph:'ϟ',color:'#ffe875',max:1,desc:'Primary crits cut 0.8s from Static Shock and arc to another foe for 55% ATK once per 0.8s.'},
+ {title:'NATURE: THORN WEAVE',field:'natureThornWeave',glyph:'❧',color:'#70e58a',max:1,desc:'Bound targets take 18% more damage. Hits on them spray thorns for 50% ATK within 68 px once per second.'},
+ {title:'PRISM: CROSSFADE',field:'prismCrossfade',glyph:'◈',color:'#ff71cd',max:1,desc:'Deal 22% more damage at 2+ marks. A new element on a marked foe echoes to another for 55% ATK once per 0.9s.'},
+ {title:'CRIMSON: RED TIDE',field:'crimsonRedTide',glyph:'⟡',color:'#ff526b',max:1,desc:'Bleeding kills grant 3 Blood Shield and pass Bleed to the nearest foe within 122 px.'},
+ {title:'AURALIS: FIRST LIGHT',field:'auralisFirstLight',glyph:'✧',color:'#ff9ed8',max:1,desc:'First Lumine hits add an extra stack and seed 1 stack on the nearest foe within 145 px if unmarked.'},
+ {title:'AETHER: TIDAL LOCK',field:'aetherTidalLock',glyph:'◉',color:'#fff0a6',max:1,desc:'At 5+ Rend, beams deal 25% more damage. Once per second, spread 1 Rend within 84 px and cut 0.5s from Event Horizon.'}
 ];
 export const perkByTitle=new Map(newPerks.map(p=>[p.title,p]));
 

@@ -352,7 +352,7 @@ function renderAbilities(){
  const cooldown=dashCooldown>0?Math.max(.1,dashCooldown).toFixed(1)+'s':'';
  const dashReady=setAbilityMeter(hud.dashHud,'dash',charges>0,charges>=cap?1:1-dashCooldown/dashCooldownDuration());
  setHudText(hud.dashStatus,!trainingAction('dash')?'—':(cap>1?pips+' ':'')+(dashReady&&charges>=cap?'READY':cooldown||'WAIT'));
- setHudTitle(hud.dashHud,`Dash along your last movement direction · SPACE · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
+ setHudTitle(hud.dashHud,`Dash through hostile shots to clear them and gain 4 Energy once per dash · SPACE · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
 
  if(core?.id==='nature'){
   const count=player.natureDroneCharges||0,max=Math.min(2,player.natureDroneCap||2);

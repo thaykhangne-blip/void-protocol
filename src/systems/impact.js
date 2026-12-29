@@ -36,3 +36,43 @@ export function impactAngle(target,source,projectile){
  if(projectile&&(projectile.vx||projectile.vy))return Math.atan2(projectile.vy,projectile.vx);
  return Math.atan2(target.y-source.y,target.x-source.x);
 }
+
+// Intersect the path actually travelled this tick with each hurt circle.
+// Return the first impact so a single shot cannot hit a drone and a convoy.
+export function shotContact(shot,dt,pilot,drones,ship,hole){
+ const x=shot.x,y=shot.y,dx=shot.vx*dt,dy=shot.vy*dt;
+ const length2=dx*dx+dy*dy;
+ let first=null,time=Infinity;
+ function consider(target,radius){
+  const sx=x-target.x,sy=y-target.y,sum=shot.r+radius;
+  const c=sx*sx+sy*sy-sum*sum;
+  let t=0;
+  if(c>0){
+   const b=sx*dx+sy*dy;
+   if(b>=0||!length2)return;
+   const disc=b*b-length2*c;
+   if(disc<0)return;
+   t=(-b-Math.sqrt(disc))/length2;
+  }
+  if(t<=1&&t<time){time=t;first=target;}
+ }
+ if(drones)for(const drone of drones)if(drone.hp>0)consider(drone,9);
+ consider(pilot,pilot.r);
+ if(ship)consider(ship,ship.r);
+ // Enemy volleys originate on the singularity rim. Only absorb shots
+ // travelling into it, including at high frame rates with very short steps.
+ if(hole&&!hole.inactive&&(x-hole.x)*dx+(y-hole.y)*dy<0)consider(hole,hole.r);
+ return first;
+}
+
+// Highlight only inbound shots whose course crosses the pilot in the next
+// quarter second. This is a visual cue, never a larger collision radius.
+export function incomingShot(shot,pilot){
+ const dx=pilot.x-shot.x,dy=pilot.y-shot.y;
+ const approach=dx*shot.vx+dy*shot.vy;
+ if(approach<=0)return false;
+ const speed2=shot.vx*shot.vx+shot.vy*shot.vy;
+ if(approach>speed2*.25)return false;
+ const cross=shot.vx*dy-shot.vy*dx;
+ return cross*cross<=(pilot.r+shot.r)**2*speed2;
+}
