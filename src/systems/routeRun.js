@@ -94,6 +94,7 @@ function updateRouteTransition(dt){
 
 function commitRoute(){
  const fork=player.routeFork;
+ if(fork.bay?.stock)player.lastMarketStock=fork.bay.stock;
  player.route=fork.gates[fork.choice];
  delete player.routeFork;
  if(!survival){

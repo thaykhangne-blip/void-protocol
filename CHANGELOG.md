@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Void Market
+
+- The Void Market now rolls fresh offers on each visit in Campaign and Survival. Use the center terminal or press Q or R to reroll for free.
+- Purchased items stay sold for the visit. Resuming a save keeps the current selection.
+
 ## v0.7.3 — 2026-12-30 — Auralis
 
 - Auralis now carries a rose-quartz hourglass between two pairs of ivory wings. Each evolution adds a new layer of feathers or starlight.

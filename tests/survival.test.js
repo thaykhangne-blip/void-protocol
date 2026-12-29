@@ -509,7 +509,8 @@ for(const lane of [1,2])test('Survival freezes the fleet and marks through '+(la
  const source=module=>readFileSync(new URL('../src/systems/'+module+'.js',import.meta.url),'utf8');
  const campaign=source('campaign');
  Object.assign(a,{c:{getAttribute:noop,setAttribute:noop},routeChoices,layoutRoutes,
-  station:null,layoutStation,nearDock,stationDockAt,marketItems:()=>[{id:'test',title:'Test',cost:5,buy:noop}],
+  station:null,layoutStation,nearDock,stationDockAt,
+  marketItems:()=>Array.from({length:16},(_,i)=>({id:'test'+i,title:'Test '+i,cost:5,buy:noop})),
   marketCost:n=>n,shopVisits:0,
   movement:createMovement(),flyToPortal,drill:null,roomType:'endless',roomObjective:{},roomTransition:null,portalTransition:null,
   reducedMotion:{matches:false},saveRunCheckpoint:()=>a.saveSurvival(),addShards:n=>a.shards+=n});
@@ -549,6 +550,14 @@ for(const lane of [1,2])test('Survival freezes the fleet and marks through '+(la
  a.updateRouteTransition(1);
  if(lane===1){
   assert.equal(a.state,'station');
+  const ids=()=>Array.from(a.station.items,item=>item.id);
+  const original=ids();
+  a.cycleStation(1);
+  const rolled=ids();
+  assert.equal(rolled.length,6);
+  assert.ok(rolled.every(id=>!original.includes(id)));
+  a.startSurvival(true);
+  assert.deepEqual(ids(),rolled);
   const market=a.station.docks[0];
   a.aimStation(market,null,true);
   for(let i=0;i<120;i++)a.updateStation(.016);
@@ -559,6 +568,9 @@ for(const lane of [1,2])test('Survival freezes the fleet and marks through '+(la
   a.startSurvival(true);
   assert.equal(a.state,'station');
   assert.equal(a.dockStatus(a.station.docks[0]),'SOLD');
+  a.cycleStation(-1);
+  assert.ok(!ids().includes(market.id));
+  assert.equal(a.shards,balance);
   now+=4700;
   a.movement.course={gate:a.station.exit};
   for(let i=0;i<250&&a.state==='station';i++)a.updateStation(.016);
