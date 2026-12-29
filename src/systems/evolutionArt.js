@@ -1,11 +1,11 @@
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=17';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=18';
 
 const tau=Math.PI*2;
 const spectrum=['#ff678e','#ffb340','#fff697','#84ff9c','#79fbff','#6d8dff','#ca7aff','#ff90d7'];
 const palettes={
  ember:['#ff501a','#ffcb55'],frost:['#339dff','#adffff'],flash:['#ffa128','#fff58a'],
  nature:['#10ce71','#d5ff7a'],elemental:spectrum,vengeance:['#ec123a','#ff849d'],
- remielle:['#ff97c6','#fff7cc'],nova:['#bb984d','#fff3ad']
+ remielle:['#ff97c6','#fff3dc'],nova:['#bb984d','#fff3ad']
 };
 
 export function evolutionTier(id,p){

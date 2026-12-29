@@ -1,6 +1,6 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and the files in src/systems/ or src/ui/ instead.
 
-import {drawPrismFlight} from './systems/daybreakFx.js?v=2';
+import {drawPrismFlight} from './systems/daybreakFx.js?v=3';
 import {drawIceBurst,drawIceStatus,frostRadius} from './systems/castArts.js?v=2';
 import {drawDash} from './systems/elementFx.js';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './systems/crimsonFx.js?v=3';
@@ -8,23 +8,23 @@ import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js?v=3';
-import {createIconSet} from './ui/icons.js?v=15';
+import {createIconSet} from './ui/icons.js?v=16';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=2';
-import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=3';
+import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=4';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=24';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=14';
-import { SignatureFx } from './systems/signatureFx.js?v=11';
-import {drawPrismAllies} from './systems/prismFx.js?v=4';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=25';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=15';
+import { SignatureFx } from './systems/signatureFx.js?v=12';
+import {drawPrismAllies} from './systems/prismFx.js?v=5';
 import {buildFleetArt,flashHull} from './systems/enemyArt.js?v=2';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.js';
 import {campaignTitan,advanceTitan} from './systems/titans.js?v=2';
 import {impactAngle,pushOnHit,stepImpact} from './systems/impact.js';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=20';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=19';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=21';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=20';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=17';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=18';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
 import { worlds, tutorialWorld } from './data/worlds.js?v=3';
 import { cores, elements } from './data/cores.js?v=4';
@@ -120,6 +120,16 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-29",
+    "title": "Auralis in white gold",
+    "changes": [
+      "Light Crystals now carry a rose gem and a crown of stars. Radiant Finale gives its five crystals wider wings and marks the edge of each moving wave with starlight.",
+      "Last Light, First Dawn launches curved pink feathers that leave a trail of stars and scatter into smaller feathers on impact. The same quill appears in the loadout and in orbit.",
+      "Bright white gold replaces the yellow accents on Auralis, Lumine, Daybreak Waltz and Radiant Finale."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
     "title": "Auralis celestial wings",
     "changes": [
       "Daybreak Waltz now lifts a pair of pink and ivory wings from the shield. A gold arc of stars follows the wings as they unfold.",
@@ -199,17 +209,6 @@ const PATCH_NOTES = [
       "Slip between the Rime Monarch’s ice lances in Cryo Archive and dodge the Abyss Oracle’s clustered volleys in Event Horizon.",
       "All six titans now rotate through Endless Survival. Their broken rings mark the contact area. Aim for the center.",
       "Ember, Frost, Flash, Nature, Auralis and Aether now match the pixel scale of Crimson and Prism in core selection and combat, including evolved forms."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Combat HUD and flight controls",
-    "changes": [
-      "E glows cyan and Q glows gold when ready. Look for matching marks beside your core’s HP bar.",
-      "Dash and E now show recharge progress. Nature can deploy a drone while its next charge refills. Q shows when it is casting.",
-      "Updated the radar, vitals, objectives, boss alerts, combat stats and status effects. The Flight Manual explains the new marks.",
-      "Extended the flight deck design to loading, core and world selection, equipment, shops, dialogue and menus. The new animations respect reduced motion."
     ]
   }
 ];

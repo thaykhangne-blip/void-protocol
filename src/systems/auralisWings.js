@@ -1,5 +1,6 @@
 // Daybreak Waltz and Radiant Finale. Coordinates describe the right wing in the plane of the
 // arena. The left wing uses the same joints and the opposite handedness.
+import {gild,star,pearl,gold,rim} from './auralisLight.js';
 import {shine} from './elementFx.js';
 
 const {cos,sin,atan2,hypot,PI}=Math;
@@ -18,13 +19,13 @@ function featherPaints(g){
   return gradient;
  }
  const palette=[
-  ramp('#b94284','#ff84c3','#fff1ca'),
-  ramp('#c95897','#ff9ec5','#fffbea'),
-  ramp('#d75292','#ffb1cf','#fff2ca'),
-  ramp('#fa77ad','#ffd7dc','#fffdf4'),
-  ramp('#fa9c9b','#ffe69c','#fffbdd'),
-  ramp('#ff9ec1','#ffe9df','#fffef2'),
-  ramp('#ed89af','#fff2f6','#fffeeb')
+  ramp('#b94284','#ff84c3',gold),
+  ramp('#c95897','#ff9ec5',pearl),
+  ramp('#d75292','#ffb1cf',gold),
+  ramp('#fa77ad','#ffd7dc',pearl),
+  ramp('#ea9eae',gold,pearl),
+  ramp('#ff9ec1','#ffe9df',pearl),
+  ramp('#ed89af','#fff2f6',pearl)
  ];
  paints.set(g,palette);
  return palette;
@@ -93,39 +94,16 @@ function feather(g,x,y,dx,dy,w,bow,shade,flight){
  if(flight){
   g.beginPath();g.moveTo(l*.08,bow*.26);
   g.bezierCurveTo(.29*l,bow*1.21,.72*l,bow*1.16,l,0);
-  g.lineWidth=1.85;g.strokeStyle='#ffa926a8';g.stroke();
-  g.lineWidth=.85;g.strokeStyle='#fff9c9';g.stroke();
+  g.lineWidth=1.85;g.strokeStyle=rim+'bc';g.stroke();
+  g.lineWidth=.85;g.strokeStyle=pearl;g.stroke();
   // Angled bars break the reflected light along the barbs.
   for(let i=0;i<6;i++){
    const k=.35+i*.073,base=4*bow*k*(1-k);
    g.beginPath();g.moveTo(l*k,base+w*.12);
    g.lineTo(l*(k+.095),base+w*(i%2?.81:.65));g.lineTo(l*(k+.033),base+w*.29);
-   g.fillStyle='#fffade83';g.fill();
+   g.fillStyle=pearl+'83';g.fill();
   }
  }
- g.restore();
-}
-
-// A fine warm penumbra around a single-pixel gold line. Avoid shadow
-// filters here, especially on the moving tips.
-function gild(g,width=1){
- g.lineWidth=width*4;g.strokeStyle='#ff983448';g.stroke();
- g.lineWidth=width;g.strokeStyle='#ffe58b';g.stroke();
-}
-
-// A four-point star with an ivory center and a longer vertical ray.
-function star(g,x,y,r){
- if(r<1)return;
- g.save();g.translate(x,y);
- g.beginPath();g.moveTo(0,-r*1.45);
- for(let i=0;i<2;i++){
-  const k=i?-1:1;
-  g.quadraticCurveTo(k*r*.12,-k*r*.13,k*r,0);
-  g.quadraticCurveTo(k*r*.12,k*r*.13,0,k*r*1.45);
- }
- g.fillStyle='#ffde65';g.fill();
- g.lineWidth=2.6;g.strokeStyle='#ffae3550';g.stroke();
- shine(g,0,0,r*.54,'#fff9cc');
  g.restore();
 }
 
@@ -146,7 +124,7 @@ function crown(g,x,y,height,light,finale){
   const h=(i%2?1:.45)*(finale?16:8);
   const sx=radius*dx,sy=cy+radius*dy;
   g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+h*dx,sy+h*dy);
-  g.strokeStyle='#ffdc8ca8';g.stroke();
+  g.strokeStyle=gold+'b8';g.stroke();
   star(g,sx,sy,i%2?2.2:4.2);
  }
  const size=(finale?13:7)*(1+.26*light);
@@ -198,7 +176,7 @@ function flightRow(g,p,cover){
    const u=(t+1)*1.6-.68-i*.065;
    if(u>0&&u<1){
     const lift=4*u*(1-u)*bow/hypot(vx,vy);
-    shine(g,bx+vx*u-vy*lift,by+vy*u+vx*lift,3*sin(PI*u),'#fff5bd');
+    shine(g,bx+vx*u-vy*lift,by+vy*u+vx*lift,3*sin(PI*u),pearl);
    }
   }
  }

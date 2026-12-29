@@ -1,5 +1,5 @@
 import {buildPrismCrystal} from './prismCrystal.js?v=2';
-import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=17';
+import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=18';
 
 // Each set of eight sprites and the MP3 use the same row-major order,
 // with silence at each boundary so adjacent effects never bleed through.
@@ -92,6 +92,7 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
  ]);
  // The procedural cores need no texture atlas, even on a failed download.
  const fallback=tier=>new Map(['ember','frost','flash','elemental','vengeance','remielle','nova'].map(id=>[id,buildCore(null,coreSlots.indexOf(id),tier)]));
- return {art:art??fallback(false),evolved:evolved??fallback(true),signatures,sounds,
+ return {art:art??fallback(false),evolved:evolved??fallback(true),sounds,
+  signatures:signatures??new Map([['remielle',buildEffects(null,6,true)]]),
   effects:effects??new Map([['ember',buildEffects(null,0)],['frost',buildEffects(null,1)],['remielle',buildEffects(null,6)]]),drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons,perks,prismCrystal:buildPrismCrystal()};
 }

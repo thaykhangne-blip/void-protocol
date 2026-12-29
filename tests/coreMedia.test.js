@@ -171,10 +171,10 @@ test('preload waits for sound and caches every portrait, body, projectile and im
   assert.equal(bank.signatures.get(id).pieces.width,80*8);
   assert.equal(bank.signatures.get(id).emblem.image.src,'signatures');
   assert.equal(bank.signatures.get(id).emblem.index,index);
-  // Ember draws both projectiles and the normal hit from scratch. Only
-  // the signature's impact sectors still come from its sheet.
+  // Auralis paints both strips and all of her signature fragments.
+  // Ember and Frost still use the sheet for the signature impact.
   const cells=sheet=>sheet.filter(([sx,sy])=>sx===x&&(sy===y||sy===y+160));
-  assert.deepEqual(cells(draws.signatures),['ember','frost'].includes(id)?[[x,y+160]]:[[x,y],[x,y+160]]);
+  assert.deepEqual(cells(draws.signatures),id==='remielle'?[]:['ember','frost'].includes(id)?[[x,y+160]]:[[x,y],[x,y+160]]);
   assert.deepEqual(cells(draws.effects),['ember','frost','remielle'].includes(id)?[]:[[x,y],[x,y+160]]);
  }
 });
@@ -363,4 +363,23 @@ test('Ember keeps the gem, its fire wisps, mini core and furnace icon when both 
  assert.match(furnace,/base64,flame/);
  assert.equal(perkIcon('','PHOENIX FURNACE'),furnace);
  assert.notEqual(evolutionIcon('ember',3),furnace);
+});
+
+
+test('Luminous Feather keeps the same icon and animated flight without a signature sheet',async t=>{
+ const {mocks}=setup(t);
+ t.mock.method(console,'warn',()=>{});
+ mocks.image=async src=>{if(src==='signatures')throw Error('offline');};
+ const media=await preloadCoreMedia(urls);
+ assert.deepEqual([...media.signatures.keys()],['remielle']);
+ const sig=media.signatures.get('remielle');
+ assert.equal(sig.shot.width,48*12);
+ assert.equal(sig.anchor,61/80);
+ assert.equal(sig.pieces.width,80*8);
+ assert.notEqual(sig.shot,media.effects.get('remielle').shot);
+ const {icon,drawIcon}=createIconSet(media);
+ assert.match(icon('last-light-first-dawn'),/pixel-feather/);
+ const orbit=[];
+ drawIcon({drawImage(img){orbit.push(img);}},'last-light-first-dawn',0,0,24);
+ assert.deepEqual(orbit,[sig.icon]);
 });

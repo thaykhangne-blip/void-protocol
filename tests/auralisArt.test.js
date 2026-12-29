@@ -13,14 +13,21 @@ const finale=Object.freeze({...player,life:8,age:0,fromUltimate:true,crystalZone
  waveRings:[{life:.25,maxLife:.48,radius:63}]});
 
 function render(crystals,reduced=false,cast=null){
- const images=[],arcs=[],stack=[];
+ const images=[],arcs=[],stack=[],frames=[];
  const v={reduced,glow(){}};
  const g={
   globalAlpha:1,imageSmoothingEnabled:true,
   save(){stack.push([this.globalAlpha,this.imageSmoothingEnabled]);},
   restore(){[this.globalAlpha,this.imageSmoothingEnabled]=stack.pop();},
-  drawImage(sprite){
+  drawImage(sprite,sx,sy,w,h){
    assert.equal(this.imageSmoothingEnabled,false);
+   if(sprite!==sprites.tail){
+    assert.equal(sy,0);
+    assert.equal(w,49);assert.equal(h,49);
+    assert.equal(sx%49,0);
+    assert.ok(sx>=0&&sx<12*49);
+    frames.push(sx/49);
+   }
    images.push(sprite);
   },
   arc(x,y,r,a,b){arcs.push({r,sweep:b-a});},
@@ -31,33 +38,56 @@ function render(crystals,reduced=false,cast=null){
  assert.equal(stack.length,0);
  assert.equal(g.globalAlpha,1);
  assert.equal(g.imageSmoothingEnabled,true);
- return {images,arcs};
+ return {images,arcs,frames};
 }
 
-test('Auralis crystals have slim, centered pixel silhouettes and a fine trail',t=>{
+test('each crystal pose has centered wings, a rose jewel and white-gold crown inside its tile',t=>{
  globalThis.document={createElement(){
   const paint={
    fillRect(x,y,w,h){
     assert.match(this.fillStyle,/^#[0-9a-f]{6}([0-9a-f]{2})?$/i);
     assert.ok([x,y,w,h].every(Number.isInteger));
     assert.ok(x>=0&&y>=0&&x+w<=canvas.width&&y+h<=canvas.height);
-    canvas.left=Math.min(canvas.left,x);
-    canvas.right=Math.max(canvas.right,x+w-1);
-    canvas.top=Math.min(canvas.top,y);
-    canvas.bottom=Math.max(canvas.bottom,y+h-1);
+    const n=Math.floor(x/49);
+    const pose=canvas.poses[n]??={left:49,right:0,top:49,bottom:0,colors:new Set()};
+    pose.colors.add(this.fillStyle);
+    pose.left=Math.min(pose.left,x%49);
+    pose.right=Math.max(pose.right,x%49+w-1);
+    pose.top=Math.min(pose.top,y);
+    pose.bottom=Math.max(pose.bottom,y+h-1);
    }
   };
-  const canvas={left:Infinity,right:0,top:Infinity,bottom:0,getContext:()=>paint};
+  const canvas={poses:[],getContext:()=>paint};
   return canvas;
  }};
  t.after(()=>{delete globalThis.document;});
  const {drop,finale,tail}=buildCrystalSprites();
- for(const sprite of [drop,finale])assert.equal(sprite.left+sprite.right,sprite.width-1);
- assert.equal(drop.right-drop.left+1,13);
- assert.equal(drop.bottom-drop.top+1,33);
- assert.equal(finale.right-finale.left+1,35);
- assert.equal(finale.bottom-finale.top+1,37);
- assert.ok(tail.right-tail.left<drop.right-drop.left);
+ for(const sheet of [drop,finale]){
+  assert.equal(sheet.width,49*12);
+  assert.equal(sheet.poses.length,12);
+  for(const pose of sheet.poses){
+   assert.equal(pose.left+pose.right,48);
+   assert.equal(pose.right-pose.left+1,sheet===drop?27:43);
+   assert.ok(pose.top>0&&pose.bottom<48);
+   assert.ok(pose.colors.has('#ff58af')&&pose.colors.has('#fff3dc'));
+  }
+ }
+ assert.ok(tail.poses[0].right-tail.poses[0].left<10);
+});
+
+test('crystals animate on their own launch and flight clocks and freeze in reduced motion',()=>{
+ const flying={...finale,launchElapsed:.12,age:0};
+ const later={...flying,launchElapsed:.29};
+ for(const c of [drop,finale,flying]){
+  const poses=render([c]).frames;
+  assert.deepEqual(poses,render([c]).frames);
+  assert.deepEqual(render([c],true).frames,[0]);
+ }
+ assert.notDeepEqual(render([flying]).frames,render([later]).frames);
+ assert.notDeepEqual(render([drop]).frames,render([{...drop,age:1.65}]).frames);
+ const charge=timer=>render([],false,{timer,duration:1.7}).frames;
+ assert.equal(new Set(charge(.9)).size,1);
+ assert.notDeepEqual(charge(.9),charge(.75));
 });
 
 test('kill drops show charge and Finale petals match the live radius and wave',()=>{
