@@ -45,7 +45,7 @@ import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectil
 import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=7';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=3';
 import {routeChoices,routeTier,threatNames,campaignRules} from './systems/routes.js?v=1';
-import {layoutStation,drawStation,stationDockAt,nearDock} from './systems/stationArt.js?v=1';
+import {layoutStation,drawStation,stationDockAt,nearDock} from './systems/stationArt.js?v=2';
 import {layoutRoutes,drawRoutePortals,routeHit} from './systems/routeArt.js?v=3';
 import {survivalKey,waveSeconds,shopSeconds,waveAt,clockText,survivalScore,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './systems/survival.js?v=8';
@@ -124,6 +124,15 @@ let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing'
 const GAME_VERSION="0.7.3";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.7.3",
+    "date": "2026-12-30",
+    "title": "Void Market",
+    "changes": [
+      "The Void Market now rolls fresh offers on each visit in Campaign and Survival. Use the center terminal or press Q or R to reroll for free.",
+      "Purchased items stay sold for the visit. Resuming a save keeps the current selection."
+    ]
+  },
   {
     "version": "0.7.3",
     "date": "2026-12-30",
@@ -213,16 +222,6 @@ const PATCH_NOTES = [
       "Campaign, Training and Survival load their scenery from compact WebP files. Changing screen size reuses the artwork.",
       "World selection opens the core loadout as soon as the scenery is ready. Slow downloads can finish in the background.",
       "The nebula, station and city still move in layers. The station signal, weather and drifting stars remain animated."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "The night shift",
-    "changes": [
-      "Follow a signal from Dock Nine through four worlds. All 48 transmissions now play in order, including 16 calls that never reached the ship. Recovered logs reveal extra lines in room 18 and the finale.",
-      "The pilot link displays your current core and evolution from the first line. New recordings remember that portrait in the Story Archive. Each core has its own observations along the way.",
-      "Fly past a ruined dock, frozen service bays, a garden in orbit and a fractured lens. Survival has its own derelict relay. Distant nebulae and city lights drift behind the action. Reduced motion holds the new layers still."
     ]
   }
 ];
@@ -2447,6 +2446,7 @@ function updateRouteTransition(dt){
 
 function commitRoute(){
  const fork=player.routeFork;
+ if(fork.bay?.stock)player.lastMarketStock=fork.bay.stock;
  player.route=fork.gates[fork.choice];
  delete player.routeFork;
  if(!survival){
@@ -2482,7 +2482,7 @@ function tickRoomHazard(dt){
 function stationInventory(fork,service){
  switch(service){
   case 'shop':
-   return marketItems().map(item=>{
+   return marketItems(fork.purchased).map(item=>{
     const rank=item.rank?.()||0;
     const maxRank=typeof item.maxRank==='function'?item.maxRank():item.maxRank;
     return {...item,rank,maxRank,price:marketCost(item.cost,rank),use:item.buy,verb:'BUY',
@@ -2518,12 +2518,39 @@ function stationInventory(fork,service){
  }
 }
 
+// Draw without replacement. Keep the last six out when there are spare
+// alternatives. With a small catalog, forcing a full swap would alternate
+// between two fixed sets, so allow overlap but always bring in a new offer.
+function rollMarket(ids,previous=[],random=Math.random){
+ const fresh=ids.filter(id=>!previous.includes(id));
+ const pool=(fresh.length>6?fresh:ids).slice();
+ const stock=[];
+ while(stock.length<6&&pool.length){
+  stock.push(pool.splice(Math.floor(random()*pool.length),1)[0]);
+ }
+ if(fresh.length&&stock.every(id=>previous.includes(id))){
+  stock[Math.floor(random()*stock.length)]=fresh[Math.floor(random()*fresh.length)];
+ }
+ return stock;
+}
+
+function stockStation(s,fork,reroll=false){
+ s.items=stationInventory(fork,s.gate.service);
+ if(s.gate.service!=='shop')return;
+ const ids=s.items.filter(it=>!it.used&&!it.maxed&&(it.id!=='repair'||canBuyRepair())).map(it=>it.id);
+ // Persist IDs only. Rebuild prices, ranks and buy actions on resume.
+ if(reroll||!s.bay.stock)s.bay.stock=rollMarket(ids,s.bay.stock??player.lastMarketStock);
+ s.canReroll=ids.some(id=>!s.bay.stock.includes(id));
+ const catalog=new Map(s.items.map(it=>[it.id,it]));
+ s.items=s.bay.stock.map(id=>catalog.get(id)).filter(Boolean);
+}
+
 function visitRouteStop(fork){
  const gate=fork.gates[fork.choice];
  const bay=fork.bay??={u:.5,v:.698,page:0};
- const items=stationInventory(fork,gate.service);
- station={gate,bay,items,pilot:{r:player.r,speed:player.speed},
+ station={gate,bay,pilot:{r:player.r,speed:player.speed},
   exit:{exit:true,icon:'launch',color:'#79f5fc',opening:0},age:0,feedback:null,hover:null};
+ stockStation(station,fork);
  portals=[];selectedPortal=hoveredPortal=null;
  movement.clear(true);
  state='station';last=performance.now();
@@ -2533,21 +2560,25 @@ function visitRouteStop(fork){
 }
 
 function stationAnnouncement(){
- const {gate,docks,pageCount,bay}=station;
+ const {gate,docks,pageCount,bay,canReroll}=station;
  const names=docks.map(d=>d.title+(d.price?' '+d.price+' shards':'')).join(', ');
  c.setAttribute('aria-label',gate.label+'. Fly with WASD. Press E near a dock to interact. '+
-  (pageCount>1?'Q and R rotate stock. Bay '+(bay.page+1)+' of '+pageCount+'. ':'')+
+  (canReroll?'Q or R rerolls market stock for free. ':
+   pageCount>1?'Q and R rotate stock. Bay '+(bay.page+1)+' of '+pageCount+'. ':'')+
   names+'. Fly through the top portal to enter '+gate.destination+'.');
 }
 
 function cycleStation(step){
- if(station.pageCount<2||state!=='station')return;
- const {bay,pageCount}=station;
- bay.page=(bay.page+step+pageCount)%pageCount;
+ if(state!=='station')return;
+ const {bay,pageCount,canReroll}=station;
+ if(canReroll)stockStation(station,player.routeFork,true);
+ else if(pageCount>1)bay.page=(bay.page+step+pageCount)%pageCount;
+ else return;
  station.hover=station.confirm=station.feedback=null;
  movement.course=null;
  layoutStation(station,W,H);
  stationAnnouncement();sfx('ui');
+ if(canReroll)saveRunCheckpoint();
 }
 
 function dockStatus(dock){
@@ -4410,7 +4441,7 @@ function perkRankMarkup(){
 
 function marketCost(baseCost,rank=0){const progression=survival?1+.025*(survival.wave-1):1.2+Math.max(0,room-1)*.01+Math.max(0,currentWorld)*.08;return Math.ceil((baseCost+rank*15)*progression)}
 
-function marketItems(){
+function marketItems(sold=[]){
  const items=[
  {id:'repair',title:'HP REPAIR',glyph:'✚',color:'#83ffc5',cost:20,desc:'Restore 35 HP.',buy:()=>{restoreHull(35)}},
  {id:'damage',title:'DENSE PHOTONS',glyph:'✦',color:'#ffe38a',cost:35,rank:()=>marketRank('damage'),maxRank:5,desc:'ATK +2.',buy:()=>{player.damage+=2;build.push('Market: Dense photons')}},
@@ -4419,7 +4450,8 @@ function marketItems(){
  {id:'resonance',title:'AURALIS: CORE RESONANCE',glyph:'☼',color:'#ff9ed8',cost:60,rank:()=>marketRank('resonance'),maxRank:5,desc:relicByTitle.get('AURALIS: CORE RESONANCE').desc,buy:()=>makeRunPerk(relicByTitle.get('AURALIS: CORE RESONANCE')).action()},
  {id:'sidecannons',title:'SIDE CANNONS',glyph:'⊣',color:'#72f6ff',cost:65,rank:()=>marketRank('sidecannons'),maxRank:2,desc:`RANK ${Math.min(2,(player.sideCannons||0)+1)}/2 · Adds two small, glowing companion stars per rank, matching your core color; rank 2 gives four stars.`,buy:()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')}},{id:'missilesalvo',title:'MISSILE SALVO',glyph:'➤',color:'#d2a0ff',cost:70,rank:()=>marketRank('missilesalvo'),maxRank:3,desc:'Automatically launch homing missiles every few seconds. Each rank increases frequency.',buy:()=>{player.autoMissiles=Math.min(3,(player.autoMissiles||0)+1);player.autoMissileTimer=Math.min(player.autoMissileTimer||4,1);build.push('Missile Salvo '+player.autoMissiles)}},{id:'ultimate',title:'ULTIMATE MASTERY',glyph:'✹',color:core?.color||'#c29aff',cost:55,rank:()=>ultLevel,maxRank:5,desc:`Rank ${ultLevel}/5 · Ultimate damage +18% per rank.`,buy:()=>{ultLevel=getUltimateMasteryRank(ultLevel+1);build.push('Ultimate Mastery '+ultLevel)}},{id:'pierce',title:'PIERCING PHOTONS',glyph:'↠',color:'#72f6ff',cost:45,rank:()=>marketRank('pierce'),maxRank:4,desc:'Shots pierce one additional enemy.',buy:()=>{player.pierce=Math.min(4,(player.pierce||0)+1);build.push('Piercing Photons')}},{id:'siphon',title:'VOID SIPHON',glyph:'♥',color:'#ff79b8',cost:45,rank:()=>marketRank('siphon'),maxRank:5,desc:'Kills restore 2 HP per rank, at most once every 0.5s.',buy:()=>{player.lifeSiphon=(player.lifeSiphon||0)+2;build.push('Void Siphon')}},{id:'ricochet',title:'RICOCHET CIRCUIT',glyph:'↗',color:'#72f6ff',cost:65,rank:()=>marketRank('ricochet'),maxRank:3,desc:'Attacks bounce to nearby enemies for 65% damage. Each rank adds a bounce (max 3).',buy:()=>{player.ricochet=Math.min(3,(player.ricochet||0)+1);build.push('Ricochet Circuit')}},{id:'chain',title:'CHAIN LIGHTNING',glyph:'ϟ',color:'#ffe875',cost:65,rank:()=>marketRank('chain'),maxRank:3,desc:'Hits chain to nearby enemies for 55% damage. Each rank adds a target (max 3).',buy:()=>{player.chainLightning=Math.min(3,(player.chainLightning||0)+1);build.push('Chain Lightning')}},{id:'critpayload',title:'CRITICAL PAYLOAD',glyph:'✹',color:'#ffe38a',cost:55,rank:()=>marketRank('critpayload'),maxRank:7,desc:'Crit Damage multiplier +25%.',buy:()=>{player.critDamage=perkStat(player.critDamage,.25,3.5);build.push('Critical Payload')}},{id:'salvage',title:'SALVAGE PROTOCOL',glyph:'⬡',color:'#ffe38a',cost:50,rank:()=>marketRank('salvage'),maxRank:5,desc:'Gain +1 Void Shard per enemy kill.',buy:()=>{player.shardBonus=(player.shardBonus||0)+1;build.push('Salvage Protocol')}},{id:'capacitor',title:'CAPACITOR KILLCHAIN',glyph:'ϟ',color:'#c29aff',cost:55,rank:()=>marketRank('capacitor'),maxRank:5,desc:'Gain +2 extra energy per enemy kill.',buy:()=>{player.energyOnKill=(player.energyOnKill||0)+2;build.push('Capacitor Killchain')}},{id:'magnetar',title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',cost:45,rank:()=>marketRank('magnetar'),maxRank:5,desc:'XP pickup range +45.',buy:()=>{player.magnet=(player.magnet||55)+45;build.push('Magnetar Field')}},{id:'pulse',title:'PULSE REACTOR',glyph:'✺',color:'#72f6ff',cost:70,rank:()=>marketRank('pulse'),maxRank:8,desc:'Every 2.25s, release a damaging pulse (90px radius, 38% attack damage). Higher ranks increase range and damage.',buy:()=>{player.pulseAura=Math.min(170,(player.pulseAura||0)+24);player.pulseTimer=Math.min(player.pulseTimer||2.25,1);build.push('Pulse Reactor')}},{id:'lightfield',title:'LIGHT FIELD',glyph:'☼',color:'#fff0a8',cost:65,rank:()=>player.lightField||0,maxRank:3,desc:'A luminous aura deals strong elementless damage every 0.30 seconds to nearby enemies. Higher ranks increase radius and damage.',buy:()=>{player.lightField=Math.min(3,(player.lightField||0)+1);player.lightFieldTimer=0;build.push('Light Field '+player.lightField)}},{id:'cooldown',title:'TEMPORAL COMPRESSION',glyph:'◷',color:'#9deaff',cost:55,rank:()=>marketRank('cooldown'),maxRank:3,desc:'Reduce core-skill, dash, and homing-missile cooldowns by 10% per rank.',buy:()=>{player.cooldownReduction=Math.min(3,(player.cooldownReduction||0)+1);build.push('Temporal Compression '+player.cooldownReduction)}},{id:'glass',title:'GLASS CANNON',glyph:'⚔',color:'#ff5a36',cost:45,rank:()=>marketRank('glass'),maxRank:3,desc:'ATK +35%, Max HP -12.',buy:()=>{player.damage*=1.35;player.maxHp=Math.max(30,player.maxHp-12);player.hp=Math.min(player.hp,player.maxHp);build.push('Glass Cannon')}
  }];
- return items.filter(it=>perkAvailable(it)&&!(core?.id==='flash'&&it.id==='chain'));
+ // Keep a sold terminal in place on reload even if the purchase capped its rank.
+ return items.filter(it=>sold.includes(it.id)||(perkAvailable(it)&&!(core?.id==='flash'&&it.id==='chain')));
 }
 
 // Use the same exclusive pool and effects in both reward paths. Room

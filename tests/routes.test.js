@@ -105,7 +105,7 @@ function arena(){
   canBuyRepair:()=>env.player.hp<env.player.maxHp,
   restoreHull:n=>env.player.hp=Math.min(env.player.hp+n,env.player.maxHp),
   marketItems:()=>[{id:'repair',title:'Hull',cost:20,buy:()=>env.restoreHull(20)},
-   ...Array.from({length:6},(_,i)=>({id:'item'+i,title:'Offer '+i,cost:36,buy:noop}))],
+   ...Array.from({length:5},(_,i)=>({id:'item'+i,title:'Offer '+i,cost:36,buy:noop}))],
   marketCost:n=>n,forgeOptions:()=>[{id:'boost',title:'Boost',cost:25,apply:()=>env.build.push('Boost')}],
   chooseUpgrade:()=>[{title:'Lab'}],createGeneralPerks:()=>[{title:'New perk'}],perkAvailable:()=>true,
   syncCoreRelics:noop,grantPerk:(build,p)=>build.push(p.title),
@@ -175,7 +175,9 @@ test('a saved fork or market reopens without duplicating the clear bonus or losi
  for(let n=0;n<250&&a.state==='portal';n++)a.updatePortalFlight(.016);
  a.updateRouteTransition(1);
  assert.equal(a.state,'station');
- const [repair,expensive]=a.station.docks;
+ const repair=a.station.docks.find(d=>d.id==='repair');
+ const expensive=a.station.docks.find(d=>d.id==='item0');
+ const stock=Array.from(a.station.docks,d=>d.id);
  assert.match(a.dockStatus(expensive),/NEED 6/);
  a.interactStation(repair);
  assert.equal(a.shards,30);
@@ -192,19 +194,100 @@ test('a saved fork or market reopens without duplicating the clear bonus or losi
  assert.deepEqual({...a.station.pilot},pos);
  const sold=nearDock(a.station);
  assert.equal(a.dockStatus(sold),'SOLD');
+ assert.deepEqual(Array.from(a.station.docks,d=>d.id),stock);
  a.shards+=30;
  a.interactStation(sold);
  assert.equal(a.shards,40);
- a.cycleStation(-1);
- const [last,cycle]=a.station.docks;
- assert.equal(last.title,'Offer 5');
- assert.equal(stationDockAt(a.station,cycle),cycle);
- assert.equal(stationDockAt(a.station,last),last);
+ assert.ok(!a.station.canReroll);
  a.cycleStation(1);
- assert.equal(a.station.docks[0].used,true);
+ assert.deepEqual(Array.from(a.station.docks,d=>d.id),stock);
  leaveStation(a);a.roomTransition.callback();
  assert.equal(a.room,2);
  assert.equal(a.player.routeFork,undefined);
+});
+
+test('market rolls draw unique offers and avoid a fixed rotation even with a small catalog',()=>{
+ const {rollMarket}=arena();
+ const ids=Array.from({length:20},(_,i)=>'offer'+i);
+ const first=rollMarket(ids,[],()=>0);
+ const last=rollMarket(ids,[],()=>.999);
+ assert.deepEqual([...first],ids.slice(0,6));
+ assert.deepEqual([...last],ids.slice(-6).reverse());
+ for(let n=0;n<=ids.length;n++){
+  const catalog=ids.slice(0,n);
+  const next=rollMarket(catalog,first,()=>0);
+  assert.equal(next.length,Math.min(n,6));
+  assert.equal(new Set(next).size,next.length);
+  assert.ok(next.every(id=>catalog.includes(id)));
+  if(n>6)assert.ok(next.some(id=>!first.includes(id)));
+  if(n>12)assert.ok(next.every(id=>!first.includes(id)));
+  assert.deepEqual(catalog,ids.slice(0,n));
+ }
+});
+
+test('the center terminal, Q/R and new visits reroll while saves and reflow keep the selection',()=>{
+ const a=arena();
+ const catalog=Array.from({length:20},(_,i)=>({id:'item'+i,title:'Offer '+i,cost:10,buy:()=>{}}));
+ a.marketItems=()=>[...catalog,{id:'max',title:'Capped',rank:()=>2,maxRank:2,cost:30}];
+ a.shards=100;
+ const enter=()=>{
+  a.openRouteFork();
+  a.movement.course={gate:a.portals.find(g=>g.service==='shop')};
+  for(let i=0;i<250&&a.state==='portal';i++)a.updatePortalFlight(.016);
+  a.updateRouteTransition(.6);
+  assert.equal(a.state,'station');
+ };
+ const stock=()=>Array.from(a.station.items,it=>it.id);
+ const fresh=prior=>{
+  assert.equal(new Set(stock()).size,6);
+  assert.ok(stock().every(id=>id!=='max'&&!prior.includes(id)));
+ };
+ enter();
+ const first=stock();
+ const center=a.station.docks.find(d=>d.cycle);
+ assert.equal(center.title,'REROLL STOCK');
+ a.aimStation(center,null,true);
+ for(let i=0;i<120;i++)a.updateStation(.016);
+ a.aimStation(center,null,true);
+ fresh(first);
+ const rolled=stock();
+ layoutStation(a.station,540,420);
+ assert.deepEqual(stock(),rolled);
+ a.player=JSON.parse(a.saved);a.restoreRouteFork();
+ assert.deepEqual(stock(),rolled);
+ const bought=a.station.items[0];
+ a.aimStation(bought,null,true);
+ for(let i=0;i<120;i++)a.updateStation(.016);
+ a.interactStation(bought);
+ assert.equal(a.shards,90);
+ for(const step of [-1,1,-1,1]){
+  const previous=stock();
+  a.cycleStation(step);
+  fresh(previous);
+  assert.ok(!stock().includes(bought.id));
+  assert.equal(a.shards,90);
+ }
+ const final=stock();
+ leaveStation(a);a.roomTransition.callback();a.roomTransition=null;
+ a.room=4;
+ enter();
+ fresh(final);
+ assert.equal(a.shopVisits,2);
+ assert.equal(a.player.routeFork.purchased,undefined);
+});
+
+test('forge inventory still pages forward and backward without rerolling',()=>{
+ const a=arena();
+ a.forgeOptions=()=>Array.from({length:7},(_,i)=>({id:String(i),title:'Upgrade '+i,cost:15}));
+ a.player.routeFork={gates:[{service:'forge'}],choice:0};
+ a.restoreRouteFork();
+ a.cycleStation(-1);
+ const [last,cycle]=a.station.docks;
+ assert.equal(last.title,'Upgrade 6');
+ assert.equal(stationDockAt(a.station,cycle),cycle);
+ assert.equal(stationDockAt(a.station,last),last);
+ a.cycleStation(1);
+ assert.equal(a.station.docks[0].id,'0');
 });
 
 test('all six services need a nearby interaction and leave the pilot free to exit',()=>{
@@ -218,7 +301,7 @@ test('all six services need a nearby interaction and leave the pilot free to exi
   for(let i=0;i<250&&a.state==='portal';i++)a.updatePortalFlight(.016);
   a.updateRouteTransition(.6);
   assert.equal(a.state,'station');
-  const dock=a.station.docks[0];
+  const dock=service==='shop'?a.station.docks.find(d=>d.id==='repair'):a.station.docks[0];
   const arrival=[a.player.x,a.player.y];
   a.aimStation(dock,null,true);
   for(let i=0;i<120;i++)a.updateStation(.016);

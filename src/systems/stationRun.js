@@ -3,7 +3,7 @@
 function stationInventory(fork,service){
  switch(service){
   case 'shop':
-   return marketItems().map(item=>{
+   return marketItems(fork.purchased).map(item=>{
     const rank=item.rank?.()||0;
     const maxRank=typeof item.maxRank==='function'?item.maxRank():item.maxRank;
     return {...item,rank,maxRank,price:marketCost(item.cost,rank),use:item.buy,verb:'BUY',
@@ -39,12 +39,39 @@ function stationInventory(fork,service){
  }
 }
 
+// Draw without replacement. Keep the last six out when there are spare
+// alternatives. With a small catalog, forcing a full swap would alternate
+// between two fixed sets, so allow overlap but always bring in a new offer.
+function rollMarket(ids,previous=[],random=Math.random){
+ const fresh=ids.filter(id=>!previous.includes(id));
+ const pool=(fresh.length>6?fresh:ids).slice();
+ const stock=[];
+ while(stock.length<6&&pool.length){
+  stock.push(pool.splice(Math.floor(random()*pool.length),1)[0]);
+ }
+ if(fresh.length&&stock.every(id=>previous.includes(id))){
+  stock[Math.floor(random()*stock.length)]=fresh[Math.floor(random()*fresh.length)];
+ }
+ return stock;
+}
+
+function stockStation(s,fork,reroll=false){
+ s.items=stationInventory(fork,s.gate.service);
+ if(s.gate.service!=='shop')return;
+ const ids=s.items.filter(it=>!it.used&&!it.maxed&&(it.id!=='repair'||canBuyRepair())).map(it=>it.id);
+ // Persist IDs only. Rebuild prices, ranks and buy actions on resume.
+ if(reroll||!s.bay.stock)s.bay.stock=rollMarket(ids,s.bay.stock??player.lastMarketStock);
+ s.canReroll=ids.some(id=>!s.bay.stock.includes(id));
+ const catalog=new Map(s.items.map(it=>[it.id,it]));
+ s.items=s.bay.stock.map(id=>catalog.get(id)).filter(Boolean);
+}
+
 function visitRouteStop(fork){
  const gate=fork.gates[fork.choice];
  const bay=fork.bay??={u:.5,v:.698,page:0};
- const items=stationInventory(fork,gate.service);
- station={gate,bay,items,pilot:{r:player.r,speed:player.speed},
+ station={gate,bay,pilot:{r:player.r,speed:player.speed},
   exit:{exit:true,icon:'launch',color:'#79f5fc',opening:0},age:0,feedback:null,hover:null};
+ stockStation(station,fork);
  portals=[];selectedPortal=hoveredPortal=null;
  movement.clear(true);
  state='station';last=performance.now();
@@ -54,21 +81,25 @@ function visitRouteStop(fork){
 }
 
 function stationAnnouncement(){
- const {gate,docks,pageCount,bay}=station;
+ const {gate,docks,pageCount,bay,canReroll}=station;
  const names=docks.map(d=>d.title+(d.price?' '+d.price+' shards':'')).join(', ');
  c.setAttribute('aria-label',gate.label+'. Fly with WASD. Press E near a dock to interact. '+
-  (pageCount>1?'Q and R rotate stock. Bay '+(bay.page+1)+' of '+pageCount+'. ':'')+
+  (canReroll?'Q or R rerolls market stock for free. ':
+   pageCount>1?'Q and R rotate stock. Bay '+(bay.page+1)+' of '+pageCount+'. ':'')+
   names+'. Fly through the top portal to enter '+gate.destination+'.');
 }
 
 function cycleStation(step){
- if(station.pageCount<2||state!=='station')return;
- const {bay,pageCount}=station;
- bay.page=(bay.page+step+pageCount)%pageCount;
+ if(state!=='station')return;
+ const {bay,pageCount,canReroll}=station;
+ if(canReroll)stockStation(station,player.routeFork,true);
+ else if(pageCount>1)bay.page=(bay.page+step+pageCount)%pageCount;
+ else return;
  station.hover=station.confirm=station.feedback=null;
  movement.course=null;
  layoutStation(station,W,H);
  stationAnnouncement();sfx('ui');
+ if(canReroll)saveRunCheckpoint();
 }
 
 function dockStatus(dock){

@@ -23,7 +23,8 @@ export function layoutStation(s,w,h){
  Object.assign(s.exit,{x:w/2,y:h*.136,r:r*1.08});
  const count=s.docks.length;
  // Keep the hub clear for the carousel even on a short final page.
- const slots=s.pageCount>1&&count%2?count+1:count;
+ const center=s.canReroll||s.pageCount>1;
+ const slots=center&&count%2?count+1:count;
  for(const [i,d] of s.docks.entries()){
   const side=i%2===0?-1:1;
   let x=0,y=0;
@@ -38,9 +39,10 @@ export function layoutStation(s,w,h){
   }
   Object.assign(d,{x:w/2+span*x,y:h*(.435+y),r:slots===1?r*1.42:r});
  }
- if(s.pageCount>1){
+ if(center){
   s.docks.push({cycle:true,x:w/2,y:h*.435,r:r*1.14,
-   icon:'exchange',title:'ROTATE STOCK',desc:'Switch to the next set of terminals.'});
+   icon:'exchange',title:s.canReroll?'REROLL STOCK':'ROTATE STOCK',
+   desc:s.canReroll?'Roll new offers for free. Purchased items stay sold.':'Switch to the next set of terminals.'});
  }
 }
 
@@ -251,7 +253,8 @@ function terminal(g,d,s,focused,blocked,scale,t,drawIcon){
  if(!drawIcon(g,icon,0,-r*.18+shift,r*1.37))drawIcon(g,'star',0,-r*.18+shift,r*1.37);
  g.restore();
  const label=d.title.toUpperCase().replace(/^MARKET: /,'');
- const price=(blocked.startsWith('NEED ')?'':blocked)||(d.cycle?'BAY '+(s.bay.page+1)+' / '+s.pageCount:d.price?d.price+' SHARDS':d.verb);
+ const cycleLabel=s.canReroll?'FREE':'BAY '+(s.bay.page+1)+' / '+s.pageCount;
+ const price=(blocked.startsWith('NEED ')?'':blocked)||(d.cycle?cycleLabel:d.price?d.price+' SHARDS':d.verb);
  const max=Math.min(s.span*.286,280);
  const ly=y+r*1.26+scale*8;
  caption(g,label,x,ly,16*scale,focused?ink:'#eef7ff',max);
@@ -274,13 +277,15 @@ function guidance(g,s,w,h,scale,info,near,status){
  let text=info.claimed?'Fly through the exit to continue.':
   (info.touch?'Tap it again when close to interact.':'Press E to interact. Fly through the exit to continue.');
  if(s.pageCount>1&&!info.claimed)text=info.touch?'Tap again when close. Use the center to rotate stock.':'E  Interact     Q / R  Rotate stock     Fly through the exit to leave';
+ if(s.canReroll)text=info.touch?'Tap again when close. Use the center to reroll for free.':'E  Interact     Q / R  Reroll for free     Fly through the exit to leave';
  if(!s.items.length&&!info.claimed){title='NO OFFERS AVAILABLE';text='Fly through the exit to continue.';}
  if(active?.exit){title='EXIT    /    '+gate.destination;text=gate.desc;}
  else if(active&&!info.claimed){
   const rank=Number.isFinite(active.rank)&&Number.isFinite(active.maxRank)?'   ·   RANK '+active.rank+' / '+active.maxRank:'';
-  const action=active===s.confirm?'CONFIRM TRADE':active.cycle?'ROTATE':active.verb;
+  const action=active===s.confirm?'CONFIRM TRADE':active.cycle?(s.canReroll?'REROLL':'ROTATE'):active.verb;
   const cost=active.price?'  '+active.price+' SHARDS':'';
-  title=(status(active)||(near?key+'  '+action+cost:'APPROACH'))+'    /    '+active.title+rank;
+  const label=active.cycle&&s.canReroll&&near?'VOID MARKET':active.title;
+  title=(status(active)||(near?key+'  '+action+cost:'APPROACH'))+'    /    '+label+rank;
   text=active.desc||gate.benefit;
  }
  if(feedback)title=feedback.text;
