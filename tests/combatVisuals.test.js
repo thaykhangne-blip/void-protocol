@@ -11,7 +11,7 @@ import {voidWeapons} from '../src/data/voidWeapons.js';
 import {drawCrest,evolutionTier,paintEvolution} from '../src/systems/evolutionArt.js';
 import {SignatureFx} from '../src/systems/signatureFx.js';
 import {panGroup} from '../src/systems/sector.js';
-import {frameNumber,frames,coreFrames,effectFrames} from '../src/systems/pixelSprites.js';
+import {combatStrip,frameNumber,frames,coreFrames,effectFrames} from '../src/systems/pixelSprites.js';
 
 const shot={height:48},hit={height:80},body={height:48};
 const effects = new Map([['ember',{shot,hit,anchor:.825}]]);
@@ -804,7 +804,16 @@ test('Aether uses the core filmstrip for stasis, moving wells, Black Sun and imp
  assert.equal(paint(),undefined);
 });
 
-test('all core portraits and combat bodies keep the same hard pixel edges at every tier',()=>{
+test('combat uses the native core strip above the small sprite size, including on dense displays',()=>{
+ const art={body,preview:{height:128}};
+ assert.equal(combatStrip(undefined,80),null);
+ assert.equal(combatStrip(art,38),body);
+ assert.equal(combatStrip(art,48),body);
+ assert.equal(combatStrip(art,38*2),art.preview);
+ assert.equal(combatStrip(art,60),art.preview);
+});
+
+test('every core filters fine details during motion and reduction at every tier',()=>{
  const v=new CombatVisuals(null);
  const log=[];
  const g=new Proxy({
@@ -815,12 +824,17 @@ test('all core portraits and combat bodies keep the same hard pixel edges at eve
   const base={preview:{height:128}},advanced={preview:{height:128}};
   const media={art:new Map([[core.id,base]]),evolved:new Map([[core.id,advanced]])};
   for(let tier=0;tier<=4;tier++){
-   g.imageSmoothingEnabled=true;
-   paintEvolution(canvas,media,core.id,tier,1,false);
-   assert.deepEqual(log.pop(),[(tier>=3?advanced:base).preview,false]);
+   for(const width of [128,224]){
+    canvas.width=canvas.height=width;
+    paintEvolution(canvas,media,core.id,tier,1,false);
+    const smaller=width===128&&tier>0&&core.id!=='nova';
+    assert.deepEqual(log.pop(),[(tier>=3?advanced:base).preview,smaller]);
+   }
   }
-  g.imageSmoothingEnabled=true;
-  v.drawBody(g,body,core,14,false);
-  assert.deepEqual(log.pop(),[body,false]);
+  for(const strip of [body,advanced.preview]){
+   g.imageSmoothingEnabled=false;
+   v.drawBody(g,strip,core,14,false);
+   assert.deepEqual(log.pop(),[strip,true]);
+  }
  }
 });

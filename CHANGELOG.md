@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — 32-bit core artwork
+
+- All eight cores now share a finer pixel-art style in the loadout, evolution screen and arena. Crimson’s ruby and crescent have new beveled edges, and light moves across Prism’s four crystal faces.
+- Evolved cores and pilots on high-density displays keep the fine detail of the original 128×128 artwork. Core size and hitboxes are unchanged.
+
 ## v0.7.3 — 2026-12-29 — Four new titans and sharper cores
 
 - Face the Steel Basilisk and Cinder Seraph in Ashen Reach. Watch for a second venom burst from the serpent and six converging fire feathers from the angel.

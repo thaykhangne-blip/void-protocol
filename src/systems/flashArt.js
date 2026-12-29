@@ -1,14 +1,8 @@
+import {facet} from './gemArt.js';
+
 // Paint a complete turn into the selector and combat strips during preload.
 // The two banks of fins hinge around the coil, leaving the bolt upright.
 const turn=2*Math.PI;
-
-function face(g,color,x,y,...points){
- g.fillStyle=color;
- g.beginPath();
- g.moveTo(x,y);
- for(let i=0;i<points.length;i+=2)g.lineTo(points[i],points[i+1]);
- g.fill();
-}
 
 function spark(g,x,y,r){
  x=Math.round(x);y=Math.round(y);r=Math.round(r);
@@ -22,17 +16,19 @@ function spark(g,x,y,r){
 function fin(g,t,blue){
  const edge=blue?'#c6ffff':'#fff6aa',mid=blue?'#5bbaff':'#ffc428',shade=blue?'#364da1':'#bc5712';
  g.save();
- g.translate(24,-8);
+ // The second pair tilts outward. Inset its roots so the tips stay
+ // inside the 128px frame throughout the turn.
+ g.translate(blue?19:24,-8);
  g.rotate(-.09*Math.sin(t));
- face(g,'#150f2a',-6,-8, 12,-13, 35,-36, 30,-9, 19,0, 31,-3, 6,19, -4,16);
- face(g,shade,-3,-7, 13,-11, 33,-33, 28,-10, 14,1, 26,-1, 6,16, -2,11);
- face(g,mid,-3,-7, 13,-11, 33,-33, 23,-11, 4,3, 23,0, 5,10, -2,8);
- face(g,edge,-3,-7, 13,-11, 33,-33, 19,-12, 0,-2);
- face(g,'#fffef0',2,-6, 16,-11, 26,-23, 17,-9);
- face(g,'#371f39',6,0, 24,-13, 14,-2);
- face(g,edge,3,4, 24,-1, 6,7);
- face(g,'#fff8dc',6,19, 23,9, 8,23);
- face(g,shade,6,19, 8,23, 2,24);
+ facet(g,'#150f2a',-6,-8, 12,-13, 35,-36, 30,-9, 19,0, 31,-3, 6,19, -4,16);
+ facet(g,shade,-3,-7, 13,-11, 33,-33, 28,-10, 14,1, 26,-1, 6,16, -2,11);
+ facet(g,mid,-3,-7, 13,-11, 33,-33, 23,-11, 4,3, 23,0, 5,10, -2,8);
+ facet(g,edge,-3,-7, 13,-11, 33,-33, 19,-12, 0,-2);
+ facet(g,'#fffef0',2,-6, 16,-11, 26,-23, 17,-9);
+ facet(g,'#371f39',6,0, 24,-13, 14,-2);
+ facet(g,edge,3,4, 24,-1, 6,7);
+ facet(g,'#fff8dc',6,19, 23,9, 8,23);
+ facet(g,shade,6,19, 8,23, 2,24);
  g.restore();
 }
 
@@ -97,11 +93,11 @@ export function drawFlashFrame(g,t,evolved){
   g.restore();
  }
  // One thick, asymmetric cut with a beveled edge and a moving highlight.
- face(g,'#32172b',24,-57, 5,-9, 27,-9, -25,58, -8,10, -27,10);
- face(g,'#f58b12',22,-52, 2,-6, 23,-6, -22,53, -5,7, -23,7);
- face(g,'#ffda26',22,-52, -4,-3, 20,-5, -22,53, -2,4, -21,5);
- face(g,'#fff699',22,-52, -10,0, 16,-3, -22,53, 3,1, -21,5);
- face(g,'#fffef0',22,-52, -6,-1, 16,-3, -22,53, 6,0, -16,3);
+ facet(g,'#32172b',24,-57, 5,-9, 27,-9, -25,58, -8,10, -27,10);
+ facet(g,'#f58b12',22,-52, 2,-6, 23,-6, -22,53, -5,7, -23,7);
+ facet(g,'#ffda26',22,-52, -4,-3, 20,-5, -22,53, -2,4, -21,5);
+ facet(g,'#fff699',22,-52, -10,0, 16,-3, -22,53, 3,1, -21,5);
+ facet(g,'#fffef0',22,-52, -6,-1, 16,-3, -22,53, 6,0, -16,3);
  spark(g,-12*Math.sin(t),22*Math.sin(t),4+4*pulse);
  g.restore();
 }
