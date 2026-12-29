@@ -1,6 +1,6 @@
 // All animation runs on the combat clock. No new random samples, target
 // choices or projectile data are needed for the elemental colour and motion.
-import {coreFrames,drawFrame,frameNumber} from './pixelSprites.js?v=9';
+import {coreSpriteFrame,drawFrame} from './pixelSprites.js?v=15';
 const tau=2*Math.PI;
 const facets=[
  {id:'ember',name:'FIRE',shade:'#b42345',color:'#ff653d',lit:'#ffe394'},
@@ -215,7 +215,7 @@ export function drawPrismAllies(g,allies,p,art,v){
   v.glow(g,d.coreId,0,0,41,41,.38+(1-born)*.52);
   g.imageSmoothingEnabled=false;
   if(sprite){
-   const frame=frameNumber(t,16,v.reduced,coreFrames);
+   const frame=coreSpriteFrame(sprite,t,v.reduced);
    drawFrame(g,sprite,frame,-12,-12,24);
   }else{
    const pixels=marks[d.coreId];

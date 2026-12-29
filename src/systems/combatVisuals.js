@@ -1,6 +1,6 @@
-import {drawPrismShot,drawPrismImpact} from './prismFx.js';
+import {drawPrismShot,drawPrismImpact} from './prismFx.js?v=2';
 import {drawCrimsonBlade} from './crimsonFx.js?v=3';
-import {coreFrames, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=14';
+import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=15';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal, aiming=false){
@@ -303,7 +303,7 @@ export class CombatVisuals {
    ctx.rotate(angleFor(core.id,t)+.23*this.bank);
    radius*=1+.036*(strength-.5)+.095*energy;
   }
-  drawFrame(ctx,sprite,frameNumber(t,16,this.reduced,coreFrames),-radius,-radius,radius*2);
+  drawFrame(ctx,sprite,coreSpriteFrame(sprite,t,this.reduced),-radius,-radius,radius*2);
   ctx.restore();
  }
 

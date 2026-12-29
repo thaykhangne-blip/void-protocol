@@ -1,4 +1,5 @@
-import {drawEmberFrame,drawEmberShot,drawEmberHit} from './emberArt.js';
+import {drawEmberGem} from './emberGem.js';
+import {drawFlameFrame,drawEmberShot,drawEmberHit} from './emberArt.js?v=2';
 import {drawPrismFrame} from './prismArt.js?v=2';
 import {drawCrimsonFrame} from './crimsonArt.js?v=5';
 import {drawFlashFrame} from './flashArt.js?v=2';
@@ -64,6 +65,15 @@ function tile(image,i,columns=4){
 // These frames are made from the 128px jewel tiles. Keep the full detail in
 // the selector, and filter once for the much smaller rotating combat bodies.
 export const coreFrames=16;
+const emberFrames=32;
+
+// Keep the fast-moving rings smooth on the pilot, portrait and Prism mini.
+// Other cores retain their one-second, 16-frame animation.
+export function coreSpriteFrame(sheet,time,reduced){
+ const count=sheet.width/sheet.height||coreFrames;
+ return frameNumber(time,count===emberFrames?24:16,reduced,count);
+}
+
 export const effectFrames=12;
 
 function shine(g,x,y,color,length){
@@ -144,7 +154,7 @@ export function combatStrip(art,pixelDiameter){
 }
 
 export function buildCore(image,index,evolved=false){
- const painter=index===0?drawEmberFrame:index===2?drawFlashFrame:index===5?drawCrimsonFrame:index===4?drawPrismFrame:null;
+ const painter=index===0?drawEmberGem:index===2?drawFlashFrame:index===5?drawCrimsonFrame:index===4?drawPrismFrame:null;
  const base=painter||index===7?null:tile(image,index);
  let preview;
  if(index===7){
@@ -154,7 +164,7 @@ export function buildCore(image,index,evolved=false){
   preview=strip(128,(g,i,t)=>{
    if(painter)painter(g,t,evolved);
    else coreFrame(g,base,index,t);
-  },coreFrames);
+  },index===0?emberFrames:coreFrames);
  }
  // Always derive the smaller sprites directly from the finished RGBA
  // strip. An intermediate low-resolution copy would discard fine cuts.
@@ -163,7 +173,12 @@ export function buildCore(image,index,evolved=false){
  drawFrame(portrait.getContext('2d'),preview,0,0,0,portrait.width);
  const sprite=minify(portrait,40);
  const mini=!evolved&&index<4?minify(preview,24):null;
- return {sprite,portrait,body,preview,mini};
+ // E and Q emit individual flames, independent of the gem and its rings.
+ const flame=index===0&&!evolved?strip(64,(g,i,t)=>{
+  g.scale(.5,.5);
+  drawFlameFrame(g,t);
+ },coreFrames):null;
+ return {sprite,portrait,body,preview,mini,flame};
 }
 
 // Centers of the bright leading facets in the eight 80px projectile tiles.

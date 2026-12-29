@@ -1,3 +1,4 @@
+import {fireCinderBarrage,guideCinderFireball} from '../src/abilities/autoAttacks/cinder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cores} from '../src/data/cores.js';
@@ -52,5 +53,66 @@ test('manual Homing Guidance holds the aimed target, and leaves open shots on co
   if(i===0)continue;
   assert.equal(b.homingTargetLocked,true);
   assert.equal(b.homingTarget,i<=2?enemy:null);
+ }
+});
+
+
+test('Cinder Oath fires centered or paired shots at the selected target at every rank',()=>{
+ const boss={x:200,y:55,hp:500};
+ const enemy={x:390,y:120,hp:100};
+ for(const manual of [true,false])for(const homing of [0,1])for(let rank=1;rank<=5;rank++){
+  const bullets=[],player={x:12,y:55,damage:20,fireRate:1,shots:1,shotSpeed:400,homingProjectiles:homing};
+  const ctx={player,core:{id:'ember'},aim:manual?enemy:null,enemies:[enemy],blackHole:boss,
+   coreTargetRange:440,CORE_TARGET_RANGE:440,nearestTarget:()=>boss,bullets,addEnergy(){},sfx(){}};
+  ctx.getPrimaryAttackTarget=()=>getPrimaryAttackTarget(ctx);
+  player.voidWeaponOnPrimaryAttack=target=>fireCinderBarrage(bullets,player,target,rank,440);
+  executeAutoAttack(ctx);
+  const volley=bullets.filter(b=>b.fromVoidWeapon);
+  const focus=manual?enemy:boss;
+  assert.equal(volley.length,rank<3?1:2);
+  let offset=0;
+  for(const b of volley){
+   assert.equal(b.homingTarget,focus);
+   assert.ok(Math.abs((focus.x-b.x)*b.vy-(focus.y-b.y)*b.vx)<1e-7);
+   offset+=(b.y-player.y)*(focus.x-player.x)-(b.x-player.x)*(focus.y-player.y);
+   assert.equal(b.damage,player.damage*.42);
+   assert.equal(b.rangeLeft,880);
+  }
+  assert.ok(Math.abs(offset)<1e-8);
+  if(volley.length===2)assert.ok(Math.hypot(volley[0].x-volley[1].x,volley[0].y-volley[1].y)>20);
+ }
+});
+
+test('both Barrage fireballs converge on a moving target, even across a large final step',()=>{
+ for(const hz of [30,60,144]){
+  const target={x:250,y:10,hp:25},shots=[];
+  fireCinderBarrage(shots,{x:0,y:0,shotSpeed:890,damage:10},target,5,440);
+  for(let i=0;i<hz;i++){
+   if(i<hz*.3)target.y+=290/hz;
+   for(const shot of shots){
+    const travel=guideCinderFireball(shot,1/hz,[target],null);
+    assert.ok(travel>=0&&travel<=1/hz);
+    shot.x+=shot.vx*travel;shot.y+=shot.vy*travel;
+   }
+  }
+  for(const shot of shots)assert.ok(Math.hypot(target.x-shot.x,target.y-shot.y)<1e-7);
+ }
+});
+
+test('lost Barrage shots coast and never turn on a replacement enemy or boss',()=>{
+ for(const loss of ['dead','removed','inactive']){
+  const target={x:90,y:20,hp:10},next={...target,y:120},shots=[];
+  fireCinderBarrage(shots,{x:0,y:0,shotSpeed:400,damage:12},target,3,440);
+  if(loss==='dead')target.hp=0;
+  if(loss==='inactive')target.inactive=true;
+  for(const b of shots){
+   const vx=b.vx,vy=b.vy;
+   guideCinderFireball(b,.02,loss==='removed'?[next]:[target,next],null);
+   guideCinderFireball(b,.02,[next],next);
+   assert.equal(b.homingTarget,null);
+   assert.equal(b.coasting,true);
+   assert.ok(b.life<=.24);
+   assert.deepEqual([b.vx,b.vy],[vx,vy]);
+  }
  }
 });

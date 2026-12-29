@@ -26,23 +26,16 @@ function curl(g,color,x,y,...points){
  g.fill();
 }
 
-export function drawEmberFrame(g,t,evolved){
+export function drawFlameFrame(g,t){
  const sway=sin(t)*7,tip=cos(t)*6,breath=sin(2*t+.6);
  const left=sin(t+2)*5,right=cos(t*2+.4)*4;
  const edge=band(g,6,114,'#ff941c','#ff4522','#c11632','#901232');
  const scarlet=band(g,20,114,'#ffcf45','#ff7422','#ff3722','#ef2130','#ff8f36');
  const amber=band(g,42,111,'#fffbab','#ffab26','#ff640f','#ffbd24','#fff699');
  const honey=band(g,56,108,'#ffdd36','#fff995','#ffdb35','#fffeb7');
- wash(g,64,73,62,evolved?'#ff6e13de':'#ff5417a6','#ff3c132e');
+ wash(g,64,73,62,'#ff5417a6','#ff3c132e');
  wash(g,63+sway,41,39,'#ff63105e','#ff52011c');
 
- // A split, rising outer current for the evolved flame.
- if(evolved){
-  curl(g,edge,58,114, 17,107,8,69,28+left,48, 20,76,42,77,58,114);
-  curl(g,scarlet,40,101, 19,86,22,65,28+left,48, 8,76,30,100,40,101);
-  curl(g,edge,77,112, 121,80,88,61,102+right,32, 96,60,137,74,77,112);
-  curl(g,amber,93,101, 119,74,93,61,102+right,32, 92,73,132,71,93,101);
- }
  // The long tip folds over a pocket of dark sky. The two smaller tips
  // trail it at different phases, keeping a readable silhouette at 24 px.
  const x=56+sway,y=8+3*breath;
@@ -74,12 +67,7 @@ export function drawEmberFrame(g,t,evolved){
  curl(g,'#fffdeb',64,107, 43,101,66+sway,84,62+tip*.6,71+breath*3,
   80+sway,86,61,91,76,88, 79,96,74,104,64,107);
  curl(g,'#ffffff',47,94, 45,76,66+sway,71,62+tip,52+breath*4, 71+sway,73,47,76,47,94);
- if(evolved){
-  wash(g,66,76,45,'#fff29373','#ffc22d2b');
-  curl(g,'#fff9a6',56,82, 44,67,75+tip,52,73+sway,32, 82+tip,54,51,70,56,82);
-  curl(g,'#fffbc2',38,99, 16,80,34,66,28+left,48, 29,69,22,83,38,99);
- }
- for(let i=0;i<(evolved?17:10);i++){
+ for(let i=0;i<10;i++){
   const u=(t/tau+i*.38197)%1;
   const px=round(64+(i%2?-1:1)*(29+(i*13%17)-11*u)+sin(i*4+t)*5);
   const py=round(83-74*u+sin(i)*8);
