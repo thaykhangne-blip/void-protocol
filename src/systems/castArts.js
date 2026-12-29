@@ -1,3 +1,4 @@
+import {aetherTilt} from './aetherArt.js?v=8';
 import {shine,filament,plume,crystal,spectrum} from './elementFx.js';
 
 const {cos,sin,PI}=Math;
@@ -195,7 +196,7 @@ export function drawAccents(g,id,p,v,cinematic,e,q,scale,fireRadius){
    break;
   case 'nova':
    // Polar jets above and below the tilted accretion plane.
-   g.rotate(-.136);
+   g.rotate(aetherTilt);
    for(let i=0;i<2;i++){
     g.rotate(PI);
     const start=r*.36;

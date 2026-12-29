@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Aether’s circular shadow
+
+- Aether’s left edge now dips below the right. The two bright bends follow the circular shadow, and only the foreground band crosses the center. The evolutions, polar jets and Black Sun share the new angle.
+
 ## v0.7.3 — 2026-12-30 — Aether’s light arcs
 
 - The upper and lower arcs around Aether’s shadow now have matching curves and a more even glow across all four evolutions. The tilted disk still flows in front of the shadow.

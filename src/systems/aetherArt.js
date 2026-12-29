@@ -5,7 +5,11 @@ const clamp=x=>Math.min(1,Math.max(0,x));
 const bell=x=>Math.exp(-x*x);
 const critical=Math.sqrt(27);
 const diskHalfHeight=8;
-export const aetherTilt=.306,aetherRadius=18;
+const lowerLight=.83;
+// Offset from the critical curve to the visible inner edge of the disk.
+const shadowEdge=3;
+export const aetherTilt=-.306,aetherRadius=18;
+export const aetherShadowRadius=aetherRadius+shadowEdge;
 // Rotate screen coordinates back into the projected disk plane.
 const cos=Math.cos(-aetherTilt),sin=Math.sin(-aetherTilt);
 const steps=96,step=pi/steps;
@@ -53,8 +57,9 @@ const ramp=[
  [203,187,105],[229,216,136],[245,235,166],[255,248,202],
  [255,254,231],[255,255,250]
 ];
-function shade(data,i,flux,opacity){
- const value=clamp(1.07*flux/(.46+flux))*(ramp.length-1);
+const expose=flux=>clamp(1.07*flux/(.46+flux));
+function shade(data,i,brightness,opacity){
+ const value=brightness*(ramp.length-1);
  const index=Math.min(ramp.length-2,Math.floor(value)),f=value-index;
  const a=ramp[index],b=ramp[index+1];
  data[i]=a[0]+(b[0]-a[0])*f;
@@ -63,42 +68,45 @@ function shade(data,i,flux,opacity){
  data[i+3]=opacity*255;
 }
 
-// Light at the folds and in the fine foreground lanes is steady. Only
-// the projected gas texture moves through it.
-function diskLight(x,y,cx,cy,radius,edge){
- const side=Math.abs(x);
- const left=bell((x+radius+2)/5.8)*bell((y+4)/6);
- const right=bell((x-radius-1.8)/3.4)*bell((y-.5)/4.2);
- // Keep both rims on one circle. The front of the disk passes over
- // the lower arc at its ends, leaving a short dark interval.
- const rimFade=y<0?1:.9*clamp((y-diskHalfHeight)/5);
- const rim=rimFade*(1.08*bell((edge-4.65)/1.17)+.11*bell((edge-6.8)/3.1)
-  +.24*bell((edge-7.2)/.63)+.12*bell((edge-10.1)/.72));
-
- // Mask the far side so that only one band crosses the shadow.
+// The near side is the only light in front of the shadow.
+function nearDisk(x,y){
  const laneY=y+1.65*bell(x/24);
  const d=Math.hypot(x,laneY/.15);
  const lanes=.85+.09*Math.cos(d*1.14)+.12*Math.sin(d*.58);
+ const side=Math.abs(x);
  const visible=laneY>0?1:clamp((side-23)/12);
  const front=bell((d-38)/13)*lanes*visible*(.19-.0017*x);
  const streak=bell((laneY-4.55+x*x*.0012)/1.09)*bell(x/27);
  const dust=bell((d-53)/8)*(.105+.026*Math.sin(d*.75))*clamp((side-29)/20);
+ return front+.53*streak+dust;
+}
+
+// The lensed image, including the two hot folds, sits behind the shadow.
+function lensedLight(x,y,cx,cy,radius,edge){
+ const left=bell((x+radius+2)/5.8)*bell((y+4)/6);
+ const right=bell((x-radius-1.8)/3.4)*bell((y-.5)/4.2);
+ // Keep both rims on one circle. The front of the disk passes over
+ // the lower arc at its ends, leaving a short dark interval.
+ const rimFade=Math.max(clamp((5-y)/3),lowerLight*clamp((y-5)/4));
+ const rim=rimFade*(1.08*bell((edge-4.65)/1.17)+.11*bell((edge-6.8)/3.1)
+  +.24*bell((edge-7.2)/.63)+.12*bell((edge-10.1)/.72));
+
  const flare=(3.45*left+1.85*right)*(.02+.98*clamp((edge+.9)/4.2));
  const glint=(.19*bell((x+21)/11)*bell((y+3)/9)+.16*bell((x-21)/7)*bell((y-1)/6))*clamp((edge+3)/6);
 
  // Fine grains fade to either end of the disk. Keep their positions
  // fixed on the grid so orbiting matter never flickers at small sizes.
  const grain=Math.sin(cx*21.9+cy*73.15)*6197;
- const haze=(.052+.15*(grain-Math.floor(grain))**3)*bell((side-52)/10)*bell(y/6);
+ const haze=(.052+.15*(grain-Math.floor(grain))**3)*bell((Math.abs(x)-52)/10)*bell(y/6);
  // A short screen-aligned glint at the fainter, receding bend.
  const dx=cx-(radius+1.8)*cos-.5*sin,dy=cy+(radius+1.8)*sin-.5*cos;
  const spark=.76*bell(dx/.7)*bell(dy/5.3)+.52*bell(dx/8)*bell(dy/.65);
- return rim+front+.53*streak+dust+flare+glint+haze+spark;
+ return rim+flare+glint+haze+spark;
 }
 
 export function paintAetherStrip(g,frames,evolved){
  const sheet=g.createImageData(size*frames,size);
- const radius=evolved?20:aetherRadius,unit=critical/radius;
+ const radius=aetherRadius+(evolved?2:0),unit=critical/radius;
  const inclination=evolved ? .15 : .143,outer=55*unit-1;
  const phases=Array.from({length:frames},(_,i)=>{
   const t=2*pi*i/frames;
@@ -126,17 +134,28 @@ export function paintAetherStrip(g,frames,evolved){
    gas(light,crossings[1],azimuth+pi,x,outer,true);
   }
   const x=cx*cos-cy*sin,y=cx*sin+cy*cos;
+  // Apply coverage after exposure so even the hottest folds stop
+  // at the same radius. The transition spans a single source pixel.
+  const outside=clamp(edge-shadowEdge+.5);
+  const near=nearDisk(x,y);
+  const band=clamp((3.5-Math.abs(y-3.5))/1.5);
   const arc=clamp((edge-2.5)/2.1)*clamp((14-edge)/6);
   const front=(1-.84*bell(x/22)*clamp(y*.6))*clamp((diskHalfHeight-y)/3);
   const blend=clamp((Math.abs(y)-diskHalfHeight)/5);
-  const gasLight=.25*(front*(1-blend)+arc*blend*(y<0?1:.9));
-  const base=light[0]*gasLight+diskLight(x,y,cx,cy,radius,edge);
-  const opacity=Math.max(clamp(1.6-edge*.22),clamp(base*4.2))*clamp((64-Math.abs(x))/12);
+  const gasLight=.25*(front*(1-blend)+arc*blend*(y<0?1:lowerLight));
+  const back=lensedLight(x,y,cx,cy,radius,edge);
+  const base=light[0]*gasLight+near+back;
+  const opacity=outside<1?1:Math.max(clamp(1.6-edge*.22),clamp(base*4.2))*clamp((64-Math.abs(x))/12);
   if(opacity<.004)continue;
   let i=(row*sheet.width+col)*4;
   for(const p of phases){
    const texture=light[1]*p[0]+light[2]*p[1]+light[3]*p[2]+light[4]*p[3];
-   shade(sheet.data,i,base+texture*gasLight,opacity);
+   let brightness=expose(base+texture*gasLight);
+   if(outside<1){
+    const crossing=expose((near+(light[0]+texture)*.04)*band);
+    brightness=crossing+(brightness-crossing)*outside;
+   }
+   shade(sheet.data,i,brightness,opacity);
    i+=size*4;
   }
  }

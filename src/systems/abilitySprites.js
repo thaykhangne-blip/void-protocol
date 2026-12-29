@@ -1,12 +1,12 @@
 import {drawDaybreakCast,drawFinaleWings} from './auralisWings.js?v=7';
 import {drawDaybreakGuard} from './daybreakFx.js?v=7';
-import {drawIceField,frostRadius,drawFrostStorm,drawFreeze,drawBloom,drawAccents} from './castArts.js?v=2';
-import {aetherTilt,aetherRadius} from './aetherArt.js?v=7';
+import {drawIceField,frostRadius,drawFrostStorm,drawFreeze,drawBloom,drawAccents} from './castArts.js?v=3';
+import {aetherTilt,aetherRadius,aetherShadowRadius} from './aetherArt.js?v=8';
 import {drawEmberCast} from './emberFx.js';
-import {drawPrismCast} from './prismFx.js?v=12';
+import {drawPrismCast} from './prismFx.js?v=13';
 import {drawCrimsonCast} from './crimsonFx.js?v=3';
-import {coreSpriteFrame} from './pixelSprites.js?v=27';
-import {coreSlots} from './coreMedia.js?v=36';
+import {coreSpriteFrame} from './pixelSprites.js?v=28';
+import {coreSlots} from './coreMedia.js?v=37';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.
@@ -228,7 +228,10 @@ export function drawSunFace(g,s,fx,v){
  const r=sunSize(fx);
  if(s.lens){
   g.save();g.translate(fx.x,fx.y);
-  g.beginPath();g.arc(0,0,r+2,0,tau);g.clip();
+  // Cover the visible edge at the same scale as lensFrame, including
+  // two screen pixels of overlap so beams cannot peek through the rim.
+  const shadow=r*aetherShadowRadius/aetherRadius;
+  g.beginPath();g.arc(0,0,shadow+2,0,tau);g.clip();
   lensFrame(g,s.lens,r,v.reduced?0:v.time*1.2,1);
   g.restore();
  }

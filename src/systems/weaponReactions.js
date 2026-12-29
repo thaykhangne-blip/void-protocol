@@ -1,3 +1,4 @@
+import {aetherTilt} from './aetherArt.js?v=8';
 import {dawnBurst} from './luminousFeather.js?v=4';
 import {shine,filament,plume,crystal,spectrum} from './elementFx.js?v=2';
 
@@ -82,7 +83,7 @@ export function drawReaction(g,id,r,u,seed){
    dawnBurst(g,d,u);
    break;
   case 'nova':
-   g.rotate(-.136);
+   g.rotate(aetherTilt);
    for(let i=0;i<3;i++){
     const a=u*turn+i*turn/3;
     const ring=d*(.96-i*.18);

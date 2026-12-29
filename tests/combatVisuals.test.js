@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from '../src/systems/abilitySprites.js';
 import { cores } from '../src/data/cores.js';
+import {aetherShadowRadius} from '../src/systems/aetherArt.js';
 import { arenaCursor, CombatVisuals, maxImpacts, projectileCore } from '../src/systems/combatVisuals.js';
 
 import {voidWeapons} from '../src/data/voidWeapons.js';
@@ -844,11 +845,19 @@ test('Aether uses the core filmstrip for stasis, moving wells, Black Sun and imp
  const sun=paint();
  // The foreground shadow must sample the same frame as the disk behind it.
  assert.equal(sun[2],128*coreSpriteFrame(lens,v.time*1.2));
- ops.length=0;
- drawSunFace(g,sprites.get('nova'),field,v);
- assert.deepEqual(ops.find(([op])=>op==='drawImage'),sun);
+ function checkFace(frame){
+  ops.length=0;
+  drawSunFace(g,sprites.get('nova'),field,v);
+  assert.deepEqual(ops.find(([op])=>op==='drawImage'),frame);
+  const clipRadius=ops.find(([op])=>op==='arc')[3];
+  const shadow=frame.at(-1)*aetherShadowRadius/lens.height;
+  assert.ok(clipRadius>=shadow&&clipRadius<=shadow+2.01);
+ }
+ checkFace(sun);
  field.capturedEnemies.add('enemy');
- assert.ok(paint().at(-1)>sun.at(-1));
+ const larger=paint();
+ assert.ok(larger.at(-1)>sun.at(-1));
+ checkFace(larger);
  assert.deepEqual(paint(true),paint(true));
  Object.assign(field,{type:'aetherCollapse',ultimate:true,life:.77,max:.78});
  const initial=paint();
