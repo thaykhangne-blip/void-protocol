@@ -1,9 +1,9 @@
 import {drawAuralisCrest} from './auralisCore.js?v=5';
-import {aetherTilt} from './aetherArt.js?v=6';
+import {aetherTilt} from './aetherArt.js?v=7';
 import {drawEmberCrest} from './emberCrest.js';
 import {drawNatureCrest} from './natureArt.js?v=2';
 import {facet} from './gemArt.js';
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=26';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=27';
 
 const {sin,cos,PI}=Math;
 const tau=PI*2;
@@ -174,11 +174,13 @@ function aetherCrest(g,tier,t){
   const bright=side<0;
   g.save();g.scale(side,1);
   if(tier>=2){
-   const height=tier>=3?31:29;
+   const height=tier>=3?27:25;
    for(let i=0;i<4;i++){
     const h=height-i*1.35;
     g.beginPath();g.moveTo(0,-h);
-    g.bezierCurveTo(23,-h,18,-11,38,-7+i*.73);
+    g.bezierCurveTo(21,-h,17,-11,38,-7+i*.73);
+    g.moveTo(0,h);
+    g.bezierCurveTo(h*.48,h,h*.79,h*.73,h*.94,h*.34);
     g.strokeStyle=bright?'#eede8aaf':'#d7c7848c';
     g.lineWidth=i===1?1.3:.7;g.stroke();
    }

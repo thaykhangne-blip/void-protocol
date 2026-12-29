@@ -1,7 +1,7 @@
 import {paintSprite,spriteLost} from '../systems/spriteCache.js';
-import {paintEvolution} from '../systems/evolutionArt.js?v=24';
+import {paintEvolution} from '../systems/evolutionArt.js?v=25';
 import {COMPANION_BY_ID} from '../data/companions.js?v=2';
-import {coreSlots} from '../systems/coreMedia.js?v=35';
+import {coreSlots} from '../systems/coreMedia.js?v=36';
 import {newPerks} from '../data/perks.js?v=7';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
 

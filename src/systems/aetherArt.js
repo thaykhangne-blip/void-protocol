@@ -4,6 +4,7 @@ const size=128,pi=Math.PI;
 const clamp=x=>Math.min(1,Math.max(0,x));
 const bell=x=>Math.exp(-x*x);
 const critical=Math.sqrt(27);
+const diskHalfHeight=8;
 export const aetherTilt=.306,aetherRadius=18;
 // Rotate screen coordinates back into the projected disk plane.
 const cos=Math.cos(-aetherTilt),sin=Math.sin(-aetherTilt);
@@ -68,18 +69,22 @@ function diskLight(x,y,cx,cy,radius,edge){
  const side=Math.abs(x);
  const left=bell((x+radius+2)/5.8)*bell((y+4)/6);
  const right=bell((x-radius-1.8)/3.4)*bell((y-.5)/4.2);
- const lower=clamp((y-2)/10)*clamp((radius*1.2-side)/8);
- const rim=.082*bell(edge/.64)+lower*(.177+.11*Math.cos(edge*2.17))*bell((edge-2.6)/3.6);
+ // Keep both rims on one circle. The front of the disk passes over
+ // the lower arc at its ends, leaving a short dark interval.
+ const rimFade=y<0?1:.9*clamp((y-diskHalfHeight)/5);
+ const rim=rimFade*(1.08*bell((edge-4.65)/1.17)+.11*bell((edge-6.8)/3.1)
+  +.24*bell((edge-7.2)/.63)+.12*bell((edge-10.1)/.72));
 
  // Mask the far side so that only one band crosses the shadow.
- const d=Math.hypot(x,y/.15);
+ const laneY=y+1.65*bell(x/24);
+ const d=Math.hypot(x,laneY/.15);
  const lanes=.85+.09*Math.cos(d*1.14)+.12*Math.sin(d*.58);
- const visible=y>0?1:clamp((side-23)/12);
+ const visible=laneY>0?1:clamp((side-23)/12);
  const front=bell((d-38)/13)*lanes*visible*(.19-.0017*x);
- const streak=bell((y-4.6+x*x*.0012)/.72)*bell(x/29);
+ const streak=bell((laneY-4.55+x*x*.0012)/1.09)*bell(x/27);
  const dust=bell((d-53)/8)*(.105+.026*Math.sin(d*.75))*clamp((side-29)/20);
- const flare=(4.3*left+2.3*right)*(.03+.97*clamp((edge+1.5)/5));
- const glint=.21*bell((x+20)/12)*bell((y+3)/9)+.17*bell((x-20)/7)*bell((y-1)/6);
+ const flare=(3.45*left+1.85*right)*(.02+.98*clamp((edge+.9)/4.2));
+ const glint=(.19*bell((x+21)/11)*bell((y+3)/9)+.16*bell((x-21)/7)*bell((y-1)/6))*clamp((edge+3)/6);
 
  // Fine grains fade to either end of the disk. Keep their positions
  // fixed on the grid so orbiting matter never flickers at small sizes.
@@ -88,7 +93,7 @@ function diskLight(x,y,cx,cy,radius,edge){
  // A short screen-aligned glint at the fainter, receding bend.
  const dx=cx-(radius+1.8)*cos-.5*sin,dy=cy+(radius+1.8)*sin-.5*cos;
  const spark=.76*bell(dx/.7)*bell(dy/5.3)+.52*bell(dx/8)*bell(dy/.65);
- return rim+front+.27*streak+dust+flare+glint+haze+spark;
+ return rim+front+.53*streak+dust+flare+glint+haze+spark;
 }
 
 export function paintAetherStrip(g,frames,evolved){
@@ -110,15 +115,21 @@ export function paintAetherStrip(g,frames,evolved){
   for(let j=0;j<4;j++){
    const u=cx+((j&1)-.5)*.5,v=cy+((j>>1)-.5)*.5;
    const x=(u*cos-v*sin)*unit,y=(u*sin+v*cos)*unit;
-   const b=Math.sqrt(x*x+y*y),theta=Math.atan2(inclination*b,y);
+   const b=Math.sqrt(x*x+y*y);
+   // Project the returning image into the lower arc only. Leave the
+   // crossing in front of the shadow and the ends of the disk intact.
+   const below=y>diskHalfHeight*unit;
+   const theta=Math.atan2(inclination*b,below?-y:y);
    trace(crossings,b,theta);
-   const azimuth=Math.atan2(x*Math.sin(theta)/b,Math.cos(theta));
+   const azimuth=Math.atan2(x*Math.sin(theta)/b,Math.cos(theta))+(below?pi:0);
    gas(light,crossings[0],azimuth,x,outer,false);
    gas(light,crossings[1],azimuth+pi,x,outer,true);
   }
   const x=cx*cos-cy*sin,y=cx*sin+cy*cos;
-  const frontLight=1-.64*bell(x/20)*clamp(y*.6);
-  const gasLight=.25*frontLight;
+  const arc=clamp((edge-2.5)/2.1)*clamp((14-edge)/6);
+  const front=(1-.84*bell(x/22)*clamp(y*.6))*clamp((diskHalfHeight-y)/3);
+  const blend=clamp((Math.abs(y)-diskHalfHeight)/5);
+  const gasLight=.25*(front*(1-blend)+arc*blend*(y<0?1:.9));
   const base=light[0]*gasLight+diskLight(x,y,cx,cy,radius,edge);
   const opacity=Math.max(clamp(1.6-edge*.22),clamp(base*4.2))*clamp((64-Math.abs(x))/12);
   if(opacity<.004)continue;

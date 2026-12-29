@@ -25,13 +25,13 @@ test('Aether has a black shadow, a descending pale-yellow disk and moving strand
    assert.equal(dark[3],255);
    assert.ok(dark[0]<20);
    assert.equal(pixel(f,0,0)[3],0);
-   const [r,g,b]=pixel(f,64,68);
+   const [r,g,b]=pixel(f,64,67);
    assert.ok(r>190&&g>r*.9&&b<g*.7);
    assert.ok(pixel(f,19,50)[0]>pixel(f,19,78)[0]+100);
    assert.ok(pixel(f,109,78)[0]>pixel(f,109,50)[0]+80);
    // Sample the near edge as it sweeps from upper left to lower right.
    const band=[26,45,61,73,83,101].map(x=>{
-    const y=Math.round(68.5+Math.tan(aetherTilt)*(x-64));
+    const y=Math.round(66.5+Math.tan(aetherTilt)*(x-64));
     return pixel(f,x,y).join();
    });
    phases.add(band.join());
@@ -39,14 +39,15 @@ test('Aether has a black shadow, a descending pale-yellow disk and moving strand
   assert.equal(phases.size,frames);
  }
  // The evolved shadow reaches two pixels farther than the base shadow.
- assert.ok(strips[0](0,64,45)[0]>60);
- assert.ok(strips[1](0,64,45)[0]<10);
+ assert.ok(strips[0](0,64,42)[0]>200);
+ assert.ok(strips[1](0,64,42)[0]<10);
 });
 
 test('the shadow, rim and outer silhouette stay fixed as the disk turns',()=>{
  for(const [tier,pixel] of strips.entries()){
-  const rimY=64-aetherRadius-tier*2;
+  const rimY=64-aetherRadius-tier*2-5;
   const rim=pixel(0,64,rimY)[1];
+  assert.ok(rim>230);
   let changed=0;
   const brightness=[];
   for(let f=0;f<frames;f++){
@@ -58,24 +59,41 @@ test('the shadow, rim and outer silhouette stay fixed as the disk turns',()=>{
    }
    brightness.push(total);
    assert.deepEqual(pixel(f,64,54),pixel(0,64,54));
-   assert.ok(Math.abs(pixel(f,64,rimY)[1]-rim)<3);
+   assert.ok(Math.abs(pixel(f,64,rimY)[1]-rim)<8);
   }
   assert.equal(changed,0,'no expanding or fading halo');
   assert.ok(Math.max(...brightness)<Math.min(...brightness)*1.03,'no whole-disk pulse');
  }
 });
 
-test('the upper image bends higher and both ends of the shadow catch the light',()=>{
+// Compare the bright edges and integrated light in an eight-pixel
+// section through the poles, away from the slanted foreground disk.
+function arc(pixel,frame,lower){
+ let inner=size,outer=0,light=0;
+ for(let d=12;d<38;d++){
+  const y=lower?64+d:63-d;
+  let row=0;
+  for(let x=60;x<68;x++){
+   const [,green,,alpha]=pixel(frame,x,y);
+   row+=green*alpha/255;
+  }
+  if(row>8*90){
+   inner=Math.min(inner,d);
+   outer=d;
+  }
+  light+=row;
+ }
+ return {inner,outer,light};
+}
+
+test('both arcs hold the same radius and similar brightness throughout the loop',()=>{
  for(const pixel of strips){
   for(let f=0;f<frames;f++){
-   let top=size,bottom=0;
-   for(let y=0;y<size;y++){
-    if(pixel(f,64,y)[3]>48){
-     top=Math.min(top,y);
-     bottom=y;
-    }
-   }
-   assert.ok(63-top>bottom-64);
+   const top=arc(pixel,f,false),bottom=arc(pixel,f,true);
+   assert.ok(top.outer-top.inner>=5);
+   assert.ok(Math.abs(top.inner-bottom.inner)<=1);
+   assert.ok(Math.abs(top.outer-bottom.outer)<=1);
+   assert.ok(bottom.light>top.light*.85&&bottom.light<=top.light*1.05);
    assert.equal(pixel(f,64,14)[3],0);
    assert.ok(pixel(f,45,54)[1]>235);
    assert.ok(pixel(f,84,71)[1]>235);

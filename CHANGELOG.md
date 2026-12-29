@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Aether’s light arcs
+
+- The upper and lower arcs around Aether’s shadow now have matching curves and a more even glow across all four evolutions. The tilted disk still flows in front of the shadow.
+
 ## v0.7.3 — 2026-12-30 — Aether’s tilted disk
 
 - Aether’s pale yellow disk now sweeps diagonally across a black shadow. Fine strands curl around the edges, with bright highlights where the light bends. The four evolutions, gravity wells and Black Sun share the new angle and colors.

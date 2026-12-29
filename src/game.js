@@ -12,25 +12,25 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './systems/orbitalScenery.js?v=6';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=5';
-import {createIconSet} from './ui/icons.js?v=26';
+import {createIconSet} from './ui/icons.js?v=27';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=3';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=35';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=24';
-import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=21';
-import {drawPrismAllies} from './systems/prismFx.js?v=11';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=36';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=25';
+import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=22';
+import {drawPrismAllies} from './systems/prismFx.js?v=12';
 import {paintSprite,spriteLost} from './systems/spriteCache.js';
 import {buildFleetArt,flashHull,paleHull} from './systems/enemyArt.js?v=4';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.js';
 import {campaignTitan,advanceTitan} from './systems/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=1';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=29';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=28';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=30';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=29';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=26';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=27';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=5';
 import { worlds, tutorialWorld, terminus, restoreCampaign } from './data/worlds.js?v=5';
 import { cores, elements } from './data/cores.js?v=4';
@@ -133,6 +133,14 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-30",
+    "title": "Aether’s light arcs",
+    "changes": [
+      "The upper and lower arcs around Aether’s shadow now have matching curves and a more even glow across all four evolutions. The tilted disk still flows in front of the shadow."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-30",
     "title": "Aether’s tilted disk",
     "changes": [
       "Aether’s pale yellow disk now sweeps diagonally across a black shadow. Fine strands curl around the edges, with bright highlights where the light bends. The four evolutions, gravity wells and Black Sun share the new angle and colors."
@@ -215,17 +223,6 @@ const PATCH_NOTES = [
       "Watch portals grow into active rings in sequence. Reduced motion uses a short fade.",
       "Aether now evolves through layers of lensed light, orbital streams and a Black Sun aftershock. The same art appears on the level icons.",
       "Signature shards are hidden by default on every core. Enable **Signature Shard** in Settings to see the orbit. Equipment effects still apply."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Branching portals",
-    "changes": [
-      "Pick the next encounter after each Campaign room or Survival wave. Compare objectives and shard bonuses, make a station stop or take a Surge route for 25% faster enemy spawns.",
-      "Visit the Void Market, Repair Gate, Void Forge, Anomaly, Perk Exchange or Relic Lab. Before a Campaign boss, choose between shopping and repairs.",
-      "Dodge Starfall, hold a shrinking ring and face two-sided ambushes in Campaign. Survival adds Meteor Hunt and pauses the action between waves. Surviving enemies keep their wounds.",
-      "Portals open inside the arena after a clear. Fly close or hover to inspect a route. Use WASD, click, tap or drag to steer your core into the glowing ring."
     ]
   }
 ];
