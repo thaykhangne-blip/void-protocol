@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {advanceCrystalFlight} from '../src/abilities/auralisCrystal.js';
+import {advanceCrystalFlight,trackAuralisTarget} from '../src/abilities/auralisCrystal.js';
 
 const crystal=()=>({x:0,y:0,age:3,life:5,homing:true});
 const enemy=()=>({x:180,y:0,r:10,hp:100,id:'first'});
@@ -65,4 +65,31 @@ test('legacy saves use the last known coordinates when no velocity was recorded'
  const missing={...crystal(),targetId:'gone'};
  advanceCrystalFlight(missing,.1,[enemy()],null,noRetarget);
  assert.equal(missing.life,0);
+});
+
+test('a Dawn feather loses its lock permanently even if an enemy reuses the same ID',()=>{
+ const victim=enemy(),replacement={...victim,y:50};
+ const f={x:5,y:4,vx:150,vy:-30,life:4,targetRef:victim,targetId:victim.id,extraPierce:3};
+ assert.equal(trackAuralisTarget(f,.1,[victim],null),victim);
+ victim.hp=0;
+ assert.equal(trackAuralisTarget(f,.1,[replacement],enemy()),null);
+ assert.deepEqual([f.x,f.y,f.extraPierce],[20,1,3]);
+ const saved=JSON.parse(JSON.stringify(f));
+ assert.equal(trackAuralisTarget(saved,.3,[replacement],enemy()),null);
+ assert.equal(saved.life,0);
+ assert.equal(saved.targetRef,null);
+ assert.equal(saved.extraPierce,3);
+});
+
+test('legacy feather IDs resolve once and a missing target cannot be replaced by a singularity',()=>{
+ const original=enemy(),well=enemy();
+ const f={targetId:original.id,x:0,y:0,vx:180,vy:0,life:2};
+ assert.equal(trackAuralisTarget(f,.05,[original],well),original);
+ assert.equal(trackAuralisTarget(f,.05,[],well),null);
+ assert.ok(f.coasting);
+ assert.equal(f.x,9);
+ const missing={x:0,y:0,vx:0,vy:90,life:4};
+ assert.equal(trackAuralisTarget(missing,.1,[original],well),null);
+ assert.ok(missing.coasting);
+ assert.equal(missing.y,9);
 });

@@ -22,7 +22,7 @@ function reflowRoom(oldWidth,oldHeight){
  const activeMaze=roomType==='lockdown'?keyMaze:null;
  reflowArena(oldWidth,oldHeight,W,H,[
   [player,blackHole,defenseShip,cargoRoute?.from,cargoRoute?.to,portalTransition,
-   player?.roomEntry,player?.portalDeparture,player?.portalArrival,movement.touch,combatVisuals.ultimateCast],
+   player?.roomEntry,player?.portalDeparture,player?.portalArrival,movement.touch,movement.fire,combatVisuals.ultimateCast],
   escortRoute?.points,objectiveNodes,keyNodes,portals,enemies,environmentHazards,enemyShots,
   bullets,lasers,lightningArcs,skillMissiles,skillFx,signatures.pool,ultFx,featherTraps,elementalSummons,natureDrones,
   companionCombatState.projectiles,particles,damageTexts,dashTrails,xpDrops,stars

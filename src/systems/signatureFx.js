@@ -34,6 +34,7 @@ function ribbon(g,trail,b,camera,time,color,id){
   trail.data[k+1]=y;
   trail.data[k+2]=time;
  }
+ const opacity=g.globalAlpha;
  let px=b.x,py=b.y;
  for(let i=0;i<trail.used;i++){
   const k=(trail.head-i+10)%10*3;
@@ -41,7 +42,7 @@ function ribbon(g,trail,b,camera,time,color,id){
   if(age>=1)break;
   const tx=trail.data[k]-camera.x,ty=trail.data[k+1]-camera.y;
   const f=1-age;
-  g.globalAlpha=.65*f;
+  g.globalAlpha=opacity*.65*f;
   line(g,px,py,tx,ty,color,5*f);
   line(g,px,py,tx,ty,'#fff',1.4*f);
   if(i%2){
@@ -51,7 +52,7 @@ function ribbon(g,trail,b,camera,time,color,id){
   }
   px=tx;py=ty;
  }
- g.globalAlpha=1;
+ g.globalAlpha=opacity;
 }
 
 // Draw a moving front and a retreating tail between the actual damage positions.
@@ -308,6 +309,7 @@ export class SignatureFx{
   const {time,reduced}=this.visuals;
   const size=b.frostEmpowered?46:b.lightFeather?32:37;
   g.save();
+  if(b.coasting)g.globalAlpha*=Math.min(1,b.life*3);
   g.shadowBlur=0;
   if(!reduced){
    let trail=this.trails.get(b);

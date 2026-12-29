@@ -1,4 +1,4 @@
-import {coreFrames, drawFrame, frameNumber} from './pixelSprites.js?v=9';
+import {coreFrames, drawFrame, frameNumber} from './pixelSprites.js?v=11';
 
 const tau=Math.PI*2;
 const spectrum=['#ff678e','#ffb340','#fff697','#84ff9c','#79fbff','#6d8dff','#ca7aff','#ff90d7'];
@@ -47,22 +47,27 @@ export function drawCrest(g,id,tier,r,t){
  g.shadowBlur=0;
  g.scale(r/50,r/50);
  if(id==='nova'){
-  // Fine orbital segments replace the heavy blades around Aether. Keep
-  // the center clear so the bright disk reads at small combat sizes.
-  g.rotate(-.26+.04*Math.sin(t*1.4));
-  const rx=53+tier*1.5,ry=17+tier*2;
-  for(let i=0;i<tier*2;i++){
-   const a=phase+i*Math.PI/tier;
-   g.beginPath();
-   g.strokeStyle=i%2?'#fff4cacf':'#d7ac61cd';
-   g.lineWidth=1.25;
-   g.ellipse(0,0,rx,ry,0,a-.48,a-.08);
-   g.stroke();
-   g.save();
-   g.translate(rx*Math.cos(a),ry*Math.sin(a));
-   g.rotate(Math.PI*.5);
-   facet(g,4,1.65,0,colors[i%2],'#fffdf3');
-   g.restore();
+  // Each tier adds a pair of lensed streaks behind the photon ring.
+  // Stay clear of the shadow and keep the front of the disk unobstructed.
+  g.rotate(-.136);
+  for(let layer=0;layer<tier;layer++){
+   const radius=30+layer*3.2+(tier>=3?1.6:0);
+   const spin=phase*(layer%2?-1:1)/(1+layer*.24);
+   const sweep=.94-.12*layer;
+   for(let side=0;side<2;side++){
+    const a=spin+side*Math.PI+layer*1.8+1.5;
+    g.beginPath();
+    g.strokeStyle=side?'#fff4caaa':'#f7ca79b8';
+    g.lineWidth=1.1;
+    g.arc(0,0,radius,a-sweep,a);
+    g.stroke();
+    g.save();
+    g.rotate(a);
+    g.translate(radius,0);
+    g.rotate(Math.PI*.5);
+    facet(g,2.7,1.15,0,colors[side],'#fffdf3');
+    g.restore();
+   }
   }
   g.restore();
   return;
@@ -128,7 +133,7 @@ export function paintEvolution(canvas,media,id,tier,time,reduced){
  const art=(tier>=3&&media.evolved?.get(id))||media.art?.get(id);
  if(!art)return;
  const g=canvas.getContext('2d'),half=canvas.width*.5;
- const r=half*(tier ? .76-.012*tier : 1);
+ const r=id==='nova'?half:half*(tier ? .76-.012*tier : 1);
  g.clearRect(0,0,canvas.width,canvas.height);
  g.save();
  g.translate(half,half);

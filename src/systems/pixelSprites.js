@@ -1,7 +1,7 @@
 import {drawPrismFrame} from './prismArt.js';
 import {drawCrimsonFrame} from './crimsonArt.js?v=4';
 import {drawFlashFrame} from './flashArt.js';
-import {drawAetherFrame} from './aetherArt.js';
+import {paintAetherStrip} from './aetherArt.js?v=2';
 
 // Build small horizontal filmstrips once, while the loader is visible.
 // The game loop only selects source rectangles. Downsample small moving sprites during preload.
@@ -150,12 +150,18 @@ function minify(sheet,side){
 }
 
 export function buildCore(image,index,evolved=false){
- const painter=index===7?drawAetherFrame:index===2?drawFlashFrame:index===5?drawCrimsonFrame:index===4?drawPrismFrame:null;
- const base=painter?null:tile(image,index);
- const preview=strip(128,(g,i,t)=>{
-  if(painter)painter(g,t,evolved);
-  else coreFrame(g,base,index,t);
- },coreFrames);
+ const painter=index===2?drawFlashFrame:index===5?drawCrimsonFrame:index===4?drawPrismFrame:null;
+ const base=painter||index===7?null:tile(image,index);
+ let preview;
+ if(index===7){
+  preview=surface(128*coreFrames,128);
+  paintAetherStrip(preview.getContext('2d'),coreFrames,evolved);
+ }else{
+  preview=strip(128,(g,i,t)=>{
+   if(painter)painter(g,t,evolved);
+   else coreFrame(g,base,index,t);
+  },coreFrames);
+ }
  const body=minify(preview,48);
  const portrait=surface(128,128);
  drawFrame(portrait.getContext('2d'),preview,0,0,0,portrait.width);

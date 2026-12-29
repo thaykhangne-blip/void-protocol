@@ -86,6 +86,8 @@ Earn 10 points per second and chain kills within four seconds for up to double p
 - **Salvage Drop** awards 200 points, shards and energy, and pulls in loose XP.
 - **Frenzy** speeds up the horde and doubles kill points.
 
+Survival uses a slower XP curve. Level 2 takes 44 XP, and each level after 20 costs 60 XP more than the last. Evolution milestones stay at levels 5, 10, 15 and 20.
+
 Survival keeps a separate browser checkpoint, high score, longest time and five recent results. Pause and choose **Save & Leave** to switch modes. Death closes only the active Survival run.
 
 ## Sound
@@ -96,10 +98,11 @@ Open **Settings** from the main menu or pause menu to adjust music and sound eff
 
 ## Controls
 
-Move with **WASD** or drag on a touchscreen. Primary attacks fire automatically at targets in range.
+Move with **WASD** or drag on a touchscreen. In **Settings → Controls → Normal Attack**, choose **Auto** (default) to fire automatically at targets in range, or **LMB** to aim and fire with the left mouse button. You can switch while paused. This preference is saved in your browser.
 
 | Key | Action |
 | --- | --- |
+| Left mouse button | In LMB mode, click for one normal attack or hold to keep firing toward the cursor at your current attack speed. |
 | E | Use the core skill |
 | Q | Cast the ultimate at 100 energy |
 | Space | Dash in the current or last movement direction |

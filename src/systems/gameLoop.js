@@ -4,7 +4,7 @@
 
 function updateAetherBeamQueue(dt){
  if(state!=='playing'||core?.id!=='nova'||!player?.aetherBeamQueue?.length)return;
- const ray=nextAetherBeam(player,dt,combatVisuals.time,getPrimaryAttackTarget);
+ const ray=nextAetherBeam(player,dt,combatVisuals.time,getPrimaryAttackTarget,movement.fire?.held?movement.fire:null);
  if(!ray)return;
  const {x,y,ux,uy,length,damage}=ray;
  sfx('aether_beam');

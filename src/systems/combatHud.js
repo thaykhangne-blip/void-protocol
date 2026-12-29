@@ -113,7 +113,10 @@ function renderDrillHud(){
  const progress=drill.goal>1?'  '+drill.count+'/'+drill.goal:'';
  setHudText(hud.roomTitle,'TRAINING  '+step+' / '+drills.length);
  setHudText(hud.roomDetails,drill.title+progress);
- setHudText(hud.roomObjective,complete?'COMPLETE':key+(touch?drill.touch:drill.hint));
+ const hint=drill.id==='attack'&&saveData.attackMode==='lmb'
+  ?'LMB  ·  Click or hold to fire at the drones.'
+  :key+(touch?drill.touch:drill.hint);
+ setHudText(hud.roomObjective,complete?'COMPLETE':hint);
  hud.roomHud.classList.toggle('task-done',complete);
  renderTaskMeter(drill.index+drill.count/drill.goal,drills.length);
 }

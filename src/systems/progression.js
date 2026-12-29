@@ -137,7 +137,10 @@ function playCoreLevelUpEffect(){
 function gainXP(amount){
  xp+=amount;
  while(xp>=xpNext){
-  xp-=xpNext;level++;xpNext=xpRequired(level);levelUpsPending++;
+  xp-=xpNext;
+  level++;
+  xpNext=survival?survivalXPRequired(level):xpRequired(level);
+  levelUpsPending++;
   player.maxHp+=3;restoreHull(5);player.damage+=.35;
   if(!survival||level<=20)player.armor=(player.armor||0)+1;
   if([5,10,15,20].includes(level)){

@@ -495,7 +495,10 @@ function showFlightManual(returnState='paused'){
  const modal=$('modal');
  modal.className='modal manual-modal';
  const commands=[
-  ['speed','Move','WASD','Drag to steer. Your core fires automatically.'],
+  ['speed','Move','WASD','Drag to steer on touchscreens.'],
+  saveData.attackMode==='lmb'
+   ?['attack','Normal attack','LMB','Click to fire. Hold to keep firing toward the cursor.']
+   :['attack','Normal attack','Auto','Your core fires at targets in range. Switch to LMB in Settings to aim.'],
   ['rapid','Dash','Space','Surge in your last direction.'],
   ['fire','Core skill','E','Use your skill to build energy.'],
   ['sun','Ultimate','Q','Spend 100 energy.'],
@@ -553,6 +556,14 @@ function showSettings(returnState='paused'){
  <div class="setting-row"><div><b>SOUND EFFECTS</b></div><button class="btn" id="sfxToggle" aria-label="Sound effects" aria-pressed="${sfxEnabled}">${sfxEnabled?'ON':'OFF'}</button></div>
  <div class="setting-row"><div style="flex:1"><b>SFX VOLUME</b><input id="sfxVolume" aria-label="Sound effects volume" type="range" min="0" max="100" value="${Math.round(sfxVolume*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="sfxVolumeValue">${Math.round(sfxVolume*100)}%</b></div>
  </section><section><h3>CONTROLS</h3>
+ <div class="setting-row attack-setting">
+  <b id="attackModeLabel">NORMAL ATTACK</b>
+  <div class="attack-modes" role="group" aria-labelledby="attackModeLabel" aria-describedby="attackModeHint">
+   <button type="button" class="btn" id="attackAuto" aria-pressed="${saveData.attackMode!=='lmb'}">AUTO</button>
+   <button type="button" class="btn" id="attackLmb" aria-pressed="${saveData.attackMode==='lmb'}">LMB</button>
+  </div>
+  <span id="attackModeHint" aria-live="polite"></span>
+ </div>
  <div class="setting-row"><div><b>FLIGHT MANUAL</b><br><span>Keyboard, touch and radar</span></div><button class="btn" id="manualOpen">OPEN</button></div>
  <h3>ADVANCED</h3>
  <div class="setting-row"><div><b>DEVELOPER MODE</b><br><span>${developerMode?'All cores and companions unlocked until reload.':'Password required. Resets on reload.'}</span></div><button class="btn" id="developerModeToggle">${developerMode?'ON · DISABLE':'OFF · ENABLE'}</button></div>
@@ -563,6 +574,23 @@ function showSettings(returnState='paused'){
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><button class="btn" id="developerPasswordSubmit">UNLOCK DEVELOPER MODE</button><small id="developerPasswordError" role="status" style="color:#ff9b9b"></small></div>
  </div>
  </section></div>`;
+ function updateAttackMode(){
+  const manual=saveData.attackMode==='lmb';
+  $('attackAuto').setAttribute('aria-pressed',String(!manual));
+  $('attackLmb').setAttribute('aria-pressed',String(manual));
+  $('attackModeHint').textContent=manual?'Click or hold the left mouse button to fire toward the cursor.':'Fire automatically at targets in range.';
+ }
+ for(const [button,mode] of [['attackAuto','auto'],['attackLmb','lmb']]){
+  $(button).onclick=()=>{
+   if(saveData.attackMode===mode)return;
+   movement.clear();
+   saveData.attackMode=mode;
+   updateAttackMode();
+   persist();
+   sfx('ui');
+  };
+ }
+ updateAttackMode();
  function saveAudio(){
   persist();
   audio.activate();

@@ -131,3 +131,41 @@ test('training waits for each distinct action and acknowledges completion once',
   assert.equal(createDrill(index).count,0);
  }
 });
+
+test('LMB taps buffer one attack, holds track the cursor, and clears stop both',()=>{
+ const m=createMovement();
+ m.key('KeyW',true);
+ m.pressFire(4,10,20);
+ m.releaseFire(4);
+ m.releaseFire(4,true); // implicit lostpointercapture after pointerup
+ assert.deepEqual(m.takeAim(),{x:10,y:20});
+ assert.equal(m.takeAim(),null);
+ m.pressFire(4,120,40);
+ assert.deepEqual(m.takeAim(),{x:120,y:40});
+ m.aimAt(4,3,15);
+ m.aimAt(2,60,30);
+ assert.deepEqual(m.takeAim(),{x:3,y:15});
+ assert.equal(m.y,-1);
+ m.releaseFire(4);
+ assert.equal(m.takeAim(),null);
+ m.pressFire(3,15,15);
+ m.releaseFire(3,true);
+ assert.equal(m.takeAim(),null);
+ for(const release of [true,false]){
+  m.pressFire(4,10,20);
+  if(release)m.releaseFire(4);
+  m.clear(true);
+  assert.equal(m.takeAim(),null);
+ }
+});
+
+test('manually aimed Aether volleys follow a held cursor and still fire into open space',()=>{
+ const p={x:0,y:0,r:10,damage:25};
+ const aim={x:100,y:0};
+ fireNovaAutoAttack({player:p,aim},{target:null});
+ const first=nextAetherBeam(p,0,0,()=>null);
+ assert.ok(first.ux>.99);
+ const second=nextAetherBeam(p,.3,.3,()=>null,{x:0,y:200});
+ assert.ok(second.uy>.99);
+ assert.equal(p.aetherBeamQueue.length,0);
+});

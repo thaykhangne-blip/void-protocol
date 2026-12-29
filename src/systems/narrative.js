@@ -1,5 +1,5 @@
 /* Reusable cinematic and arcade-style dialogue player for campaign story scenes. */
-export function createNarrativeSystem({dialog,getProgress,saveProgress,getCoreId=()=>null,onStart=()=>{},onEnd=()=>{},onSound=()=>{},onType=()=>{}}){
+export function createNarrativeSystem({dialog,getProgress,saveProgress,getCoreId=()=>null,getCoreAvatar=()=>null,onStart=()=>{},onEnd=()=>{},onSound=()=>{},onType=()=>{}}){
  let session=null,typingTimer=null;
  function progress(){const value=getProgress?.()||{};if(!Array.isArray(value.seenScenes))value.seenScenes=[];if(!Array.isArray(value.recoveredFiles))value.recoveredFiles=[];return value;}
  function hasSeen(id){return progress().seenScenes.includes(id);}
@@ -72,9 +72,17 @@ export function createNarrativeSystem({dialog,getProgress,saveProgress,getCoreId
    const availableCores=['ember','frost','nova','remielle','elemental','flash','nature','vengeance'];
    const requestedCore=getCoreId?.();
    const coreId=availableCores.includes(requestedCore)?requestedCore:'ember';
-   const coreNames={ember:'Ember Core',frost:'Frost Core',nova:'Nova Core',remielle:'Auralis Core',elemental:'Elemental Core',flash:'Flash Core',nature:'Nature Core',vengeance:'Vengeance Core'};
+   const coreNames={ember:'Ember Core',frost:'Frost Core',nova:'Aether Core',remielle:'Auralis Core',elemental:'Elemental Core',flash:'Flash Core',nature:'Nature Core',vengeance:'Vengeance Core'};
    const avatar=el('div','dialogue-field-core-avatar');avatar.setAttribute('role','img');avatar.setAttribute('aria-label',coreNames[coreId]+' avatar');avatar.title=coreNames[coreId];
-   const orb=el('div','orb-render '+coreId);orb.append(el('i','orb-aura'),el('i','orb-wing wing-left'),el('i','orb-wing wing-right'),el('i','orb-core'),el('i','orb-orbit orbit-one'),el('i','orb-orbit orbit-two'),el('i','orb-spark spark-one'),el('i','orb-spark spark-two'));avatar.append(orb);
+   const strip=getCoreAvatar(coreId);
+   if(strip){
+    const portrait=el('canvas');
+    portrait.width=portrait.height=52;
+    portrait.getContext('2d').drawImage(strip,0,0,strip.height,strip.height,0,0,52,52);
+    avatar.append(portrait);
+   }else{
+    const orb=el('div','orb-render '+coreId);orb.append(el('i','orb-aura'),el('i','orb-wing wing-left'),el('i','orb-wing wing-right'),el('i','orb-core'),el('i','orb-orbit orbit-one'),el('i','orb-orbit orbit-two'),el('i','orb-spark spark-one'),el('i','orb-spark spark-two'));avatar.append(orb);
+   }
    const message=el('div','dialogue-field-message-row');message.append(avatar,text);copy.append(message);
   }else copy.append(text);
   const footer=el('div','dialogue-field-footer'),hint=el('span','dialogue-field-hint','ENTER / SPACE'),actions=el('div','dialogue-field-actions');
