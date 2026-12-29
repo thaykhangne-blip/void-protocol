@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { readPatchNotes } from '../scripts/patchNotes.js';
+
+const source = path => readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const notes = readPatchNotes(source('CHANGELOG.md'));
+const {version} = JSON.parse(source('package.json'));
+const menus = source('src/ui/menus.js');
+const input = source('src/systems/input.js');
+const runtime = source('src/systems/runtime.js');
+const code = [
+ menus.slice(menus.indexOf('function menuHeading'),menus.indexOf('function showModal')),
+ menus.slice(menus.indexOf('const menuIcons'),menus.indexOf('function showUnifiedCodex')),
+ input.slice(input.indexOf('function handleGameKey'),input.indexOf('function setupInputHandlers')),
+ runtime.slice(runtime.indexOf('function persist'),runtime.indexOf('function applyUiScale'))
+].join('\n');
+
+function page(saveData={},entries=notes){
+ const noop=()=>{},nodes={},writes=[];
+ let focused;
+ function $(id){
+  return nodes[id]??={
+   classList:{remove:noop,contains:()=>false},matches:()=>false,
+   focus(){focused=id;},click(){this.onclick();}
+  };
+ }
+ const env={$,saveData,worlds:[1,2,3,4],GAME_VERSION:version,PATCH_NOTES:entries,
+  SAVE_KEY:'test',coreMedia:{},icon:()=>'',clearToast:noop,showWorldSelect:noop,showCredits:noop,
+  startTraining:noop,clockText:String,survivalData:{checkpoint:{time:13}},
+  hud:{combatStatsPanel:{hidden:true}},localStorage:{setItem:(_,s)=>writes.push(JSON.parse(s))},
+  document:{querySelector:selector=>selector.includes('#patchNotesBack')?nodes.patchNotesBack:null}};
+ runInNewContext(code,env);
+ env.showMainMenu();
+ return {...env,writes,modal:$('modal'),state:()=>env.state,focused:()=>focused};
+}
+
+test('the shipped history matches the changelog, current beta and newest-first order',()=>{
+ assert.ok(notes.length>=2&&notes.length<=10);
+ assert.equal(notes[0].version,version);
+ assert.equal(new Set(notes.map(n=>[n.version,n.date,n.title].join('|'))).size,notes.length);
+ for(let i=1;i<notes.length;i++)assert.ok(notes[i].date<=notes[i-1].date);
+ const bundle=source('src/game.js');
+ assert.ok(bundle.includes('const PATCH_NOTES = '+JSON.stringify(notes,null,2)+';'));
+});
+
+test('the changelog reader handles same-day updates, Windows newlines and old archive headings',()=>{
+ const entries=Array.from({length:12},(_,i)=>'## v1.2.3 — 2026-10-03 — Update '+i+'\r\n\r\n- One\r\n- Two\r\n');
+ assert.equal(readPatchNotes(entries.join('\r\n')).length,10);
+ const result=readPatchNotes(entries[0]+'\r\n## Old archive\r\n- Old note');
+ assert.deepEqual(result,[{version:'1.2.3',date:'2026-10-03',title:'Update 0',changes:['One','Two']}]);
+ assert.throws(()=>readPatchNotes(entries[0].replace('10-03','02-31')),/date/);
+ assert.throws(()=>readPatchNotes(entries[0].replace('- One','One')),/bullet/);
+ assert.throws(()=>readPatchNotes('## Old archive'),/No dated/);
+});
+
+test('the menu opens the newest entry, preserves both checkpoints and returns focus on Esc',()=>{
+ const campaignCheckpoint={world:2,room:8,runState:{coreId:'ember'}};
+ const a=page({campaignCheckpoint,totalRuns:4,unlockedWorlds:3});
+ assert.match(a.modal.innerHTML,/id="resumeCampaign"/);
+ assert.match(a.modal.innerHTML,/id="openPatchNotes" data-unread/);
+ assert.equal(a.writes.length,0);
+ a.$('openPatchNotes').click();
+ assert.equal(a.state(),'patchNotes');
+ assert.equal(a.focused(),'patchNotesBack');
+ assert.equal(a.modal.scrollTop,0);
+ const html=a.modal.innerHTML;
+ assert.equal(html.match(/<details /g).length,notes.length);
+ assert.equal(html.match(/<details class="patch-entry" open>/g).length,1);
+ assert.ok(html.includes(notes[0].title));
+ assert.equal(html.match(/<summary tabindex="0">/g).length,notes.length);
+ assert.equal(a.writes.length,1);
+ assert.deepEqual(a.writes[0].campaignCheckpoint,campaignCheckpoint);
+ assert.deepEqual(a.survivalData.checkpoint,{time:13});
+ let prevented=false;
+ a.handleGameKey({code:'Escape',preventDefault(){prevented=true;}});
+ assert.ok(prevented);
+ assert.equal(a.state(),'start');
+ assert.equal(a.focused(),'openPatchNotes');
+ assert.doesNotMatch(a.modal.innerHTML,/data-unread/);
+ assert.match(a.modal.innerHTML,/RESUME RUN/);
+});
+
+test('read status survives reloading and a new entry on the same version restores the indicator',()=>{
+ const a=page();
+ assert.doesNotMatch(a.modal.innerHTML,/id="resumeCampaign"/);
+ a.$('openPatchNotes').click();
+ a.$('patchNotesBack').click();
+ assert.equal(a.focused(),'openPatchNotes');
+ const b=page(a.writes[0]);
+ assert.doesNotMatch(b.modal.innerHTML,/data-unread/);
+ b.$('openPatchNotes').click();
+ assert.equal(b.writes.length,0);
+ const next={...notes[0],title:'Balance & fixes',changes:['HP < 5','<img src=x>']};
+ const c=page(a.writes[0],[next,...notes]);
+ assert.match(c.modal.innerHTML,/data-unread/);
+ c.$('openPatchNotes').click();
+ assert.match(c.modal.innerHTML,/Balance &amp; fixes/);
+ assert.match(c.modal.innerHTML,/HP &lt; 5/);
+ assert.doesNotMatch(c.modal.innerHTML,/<img src=x>/);
+});
