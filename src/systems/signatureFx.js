@@ -1,8 +1,9 @@
-import {drawReaction} from './weaponReactions.js';
+import {gold,pearl} from './auralisLight.js';
+import {drawReaction} from './weaponReactions.js?v=2';
 import {drawWake,shine} from './elementFx.js';
 import {drawCrimsonBlade} from './crimsonFx.js?v=3';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
-import {drawFrame, frameNumber, effectFrames} from './pixelSprites.js?v=17';
+import {drawFrame, frameNumber, effectFrames} from './pixelSprites.js?v=18';
 
 const weapons=new Map(voidWeapons.filter(w=>w.signatureCoreId).map(w=>[w.signatureCoreId,w]));
 const spectrum=['#ff6075','#ffa53e','#fff988','#8aff8d','#54efff','#65a4ff','#b385ff','#ff87d4'];
@@ -45,9 +46,20 @@ function ribbon(g,trail,b,camera,time,color,id){
   const tx=trail.data[k]-camera.x,ty=trail.data[k+1]-camera.y;
   const f=1-age;
   g.globalAlpha=opacity*.65*f;
-  line(g,px,py,tx,ty,color,5*f);
-  line(g,px,py,tx,ty,'#fff',1.4*f);
-  if(i%2){
+  if(id==='remielle'){
+   line(g,px,py,tx,ty,color,3.4*f);
+   line(g,px,py,tx,ty,pearl,f);
+   // Place the stars on alternating sides of the recorded path.
+   if(i%3===1){
+    const a=Math.atan2(py-ty,px-tx)+(i%2?1:-1)*Math.PI/2;
+    const distance=4+age*8;
+    shine(g,tx+distance*Math.cos(a),ty+distance*Math.sin(a),2.8*f,gold);
+   }
+  }else{
+   line(g,px,py,tx,ty,color,5*f);
+   line(g,px,py,tx,ty,'#fff',1.4*f);
+  }
+  if(i%2&&id!=='remielle'){
    const flutter=Math.sin(23*time+i*4)*age*9;
    g.fillStyle=color;
    g.fillRect(tx+flutter,ty+(id==='ember'?-age*18:flutter),2,2);
@@ -226,12 +238,16 @@ function wake(g,id,color,r,minor,phase,time){
   }else if(id==='nature'&&i%3===1){
    g.fillStyle='#b4ff91';
    g.beginPath();g.ellipse(x,y,4*f,1.6*f,a+(i%2 ? .6 : -.6),0,tau);g.fill();
-  }else if((id==='frost'||id==='remielle')&&i%3===0){
-   const offset=id==='remielle'?4*Math.sin(i+time*3):0;
-   const len=f*(id==='frost'?3:2);
-   g.fillStyle=id==='frost'?'#d3fbff':'#fff0d5';
-   g.fillRect(x-len,y+offset,2*len+1,1);
-   g.fillRect(x,y+offset-len,1,2*len+1);
+  }else if(id==='remielle'){
+   g.lineWidth=f;
+   g.strokeStyle=gold;
+   g.beginPath();g.ellipse(0,0,r+4,minor+4,0,a-.11,a);g.stroke();
+   if(i%3===1)shine(g,x,y+3*Math.sin(time*3+i),3*f,pearl);
+  }else if(id==='frost'&&i%3===0){
+   const len=f*3;
+   g.fillStyle='#d3fbff';
+   g.fillRect(x-len,y,2*len+1,1);
+   g.fillRect(x,y-len,1,2*len+1);
   }
  }
 }
@@ -311,7 +327,7 @@ export class SignatureFx{
        id==='nature'&&b.voidWeaponSeed||id==='remielle'&&b.lightFeather||
        id==='vengeance'&&b.vengeanceBlade))return false;
   const {time,reduced}=this.visuals;
-  const size=b.frostEmpowered?46:b.lightFeather?32:37;
+  const size=b.frostEmpowered?46:b.lightFeather?43:37;
   g.save();
   if(b.coasting)g.globalAlpha*=Math.min(1,b.life*3);
   g.shadowBlur=0;
@@ -446,7 +462,7 @@ export class SignatureFx{
    g.fillStyle='#04040a';
    g.beginPath();g.arc(0,0,size*.183,0,tau);g.fill();
   }
-  g.imageSmoothingEnabled=!crystal;
+  g.imageSmoothingEnabled=!crystal&&id!=='remielle';
   if(!drawIcon(g,weapon.id,0,0,size)){
    // A failed atlas still leaves a distinct, core-colored glyph.
    g.textAlign='center';g.textBaseline='middle';

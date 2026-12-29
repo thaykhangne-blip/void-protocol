@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Auralis in white gold
+
+- Light Crystals now carry a rose gem and a crown of stars. Radiant Finale gives its five crystals wider wings and marks the edge of each moving wave with starlight.
+- Last Light, First Dawn launches curved pink feathers that leave a trail of stars and scatter into smaller feathers on impact. The same quill appears in the loadout and in orbit.
+- Bright white gold replaces the yellow accents on Auralis, Lumine, Daybreak Waltz and Radiant Finale.
+
 ## v0.7.3 — 2026-12-29 — Auralis celestial wings
 
 - Daybreak Waltz now lifts a pair of pink and ivory wings from the shield. A gold arc of stars follows the wings as they unfold.

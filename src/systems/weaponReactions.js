@@ -1,3 +1,4 @@
+import {dawnBurst} from './luminousFeather.js';
 import {shine,filament,plume,crystal,spectrum} from './elementFx.js';
 
 const {sin,cos,PI}=Math;
@@ -78,14 +79,7 @@ export function drawReaction(g,id,r,u,seed){
    }
    break;
   case 'remielle':
-   for(let i=0;i<2;i++){
-    g.scale(-1,1);
-    for(let j=0;j<4;j++){
-     const a=-1.13+.42*j+u*.53;
-     plume(g,d*.2,0,a,d*(1-j*.13),5*(1-u),j%2?'#ffd0ef':'#ffa4d2');
-    }
-   }
-   shine(g,0,-d*.3,d*.28,'#ffddad');
+   dawnBurst(g,d,u);
    break;
   case 'nova':
    g.rotate(-.136);

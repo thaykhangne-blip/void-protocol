@@ -1,5 +1,5 @@
 import {COMPANION_BY_ID} from '../data/companions.js?v=2';
-import {coreSlots} from '../systems/coreMedia.js?v=24';
+import {coreSlots} from '../systems/coreMedia.js?v=25';
 import {newPerks} from '../data/perks.js?v=5';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
 
@@ -129,7 +129,7 @@ export function createIconSet(media){
   const image=id==='prism-paradox'?media.prismCrystal:effect?.icon;
   if(image){
    // Reuse standalone art for both HTML cards and the in-game orbit.
-   const sheet=id==='prism-paradox'?'prism':'flame';
+   const sheet=id==='prism-paradox'?'prism':signatureCoreId==='remielle'?'feather':'flame';
    const markup='<span aria-hidden="true" class="pixel-icon pixel-'+sheet+'" style="background-image:url('+image.toDataURL()+');background-size:100% 100%"></span>';
    slots.set(id,{image,size:image.width,x:0,y:0,markup});
    continue;

@@ -1,4 +1,5 @@
-import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './auralisCore.js';
+import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './luminousFeather.js';
+import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './auralisCore.js?v=2';
 import {drawFrostFrame,drawFrostArrow,drawFrostHit} from './frostArt.js';
 import {drawEmberGem} from './emberGem.js';
 import {drawFlameFrame,drawEmberShot,drawEmberHit} from './emberArt.js?v=2';
@@ -177,7 +178,13 @@ function splitImpact(impact){
 }
 
 export function buildEffects(image,index,signature=false){
- if(index===0||index===1||(index===6&&!signature)){
+ if(index===6&&signature){
+  const shot=minify(strip(80,(g,i,t)=>drawFeatherShot(g,t),effectFrames),48);
+  const icon=surface(80,80);
+  drawFeatherIcon(icon.getContext('2d'));
+  return {shot,anchor:heads[index]/80,icon,pieces:strip(80,drawFeatherPiece,8)};
+ }
+ if(index===0||index===1||index===6){
   const paintShot=index===0?drawEmberShot:index===1?drawFrostArrow:drawLumineShot;
   const paintHit=index===0?drawEmberHit:index===1?drawFrostHit:drawLumineHit;
   const shot=minify(strip(80,(g,i,t)=>paintShot(g,t,signature),effectFrames),48);

@@ -1,9 +1,9 @@
-import {pinion} from './auralisCore.js';
+import {pink,gold,pearl} from './auralisLight.js';
+import {pinion} from './auralisCore.js?v=2';
 import {filament,shine,crystal} from './elementFx.js';
 
 const {cos,sin,PI}=Math;
 const turn=2*PI;
-const pink='#ff7cbd',gold='#ffd452',ivory='#fff6d0';
 const clamp=x=>Math.max(0,Math.min(1,x));
 
 // The rose arc is the full setting. Two gold inlays recede from its
@@ -20,7 +20,7 @@ export function drawDaybreakGuard(g,p,v){
   g.beginPath();g.arc(0,0,r,0,turn);
   filament(g,pink,1,'#ff9ecd96');
   g.beginPath();g.arc(0,0,r,PI*(.5-ratio),PI*(.5+ratio));
-  filament(g,gold,1.24,ivory);
+  filament(g,gold,1.24,pearl);
   for(let side=-1;side<=1;side+=2){
    const a=PI*(.5+side*ratio);
    shine(g,r*cos(a),r*sin(a),2.6,gold);
@@ -35,7 +35,7 @@ export function drawDaybreakGuard(g,p,v){
    const a=t*1.27+i*PI;
    const orbit=r+4;
    g.beginPath();g.arc(0,0,orbit,a-.87,a);
-   filament(g,pink,.9,'#ffd790');
+   filament(g,pink,.9,gold);
    for(let j=0;j<3;j++){
     const k=a-.17*j;
     pinion(g,orbit*cos(k),orbit*sin(k),k-1.38-j*.22,15-j*2+2*pulse,2.8-j*.42,1.3,j===0);
@@ -56,7 +56,7 @@ export function drawPrismFlight(g,fx,v){
  g.shadowBlur=0;
  g.globalAlpha*=Math.min(1,fade*2)*(v.reduced?.46:.9);
  g.beginPath();g.moveTo(0,0);g.lineTo(d,0);
- filament(g,pink,1.2,ivory);
+ filament(g,pink,1.2,pearl);
  if(!v.reduced){
   const u=1-fade*fade,x=d*u;
   const arc=Math.min(21,d*.11)*sin(PI*u);
