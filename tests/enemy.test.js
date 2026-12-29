@@ -75,12 +75,12 @@ test('the heavy bosses keep their campaign slots, telegraph the real muzzles and
 });
 
 test('each world enemy has its own animated strip and repeated hull flashes reuse the same mask',t=>{
- let allocations=0,draws=0;
+ let allocations=0,draws=0,latest;
  const g={save(){},translate(){},beginPath(){},rect(){},clip(){},scale(){},restore(){},
   fillRect(...args){assert.ok(args.every(Number.isFinite));draws++;},drawImage(){}};
  const previous=globalThis.document;
  t.after(()=>{if(previous)globalThis.document=previous;else delete globalThis.document;});
- globalThis.document={createElement:()=>{allocations++;return {getContext:()=>g};}};
+ globalThis.document={createElement:()=>{allocations++;return latest={getContext:()=>g};}};
  const pending=[];
  const fleet=buildFleetArt(worlds,work=>pending.push(work));
  const large=titans.filter(type=>type.span);
@@ -102,6 +102,7 @@ test('each world enemy has its own animated strip and repeated hull flashes reus
   const before=allocations;
   for(let i=0;i<12;i++)flashHull(g,strip,i,10,20,120,.4);
   assert.equal(allocations,before+1);
+  assert.equal(latest.width,strip.height,'only one frame is retained for hit flashes');
  }
  assert.ok(draws>1000);
 });

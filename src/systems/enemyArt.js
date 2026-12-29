@@ -1,3 +1,4 @@
+import {paintSprite} from './spriteCache.js';
 import {ink,joint,steel,edge,silver,white,poly,box,mirror,bolt,core} from './hullPixels.js';
 import {grandFrame} from './titans.js?v=3';
 import {grandHulls} from './titanArt.js';
@@ -31,8 +32,9 @@ function paintFrame(image,i,frames,paint){
 
 function sheet(side,frames,paint){
  const image=canvas(side*frames,side);
- for(let i=0;i<frames;i++)paintFrame(image,i,frames,paint);
- return image;
+ return paintSprite(image,()=>{
+  for(let i=0;i<frames;i++)paintFrame(image,i,frames,paint);
+ });
 }
 
 // Each world's armor has a different silhouette: vent blades, split ice
@@ -378,8 +380,10 @@ export function buildFleetArt(worlds,schedule){
   function next(){
    const [pattern,paint]=queue.shift();
    const strip=canvas(grandFrame*titanFrames,grandFrame);
-   strip.getContext('2d').drawImage(fleet[pattern],0,0);
    let i=1;
+   paintSprite(strip,()=>{
+    for(let frame=0;frame<i;frame++)paintFrame(strip,frame,titanFrames,paint);
+   });
    function bake(){
     paintFrame(strip,i++,titanFrames,paint);
     if(i<titanFrames)return schedule(bake);
@@ -417,17 +421,24 @@ export function paleHull(strip){
 const masks=new WeakMap();
 export function flashHull(ctx,image,frame,x,y,size,alpha){
  if(!alpha)return;
- let mask=masks.get(image);
- if(!mask){
-  mask=canvas(image.width,image.height);
-  const g=mask.getContext('2d');
-  g.drawImage(image,0,0);
-  g.globalCompositeOperation='source-in';
-  box(g,'#fff9dc',0,0,image.width,image.height);
-  masks.set(image,mask);
+ // A hit only needs the current pose, even for 20-frame titan sheets.
+ const side=image.height;
+ let entry=masks.get(image);
+ if(!entry){
+  const mask=canvas(side,side);
+  entry={mask,frame:-1};
+  mask.addEventListener?.('contextrestored',()=>{entry.frame=-1;});
+  masks.set(image,entry);
  }
- const side=mask.height;
+ if(entry.frame!==frame){
+  const g=entry.mask.getContext('2d');
+  g.globalCompositeOperation='copy';
+  g.drawImage(image,side*frame,0,side,side,0,0,side,side);
+  g.globalCompositeOperation='source-in';
+  box(g,'#fff9dc',0,0,side,side);
+  entry.frame=frame;
+ }
  ctx.save();ctx.globalAlpha*=alpha;
- ctx.drawImage(mask,side*frame,0,side,side,x,y,size,size);
+ ctx.drawImage(entry.mask,x,y,size,size);
  ctx.restore();
 }

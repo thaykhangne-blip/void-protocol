@@ -49,7 +49,7 @@ function getRenderSprite(key, width, height, drawSprite) {
  canvas.height=Math.max(1,Math.ceil(height));
  const spriteCtx=canvas.getContext('2d');
  if(!spriteCtx)return null;
- drawSprite(spriteCtx,canvas.width,canvas.height);
+ paintSprite(canvas,g=>drawSprite(g,canvas.width,canvas.height));
  renderSpriteCache.set(cacheKey,canvas);
  return canvas;
 }
@@ -621,6 +621,9 @@ function drawEnemyCreature(e,flash=0){
  const role=e.role||'chaser',worldIndex=Math.max(0,currentWorld);
  const strip=e.pale?paleHull(fleetArt[e.pattern]):e.titan?fleetArt[e.pattern]:e.isMiniBoss?coreMedia.bosses?.[e.art??worldIndex]:
   fleetArt.ships.get(e.type)||coreMedia.drones?.get(role);
+ if(spriteLost(strip)){
+  drawEnemyCreatureBody(e,ctx,false);return;
+ }
  if(strip){
   const size=e.span??Math.round(e.r*(e.titan?4.1:e.pattern?2.85:e.isMiniBoss?2.45:3.1));
   const x=Math.round(e.x-size/2),y=Math.round(e.y-size/2);

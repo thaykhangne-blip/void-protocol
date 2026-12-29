@@ -1,8 +1,8 @@
-import {drawAuralisCrest} from './auralisCore.js?v=4';
+import {drawAuralisCrest} from './auralisCore.js?v=5';
 import {drawEmberCrest} from './emberCrest.js';
 import {drawNatureCrest} from './natureArt.js?v=2';
 import {facet} from './gemArt.js';
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=23';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=24';
 
 const {sin,cos,PI}=Math;
 const tau=PI*2;
@@ -168,27 +168,8 @@ function crimsonCrest(g,tier,t){
 function aetherCrest(g,tier,t){
  g.rotate(-.136);
  g.lineCap='round';
- const phase=.5+.5*sin(t*1.9),alpha=g.globalAlpha;
- const radius=tier>=3?26:23;
- // The far side of the disk bends back down into the equatorial plane.
- // Layer a diffuse image, two narrow echoes and a hotter approaching edge.
- for(const side of [-1,1]){
-  g.save();g.scale(1,side);
-  for(let i=0;i<=tier;i++){
-   const r=radius+i*2.6;
-   // Echo the projected disk's pulse outward, with the lower image trailing.
-   const crest=cos(t*tau*.75-(side===-1?0:.95)-i*.32);
-   const rise=r*(side===-1?1.27:1.05)+2.2*crest;
-   g.globalAlpha=alpha*(.78+.22*crest);
-   g.beginPath();
-   g.moveTo(-r*1.86,0);
-   g.bezierCurveTo(-r*.91,-1,-r*.98,rise,0,rise);
-   g.bezierCurveTo(r*.94,rise,r*.91,0,r*1.86,0);
-   g.strokeStyle=i?'#fbad4524':'#ffb44732';g.lineWidth=i?3:7;g.stroke();
-   g.strokeStyle=i?'#ffce7560':'#fff2abdb';g.lineWidth=i ? .42 : 1;g.stroke();
-  }
-  g.restore();
- }
+ // The strip carries the outward-moving ring at every evolution.
+ // Leave the space above and below it clear as it fades.
  // Faster inner filaments and a wide, slower outer disk.
  for(let i=0;i<tier+1;i++){
   const r=51+tier*1.7-i*3.7;
@@ -227,7 +208,7 @@ function aetherCrest(g,tier,t){
   // Two caustics sweep around the horizon at different speeds.
   for(let i=0;i<2;i++){
    const a=t*(i ? .43 : .72)+PI*i;
-   const r=44+5*i+phase;
+   const r=44+5*i;
    arc(g,r,a,a+2.4,7,'#ffac3910');
    arc(g,r,a+.17,a+2.26,3,'#ffbf4820');
    arc(g,r,a+.35,a+2.23,1,'#ffc960c4');
@@ -248,7 +229,7 @@ function aetherCrest(g,tier,t){
     const width=[6,2,.62][j];
     g.strokeStyle=['#ffac372e','#ffcd638a','#fffad2'][j];
     g.beginPath();g.moveTo(0,22);
-    g.quadraticCurveTo(-2+phase*4,42,0,59+j*2);
+    g.quadraticCurveTo(2*sin(t*1.9),42,0,59+j*2);
     g.lineWidth=width;g.stroke();
    }
    for(let i=0;i<12;i++){

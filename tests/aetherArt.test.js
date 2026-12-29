@@ -37,25 +37,28 @@ test('Aether keeps an opaque shadow, a sloping gold ribbon and animated filament
  assert.ok(strips[1](0,64,42)[0]<40);
 });
 
-test('light sweeps over the upper arc first, then the lower arc, with a smooth loop',()=>{
- for(const [tier,pixel] of strips.entries()){
+test('a ring travels outward once above and below the disk, then fades before the reset',()=>{
+ for(const [tier,pixel] of strips.entries())for(const side of [-1,1]){
   const radius=tier?23:21;
-  function peak(side){
-   // Sample a patch above or below the shadow, clear of the equator.
+  let previous=0;
+  // The lower image is compressed. Sample successive bands outside the rim.
+  for(const distance of (side<0?[5,9,13,16]:[4,7,9,12])){
    const curve=Array.from({length:frames},(_,frame)=>{
     let brightness=0;
-    for(let x=59;x<=68;x++)for(let d=6;d<=15;d++){
-     const rgba=pixel(frame,x,64+side*(radius+d));
+    for(let x=61;x<=66;x++)for(let d=-1;d<=1;d++){
+     const rgba=pixel(frame,x,64+side*(radius+distance+d));
      brightness+=rgba[1]*rgba[3]/255;
     }
-    return brightness/100;
+    return brightness/18;
    });
-   const range=Math.max(...curve)-Math.min(...curve);
-   assert.ok(range>40);
-   assert.ok(curve.every((v,i)=>Math.abs(v-curve[(i+1)%frames])<range*.2));
-   return curve.indexOf(Math.max(...curve));
+   const peak=curve.indexOf(Math.max(...curve));
+   const range=curve[peak]-curve[0];
+   assert.ok(peak>previous&&range>50);
+   assert.ok(Math.abs(curve.at(-1)-curve[0])<range*.1);
+   // Each band lights only once. A contracting ring crosses it twice.
+   const lit=curve.map(v=>v>curve[0]+range*.5);
+   assert.equal(lit.filter((on,i)=>on&&!lit[i-1]).length,1);
+   previous=peak;
   }
-  const lag=(peak(1)-peak(-1)+frames)%frames;
-  assert.ok(lag>0&&lag<frames/3);
  }
 });
