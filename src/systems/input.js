@@ -170,6 +170,10 @@ function setupInputHandlers(){
   if(state==='portal'){
    hoveredPortal=portalAt(e);
    if(hoveredPortal)selectedPortal=hoveredPortal;
+  }else if(state==='playing'&&movement.fire?.held&&e.pointerType==='mouse'){
+   const {x,y}=point(e);
+   if(e.buttons&1)movement.aimAt(e.pointerId,x,y);
+   else movement.releaseFire(e.pointerId);
   }else if(state==='playing'&&movement.touch?.id===e.pointerId){
    const {x,y}=point(e);
    movement.touchAt(e.pointerId,x,y,player);
@@ -182,6 +186,11 @@ function setupInputHandlers(){
   if(state==='portal'){
    const target=portalAt(e);
    if(target)beginPortalTransition(target);
+  }else if(state==='playing'&&player&&saveData.attackMode==='lmb'&&e.pointerType==='mouse'
+    &&!ultimateCinematic&&!player.roomEntry&&trainingAction('attack')&&!blackSunActive()){
+   const {x,y}=point(e);
+   movement.pressFire(e.pointerId,x,y);
+   c.setPointerCapture(e.pointerId);
   }else if(state==='playing'&&player&&['touch','pen'].includes(e.pointerType)){
    const {x,y}=point(e);
    movement.touchAt(e.pointerId,x,y,player);
@@ -189,7 +198,10 @@ function setupInputHandlers(){
   }
  });
  for(const event of ['pointerup','pointercancel','lostpointercapture']){
-  c.addEventListener(event,e=>movement.releaseTouch(e.pointerId));
+  c.addEventListener(event,e=>{
+   movement.releaseTouch(e.pointerId);
+   movement.releaseFire(e.pointerId,event!=='pointerup');
+  });
  }
  window.addEventListener('keydown',handleGameKey);
  window.addEventListener('keyup',e=>movement.key(e.code,false));

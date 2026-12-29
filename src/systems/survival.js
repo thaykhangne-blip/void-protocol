@@ -8,6 +8,18 @@ export const clockText=seconds=>String(Math.floor(seconds/60)).padStart(2,'0')+'
 export const survivalScore=(run,seconds)=>Math.floor(seconds)*10+run.killScore+run.eventScore;
 export const eventNames={shop:'VOID MARKET',relay:'RESCUE BEACON',cache:'SALVAGE DROP',rush:'FRENZY'};
 
+// Cost to leave each level. The first upgrade takes four ordinary drops.
+// Once XP per kill stops growing, keep a steady increase for endless waves.
+const levelCosts=[
+ 44,80,104,132,164,
+ 198,234,272,312,354,
+ 398,444,492,542,594,
+ 648,704,762,822,884
+];
+export function survivalXPRequired(level){
+ return levelCosts[level-1]??levelCosts.at(-1)+(level-levelCosts.length)*60;
+}
+
 export function newSurvival(){
  return {wave:1,killScore:0,eventScore:0,combo:0,comboUntil:0,bestCombo:0,
   events:0,bosses:0,nextEvent:22,event:null,deck:['shop'],bossPending:false,notice:null};

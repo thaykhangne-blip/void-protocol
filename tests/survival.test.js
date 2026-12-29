@@ -239,3 +239,33 @@ test('all encounter markers draw finite coordinates with and without motion',()=
   assert.equal(operations.filter(([op])=>op==='save').length,operations.filter(([op])=>op==='restore').length);
  }
 });
+
+test('Survival has its own increasing curve through the last evolution and beyond',()=>{
+ let total=0;
+ for(let level=1;level<=100;level++){
+  const cost=rules.survivalXPRequired(level);
+  assert.ok(Number.isInteger(cost));
+  assert.ok(cost>(level===1?30:30+level*18+Math.max(0,level-4)*5));
+  assert.ok(rules.survivalXPRequired(level+1)>cost);
+  if(level>=20)assert.equal(rules.survivalXPRequired(level+1)-cost,60);
+  total+=cost;
+  if(level===1)assert.equal(total,44);
+  if(level===9)assert.equal(total,1540);
+  if(level===19)assert.equal(total,7300);
+ }
+});
+
+test('resuming an old Survival slot preserves XP progress and migrates only once',()=>{
+ const a=arena();
+ a.xp=42;
+ assert.ok(a.saveSurvival());
+ for(let i=0;i<2;i++){
+  a.startSurvival(true);
+  assert.equal(a.level,3);
+  assert.equal(a.xp,52);
+  assert.equal(a.xpNext,104);
+  assert.equal(a.levelUpsPending,0);
+  assert.ok(a.saveSurvival());
+ }
+ assert.equal(a.store.get('void_orb_save_v1'),'original campaign');
+});

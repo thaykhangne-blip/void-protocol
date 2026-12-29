@@ -720,3 +720,29 @@ test('Crimson lights the rim of both skills and the live guard with a reusable h
  drawBloodGuard(g,pilot,v,22);
  assert.ok(hasHalo());
 });
+
+test('manual play shows a crosshair only inside active combat',()=>{
+ assert.equal(arenaCursor('playing',false,true),'crosshair');
+ assert.equal(arenaCursor('portal',true,true),'pointer');
+ assert.equal(arenaCursor('paused',false,true),'auto');
+});
+
+test('impact recoil is local, short lived and absent under reduced motion',()=>{
+ const {v,g,ops}=combatFixture();
+ const enemy=Object.freeze({x:12,y:10,r:8});
+ let bodies=0;
+ const render=e=>{assert.equal(e,enemy);bodies++;};
+ g.globalAlpha=1;
+ v.contact(enemy,player,false,'#ffbe83');
+ v.drawContact(g,enemy,render);
+ assert.ok(ops.some(([op,x])=>op==='translate'&&x>0&&x<2));
+ assert.equal(ops.filter(([op])=>op==='fillRect').length,5);
+ ops.length=0;
+ v.advance(.15,player,false);
+ v.drawContact(g,enemy,render);
+ v.advance(.01,player,true);
+ v.contact(enemy,player,true,'#ffbe83');
+ v.drawContact(g,enemy,render);
+ assert.equal(bodies,3);
+ assert.deepEqual(ops,[]);
+});

@@ -9,7 +9,7 @@ export function movementKey(code){
 
 export function createMovement(){
  const held=new Set();
- const input={x:0,y:0,headingX:1,headingY:0,touch:null};
+ const input={x:0,y:0,headingX:1,headingY:0,touch:null,fire:null};
 
  function setDirection(x,y){
   const length=Math.hypot(x,y);
@@ -54,13 +54,41 @@ export function createMovement(){
   setDirection(0,0);
  }
 
+ // A tap during cooldown aims exactly one volley. Holding updates the
+ // direction of successive volleys without creating another fire timer.
+ function pressFire(id,x,y){
+  input.fire={id,x,y,held:true,pending:true};
+ }
+
+ function aimAt(id,x,y){
+  if(!input.fire?.held||input.fire.id!==id)return;
+  input.fire.x=x;
+  input.fire.y=y;
+ }
+
+ function releaseFire(id,cancel=false){
+  const fire=input.fire;
+  if(!fire?.held||fire.id!==id)return;
+  if(cancel||!fire.pending)input.fire=null;
+  else fire.held=false;
+ }
+
+ function takeAim(){
+  const fire=input.fire;
+  if(!fire)return null;
+  if(!fire.held)input.fire=null;
+  else fire.pending=false;
+  return {x:fire.x,y:fire.y};
+ }
+
  function clear(resetHeading=false){
   held.clear();
   input.touch=null;
+  input.fire=null;
   setDirection(0,0);
   if(resetHeading){input.headingX=1;input.headingY=0;}
  }
- return Object.assign(input,{key,touchAt:touch,updateTouch,releaseTouch,clear});
+ return Object.assign(input,{key,touchAt:touch,updateTouch,releaseTouch,pressFire,aimAt,releaseFire,takeAim,clear});
 }
 
 // Pick the closest gate in the requested half-plane, favoring the same row or column.

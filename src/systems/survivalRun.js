@@ -41,7 +41,10 @@ function startSurvival(resume=false){
  survival=arena?.run||newSurvival();
  currentWorld=3;
  start(resume);
- if(!arena)return;
+ if(!arena){
+  xpNext=survivalXPRequired(level);
+  return;
+ }
  core=cores.find(c=>c.id===survivalData.checkpoint.coreId);
  element=nativeElementForCore(core.id);
  // The saved player already has the loadout and temporary modifiers applied.
@@ -53,6 +56,12 @@ function startSurvival(resume=false){
   elementalSummons,skillMissiles,skillFx,ultFx,featherTraps,remielleFeathersSpawnedThisRoom,
   environmentHazards,hazardSpawnTimer,hazardHitCooldown,companionCombatState,roomCombatStats,
   ultimateCinematic}=arena);
+ // Carry the fraction earned on an older XP bar into the new table once.
+ const required=survivalXPRequired(level);
+ if(xpNext!==required){
+  xp=xpNext>0?Math.min(required-1,Math.round(xp*required/xpNext)):0;
+  xpNext=required;
+ }
  elementalSummons=activePrismSummons(elementalSummons,core.id,ultLevel);
  for(const e of enemies)for(const key of ['companionDeathMarkUntil','echoMarkUntil']){
   if(e[key])e[key]=performance.now()+Math.max(0,e[key]-arena.clock);

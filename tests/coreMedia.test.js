@@ -98,6 +98,8 @@ function setup(t){
    drawImage(image,x,y){if(image.src)draws[image.src].push([x,y]);},
    save(){},restore(){},beginPath(){},quadraticCurveTo(){},bezierCurveTo(){},moveTo(){},scale(){},lineTo(){},arc(){},translate(){},rect(){},clip(){},clearRect(){},
    globalAlpha:1,rotate(){},ellipse(){},fill(){},stroke(){},
+   createImageData(width,height){return {width,height,data:new Uint8ClampedArray(width*height*4)};},
+   putImageData(){},
    fillRect(){},createLinearGradient(){return {addColorStop(){}}},createRadialGradient(){return {addColorStop(){}}}
   })
  })});
@@ -164,7 +166,9 @@ test('a corrupt or stalled download only disables that asset',async t=>{
  assert.equal(corrupt.sounds,audio);
  mocks.image=src=>src==='art'?new Promise(()=>{}):Promise.resolve();
  const stalled=await preloadCoreMedia(urls,undefined,20);
- assert.deepEqual([...stalled.art.keys()],['flash','elemental','vengeance']);
+ assert.deepEqual([...stalled.art.keys()],['flash','elemental','vengeance','nova']);
+ assert.equal(stalled.art.get('nova').preview.width,128*16);
+ assert.equal(stalled.art.get('nova').body.width,48*16);
  assert.equal(stalled.art.get('flash').preview.width,128*16);
  assert.equal(stalled.art.get('vengeance').body.width,48*16);
  assert.equal(stalled.evolved.get('vengeance').preview.width,128*16);

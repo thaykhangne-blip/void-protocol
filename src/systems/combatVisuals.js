@@ -3,7 +3,8 @@ import {drawCrimsonBlade} from './crimsonFx.js?v=3';
 import {coreFrames, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=9';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
-export function arenaCursor(state, overPortal){
+export function arenaCursor(state, overPortal, aiming=false){
+ if(state==='playing'&&aiming)return 'crosshair';
  if(state==='playing'||state==='roomTransition'||state==='portalTransition')return 'none';
  if(state==='portal')return overPortal?'pointer':'crosshair';
  return 'auto';
@@ -94,6 +95,7 @@ export class CombatVisuals {
   this.count=this.serial=0;
   this.skillCast=this.ultimateCast=null;
   this.recent=new WeakMap();
+  this.contacts=new WeakMap();
  }
 
  advance(dt,player,reduced){
@@ -117,6 +119,55 @@ export class CombatVisuals {
     this.pool[this.count]=e;
    }
   }
+ }
+
+ // Keep recoil out of enemy coordinates, collision tests and checkpoints.
+ contact(target,source,critical,color){
+  if(this.reduced||!target||!source)return;
+  let hit=this.contacts.get(target);
+  if(hit&&this.time-hit.start<.12)return;
+  if(!hit){
+   hit={};
+   this.contacts.set(target,hit);
+  }
+  hit.start=this.time;
+  hit.angle=Math.atan2(target.y-source.y,target.x-source.x);
+  hit.critical=critical;
+  hit.color=color||'#ffe9b0';
+ }
+
+ drawContact(ctx,target,drawBody){
+  const hit=this.contacts.get(target);
+  if(!hit||this.reduced||this.time-hit.start>=.14){
+   drawBody?.(target);
+   return;
+  }
+  const u=(this.time-hit.start)/.14,fade=1-u;
+  ctx.save();
+  if(drawBody){
+   const recoil=(hit.critical?2:1.4)*fade*fade*((target.isMiniBoss||target.isBoss) ? .35 : 1);
+   ctx.translate(Math.cos(hit.angle)*recoil,Math.sin(hit.angle)*recoil);
+   drawBody(target);
+  }
+  ctx.translate(target.x,target.y);
+  ctx.rotate(hit.angle);
+  ctx.translate(-.72*(target.r||10),0);
+  ctx.shadowBlur=0;
+  const opacity=ctx.globalAlpha;
+  ctx.globalAlpha=opacity*fade*fade*.82;
+  ctx.fillStyle='#fffbe0';
+  ctx.fillRect(-1,-4,2,8);
+  ctx.fillRect(-4,-1,8,2);
+  const travel=3+(1-fade*fade)*(hit.critical?11:8);
+  for(let i=-1;i<=1;i++){
+   ctx.save();
+   ctx.rotate(i*.86);
+   ctx.globalAlpha=opacity*fade*.86;
+   ctx.fillStyle=i?hit.color:'#fffce8';
+   ctx.fillRect(-travel-(i?0:2),-.7,1+3*fade,1.4);
+   ctx.restore();
+  }
+  ctx.restore();
  }
 
  hit(id,target,critical,tag=''){
