@@ -810,6 +810,30 @@ test('Aether uses the core filmstrip for stasis, moving wells, Black Sun and imp
  assert.equal(paint(),undefined);
 });
 
+test('reduced motion freezes the animation but keeps four different crests on each core',()=>{
+ for(const {id} of cores){
+  const {g,ops}=combatFixture(true);
+  const canvas={width:128,height:128,getContext:()=>g};
+  const media={art:new Map([[id,{preview:{width:2048,height:128}}]])};
+  const poses=new Set();
+  const pose=(tier,time)=>{
+   ops.length=0;
+   paintEvolution(canvas,media,id,tier,time,true);
+   assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
+   // Ignore the sprite and its scale. A larger body alone is not a new crest.
+   return JSON.stringify(ops.filter(([op])=>['moveTo','lineTo','quadraticCurveTo','arc'].includes(op)));
+  };
+  assert.equal(pose(0,0),'[]');
+  for(let tier=1;tier<=4;tier++){
+   const still=pose(tier,0);
+   assert.notEqual(still,'[]',id);
+   assert.equal(pose(tier,1.4),still,id);
+   poses.add(still);
+  }
+  assert.equal(poses.size,4,id);
+ }
+});
+
 test('combat uses the native core strip above the small sprite size, including on dense displays',()=>{
  const art={body,preview:{height:128}};
  assert.equal(combatStrip(undefined,80),null);
@@ -833,7 +857,7 @@ test('every core filters fine details during motion and reduction at every tier'
    for(const width of [128,224]){
     canvas.width=canvas.height=width;
     paintEvolution(canvas,media,core.id,tier,1,false);
-    const smaller=width===128&&tier>0&&core.id!=='nova';
+    const smaller=width===128&&tier>0;
     assert.deepEqual(log.pop(),[(tier>=3?advanced:base).preview,smaller]);
    }
   }

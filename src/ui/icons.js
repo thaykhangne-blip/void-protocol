@@ -1,5 +1,5 @@
 import {COMPANION_BY_ID} from '../data/companions.js?v=2';
-import {coreSlots} from '../systems/coreMedia.js?v=27';
+import {coreSlots} from '../systems/coreMedia.js?v=30';
 import {newPerks} from '../data/perks.js?v=5';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
 
@@ -21,6 +21,9 @@ const icons=[
  'codex','settings','shop','credits','forge','exchange',
  'launch','skull','cube','wing','crown','magnet'
 ];
+// The equipment sheet keeps the original item order, except the old
+// Side Cannons cell belongs to Eventide Array. The last four are allies.
+const equipment=[...items.slice(0,7),'eventide-array',...items.slice(8,33),...icons.slice(0,4)];
 
 const glyphs=new Map(Object.entries({
  '⚔':'attack','◎':'target','ϟ':'lightning','⚡':'lightning','♥':'heart','⬡':'shield','⬢':'shield',
@@ -104,38 +107,55 @@ function echoIcon({image,x,y,size}){
 
 export function createIconSet(media){
  const slots=new Map();
- function register(name,sheet,image,index,columns,color){
+ function register(name,sheet,image,index,columns,color,rows=columns){
   const x=index%columns,y=Math.floor(index/columns),size=image.naturalWidth/columns;
-  const step=100/(columns-1);
+  const step=100/(columns-1),rowStep=100/(rows-1);
   const tint=color?'--signature-glow:'+color+'66;':'';
-  const markup='<span aria-hidden="true" class="pixel-icon pixel-'+sheet+'" style="'+tint+'background-position:'+x*step+'% '+y*step+'%"></span>';
+  const markup='<span aria-hidden="true" class="pixel-icon pixel-'+sheet+'" style="'+tint+'background-position:'+x*step+'% '+y*rowStep+'%"></span>';
   slots.set(name,{image,size,x:x*size,y:y*size,markup});
  }
  for(const [sheet,names] of [['items',items],['icons',icons]]){
   if(media[sheet])names.forEach((name,i)=>register(name,sheet,media[sheet],i,6));
  }
  const echo=slots.get('echo');
- if(echo?.image.ownerDocument){
+ if(!media.equipment&&echo?.image.ownerDocument){
   const image=echoIcon(echo);
   const markup='<span aria-hidden="true" class="pixel-icon pixel-icons pixel-echo" style="background-image:url('+image.toDataURL()+');background-size:100% 100%"></span>';
   slots.set('echo',{image,size:image.width,x:0,y:0,markup});
  }
- // Keep the item tiles as fallbacks. The unwarped signature art is shared
- // by the loadout, codex, rewards, orbiting weapon and core portrait.
- if(slots.has('void'))slots.set('eventide-array',slots.get('void'));
- for(const {id,signatureCoreId,color} of voidWeapons){
-  if(!signatureCoreId)continue;
-  const effect=media.signatures?.get(signatureCoreId);
-  const image=id==='prism-paradox'?media.prismCrystal:effect?.icon;
-  if(image){
-   // Reuse standalone art for both HTML cards and the in-game orbit.
-   const sheet=id==='prism-paradox'?'prism':signatureCoreId==='remielle'?'feather':'flame';
-   const markup='<span aria-hidden="true" class="pixel-icon pixel-'+sheet+'" style="background-image:url('+image.toDataURL()+');background-size:100% 100%"></span>';
-   slots.set(id,{image,size:image.width,x:0,y:0,markup});
-   continue;
+ // All surfaces share one equipment slot, with the legacy art still
+ // available if this optional sheet fails to load.
+ if(media.equipment){
+  const full=media.equipment;
+  // Filter once at load time for the 19–26 px satellites in combat.
+  const small=full.ownerDocument?.createElement('canvas');
+  if(small){
+   small.width=320;small.height=200;
+   const ctx=small.getContext('2d');
+   ctx.imageSmoothingQuality='high';
+   ctx.drawImage(full,0,0,small.width,small.height);
   }
-  const tile=effect?.emblem;
-  if(tile)register(id,'signatures',tile.image,tile.index,4,color);
+  equipment.forEach((name,i)=>{
+   register(name,'equipment',full,i,8,null,5);
+   if(small)slots.get(name).thumbnail=small;
+  });
+ }else{
+  // Preserve original generated icons and effects as offline fallbacks.
+  if(slots.has('void'))slots.set('eventide-array',slots.get('void'));
+  for(const {id,signatureCoreId,color} of voidWeapons){
+   if(!signatureCoreId)continue;
+   const effect=media.signatures?.get(signatureCoreId);
+   const image=id==='prism-paradox'?media.prismCrystal:effect?.icon;
+   if(image){
+    // Reuse standalone art for both HTML cards and the in-game orbit.
+    const sheet=id==='prism-paradox'?'prism':signatureCoreId==='remielle'?'feather':'flame';
+    const markup='<span aria-hidden="true" class="pixel-icon pixel-'+sheet+'" style="background-image:url('+image.toDataURL()+');background-size:100% 100%"></span>';
+    slots.set(id,{image,size:image.width,x:0,y:0,markup});
+    continue;
+   }
+   const tile=effect?.emblem;
+   if(tile)register(id,'signatures',tile.image,tile.index,4,color);
+  }
  }
  function icon(name,fallback='✦'){
   return slots.get(name)?.markup??fallback;
@@ -185,7 +205,9 @@ export function createIconSet(media){
  function drawIcon(ctx,name,x,y,size){
   const tile=slots.get(name);
   if(!tile)return false;
-  ctx.drawImage(tile.image,tile.x,tile.y,tile.size,tile.size,x-size/2,y-size/2,size,size);
+  const image=tile.thumbnail&&size<=40?tile.thumbnail:tile.image;
+  const scale=image===tile.image?1:.25;
+  ctx.drawImage(image,tile.x*scale,tile.y*scale,tile.size*scale,tile.size*scale,x-size/2,y-size/2,size,size);
   return true;
  }
  return {icon,itemIcon,perkIcon,abilityIcon,evolutionIcon,drawIcon};

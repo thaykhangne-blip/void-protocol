@@ -311,7 +311,13 @@ function frame(t){
   if(survival&&state==='playing'&&roomTime>=saveAt)saveSurvival();
   if(drill)tickTraining(dt);
  }
- if((state==='coreselect'||state==='evolution'||state==='cutscene')&&coreMedia.art){
+ if(state==='weapon-inventory'||state==='companion-inventory'){
+  const tick=reducedMotion.matches?0:Math.floor(t*.03);
+  if(portraitFrame!==tick&&!$('modal').classList.contains('browsing')){
+   paintEquipmentAura($('equipmentAura'),t*.001,reducedMotion.matches);
+   portraitFrame=tick;
+  }
+ }else if((state==='coreselect'||state==='evolution'||state==='cutscene')&&coreMedia.art){
   const tick=reducedMotion.matches?0:Math.floor(t*.03);
   if(portraitFrame!==tick||canvasDirty){
    if(state==='cutscene'){

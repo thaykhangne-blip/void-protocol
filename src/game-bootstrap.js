@@ -10,13 +10,13 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './systems/orbitalScenery.js?v=6';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=5';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js?v=3';
-import {createIconSet} from './ui/icons.js?v=18';
+import {createIconSet} from './ui/icons.js?v=19';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=3';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=5';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=29';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=17';
-import { SignatureFx } from './systems/signatureFx.js?v=15';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=30';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=18';
+import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=16';
 import {drawPrismAllies} from './systems/prismFx.js?v=7';
 import {buildFleetArt,flashHull,paleHull} from './systems/enemyArt.js?v=3';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.js';
@@ -26,7 +26,7 @@ import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.
 import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=23';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=20';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=21';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
 import { worlds, tutorialWorld, terminus, restoreCampaign } from './data/worlds.js?v=5';
 import { cores, elements } from './data/cores.js?v=4';
@@ -62,6 +62,7 @@ const coreMedia = await preloadCoreMedia({
  hazards: document.getElementById('hazardAtlas').href,
  drones: document.getElementById('droneAtlas').href,
  items: document.getElementById('itemAtlas').href,
+ equipment: document.getElementById('equipmentAtlas').href,
  icons: document.getElementById('iconAtlas').href,
  bosses: document.getElementById('bossAtlas').href,
  worlds: document.getElementById('worldAtlas').href,

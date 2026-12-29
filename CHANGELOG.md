@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Solar phoenix and equipment art
+
+- Ember grows twin flame blades at level 5 and phoenix wings at level 10. A molten center and sun crown appear at level 15. At level 20, a second fan of feathers, a blazing tail and orbiting sun fragments complete the phoenix.
+- Each core now has four distinct visual stages in the loadout and in combat. Crimson still changes with exclusive perks. Reduced motion keeps each silhouette visible.
+- All 33 Void Weapons and four companions have new pixel artwork. Preview their orbit trails and auras in the loadout.
+
 ## v0.7.3 — 2026-12-29 — Weapon and companion loadouts
 
 - Browse weapons and companions in the same orbital view as your core. Open the weapon grid to jump to any owned weapon and see its rarity, copies and refinement rank.

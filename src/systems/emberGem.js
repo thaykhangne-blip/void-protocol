@@ -56,6 +56,20 @@ function topaz(g,t,evolved){
  facet(g,'#ffffd250',x+7,-14,x+10,-14,x-2,2);
  halo(g,2+3*k,5,17,'#ff9415');
  if(evolved){
+  // A dark volcanic shell breaks along the bright seams of the furnace.
+  // The two orbit ribbons still pass in front of the molten center.
+  facet(g,'#851127',0,-34,23,-15,17,11,0,28,-19,10,-22,-13);
+  facet(g,'#ce2111',0,-33,17,-13,6,1,0,27,-18,6);
+  facet(g,'#ff6714',0,-28,11,-10,8,8,0,23,-13,9,-12,-8);
+  facet(g,'#fff190',0,-22,6,-3,10,-7,7,9,0,17,-8,8,-10,-5,-5,0);
+  facet(g,hot,0,-11,4,5,0,12,-5,5);
+  for(const side of [-1,1]){
+   g.save();g.scale(side,1);
+   facet(g,gold,4,-6,15,-15,21,-13,28,-16,21,-10,16,-12);
+   facet(g,hot,5,4,14,7,18,3,29,9,18,6,15,10);
+   facet(g,hot,7,10,12,18,9,24,8,18);
+   g.restore();
+  }
   facet(g,'#fff295',0,-height,-7,-33,0,-37,9,-32);
   facet(g,'#ffd347',-16,-22,-20,-2,-13,14,-23,-2);
   facet(g,'#ffe87a',15,-18,21,5,13,20,24,4);
