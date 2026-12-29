@@ -98,7 +98,13 @@ export function createMovement(){
 
 // Fly to a tapped point or steer manually. Only the luminous inner disk
 // can capture the pilot. Gate labels and the surrounding halo are inert.
-export function flyToPortal(player,input,gates,width,height,dt){
+export function flyToPortal(player,input,gates,width,height,dt,reduced=false){
+ for(const gate of gates){
+  if(gate.opening<1){
+   const age=reduced?Math.max(0,gate.opening):gate.opening;
+   gate.opening=Math.min(1,age+dt/(reduced ? .16 : .78));
+  }
+ }
  const course=input.course;
  const target=course?.gate||course;
  let dx=input.x,dy=input.y;
@@ -107,7 +113,8 @@ export function flyToPortal(player,input,gates,width,height,dt){
   dx=target.x-player.x;dy=target.y-player.y;
   const left=Math.hypot(dx,dy);
   distance=Math.min(distance,left);
-  if(left<=distance&&course.id==null)input.course=null;
+  if(left<=distance&&course.id==null&&(course.gate?.opening??1)>=1)input.course=null;
+  if(!left&&course.gate&&(course.gate.opening??1)>=1)return course.gate;
   if(left){dx/=left;dy/=left;}
  }
  if(!dx&&!dy)return null;
@@ -116,6 +123,6 @@ export function flyToPortal(player,input,gates,width,height,dt){
  player.x=Math.max(pad,Math.min(width-pad,player.x+dx*distance));
  player.y=Math.max(pad,Math.min(height-pad,player.y+dy*distance));
  // A course to a specific portal can cross a different gate on the way.
- return gates.find(g=>(!course?.gate||course.gate===g)&&
+ return gates.find(g=>(g.opening??1)>=1&&(!course?.gate||course.gate===g)&&
   Math.hypot(player.x-g.x,player.y-g.y)<=g.r*.86)||null;
 }

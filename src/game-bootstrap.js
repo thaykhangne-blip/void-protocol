@@ -9,13 +9,13 @@ import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './systems/orbitalScenery.js?v=6';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=5';
-import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=4';
-import {createIconSet} from './ui/icons.js?v=19';
+import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=5';
+import {createIconSet} from './ui/icons.js?v=20';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=3';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=5';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
 import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=30';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=18';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=19';
 import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=16';
 import {drawPrismAllies} from './systems/prismFx.js?v=7';
 import {buildFleetArt,flashHull,paleHull} from './systems/enemyArt.js?v=3';
@@ -27,7 +27,7 @@ import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=21';
-import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
+import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=5';
 import { worlds, tutorialWorld, terminus, restoreCampaign } from './data/worlds.js?v=5';
 import { cores, elements } from './data/cores.js?v=4';
 import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=6';
@@ -43,7 +43,8 @@ import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectil
 import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=7';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=3';
 import {routeChoices,routeTier,threatNames,campaignRules} from './systems/routes.js?v=1';
-import {layoutRoutes,drawRoutePortals,routeHit} from './systems/routeArt.js?v=2';
+import {layoutStation,drawStation,stationDockAt,nearDock} from './systems/stationArt.js?v=1';
+import {layoutRoutes,drawRoutePortals,routeHit} from './systems/routeArt.js?v=3';
 import {survivalKey,waveSeconds,shopSeconds,waveAt,clockText,survivalScore,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './systems/survival.js?v=8';
 import {drawSurvivalEvent,drawBossWarning} from './systems/survivalArt.js?v=4';
@@ -114,7 +115,8 @@ const audio=createGameAudio({
 const {sfx,playCoreSound}=audio;
 const movement=createMovement();
 const camera={x:0,y:0};
+let station=null;
 let selectedPortal=null,hoveredPortal=null;
-let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,shopStock=null,shopPurchased=[],ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
+let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
 // The module fragments below are concatenated here by the build script.

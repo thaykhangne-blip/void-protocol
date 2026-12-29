@@ -9,6 +9,7 @@ import {worlds} from '../src/data/worlds.js';
 import {fleetSlots,hostileLimit} from '../src/systems/sector.js';
 import {routeChoices} from '../src/systems/routes.js';
 import {createMovement,flyToPortal} from '../src/systems/controls.js';
+import {layoutStation,nearDock,stationDockAt} from '../src/systems/stationArt.js';
 import {layoutRoutes} from '../src/systems/routeArt.js';
 import {drawSurvivalEvent,drawBossWarning} from '../src/systems/survivalArt.js';
 
@@ -503,14 +504,16 @@ test('wave growth preserves missing HP and Rend when resuming a pre-DEF enemy',(
  }
 });
 
-test('a wave junction pauses, saves, and carries the same fleet into the chosen challenge once',()=>{
+for(const lane of [1,2])test('Survival freezes the fleet and marks through '+(lane===1?'a market visit':'a Surge portal'),()=>{
  const a=arena(),noop=()=>{};
  const source=module=>readFileSync(new URL('../src/systems/'+module+'.js',import.meta.url),'utf8');
  const campaign=source('campaign');
  Object.assign(a,{c:{getAttribute:noop,setAttribute:noop},routeChoices,layoutRoutes,
+  station:null,layoutStation,nearDock,stationDockAt,marketItems:()=>[{id:'test',title:'Test',cost:5,buy:noop}],
+  marketCost:n=>n,shopVisits:0,
   movement:createMovement(),flyToPortal,drill:null,roomType:'endless',roomObjective:{},roomTransition:null,portalTransition:null,
   reducedMotion:{matches:false},saveRunCheckpoint:()=>a.saveSurvival(),addShards:n=>a.shards+=n});
- runInNewContext([source('routeRun'),
+ runInNewContext([source('routeRun'),source('stationRun'),
   campaign.slice(campaign.indexOf('function finishPortalRoom('),campaign.indexOf('function finishPortalRoomNow(')),
   campaign.slice(campaign.indexOf('function beginPortalTransition('))].join('\n'),a);
  a.startSurvival();
@@ -529,14 +532,14 @@ test('a wave junction pauses, saves, and carries the same fleet into the chosen 
  assert.equal(a.roomTime,30);
  assert.equal(a.runState().wave,1);
  assert.equal(a.portals[1].service,'shop');
- const route=a.portals[2],balance=a.shards;
+ const route=a.portals[lane],balance=a.shards-(lane===1?5:0);
  now+=12000;
  a.saveSurvival();
  a.startSurvival(true);
  assert.equal(a.state,'portal');
- assert.equal(a.portals[2].mission,route.mission);
+ assert.equal(a.portals[lane].mission,route.mission);
  now+=9000;
- const dest=a.portals[2];
+ const dest=a.portals[lane];
  a.movement.course={gate:dest};
  a.updatePortalFlight(.016);
  assert.equal(a.state,'portal');
@@ -544,6 +547,25 @@ test('a wave junction pauses, saves, and carries the same fleet into the chosen 
  assert.equal(a.state,'portalTransition');
  assert.equal(a.roomTime,30);
  a.updateRouteTransition(1);
+ if(lane===1){
+  assert.equal(a.state,'station');
+  const market=a.station.docks[0];
+  a.aimStation(market,null,true);
+  for(let i=0;i<120;i++)a.updateStation(.016);
+  assert.equal(a.shards,balance+5);
+  a.interactStation(market);
+  assert.equal(a.shards,balance);
+  now+=6200;
+  a.startSurvival(true);
+  assert.equal(a.state,'station');
+  assert.equal(a.dockStatus(a.station.docks[0]),'SOLD');
+  now+=4700;
+  a.movement.course={gate:a.station.exit};
+  for(let i=0;i<250&&a.state==='station';i++)a.updateStation(.016);
+  assert.equal(a.roomTime,30);
+  assert.equal(a.state,'portalTransition');
+  a.updateRouteTransition(1);
+ }
  assert.equal(a.state,'playing');
  assert.equal(a.runState().wave,2);
  assert.equal(a.player.x,dest.x);

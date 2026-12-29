@@ -40,7 +40,6 @@ function restoreRouteFork(){
   else finishPortalRoom();
   return;
  }
- window.portalInteractionActive=false;
  state='portal';
  portals=fork.gates.map(gate=>({...gate,type:'route'}));
  fork.side??=player.y>=H/2?-1:1;
@@ -53,7 +52,7 @@ function restoreRouteFork(){
 }
 
 function updatePortalFlight(dt){
- const entered=flyToPortal(player,movement,portals,W,H,dt);
+ const entered=flyToPortal(player,movement,portals,W,H,dt,reducedMotion.matches);
  if(entered){beginPortalTransition(entered);return;}
  selectedPortal=movement.course?.gate||hoveredPortal||null;
  if(!selectedPortal){
@@ -69,51 +68,27 @@ function updateRouteTransition(dt){
  const tr=portalTransition;
  tr.elapsed+=dt;
  const t=Math.min(1,tr.elapsed/tr.travelDuration),ease=t*t*(3-2*t);
- player.x=tr.startX+(tr.route.x-tr.startX)*ease;
- player.y=tr.startY+(tr.route.y-tr.startY)*ease;
+ const pilot=tr.route.exit?station.pilot:player;
+ pilot.x=tr.startX+(tr.route.x-tr.startX)*ease;
+ pilot.y=tr.startY+(tr.route.y-tr.startY)*ease;
  if(tr.elapsed<tr.duration)return;
  portalTransition=null;
  if(drill){portals=[];finishTraining();return;}
  const fork=player.routeFork;
- fork.choice=tr.route.lane;
+ if(tr.route.exit)station=null;
+ else fork.choice=tr.route.lane;
  c.setAttribute('aria-label',arenaLabel);
  selectedPortal=hoveredPortal=null;
  portals=[];
  if(tr.route.service){
   if(tr.route.service==='shop')shopVisits++;
-  saveRunCheckpoint();
   visitRouteStop(fork);
+  saveRunCheckpoint();
  }else{
   finishPortalRoom();
   // Flight already faded to black. Start the next room without flashing
   // the empty sector between the portal and the room fade.
   if(roomTransition)roomTransition.elapsed=roomTransition.fadeOut;
- }
-}
-
-function visitRouteStop(fork){
- const gate=fork.gates[fork.choice];
- c.setAttribute('aria-label',arenaLabel);
- portals=[];state='shop';
- window.portalInteractionActive=true;
- switch(gate.service){
-  case 'shop':
-   shopStock=null;
-   shopPurchased=fork.purchased??=[];
-   showShop();return;
-  case 'forge':showVoidForge();return;
-  case 'upgrade':chooseUpgrade();return;
-  case 'exchange':{
-   const offer=createGeneralPerks().find(p=>perkAvailable(p)&&!build.includes(p.title));
-   if(offer){showPerkExchange(offer);return;}
-   showModal('PERK EXCHANGE','NO NEW PERKS','All available perks are owned.',
-    [{glyph:'→',title:'CONTINUE',action:finishPortalRoom}]);return;
-  }
-  case 'event':showAnomaly();return;
-  case 'heal':
-   showModal('REPAIR GATE','HULL REPAIR','Next sector · '+gate.destination,
-    [{glyph:'✚',color:gate.color,title:'REPAIR AND CONTINUE',desc:'Restore 40% of maximum hull.',
-     action:()=>{restoreHull(Math.ceil(player.maxHp*.4));finishPortalRoom();}}]);return;
  }
 }
 

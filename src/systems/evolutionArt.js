@@ -194,48 +194,98 @@ function auralisCrest(g,tier,t){
  }
 }
 
+// Continue the inclination and warm approaching limb of paintAetherStrip.
+// All light is behind the strip, keeping the shadow and front stream intact.
 function aetherCrest(g,tier,t){
- // Frame the black hole without painting through the shadow or photon ring.
- g.rotate(-.14);
+ g.rotate(-.136);
+ g.lineCap='round';
+ const phase=.5+.5*sin(t*1.9);
+ const radius=tier>=3?26:23;
+ // The far side of the disk bends back down into the equatorial plane.
+ // Layer a diffuse image, two narrow echoes and a hotter approaching edge.
+ for(const side of [-1,1]){
+  g.save();g.scale(1,side);
+  for(let i=0;i<=tier;i++){
+   const r=radius+i*2.6;
+   const rise=r*(side===-1?1.27:1.05);
+   g.beginPath();
+   g.moveTo(-r*1.86,0);
+   g.bezierCurveTo(-r*.91,-1,-r*.98,rise,0,rise);
+   g.bezierCurveTo(r*.94,rise,r*.91,0,r*1.86,0);
+   g.strokeStyle=i?'#fbad4524':'#ffb44732';g.lineWidth=i?3:7;g.stroke();
+   g.strokeStyle=i?'#ffce7560':'#fff2abdb';g.lineWidth=i ? .42 : 1;g.stroke();
+  }
+  g.restore();
+ }
+ // Faster inner filaments and a wide, slower outer disk.
+ for(let i=0;i<tier+1;i++){
+  const r=51+tier*1.7-i*3.7;
+  const a=t*(1.15+i*.26)+i*2.4;
+  g.save();g.scale(1,.152+i*.028);
+  arc(g,r,0,tau,7,'#ed99251c');
+  arc(g,r,0,tau,1.3,'#ffcd6496');
+  arc(g,r,a,a+1.95,3.2,'#ffe698ce');
+  arc(g,r-1,PI*.55,PI*1.35,2.5,'#fff6cacc');
+  g.restore();
+ }
  if(tier>=2){
-  for(let side=-1;side<=1;side+=2){
-   g.save();g.scale(1,side);
-   const tip=57+3*cos(t*3);
-   facet(g,'#e2913f9e',-14,-20,0,-tip,14,-20);
-   facet(g,gold,-6,-22,0,-tip,6,-22);
-   facet(g,white,-2,-21,0,-tip-1,2,-21);
-   for(let i=0;i<4;i++){
-    const u=(t*.88+i*.25)%1,x=sin(i*4+u*6)*(7+5*u);
-    const y=-23-31*u;
-    facet(g,i%2?gold:white,x,y,x-1.6,y+4,x+.5,y+7);
-   }
-   if(tier===4)shard(g,0,-39,23,7,-PI/2,'#a76c37',gold,white);
+  // An outer stream is still spiraling into the disk plane.
+  g.save();g.rotate(-.28);
+  g.scale(1,.34);
+  for(let i=0;i<2;i++){
+   const a=PI*i+t*.67;
+   arc(g,57,a,a+2.52,6,'#fbb44825');
+   arc(g,57,a+.25,a+2.4,2.8,'#ffcf77c5');
+   arc(g,56,a+1.62,a+2.33,2.1,'#fffbd4');
+  }
+  g.restore();
+  // Small incandescent knots shear into trails as they fall inward.
+  for(let i=0;i<18;i++){
+   const u=(t*.25+i*.618)%1;
+   const a=i*2.4+u*(2+u*3),r=57-28*u;
+   const power=sin(PI*u);
+   g.save();g.scale(1,.42+.19*sin(i*1.85));
+   g.globalAlpha*=power;
+   arc(g,r,a-.38,a,1.1,'#ffbf57b0');
+   arc(g,r,a-.075,a,1.75,'#fffad2');
    g.restore();
   }
  }
- const count=tier>=3?4:2;
- for(let i=0;i<count;i++){
-  g.save();g.rotate(t*.39+i*tau/count+PI/2);
-  const r=49+2*sin(t*2+i);
-  arc(g,r,-1.23,.28,7,'#e5a9502e');
-  arc(g,r,-1.16,-.09,2.4,'#f3c274c5');
-  arc(g,r-4,-.87,.21,1.2,'#ffefba91');
-  arc(g,r+4,-.74,-.12,1,'#ffe193aa');
-  g.fillStyle='#d3832b';g.beginPath();g.moveTo(r-22,-38);
-  g.quadraticCurveTo(r+12,-22,r+4,14);
-  g.quadraticCurveTo(r-2,-20,r-22,-38);g.fill();
-  arc(g,r+1,-.65,.14,3,gold);
-  arc(g,r,-.58,.18,1.6,white);
-  shard(g,r+1,-10,25,7,PI/2,'#985526',gold,white);
-  facet(g,'#4b281e',r+1,-6,r+4,0,r+1,6,r-3,0);
-  facet(g,white,r+1,-6,r+3,0,r+1,2);
-  g.restore();
+ if(tier>=3){
+  // Two caustics sweep around the horizon at different speeds.
+  for(let i=0;i<2;i++){
+   const a=t*(i ? .43 : .72)+PI*i;
+   const r=44+5*i+phase;
+   arc(g,r,a,a+2.4,7,'#ffac3910');
+   arc(g,r,a+.17,a+2.26,3,'#ffbf4820');
+   arc(g,r,a+.35,a+2.23,1,'#ffc960c4');
+   arc(g,r-.5,a+1,a+1.95,1.4,'#fff4c8');
+   arc(g,r+2,a+.42,a+1.73,.52,'#ffcf7b');
+  }
  }
  if(tier===4){
-  for(let i=0;i<8;i++){
-   g.save();g.rotate(i*PI/4-t*.48);
-   arc(g,61,-.38,-.12,1.4,'#ffeab8');
-   shard(g,53,0,12,5,0,'#b87248','#f8af56',white);
+  // An expanding aftershock and two collimated, tapering plasma plumes.
+  const age=(t*.58+.32)%1;
+  g.save();g.globalAlpha*=sin(age*PI);
+  arc(g,42+age*23,0,tau,3,'#fcb34838');
+  arc(g,42+age*23,0,tau,.7,'#ffde7bbf');
+  g.restore();
+  for(const side of [-1,1]){
+   g.save();g.scale(1,side);
+   for(let j=0;j<3;j++){
+    const width=[6,2,.62][j];
+    g.strokeStyle=['#ffac372e','#ffcd638a','#fffad2'][j];
+    g.beginPath();g.moveTo(0,22);
+    g.quadraticCurveTo(-2+phase*4,42,0,59+j*2);
+    g.lineWidth=width;g.stroke();
+   }
+   for(let i=0;i<12;i++){
+    const u=(i*.38+t*.53)%1;
+    const x=sin(i*1.7+u*5)*(2+u*6);
+    const y=26+u*37;
+    g.fillStyle=i%3?'#ffca63a1':'#fffed8';
+    g.fillRect(x,y,.74,1.2+u*2);
+   }
    g.restore();
   }
  }
@@ -262,7 +312,7 @@ const portraitScale={
  ember:[1,.94,.73,.73,.65],frost:[1,.82,.79,.77,.73],
  flash:[1,.76,.76,.76,.76],nature:[1,.76,.76,.75,.74],
  elemental:[1,.81,.78,.76,.73],vengeance:[1,.86,.84,.79,.66],
- remielle:[1,.87,.79,.75,.7],nova:[1,.81,.78,.78,.73]
+ remielle:[1,.87,.79,.75,.7],nova:[1,.86,.81,.78,.73]
 };
 
 export function paintEvolution(canvas,media,id,tier,time,reduced){

@@ -5,6 +5,7 @@ import {runInNewContext} from 'node:vm';
 import {worlds,terminus} from '../src/data/worlds.js';
 import {routeChoices,campaignRules,routeTier} from '../src/systems/routes.js';
 import {layoutRoutes,routeHit} from '../src/systems/routeArt.js';
+import {layoutStation,nearDock,stationDockAt} from '../src/systems/stationArt.js';
 import {createMovement,flyToPortal} from '../src/systems/controls.js';
 import {campaignTitan} from '../src/systems/titans.js';
 import {fleetSlots} from '../src/systems/sector.js';
@@ -99,22 +100,36 @@ function arena(){
   world:()=>worlds[0],hardModeActive:()=>false,addShards:n=>env.shards+=n,addEnergy:noop,
   companionCombatState:{},clearRoomProjectiles:noop,clearFlashRoomEffects:noop,
   clearNatureRoomEffects:noop,clearAuralisRoomEffects:noop,xpRequired:()=>50,corporateMemos:[],
-  rand:(a,b)=>(a+b)/2,dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),forgeOptions:()=>[{}],
-  showModal:noop,showVoidForge:noop,chooseUpgrade:noop,showAnomaly:noop,createGeneralPerks:()=>[],
-  showShop:()=>env.storeOpen=true,saveRunCheckpoint:()=>env.saved=JSON.stringify(env.player)
+  rand:(a,b)=>(a+b)/2,dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),
+  station:null,layoutStation,nearDock,stationDockAt,energy:0,
+  canBuyRepair:()=>env.player.hp<env.player.maxHp,
+  restoreHull:n=>env.player.hp=Math.min(env.player.hp+n,env.player.maxHp),
+  marketItems:()=>[{id:'repair',title:'Hull',cost:20,buy:()=>env.restoreHull(20)},
+   ...Array.from({length:6},(_,i)=>({id:'item'+i,title:'Offer '+i,cost:36,buy:noop}))],
+  marketCost:n=>n,forgeOptions:()=>[{id:'boost',title:'Boost',cost:25,apply:()=>env.build.push('Boost')}],
+  chooseUpgrade:()=>[{title:'Lab'}],createGeneralPerks:()=>[{title:'New perk'}],perkAvailable:()=>true,
+  syncCoreRelics:noop,grantPerk:(build,p)=>build.push(p.title),
+  showModal:()=>assert.fail('station opened a menu'),saveRunCheckpoint:()=>env.saved=JSON.stringify(env.player)
  };
- runInNewContext([read('routeRun'),section('makeRoomPlan','restorePhaseFlowStats'),
+ runInNewContext([read('routeRun'),read('stationRun'),section('makeRoomPlan','restorePhaseFlowStats'),
   section('roomTypeName','clearFlashRoomEffects'),section('randomCargoDock','saveRunCheckpoint'),section('enterRoom','enemyApproach'),section('campaignBossName','continueAfterRoomClear'),
   section('randomCoreEdge','showPortals'),campaign.slice(campaign.indexOf('function beginPortalTransition(')),
   'roomPlan=makeRoomPlan();'].join('\n'),env);
  return env;
+}
+function leaveStation(a){
+ a.movement.course={gate:a.station.exit};
+ for(let n=0;n<250&&a.state==='station';n++)a.updateStation(.016);
+ assert.equal(a.state,'portalTransition');
+ a.updateRouteTransition(.6);
+ assert.equal(a.station,null);
 }
 function jump(a,index){
  a.movement.course={gate:a.portals[index]};
  for(let n=0;n<250&&a.state==='portal';n++)a.updatePortalFlight(.016);
  assert.equal(a.state,'portalTransition');
  a.updateRouteTransition(.6);
- if(a.state==='shop')a.finishPortalRoom();
+ if(a.state==='station')leaveStation(a);
  a.roomTransition.callback();
  a.roomTransition=null;
 }
@@ -159,14 +174,122 @@ test('a saved fork or market reopens without duplicating the clear bonus or losi
  a.movement.course={gate:a.portals[1]};
  for(let n=0;n<250&&a.state==='portal';n++)a.updatePortalFlight(.016);
  a.updateRouteTransition(1);
- assert.ok(a.storeOpen);
- a.shopPurchased.push('repair');
- a.saveRunCheckpoint();
+ assert.equal(a.state,'station');
+ const [repair,expensive]=a.station.docks;
+ assert.match(a.dockStatus(expensive),/NEED 6/);
+ a.interactStation(repair);
+ assert.equal(a.shards,30);
+ a.aimStation(repair,null,true);
+ for(let i=0;i<110;i++)a.updateStation(.016);
+ assert.equal(nearDock(a.station),repair);
+ assert.equal(a.shards,30);
+ a.aimStation(repair,null,true);
+ assert.equal(a.shards,10);
+ assert.equal(a.player.hp,100);
+ const pos={...a.station.pilot};
  a.player=JSON.parse(a.saved);
  a.restoreRouteFork();
- assert.equal(a.shards,30);
- assert.deepEqual(a.shopPurchased,['repair']);
- a.finishPortalRoom();a.roomTransition.callback();
+ assert.deepEqual({...a.station.pilot},pos);
+ const sold=nearDock(a.station);
+ assert.equal(a.dockStatus(sold),'SOLD');
+ a.shards+=30;
+ a.interactStation(sold);
+ assert.equal(a.shards,40);
+ a.cycleStation(-1);
+ const [last,cycle]=a.station.docks;
+ assert.equal(last.title,'Offer 5');
+ assert.equal(stationDockAt(a.station,cycle),cycle);
+ assert.equal(stationDockAt(a.station,last),last);
+ a.cycleStation(1);
+ assert.equal(a.station.docks[0].used,true);
+ leaveStation(a);a.roomTransition.callback();
  assert.equal(a.room,2);
  assert.equal(a.player.routeFork,undefined);
+});
+
+test('all six services need a nearby interaction and leave the pilot free to exit',()=>{
+ for(const [room,service] of [[1,'shop'],[2,'heal'],[3,'forge'],[5,'event'],[6,'exchange'],[7,'upgrade']]){
+  const a=arena();
+  a.room=room;a.shards=100;a.player.hp=32;
+  a.openRouteFork();
+  const gate=a.portals[1];
+  assert.equal(gate.service,service);
+  a.movement.course={gate};
+  for(let i=0;i<250&&a.state==='portal';i++)a.updatePortalFlight(.016);
+  a.updateRouteTransition(.6);
+  assert.equal(a.state,'station');
+  const dock=a.station.docks[0];
+  const arrival=[a.player.x,a.player.y];
+  a.aimStation(dock,null,true);
+  for(let i=0;i<120;i++)a.updateStation(.016);
+  assert.deepEqual([a.player.x,a.player.y],arrival);
+  assert.equal(nearDock(a.station),dock);
+  assert.equal(a.shards,100);
+  assert.equal(a.player.hp,32);
+  a.interactStation(dock);
+  if(service==='exchange'){
+   assert.deepEqual(a.build,['PERK']);
+   a.interactStation(dock);
+   assert.deepEqual(a.build,['New perk']);
+  }
+  if(service==='upgrade')assert.deepEqual(a.build,['PERK','Lab']);
+  if(service==='forge')assert.deepEqual(a.build,['PERK','Boost']);
+  assert.equal(a.shards,({shop:80,forge:75,event:135})[service]??100);
+  assert.equal(a.player.hp,({heal:72,shop:52})[service]??32);
+  assert.ok(a.dockStatus(dock));
+  if(service==='event'){
+   assert.equal(a.dockStatus(a.station.docks[1]),'CLAIMED');
+   a.player=JSON.parse(a.saved);a.restoreRouteFork();
+   assert.equal(a.dockStatus(a.station.docks[1]),'CLAIMED');
+  }
+  assert.equal(a.state,'station');
+  leaveStation(a);
+  a.roomTransition.callback();
+  assert.equal(a.roomType,gate.mission);
+ }
+});
+
+test('all terminal counts leave the stock control and exit reachable after resizing',()=>{
+ for(const [w,h] of [[1280,720],[540,420],[540,1150],[1600,540]]){
+  for(let n=1;n<=18;n++){
+   const s={bay:{page:0,u:.5,v:.698},pilot:{},items:Array.from({length:n},()=>({})),exit:{}};
+   const seen=new Set();
+   for(let p=0;p<Math.ceil(n/6);p++){
+    s.bay.page=p;
+    layoutStation(s,w,h);
+    assert.equal(stationDockAt(s,s.exit),s.exit);
+    for(const d of s.docks){
+     assert.equal(stationDockAt(s,d),d);
+     assert.ok(d.x>d.r&&d.y>d.r&&d.x+d.r<w&&d.y+d.r<h);
+     if(!d.cycle)seen.add(d);
+     Object.assign(s.pilot,{x:d.x,y:d.y});
+     assert.equal(nearDock(s),d);
+    }
+   }
+   assert.equal(seen.size,n);
+  }
+ }
+});
+
+test('portal openings are staggered, survive reflow and cannot capture a pilot early',()=>{
+ for(const reduced of [true,false]){
+  const gates=[{},{},{}];
+  layoutRoutes(gates,960,540,-1);
+  const gate=gates[2],p={x:gate.x,y:gate.y};
+  const m=createMovement();
+  m.course={gate};
+  assert.equal(flyToPortal(p,m,gates,960,540,.1,reduced),null);
+  if(!reduced)assert.ok(gates[0].opening>gate.opening);
+  const age=gate.opening;
+  layoutRoutes(gates,960,540,-1);
+  assert.equal(gate.opening,age);
+  assert.equal(m.course.gate,gate);
+  let elapsed=.1,entered=null;
+  while(!entered&&elapsed<1.1){
+   entered=flyToPortal(p,m,gates,960,540,.01,reduced);elapsed+=.01;
+  }
+  assert.equal(entered,gate);
+  assert.ok(reduced?elapsed<.2:elapsed>.9);
+  assert.equal(m.course,null);
+ }
 });

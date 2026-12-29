@@ -75,7 +75,7 @@ test('starting a run drops previous perk and core tips, paused nodes and queued 
   env.build=['Previous perk'];
   env.featherTraps=[{}];
   env.roomTransition={};
-  env.shopStock=[{}];
+  env.station={items:[{}]};
   env.start();
   fire('resize');
   assert.equal(visible.size,0);
@@ -87,8 +87,28 @@ test('starting a run drops previous perk and core tips, paused nodes and queued 
   assert.equal(env.build.length,0);
   assert.equal(env.featherTraps.length,0);
   assert.equal(env.roomTransition,null);
-  assert.equal(env.shopStock,null);
+  assert.equal(env.station,null);
  }
+});
+
+test('signature orbits are opt-in across cores and toggling leaves equipment alone',()=>{
+ const noop=()=>{},buttons={};
+ const $=id=>buttons[id]??={classList:{remove:noop},setAttribute:noop,addEventListener:noop};
+ const equippedVoidWeapons={nova:'eventide-array',ember:'cinder-oath'};
+ const saved=[];
+ const env={saveData:{equippedVoidWeapons,uiScale:1},developerMode:false,$,sfx:noop,
+  menuHeading:noop,renderDeck:(heading,markup)=>env.screen=markup,
+  persist:()=>saved.push(JSON.stringify(env.saveData))};
+ runInNewContext(source('ui/menus','showSettings','forgeOptions'),env);
+ env.showSettings();
+ assert.match(env.screen,/id="shardToggle"[^>]*aria-pressed="false">OFF/);
+ $('shardToggle').onclick();
+ env.saveData=JSON.parse(saved.at(-1));
+ env.showSettings();
+ assert.match(env.screen,/id="shardToggle"[^>]*aria-pressed="true">ON/);
+ $('shardToggle').onclick();
+ assert.equal(JSON.parse(saved.at(-1)).showSignatureOrbit,false);
+ assert.deepEqual(env.saveData.equippedVoidWeapons,equippedVoidWeapons);
 });
 
 test('Escape, outside taps, blur and removing a focused icon can dismiss a tooltip',()=>{

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Station flight and Aether
+
+- Fly around the Market, Forge, Repair Gate, Relic Lab, Perk Exchange and Anomaly in Campaign and Survival. Approach a terminal, press E or tap it, then fly out through the exit.
+- Watch portals grow into active rings in sequence. Reduced motion uses a short fade.
+- Aether now evolves through layers of lensed light, orbital streams and a Black Sun aftershock. The same art appears on the level icons.
+- Signature shards are hidden by default on every core. Enable **Signature Shard** in Settings to see the orbit. Equipment effects still apply.
+
 ## v0.7.3 — 2026-12-29 — Branching portals
 
 - Pick the next encounter after each Campaign room or Survival wave. Compare objectives and shard bonuses, make a station stop or take a Surge route for 25% faster enemy spawns.

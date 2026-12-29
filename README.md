@@ -70,6 +70,7 @@ Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A
 - **Practice in Training.** From the main menu or the campaign map, try movement, dashing, automatic attacks, E, Q and portals with Ember. Retry a task from Pause. Training leaves your campaign checkpoint untouched.
 - **Explore four worlds and the debris field beyond them.** Each one has its own look, threats, and slice of V Corp’s increasingly indefensible decisions.
 - **Choose your core.** Eight cores bring different strengths, weaknesses, attacks, and abilities. The later cores are earned through campaign progress, including Vengeance, the Blood Reaver, unlocked by clearing World 2.
+- **Customize your core.** Enable **Settings → Signature Shard** to see your equipped signature shard orbit its matching core. This is off by default. Stats and passives work either way.
 - **Explore the sector.** Fly beyond the initial view in open encounters. The top-right radar follows your core. Gold arrows point to distant objectives, red dots show hostiles and purple dots warn of debris and comets. The tutorial and key maze keep their boundaries.
 - **Watch the perimeter.** Moving brings in patrols faster. Each encounter allows up to 24 hostiles including bosses and reinforcements, with smaller waves in earlier rooms.
 - **Build as you go.** Collect perks, combine upgrades, and evolve your core as the run gets harder.
@@ -81,11 +82,13 @@ Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A
 
 ## Choosing the next encounter
 
-After a Campaign room or a 30-second Survival wave, portals open in the arena. Fly closer or hover to inspect a route. Steer into the glowing ring to commit. Clicking or tapping a gate sets a course, and WASD lets you change direction mid-flight. Your choice changes the encounters at the next fork. A saved run keeps its current fork and any station purchases.
+After a Campaign room or a 30-second Survival wave, portals gather light and open in sequence. Each ring becomes active when fully open. Fly closer or hover to inspect a route. Steer into the glowing ring to commit. Clicking or tapping a gate sets a course, and WASD lets you change direction mid-flight. Your choice changes the encounters at the next fork. A saved run keeps its current fork and any station purchases.
 
 - **Direct** starts the listed objective and pays a small shard bonus on clear.
 - **Stop** visits a station before the listed objective. Spend shards in the Void Market or Void Forge, repair 40% hull, trade a perk at the Perk Exchange, choose an upgrade at the Relic Lab, or collect energy or shards from an Anomaly.
 - **Surge** increases the reinforcement rate by 25% and pays a larger clear bonus.
+
+Inside a station, fly near a terminal to see its offer. Press **E** or **Enter** to use it. With a mouse or touch, select a terminal to approach, then select it again to interact. Trading a perk requires a second confirmation. Use **Q** and **R** or the rotating terminal in the center to browse additional stock. Fly through the top exit whenever you are ready, even if you skip the service. Survival keeps the fleet and wave clock frozen until you return.
 
 Campaign starts with simpler jobs. Later routes introduce two-sided ambushes, shrinking containment rings, falling debris, escorts, beacon captures, key mazes and shielded elites. Delivery counts and hold times increase with the threat tier. Before rooms 5, 10, 15 and 20, choose the Market or Repair Gate. Both lead to the named boss.
 

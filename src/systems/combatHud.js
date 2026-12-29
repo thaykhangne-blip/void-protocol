@@ -382,7 +382,7 @@ function renderHud(){
   hudDrill=drill;focusDrillControls();
   hudState = state;
   if(!playing)movement.clear();
-  c.tabIndex = playing || state==='portal' ? 0 : -1;
+  c.tabIndex = playing || state==='portal' || state==='station' ? 0 : -1;
   hud.radar.hidden=!playing;
   hud.bossStatus.hidden=true;
   hud.bossAlert.hidden=true;
@@ -393,7 +393,7 @@ function renderHud(){
   for(const button of [hud.ultimateHud,hud.skillHud,hud.dashHud]){
    button.style.display = playing?'grid':'none';
   }
-  hud.pauseBtn.style.display = ['playing','portal','collapse'].includes(state)?'inline-flex':'none';
+  hud.pauseBtn.style.display = ['playing','portal','station','collapse'].includes(state)?'inline-flex':'none';
   if(!playing){
    setCombatStatsOpen(false);
    hud.statusHud.style.display = 'none';

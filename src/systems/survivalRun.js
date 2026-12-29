@@ -107,6 +107,7 @@ function resumeSurvivalMarks(clock){
 }
 
 function leaveSurvival(){
+ station=null;
  endUltimateCinematic();
  returnBuildPanelHome();
  pausedPageNodes=null;pendingCoreSkill=false;
