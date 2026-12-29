@@ -1,6 +1,6 @@
 // One flight log in play order. Keep the original transmission IDs so that
 // completed scenes in existing saves stay unlocked in the Story Archive.
-import {worlds} from './worlds.js?v=4';
+import {worlds} from './worlds.js?v=5';
 
 const voice=(speaker,role,text)=>({speaker,role,text});
 const pilot=(text,role='PRIVATE CHANNEL')=>voice('EXPLORER · FIELD OPERATIONS MANAGER',role,text);
@@ -301,7 +301,7 @@ const pale=[
   engineer('Hot dust off the inner moon. The black part in the middle is the part you want to hit. I know how that sounds.')),
  field(4,3,'LOSS IN TRANSIT',
   finance('The disposal facility has accepted every delivery since launch. We have six consecutive months of zero waste to report.'),
-  pilot('You’ve got a town going through there in about ten minutes. Which column does that go in?')),
+  pilot('In ten minutes it’ll reach the first town in the belt. Which column does that go in?')),
  field(4,5,'WEIGHBRIDGE',
   core('The Gilt Warden has weighed us twice. It’s printing a receipt.'),
   pilot('Hang on to it. We might need proof we were here.')),

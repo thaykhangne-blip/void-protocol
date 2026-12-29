@@ -1,4 +1,4 @@
-import {atlas,createOrbitalScenery,orbitalScenes} from '../src/systems/orbitalScenery.js';
+import {atlas,createOrbitalScenery,orbitalScenes,portraitSky,shardTiles} from '../src/systems/orbitalScenery.js';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import test from 'node:test';
@@ -157,7 +157,7 @@ function traceScenery(sky,id,w,h,x=0,y=0,time=0,reduced=false){
  return {layers,marks};
 }
 
-test('seven independent WebP atlases load on demand and preserve parallax, signal and reduced motion',async t=>{
+test('seven independent WebP atlases load on demand and preserve parallax and reduced motion',async t=>{
  const requests=images(t);
  const sky=createOrbitalScenery();
  assert.equal(requests.length,0);
@@ -168,11 +168,11 @@ test('seven independent WebP atlases load on demand and preserve parallax, signa
   const image=requests.at(-1);
   urls.add(image.src);
   const bytes=readFileSync(new URL(image.src));
-  assert.ok(image.src.endsWith('/'+orbitalScenes[id].name+'.webp'));
+  assert.ok(new URL(image.src).pathname.endsWith('/'+orbitalScenes[id].name+'.webp'));
   assert.equal(bytes.toString('ascii',0,4),'RIFF');
   assert.equal(bytes.readUInt32LE(4)+8,bytes.length);
   assert.equal(bytes.toString('ascii',8,16),'WEBPVP8X');
-  assert.ok(bytes[20]&16,'station and city need transparency');
+  assert.ok(bytes[20]&16,'foreground layers need transparency');
   assert.equal(bytes.readUIntLE(24,3)+1,atlas.width);
   assert.equal(bytes.readUIntLE(27,3)+1,atlas.height);
   image.finish();
@@ -182,13 +182,34 @@ test('seven independent WebP atlases load on demand and preserve parallax, signa
    const still=trace(0,0,0,true);
    assert.deepEqual(still,trace(780,-780,15,true));
    const start=trace(),moved=trace(785,-785,1);
-   assert.equal(moved.layers.length,3);
    for(const {image:sheet,source:[x,y,sw,sh]} of moved.layers){
     assert.equal(sheet,image);
     assert.ok(x>=0&&y>=0&&sw>0&&sh>0&&x+sw<=atlas.width&&y+sh<=atlas.height);
    }
-   const [far,station,city]=moved.layers.map(l=>l.dest);
+   const [far]=moved.layers.map(l=>l.dest);
    assert.ok(far[0]<=0&&far[1]<=0&&far[0]+far[2]>=w&&far[1]+far[3]>=h);
+   if(id===4){
+    // This is open space. No station, horizon strip or flashing signal.
+    assert.deepEqual(moved.layers[0].source,h>w?portraitSky:[0,0,atlas.width,atlas.skyHeight]);
+    const rocks=moved.layers.slice(1);
+    assert.ok(rocks.length>=shardTiles.length);
+    const tiles=new Set();
+    for(const {source:[x,y,n,m],dest:[,,dw,dh]} of rocks){
+     assert.equal(n,m);
+     assert.equal(dw,dh);
+     assert.ok(shardTiles.some(([tx,ty,size])=>x===tx&&y===ty&&n===size));
+     tiles.add([x,y].join(','));
+    }
+    assert.equal(tiles.size,shardTiles.length);
+    assert.ok(moved.marks.every(([,x,y,w,h])=>w<=3&&h===1));
+    assert.notDeepEqual(start.layers,trace(0,0,6).layers);
+    const pan=trace(785,0,0);
+    const shift=i=>pan.layers[i].dest[0]-start.layers[i].dest[0];
+    assert.ok(shift(0)<0&&shift(1)<shift(0));
+    continue;
+   }
+   assert.equal(moved.layers.length,3);
+   const [,station,city]=moved.layers.map(l=>l.dest);
    assert.ok(city[0]<=0&&city[0]+city[2]>=w&&city[1]+city[3]>=h);
    assert.ok(Math.abs(station[2]/station[3]-atlas.stationWidth/atlas.stationHeight)<.01);
    const shifts=moved.layers.map((l,i)=>l.dest[0]-start.layers[i].dest[0]);

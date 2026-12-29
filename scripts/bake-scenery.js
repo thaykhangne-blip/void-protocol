@@ -2,7 +2,7 @@
 // Install the authoring dependency with npm install --no-save --package-lock=false @napi-rs/canvas@0.1.100
 import {createRequire} from 'node:module';
 import {writeFile,mkdir} from 'node:fs/promises';
-import {orbitalScenes,atlas} from '../src/systems/orbitalScenery.js';
+import {orbitalScenes,atlas,shardTiles,portraitSky} from '../src/systems/orbitalScenery.js';
 const {createCanvas}=createRequire(import.meta.url)('@napi-rs/canvas');
 
 const palettes={
@@ -11,8 +11,7 @@ const palettes={
  1:[[23,43,105],[46,147,177],'#79d8f4','#335b9c'],
  2:[[10,65,74],[73,146,80],'#91e4a1','#287970'],
  3:[[51,21,108],[164,53,156],'#da94ff','#6849b8'],
- 4:[[56,17,81],[190,39,83],'#ff7196','#963574'], // survival
- 5:[[48,40,6],[170,143,36],'#f2de87','#776437'] // pale terminus
+ 4:[[56,17,81],[190,39,83],'#ff7196','#963574'] // survival
 };
 const {sin,cos,floor,PI}=Math;
 const tau=2*PI;
@@ -52,7 +51,7 @@ function nebula(g,w,h,id,random){
    const fog=(.14+rim)*(.23+band)*cloud*(.3+.6*dust);
    const wisps=rim*band*dust*clamp((cloud-.44)*2.3);
    const grain=(random()-.5)*(1+fog*9);
-   for(let k=0;k<3;k++)d[i+k]=(id===5?3:k===0?4:k===1?8:21)+shadow[k]*fog+light[k]*wisps*.56+grain;
+   for(let k=0;k<3;k++)d[i+k]=(k===0?4:k===1?8:21)+shadow[k]*fog+light[k]*wisps*.56+grain;
    d[i+3]=255;
   }
  }
@@ -60,7 +59,7 @@ function nebula(g,w,h,id,random){
  // Clusters of faint pinpricks stay further back than the moving stars.
  for(let i=0;i<w*h/130;i++){
   const x=floor(random()*w),y=floor(random()*h);
-  g.fillStyle=id===5?'#efe0a2':i%3?'#c4deff':palettes[id][2];
+  g.fillStyle=i%3?'#c4deff':palettes[id][2];
   g.globalAlpha=.05+random()*.26;
   g.fillRect(x,y,1,1);
  }
@@ -212,24 +211,6 @@ function station(g,id,random){
  if(id===2)garden(g,random,light,shade);
  if(id===3)brokenLens(g,random,light,shade);
  if(id===4)relay(g,random,light,shade);
- if(id===5){
-  // A moon coming apart. A stream of fragments follows the tidal axis.
-  g.rotate(-.36);
-  for(let i=0;i<144;i++){
-   const a=random()*tau,r=61*Math.sqrt(random());
-   let x=cos(a)*r,y=sin(a)*r;
-   const size=3+random()*10;
-   if(x>0){x*=1.6;y*=.85;}
-   const d=random()*Math.max(0,x+16);
-   g.save();g.translate(x+d,y-d*.25);g.rotate(a);
-   poly(g,'#0a0905',-size,0,-size*.5,-size,size,-size*.4,size*.8,size*.7,-size*.3,size);
-   poly(g,x>12?shade:'#362f19',-size,0,-size*.5,-size,size,-size*.4,0,-size*.2);
-   g.fillStyle=x>0?light+'9a':'#635324';g.fillRect(-1,-size*.84,size*.75,1);
-   g.restore();
-  }
-  ring(g,0,0,66,1,light+'90',2,4.55);
-  ring(g,0,0,71,3,shade+'80',2.4,4);
- }
  g.restore();
 }
 
@@ -241,12 +222,12 @@ function city(g,id,random){
  const r=w*1.3+unit*.28;
  g.save();
  g.translate(18+w*.73,56+r);g.rotate(-.13);
- g.beginPath();g.arc(0,0,r,0,tau);g.fillStyle=id===5?'#070601':dark;g.fill();
+ g.beginPath();g.arc(0,0,r,0,tau);g.fillStyle=dark;g.fill();
  ring(g,0,0,r,10,shade+'31');ring(g,0,0,r,3,shade);ring(g,0,0,r+1.4,.9,light+'9a');
  for(let i=0;i<148;i++){
   g.save();g.rotate((random()-.61)*1.02);g.translate(0,-r);
   const size=1+floor(random()**3*unit*.08);
-  g.fillStyle=id===5?'#211e10':steel;g.fillRect(-3,-size,6,size+8);
+  g.fillStyle=steel;g.fillRect(-3,-size,6,size+8);
   g.fillStyle=shade;g.fillRect(-3,-size,5,1);
   windows(g,random,light,-3,3+random()*22,2+floor(random()*5));
   if(size>9){
@@ -258,20 +239,115 @@ function city(g,id,random){
  g.restore();
 }
 
+// Two torn moons have left a stream of mineral dust. Keep the lane above
+// the flight path, curving toward the accretion disk in the upper right.
+function tidalSky(g,left,top,w,h,random){
+ const noise=noiseField(random),image=g.createImageData(w,h),d=image.data;
+ const cloud=(x,y)=>noise(x,y)*.48+noise(2*x,2*y)*.26+noise(4*x,4*y)*.15+
+  noise(8*x,8*y)*.075+noise(16*x,16*y)*.04-.5;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const u=x/w,v=y/h,i=4*(x+y*w);
+  const a=cloud(u*3,v*3),b=cloud(u*6+2*a,5*v-1.5*a);
+  const gas=cloud(9*u+b,6*v+1.2*b);
+  const edge=clamp(3.2*((u-.53)**2+(v-.5)**2));
+  const ribbon=v-(.34+1.42*(u-.56)**2-.97*(u-.56)**3-.25*u*u+.11*u);
+  const flow=ribbon+.12*b+.04*gas;
+  const plume=cloud(8*u,flow*23+gas*1.4);
+  const band=Math.exp(-Math.abs(flow)*9)*clamp(.52+2*plume+.9*gas);
+  const rift=clamp(Math.abs(flow-.034+b*.08)*24);
+  const rim=Math.exp(-Math.abs(flow+.012)*55)*clamp(.43+plume*1.6);
+  // Fine braids of hot dust follow a smoother path than the cold gas.
+  const thread=flow*.23+ribbon*.77+.009*sin(28*u)+.034;
+  const spark=Math.exp(-Math.abs(thread)*132)*clamp(.48+1.9*gas+.75*plume);
+  const warm=(band*(.25+.85*rift)+rim*.7+spark*.6)*(.47+.55*edge);
+  const cool=edge*clamp(.46+1.8*b+.6*a)*(.47+.53*cos(9*v+5*u+2*gas));
+  const grit=(random()-.5)*(2+warm*29+cool*9);
+  d[i]=3+warm*153+cool*32+grit;
+  d[i+1]=5+warm*(108+33*rim+35*spark)+cool*42+grit;
+  d[i+2]=13+warm*(51+58*rim+59*spark)+cool*82+grit;
+  d[i+3]=255;
+ }
+ g.putImageData(image,left,top);
+ for(let i=0;i<Math.round(w*h/67);i++){
+  const x=left+2+floor(random()*(w-4)),y=top+2+floor(random()*(h-4));
+  g.fillStyle=i%3?'#c1d5ff':'#fff0bb';
+  g.globalAlpha=.09+random()**4*.45;
+  g.fillRect(x,y,1,1);
+  if(i%97===0){
+   g.globalAlpha=.2;g.fillRect(x-1,y,3,1);g.fillRect(x,y-2,1,5);
+  }
+ }
+ g.globalAlpha=1;
+}
+
+// Cut individual basalt shards from irregular planes. Sample the relief in
+// the direction of the light for a chipped rim and deep cast shadows. All
+// noise, surface carving and lighting are evaluated here, never in combat.
+function moonShard(g,[left,top,size],index,random){
+ const noise=noiseField(random),image=g.createImageData(size,size),d=image.data;
+ const heights=new Float32Array(size*size).fill(-2);
+ const planes=Array.from({length:26},(_,i)=>{
+  const a=i*2.4,z=.16+random()*.84;
+  return [cos(a),sin(a),z,.46+random()*.38];
+ });
+ const tilt=random()*PI,dx=cos(tilt),dy=sin(tilt),aspect=1.05+random()*.58;
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const u=2*x/size-1,v=2*y/size-1;
+  const p=(u*dx+v*dy)*aspect,q=v*dx-u*dy;
+  const ridge=noise(p*8,q*5)-.5,grit=noise(p*32,q*23)-.5;
+  const warp=(noise(p*3,q*3)-.5)*.25+ridge*.09+grit*.04;
+  let z=1;
+  for(const [nx,ny,nz,k] of planes)z=Math.min(z,(k-p*nx-q*ny+warp)/nz);
+  const fault=Math.abs(noise(p*3.4+ridge*.16,q*2.7+grit*.08)-.5);
+  if(z>0&&Math.hypot(p,q)<.91+warp){
+   heights[y*size+x]=z-.11*clamp(1-fault*32)+ridge*.07+grit*.025;
+  }
+ }
+ const sx=index%2?-1:1;
+ for(let y=1;y<size-1;y++)for(let x=1;x<size-1;x++){
+  const k=y*size+x,z=heights[k];
+  if(z===-2)continue;
+  const slope=(z-heights[k+sx]+z-heights[k-size])*size*.25;
+  let shade=1;
+  for(let j=2;j<size*.4;j+=2){
+   const xx=x+j*sx,yy=y-Math.round(.65*j);
+   if(xx<0||xx>=size||yy<0)break;
+   if(heights[yy*size+xx]>z+j*.45/size){shade=.12;break;}
+  }
+  const light=clamp((slope+.2)*.6)*shade;
+  const rim=heights[k+sx]===-2||heights[k-size]===-2;
+  const cold=clamp(.39-.4*slope)*(.3+noise(x*.08,y*.08));
+  const heat=Math.round(light*5)/5*(.30+random()*.33)+(rim ? .60 : 0);
+  d[k*4]=5+21*cold+190*heat;
+  d[k*4+1]=7+27*cold+137*heat+52*heat**3;
+  d[k*4+2]=15+46*cold+76*heat+74*heat**3;
+  d[k*4+3]=255;
+ }
+ g.putImageData(image,left,top);
+}
+
 const output=new URL('../assets/pixel/orbits/',import.meta.url);
 await mkdir(output,{recursive:true});
-for(const [key,{name}] of Object.entries(orbitalScenes)){
- const id=key==='survival'?4:key==='4'?5:Number(key);
+for(const [key,{name,shards}] of Object.entries(orbitalScenes)){
+ const id=key==='survival'?4:Number(key);
  const random=generator(1031+id*47);
  const page=createCanvas(atlas.width,atlas.height);
  const g=page.getContext('2d');
- nebula(g,atlas.width,atlas.skyHeight,id,random);
- g.save();
- g.translate(atlas.stationWidth/2,atlas.skyHeight+atlas.stationHeight/2);
- station(g,id,random);
- g.restore();
- g.translate(0,atlas.skyHeight+atlas.stationHeight);
- city(g,id,random);
+ if(shards){
+  const seed=1266;
+  tidalSky(g,0,0,atlas.width,atlas.skyHeight,generator(seed));
+  tidalSky(g,...portraitSky,generator(seed));
+  const rockRandom=generator(554944718);
+  shardTiles.forEach((tile,i)=>moonShard(g,tile,i,rockRandom));
+ }else{
+  nebula(g,atlas.width,atlas.skyHeight,id,random);
+  g.save();
+  g.translate(atlas.stationWidth/2,atlas.skyHeight+atlas.stationHeight/2);
+  station(g,id,random);
+  g.restore();
+  g.translate(0,atlas.skyHeight+atlas.stationHeight);
+  city(g,id,random);
+ }
  const bytes=await page.encode('webp',92);
  await writeFile(new URL(name+'.webp',output),bytes);
  console.log(name,bytes.length);

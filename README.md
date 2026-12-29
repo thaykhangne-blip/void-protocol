@@ -67,8 +67,8 @@ Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A
 
 ## What you can do
 
-- **Practice in Training.** From the main menu or world selection, try movement, dashing, automatic attacks, E, Q and portals with Ember. Retry a task from Pause. Training leaves your campaign checkpoint untouched.
-- **Explore five worlds.** Each one has its own look, threats, and slice of V Corp’s increasingly indefensible decisions.
+- **Practice in Training.** From the main menu or the campaign map, try movement, dashing, automatic attacks, E, Q and portals with Ember. Retry a task from Pause. Training leaves your campaign checkpoint untouched.
+- **Explore four worlds and the debris field beyond them.** Each one has its own look, threats, and slice of V Corp’s increasingly indefensible decisions.
 - **Choose your core.** Eight cores bring different strengths, weaknesses, attacks, and abilities. The later cores are earned through campaign progress, including Vengeance, the Blood Reaver, unlocked by clearing World 2.
 - **Explore the sector.** Fly beyond the initial view in open encounters. The top-right radar follows your core. Gold arrows point to distant objectives, red dots show hostiles and purple dots warn of debris and comets. The tutorial and key maze keep their boundaries.
 - **Watch the perimeter.** Moving brings in patrols faster. Each encounter allows up to 24 hostiles including bosses and reinforcements, with smaller waves in earlier rooms.
@@ -81,7 +81,7 @@ Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A
 
 ## Campaign titans
 
-| World | Room 10 | Room 15 |
+| Sector | Room 10 | Room 15 |
 | --- | --- | --- |
 | Ashen Reach | Steel Basilisk | Cinder Seraph |
 | Cryo Archive | Siege Crab | Rime Monarch |
@@ -89,7 +89,7 @@ Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A
 | Event Horizon | Cinder Seraph | Abyss Oracle |
 | Pale Terminus | Dust Regent | Last Observer |
 
-Pale Terminus opens after Event Horizon. The Gilt Warden guards room 5. In room 20, destroy the planet-sized Hollow Sun. Fly outside its dashed gravity ring and watch the yellow sectors before the twin jets sweep. The pull strengthens at two-thirds and one-third health.
+Pale Terminus is an uninhabitable debris field beyond Event Horizon. The Gilt Warden guards room 5. In room 20, destroy the planet-sized Hollow Sun. Fly outside its dashed gravity ring and watch the yellow sectors before the twin jets sweep. The pull strengthens at two-thirds and one-third health.
 
 - **Steel Basilisk** winds its mechanical spine around a pair of glowing fangs. Wait for the second venom burst before crossing the marked lanes.
 - **Cinder Seraph** locks all six burning wings onto your position. Move away from the crossing point before the feathers converge.
@@ -123,7 +123,7 @@ Survival keeps a separate browser checkpoint, high score, longest time and five 
 
 ## Sound
 
-Click, tap or press a key to start audio. Each world has its own synth theme. The music thins out between encounters and adds percussion and an extra pulse during boss fights. Listen for the rising chime when your ultimate is ready.
+Click, tap or press a key to start audio. Each sector has its own synth theme. The music thins out between encounters and adds percussion and an extra pulse during boss fights. Listen for the rising chime when your ultimate is ready.
 
 Open **Settings** from the main menu or pause menu to adjust music and sound effects separately. Both levels and mute switches are saved in this browser. Switching tabs silences the game.
 
@@ -147,9 +147,9 @@ Move with **WASD** or drag on a touchscreen. In **Settings → Controls → Norm
 
 V Corp invested its future in the Singularity Core, a supposedly limitless energy source that would make operating costs practically disappear. The launch went catastrophically wrong. Instead of owning the mistake, the company starts cutting the very people, tools, and support needed to contain it.
 
-You play the Explorer, a field operations manager sent to clean up the fallout across five increasingly hostile worlds. Someone on the other end of a coolant pipe is tapping out a signal. You know the rhythm. You can’t remember the answer.
+You play the Explorer, a field operations manager sent to clean up the fallout across five increasingly hostile sectors. Someone on the other end of a coolant pipe is tapping out a signal. You know the rhythm. You can’t remember the answer.
 
-| World | What's going wrong |
+| Sector | What's going wrong |
 | --- | --- |
 | **Ashen Reach** | Emergency budget cuts leave the Explorer alone aboard a ship meant for a four-person crew. Efficiency, apparently. |
 | **Cryo Archive** | Employees who warned about the Core are put into cryogenic storage, while somehow still counting toward headcount. |
@@ -159,7 +159,7 @@ You play the Explorer, a field operations manager sent to clean up the fallout a
 
 The story pokes fun at corporate jargon, wellness theatre, engagement surveys, and the magical accounting that makes a disaster look acceptable on a dashboard. Underneath the jokes is something less silly: people cannot keep compensating forever for missing staff, broken equipment, impossible deadlines, and leaders who refuse to take responsibility.
 
-The Story Archive stores 60 transmissions and ten internal records in campaign order. Reach room 10 to uncover a classified log, then listen for its impact in room 18. Each world also has a moment that changes with your chosen core.
+The Story Archive stores 60 transmissions and ten internal records in campaign order. Reach room 10 to uncover a classified log, then listen for its impact in room 18. Each sector also has a moment that changes with your chosen core.
 
 ## Running the game
 

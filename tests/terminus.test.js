@@ -22,7 +22,7 @@ test('legacy clear opens Pale Terminus and keeps Hard mode without granting a ne
  assert.equal(new Set([5,10,15].map(n=>campaignTitan(4,n).type)).size,3);
 });
 
-test('the reunion leads to World 5 and only its clear plays the new ending',()=>{
+test('the reunion leads to Pale Terminus and only its clear plays the new ending',()=>{
  const src=name=>readFileSync(new URL('../src/'+name+'.js',import.meta.url),'utf8');
  const campaign=src('systems/campaign'),menus=src('ui/menus');
  const saveData=restoreCampaign({bestRooms:[20,20,20,0],storyProgress:{recoveredFiles:[]}});

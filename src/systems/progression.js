@@ -531,7 +531,7 @@ function showCoreSelection(previewCoreId=null){
  if(!survival&&!saveData.companionSystemUnlocked&&campaignAlreadyPassedUnlock){saveData=normalizeCompanionSave(saveData);saveData.companionSystemUnlocked=true;persist();}
  clearToast();state='coreselect';const modal=$('modal');let selected=Math.max(0,cores.findIndex(c=>c.id===(previewCoreId||player.coreId)));
  modal.className='modal world-hologram-modal core-hologram-modal';
- modal.innerHTML=`<button type="button" class="world-holo-back" id="coreHoloBack" aria-label="Back to ${survival?'Survival':'world select'}" title="Back">←</button>
+ modal.innerHTML=`<button type="button" class="world-holo-back" id="coreHoloBack" aria-label="Back to ${survival?'Survival':'campaign map'}" title="Back">←</button>
  <div class="world-holo-topline"><span class="eyebrow">${survival?'SURVIVAL':'CAMPAIGN &nbsp; / &nbsp; 02'}</span><span class="world-holo-signal"><i></i> CORE LOADOUT</span></div>
  <h2>CHOOSE CORE</h2>
  <div class="world-holo-stage core-holo-stage"><div class="world-holo-scanline"></div>

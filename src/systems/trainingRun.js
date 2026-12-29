@@ -82,7 +82,7 @@ function finishTraining(){
  saveData.trainingComplete=true;
  persist();
  showModal('FLIGHT SCHOOL  ·  '+drills.length+' / '+drills.length,'TRAINING COMPLETE','',[
-  {glyph:menuIcon('play'),title:saveData.campaignCheckpoint?'RESUME RUN':'CHOOSE WORLD',
+  {glyph:menuIcon('play'),title:saveData.campaignCheckpoint?'RESUME RUN':'CHOOSE SECTOR',
    action:()=>leaveTraining(saveData.campaignCheckpoint?resumeCampaign:showWorldSelect)},
   {glyph:'↻',title:'TRAIN AGAIN',action:startTraining},
   {glyph:'⌂',title:'MAIN MENU',action:()=>leaveTraining(showMainMenu)}
