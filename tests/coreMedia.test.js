@@ -149,7 +149,7 @@ test('preload waits for sound and caches every portrait, body, projectile and im
  for(const [index,id] of coreSlots.entries()){
   const {portrait,sprite,body,preview}=bank.art.get(id);
   assert.equal(portrait.width,128);
-  const frames=id==='ember'?32:16;
+  const frames=['ember','frost'].includes(id)?32:16;
   if(index<4)assert.equal(bank.art.get(id).mini.width,24*frames);
   assert.equal(sprite.width,40);
   assert.equal(body.width,48*frames);
@@ -157,7 +157,7 @@ test('preload waits for sound and caches every portrait, body, projectile and im
   const origin=size=>[index%4*size,Math.floor(index/4)*size];
   // Procedural cores paint both strips directly without reading a tile.
   for(const sheet of [draws.art,draws.evolved]){
-   assert.equal(sheet.some(([x,y])=>x===origin(128)[0]&&y===origin(128)[1]),!['ember','nova','flash','elemental','vengeance'].includes(id));
+   assert.equal(sheet.some(([x,y])=>x===origin(128)[0]&&y===origin(128)[1]),!['ember','frost','nova','flash','elemental','vengeance'].includes(id));
   }
   assert.equal(bank.evolved.get(id).body.width,48*frames);
   assert.equal(bank.bosses[index].width,64*8);
@@ -174,8 +174,8 @@ test('preload waits for sound and caches every portrait, body, projectile and im
   // Ember draws both projectiles and the normal hit from scratch. Only
   // the signature's impact sectors still come from its sheet.
   const cells=sheet=>sheet.filter(([sx,sy])=>sx===x&&(sy===y||sy===y+160));
-  assert.deepEqual(cells(draws.signatures),id==='ember'?[[x,y+160]]:[[x,y],[x,y+160]]);
-  assert.deepEqual(cells(draws.effects),id==='ember'?[]:[[x,y],[x,y+160]]);
+  assert.deepEqual(cells(draws.signatures),['ember','frost'].includes(id)?[[x,y+160]]:[[x,y],[x,y+160]]);
+  assert.deepEqual(cells(draws.effects),['ember','frost'].includes(id)?[]:[[x,y],[x,y+160]]);
  }
 });
 
@@ -184,13 +184,13 @@ test('a corrupt or stalled download only disables that asset',async t=>{
  t.mock.method(console,'warn',()=>{});
  mocks.image=async src=>{if(src==='effects')throw new Error('Bad image');};
  const corrupt=await preloadCoreMedia(urls);
- assert.deepEqual([...corrupt.effects.keys()],['ember']);
+ assert.deepEqual([...corrupt.effects.keys()],['ember','frost']);
  assert.equal(corrupt.effects.get('ember').shot.width,48*12);
  assert.equal(corrupt.art.size,8);
  assert.equal(corrupt.sounds,audio);
  mocks.image=src=>src==='art'?new Promise(()=>{}):Promise.resolve();
  const stalled=await preloadCoreMedia(urls,undefined,20);
- assert.deepEqual([...stalled.art.keys()],['ember','flash','elemental','vengeance','nova']);
+ assert.deepEqual([...stalled.art.keys()],['ember','frost','flash','elemental','vengeance','nova']);
  assert.equal(stalled.art.get('nova').preview.width,128*16);
  assert.equal(stalled.art.get('nova').body.width,48*16);
  assert.equal(stalled.art.get('flash').preview.width,128*16);

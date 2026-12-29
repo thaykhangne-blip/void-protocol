@@ -1,3 +1,4 @@
+import {drawFrostFrame,drawFrostArrow,drawFrostHit} from './frostArt.js';
 import {drawEmberGem} from './emberGem.js';
 import {drawFlameFrame,drawEmberShot,drawEmberHit} from './emberArt.js?v=2';
 import {drawPrismFrame} from './prismArt.js?v=2';
@@ -65,13 +66,13 @@ function tile(image,i,columns=4){
 // These frames are made from the 128px jewel tiles. Keep the full detail in
 // the selector, and filter once for the much smaller rotating combat bodies.
 export const coreFrames=16;
-const emberFrames=32;
+const smoothFrames=32;
 
-// Keep the fast-moving rings smooth on the pilot, portrait and Prism mini.
+// Keep the orbiting fire and ice smooth on the pilot, portrait and Prism mini.
 // Other cores retain their one-second, 16-frame animation.
 export function coreSpriteFrame(sheet,time,reduced){
  const count=sheet.width/sheet.height||coreFrames;
- return frameNumber(time,count===emberFrames?24:16,reduced,count);
+ return frameNumber(time,count===smoothFrames?24:16,reduced,count);
 }
 
 export const effectFrames=12;
@@ -116,14 +117,7 @@ function coreFrame(g,base,k,t){
  g.fillRect(0,0,128,128);
  g.restore();
 
- if(k===1){
-  // Highlights run from the hub out to alternating ice tips.
-  for(let n=0;n<6;n++){
-   const a=n*turn/6,phase=(t/turn+(n%2)*.5)%1;
-   const r=23+phase*34;
-   shine(g,64+Math.sin(a)*r,64-Math.cos(a)*r,accent,5*Math.sin(phase*Math.PI));
-  }
- }else if(k===3){
+ if(k===3){
   // Fireflies emerge between the leaves, then fade at the edge.
   for(let n=0;n<5;n++){
    const u=(t/turn+n/5)%1,a=n*turn/5+Math.sin(t+n)*.17;
@@ -154,7 +148,7 @@ export function combatStrip(art,pixelDiameter){
 }
 
 export function buildCore(image,index,evolved=false){
- const painter=index===0?drawEmberGem:index===2?drawFlashFrame:index===5?drawCrimsonFrame:index===4?drawPrismFrame:null;
+ const painter=index===0?drawEmberGem:index===1?drawFrostFrame:index===2?drawFlashFrame:index===5?drawCrimsonFrame:index===4?drawPrismFrame:null;
  const base=painter||index===7?null:tile(image,index);
  let preview;
  if(index===7){
@@ -164,7 +158,7 @@ export function buildCore(image,index,evolved=false){
   preview=strip(128,(g,i,t)=>{
    if(painter)painter(g,t,evolved);
    else coreFrame(g,base,index,t);
-  },index===0?emberFrames:coreFrames);
+  },index<=1?smoothFrames:coreFrames);
  }
  // Always derive the smaller sprites directly from the finished RGBA
  // strip. An intermediate low-resolution copy would discard fine cuts.
@@ -197,16 +191,19 @@ function splitImpact(impact){
 }
 
 export function buildEffects(image,index,signature=false){
- if(index===0){
-  const shot=minify(strip(80,(g,i,t)=>drawEmberShot(g,t,signature),effectFrames),48);
+ if(index===0||index===1){
+  const paintShot=index===0?drawEmberShot:drawFrostArrow;
+  const paintHit=index===0?drawEmberHit:drawFrostHit;
+  const shot=minify(strip(80,(g,i,t)=>paintShot(g,t,signature),effectFrames),48);
   const anchor=heads[index]/80;
   if(signature){
+   if(index===1)return {shot,anchor,pieces:splitImpact(tile(image,index+8))};
    // The orbiting Cinder Oath uses the same leading flame as its volley.
    const icon=surface(48,48);
    drawFrame(icon.getContext('2d'),shot,0,0,0,48);
    return {shot,anchor,icon,pieces:splitImpact(tile(image,8))};
   }
-  const hit=strip(80,(g,i)=>drawEmberHit(g,i/(effectFrames-1)),effectFrames);
+  const hit=strip(80,(g,i)=>paintHit(g,i/(effectFrames-1)),effectFrames);
   return {shot,hit,anchor};
  }
  const projectile=tile(image,index),impact=tile(image,index+8);
@@ -215,7 +212,7 @@ export function buildEffects(image,index,signature=false){
   const hinge=head-12;
   for(let x=0;x<hinge;x+=3){
    const bend=(hinge-x)/hinge;
-   const dy=Math.round(bend*(index===1?1:4)*Math.sin(t+x*.11));
+   const dy=Math.round(bend*4*Math.sin(t+x*.11));
    const width=Math.min(3,hinge-x);
    g.drawImage(projectile,x,0,width,80,x,dy,width,80);
   }
