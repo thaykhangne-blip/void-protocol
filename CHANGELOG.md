@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — The night shift
+
+- Follow a signal from Dock Nine through four worlds. All 48 transmissions now play in order, including 16 calls that never reached the ship. Recovered logs reveal extra lines in room 18 and the finale.
+- The pilot link displays your current core and evolution from the first line. New recordings remember that portrait in the Story Archive. Each core has its own observations along the way.
+- Fly past a ruined dock, frozen service bays, a garden in orbit and a fractured lens. Survival has its own derelict relay. Distant nebulae and city lights drift behind the action. Reduced motion holds the new layers still.
+
 ## v0.7.3 — 2026-12-29 — Nature’s emerald bloom
 
 - Nature now carries a luminous sprout inside a pear-cut emerald. Folded leaves sway around it, gold buds catch the light and a dewdrop hangs beneath the stone.

@@ -297,15 +297,19 @@ function frame(t){
   if(survival&&state==='playing'&&roomTime>=saveAt)saveSurvival();
   if(drill)tickTraining(dt);
  }
- if((state==='coreselect'||state==='evolution')&&coreMedia.art){
+ if((state==='coreselect'||state==='evolution'||state==='cutscene')&&coreMedia.art){
   const tick=reducedMotion.matches?0:Math.floor(t*.03);
   if(portraitFrame!==tick||canvasDirty){
-   const choosing=state==='coreselect';
-   const id=choosing?cores[$('modal').dataset.selectedCore]?.id:core?.id;
-   const canvas=choosing?coreMedia.art.get(id)?.portrait:$('evolutionPreview');
-   if(canvas?.isConnected){
-    paintEvolution(canvas,coreMedia,id,choosing?portraitTier:Number(canvas.dataset.tier),t*.001,reducedMotion.matches);
-    if(choosing)signatures.portrait(canvas,id,saveData.equippedVoidWeapons?.[id],drawIcon,t*.001,reducedMotion.matches);
+   if(state==='cutscene'){
+    narrative.paintPortrait(t*.001);
+   }else{
+    const choosing=state==='coreselect';
+    const id=choosing?cores[$('modal').dataset.selectedCore]?.id:core?.id;
+    const canvas=choosing?coreMedia.art.get(id)?.portrait:$('evolutionPreview');
+    if(canvas?.isConnected){
+     paintEvolution(canvas,coreMedia,id,choosing?portraitTier:Number(canvas.dataset.tier),t*.001,reducedMotion.matches);
+     if(choosing)signatures.portrait(canvas,id,saveData.equippedVoidWeapons?.[id],drawIcon,t*.001,reducedMotion.matches);
+    }
    }
    portraitFrame=tick;
   }

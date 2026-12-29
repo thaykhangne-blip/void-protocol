@@ -144,7 +144,7 @@ Move with **WASD** or drag on a touchscreen. In **Settings → Controls → Norm
 
 V Corp invested its future in the Singularity Core, a supposedly limitless energy source that would make operating costs practically disappear. The launch went catastrophically wrong. Instead of owning the mistake, the company starts cutting the very people, tools, and support needed to contain it.
 
-You play the Explorer, a field operations manager sent to clean up the fallout across four increasingly hostile worlds. The job description probably sounded better before the singularities started eating everything.
+You play the Explorer, a field operations manager sent to clean up the fallout across four increasingly hostile worlds. Someone on the other end of a coolant pipe is tapping out a signal. You know the rhythm. You can’t remember the answer.
 
 | World | What's going wrong |
 | --- | --- |
@@ -154,6 +154,8 @@ You play the Explorer, a field operations manager sent to clean up the fallout a
 | **Event Horizon** | Leadership keeps pouring money into a failed investment and demands one last demonstration instead of admitting defeat. |
 
 The story pokes fun at corporate jargon, wellness theatre, engagement surveys, and the magical accounting that makes a disaster look acceptable on a dashboard. Underneath the jokes is something less silly: people cannot keep compensating forever for missing staff, broken equipment, impossible deadlines, and leaders who refuse to take responsibility.
+
+The Story Archive stores 48 transmissions and eight internal records in campaign order. Reach room 10 to uncover a classified log, then listen for its impact in room 18. Each world also has a moment that changes with your chosen core.
 
 ## Running the game
 

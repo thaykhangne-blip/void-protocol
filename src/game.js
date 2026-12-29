@@ -6,6 +6,7 @@ import {drawDash} from './systems/elementFx.js';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './systems/crimsonFx.js?v=3';
 import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
+import {createOrbitalScenery} from './systems/orbitalScenery.js';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js?v=3';
 import {createIconSet} from './ui/icons.js?v=18';
@@ -32,8 +33,8 @@ import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreR
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=2';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene } from './data/story.js';
-import { createNarrativeSystem } from './systems/narrative.js?v=4';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence } from './data/story.js?v=2';
+import { createNarrativeSystem } from './systems/narrative.js?v=5';
 import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltimateMasteryRank } from './abilities/ultimateScaling.js?v=2';
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=2';
 import { fireCinderBarrage, guideCinderFireball } from './abilities/autoAttacks/cinder.js';
@@ -118,6 +119,16 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-29",
+    "title": "The night shift",
+    "changes": [
+      "Follow a signal from Dock Nine through four worlds. All 48 transmissions now play in order, including 16 calls that never reached the ship. Recovered logs reveal extra lines in room 18 and the finale.",
+      "The pilot link displays your current core and evolution from the first line. New recordings remember that portrait in the Story Archive. Each core has its own observations along the way.",
+      "Fly past a ruined dock, frozen service bays, a garden in orbit and a fractured lens. Survival has its own derelict relay. Distant nebulae and city lights drift behind the action. Reduced motion holds the new layers still."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
     "title": "Nature’s emerald bloom",
     "changes": [
       "Nature now carries a luminous sprout inside a pear-cut emerald. Folded leaves sway around it, gold buds catch the light and a dewdrop hangs beneath the stone.",
@@ -199,15 +210,6 @@ const PATCH_NOTES = [
     "changes": [
       "Two rings of fire swirl around Ember’s orange gemstone. Solar Flare brightens the gem as it charges.",
       "Cinder Oath’s fireballs now track the target of the original shot without Homing Guidance. At ranks 3–5, both fireballs converge on that target in auto-fire and manual mode."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-29",
-    "title": "Ember Core",
-    "changes": [
-      "Ember now burns as a single animated flame that grows brighter as it evolves. Fire shots trail fine wisps and scatter small sparks on impact.",
-      "Ring of Fire pulses at the edge of its damage radius. Solar Flare gathers into a rising flame and spreads out in a wave of fire."
     ]
   }
 ];
@@ -1982,8 +1984,17 @@ window.portalInteractionActive=false;
 
 const narrative=createNarrativeSystem({
  dialog:$('storyDialog'),
- getCoreAvatar:id=>id==='nova'||id==='ember'?coreMedia.art?.get(id)?.preview:null,
- getProgress:()=>saveData.storyProgress,saveProgress:()=>persist(),getCoreId:()=>core?.id,
+ getProgress:()=>saveData.storyProgress,saveProgress:()=>persist(),
+ getPilot:record=>{
+  // Legacy replays may only have a checkpoint to identify their pilot.
+  const saved=saveData.campaignCheckpoint?.runState;
+  const recorded=cores.find(c=>c.id===record?.id);
+  const pilot=recorded||core||cores.find(c=>c.id===saved?.coreId);
+  if(!pilot)return null;
+  const tier=recorded?record.tier:evolutionTier(pilot.id,core?player:saved.player);
+  return {...pilot,tier:Math.max(0,Math.min(4,Math.trunc(tier)||0))};
+ },
+ paintPilot:(canvas,pilot,time)=>paintEvolution(canvas,coreMedia,pilot.id,pilot.tier,time,reducedMotion.matches),
  onStart:()=>{
   // Retire the selector or archive immediately so it cannot show through the briefing.
   $('overlay').classList.remove('closing');
@@ -2304,9 +2315,7 @@ function showPortals(){
  const dialogueScene=currentWorld>=0?inRunCommsScenes.find(scene=>scene.worldIndex===currentWorld&&scene.room===room):null;
  if(dialogueScene&&!roomDialogueShown.has(room)){
   roomDialogueShown.add(room);
-  const evidenceId=['log-ashen-safety','log-cryo-shutdown','log-verdant-vendor','log-event-core-memory'][currentWorld];
-  const hasEvidence=saveData.storyProgress.recoveredFiles.includes(evidenceId);
-  const sceneForPlay=room===18&&hasEvidence?{...dialogueScene,subtitle:'Recovered evidence has changed the shape of the transmission.',lines:[...dialogueScene.lines,{speaker:'THE CORE',role:'CROSS-REFERENCED RECORD',text:['The containment risk was recorded before deployment. They sent you anyway.','The shutdown request was rejected by every department. The crew paid for their indecision.','The procurement file confirms the savings depended on removing support. The system was left to fail alone.','I followed both preservation and deletion orders. They called the contradiction my malfunction.'][currentWorld]}]}:dialogueScene;
+  const sceneForPlay=withEvidence(dialogueScene,saveData.storyProgress.recoveredFiles);
   narrative.play(sceneForPlay,{force:true,markSeen:true,presentation:'field',onComplete:()=>showPortals()});return;
  }
  awardCoreCurrency();
@@ -3240,7 +3249,7 @@ function showStoryArchive(){
  const sceneCards=scenes.length?scenes.map(scene=>'<button type="button" class="story-archive-scene" data-replay-scene="'+esc(scene.id)+'" style="--story-accent:'+esc(scene.accent||'#72f6ff')+'"><small>'+esc(scene.chapter)+'</small><b>'+esc(scene.title)+'</b><span>REPLAY TRANSMISSION ↗</span></button>').join(''):'<p class="story-archive-empty">No briefings recovered yet. Start a campaign assignment to begin building the archive.</p>';
  const memoCards=memos.length?memos.map(memo=>'<article class="story-memo"><div class="story-memo-code">'+esc(memo.code)+' · INTERNAL</div><h3>'+esc(memo.title)+'</h3><p class="story-memo-summary">'+esc(memo.summary)+'</p><details><summary>OPEN DOCUMENT</summary><p>'+esc(memo.body)+'</p></details></article>').join(''):'<p class="story-archive-empty">Incident reports unlock after a world is cleared. V Corp assures you the missing paperwork is a feature.</p>';
  modal.innerHTML='<div class="eyebrow">RECOVERED RECORDS · ACCESS RESTRICTED</div><h2>V CORP STORY ARCHIVE</h2><section class="story-archive-section"><div class="story-archive-heading"><h3>WORLD INVESTIGATION</h3><span>PROGRESS</span></div><div class="story-archive-grid">'+worldsWithProgress.map(world=>'<article class="story-memo"><div class="story-memo-code">WORLD '+(world.index+1)+'</div><h3>'+esc(world.name)+'</h3><p class="story-memo-summary">'+world.recovered+' / '+world.total+' records recovered</p><p class="story-memo-summary">'+(world.recovered===world.total?'Investigation complete.':'Reach Room 10 for classified evidence; clear the world to recover remaining reports.')+'</p></article>').join('')+'</div></section><section class="story-archive-section"><div class="story-archive-heading"><h3>TRANSMISSIONS</h3><span>'+scenes.length+' / '+allStoryScenes.length+' RECOVERED</span></div><div class="story-archive-grid">'+sceneCards+'</div></section><section class="story-archive-section"><div class="story-archive-heading"><h3>INTERNAL MEMOS</h3><span>'+memos.length+' / '+corporateMemos.length+' RECOVERED</span></div><div class="story-memo-list">'+memoCards+'</div></section>';
- modal.querySelectorAll('[data-replay-scene]').forEach(button=>button.onclick=()=>{const scene=allStoryScenes.find(item=>item.id===button.dataset.replayScene);if(scene)narrative.replay(scene,showStoryArchive)});
+ modal.querySelectorAll('[data-replay-scene]').forEach(button=>button.onclick=()=>{const scene=allStoryScenes.find(item=>item.id===button.dataset.replayScene);if(scene)narrative.replay(withEvidence(scene,progress.recoveredFiles),showStoryArchive)});
  
  addUnifiedCodexTabs('story');
 }
@@ -3495,20 +3504,14 @@ function completeWorld(){
    showModal('WORLD CLEARED',w.name+' CONQUERED','All '+w.rooms+' rooms cleared. '+next.name+' unlocked. Your build resets when you enter a new world.',[{glyph:next.symbol,color:next.accent,title:'ENTER '+next.name,desc:'Start '+next.name+' · '+next.rooms+' rooms.',action:()=>{currentWorld=completedIndex+1;saveData.lastWorld=currentWorld;persist();run++;start()}},{glyph:'⌂',color:'#72f6ff',title:'CAMPAIGN MAP',desc:'Return to world select.',action:showWorldSelect}]);
   }else{
    state='worldcomplete';
-   showModal('CAMPAIGN COMPLETE','THE VOID IS QUIET','Campaign complete. V Corp has scheduled a meeting to congratulate itself on the incident response.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a world and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
+   showModal('CAMPAIGN COMPLETE','THE VOID IS QUIET','The breach is closed. The garden has handed the watch back to the crew. You can replay recovered calls in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a world and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
   }
  };
  const outro=worldOutroScenes[completedIndex];
  const showFinalEvidenceTransmission=()=>{
   if(completedIndex===3){
-   const progress=saveData.storyProgress||{seenScenes:[],recoveredFiles:[]};
-   const recovered=new Set(progress.recoveredFiles||[]);
-   const worldMemoCounts=[0,1,2,3].map(index=>corporateMemos.filter(memo=>memo.worldIndex===index&&recovered.has(memo.id)).length);
-   const allWorldsInvestigated=worldMemoCounts.every(count=>count>0);
-   campaignConvergenceScene.subtitle=allWorldsInvestigated
-    ?'All four investigations connected. The evidence chain is complete.'
-    :'The record is incomplete, but the pattern is clear. The remaining evidence stays in the archive.';
-   narrative.play(campaignConvergenceScene,{force:true,markSeen:true,onComplete:showWorldResult});
+   const finale=withEvidence(campaignConvergenceScene,saveData.storyProgress.recoveredFiles);
+   narrative.play(finale,{force:true,markSeen:true,onComplete:showWorldResult});
   }else if(campaignInterludes[completedIndex]){
    narrative.play(campaignInterludes[completedIndex],{force:true,markSeen:true,onComplete:showWorldResult});
   }else showWorldResult();
@@ -4060,6 +4063,7 @@ function skyLayer(key,width,height){
  return {key,canvas,g:canvas.getContext('2d'),frame:-1};
 }
 let titleRings,weather;
+const drawScenery=createOrbitalScenery();
 function drawCinematicWorldBackdrop(wc){
  const t=reducedMotion.matches?0:performance.now()*.001;
  if(coreMedia.worlds&&wc.id>=0){
@@ -4328,14 +4332,15 @@ function draw(){
  const briefing=state==='cutscene';
  const wc=briefing?(worlds[narrative.worldIndex]||world()):world();
  const viewX=briefing?0:camera.x,viewY=briefing?0:camera.y;
+ const skyTime=reducedMotion.matches?0:briefing?performance.now()*.001:combatVisuals.time;
  ctx.fillStyle='#050916';ctx.fillRect(0,0,W,H);
+ drawScenery(ctx,W,H,!briefing&&survival?4:wc.id,viewX,viewY,skyTime,reducedMotion.matches);
  ctx.save();
- ctx.globalAlpha=.09;ctx.fillStyle=wc.secondary;ctx.fillRect(0,0,W,H);
- ctx.globalAlpha=.38;
- ctx.translate(-Math.sin(viewX*.00032)*W*.18,-Math.sin(viewY*.00032)*H*.18);
+ ctx.globalAlpha=.34;
+ // The planet sits beyond the foreground station. Keep it out of the firing lane.
+ if(!reducedMotion.matches)ctx.translate(-Math.sin(viewX*.00065)*W*.037,-Math.sin(viewY*.00065)*H*.037);
  drawCinematicWorldBackdrop(wc);
  ctx.restore();
- const skyTime=reducedMotion.matches?0:briefing?performance.now()*.001:combatVisuals.time;
  if(!reducedMotion.matches)drawAtmosphere(ctx,W,H,wc.id,viewX,viewY,skyTime);
  drawSectorSky(ctx,W,H,wc,stars,viewX,viewY,skyTime);
  // A transmission shows only its world backdrop, including replays outside a run.
@@ -5804,15 +5809,19 @@ function frame(t){
   if(survival&&state==='playing'&&roomTime>=saveAt)saveSurvival();
   if(drill)tickTraining(dt);
  }
- if((state==='coreselect'||state==='evolution')&&coreMedia.art){
+ if((state==='coreselect'||state==='evolution'||state==='cutscene')&&coreMedia.art){
   const tick=reducedMotion.matches?0:Math.floor(t*.03);
   if(portraitFrame!==tick||canvasDirty){
-   const choosing=state==='coreselect';
-   const id=choosing?cores[$('modal').dataset.selectedCore]?.id:core?.id;
-   const canvas=choosing?coreMedia.art.get(id)?.portrait:$('evolutionPreview');
-   if(canvas?.isConnected){
-    paintEvolution(canvas,coreMedia,id,choosing?portraitTier:Number(canvas.dataset.tier),t*.001,reducedMotion.matches);
-    if(choosing)signatures.portrait(canvas,id,saveData.equippedVoidWeapons?.[id],drawIcon,t*.001,reducedMotion.matches);
+   if(state==='cutscene'){
+    narrative.paintPortrait(t*.001);
+   }else{
+    const choosing=state==='coreselect';
+    const id=choosing?cores[$('modal').dataset.selectedCore]?.id:core?.id;
+    const canvas=choosing?coreMedia.art.get(id)?.portrait:$('evolutionPreview');
+    if(canvas?.isConnected){
+     paintEvolution(canvas,coreMedia,id,choosing?portraitTier:Number(canvas.dataset.tier),t*.001,reducedMotion.matches);
+     if(choosing)signatures.portrait(canvas,id,saveData.equippedVoidWeapons?.[id],drawIcon,t*.001,reducedMotion.matches);
+    }
    }
    portraitFrame=tick;
   }

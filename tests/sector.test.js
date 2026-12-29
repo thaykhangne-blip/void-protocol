@@ -1,3 +1,4 @@
+import {createOrbitalScenery} from '../src/systems/orbitalScenery.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {approachPoint, fleetSlots, followAxis, hostileLimit, panGroup, restoreFleet, wrapSector} from '../src/systems/sector.js';
@@ -127,4 +128,45 @@ test('title rings and each planet have independent, deterministic animated layer
  }
  assert.equal(planets.size,4);
  assert.notDeepEqual(trace(drawHorizonRings,.1),trace(drawHorizonRings,.9));
+});
+
+test('each flight reuses its two sky layers, covers the viewport and respects reduced motion',t=>{
+ const old=globalThis.document;
+ t.after(()=>{if(old)globalThis.document=old;else delete globalThis.document;});
+ let count=0,depth=0;
+ const colors=new Set(),layouts=[];
+ const painter={
+  createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
+  putImageData(image){
+   const pixel=image.data.slice(0,4);
+   assert.equal(pixel[3],255);
+   colors.add(pixel.join());
+  },
+  save(){depth++;},restore(){depth--;},fillRect(){},translate(){},rotate(){},scale(){},
+  arc(){},beginPath(){},moveTo(){},lineTo(){},bezierCurveTo(){},closePath(){},fill(){},stroke(){}
+ };
+ globalThis.document={createElement(){return {key:++count,getContext:()=>painter};}};
+ const draw=createOrbitalScenery();
+ for(const id of [-1,0,1,2,3,4]){
+  const w=id%2?480:320,h=id%2?320:480;
+  function sample(x,y,time,reduced){
+   const pos=[];
+   draw({...painter,drawImage(image,left,top,width,height){
+    assert.ok(left<=0&&top<=0&&left+width>=w&&top+height>=h);
+    pos.push([image.key,left,top]);
+   }},w,h,id,x,y,time,reduced);
+   assert.equal(pos.length,2);
+   assert.equal(depth,0);
+   return pos;
+  }
+  const before=count;
+  const still=sample(0,0,0,true);
+  assert.deepEqual(still,sample(555,-2301,3,true));
+  const moving=sample(555,-2301,3,false);
+  assert.notDeepEqual(still,moving);
+  assert.equal(count,before+2);
+  layouts.push(moving[0][0]);
+ }
+ assert.equal(colors.size,6);
+ assert.equal(new Set(layouts).size,6);
 });

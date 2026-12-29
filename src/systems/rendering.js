@@ -129,6 +129,7 @@ function skyLayer(key,width,height){
  return {key,canvas,g:canvas.getContext('2d'),frame:-1};
 }
 let titleRings,weather;
+const drawScenery=createOrbitalScenery();
 function drawCinematicWorldBackdrop(wc){
  const t=reducedMotion.matches?0:performance.now()*.001;
  if(coreMedia.worlds&&wc.id>=0){
@@ -397,14 +398,15 @@ function draw(){
  const briefing=state==='cutscene';
  const wc=briefing?(worlds[narrative.worldIndex]||world()):world();
  const viewX=briefing?0:camera.x,viewY=briefing?0:camera.y;
+ const skyTime=reducedMotion.matches?0:briefing?performance.now()*.001:combatVisuals.time;
  ctx.fillStyle='#050916';ctx.fillRect(0,0,W,H);
+ drawScenery(ctx,W,H,!briefing&&survival?4:wc.id,viewX,viewY,skyTime,reducedMotion.matches);
  ctx.save();
- ctx.globalAlpha=.09;ctx.fillStyle=wc.secondary;ctx.fillRect(0,0,W,H);
- ctx.globalAlpha=.38;
- ctx.translate(-Math.sin(viewX*.00032)*W*.18,-Math.sin(viewY*.00032)*H*.18);
+ ctx.globalAlpha=.34;
+ // The planet sits beyond the foreground station. Keep it out of the firing lane.
+ if(!reducedMotion.matches)ctx.translate(-Math.sin(viewX*.00065)*W*.037,-Math.sin(viewY*.00065)*H*.037);
  drawCinematicWorldBackdrop(wc);
  ctx.restore();
- const skyTime=reducedMotion.matches?0:briefing?performance.now()*.001:combatVisuals.time;
  if(!reducedMotion.matches)drawAtmosphere(ctx,W,H,wc.id,viewX,viewY,skyTime);
  drawSectorSky(ctx,W,H,wc,stars,viewX,viewY,skyTime);
  // A transmission shows only its world backdrop, including replays outside a run.
