@@ -9,7 +9,7 @@ import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './systems/orbitalScenery.js?v=6';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=5';
-import { createMovement, movementKey, nextPortal } from './systems/controls.js?v=3';
+import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=4';
 import {createIconSet} from './ui/icons.js?v=19';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=3';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=5';
@@ -43,11 +43,11 @@ import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectil
 import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=7';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=3';
 import {routeChoices,routeTier,threatNames,campaignRules} from './systems/routes.js?v=1';
-import {layoutRoutes,drawRouteMap,routeHit} from './systems/routeArt.js?v=1';
+import {layoutRoutes,drawRoutePortals,routeHit} from './systems/routeArt.js?v=2';
 import {survivalKey,waveSeconds,shopSeconds,waveAt,clockText,survivalScore,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './systems/survival.js?v=8';
 import {drawSurvivalEvent,drawBossWarning} from './systems/survivalArt.js?v=4';
-import {createDrill,drills} from './systems/training.js';
+import {createDrill,drills} from './systems/training.js?v=2';
 import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, grantVoidWeapon as grantVoidWeaponToSave, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=6';
 import { voidWeapons } from './data/voidWeapons.js?v=3';
 import { companions } from './data/companions.js?v=2';

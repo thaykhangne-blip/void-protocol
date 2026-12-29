@@ -6,7 +6,7 @@ export const drills=[
  {id:'attack',title:'Destroy two drones',key:'WASD',hint:'Move close. Your core fires automatically.',touch:'Drag closer. Your core fires automatically.'},
  {id:'skill',title:'Cast Ring of Fire',key:'E',hint:'Burn nearby drones and charge Q.',touch:'Tap E to burn nearby drones and charge Q.'},
  {id:'ultimate',title:'Cast Solar Flare',key:'Q',hint:'Spend 100 energy on a blast.',touch:'Tap Q to spend 100 energy on a blast.'},
- {id:'portal',title:'Enter a portal',key:'A / D + E',hint:'Select a gate, then press E.',touch:'Tap either gate to finish.'}
+ {id:'portal',title:'Enter a portal',key:'WASD',hint:'Fly into either portal.',touch:'Steer into a portal or tap it to fly there.'}
 ];
 
 export function createDrill(index){

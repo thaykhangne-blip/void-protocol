@@ -81,7 +81,7 @@ Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A
 
 ## Choosing the next encounter
 
-After a Campaign room or a 30-second Survival wave, compare the objectives on the portal chart. Choosing a path changes which encounters appear at the next fork. A saved run keeps its current fork and any station purchases.
+After a Campaign room or a 30-second Survival wave, portals open in the arena. Fly closer or hover to inspect a route. Steer into the glowing ring to commit. Clicking or tapping a gate sets a course, and WASD lets you change direction mid-flight. Your choice changes the encounters at the next fork. A saved run keeps its current fork and any station purchases.
 
 - **Direct** starts the listed objective and pays a small shard bonus on clear.
 - **Stop** visits a station before the listed objective. Spend shards in the Void Market or Void Forge, repair 40% hull, trade a perk at the Perk Exchange, choose an upgrade at the Relic Lab, or collect energy or shards from an Anomaly.
@@ -114,7 +114,7 @@ Choose **Survival** below Campaign to start an endless run with your unlocked co
 
 The Steel Basilisk arrives at **0:45**. Every other boss slot advances through the six titans, with the Cinder Seraph next at **2:45** if the previous bosses are cleared on time. The remaining slots rotate through the three other bosses. The gap between bosses starts at 60 seconds, drops to 45 seconds at 2:45 and reaches 30 seconds at 5:00. From 3:30, two bosses can fight together. The Dread Warden fires a fan, the Solar Tyrant fires a full circle and the Rift Reaper fires two angled volleys. Move out of the marked lanes before the shots launch. At half health, bosses fire faster and add more shots.
 
-Earn 10 points per second and chain kills within four seconds for up to double points. The first wave introduces a salvage cache. At each fork the clock stops, including boss arrivals. The enemies and projectiles on screen carry over when you enter the next wave. Survive the wave to earn the route bonus. Timed objectives get tougher every three waves through wave 13. Completed objectives and hazard events pay extra points as the difficulty rises.
+Earn 10 points per second and chain kills within four seconds for up to double points. The first wave introduces a salvage cache. At each fork the clock stops, including boss arrivals. The enemies and projectiles on screen carry over when you enter the next wave. Your core reappears at the chosen gate with at least 1.25 seconds of protection. Survive the wave to earn the route bonus. Timed objectives get tougher every three waves through wave 13. Completed objectives and hazard events pay extra points as the difficulty rises.
 
 | Event | What to do |
 | --- | --- |
@@ -148,8 +148,7 @@ Move with **WASD** or drag on a touchscreen. In **Settings → Controls → Norm
 | E | Use the core skill |
 | Q | Cast the ultimate at 100 energy |
 | Space | Dash in the current or last movement direction |
-| WASD, then E or Enter | Choose and enter a portal after a room or wave |
-| 1–3 or tap a portal | Enter the numbered route directly |
+| WASD, click, tap or drag | Fly into an open portal after a room or wave |
 | Esc or P | Pause or resume |
 | T | Toggle combat stats |
 | 1–3 | Pick the corresponding upgrade card |

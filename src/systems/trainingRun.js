@@ -36,10 +36,11 @@ function beginDrill(index){
  }else if(drill.id==='portal'){
   state='portal';
   portals=[
-   {type:'heal',color:'#83ffc5',glyph:'✚',label:'REPAIR',desc:'Restore HP'},
-   {type:'upgrade',color:'#ffe38a',glyph:'✦',label:'UPGRADE',desc:'Gain a perk'}
-  ].map((gate,i)=>({...gate,x:W*.5+(i?1:-1)*Math.min(W*.22,200),y:H*.48,r:29,pulse:0,age:0}));
-  selectedPortal=portals[0];hoveredPortal=null;
+   {color:'#83ffc5',icon:'repair',label:'REPAIR',desc:'Restore HP'},
+   {color:'#ffe38a',icon:'star',label:'UPGRADE',desc:'Gain a perk'}
+  ];
+  layoutRoutes(portals,W,H,1);
+  selectedPortal=hoveredPortal=null;
  }
  $('phase').textContent='TRAINING · '+room+' / '+drills.length;
  updateUI();

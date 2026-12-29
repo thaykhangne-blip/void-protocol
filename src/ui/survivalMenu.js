@@ -24,7 +24,7 @@ function showSurvivalMenu(error=''){
   <div class="endless-rules">
    <p>${icon('attack','⚔')}<span><b>Hold out against the horde.</b> Waves intensify every 30s. The first boss arrives at 45s. Dodge the marked firing lanes.</span></p>
    <p>${icon('star','✦')}<span>Earn 10 points per second. Chain kills within 4 seconds for up to 2× points. Collect XP for perks and tackle timed events for bonus points.</span></p>
-   <p>${icon('shop','▣')}<span>Choose a portal between waves. Time stops while you pick a challenge, shop or repair. Surviving enemies carry over.</span></p>
+   <p>${icon('shop','▣')}<span>Fly into a portal between waves. Combat pauses while you choose, shop or repair. Surviving enemies carry over.</span></p>
   </div>
   ${error?'<p role="alert">'+error+'</p>':''}
   <div class="endless-actions">

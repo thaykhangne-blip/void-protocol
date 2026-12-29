@@ -5,7 +5,7 @@ import {runInNewContext} from 'node:vm';
 import {worlds,terminus} from '../src/data/worlds.js';
 import {routeChoices,campaignRules,routeTier} from '../src/systems/routes.js';
 import {layoutRoutes,routeHit} from '../src/systems/routeArt.js';
-import {nextPortal} from '../src/systems/controls.js';
+import {createMovement,flyToPortal} from '../src/systems/controls.js';
 import {campaignTitan} from '../src/systems/titans.js';
 import {fleetSlots} from '../src/systems/sector.js';
 import {mazeCellSize} from '../src/systems/framePolicy.js';
@@ -57,14 +57,17 @@ test('fork selection affects future encounters and progression unlocks tougher o
  }
 });
 
-test('route targets remain separate and keyboard reachable after resizing',()=>{
- const gates=routeChoices({step:2});
- for(const [width,height] of [[540,420],[540,1130],[769,420],[1280,720],[2360,680]]){
-  const {stacked}=layoutRoutes(gates,width,height);
-  for(const [i,g] of gates.entries()){
-   assert.ok(g.x>=g.w/2&&g.x+g.w/2<=width&&g.y>=g.h/2&&g.y+g.h/2<=height);
-   assert.equal(gates.filter(p=>routeHit(p,g.x,g.y)).length,1);
-   if(i>0)assert.equal(nextPortal(gates,gates[i-1],stacked?'KeyS':'KeyD'),g);
+test('gates project away from the pilot and stay separated on small, portrait and wide arenas',()=>{
+ for(const side of [-1,1])for(const boss of [null,'BOSS']){
+  const gates=routeChoices({step:boss?5:2,boss});
+  for(const [w,h] of [[540,420],[540,1130],[769,420],[1280,720],[2360,680]]){
+   layoutRoutes(gates,w,h,side);
+   for(const g of gates){
+    assert.ok(g.x>g.r&&g.x+g.r<w&&g.y>g.r&&g.y+g.r<h);
+    assert.ok((g.y-h/2)*side>g.r*2);
+    assert.equal(gates.filter(p=>routeHit(p,g.x,g.y)).length,1);
+    assert.equal(routeHit(g,g.x+g.r,g.y+g.r+10),false);
+   }
   }
  }
 });
@@ -91,7 +94,7 @@ function arena(){
   W:1280,H:720,state:'playing',survival:null,currentWorld:0,room:1,run:1,level:1,cleared:0,
   roomType:'singularity',roomTime:18,player:{x:500,y:300,hp:85,maxHp:100},core:{id:'ember'},
   saveData:{},build:['PERK'],shards:0,shopVisits:0,roomTransition:null,portalTransition:null,
-  combatVisuals:{reset:noop},signatures:{reset:noop},movement:{clear:noop},camera:{},
+  combatVisuals:{reset:noop},signatures:{reset:noop},movement:createMovement(),flyToPortal,drill:null,camera:{},
   reducedMotion:{matches:false},sfx:noop,updateUI:noop,hideModal:noop,notify:noop,persist:noop,
   world:()=>worlds[0],hardModeActive:()=>false,addShards:n=>env.shards+=n,addEnergy:noop,
   companionCombatState:{},clearRoomProjectiles:noop,clearFlashRoomEffects:noop,
@@ -107,7 +110,8 @@ function arena(){
  return env;
 }
 function jump(a,index){
- a.beginPortalTransition(a.portals[index]);
+ a.movement.course={gate:a.portals[index]};
+ for(let n=0;n<250&&a.state==='portal';n++)a.updatePortalFlight(.016);
  assert.equal(a.state,'portalTransition');
  a.updateRouteTransition(.6);
  if(a.state==='shop')a.finishPortalRoom();
@@ -152,7 +156,8 @@ test('a saved fork or market reopens without duplicating the clear bonus or losi
  assert.equal(a.shards,30);
  a.player=JSON.parse(a.saved);
  a.restoreRouteFork();
- a.beginPortalTransition(a.portals[1]);
+ a.movement.course={gate:a.portals[1]};
+ for(let n=0;n<250&&a.state==='portal';n++)a.updatePortalFlight(.016);
  a.updateRouteTransition(1);
  assert.ok(a.storeOpen);
  a.shopPurchased.push('repair');

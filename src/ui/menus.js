@@ -566,7 +566,7 @@ function showFlightManual(returnState='paused'){
   ['rapid','Dash','Space','Surge in your last direction.'],
   ['fire','Core skill','E','Build energy with your skill. The cyan mark left of your HP bar shows when it’s ready.','skill'],
   ['sun','Ultimate','Q','Spend 100 energy when the gold mark lights up on the right.','ultimate'],
-  ['void','Portals','WASD + E','Pick the next encounter. Tap a gate or press its number to jump.'],
+  ['void','Portals','WASD','Fly into a gate. Click, tap or drag to steer.'],
   ['attack','Room stats','T','Check damage and healing.'],
   ['settings','Pause','Esc / P','Resume or inspect your build.']
  ];

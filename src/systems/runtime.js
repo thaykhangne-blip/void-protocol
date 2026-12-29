@@ -19,7 +19,7 @@ function reflowRoom(oldWidth,oldHeight){
   camera.x*=W/oldWidth;
   camera.y*=H/oldHeight;
  }
- const activeMaze=roomType==='lockdown'?keyMaze:null;
+ const activeMaze=roomType==='lockdown'&&!player?.routeFork?keyMaze:null;
  reflowArena(oldWidth,oldHeight,W,H,[
   [player,blackHole,roomObjective?.hazard,defenseShip,cargoRoute?.from,cargoRoute?.to,portalTransition,
    player?.roomEntry,movement.touch,movement.fire,movement.cursor,combatVisuals.ultimateCast],
@@ -27,6 +27,10 @@ function reflowRoom(oldWidth,oldHeight){
   bullets,lasers,lightningArcs,skillMissiles,skillFx,signatures.pool,combatVisuals.sparks,ultFx,featherTraps,elementalSummons,natureDrones,
   companionCombatState.projectiles,particles,damageTexts,dashTrails,xpDrops,stars
  ],activeMaze,player);
+ if(portals.length){
+  layoutRoutes(portals,W,H,player?.routeFork?.side??1);
+  movement.course=null;hoveredPortal=selectedPortal=null;
+ }
  combatVisuals.lastX=combatVisuals.lastY=null;
  if(activeMaze&&player?.roomEntry){
   player.roomEntry.targetX=activeMaze.start.x;

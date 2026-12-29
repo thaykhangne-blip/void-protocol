@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createMovement, movementKey, nextPortal } from '../src/systems/controls.js';
+import { createMovement, movementKey, flyToPortal } from '../src/systems/controls.js';
 import { fireNovaAutoAttack, nextAetherBeam, inAetherBeam } from '../src/abilities/autoAttacks/nova.js';
 import { createDrill, drills } from '../src/systems/training.js';
 
@@ -52,17 +52,37 @@ test('drag tracking ends on release and cannot override WASD',()=>{
  assert.deepEqual([m.x,m.y],[-1,0]);
 });
 
-test('WASD reaches every portal in each room layout and respects edges',()=>{
- const gates=[{x:20,y:10},{x:80,y:10},{x:20,y:70},{x:80,y:70}];
- const [a,b,c,d]=gates;
- assert.equal(nextPortal(gates,a,'KeyD'),b);
- assert.equal(nextPortal(gates,b,'KeyS'),d);
- assert.equal(nextPortal(gates,d,'KeyA'),c);
- assert.equal(nextPortal(gates,c,'KeyW'),a);
- assert.equal(nextPortal([a,b],b,'KeyD'),b);
- const bottom={x:50,y:70};
- assert.equal(nextPortal([a,b,bottom],b,'KeyS'),bottom);
- assert.equal(nextPortal([a,b,bottom],bottom,'KeyD'),b);
+test('a tap plots a course, WASD takes over and only the inner ring triggers entry',()=>{
+ const input=createMovement(),gate={x:300,y:210,r:40},p={x:90,y:210,speed:190};
+ const fly=()=>flyToPortal(p,input,[gate],540,420,.02);
+ input.course={gate};
+ assert.equal(fly(),null);
+ assert.ok(p.x>90&&p.x<100);
+ input.key('KeyA',true);
+ assert.equal(input.course,null);
+ assert.equal(fly(),null);
+ assert.equal(p.x,90);
+ input.key('KeyA',false);
+ input.key('KeyD',true);
+ while(p.x<250)assert.equal(fly(),null);
+ let entered;
+ for(let i=0;i<8&&!entered;i++)entered=fly();
+ assert.equal(entered,gate);
+ input.clear();
+ assert.equal(fly(),null);
+});
+
+test('a pilot can steer to a farther gate without selecting another on a direct tap course',()=>{
+ const m=createMovement(),p={x:120,y:260},a={x:250,y:260,r:38},b={x:440,y:260,r:38};
+ m.course={gate:b};
+ let entered;
+ for(let i=0;i<130&&!entered;i++)entered=flyToPortal(p,m,[a,b],540,420,.016);
+ assert.equal(entered,b);
+ m.clear();
+ assert.equal(m.course,null);
+ m.key('KeyS',true);
+ for(let i=0;i<200;i++)flyToPortal(p,m,[],540,420,.016);
+ assert.ok(p.y<420);
 });
 
 test('Aether fires twice, tracking both player and target from the current emitter',()=>{

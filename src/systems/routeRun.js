@@ -1,5 +1,5 @@
-// Only the branch data belongs in the checkpoint. Projected positions,
-// menus and their callbacks are recreated when the chart is reopened.
+// Save the branch and the pilot's position. The portal coordinates are
+// projected from the same side of the arena after reflow or reload.
 const arenaLabel=c.getAttribute('aria-label');
 
 function advanceRoomClock(dt){
@@ -20,7 +20,7 @@ function openRouteFork(){
  const gates=routeChoices({step,world:survival?0:currentWorld,endless:!!survival,
   previous:player.route??{mission:survival?.event?.kind||(survival?.routed?'cache':roomType)},
   boss,hasPerks:build.length>0,canForge:()=>forgeOptions().length>0});
- player.routeFork={step,gates,boss};
+ player.routeFork={step,gates,boss,side:player.y>=H/2?-1:1};
  if(player.route?.bonus)addShards(player.route.bonus);
  if(survival){
   survival.event=null;
@@ -43,18 +43,37 @@ function restoreRouteFork(){
  window.portalInteractionActive=false;
  state='portal';
  portals=fork.gates.map(gate=>({...gate,type:'route'}));
- layoutRoutes(portals,W,H);
- selectedPortal=portals[0];hoveredPortal=null;
- c.setAttribute('aria-label','Choose a route. '+portals.map((g,i)=>
-  (i+1)+'. '+g.label+'. '+g.benefit+'. '+(g.service?g.destination+'. ':'')+g.desc).join('. '));
+ fork.side??=player.y>=H/2?-1:1;
+ layoutRoutes(portals,W,H,fork.side);
+ if(!survival)blackHole=null;
+ selectedPortal=hoveredPortal=null;
+ c.setAttribute('aria-label','Fly into a portal with WASD, click or tap. '+portals.map((g,i)=>
+  (i+1)+' from left. '+g.label+'. '+g.benefit+'. '+(g.service?g.destination+'. ':'')+g.desc).join('. '));
  hideModal();updateUI();
+}
+
+function updatePortalFlight(dt){
+ const entered=flyToPortal(player,movement,portals,W,H,dt);
+ if(entered){beginPortalTransition(entered);return;}
+ selectedPortal=movement.course?.gate||hoveredPortal||null;
+ if(!selectedPortal){
+  let nearest=Infinity;
+  for(const gate of portals){
+   const distance=Math.hypot(gate.x-player.x,gate.y-player.y);
+   if(distance<gate.r*2.7&&distance<nearest){nearest=distance;selectedPortal=gate;}
+  }
+ }
 }
 
 function updateRouteTransition(dt){
  const tr=portalTransition;
  tr.elapsed+=dt;
+ const t=Math.min(1,tr.elapsed/tr.travelDuration),ease=t*t*(3-2*t);
+ player.x=tr.startX+(tr.route.x-tr.startX)*ease;
+ player.y=tr.startY+(tr.route.y-tr.startY)*ease;
  if(tr.elapsed<tr.duration)return;
  portalTransition=null;
+ if(drill){portals=[];finishTraining();return;}
  const fork=player.routeFork;
  fork.choice=tr.route.lane;
  c.setAttribute('aria-label',arenaLabel);
@@ -64,7 +83,12 @@ function updateRouteTransition(dt){
   if(tr.route.service==='shop')shopVisits++;
   saveRunCheckpoint();
   visitRouteStop(fork);
- }else finishPortalRoom();
+ }else{
+  finishPortalRoom();
+  // Flight already faded to black. Start the next room without flashing
+  // the empty sector between the portal and the room fade.
+  if(roomTransition)roomTransition.elapsed=roomTransition.fadeOut;
+ }
 }
 
 function visitRouteStop(fork){
@@ -103,6 +127,8 @@ function commitRoute(){
   return;
  }
  // Keep the live arena, including wounded bosses, projectiles and combo.
+ // Frozen projectiles can be sitting on the exit point.
+ player.inv=Math.max(player.inv||0,1.25);
  resumeSurvivalMarks(survival.routeClock);
  advanceSurvivalWave();
  survival.routed=true;

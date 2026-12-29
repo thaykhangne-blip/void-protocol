@@ -401,14 +401,6 @@ function renderHud(){
   hudDirty = true;
  }
  if(drill&&(playing||state==='portal'))renderDrillHud();
- else if(state==='portal' && portals.length){
-  renderTaskMeter(0,0);
-  const gate=selectedPortal||portals[0];
-  setHudText(hud.roomTitle,gate.label);
-  setHudText(hud.roomDetails,gate.desc);
-  hud.roomObjective.classList.remove('critical');
-  setHudText(hud.roomObjective,touchPrompts.matches?'Tap a gate to enter':'WASD  SELECT   ·   E  ENTER');
- }
  if(!playing)return;
  if(combatVisuals.time<radarTime||combatVisuals.time-radarTime>=.05){
   radarTime=combatVisuals.time;
