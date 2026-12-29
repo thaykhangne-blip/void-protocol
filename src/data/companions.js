@@ -156,9 +156,9 @@ export const companions = [
     stars: 5,
     element: 'sound',
     role: ['offensive-support', 'damage-amplification'],
-    color: '#70e8f2',
+    color: '#ff9ed8',
     glyph: '◎',
-    visual: 'A cyan sonic core surrounded by rotating resonance rings and pulsing sound-wave arcs.',
+    visual: 'A light pink sonic core surrounded by rotating resonance rings and pulsing sound-wave arcs.',
     stats: { attack: 7, attackInterval: 3.0, followDistance: 50, targetingRange: 220 },
     basicAttack: {
       id: 'sonic-pulse', name: 'Sonic Pulse', damage: 5, interval: 3.0, radius: 145,

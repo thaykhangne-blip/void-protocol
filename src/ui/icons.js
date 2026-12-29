@@ -1,3 +1,4 @@
+import {COMPANION_BY_ID} from '../data/companions.js?v=2';
 import {coreSlots} from '../systems/coreMedia.js?v=13';
 import {newPerks} from '../data/perks.js?v=5';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
@@ -81,6 +82,26 @@ const perkByName=new Map(perkTiles.map((name,index)=>[name,index]));
 perkByName.set('ABSOLUTE AEGIS RELIC',perkByName.get('ABSOLUTE AEGIS'));
 perkByName.set('SINGULARITY FOCUS',perkByName.get('BLACK SUN CATALYST'));
 
+// Remap just Echo's tile once, preserving the atlas silhouette and alpha.
+// Cards and the orbiting companion both draw the same pink resonator.
+function echoIcon({image,x,y,size}){
+ const tile=image.ownerDocument.createElement('canvas');
+ tile.width=tile.height=size;
+ const g=tile.getContext('2d');
+ g.drawImage(image,x,y,size,size,0,0,size,size);
+ const pixels=g.getImageData(0,0,size,size),data=pixels.data;
+ const pink=COMPANION_BY_ID.echo.color.slice(1).match(/../g).map(hex=>parseInt(hex,16));
+ const shades=[[29,9,44],[111,31,87],[215,74,155],pink,[255,255,255]];
+ for(let i=0;i<data.length;i+=4){
+  if(!data[i+3])continue;
+  const light=(data[i]+2*data[i+1]+data[i+2])/255;
+  const band=Math.min(3,Math.floor(light)),f=light-band;
+  for(let k=0;k<3;k++)data[i+k]=shades[band][k]*(1-f)+shades[band+1][k]*f;
+ }
+ g.putImageData(pixels,0,0);
+ return tile;
+}
+
 export function createIconSet(media){
  const slots=new Map();
  function register(name,sheet,image,index,columns,color){
@@ -92,6 +113,12 @@ export function createIconSet(media){
  }
  for(const [sheet,names] of [['items',items],['icons',icons]]){
   if(media[sheet])names.forEach((name,i)=>register(name,sheet,media[sheet],i,6));
+ }
+ const echo=slots.get('echo');
+ if(echo?.image.ownerDocument){
+  const image=echoIcon(echo);
+  const markup='<span aria-hidden="true" class="pixel-icon pixel-icons pixel-echo" style="background-image:url('+image.toDataURL()+');background-size:100% 100%"></span>';
+  slots.set('echo',{image,size:image.width,x:0,y:0,markup});
  }
  // Keep the item tiles as fallbacks. The unwarped signature art is shared
  // by the loadout, codex, rewards, orbiting weapon and core portrait.

@@ -1,7 +1,7 @@
 /* Persistent Void Weapon inventory helpers. No DOM or game-loop dependencies. */
 import { voidWeapons, VOID_WEAPON_BY_ID } from '../data/voidWeapons.js?v=2';
-import { companions, COMPANION_BY_ID } from '../data/companions.js';
-import { grantCompanion, normalizeCompanionSave } from './companions.js';
+import { companions, COMPANION_BY_ID } from '../data/companions.js?v=2';
+import { grantCompanion, normalizeCompanionSave } from './companions.js?v=2';
 
 export const MAX_VOID_WEAPON_REFINEMENT = 5;
 export const BASE_ATK = 10;

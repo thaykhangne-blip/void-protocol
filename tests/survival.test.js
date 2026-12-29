@@ -449,3 +449,53 @@ test('a delayed titan arrival skips a matching live pattern, including at rotati
   assert.equal(run.arrivals,2*i+1);
  }
 });
+
+test('Survival adds enemy ATK, HP and DEF from wave two without increasing hazard damage',()=>{
+ const start=rules.pressure(29.9),minutes=29.9/60;
+ assert.equal(start.hp,7+minutes*3.15+minutes**2*.85);
+ assert.equal(start.damage,start.baseDamage);
+ assert.equal(start.armor,0);
+ const p=rules.pressure(180);
+ const oldHP=7+3*3.15+9*.85+4*1.65+8*.55;
+ const oldAttack=9+3*2.25+9*.23+4*.64;
+ assert.equal(p.hp,oldHP*1.25);
+ assert.equal(p.baseDamage,oldAttack);
+ assert.equal(p.damage,oldAttack*1.15);
+ assert.equal(p.armor,15);
+ for(let t=30;t<=3600;t+=30){
+  const next=rules.pressure(t);
+  assert.ok(next.armor>rules.pressure(t-30).armor&&next.armor<30);
+ }
+});
+
+test('wave growth preserves missing HP and Rend when resuming a pre-DEF enemy',()=>{
+ const a=arena();
+ a.runState().nextEvent=999;
+ a.runState().nextBoss=999;
+ a.roomTime=180;
+ a.runState().wave=rules.waveAt(a.roomTime);
+ const initial=rules.pressure(180);
+ a.spawnSurvivalPack(1,initial);
+ const e=a.enemies[0];
+ assert.equal(e.armor,15);
+ e.hp=e.maxHp*.4;
+ e.aetherBaseDamage=e.damage;
+ e.damage*=.75;
+ const {hp,maxHp,damage,aetherBaseDamage}=e;
+ // Emulate the same enemy from a build with the earlier damage curve.
+ delete e.armor;
+ e.damage/=1.15;
+ e.aetherBaseDamage/=1.15;
+ for(const t of [180,180,210,240]){
+  assert.equal(a.saveSurvival(),true);
+  a.startSurvival(true);
+  a.roomTime=t;
+  a.tickSurvival(.1);
+  const live=a.enemies[0],p=rules.pressure(t);
+  assert.equal(live.hp,hp);
+  assert.equal(live.maxHp,maxHp);
+  assert.equal(live.armor,p.armor);
+  assert.ok(Math.abs(live.damage-damage*p.damage/initial.damage)<1e-8);
+  assert.ok(Math.abs(live.aetherBaseDamage-aetherBaseDamage*p.damage/initial.damage)<1e-8);
+ }
+});

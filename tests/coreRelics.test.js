@@ -266,3 +266,31 @@ test('Blood Frenzy speeds up only the Bleed ticks below half health',()=>{
  assert.equal(t.hp,986);
  assert.equal(t.bleedDuration,2.375);
 });
+
+test('Survival DEF reduces actual damage once before shields and leaves campaign damage alone',()=>{
+ const a=arena('ember'),t=a.enemies[0];
+ t.armor=15;
+ assert.equal(a.applyDamage(t,100,'#fff',false),100);
+ a.survival={wave:7};
+ t.shieldHp=20;
+ assert.equal(a.applyDamage(t,100,'#fff',false),85);
+ assert.equal(t.shieldHp,0);
+ assert.equal(t.hp,835);
+ assert.equal(a.applyDamage(t,100,'#fff',false,'COMPANION ECHO · SONIC PULSE'),85);
+ assert.equal(t.hp,750);
+ t.armor=100;
+ assert.equal(a.applyDamage(t,100,'#fff',false),70);
+});
+
+test('burn ticks and their floating damage use the same Survival mitigation as direct hits',()=>{
+ const a=arena('ember');
+ const burn=between(loop,'if(e.burn>0){e.burn-=dt;', 'if(e.vineBound>0)');
+ let shown;
+ a.floatDamage=(_x,_y,value)=>shown=value;
+ a.survival={wave:7};
+ a.e=Object.assign(a.enemies[0],{burn:1,burnStacks:2,burnDps:20,armor:15});
+ a.dt=.25;
+ runInNewContext(burn,a);
+ assert.equal(a.e.hp,991.5);
+ assert.equal(shown,8.5);
+});
