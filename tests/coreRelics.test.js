@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {executeAutoAttack} from '../src/abilities/autoAttacks/execute.js';
+import {applyVoidWeaponStats,getVoidWeaponBonuses,getVoidWeapon} from '../src/systems/voidWeapons.js';
 import {pointSegmentDistance} from '../src/utils/geometry.js';
 import {emberRadius} from '../src/systems/abilitySprites.js';
 import {createRicochetSystem} from '../src/systems/ricochet.js';
@@ -293,4 +294,197 @@ test('burn ticks and their floating damage use the same Survival mitigation as d
  runInNewContext(burn,a);
  assert.equal(a.e.hp,991.5);
  assert.equal(shown,8.5);
+});
+
+function near(actual,expected){
+ assert.ok(Math.abs(actual-expected)<1e-7,`${actual} should equal ${expected}`);
+}
+
+test('Snowstorm pulses eight times, keeps the boss opening hit and ends with a global blast',()=>{
+ const a=arena('frost');
+ const [t]=a.enemies,boss=Object.assign(enemy(600),{isMiniBoss:true});
+ a.enemies.push(boss);
+ a.blackHole=enemy(700);
+ a.energy=100;
+ a.resolveUltimateCast();
+ const pulse=20*.34*1.65,blast=20*2.2*1.65;
+ near(t.hp,1000);
+ near(boss.hp,1000-pulse);
+ near(a.blackHole.hp,1000-pulse);
+ a.updateCoreSkill(.7);
+ near(t.hp,1000);
+ a.updateCoreSkill(.31);
+ near(t.hp,1000-pulse);
+ for(let i=0;i<700;i++)a.updateCoreSkill(.01);
+ near(t.hp,1000-8*pulse-blast);
+ near(boss.hp,1000-9*pulse-blast);
+ near(a.blackHole.hp,1000-9*pulse-blast);
+ assert.ok(t.frozen>0);
+ a.updateCoreSkill(.5);
+ near(t.hp,1000-8*pulse-blast);
+});
+
+test('Stillpoint adds its own Permafrost and uses 55% ATK guaranteed crit splinters',()=>{
+ for(const equipped of [false,true]){
+  const a=arena('frost',{voidWeaponPassive:equipped?'stillpoint':null});
+  const secondary=enemy(170);
+  a.enemies.push(secondary,Object.assign(enemy(500),{frozen:2}));
+  a.hit('ice',{frostEmpowered:true,forceCrit:true,damage:43});
+  const crit=1.8+(equipped?.24:.12);
+  near(a.enemies[0].hp,1000-43*crit);
+  near(secondary.hp,1000-(equipped?20*.55:43*.65)*crit);
+  assert.equal(secondary.lastHitWasCrit,true);
+ }
+});
+
+test('equipping Prism Paradox adds the displayed crit stat exactly once at every rank',()=>{
+ for(let rank=1;rank<=5;rank++){
+  const a=arena('elemental');
+  const id='prism-paradox';
+  const bonuses=getVoidWeaponBonuses({voidWeaponInventory:{[id]:1},equippedVoidWeapons:{elemental:id},voidWeaponRefinements:{[id]:rank}},'elemental');
+  applyVoidWeaponStats(a.player,bonuses);
+  const crit=1.8+[.20,.25,.30,.35,.40][rank-1];
+  near(a.player.critDamage,crit);
+  near(a.applyDamage(a.enemies[0],100,'#fff',true,'PRISM',true),100*crit);
+  applyVoidWeaponStats(a.player,bonuses,{restoring:true});
+  near(a.applyDamage(a.enemies[0],100,'#fff',true,'PRISM',true),100*crit);
+ }
+});
+
+test('Blood Dividend reaches the displayed cap only at full HP and retains the low HP bonus',()=>{
+ for(let rank=1;rank<=5;rank++){
+  const a=arena('vengeance',{voidWeaponPassive:'blood-dividend',voidWeaponRank:rank});
+  const cap=[50,60,70,80,90][rank-1];
+  assert.ok(getVoidWeapon('blood-dividend',rank).passive.description.includes('reaching '+cap+'% at full HP'));
+  for(const [hp,extra] of [[49,15+5*rank],[50,0],[51,cap/50],[75,cap/2],[100,cap]]){
+   a.player.hp=hp;
+   near(a.applyDamage(enemy(),100,'#fff',false),100+extra);
+  }
+ }
+});
+
+test('Red Harvest uses landed blade and cleave damage, excluding overkill and Bleed',()=>{
+ const a=arena('vengeance',{vengeanceRedHarvest:2,vengeanceSanguineReservoir:true});
+ const [t]=a.enemies,other=enemy(176);
+ a.enemies.push(other);
+ a.hit('crimson',{vengeanceBlade:true});
+ near(t.hp,1000-10*1.36);
+ near(other.hp,1000-10*.62*1.36);
+ const firstShield=10*1.62*1.36*.04*1.2;
+ near(a.player.vengeanceShieldHp,firstShield);
+ a.tickBladeBleed(t,.5);
+ near(a.player.vengeanceShieldHp,firstShield);
+ t.hp=2;t.shieldHp=3;
+ a.applyDamage(t,200,'#fff',false,'CRIMSON REAVER');
+ near(a.player.vengeanceShieldHp,firstShield+5*.04*1.2);
+});
+
+test('Last Rites boosts Defiance and initial Q shield, Reservoir boosts Q pulses but not E',()=>{
+ for(let rank=0;rank<=3;rank++){
+  const a=arena('vengeance',{hp:50,vengeanceLastRites:rank});
+  a.damagePlayer(20);
+  near(a.player.hp,50-20*(1-.5*(.75+.05*rank)));
+  a.player.hp=100;
+  a.energy=100;
+  a.resolveUltimateCast();
+  near(a.player.vengeanceShieldHp,65*(1+.2*rank));
+ }
+ const a=arena('vengeance',{vengeanceLastRites:1,vengeanceSanguineReservoir:true});
+ a.useCoreSkill();
+ near(a.player.vengeanceShieldHp,39);
+ a.player.hp=100;
+ a.energy=100;
+ a.resolveUltimateCast();
+ near(a.player.vengeanceShieldHp,39+65*1.2*1.2);
+ a.tickCrimsonShields(1);
+ near(a.player.vengeanceShieldHp,39+65*1.2*1.2+7.8);
+ a.tickCrimsonShields(2);
+ near(a.player.vengeanceShieldHp,150);
+ a.tickCrimsonShields(11);
+ near(a.player.vengeanceShieldHp,0);
+});
+
+test('Prism Flight speeds up main and side feathers only while active and uses both strike perks',()=>{
+ const a=arena('remielle',{shotSpeed:400,sideCannons:1,phaseFlowPower:2,remielleSkillRelic:1});
+ a.useCoreSkill();
+ a.fire();
+ assert.equal(a.bullets.length,3);
+ for(const b of a.bullets)near(Math.hypot(b.vx,b.vy),500);
+ a.firePhaseFlowAttack();
+ near(a.enemies[0].hp,1000-20*.14*1.36*1.22);
+ a.player.skillActive=0;
+ a.bullets=[];
+ a.fire();
+ for(const b of a.bullets)near(Math.hypot(b.vx,b.vy),400);
+ assert.equal(a.player.shotSpeed,400);
+});
+
+test('Luminous Afterimage counts up to five existing crystals for Void Burst only, including on the Singularity',()=>{
+ for(const count of [0,1,4,5,7]){
+  const a=arena('remielle',{voidWeaponPassive:'last-light-first-dawn',voidWeaponRank:3});
+  const [t]=a.enemies;
+  a.featherTraps=Array.from({length:count},()=>({life:5}));
+  a.featherTraps.push({life:0},{hit:true,life:8});
+  a.blackHole=enemy(200);
+  a.energy=100;
+  a.player.voidflares=2;
+  a.resolveUltimateCast();
+  const base=1+Math.min(4,count)*.12,initial=20*.92*1.65*base;
+  const dps=20*.22*2*1.65*base*(1+Math.min(5,count)*.12);
+  near(t.hp,1000-initial);
+  near(a.blackHole.hp,1000-1.05*initial);
+  assert.equal(a.player.voidflares,0);
+  for(const target of [t,a.blackHole]){
+   const before=target.hp;
+   a.tickVoidBurst(target,.49);
+   near(target.hp,before);
+   a.tickVoidBurst(target,.01);
+   near(target.hp,before-.5*dps);
+   for(let i=0;i<202;i++)a.tickVoidBurst(target,.04);
+   near(target.hp,before-8*dps);
+   assert.equal(target.voidflareDotTimer,0);
+  }
+  const before=t.hp;
+  a.applyLumineBuildup(t,4);
+  near(t.hp,before-20*1.35);
+ }
+});
+
+test('Gravitational Resonance applies its own 20% slow for 1.2s and respects stronger control',()=>{
+ const a=arena('nova',{aetherSlowFieldRank:1});
+ a.useCoreSkill();
+ const [t]=a.enemies;
+ a.updateCoreSkill(.2);
+ assert.equal(t.aetherFieldSlowTimer,1.2);
+ assert.ok(!t.slow);
+ t.stunned=0;
+ near(a.enemyMoveFactor(t,.1),.8);
+ t.slow=.5;
+ near(a.enemyMoveFactor(t,.1),.55);
+ t.slow=0;t.frozen=1;
+ near(a.enemyMoveFactor(t,.1),0);
+ t.frozen=0;
+ near(a.enemyMoveFactor(t,.89),.8);
+ near(a.enemyMoveFactor(t,.02),1);
+});
+
+test('Crystal Ascendancy arrows also crit and shatter on the Singularity',()=>{
+ const a=arena('frost',{voidWeaponPassive:'stillpoint'});
+ a.blackHole=enemy(190);
+ a.bullets=[{x:190,y:100,r:6,life:1,type:'ice',damage:43,vx:0,vy:0,
+  forceCrit:true,frostEmpowered:true}];
+ a.projectiles(.01);
+ near(a.blackHole.hp,1000-43*1.8);
+ near(a.enemies[0].hp,1000-20*.55*1.8);
+ assert.equal(a.blackHole.lastHitWasCrit,true);
+});
+
+test('Swift Current increases strike rate without accelerating the first shot',()=>{
+ const a=arena('remielle',{phaseFlowCadence:2});
+ a.useCoreSkill();
+ a.updateCoreSkill(.119);
+ assert.equal(a.enemies[0].hp,1000);
+ a.updateCoreSkill(.002);
+ near(a.player.phaseFlowTick,.42/1.24-.001);
+ near(a.enemies[0].hp,1000-20*.14);
 });

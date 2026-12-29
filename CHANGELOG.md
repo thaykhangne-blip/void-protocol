@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Core abilities and signature weapons
+
+- Snowstorm deals damage every second for 8 seconds. Stillpoint grants its own critical damage bonus and its splinters critically hit for 55% ATK.
+- Prism Paradox grants its critical damage bonus once. Aether’s Gravitational Resonance slows by 20% for 1.2 seconds.
+- Crimson’s Red Harvest, Sanguine Reservoir and Last Rites now increase damage, protection and shield gains as described. Blood Dividend reaches its listed maximum at full HP.
+- Prism Flight speeds up Auralis’s feathers. Void Burst now damages the Singularity, and Last Light, First Dawn boosts Void Burst. Prism Echo and Daybreak Chorus apply their full strike bonuses.
+
 ## v0.7.3 — 2026-12-29 — Flash’s citrine core
 
 - Flash now carries a lightning bolt inside a faceted yellow gemstone. Fine gold curves hold two floating crystals that catch sparks from the center.

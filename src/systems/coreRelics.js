@@ -115,7 +115,7 @@ function crimsonBladeHit(e){
  applyBladeBleed(e,player.redlineInstinct&&player.hp<player.maxHp*.5?2:1);
  if(player.ironOath&&e.bleedStacks===3&&!(relicState().oathCd>0)){
   relicState().oathCd=1;
-  grantVengeanceShield(3*player.ironOath);
+  grantCombatShield(3*player.ironOath);
   burst(player.x,player.y,'#ff8391',4);
  }
 }
@@ -172,7 +172,7 @@ function onRelicDash(x,y){
     applyDamage(e,player.damage*.65*player.scorchingWake,'#ff9245',false,'SCORCHING WAKE');
    }else if(e.bleedDuration>0){
     applyDamage(e,player.damage*1.2,'#ff536e',false,'CRIMSON MOMENTUM');
-    grantVengeanceShield(5);
+    grantCombatShield(5);
    }
   }
  }
