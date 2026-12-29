@@ -1,7 +1,12 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { cores } from '../src/data/cores.js';
 import { voidWeapons } from '../src/data/voidWeapons.js';
 import assert from 'node:assert/strict';
 import {
+  BASE_ATK,
+  MAX_VOID_WEAPON_REFINEMENT,
   applyVoidWeaponStats,
   claimVoidWeaponMilestone,
   equipVoidWeapon,
@@ -457,4 +462,30 @@ test('legacy checkpoints get only the missing passive ATK once and retain other 
       assert.equal(uninitialized.hp, 31);
     }
   }
+});
+
+test('loadout previews use the destination stats without moving or refining the weapon', () => {
+  const saveData = {
+    ...baseSave(),
+    voidWeaponInventory: { 'blood-dividend': 2, 'cinder-oath': 1 },
+    voidWeaponRefinements: { 'blood-dividend': 2 },
+    equippedVoidWeapons: { vengeance: 'blood-dividend', ember: 'cinder-oath' }
+  };
+  const original = structuredClone(saveData);
+  const [current, preview] = getOwnedVoidWeapons(saveData);
+  const source = readFileSync(new URL('../src/ui/loadout.js', import.meta.url), 'utf8');
+  const { weaponInspector, weaponStatMarkup } = runInNewContext(source+'\n({weaponInspector,weaponStatMarkup})', {
+    cores, saveData, BASE_ATK, MAX_VOID_WEAPON_REFINEMENT, getVoidWeaponBonuses,
+    icon: () => '', itemIcon: () => '', highlightVoidWeaponNumbers: text => text
+  });
+  const html = weaponInspector(preview, current, 'ember', 'EMBER CORE');
+  const moved = equipVoidWeapon(saveData, 'ember', preview.id);
+  assert.ok(html.includes(weaponStatMarkup(preview)));
+  assert.ok(html.includes(weaponStatMarkup(getVoidWeaponBonuses(moved.saveData, 'ember'))));
+  assert.ok(html.includes(preview.passive.description));
+  assert.match(html, /INACTIVE ON EMBER CORE/);
+  assert.match(html, /moves this weapon from CRIMSON CORE/);
+  assert.match(html, /REFINE · USE 1 COPY/);
+  assert.match(weaponInspector(current, current, 'ember', 'EMBER CORE'), /NEED AN EXTRA COPY/);
+  assert.deepEqual(saveData, original);
 });

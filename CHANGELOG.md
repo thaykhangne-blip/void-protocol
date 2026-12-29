@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.3 — 2026-12-29 — Weapon and companion loadouts
+
+- Browse weapons and companions in the same orbital view as your core. Open the weapon grid to jump to any owned weapon and see its rarity, copies and refinement rank.
+- Check whether a signature passive works on the selected core and see which core will give up a weapon before moving it. Compare companion roles and all three abilities before equipping one.
+
 ## v0.7.3 — 2026-12-29 — Core loadout and planetary debris
 
 - Compare all eight cores in a full-screen loadout. Preview evolution tiers, check base stats and abilities, and manage your weapon and companion before deploying.

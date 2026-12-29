@@ -1,0 +1,198 @@
+/* The header, display stand and selection rail are shared with Core Loadout. */
+#modal.equipment-gallery .gallery-sector{margin-right:0}
+#overlay #modal.equipment-gallery .gallery-name{
+ text-transform:uppercase;text-wrap:balance;font-size:clamp(23px,min(3.4cqw,6.5cqh),65px)!important;
+}
+#overlay #modal.equipment-gallery .gallery-description{min-height:0}
+#modal.equipment-gallery .gallery-glyph>.pixel-icon{--icon-size:82%}
+#modal.equipment-gallery .gallery-tile>span>.pixel-icon{--icon-size:100%}
+#modal.equipment-gallery .gallery-kicker{letter-spacing:.13em}
+#modal.equipment-gallery #equipmentMeta{
+ display:flex;align-items:center;justify-content:center;gap:1em;
+ color:var(--pale);font:var(--label)/1.3 var(--display);letter-spacing:.07em;
+}
+#modal.equipment-gallery #equipmentMeta:empty{display:none}
+#modal.equipment-gallery #equipmentMeta span{display:flex;gap:.55em}
+#modal.equipment-gallery #equipmentMeta i{
+ width:.6em;height:.6em;transform:rotate(45deg);border:1px solid var(--pale);
+}
+#modal.equipment-gallery #equipmentMeta i.filled{background:var(--pale);box-shadow:0 0 8px var(--core-accent)}
+#modal.companion-gallery #equipmentMeta{flex-direction:column;gap:.32em;text-transform:uppercase}
+#modal.companion-gallery #equipmentMeta strong{
+ font:normal 1.36em var(--font-ui);letter-spacing:.015em;text-transform:none;color:white;
+}
+#modal.equipment-gallery .gallery-inspector{gap:clamp(11px,2.35cqh,36px)}
+#modal.equipment-gallery .gallery-inspector strong{
+ display:block;font:normal clamp(18px,1.62cqw,30px)/1.2 var(--font-ui);color:#fff;
+}
+#overlay #modal.equipment-gallery .gallery-inspector p{
+ font:normal clamp(14px,1.25cqw,23px)/1.4 var(--font-ui)!important;
+ text-align:left;color:#d4e1f4;letter-spacing:normal;
+}
+#overlay #modal.equipment-gallery .gallery-inspector .equipment-note{
+ color:#afc4dd;font-size:clamp(12px,1.08cqw,19px)!important;
+}
+#overlay #modal.equipment-gallery .gallery-inspector .equipment-move{color:#ffdc9a}
+#modal.equipment-gallery .equipment-current{
+ display:flex;align-items:center;gap:1em;padding:1em;
+ border:1px solid #92b3df52;background:linear-gradient(108deg,#132743bf,#09142ab0);
+}
+#modal.equipment-gallery .equipment-current>span{display:grid;--icon-size:clamp(30px,3.2cqw,64px)}
+#modal.equipment-gallery .equipment-current>div{flex:1;min-width:0}
+#modal.equipment-gallery .equipment-current em{
+ font:normal var(--caption)/1.2 var(--font-ui);color:var(--pale);display:block;
+}
+#modal.equipment-gallery .equipment-current small,#modal.equipment-gallery .equipment-effect small{
+ font:var(--caption)/1.2 var(--display);color:#bdcee4;letter-spacing:.07em;
+}
+#modal.equipment-gallery .equipment-effect{
+ display:flex;align-items:center;justify-content:space-between;gap:.45em;margin:.65em 0 .32em;
+}
+#modal.equipment-gallery .equipment-effect small{color:#90f3d0;text-align:right}
+#modal.equipment-gallery .equipment-effect small.inactive{color:#ffc396}
+#modal.equipment-gallery .equipment-stats{
+ display:grid;grid-template-columns:repeat(3,1fr);margin-top:.8em;
+}
+#modal.equipment-gallery .equipment-stats span{
+ display:grid;gap:.25em;font-size:var(--caption);color:#b2c9e6;letter-spacing:.1em;
+}
+#modal.equipment-gallery .equipment-stats span+span{border-left:1px solid #a1c8ed38;padding-left:2cqw}
+#modal.equipment-gallery .equipment-stats b{font:normal clamp(17px,1.7cqw,32px) var(--display);color:#fff}
+#modal.equipment-gallery .equipment-applied{display:flex;gap:1em;flex-wrap:wrap;color:#ffc396;margin-top:.5em}
+#modal.equipment-gallery .equipment-skill{
+ display:grid;grid-template-columns:auto 1fr;gap:1em;--icon-size:clamp(24px,2.35cqw,50px);
+}
+#modal.equipment-gallery .equipment-skill>span{
+ display:grid;place-items:center;align-self:start;width:calc(var(--icon-size)*1.6);aspect-ratio:1;
+ border:1px solid var(--glow);background:radial-gradient(var(--glow),#0a122688);
+}
+#modal.equipment-gallery .equipment-skill strong{margin:.24em 0 .15em}
+#modal.equipment-gallery .equipment-actions{display:grid;grid-template-columns:44% 1fr;gap:10px}
+#modal.equipment-gallery .equipment-actions p{grid-column:1/-1}
+#overlay #modal.equipment-gallery .equipment-primary,
+#overlay #modal.equipment-gallery .equipment-secondary{
+ --pad:6px 10px;--surface:linear-gradient(110deg,#fff7e1,var(--pale));--ink-color:#0c1729;
+ height:clamp(40px,7cqh,72px);
+ font:normal clamp(13px,1.18cqw,23px)/1.23 var(--display);
+ white-space:normal;text-transform:uppercase;
+}
+#overlay #modal.equipment-gallery .equipment-secondary{
+ --stroke:1px solid #93badd83;--ink-color:#eff6ff;--surface:#11223bba;
+ font-size:var(--label);
+}
+#overlay #modal.equipment-gallery .equipment-actions button:disabled,
+#overlay #modal.equipment-gallery .equipment-primary:disabled{--surface:#23344f;--ink-color:#d5e3f6;--stroke:0}
+#overlay #modal.equipment-gallery :is(#voidWeaponUnequip,#equipmentBrowse){
+ height:36px;font-size:var(--caption);--pad:6px 12px;
+}
+#overlay #modal.equipment-gallery #equipmentBrowse[aria-expanded=true]{--surface:var(--pale);--ink-color:#081326}
+#overlay #modal.weapon-gallery .gallery-tile{
+ flex:1 0 calc((100% + 4px)/var(--visible,7) - 4px);gap:3px;height:clamp(78px,14.5cqh,165px);
+}
+#modal.equipment-gallery .gallery-tile>b{text-transform:uppercase}
+#modal.weapon-gallery .gallery-tile>b{
+ display:grid;align-items:center;line-height:1.12;font-size:var(--caption);height:2.3em;
+ letter-spacing:.02em;white-space:normal;text-wrap:balance;max-width:94%;
+}
+#modal.equipment-gallery .gallery-tile small{display:none}
+#modal.equipment-gallery .gallery-tile>i{display:none}
+#modal.equipment-gallery .gallery-tile.is-equipped>i{
+ display:block;position:absolute;top:6px;right:8px;
+ color:#93ffde;font:bold 16px/1 system-ui;
+}
+/* The same buttons expand into a vertically scrolling collection. */
+#overlay #modal.equipment-gallery.browsing .gallery-body,
+#overlay #modal.equipment-gallery.browsing .gallery-roster>button{display:none}
+#modal.equipment-gallery.browsing .gallery-roster{
+ grid-row:2/-1;display:block;min-height:0;background:transparent;border:0;padding-block:var(--gap);
+}
+#overlay #modal.equipment-gallery.browsing .gallery-track{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(137px,12cqw,235px),1fr));
+ gap:clamp(5px,.78cqw,18px);height:100%;overflow:auto;scrollbar-width:thin;align-content:start;
+}
+#overlay #modal.equipment-gallery.browsing .gallery-tile{
+ height:clamp(110px,17cqh,208px);--stroke:1px solid #8faed03d;
+}
+#modal.equipment-gallery.browsing .gallery-tile>span:first-child{width:clamp(46px,7cqh,104px)}
+#modal.equipment-gallery.browsing .gallery-tile small{
+ display:block;color:#c4d9f2;font-size:var(--caption);text-transform:uppercase;
+}
+@media(prefers-reduced-motion:no-preference){
+ #modal.equipment-gallery .gallery-planet{animation:equipmentFloat 4s ease-in-out infinite}
+}
+@keyframes equipmentFloat{50%{transform:translateY(-3.5%)}}
+@container (min-width:1480px){#modal.weapon-gallery .gallery-track{--visible:8}}
+@container (max-width:1190px){#modal.weapon-gallery .gallery-track{--visible:6}}
+@container (max-width:964px){#modal.weapon-gallery .gallery-track{--visible:5}}
+@container (max-width:785px){#modal.weapon-gallery .gallery-track{--visible:4}}
+@container (max-width:623px){#modal.weapon-gallery .gallery-track{--visible:3}}
+@container (max-width:446px){#modal.weapon-gallery .gallery-track{--visible:2}}
+@container (max-height:690px) or (max-width:1060px){
+ #modal.equipment-gallery .gallery-inspector{gap:10px}
+ #modal.equipment-gallery .equipment-current{padding:8px;gap:8px}
+ #modal.equipment-gallery .equipment-effect{margin:6px 0 3px}
+ #overlay #modal.equipment-gallery .gallery-inspector p{font-size:13px!important;line-height:1.3!important}
+ #modal.equipment-gallery .gallery-inspector strong{font-size:16px}
+ #modal.equipment-gallery .equipment-skill{gap:8px}
+ #modal.equipment-gallery .equipment-skill strong{margin:.12em 0}
+ #modal.equipment-gallery .equipment-stats{margin-top:6px}
+ #modal.equipment-gallery .equipment-stats span{gap:2px}
+ #overlay #modal.equipment-gallery .gallery-header{gap:9px}
+ #overlay #modal.equipment-gallery :is(#voidWeaponUnequip,#equipmentBrowse){--pad:4px 8px;height:32px}
+}
+@container (max-width:789px) and (min-height:580px){
+ #modal.equipment-gallery .gallery-hero{grid-template-rows:minmax(clamp(120px,18cqh,285px),1fr) auto}
+ #overlay #modal.equipment-gallery .gallery-name{font-size:clamp(19px,5.6cqw,34px)!important}
+}
+@container (max-width:554px){
+ #modal.equipment-gallery .gallery-sector{font-size:10px}
+ #modal.equipment-gallery .gallery-kicker{gap:7px;font-size:10px}
+ #modal.equipment-gallery .gallery-kicker::before,#modal.equipment-gallery .gallery-kicker::after{width:20px}
+ #modal.equipment-gallery #equipmentMeta{font-size:10px;gap:.75em}
+ #modal.companion-gallery #equipmentMeta{gap:.16em}
+ #modal.equipment-gallery .equipment-current>span{--icon-size:25px}
+ #modal.equipment-gallery .equipment-current small,#modal.equipment-gallery .equipment-current em,
+ #modal.equipment-gallery .equipment-effect small{font-size:10px;letter-spacing:0}
+ #overlay #modal.equipment-gallery .gallery-inspector .equipment-note{font-size:12px!important}
+ #modal.equipment-gallery .equipment-actions{gap:6px}
+ #overlay #modal.equipment-gallery .equipment-actions button{--pad:4px 6px;font-size:12px}
+ #overlay #modal.equipment-gallery .gallery-tile{flex-basis:calc(25% - 3px)}
+ #overlay #modal.weapon-gallery .gallery-tile{flex-basis:calc((100% + 4px)/var(--visible) - 4px);height:75px}
+ #modal.equipment-gallery .gallery-inspector dt{font-size:10px}
+}
+@container (max-width:410px){
+ #modal.equipment-gallery #equipmentBrowse span{display:none}
+ #modal.companion-gallery .gallery-tile>b{letter-spacing:0;font-size:10px}
+ #modal.companion-gallery .gallery-tile.is-equipped>i{right:2px;font-size:12px}
+ #overlay #modal.equipment-gallery .gallery-header h2{font-size:13px!important}
+}
+@container (max-height:579px){
+ #modal.equipment-gallery .gallery-inspector{gap:7px}
+ #overlay #modal.weapon-gallery .gallery-tile{height:64px}
+ #modal.equipment-gallery .gallery-hero{height:calc(100cqh - 125px)}
+ #modal.equipment-gallery .gallery-stats h4{display:flex}
+ #modal.equipment-gallery .gallery-kicker{letter-spacing:.02em;gap:5px}
+ #overlay #modal.equipment-gallery .gallery-name{font-size:19px!important}
+ #modal.equipment-gallery #equipmentMeta{font-size:10px}
+}
+@container (max-height:650px) and (max-width:554px){
+ #modal.equipment-gallery .gallery-hero{height:auto;grid-template-rows:minmax(90px,1fr)}
+ #overlay #modal.equipment-gallery .gallery-name{font-size:16px!important}
+ #modal.equipment-gallery #equipmentMeta{gap:.45em;flex-wrap:wrap;font-size:9px}
+}
+
+/* On compact screens, keep the actions reachable while the effect text scrolls. */
+@container (max-height:690px) or (max-width:554px){
+ #modal.equipment-gallery .equipment-actions,
+ #modal.companion-gallery .equipment-primary{
+  position:sticky;bottom:0;z-index:1;box-shadow:0 10px #081326,0 -5px 8px #081326;
+ }
+ #modal.equipment-gallery .equipment-actions{background:#081326;padding-block:6px 0;row-gap:6px}
+ #overlay #modal.equipment-gallery .equipment-actions button,
+ #overlay #modal.companion-gallery .equipment-primary{height:40px}
+}
+@layer coreGallery{
+ @container (max-height:690px) or (max-width:554px){
+  #modal.companion-gallery .equipment-primary{box-shadow:0 10px #081326,0 -5px 8px #081326!important}
+ }
+}

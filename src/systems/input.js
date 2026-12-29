@@ -7,7 +7,7 @@ function setupSelectorControls(prefix){
  const stage=modal.querySelector('.gallery-body');
  let wheelDelta=0, lastStep=-Infinity;
  function step(event){
-  if(event.ctrlKey || Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+  if(modal.classList.contains('browsing') || event.ctrlKey || Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
   const body=event.target.closest('.gallery-body');
   if(body&&body.scrollHeight>body.clientHeight+1)return;
   // Let short viewports scroll to the loadout and deploy button.
@@ -69,6 +69,20 @@ function handleGameKey(e){
    if(!e.repeat)back.click();
    return;
   }
+ }
+ if(state==='weapon-inventory'||state==='companion-inventory'){
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+   e.preventDefault();
+   const next=e.key==='ArrowRight';
+   if($('modal').classList.contains('browsing')){
+    const tile=target?.closest?.('.gallery-tile')||$('equipmentTrack').querySelector('.active');
+    (next?tile.nextElementSibling:tile.previousElementSibling)?.focus();
+   }else{
+    $(next?'equipmentNext':'equipmentPrev')?.click();
+    if(target?.matches('.gallery-tile'))$('equipmentTrack').querySelector('.active')?.focus({preventScroll:true});
+   }
+  }
+  return;
  }
  if(state==='worldselect'||state==='coreselect'){
   const prefix=state==='worldselect'?'worldHolo':'coreHolo';

@@ -48,7 +48,7 @@
  display:flex;align-items:center;gap:18px;
  padding:clamp(12px,3.3cqh,38px) var(--edge) 0;
 }
-#overlay #modal.core-gallery #coreHoloBack{
+#overlay #modal.core-gallery .gallery-back{
  --stroke:1px solid #92b3df66;--surface:#091931bf;
  width:44px;height:42px;font:23px system-ui;
 }
@@ -77,7 +77,7 @@
 #modal.core-gallery .gallery-stage{
  position:relative;display:grid;place-items:center;container-type:size;isolation:isolate;
 }
-#modal.core-gallery .gallery-orbits,#modal.core-gallery #coreHoloPlanet{
+#modal.core-gallery .gallery-orbits,#modal.core-gallery .gallery-planet{
  grid-area:1/1;aspect-ratio:1;display:grid;place-items:center;
 }
 #modal.core-gallery .gallery-orbits{
@@ -85,8 +85,8 @@
  background:radial-gradient(closest-side,var(--glow),transparent 95%);
 }
 #modal.core-gallery .gallery-orbits svg{width:100%;height:100%;overflow:visible}
-#modal.core-gallery #coreHoloPlanet{width:min(72cqh,60cqw);z-index:1}
-#modal.core-gallery #coreHoloGlyph{
+#modal.core-gallery .gallery-planet{width:min(72cqh,60cqw);z-index:1}
+#modal.core-gallery .gallery-glyph{
  display:grid;place-items:center;width:100%;height:100%;position:static;
  color:var(--pale);font-size:42cqh;filter:drop-shadow(0 0 20px var(--glow));
 }
@@ -98,19 +98,19 @@
  display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1.2cqh,16px);
  padding-bottom:1cqh;
 }
-#modal.core-gallery #coreHoloKicker{
+#modal.core-gallery .gallery-kicker{
  display:flex;align-items:center;gap:16px;font:var(--label) var(--display);
  color:var(--pale);letter-spacing:.18em;
 }
-#modal.core-gallery #coreHoloKicker::before,#modal.core-gallery #coreHoloKicker::after{
+#modal.core-gallery .gallery-kicker::before,#modal.core-gallery .gallery-kicker::after{
  content:'';width:46px;height:1px;background:linear-gradient(to right,transparent,var(--core-accent));
 }
-#modal.core-gallery #coreHoloKicker::after{transform:rotate(180deg)}
-#overlay #modal.core-gallery #coreHoloName{
+#modal.core-gallery .gallery-kicker::after{transform:rotate(180deg)}
+#overlay #modal.core-gallery .gallery-name{
  font:normal clamp(29px,min(4.5cqw,7cqh),80px)/1.07 var(--display)!important;
  letter-spacing:.045em;color:white;
 }
-#overlay #modal.core-gallery #coreHoloDescription{
+#overlay #modal.core-gallery .gallery-description{
  max-width:min(52ch,100%);font:normal clamp(14px,1.33cqw,23px)/1.43 var(--font-ui)!important;
  min-height:2.86em;color:#d1deed;text-align:center;
 }
@@ -191,30 +191,30 @@
  font:32px/1 system-ui;width:34px;height:44px;--ink-color:var(--pale);
 }
 #overlay #modal.core-gallery .gallery-roster>button:disabled{opacity:.3}
-#overlay #modal.core-gallery #coreHoloTrack{
+#overlay #modal.core-gallery .gallery-track{
  display:flex;flex-wrap:nowrap;overflow:auto hidden;scrollbar-width:none;gap:4px;
 }
-#overlay #modal.core-gallery [data-holo-core]{
+#overlay #modal.core-gallery .gallery-tile{
  flex:1 0 max(76px,7cqw);position:relative;
  height:clamp(74px,13.4cqh,155px);flex-direction:column;
  --surface:linear-gradient(0deg,color-mix(in srgb,var(--tint) 12%,transparent),transparent 90%);
 }
-#modal.core-gallery [data-holo-core]>span:first-child{
+#modal.core-gallery .gallery-tile>span:first-child{
  width:clamp(35px,7cqh,93px);aspect-ratio:1;display:grid;place-items:center;
  color:var(--tint);font-size:22px;
 }
-#modal.core-gallery [data-holo-core]>b{
+#modal.core-gallery .gallery-tile>b{
  font:normal var(--label) var(--display);letter-spacing:.06em;
 }
-#modal.core-gallery [data-holo-core]>.pixel-icon{
+#modal.core-gallery .gallery-tile>.pixel-icon{
  --icon-size:14px;position:absolute;right:6px;top:8px;
 }
-#modal.core-gallery [data-holo-core].locked canvas{filter:saturate(.32);opacity:.64}
-#overlay #modal.core-gallery [data-holo-core]:is(.active,:hover,:focus-visible){
+#modal.core-gallery .gallery-tile.locked canvas{filter:saturate(.32);opacity:.64}
+#overlay #modal.core-gallery .gallery-tile:is(.active,:hover,:focus-visible){
  --surface:linear-gradient(0deg,var(--glow),#ffffff03);
  --ink-color:var(--pale);
 }
-#modal.core-gallery [data-holo-core].active>b::after{
+#modal.core-gallery .gallery-tile.active>b::after{
  content:'';position:absolute;bottom:0;left:5%;right:5%;height:3px;
  background:var(--core-accent);box-shadow:0 0 14px var(--core-accent);
 }
@@ -226,19 +226,19 @@
  #modal.core-gallery .gallery-gear em{font-size:11px}
  #modal.core-gallery .gallery-gear strong{font-size:13px}
  #overlay #modal.core-gallery .gallery-strip button small{font-size:10px!important}
- #overlay #modal.core-gallery #coreHoloName{font-size:clamp(26px,4.2cqw,42px)!important}
+ #overlay #modal.core-gallery .gallery-name{font-size:clamp(26px,4.2cqw,42px)!important}
 }
 @container (max-height:670px){
  #modal.core-gallery .gallery-shell{--gap:9px;--label:12px;--caption:11px}
  #modal.core-gallery .gallery-header{padding-top:10px}
- #overlay #modal.core-gallery #coreHoloBack{height:32px;width:36px;font-size:19px}
+ #overlay #modal.core-gallery .gallery-back{height:32px;width:36px;font-size:19px}
  #modal.core-gallery .gallery-stats dl{row-gap:6px;margin-top:7px}
  #modal.core-gallery dd{font-size:15px}
  #overlay #modal.core-gallery .gallery-strip button{--pad:2px 0;--icon-size:25px;gap:2px}
  #overlay #modal.core-gallery .gallery-gear button{--pad:7px;--icon-size:23px}
  #overlay #modal.core-gallery #coreHoloDeploy{height:38px;font-size:16px}
- #overlay #modal.core-gallery [data-holo-core]{height:66px;gap:3px}
- #modal.core-gallery [data-holo-core]>span:first-child{width:35px}
+ #overlay #modal.core-gallery .gallery-tile{height:66px;gap:3px}
+ #modal.core-gallery .gallery-tile>span:first-child{width:35px}
 }
 @container ((max-width:789px) and (min-height:580px)) or (max-width:554px){
  #modal.core-gallery .gallery-shell{
@@ -247,7 +247,7 @@
  }
  #modal.core-gallery .gallery-header{padding-top:var(--gap);gap:10px}
  #overlay #modal.core-gallery .gallery-header h2{font-size:clamp(14px,4cqw,22px)!important;letter-spacing:.04em}
- #overlay #modal.core-gallery #coreHoloBack{width:32px;height:32px;font-size:18px}
+ #overlay #modal.core-gallery .gallery-back{width:32px;height:32px;font-size:18px}
  #modal.core-gallery .gallery-sector{flex-direction:column;align-items:flex-end;gap:2px;font-size:11px;letter-spacing:.025em}
  #modal.core-gallery .gallery-sector b::before{display:none}
  #modal.core-gallery .gallery-body{
@@ -257,9 +257,9 @@
   flex:1 0 auto;grid-template-rows:minmax(clamp(136px,21cqh,340px),1fr) auto;
  }
  #modal.core-gallery .gallery-identity{gap:5px;padding-bottom:0}
- #modal.core-gallery #coreHoloKicker{font-size:11px}
- #overlay #modal.core-gallery #coreHoloName{font-size:clamp(24px,6.7cqw,38px)!important}
- #overlay #modal.core-gallery #coreHoloDescription{font-size:13px!important;min-height:2.7em;line-height:1.32!important}
+ #modal.core-gallery .gallery-kicker{font-size:11px}
+ #overlay #modal.core-gallery .gallery-name{font-size:clamp(24px,6.7cqw,38px)!important}
+ #overlay #modal.core-gallery .gallery-description{font-size:13px!important;min-height:2.7em;line-height:1.32!important}
  #modal.core-gallery .gallery-inspector{width:100%;gap:var(--gap)}
  #modal.core-gallery .gallery-stats dl{margin-top:7px;row-gap:7px}
  #modal.core-gallery dd{font-size:clamp(14px,3.55cqw,21px)}
@@ -271,8 +271,8 @@
  #overlay #modal.core-gallery #coreHoloDeploy{height:42px;font-size:16px}
  #modal.core-gallery .gallery-roster{padding:0 6px}
  #overlay #modal.core-gallery .gallery-roster>button{width:28px}
- #overlay #modal.core-gallery [data-holo-core]{height:clamp(66px,9cqh,108px);gap:3px;flex-basis:74px}
- #modal.core-gallery [data-holo-core]>span:first-child{width:clamp(32px,4.8cqh,60px)}
+ #overlay #modal.core-gallery .gallery-tile{height:clamp(66px,9cqh,108px);gap:3px;flex-basis:74px}
+ #modal.core-gallery .gallery-tile>span:first-child{width:clamp(32px,4.8cqh,60px)}
 }
 @container (max-height:579px) or ((max-width:789px) and (max-height:725px)){
  #modal.core-gallery .gallery-shell{--edge:2.7cqw;--gap:7px}
@@ -290,8 +290,8 @@
  #overlay #modal.core-gallery .gallery-gear button{--pad:5px;gap:2px 5px;--icon-size:18px}
  #modal.core-gallery .gallery-gear small{font-size:10px}
  #modal.core-gallery .gear-action{margin-top:1px}
- #overlay #modal.core-gallery [data-holo-core]{height:57px;flex-basis:70px;gap:1px}
- #modal.core-gallery [data-holo-core]>span:first-child{width:30px}
+ #overlay #modal.core-gallery .gallery-tile{height:57px;flex-basis:70px;gap:1px}
+ #modal.core-gallery .gallery-tile>span:first-child{width:30px}
 }
 @container (max-height:579px) and (min-width:555px){
  #modal.core-gallery .gallery-body{align-items:start}
@@ -300,8 +300,8 @@
  }
  #modal.core-gallery .gallery-inspector{align-self:start}
  #modal.core-gallery .gallery-identity{gap:3px}
- #overlay #modal.core-gallery #coreHoloName{font-size:clamp(20px,3.25cqw,31px)!important}
- #overlay #modal.core-gallery #coreHoloDescription{font-size:12px!important;line-height:1.2!important}
+ #overlay #modal.core-gallery .gallery-name{font-size:clamp(20px,3.25cqw,31px)!important}
+ #overlay #modal.core-gallery .gallery-description{font-size:12px!important;line-height:1.2!important}
  #modal.core-gallery .gallery-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
  #modal.core-gallery .gallery-sector{gap:9px}
  #overlay #modal.core-gallery .gallery-strip button small{font-size:9px!important}
@@ -324,7 +324,7 @@
  #overlay #modal.core-gallery .gallery-header h2{font-size:13px!important}
  #overlay #modal.core-gallery .gallery-inspector h4{font-size:10px!important}
 }
-#overlay #modal.core-gallery #coreHoloDescription{text-wrap:balance}
+#overlay #modal.core-gallery .gallery-description{text-wrap:balance}
 @container (max-height:479px) and (min-width:555px){
  #overlay #modal.core-gallery #coreHoloDeploy{
   white-space:nowrap;font-size:13px!important;letter-spacing:0;
@@ -337,10 +337,10 @@
   gap:7px;min-height:96px;
  }
  #modal.core-gallery .gallery-identity{align-self:center;gap:2px}
- #modal.core-gallery #coreHoloKicker{font-size:10px;gap:6px}
- #modal.core-gallery #coreHoloKicker::before,#modal.core-gallery #coreHoloKicker::after{width:14px}
- #overlay #modal.core-gallery #coreHoloName{font-size:18px!important}
- #overlay #modal.core-gallery #coreHoloDescription{font-size:11px!important;line-height:1.21!important}
+ #modal.core-gallery .gallery-kicker{font-size:10px;gap:6px}
+ #modal.core-gallery .gallery-kicker::before,#modal.core-gallery .gallery-kicker::after{width:14px}
+ #overlay #modal.core-gallery .gallery-name{font-size:18px!important}
+ #overlay #modal.core-gallery .gallery-description{font-size:11px!important;line-height:1.21!important}
  #overlay #modal.core-gallery #coreHoloDeploy{height:34px;position:sticky;bottom:0;z-index:1}
  #overlay #modal.core-gallery .gallery-strip button small{font-size:9px!important}
 }
