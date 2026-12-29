@@ -1,4 +1,4 @@
-import {coreFrames, drawFrame, frameNumber} from './pixelSprites.js?v=13';
+import {coreFrames, drawFrame, frameNumber} from './pixelSprites.js?v=14';
 
 const tau=Math.PI*2;
 const spectrum=['#ff678e','#ffb340','#fff697','#84ff9c','#79fbff','#6d8dff','#ca7aff','#ff90d7'];
@@ -40,12 +40,31 @@ function facet(g,length,width,bend,color,edge){
 // changes the jewel and the fourth adds a second, counter-moving layer.
 export function drawCrest(g,id,tier,r,t){
  if(!tier||!palettes[id])return;
- const colors=palettes[id],pair=id==='ember'||id==='nature'||id==='remielle';
+ const colors=palettes[id],pair=id==='nature'||id==='remielle';
  const count=pair?2*Math.min(4,tier+1):id==='frost'?6:id==='elemental'?8:id==='vengeance'&&tier===1?2:4;
  const phase=t*(id==='flash'?1.7:id==='vengeance'?-.88:.7);
  g.save();
  g.shadowBlur=0;
  g.scale(r/50,r/50);
+ if(id==='ember'){
+  // Each tier kindles more free-rising cinders outside the flame.
+  for(let i=0;i<tier*3;i++){
+   const u=(t*.75+i*.382)%1,side=i%2?1:-1;
+   const x=side*(29+(i*7%11)-7*u)+3*Math.sin(t*4+i);
+   const y=30-72*u,h=(6+tier*1.5)*Math.sin(Math.PI*u);
+   g.globalAlpha=Math.sin(Math.PI*u);
+   g.fillStyle=colors[i%3?0:1];
+   g.beginPath();
+   g.moveTo(x,y);
+   g.quadraticCurveTo(x-side*4,y-h*.6,x+side*Math.sin(i+t*5)*4,y-h);
+   g.quadraticCurveTo(x+side*3,y-h*.4,x,y);
+   g.fill();
+   g.fillStyle='#fff1a2';
+   g.fillRect(x-1,y-2,1.5,2);
+  }
+  g.restore();
+  return;
+ }
  if(id==='nova'){
   // Each tier adds a pair of lensed streaks behind the photon ring.
   // Stay clear of the shadow and keep the front of the disk unobstructed.
@@ -107,7 +126,7 @@ export function drawCrest(g,id,tier,r,t){
    g.rotate(Math.PI/2);
    facet(g,10,3,0,tier>=3?'#ffbf6d':colors[1],'#fff');
   }else{
-   const bend=id==='ember'?-13-wave*5:id==='remielle'?7+wave*4:id==='nature'?wave*8:0;
+   const bend=id==='remielle'?7+wave*4:id==='nature'?wave*8:0;
    facet(g,6+tier*1.8+wave,2+tier*.58,bend,id==='elemental'?color:colors[0],id==='elemental'?'#fff':colors[1]);
    if(tier>=2){
     g.translate(-4,7);
@@ -133,7 +152,7 @@ export function paintEvolution(canvas,media,id,tier,time,reduced){
  const art=(tier>=3&&media.evolved?.get(id))||media.art?.get(id);
  if(!art)return;
  const g=canvas.getContext('2d'),half=canvas.width*.5;
- const r=id==='nova'?half:half*(tier ? .76-.012*tier : 1);
+ const r=id==='nova'?half:id==='ember'&&tier?half*(.89+.02*tier):half*(tier ? .76-.012*tier : 1);
  g.clearRect(0,0,canvas.width,canvas.height);
  g.save();
  g.translate(half,half);

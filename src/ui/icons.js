@@ -1,5 +1,5 @@
 import {COMPANION_BY_ID} from '../data/companions.js?v=2';
-import {coreSlots} from '../systems/coreMedia.js?v=13';
+import {coreSlots} from '../systems/coreMedia.js?v=21';
 import {newPerks} from '../data/perks.js?v=5';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
 
@@ -125,15 +125,16 @@ export function createIconSet(media){
  if(slots.has('void'))slots.set('eventide-array',slots.get('void'));
  for(const {id,signatureCoreId,color} of voidWeapons){
   if(!signatureCoreId)continue;
-  if(id==='prism-paradox'&&media.prismCrystal){
-   // Cache a single sprite for HTML cards and canvas rendering. It has
-   // no equipment frame, ribbon, or other signature atlas decorations.
-   const image=media.prismCrystal;
-   const markup='<span aria-hidden="true" class="pixel-icon pixel-prism" style="background-image:url('+image.toDataURL()+');background-size:100% 100%"></span>';
+  const effect=media.signatures?.get(signatureCoreId);
+  const image=id==='prism-paradox'?media.prismCrystal:effect?.icon;
+  if(image){
+   // Reuse standalone art for both HTML cards and the in-game orbit.
+   const sheet=id==='prism-paradox'?'prism':'flame';
+   const markup='<span aria-hidden="true" class="pixel-icon pixel-'+sheet+'" style="background-image:url('+image.toDataURL()+');background-size:100% 100%"></span>';
    slots.set(id,{image,size:image.width,x:0,y:0,markup});
    continue;
   }
-  const tile=media.signatures?.get(signatureCoreId)?.emblem;
+  const tile=effect?.emblem;
   if(tile)register(id,'signatures',tile.image,tile.index,4,color);
  }
  function icon(name,fallback='✦'){
@@ -142,7 +143,13 @@ export function createIconSet(media){
  function itemIcon(item,hidden=false){
   return hidden?icon('lock','?'):icon(item.id,item.glyph);
  }
+ // Use a still from the evolved flame for the level-15 reward, including
+ // its archived perk label in the Codex and existing builds.
+ const furnace=media.evolved?.get('ember')?.sprite?.toDataURL?.();
  function coreTile(id,column){
+  if(id==='ember'&&column===6&&furnace){
+   return '<span aria-hidden="true" class="pixel-icon pixel-abilities" style="background-image:url('+furnace+');background-size:100% 100%"></span>';
+  }
   const row=coreSlots.indexOf(id);
   if(!media.abilities||row<0||!Number.isInteger(column)||column<0||column>=8)return null;
   return '<span aria-hidden="true" class="pixel-icon pixel-abilities" style="background-position:'+column*100/7+'% '+row*100/7+'%"></span>';

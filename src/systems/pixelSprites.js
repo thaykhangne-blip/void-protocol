@@ -1,3 +1,4 @@
+import {drawEmberFrame,drawEmberShot,drawEmberHit} from './emberArt.js';
 import {drawPrismFrame} from './prismArt.js?v=2';
 import {drawCrimsonFrame} from './crimsonArt.js?v=5';
 import {drawFlashFrame} from './flashArt.js?v=2';
@@ -82,14 +83,7 @@ function shine(g,x,y,color,length){
 
 function coreFrame(g,base,k,t){
  const wave=Math.sin(t),accent=colors[k];
- if(k===0){
-  // The flame tips sway above a stationary setting.
-  for(let y=0;y<40;y++){
-   const dx=Math.round(4*(1-y/40)*Math.sin(t*2+y*.16));
-   g.drawImage(base,0,y,128,1,dx,y,128,1);
-  }
-  g.drawImage(base,0,40,128,88,0,40,128,88);
- }else if(k===6){
+ if(k===6){
   // Feather tips rise while the pendant and the wing roots stay still.
   for(let x=0;x<128;x+=2){
    const d=Math.max(0,(Math.abs(x-63.5)-27)/36);
@@ -112,14 +106,7 @@ function coreFrame(g,base,k,t){
  g.fillRect(0,0,128,128);
  g.restore();
 
- if(k===0){
-  for(let n=0;n<4;n++){
-   const u=(t/turn+n*.25)%1;
-   const x=64+(n%2?1:-1)*(27+n*3)+Math.sin(t*2+n)*4;
-   shine(g,x,44-u*39,'#ffaf44',2.5*Math.sin(u*Math.PI));
-  }
-  shine(g,63,77-4*wave,'#ffd651',4+3*wave);
- }else if(k===1){
+ if(k===1){
   // Highlights run from the hub out to alternating ice tips.
   for(let n=0;n<6;n++){
    const a=n*turn/6,phase=(t/turn+(n%2)*.5)%1;
@@ -157,7 +144,7 @@ export function combatStrip(art,pixelDiameter){
 }
 
 export function buildCore(image,index,evolved=false){
- const painter=index===2?drawFlashFrame:index===5?drawCrimsonFrame:index===4?drawPrismFrame:null;
+ const painter=index===0?drawEmberFrame:index===2?drawFlashFrame:index===5?drawCrimsonFrame:index===4?drawPrismFrame:null;
  const base=painter||index===7?null:tile(image,index);
  let preview;
  if(index===7){
@@ -195,6 +182,18 @@ function splitImpact(impact){
 }
 
 export function buildEffects(image,index,signature=false){
+ if(index===0){
+  const shot=minify(strip(80,(g,i,t)=>drawEmberShot(g,t,signature),effectFrames),48);
+  const anchor=heads[index]/80;
+  if(signature){
+   // The orbiting Cinder Oath uses the same leading flame as its volley.
+   const icon=surface(48,48);
+   drawFrame(icon.getContext('2d'),shot,0,0,0,48);
+   return {shot,anchor,icon,pieces:splitImpact(tile(image,8))};
+  }
+  const hit=strip(80,(g,i)=>drawEmberHit(g,i/(effectFrames-1)),effectFrames);
+  return {shot,hit,anchor};
+ }
  const projectile=tile(image,index),impact=tile(image,index+8);
  const color=colors[index],head=heads[index];
  const wake=strip(80,(g,i,t)=>{

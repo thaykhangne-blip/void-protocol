@@ -5,23 +5,23 @@ import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=2';
 import { createMovement, movementKey, nextPortal } from './systems/controls.js?v=3';
-import {createIconSet} from './ui/icons.js?v=11';
+import {createIconSet} from './ui/icons.js?v=12';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=2';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=3';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=20';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=10';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=21';
+import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=11';
 import { SignatureFx } from './systems/signatureFx.js?v=9';
 import {drawPrismAllies} from './systems/prismFx.js';
 import {buildFleetArt,flashHull} from './systems/enemyArt.js?v=2';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.js';
 import {campaignTitan,advanceTitan} from './systems/titans.js?v=2';
 import {impactAngle,pushOnHit,stepImpact} from './systems/impact.js';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=16';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=13';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=17';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=14';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=13';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=14';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=4';
 import { worlds, tutorialWorld } from './data/worlds.js?v=3';
 import { cores, elements } from './data/cores.js?v=4';
@@ -74,7 +74,7 @@ const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const combatVisuals=new CombatVisuals(coreMedia.effects,buildGlows([...cores,...companions]));
 const signatures=new SignatureFx(coreMedia.signatures,combatVisuals);
 const crystalSprites=buildCrystalSprites();
-const abilitySprites=buildAbilitySprites(cores,coreMedia.casts,coreMedia.art?.get('nova')?.preview);
+const abilitySprites=buildAbilitySprites(cores,coreMedia.casts,coreMedia.art?.get('nova')?.preview,coreMedia.art?.get('ember')?.preview);
 const fleetArt=buildFleetArt(worlds,paint=>{
  if(window.requestIdleCallback)window.requestIdleCallback(paint,{timeout:250});
  else setTimeout(paint,32);
@@ -113,6 +113,15 @@ let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing'
 const GAME_VERSION="0.7.3";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.7.3",
+    "date": "2026-12-29",
+    "title": "Ember Core",
+    "changes": [
+      "Ember now burns as a single animated flame that grows brighter as it evolves. Fire shots trail fine wisps and scatter small sparks on impact.",
+      "Ring of Fire pulses at the edge of its damage radius. Solar Flare gathers into a rising flame and spreads out in a wave of fire."
+    ]
+  },
   {
     "version": "0.7.3",
     "date": "2026-12-29",
@@ -204,16 +213,6 @@ const PATCH_NOTES = [
       "Added one exclusive perk for each core and three shared perks. Close Quarters rewards nearby hits, Phase Battery restores energy on dash, and Second Wind heals you after a close call.",
       "Level-ups, room rewards and Survival markets offer a shared perk and a matching exclusive whenever both are available.",
       "Permanent attack speed upgrades now survive temporary skills. Black Sun no longer refills its own energy while active."
-    ]
-  },
-  {
-    "version": "0.7.2",
-    "date": "2026-12-28",
-    "title": "Endless Survival",
-    "changes": [
-      "Survival has its own checkpoint and score history. Fight increasingly difficult waves, chain kills and trade at timed markets during combat.",
-      "Prism’s ultimate now summons distinct mini-cores. Crimson gained a winged ruby crest, piercing blades and new Blood Moon effects.",
-      "Flash gained new lightning effects for normal attacks, Static Shock and Thunderfield."
     ]
   }
 ];
@@ -782,7 +781,7 @@ function useCoreSkill(){if(!trainingAction("skill")||(drill&&state!=="playing"))
   }
   notify('ELEMENTAL CONVERGENCE ACTIVE · 10s · ELEMENTAL ATTACKS EMPOWERED');
  }
- else if(core.id==='ember'){burst(player.x,player.y,'#ff9a36',24);notify(`RING OF FIRE · ${player.skillActive.toFixed(1)}s`);}
+ else if(core.id==='ember'){notify(`RING OF FIRE · ${player.skillActive.toFixed(1)}s`);}
  else if(core.id==='frost'){player.skillActive=12+(player.frostSkillRelic||0)*.7;player.frostEmpowerTimer=player.skillActive;player.frostBaseFireRate??=player.fireRate;player.fireRate=player.frostBaseFireRate*1.65;burst(player.x,player.y,'#e8fdff',24);notify(`CRYSTAL ASCENDANCY · +65% ATK SPEED · EMPOWERED CRYSTAL ARROWS · ${player.skillActive.toFixed(1)}s`);}
  else if(core.id==='nature'){const droneCap=player.natureDroneCap||2;player.natureDroneCharges--;player.natureDroneChargeTimer=player.natureDroneCharges<Math.min(2,droneCap)?12:0;const haveSupport=natureDrones.some(d=>d.type==='support'&&d.hp>0);const type=haveSupport?'dps':'support';natureDrones.push({type,x:player.x+(type==='support'?-20:20),y:player.y-16,hp:droneHull(type),maxHp:droneHull(type),angle:rand(0,6.28),attackTimer:.25,healTimer:1,life:Infinity,boost:0});player.natureDrones=natureDrones;burst(player.x,player.y,'#70e58a',14);notify(type==='support'?'SUPPORT DRONE DEPLOYED':'DPS DRONE DEPLOYED');}else if(core.id==='flash'){const stunDuration=(2.8+lv*.45)*(1+(player.flashStunDurationBonus||0));const targets=enemies.filter(e=>e.hp>0).sort((a,b)=>dist(player,a)-dist(player,b)).slice(0,3);
  if(targets.length){
@@ -1003,9 +1002,9 @@ function resolveUltimateCast(){
  combatVisuals.cast(core.id,player,true,ultRange);
  const fxColor=core.id==='ember'?'#ff9c65':core.id==='frost'?'#8cecff':core.id==='remielle'?'#ff9ed8':'#c18aff';
  if(core.id==='ember'){
-   const dmg=(55+lv*22)*energyPower*(1+lv*.18);burst(player.x,player.y,'#ff6a2a',35);burst(player.x,player.y,'#d72638',26);
-   for(let i=0;i<enemies.length;i++){const e=enemies[i];if(e.hp<=0||!inUltRange(e))continue;applyDamage(e,dmg, '#ff9c65',true,'SOLAR');e.burn=Math.max(e.burn||0,3.1+lv*.35);e.burnDps=Math.max(e.burnDps||0,(12+lv*3)*(player.burnMult||1));e.burnFx=0;e.burnTick=0;e.burnPending=0;burst(e.x,e.y,'#ff9a36',10)}
-   if(blackHole&&inUltRange(blackHole)){applyDamage(blackHole,dmg*.8,'#ff9c65',true,'FLARE');burst(blackHole.x,blackHole.y,'#ff9a36',22)}
+   const dmg=(55+lv*22)*energyPower*(1+lv*.18);
+   for(let i=0;i<enemies.length;i++){const e=enemies[i];if(e.hp<=0||!inUltRange(e))continue;applyDamage(e,dmg, '#ff9c65',true,'SOLAR');e.burn=Math.max(e.burn||0,3.1+lv*.35);e.burnDps=Math.max(e.burnDps||0,(12+lv*3)*(player.burnMult||1));e.burnFx=0;e.burnTick=0;e.burnPending=0;}
+   if(blackHole&&inUltRange(blackHole)){applyDamage(blackHole,dmg*.8,'#ff9c65',true,'FLARE');}
    notify(`SOLAR FLARE · ${spent} ENERGY CONSUMED`);
  }else if(core.id==='frost'){
    const tickDmg=player.damage*(.34+lv*.08)*energyPower;player.frostStormTimer=8;player.frostStormTick=0;player.frostQMarkedIds=[];player.frostIcicleTick=0;player.frostIcicleAngle=0;player.frostStormPower=energyPower;player.ultLevel=lv;player.inv=Math.max(player.inv,.45);burst(player.x,player.y,'#8cecff',42);burst(player.x,player.y,'#e8fdff',24);
@@ -1862,7 +1861,7 @@ window.portalInteractionActive=false;
 
 const narrative=createNarrativeSystem({
  dialog:$('storyDialog'),
- getCoreAvatar:id=>id==='nova'?coreMedia.art?.get(id)?.preview:null,
+ getCoreAvatar:id=>id==='nova'||id==='ember'?coreMedia.art?.get(id)?.preview:null,
  getProgress:()=>saveData.storyProgress,saveProgress:()=>persist(),getCoreId:()=>core?.id,
  onStart:()=>{
   // Retire the selector or archive immediately so it cannot show through the briefing.
@@ -4531,7 +4530,18 @@ drawParticleBatches(ctx,particles);for(const fx of skillFx){if(fx.type==='nature
 for(const e of enemies){if(e.hp>0&&e.flashLinkedUntil>0){ctx.beginPath();ctx.arc(e.x,e.y,e.r+6+Math.sin(performance.now()*.01)*2,0,Math.PI*2);ctx.stroke();}}ctx.restore();}else if(fx.type==='frostEmergencyWard'){ctx.save();const fade=Math.max(0,fx.life/Math.max(.001,fx.max)),t=performance.now()*.001;ctx.globalAlpha=.65*fade;ctx.strokeStyle='#e8fdff';ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=18;ctx.lineWidth=2.5;const pulse=1+Math.sin(t*4)*.06;ctx.beginPath();ctx.arc(player.x,player.y,(fx.radius||40)*pulse,0,Math.PI*2);ctx.stroke();for(let k=0;k<8;k++){const a=t*(-.45)+k*Math.PI/4,r=(fx.radius||40)*1.35;const x=player.x+Math.cos(a)*r,y=player.y+Math.sin(a)*r;ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='#e8fdff';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(3,0);ctx.lineTo(0,7);ctx.lineTo(-3,0);ctx.closePath();ctx.fill();ctx.restore();}ctx.restore();}else if(fx.type==='frostIcicle'){ctx.save();ctx.translate(fx.x,fx.y);ctx.rotate(fx.angle||0);ctx.globalAlpha=Math.max(0,fx.life/fx.max);ctx.shadowColor='#9af0ff';ctx.shadowBlur=18;ctx.fillStyle='#c9f8ff';ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(6,2);ctx.lineTo(0,12);ctx.lineTo(-6,2);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}else if(fx.type==='glacialDetonation'||fx.type==='frostEmpoweredBurst'){ctx.save();const p=1-fx.life/fx.max;ctx.globalAlpha=Math.max(0,1-p);ctx.strokeStyle='#c9f8ff';ctx.shadowColor='#79eaff';ctx.shadowBlur=18;ctx.lineWidth=2;ctx.beginPath();ctx.arc(fx.x,fx.y,(fx.radius||36)*p,0,Math.PI*2);ctx.stroke();for(let k=0;k<6;k++){const a=k*Math.PI/3+p*.5,r=(fx.radius||36)*p;ctx.beginPath();ctx.moveTo(fx.x+Math.cos(a)*r*.35,fx.y+Math.sin(a)*r*.35);ctx.lineTo(fx.x+Math.cos(a)*r,fx.y+Math.sin(a)*r);ctx.stroke();}ctx.restore();}else if(fx.type==='prismDetonation'){ctx.save();const progress=1-Math.max(0,fx.life/fx.max),fade=Math.max(0,fx.life/fx.max);ctx.globalCompositeOperation='source-over';ctx.strokeStyle='#69eaff';ctx.lineWidth=1;for(const dest of (fx.targets||[]).slice(0,6)){ctx.globalAlpha=.42*fade;ctx.beginPath();ctx.moveTo(fx.x,fx.y);ctx.lineTo(dest.x,dest.y);ctx.stroke();}const crystalColors=['#ff9b45','#69eaff','#ffe66d','#75f0a5'];for(let i=0;i<3;i++){const a=progress*1.8+i*Math.PI*2/3,r=fx.radius*(.2+.48*progress),cx=fx.x+Math.cos(a)*r,cy=fx.y+Math.sin(a)*r,size=4+Math.sin(progress*Math.PI)*2;ctx.save();ctx.translate(cx,cy);ctx.rotate(a+Math.PI/4);ctx.globalAlpha=.9*fade;ctx.fillStyle=crystalColors[i];ctx.beginPath();ctx.moveTo(0,-size*1.8);ctx.lineTo(size*.72,-size*.25);ctx.lineTo(size*.48,size*1.25);ctx.lineTo(0,size*1.65);ctx.lineTo(-size*.48,size*1.25);ctx.lineTo(-size*.72,-size*.25);ctx.closePath();ctx.fill();ctx.globalAlpha=.9*fade;ctx.strokeStyle='#f7ffff';ctx.lineWidth=.8;ctx.stroke();ctx.beginPath();ctx.moveTo(0,-size*1.8);ctx.lineTo(0,size*1.65);ctx.lineTo(size*.72,-size*.25);ctx.stroke();ctx.restore();}ctx.restore();}else if(fx.type==='prismDetonationHit'){ctx.save();const progress=1-Math.max(0,fx.life/fx.max);ctx.globalAlpha=Math.max(0,fx.life/fx.max);ctx.strokeStyle='#69eaff';ctx.shadowBlur=0;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(fx.x-5,fx.y);ctx.lineTo(fx.x+5,fx.y);ctx.moveTo(fx.x,fx.y-5);ctx.lineTo(fx.x,fx.y+5);ctx.stroke();for(let i=0;i<3;i++){const a=i*Math.PI*2/3+progress*2,r=5+progress*5;ctx.save();ctx.translate(fx.x+Math.cos(a)*r,fx.y+Math.sin(a)*r);ctx.rotate(a);ctx.fillStyle=['#ff9b45','#69eaff','#75f0a5'][i];ctx.globalAlpha=Math.max(0,fx.life/fx.max);ctx.beginPath();ctx.moveTo(0,-3.5);ctx.lineTo(2,0);ctx.lineTo(0,3.5);ctx.lineTo(-2,0);ctx.closePath();ctx.fill();ctx.restore();}ctx.restore();}}for(const fx of ultFx){const k=Math.max(0,Math.min(1,1-(fx.life/Math.max(.001,fx.max)))),fade=Math.max(0,Math.min(1,fx.life/Math.max(.001,fx.max)));const radius=Math.max(0,Number.isFinite(fx.maxR)?fx.maxR*k:(Number.isFinite(fx.r)?fx.r*k:0));ctx.save();ctx.globalAlpha=fade;ctx.strokeStyle=fx.color||'#ff9ed8';ctx.shadowColor=fx.color||'#ff9ed8';ctx.shadowBlur=fx.type==='shockwave'?18:0;ctx.lineWidth=fx.type==='shockwave'?Math.max(1,5*(1-k)):4;ctx.beginPath();ctx.arc(fx.x,fx.y,radius,0,Math.PI*2);ctx.stroke();ctx.lineWidth=fx.type==='shockwave'?1.5:1;ctx.beginPath();ctx.arc(fx.x,fx.y,Math.max(0,radius*.72),0,Math.PI*2);ctx.stroke();ctx.restore()}for(const d of damageTexts){ctx.save();ctx.globalAlpha=Math.min(1,d.life/d.max);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=d.crit?'18px Relay,monospace':'13px Relay,monospace';ctx.lineWidth=d.crit?3:2;ctx.strokeStyle='#070914';ctx.strokeText(d.text,d.x,d.y);ctx.fillStyle=d.color;ctx.shadowColor=d.color;ctx.shadowBlur=d.crit?8:0;ctx.fillText(d.text,d.x,d.y);ctx.restore()}ctx.globalAlpha=1;
 const tier=evolutionTier(core?.id,player);
 const orbSize=(core?.id==='ember'||core?.id==='remielle'?10:core?.id==='frost'||core?.id==='nova'?6:7)+tier*1.25;
-const bodyRadius=orbSize+(core?.id==='nova'?14:8);
+// Grow the existing flame in place while Solar Flare gathers. This
+// changes only the artwork and bar clearance, never the collision radius.
+let bodyRadius=orbSize+(core?.id==='nova'?14:8);
+if(core?.id==='ember'&&!combatVisuals.reduced){
+ if(ultimateCinematic){
+  const charge=1-ultimateCinematic.timer/ultimateCinematic.duration;
+  bodyRadius+=35*Math.sin(charge*Math.PI*.5)**2;
+ }else if(combatVisuals.ultimateCast){
+  const elapsed=combatVisuals.time-combatVisuals.ultimateCast.start;
+  bodyRadius+=27*Math.max(0,1-elapsed/.18)**2;
+ }
+}
 const aether=core?.id==='nova'&&state==='playing';
 const sun=aether&&skillFx.find(f=>f.type==='aetherBlackSun'&&f.life>0);
 const stasis=aether&&skillFx.some(f=>f.life>0&&f.type==='aetherStasis'&&f.phase==='stasis');

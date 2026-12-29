@@ -4,7 +4,7 @@ window.portalInteractionActive=false;
 
 const narrative=createNarrativeSystem({
  dialog:$('storyDialog'),
- getCoreAvatar:id=>id==='nova'?coreMedia.art?.get(id)?.preview:null,
+ getCoreAvatar:id=>id==='nova'||id==='ember'?coreMedia.art?.get(id)?.preview:null,
  getProgress:()=>saveData.storyProgress,saveProgress:()=>persist(),getCoreId:()=>core?.id,
  onStart:()=>{
   // Retire the selector or archive immediately so it cannot show through the briefing.

@@ -1,6 +1,6 @@
 import {drawPrismShot,drawPrismImpact} from './prismFx.js';
 import {drawCrimsonBlade} from './crimsonFx.js?v=3';
-import {coreFrames, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=13';
+import {coreFrames, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=14';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal, aiming=false){
@@ -222,7 +222,7 @@ export class CombatVisuals {
   if(ultimate)this.ultimateCast={start:this.time,x:player.x,y:player.y,range};
   else this.skillCast={start:this.time};
   this.kick=ultimate?1.8:1.2;
-  this.emit(id,player.x,player.y,id==='elemental'||id==='vengeance'?40:ultimate?162:98,ultimate ? .54 : .38,true);
+  this.emit(id,player.x,player.y,id==='ember'?(ultimate?64:38):id==='elemental'||id==='vengeance'?40:ultimate?162:98,ultimate ? .54 : .38,true);
  }
 
  emit(id,x,y,size,life,cast,element=null){
@@ -264,8 +264,8 @@ export class CombatVisuals {
    ctx.imageSmoothingEnabled=size<e.image.height;
    ctx.globalAlpha*=(1-u*u)*(this.reduced ? .38 : e.cast ? .79 : .96);
    const halo=size*(e.cast?1.68:1.4);
-   this.glow(ctx,e.id,0,0,halo,halo,.86*(1-u));
-   if(!this.reduced)ctx.rotate(e.angle+u*(e.cast ? .78 : .32));
+   this.glow(ctx,e.id,0,0,halo,halo,(e.id==='ember'?.39:.86)*(1-u));
+   if(!this.reduced&&e.id!=='ember')ctx.rotate(e.angle+u*(e.cast ? .78 : .32));
    if(e.id==='elemental')drawPrismImpact(ctx,e,this);
    else drawFrame(ctx,e.image,this.reduced ? 3 : Math.min(effectFrames-1,Math.floor(u*effectFrames)),-size/2,-size/2,size);
    ctx.restore();
@@ -285,7 +285,9 @@ export class CombatVisuals {
    const strength=.5+.5*Math.sin(t*flutter);
    // Leave the facets clear at rest. A cast or dash releases two short
    // arcs outside the jewel, shrinking as the impulse dissipates.
-   if(energy>.025){
+   if(core.id==='ember'){
+    this.glow(ctx,'ember',0,radius*.25,radius*2.35,radius*2.7,.15+.1*strength+.14*energy);
+   }else if(energy>.025){
     ctx.save();
     ctx.strokeStyle=core.color;
     ctx.lineWidth=1;
@@ -319,7 +321,8 @@ export class CombatVisuals {
   ctx.globalAlpha*=opacity;
   const shimmer=this.reduced ? 1 : 1+.055*Math.sin(this.time*19+x*.017);
   const h=width*shimmer;
-  this.glow(ctx,id,-width*.16,0,width*1.65,h*.88,.84);
+  if(id==='ember')this.glow(ctx,id,-width*.13,0,width*1.44,h*.64,.52);
+  else this.glow(ctx,id,-width*.16,0,width*1.65,h*.88,.84);
   drawFrame(ctx,sprite,frameNumber(this.time,24,this.reduced,effectFrames),-width*effect.anchor,-h*.5,width,h);
   ctx.restore();
   return true;

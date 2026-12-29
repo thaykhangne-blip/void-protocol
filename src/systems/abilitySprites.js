@@ -1,23 +1,11 @@
+import {drawEmberCast} from './emberFx.js';
 import {drawPrismCast} from './prismFx.js';
 import {drawCrimsonCast} from './crimsonFx.js?v=3';
-import {coreSlots} from './coreMedia.js?v=16';
+import {coreSlots} from './coreMedia.js?v=21';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.
 const art={
- ember:[
-  '       +     ',
-  '      +#     ',
-  '     +##+    ',
-  '  +  +# +    ',
-  '  ++ +  ++ + ',
-  ' +#++  +##++ ',
-  ' +##  +###+  ',
-  ' +#  ++ ###+ ',
-  ' +# +#  +##+ ',
-  '  +++    #+  ',
-  '   +##  ++   ',
-  '     +++     '],
  frost:[
   '      #      ',
   '     +#+     ',
@@ -114,9 +102,13 @@ const prism=['#ff8153','#74e9ff','#ffe064','#76ff9c'];
 const tau=Math.PI*2;
 
 // Each pair of atlas rows contains four emblems followed by their moving parts.
-export function buildAbilitySprites(cores,atlas,lens){
+export function buildAbilitySprites(cores,atlas,lens,flame){
  const sprites=new Map();
  for(const {id,color} of cores){
+  if(id==='ember'){
+   sprites.set(id,{image:flame,color});
+   continue;
+  }
   const rows=art[id];
   if(!rows)continue;
   if(atlas){
@@ -217,7 +209,6 @@ function emblem(g,s,id,size,t,alpha,lift){
  // Wings rise from the pilot.
  let angle=0,y=0;
  switch(id){
-  case 'ember': y=-lift;angle=.075*Math.sin(5*t);break;
   case 'frost': angle=-t*.85;break;
   case 'nature': y=-lift*.42;break;
   case 'remielle': y=-lift*.72;break;
@@ -238,15 +229,6 @@ function wave(g,s,id,u,r,large,vfx,second=false){
   let d=r*(.12+.88*k);
   let x,y,rotation,size=(large?112:58)*(1-.44*v);
   switch(id){
-   case 'ember': {
-    // Tongues of flame fan out, curl back and shed rising embers.
-    a+=.48*v;
-    x=Math.cos(a)*d;
-    y=Math.sin(a)*d*.74-v*v*r*.32;
-    rotation=.7*Math.cos(a)-.35;
-    size*=1.1+.23*Math.sin(i+8*v);
-    break;
-   }
    case 'frost':
     a+=i%2?0:Math.PI/12;
     d*=i%2?1:.59;
@@ -578,16 +560,6 @@ function thunderfield(g,s,p,v){
 }
 
 function lingering(g,s,id,p,t,reduced,fxs){
- if(id==='ember'&&p.skillActive>0){
-  const r=emberRadius(p);
-  const pulse=reduced?0:clamp((p.skillRingTick||0)/.48);
-  rim(g,r,'#ff471b',6,.32+pulse*.36);
-  rim(g,r,'#ffcd57',1.5,.9);
-  for(let i=0;i<14;i++){
-   const a=i*tau/14+t*.92;
-   stamp(g,s,true,Math.cos(a)*r,Math.sin(a)*r,42+9*Math.sin(t*8+i)+9*pulse,a+2.64,.86);
-  }
- }
  if(id==='frost'){
   for(const fx of fxs){
    if(fx.type!=='frostShatter')continue;
@@ -642,6 +614,11 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
   g.restore();
  }
  g.translate(p.x,p.y);
+ if(id==='ember'){
+  drawEmberCast(g,s.image,p,v,cinematic,e,q,scale,emberRadius(p),rim);
+  g.restore();
+  return;
+ }
  if(id==='elemental'){
   drawPrismCast(g,p,v,cinematic,e,q,scale,s,stamp);
   g.restore();
@@ -675,7 +652,7 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
   if(e<1){
    if(id==='flash')flashPulse(g,s,v,e,74*scale,false);
    else if(id==='nova')releaseSun(g,s,e,(142+(p.skillLevel||0)*10)*(1+(p.aetherWellRadiusBonus||0)),false,v);
-   else release(g,s,id,e,id==='ember'?emberRadius(p):105,false,v);
+   else release(g,s,id,e,105,false,v);
   }
   if(q<1){
    g.translate(v.ultimateCast.x-p.x,v.ultimateCast.y-p.y);
