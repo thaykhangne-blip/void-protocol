@@ -53,21 +53,3 @@ export function eye(g,x,y,w,open=1,detail=false,phase=0){
  star(g,cx,y,r*.37);
  iris(g,cx-r*.42,y-r*.52,r*.12,pearl);
 }
-
-// A swept feather of lacquered glass. The bright spine follows the
-// curved leading edge while a darker split stays open under its tip.
-export function pinion(g,length,width,bend,pale=false){
- // All layers taper to one moving tip.
- function vane(top,edge,color){
-  g.beginPath();g.moveTo(0,0);
-  g.bezierCurveTo(length*.24,top*width,length*.64,bend*.32+top*width,length,bend);
-  g.bezierCurveTo(length*.71,bend*.32+edge*width,length*.24,edge*width,0,0);
-  g.fillStyle=color;g.fill();
- }
- vane(-.56,.72,red);
- vane(-.48,.66,ink);
- vane(-.45,.16,pale?'#ae7486':wine);
- vane(-.45,-.06,pale?pearl:blood);
- vane(-.44,-.29,pale?'#ffffff':coral);
- facet(g,pale?'#f7b9bd':red,length*.18,bend*.04,length*.58,bend*.31,length*.9,bend*.76,length*.54,bend*.32+width*.17);
-}

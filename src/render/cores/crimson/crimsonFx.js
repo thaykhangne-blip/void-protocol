@@ -1,6 +1,7 @@
 import {facet} from '../gemArt.js';
-import {ink,blood,red,rose,pearl as ivory,eye,star,pinion} from './crimsonSigil.js';
-import {crescent,reaver} from './crimsonShards.js';
+import {ink,blood,red,rose,pearl as ivory,eye,star} from './crimsonSigil.js?v=1';
+import {plume,wing,quill} from './crimsonWings.js?v=1';
+import {crescent,reaver} from './crimsonShards.js?v=1';
 
 // Local-space geometry. Only the simulation supplies hits, stacks and shield HP.
 const {sin,cos,PI}=Math;
@@ -72,9 +73,9 @@ export function drawCrimsonBlade(g,b,p,v,signature=false){
  if(signature){
   const low=p.hp<p.maxHp*.5;
   for(const side of [-1,1]){
-   const span=r*(low?1.3:1.64),h=side*r*.34;
-   facet(g,low?blood:ivory,0,0,-span,h,-r*.68,0);
-   facet(g,red,-r*.18,0,-span,h,-r*.38,h);
+   const span=r*(low?1.46:1.8),h=side*r*(.49+.09*sin(t*12));
+   quill(g,-span,h,h*.47,low?blood:ivory);
+   quill(g,-span*.83,h*1.35,h*.26,red);
   }
   if(p.reprisalTime>0)star(g,-r*1.14,0,3.2);
  }
@@ -175,6 +176,13 @@ export function drawBloodGuard(g,p,v,radius){
    crescent(g,h,.88,red);
    crescent(g,h,.64,ink);
    crescent(g,h,.17,ivory);
+   // The two tips fold against the shield as Surge runs down.
+   for(const end of [-1,1]){
+    g.save();g.scale(1,end);g.rotate(-.91);
+    quill(g,h*1.15,-h*.17,h*.27,red);
+    quill(g,h*.94,h*.23,h*.16,ivory);
+    g.restore();
+   }
    g.rotate(PI/2);eye(g,0,2,5+2*surge);
    g.restore();
   }
@@ -185,7 +193,10 @@ export function drawBloodGuard(g,p,v,radius){
    const a=-1.06+2.12*rampage;
    v.glow(g,'vengeance',d*cos(a),d*sin(a),21,21,.8);
    g.save();g.rotate(a);g.translate(d,0);
-   g.rotate(PI/2);eye(g,0,0,7+beat*2);
+   g.rotate(PI/2);
+   quill(g,-16-8*rampage,-8-4*beat,5,red);
+   quill(g,-16,1,3,rose);
+   eye(g,0,0,7+beat*2);
    g.restore();
    if(beat>.02){
     g.globalAlpha*=beat;
@@ -230,16 +241,17 @@ function surge(g,v,u,scale,s,stamp){
   const a=.64*cos(PI*u);
   band(g,reach,a-1.3,a+.82,1.4,rose);
   band(g,reach*.93,a-.8,a+.56,.9,red);
-  g.save();g.rotate(a-.26);
-  g.translate(13,0);
-  for(let i=0;i<3;i++){
-   g.save();g.rotate((i-1)*(.22+fold*.28));
-   pinion(g,reach*(1.07-i*.09),reach*.27,-reach*(.31-i*.13),i===2);
-   g.restore();
-  }
-  g.translate(reach*.57,-3);
-  v.glow(g,'vengeance',0,0,reach,reach*.66,.84);
-  eye(g,0,0,reach*.24,.62+.38*fold);
+  g.save();g.rotate((a-.1)*ease((1-u)*3));
+  g.translate(15,0);
+  const spread=reach*(.56+.48*fold);
+  wing(g,reach,spread,tau*u,5);
+  g.save();g.rotate(.48);
+  plume(g,.72*reach,-.21*spread,.17*reach,.11*spread,true);
+  g.restore();
+  g.translate(reach*.51,-.055*spread);
+  g.rotate(-.2+.13*cos(tau*u));
+  v.glow(g,'vengeance',0,0,reach,reach*.66,.66);
+  eye(g,0,0,reach*.235,.62+.38*fold);
   g.restore();
   const x=reach*cos(a+.82),y=reach*sin(a+.82);
   stamp(g,s,true,x,y,23+fold*15,a,.72);
@@ -247,52 +259,63 @@ function surge(g,v,u,scale,s,stamp){
   for(let i=0;i<4;i++){
    const f=(u+i*.25)%1,b=a-1.1+f*1.9;
    const d=reach*(1.21-.79*f);
-   bead(g,d*cos(b),d*sin(b),2.6*sin(PI*f),b);
+   g.save();g.translate(d*cos(b),d*sin(b));g.rotate(b-.92);
+   const len=sin(PI*f)*reach*.29;
+   quill(g,len,-len*.32,len*.19,i%2?red:ivory);
+   g.restore();
   }
   g.restore();
  }
  g.restore();
 }
 
-// Sweep three eyes out along each side of the mantle. Their opening
-// is staggered from the central iris to the distant tips.
-function mantle(g,v,r,open,phase){
- const wave=sin(phase),span=r*(1.83+.25*open);
+// A second row of long plumes curls down behind the open mantle. As the
+// iris narrows, the tips draw in and the outer eyes close one by one.
+function mantle(g,v,r,open,phase,clearance){
+ const span=r*(1.55+.55*open);
+ const height=r*Math.min(.57+.42*open,clearance);
  for(let side=-1;side<=1;side+=2){
-  g.save();g.scale(side,1);
-  g.translate(.34*r,0);
-  for(let i=3;i>=0;i--){
-   const bend=r*(-.45+.13*sin(phase-i*.72));
-   g.save();
-   g.rotate(-.14+.19*i+(.09+.03*i)*(1-open));
-   pinion(g,span*(1-.114*i),r*(.53-i*.06),bend,i===3);
+  g.save();g.scale(side,1);g.translate(.4*r,0);
+  for(let i=0;i<3;i++){
+   const wave=sin(phase-i*.72);
+   g.save();g.translate(span*(.13+i*.17),0);
+   g.rotate(1.22-.23*i+.09*wave);
+   plume(g,height*(.93-.12*i),-r*(.1+.15*i),r*(.24-.04*i),r*.18);
+   quill(g,height*(.81-.12*i),-r*(.13+.15*i),r*.034,rose);
    g.restore();
   }
-  // A slim, forked ridge lifts away from the wing as the eye opens.
-  g.beginPath();g.moveTo(0,-r*.08);
-  g.bezierCurveTo(span*.31,-r*.64,span*.77,-r*.26,span*1.025,-r*(.69+open*.23));
-  g.bezierCurveTo(span*.67,-r*.12,span*.42,-r*.53,0,r*.06);
+  wing(g,span,height,phase,5);
+  // A narrow second edge separates the ink-dark eyes from the feathers.
+  const sweep=.68+.055*sin(phase-.4);
+  g.beginPath();g.moveTo(0,-height*.15);
+  g.bezierCurveTo(span*.23,-height*.15,span*.69,-height*.06,span*.96,-height*sweep);
+  g.bezierCurveTo(span*.77,height*.19,span*.38,height*.28,0,height*.12);
   g.fillStyle=ink;g.fill();
-  thread(g,red,1.3);
-  // Two curved red filaments and long hanging points give the wing
-  // a fine silhouette against the darkened arena.
-  for(let i=0;i<2;i++){
-   g.beginPath();g.moveTo(0,r*(.05+i*.08));
-   g.bezierCurveTo(span*.44,r*(.12+i*.29),span*.72,r*.37,span,-r*(.6-i*.16-.08*wave));
-   thread(g,i?red:rose,i?1.6:.85);
-  }
+  thread(g,red,1.4);
+  g.beginPath();g.moveTo(.1*span,height*.09);
+  g.bezierCurveTo(span*.39,height*.31,span*.73,height*.29,span,-height*(sweep-.23));
+  g.bezierCurveTo(span*.76,height*.25,span*.44,height*.39,.1*span,height*.09);
+  g.fillStyle=rose;g.fill();
   for(let i=0;i<3;i++){
-   const x=span*(.395+.205*i),y=r*(-.012-.062*i*i+.03*sin(phase+i));
-   const reach=r*(.84-.16*i+.045*cos(phase+i));
-   const w=span*(.092-i*.013);
-   facet(g,red,x-w*.56,y,x,reach,x+w*.68,y);
-   facet(g,ink,x-w*.51,y,x,reach*.93,x+w*.62,y);
-   facet(g,blood,x,y,x,reach*.76,x+w*.41,y);
-   facet(g,rose,x-w*.48,y,x,reach*.92,x-w*.26,reach*.33);
-   star(g,x,reach,w*.17);
-   g.save();g.translate(x,y);g.rotate(-.12-.24*i);
-   v.glow(g,'vengeance',0,0,w*3.6,w*2,.68);
-   eye(g,0,0,w,.08+.92*clamp(open*1.9-i*.42));
+   const x=r*.42+span*(.16+.19*i);
+   const y=height*(.018-.056*i*i+.021*sin(phase+i));
+   const w=span*(.104-i*.018);
+   g.save();g.translate(x,y);g.rotate(-.08-.21*i);
+   v.glow(g,'vengeance',0,0,w*3.6,w*2,.61);
+   const aperture=.08+.92*clamp(open*1.9-i*.42);
+   quill(g,w*1.32,-w*.68*aperture,w*.38,blood);
+   eye(g,0,0,w,aperture);
+   g.restore();
+  }
+  const flare=.48+.42*sin(phase-.4);
+  glint(g,v,.96*span,-height*sweep,1.5+flare*open*4);
+  // Free feathers turn on the updraft, well clear of the central iris.
+  for(let i=0;i<3;i++){
+   const f=(phase/tau+i/3)%1;
+   const x=span*(.65+.48*f),y=height*(.87-.27*i-.45*f);
+   const len=height*.32*sin(PI*f);
+   g.save();g.translate(x,y);g.rotate(.32+1.52*sin(phase+i));
+   quill(g,len,-len*.43,len*.2,i?red:rose);
    g.restore();
   }
   g.restore();
@@ -310,6 +333,8 @@ function rampage(g,p,v,u,charge,scale,s,stamp){
  // release on the same side as the charge even if the pilot moves.
  const originY=charge?p.y:(v.ultimateCast?.y??p.y);
  const y=originY<size*1.75?1:-1;
+ // Shorten the upstroke near the edge without lowering the eye onto the pilot.
+ const clearance=y>0?1:originY/size-1;
  g.save();g.globalAlpha*=strength;
  v.glow(g,'bloodHalo',0,0,r*2.57,r*2.57,.8);
  for(let side=-1;side<=1;side+=2){
@@ -326,7 +351,7 @@ function rampage(g,p,v,u,charge,scale,s,stamp){
  }
  g.translate(0,y*r*.92);
  v.glow(g,'vengeance',0,0,r*3.6,r*1.98,.76);
- mantle(g,v,r,open,phase);
+ mantle(g,v,r,open,phase,clearance);
  // A black spindle opens along a horizontal seam. Opposing ivory
  // highlights frame the iris even while the pupil contracts on release.
  const w=r*.78,h=r*(.05+.40*open);
@@ -368,7 +393,13 @@ export function drawCrimsonCast(g,p,v,cinematic,e,q,scale,s,stamp){
    const large=!!cinematic||q<1;
    const y=p.y<84?52:-52;
    stamp(g,s,!large,0,y,large?62:39,0,.76);
-   eye(g,0,y,large?20:13);
+   const w=large?20:13;
+   for(const side of [-1,1]){
+    g.save();g.translate(0,y);g.scale(side,1);
+    wing(g,2.1*w,1.2*w,0,3);
+    g.restore();
+   }
+   eye(g,0,y,w);
   }
   return;
  }

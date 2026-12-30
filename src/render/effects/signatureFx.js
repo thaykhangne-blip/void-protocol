@@ -1,10 +1,11 @@
-import {eye,star as garnetStar} from '../cores/crimson/crimsonSigil.js';
+import {eye,star as garnetStar,rose} from '../cores/crimson/crimsonSigil.js?v=1';
+import {quill} from '../cores/crimson/crimsonWings.js?v=1';
 import {gold,pearl,pink,amber,featherGlow,star} from '../cores/auralis/auralisLight.js?v=3';
-import {drawReaction} from './weaponReactions.js?v=9';
+import {drawReaction} from './weaponReactions.js?v=10';
 import {drawWake,shine} from './elementFx.js?v=2';
-import {drawCrimsonBlade} from '../cores/crimson/crimsonFx.js?v=4';
+import {drawCrimsonBlade} from '../cores/crimson/crimsonFx.js?v=5';
 import {voidWeapons} from '../../data/voidWeapons.js?v=2';
-import {drawFrame, frameNumber, effectFrames} from '../pixelSprites.js?v=34';
+import {drawFrame, frameNumber, effectFrames} from '../pixelSprites.js?v=35';
 
 const weapons=new Map(voidWeapons.filter(w=>w.signatureCoreId).map(w=>[w.signatureCoreId,w]));
 const spectrum=['#ff6075','#ffa53e','#fff988','#8aff8d','#54efff','#65a4ff','#b385ff','#ff87d4'];
@@ -257,7 +258,10 @@ export function drawSignatureWake(g,id,color,r,minor,phase,time){
    g.beginPath();g.ellipse(0,0,r+3,minor+3,0,a-.11,a);g.stroke();
    if(i===3||i===6){
     g.save();g.translate(x,y);g.rotate(a+Math.PI/2);
-    eye(g,0,0,Math.min(10,r*.14),.84+.16*Math.sin(time*4+i));
+    const w=Math.min(10,r*.14),beat=Math.sin(time*4+i);
+    quill(g,-w*2,-w*(1.1+.27*beat),w*.4,color);
+    quill(g,-w*1.6,-w*.4,w*.23,rose);
+    eye(g,0,0,w,.84+.16*beat);
     g.restore();
    }
   }else if(id==='ember'){

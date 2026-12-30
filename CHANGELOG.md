@@ -3,6 +3,7 @@
 ## v0.8.4 — 2026-12-30 — The crimson eye
 
 - Crimson now carries a ruby eye under a crown of black glass. As you evolve, more eyes open along the crown and wings.
+- Crimson’s wings now unfold in layers, with curved feathers and silver edges. Smaller feathers follow the shield, blades and Blood Dividend’s orbit.
 - Piercing blades leave twin red trails. Crimson Surge folds a pair of wings into your shield, and Sanguine Rampage opens a giant eye that closes as the shield forms.
 - Blood Dividend now orbits as a split garnet shard when signature orbits are enabled. Its blades leave a double trail and its mark breaks into eight pieces on impact.
 

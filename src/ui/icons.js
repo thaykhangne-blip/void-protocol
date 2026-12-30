@@ -1,9 +1,9 @@
-import {drawCrimsonFrame} from '../render/cores/crimson/crimsonArt.js?v=6';
-import {drawCrimsonEmblem} from '../render/cores/crimson/crimsonShards.js';
+import {drawCrimsonFrame} from '../render/cores/crimson/crimsonArt.js?v=7';
+import {drawCrimsonEmblem} from '../render/cores/crimson/crimsonShards.js?v=1';
 import {paintSprite,spriteLost} from '../render/spriteCache.js';
-import {paintEvolution} from '../render/evolutionArt.js?v=33';
+import {paintEvolution} from '../render/evolutionArt.js?v=34';
 import {COMPANION_BY_ID} from '../data/companions.js?v=2';
-import {coreSlots} from '../render/coreMedia.js?v=43';
+import {coreSlots} from '../render/coreMedia.js?v=44';
 import {newPerks} from '../data/perks.js?v=8';
 import {voidWeapons} from '../data/voidWeapons.js?v=5';
 
