@@ -33,7 +33,7 @@ function relayBolt(target){
       if(!to)break;
       hit.push(to);
       addLightningArc(from,to);
-      applyDamage(to,player.damage*.85,core.color,false,'RELAY');
+      applyDamage(to,player.damage*(player.path==='Thunderlord'?1.45:.95),core.color,false,'RELAY');
       from=to;
     }
     if(player.voidWeaponPassive==='thunderclap-protocol'&&target.hp>0){
@@ -128,6 +128,7 @@ function tickReaction(t,dt){
     if(t.hp>0&&((before>.5&&t.reignite<=.5)||t.reignite<=0))areaStrike(t,46,.72,'SUPERNOVA');
   }
   if(t.ruptureCd>0)t.ruptureCd-=dt;
+  if(t.detonationCd>0)t.detonationCd-=dt;
   if(t.reactionCd>0)t.reactionCd-=dt;
   if(t.cataclysmCd>0)t.cataclysmCd-=dt;
   if(t.exposed>0)t.exposed-=dt;
@@ -138,6 +139,11 @@ function tickReaction(t,dt){
 function advanceField(f,dt,previousLife){
   const ends=previousLife>0&&f.life<=0;
   switch(f.type){
+    case 'afterburn':
+    case 'eclipse':
+    case 'thunderhead':
+      stepCastField(f,dt,ends);
+      break;
     case 'movingSun':
     case 'emberGround': {
       const sun=f.type==='movingSun';
@@ -147,7 +153,7 @@ function advanceField(f,dt,previousLife){
       liveTargets(f,f.radius,t=>{
         ignite(t);
         if(sun)heatHit(t,2);
-        if(t.hp>0)applyDamage(t,player.damage*(sun?.58:.32),'#ff9c65',false,sun?'SOLAR AURA':'SCORCHED GROUND');
+        if(t.hp>0)applyDamage(t,player.damage*(sun?.58:.25),'#ff9c65',false,sun?'SOLAR AURA':'SCORCHED GROUND');
       });
       break;
     }
@@ -174,17 +180,17 @@ function advanceField(f,dt,previousLife){
         targets.push(t);
         const a=f.life*2+i*2*Math.PI/f.count;
         field('bladeSlash',{x:f.x+64*Math.cos(a),y:f.y+64*Math.sin(a)},.22,10,{tx:t.x,ty:t.y});
-        applyDamage(t,player.damage*.46,'#ff526e',false,'SPECTRAL BLADE');
+        applyDamage(t,player.damage*(f.moon?.85:.62),'#ff526e',false,'SPECTRAL BLADE');
       }
       break;
     }
     case 'thornTurret':{
       if((f.tick-=dt)>0||f.life<=0)break;
-      f.tick+=weaponInterval(.9);
+      f.tick+=f.garden?.85:weaponInterval(.9);
       const t=getPriorityTarget(f,290);
       if(t){
         field('natureVine',f,.2,9,{tx:t.x,ty:t.y});
-        applyDamage(t,player.damage*.44*weaponPower()*(1+.16*(player.natureDpsDamageUpgrade||0)),'#98ff8c',false,'SEED TURRET');
+        applyDamage(t,player.damage*(f.garden?.5:.26*weaponPower())*(1+.16*(player.natureDpsDamageUpgrade||0)),'#98ff8c',false,f.garden?'WILD GARDEN':'SEED TURRET');
       }
       break;
     }

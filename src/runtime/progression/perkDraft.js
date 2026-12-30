@@ -640,7 +640,7 @@ function showLevelUp(){
     }
     return
   }
-  showModal('LEVEL '+level,'CHOOSE AN UPGRADE',dashBuildMarkup(),picks.map(o=>({
+  showModal('LEVEL '+level,'CHOOSE AN UPGRADE',exclusiveBuildMarkup(),picks.map(o=>({
     title:o.title,
     glyph:o.glyph,
     color:o.color,

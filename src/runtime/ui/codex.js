@@ -198,7 +198,7 @@ function showPerkCodex(){
     const items=g.items,form=dashForms[g.key];
     const milestones=coreIconInfo[g.key]?.e.map((entry,i)=>
       '<article class="codex-entry"><b>'+evolutionIcon(g.key,i,'✦')+' LV '+(i+1)*5+' · '+entry[1]+'</b><p>'+entry[2]+'</p></article>').join('')||'';
-    const dash=form?`<div class="dash-codex"><strong>${form.name} · DASH</strong> 1 exclusive · ${form.base} 3 distinct exclusives · ${form.boost}</div>`:'';
+    const dash=form?form.tiers.map(t=>`<div class="dash-codex"><strong>${t.name} · ${t.key}</strong> ${t.at} distinct · ${t.base} ${t.enhance} distinct · ${t.boost}</div>`).join(''):'';
     return items.length?`<section id="codex-section-${g.key}" class="codex-section" style="--codex-accent:${g.accent}"><div class="codex-section-head"><h3>${g.title}</h3><p>${g.sub}</p><span>${items.length+(milestones?4:0)} ENTRIES</span></div>${dash}<div class="codex-list">${milestones}${items.map(card).join('')}</div></section>`:''
   }).join('');
   $('overlay').classList.remove('hidden','closing');

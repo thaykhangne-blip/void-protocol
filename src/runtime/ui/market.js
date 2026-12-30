@@ -59,7 +59,8 @@ function marketRank(id){
   }
 }
 
-function perkRankMarkup(){
+function perkRankMarkup(showMilestones=true){
+  const summary=showMilestones?exclusiveBuildMarkup():'';
   const rows=[
     ...newPerks.map(p=>[p.title,player[p.field]||0,p.glyph,p.desc]),
     ['Overcharged Photons',buildCount('OVERCHARGED PHOTONS'),'✦','ATK +2.2 per rank.'],
@@ -136,9 +137,9 @@ function perkRankMarkup(){
     ...active.map(([name,rank,glyph,desc])=>({name,rank,glyph,desc,acquired:false})),
     ...extras.map(({name,rank,glyph,desc})=>({name,rank,glyph,desc,acquired:rank==='✓'}))
   ];
-  if(!displayRows.length)return dashBuildMarkup()+'<div class="upgrade" style="color:#72819e">No perks acquired yet.</div>';
+  if(!displayRows.length)return summary+'<div class="upgrade" style="color:#72819e">No perks acquired yet.</div>';
   const colorFor=name=>/NATURE|WORLDTREE|EVERGREEN|SYMBIOSIS|ROOT NETWORK|PREDATOR BLOOM|SEEDLING/i.test(name)?'#70e58a':/FLASH|LIGHTNING|STORM CIRCUIT|LIVE WIRE|THUNDER GOD|STATIC OVERLOAD|NERVOUS SYSTEM|CAPACITOR CASCADE/i.test(name)?'#ffe875':/EMBER|PYRE|CINDER|INFERNAL CONFLUX/i.test(name)?'#ff9b68':/FROST|CRYSTAL|AEGIS|SHATTER/i.test(name)?'#8cecff':/AURALIS|PRISM FLIGHT|DAYBREAK CHORUS|LUMINOUS WINGS/i.test(name)?'#ff9ed8':/NOVA|SUPERNOVA|PRISMATIC OVERDRIVE/i.test(name)?'#c29aff':'#ffe38a';
-  return dashBuildMarkup()+'<div class="perk-icon-grid">'+displayRows.map(({name,rank,glyph,desc,acquired})=>{
+  return summary+'<div class="perk-icon-grid">'+displayRows.map(({name,rank,glyph,desc,acquired})=>{
     const color=colorFor(name);
     const rankLabel=acquired?'Acquired this run':('rank '+rank);
     const safeName=String(name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');

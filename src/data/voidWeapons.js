@@ -69,7 +69,7 @@ export const voidWeapons = [
       effectId: 'verdant-covenant',
       statKey: 'critDamage',
       values: [0.20, 0.24, 0.28, 0.32, 0.36],
-      description: 'Crit Damage: +20% / 24% / 28% / 32% / 36%. Symbiotic Engine: Each active summoned drone increases all damage dealt by 5% / 6% / 7% / 8% / 9%, stacking up to four times. Predatory Bloom: Every 5 / 4 / 4 / 3 / 3 seconds, each active drone launches a homing seed dealing 80% / 100% / 120% / 140% / 160% ATK. With at least three drones, seeds explode on impact for 50% of their damage to nearby enemies.'
+      description: 'Crit Damage: +20% / 24% / 28% / 32% / 36%. Symbiotic Engine: Each active summoned drone increases all damage dealt by 4% / 4.5% / 5% / 5.5% / 6%, stacking up to four times. Predatory Bloom: Every 5 / 4 / 4 / 3 / 3 seconds, each active drone launches a homing seed dealing 60% / 72% / 84% / 96% / 108% ATK. With at least three drones, seeds explode on impact for 50% of their damage to nearby enemies.'
     }
   },
   {
@@ -87,7 +87,7 @@ export const voidWeapons = [
       effectId: 'prism-paradox',
       statKey: 'critDamage',
       values: [0.20, 0.25, 0.30, 0.35, 0.40],
-      description: 'Crit Damage: +20% / 25% / 30% / 35% / 40%. Spectrum Collapse: Each distinct elemental effect on a target increases damage dealt to it by 8% / 10% / 12% / 14% / 16%, up to three effects. Prismatic Detonation: Hitting a target with 3 / 3 / 2 / 2 / 2 distinct effects triggers a burst for 150% / 175% / 200% / 225% / 250% ATK. The burst spreads the triggering effects to nearby enemies.'
+      description: 'Crit Damage: +20% / 25% / 30% / 35% / 40%. Spectrum Collapse: Each distinct elemental effect on a target increases damage dealt to it by 6.5% / 8% / 9.5% / 11% / 12.5%, up to three effects. Prismatic Detonation: Hitting a target with 3 / 3 / 2 / 2 / 2 distinct effects triggers a burst for 150% / 175% / 200% / 225% / 250% ATK. The burst spreads marks to nearby enemies. Each target can detonate once every 2.5s.'
     }
   },
   {
@@ -123,7 +123,7 @@ export const voidWeapons = [
       effectId: 'last-light-first-dawn',
       statKey: 'critChance',
       values: [0.10, 0.12, 0.14, 0.16, 0.18],
-      description: 'Crit Chance: +10% / 12% / 14% / 16% / 18%. Luminous Afterimage: Each Light Crystal increases Void Burst damage by 8% / 10% / 12% / 14% / 16%, up to five stacks. Dawn’s Echo: Triggering Lumox at four stacks launches 2 / 3 / 4 / 5 / 6 luminous feathers. Each feather deals 75% / 90% / 105% / 120% / 135% ATK and pierces one additional enemy per refinement rank. Each activation has a 25% / 30% / 35% / 40% / 45% chance to generate one Light Crystal.'
+      description: 'Crit Chance: +10% / 12% / 14% / 16% / 18%. Luminous Afterimage: Each Light Crystal increases Void Burst damage by 8% / 10% / 12% / 14% / 16%, up to five stacks. Dawn’s Echo: Triggering Lumox at four stacks launches 2 / 3 / 4 / 5 / 6 luminous feathers. Each feather deals 75% / 90% / 105% / 120% / 135% ATK and pierces one additional enemy per refinement rank, halving damage with each pierce. Volley cooldown is 1.25s. Each activation has a 25% / 30% / 35% / 40% / 45% chance to generate one Light Crystal.'
     }
   },
   {
@@ -451,7 +451,7 @@ const interactions = {
   'cinder-oath':'Barrage prioritizes high Heat. Fireballs add an extra Heat and empower eruptions.',
   stillpoint:'Fracture shatters launch a seeking ice spear.',
   'thunderclap-protocol':'A conductor can bounce a bolt back into its original target.',
-  'verdant-covenant':'Exploding seeds plant temporary thorn turrets, up to three.',
+  'verdant-covenant':'Exploding seeds plant temporary thorn turrets, up to two.',
   'prism-paradox':'A marked enemy periodically gains a missing element.',
   'blood-dividend':'E preserves the lost health-based damage bonus for 6s.',
   'last-light-first-dawn':'After Q, four successful feather hits restore one Void Burst, once per cast.',

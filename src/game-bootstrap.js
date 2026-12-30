@@ -1,6 +1,6 @@
-import {SAVE_KEY, loadProfile} from './systems/profile.js?v=2';
-import {ascensions,evolutionStep} from './data/ascension.js';
-import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=8';
+import {SAVE_KEY, loadProfile} from './systems/profile.js?v=3';
+import {ascensions,evolutionStep} from './data/ascension.js?v=2';
+import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=9';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
@@ -17,7 +17,7 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=7';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=7';
-import {createIconSet} from './ui/icons.js?v=34';
+import {createIconSet} from './ui/icons.js?v=35';
 import { createGameAudio } from './audio/audio.js?v=4';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
@@ -30,7 +30,7 @@ import {buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/titanArt.js';
 import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
-import {dashForms,drawDashEffect} from './systems/dashForms.js?v=1';
+import {dashForms,drawDashEffect} from './systems/dashForms.js?v=2';
 import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=36';
 import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=34';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
@@ -38,9 +38,9 @@ import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './
 import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=30';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=5';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=6';
-import { cores, elements } from './data/cores.js?v=4';
-import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=7';
-import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=3';
+import { cores, elements } from './data/cores.js?v=5';
+import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=8';
+import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=4';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
 import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence } from './data/story.js?v=5';
@@ -61,9 +61,9 @@ import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survi
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
 import {createDrill,drills} from './modes/training.js?v=2';
-import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=9';
-import { voidWeapons } from './data/voidWeapons.js?v=4';
+import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=2';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=10';
+import { voidWeapons } from './data/voidWeapons.js?v=5';
 import { companions } from './data/companions.js?v=2';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, grantCompanion, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=2';
 

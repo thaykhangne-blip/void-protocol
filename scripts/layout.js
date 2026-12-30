@@ -5,6 +5,7 @@ export const runtime = {
   combat: [
     'combat/targeting',
     'combat/ascendedHits',
+    'combat/milestones',
     'combat/ascendedFields',
     'combat/armory',
     'combat/lumine',

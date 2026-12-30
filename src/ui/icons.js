@@ -2,8 +2,8 @@ import {paintSprite,spriteLost} from '../render/spriteCache.js';
 import {paintEvolution} from '../render/evolutionArt.js?v=28';
 import {COMPANION_BY_ID} from '../data/companions.js?v=2';
 import {coreSlots} from '../render/coreMedia.js?v=39';
-import {newPerks} from '../data/perks.js?v=7';
-import {voidWeapons} from '../data/voidWeapons.js?v=2';
+import {newPerks} from '../data/perks.js?v=8';
+import {voidWeapons} from '../data/voidWeapons.js?v=5';
 
 // Row-major atlas slots. Use stable IDs so sorting the catalog or adding an
 // item cannot silently reassign another item's picture.
@@ -83,6 +83,8 @@ const perkTiles=[
  'SUPERNOVA GUIDANCE','PRISMATIC OVERDRIVE','AETHER: PRISM ECHO','PRISM FOCUS','OVERCLOCK','SPECTRUM BURN'
 ];
 const talentTiles=new Map(newPerks.map((p,index)=>[p.title.split(': ').at(-1),index]));
+['TAPROOT','SAP RETURN','SPORE BURST','HALO MEND','MORNING STAR','TAILWIND','AFTERIMAGE']
+ .forEach((name,i)=>talentTiles.set(name,11+i));
 const perkByName=new Map(perkTiles.map((name,index)=>[name,index]));
 perkByName.set('ABSOLUTE AEGIS RELIC',perkByName.get('ABSOLUTE AEGIS'));
 perkByName.set('SINGULARITY FOCUS',perkByName.get('BLACK SUN CATALYST'));
@@ -202,7 +204,7 @@ export function createIconSet(media){
   const talent=talentTiles.get(name);
   if(talent!==undefined){
    const x=talent%4,y=Math.floor(talent/4);
-   return '<span aria-hidden="true" class="pixel-icon pixel-talents" style="background-position:'+x*100/3+'% '+y*50+'%"></span>';
+   return '<span aria-hidden="true" class="pixel-icon pixel-talents" style="background-position:'+x*100/3+'% '+y*25+'%"></span>';
   }
   const milestone=evolutionByName.get(name);
   if(milestone)return evolutionIcon(milestone[0],milestone[1],glyph);

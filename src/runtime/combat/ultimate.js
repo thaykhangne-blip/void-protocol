@@ -24,7 +24,7 @@ function resolveUltimateCast(){
   combatVisuals.cast(core.id,player,true,ultRange);
   const fxColor=core.id==='ember'?'#ff9c65':core.id==='frost'?'#8cecff':core.id==='remielle'?'#ff9ed8':'#c18aff';
   if(core.id==='ember'){
-    const dmg=(55+lv*22)*energyPower*(1+lv*.18);
+    const dmg=(50+lv*18)*energyPower*(1+lv*.14);
     for(let i=0;i<enemies.length;i++){
       const e=enemies[i];
       if(e.hp<=0||!inUltRange(e))continue;
@@ -35,7 +35,7 @@ function resolveUltimateCast(){
       e.burnTick=0;
       e.burnPending=0;
     }
-    if(blackHole&&inUltRange(blackHole)){applyDamage(blackHole,dmg*.8,'#ff9c65',true,'FLARE');}
+    if(blackHole&&!blackHole.inactive&&inUltRange(blackHole)){applyDamage(blackHole,dmg,'#ff9c65',true,'FLARE');}
     notify(`SOLAR FLARE · ${spent} ENERGY CONSUMED`);
   }else if(core.id==='frost'){
     player.frostStormTimer=8;
@@ -65,7 +65,7 @@ function resolveUltimateCast(){
     ? 1+Math.min(5,crystals)*[.08,.10,.12,.14,.16][rank-1] : 1;
     const dmg=player.damage*(player.path==='Radiance'?1+.12*flares:1)*(.92+lv*.24)*energyPower*(1+lv*.08)*(1+lightCrystalCount*.12);
     const flareDps=player.damage*(player.path==='Radiance'&&player.ascension>=15?1+.1*lightCrystalCount:1)*(.22+lv*.04)*flares*energyPower*(1+lightCrystalCount*.12)*afterimage;
-    player.voidflares=0;
+    player.voidflares=player.dawnAfterimage?1:0;
     burst(player.x,player.y,'#ff9ed8',30);
     burst(player.x,player.y,'#fff0fa',16);
     ultFx.push({x:player.x,y:player.y,r:125+lv*12,life:.45,max:.45,color:'#ff9ed8'});
@@ -164,6 +164,7 @@ function resolveUltimateCast(){
     burst(player.x,player.y,'#fff6a8',34);
     notify(`THUNDERFIELD · PERIODIC LIGHTNING STRIKES · 10s · ${spent} ENERGY CONSUMED`);
   }else if(core.id==='elemental'){
+    castExclusive('Q');
     // Every cast deals the direct elemental burst. Mini-cores are limited by mastery rank.
     const summonCap=getElementalSummonCount(lv);
     const burstDamage=(48+lv*18)*energyPower*(1+lv*.15)*(player.elementalUltMult||1);
@@ -277,5 +278,6 @@ function resolveUltimateCast(){
     if(blackHole&&dist(player,blackHole)<radius+blackHole.r)applyDamage(blackHole,dmg,'#fff0a6',true,'AETHER');
     notify(`PHASE NOVA · ${spent} ENERGY · OVERCLOCK ${player.ultHaste.toFixed(0)}s`);
   }
+  if(core.id!=='elemental')castExclusive('Q');
   updateUI();
 }

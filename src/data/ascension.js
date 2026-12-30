@@ -10,9 +10,9 @@ export const ascensions = {
     final: ['Inferno Crown','Solar Flare turns you into a moving sun for 6s, igniting nearby foes and building Heat every half second.']
   },
   frost: {
-    awakening: ['Permafrost','Longer slows. Hits against frozen enemies and bosses build Fracture, twice as fast with E. At 5 stacks, piercing shards break free. Tap Q again to shatter early.'],
+    awakening: ['Permafrost','Longer slows. Hits against slowed or frozen enemies and bosses build Fracture, twice as fast with E. At 5 stacks, piercing shards break free. Tap Q again to shatter early.'],
     paths: [
-      ['Blizzard','Shatters slow nearby enemies.','Shatters spread 2 Chill and can freeze a crowd.'],
+      ['Blizzard','Shatters damage and slow nearby enemies.','Shatters spread 2 Chill and can freeze a crowd.'],
       ['Executioner','Fracture deals double damage to the main target.','Fracture shatters at 3 stacks.']
     ],
     final: ['Absolute Zero','Snowstorm freezes the battlefield before its final shatter. Detonate early with Q or keep the storm active for more pulses.']

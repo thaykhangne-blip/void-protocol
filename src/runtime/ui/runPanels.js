@@ -23,7 +23,7 @@ function showOrbitalBuild(){
   if(path)active.push(path[1]);
   if(path&&player.ascension>=15)active.push(path[2]);
   if(player.ascension>=20)active.push(spec.final[1]);
-  pane.innerHTML='<section class="path-summary"><strong>'+pathSummary()+'</strong><p>'+active.join(' ')+'</p>'+dashBuildMarkup()+runReport()+'</section>';
+  pane.innerHTML='<section class="path-summary"><strong>'+pathSummary()+'</strong><p>'+active.join(' ')+'</p>'+exclusiveBuildMarkup()+runReport()+'</section>';
   $('buildBack').onclick=()=>{returnBuildPanelHome();showPauseMenu()};
   if(buildPanelNode){
     pane.appendChild(buildPanelNode);
@@ -83,7 +83,7 @@ function showOrbitalBuild(){
   }
   const list=earned.querySelector('#orbitalEarnedPerksList');
   if(list){
-    list.innerHTML=typeof perkRankMarkup==='function'?perkRankMarkup():'<div class="upgrade" style="color:#72819e">Perk details unavailable.</div>';
+    list.innerHTML=typeof perkRankMarkup==='function'?perkRankMarkup(false):'<div class="upgrade" style="color:#72819e">Perk details unavailable.</div>';
     const grid=list.querySelector('.perk-icon-grid');
     if(grid){
       grid.style.gridTemplateColumns='repeat(auto-fill,minmax(46px,1fr))';

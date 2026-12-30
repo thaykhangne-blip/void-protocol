@@ -377,7 +377,7 @@ test('every distinct exclusive perk has its own tile across the codex, choices a
   assert.equal(perkIcon('?',title+' 2'),markup,title);
   assert.equal(perkIcon('?','LV 5 · '+title),markup,title);
  }
- assert.equal(byTile.size,104);
+ assert.equal(byTile.size,111);
  assert.equal(perkIcon('','Absolute Aegis Relic'),perkIcon('','Frost: Absolute Aegis'));
  assert.equal(perkIcon('','Singularity Focus'),perkIcon('','Aether: Black Sun Catalyst'));
  assert.equal(perkIcon('','MARKET: Core Resonance'),perkIcon('','Auralis: Core Resonance'));

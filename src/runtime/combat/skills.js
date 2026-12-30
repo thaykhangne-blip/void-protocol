@@ -26,6 +26,7 @@ function useCoreSkill(){
       burst(player.x,player.y,'#baffc5',24);
       if(player.voidWeaponPassive==='general-axiom-engine')player.axiomTime=3;
       combatVisuals.cast(core.id,player);
+      castExclusive('E');
       playCoreSound(core.id,'skill');
       notify('VERDANT RESONANCE · DRONE DAMAGE +25% · HEALING +25% · 12s');
       updateUI();
@@ -99,7 +100,9 @@ function useCoreSkill(){
     notify(type==='support'?'SUPPORT DRONE DEPLOYED':'DPS DRONE DEPLOYED');
   }else if(core.id==='flash'){
     const stunDuration=(2.8+lv*.45)*(1+(player.flashStunDurationBonus||0));
-    const targets=enemies.filter(e=>e.hp>0).sort((a,b)=>dist(player,a)-dist(player,b)).slice(0,3);
+    const targets=enemies.filter(e=>e.hp>0&&!e.inactive).sort((a,b)=>dist(player,a)-dist(player,b));
+    if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&withinCoreRange(player,blackHole))targets.unshift(blackHole);
+    targets.length=Math.min(3,targets.length);
     if(targets.length){
       player.inv=Math.max(player.inv,.45);
       if(player.flashStaticOverload)restoreHull(3*targets.length);
@@ -111,9 +114,9 @@ function useCoreSkill(){
     }
     for(const e of targets){
       addLightningArc(player,e,'shock');
-      e.stunned=Math.max(e.stunned||0,stunDuration);
+      if(e!==blackHole)e.stunned=Math.max(e.stunned||0,stunDuration);
       e.stunDamageTaken=1.25;
-      applyDamage(e,player.damage*(.72+lv*.12),'#ffe875',true,'STATIC SHOCK');
+      applyDamage(e,player.damage*(e===blackHole?2.4:.9)*(1+lv*.18),'#ffe875',true,'STATIC SHOCK');
       burst(e.x,e.y,'#fff8c2',12);
     }
     notify(`STATIC SHOCK · ${targets.length} ENEMIES STUNNED · +25% DAMAGE TAKEN`);
@@ -160,6 +163,7 @@ function useCoreSkill(){
     burst(x,y,'#08070a',12);
     notify('AETHER · EVENT HORIZON · 5s STASIS → 4s MOVING SINGULARITY → COLLAPSE',2);
   }
+  castExclusive('E');
   updateUI();
 }
 
