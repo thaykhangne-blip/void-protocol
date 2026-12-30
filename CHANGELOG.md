@@ -3,7 +3,7 @@
 ## v0.8.3 — 2026-12-30 — Ember's evolving flame
 
 - Ember sheds its pointed wings, tail and metal crown. The dark glass opens around a brighter flame, with both fire rings still swirling around it.
-- Watch a single plume rise at level 5 and split into two at level 10. At level 15 the fire curls into a spiral. At level 20 it spreads into a white-gold crown of flame.
+- Ember starts with a small flame in the same open glass cup as its evolutions. The plume grows taller at level 5 and splits in two at level 10. At level 15 the fire curls into a spiral. At level 20 it spreads into a white-gold crown of flame.
 
 ## v0.8.2 — 2026-12-30 — Ember rekindled
 

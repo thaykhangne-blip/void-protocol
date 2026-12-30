@@ -4,54 +4,6 @@ const {sin,cos,PI,round}=Math;
 const tau=2*PI;
 const gold='#ffe289',hot='#fff9cc';
 
-// Two pieces of volcanic glass cradle the flame. Keep a dark band between
-// the gold edges and the fire so the centre survives the 24px mini strip.
-function shell(g,side,t){
- g.save();
- g.scale(side,1);
- const h=-31;
- const bronze=ramp(g,5,33,30,-20,'#fff7ad','#f2500c','#841326','#ffaf27',hot);
- const stone=ramp(g,12,24,24,-15,'#330d24','#84142b','#240c22','#550d20');
- facet(g,'#2c0a20',-1,43,-12,20,14,1,24,-17,27,h,36,-7,33,12,22,25);
- facet(g,bronze,0,42,4,22,21,-4,27,h,35,-7,31,12,20,25);
- facet(g,stone,0,34,1,18,17,-4,27,h,29,-2,26,12,16,24);
- // A swept lip and a row of cut faces lit from below.
- facet(g,'#cc280e',0,30,15,11,23,-7,27,h,24,6,17,19);
- facet(g,'#ff8511',0,29,14,11,22,-6,27,h,23,-3,15,15);
- facet(g,gold,7,21,17,6,23,-10,18,8);
- facet(g,'#170d24',3,32,20,16,29,-4,25,14);
- facet(g,'#f44310',9,31,25,14,32,8,20,24);
- facet(g,gold,10,30,25,14,20,24);
- facet(g,'#b22019',27,h,35,-7,29,-3);
- facet(g,'#ff9820',27,h,33,-7,30,-4);
- facet(g,hot,27,h,31,-7,29,0);
- facet(g,'#ff7121',29,0,35,-7,32,9,25,14);
- facet(g,gold,30,1,35,-7,32,7);
- facet(g,hot,33,-4,35,-7,33,6,31,9);
- facet(g,side>0?'#a82210':'#ff9e14',0,27,14,25,0,42);
- facet(g,side>0?gold:hot,0,32,12,26,0,41);
- glint(g,31,-5,2+2*cos(2*t+side*1.6),gold);
- g.restore();
-}
-
-// Each layer follows the one below it with a small delay. The upper
-// tongue drifts farther than the root, which stays fixed inside the shell.
-function tongue(g,t,paint){
- const x=8*sin(2*t),y=5*cos(3*t),curl=4*cos(2*t);
- g.fillStyle=paint;
- g.beginPath();
- g.moveTo(0,21);
- g.bezierCurveTo(-12,16,-23,6,-19,-9);
- g.bezierCurveTo(-18,-14,-16,-18,-20+curl,-27+y);
- g.bezierCurveTo(-12,-23,-14,-16,-10,-13);
- g.bezierCurveTo(-14+x,-31,5+x,-34,-4+x,-49+y);
- g.bezierCurveTo(18+x,-36+y,-1+curl,-26,11,-18);
- g.bezierCurveTo(15,-21,17,-27,15-curl,-32-y);
- g.bezierCurveTo(24,-24,17,-15,20,-9);
- g.bezierCurveTo(24,6,10,16,0,21);
- g.fill();
-}
-
 // The glass opens into a shallow cup as the fire grows. Its dark inner
 // edge separates the white-hot root from the rings crossing in front.
 function bowl(g,t,tier){
@@ -168,11 +120,16 @@ function wisp(g,t,side,x,y,length,color){
  g.restore();
 }
 
+// Side curls and the white-hot inner plume, from base to Inferno Crown.
+const curlHeights=[.56,.72,.72,.86,1.08];
+const innerHeights=[42,52,52,46,72];
+
 function risingFire(g,t,tier){
  const full=tier===4;
  halo(g,0,-9,51,full?'#ff920c':'#ff3e03');
- if(tier===1){
-  stream(g,t,0,48,74,-12,false);
+ // The first evolution grows the same plume from the same root.
+ if(tier<=1){
+  stream(g,t,0,40+8*tier,60+14*tier,-12,false);
  }else if(tier===2){
   stream(g,t,-10,36,69,-16,false);
   stream(g,t+.72,8,37,74,9,false);
@@ -184,49 +141,18 @@ function risingFire(g,t,tier){
  for(const side of [-1,1]){
   const u=t+side*.78;
   const w=.71+tier*.11+.055*cos(2*u);
-  const h=full?1.08+.09*sin(2*u):tier===3?.86:.72;
+  const h=curlHeights[tier]+(full?.09*sin(2*u):0);
   curl(g,u,side,w,h,full);
   wisp(g,u,side,w*23,5,h*46,'#ff5c0b');
   wisp(g,u,side,w*18,4,h*33,gold);
   if(full)wisp(g,u-.5,side,27,-4,39,gold);
  }
  if(tier===3)furnace(g,t);
- const heat=tier===3?46:full?72:52;
+ const heat=innerHeights[tier];
  stream(g,t-.65,0,19+5*tier,heat,full?-9:8,tier!==3);
  wisp(g,t,1,0,10,heat*.78,'#fff4a4');
  wisp(g,t+.3,-1,3,8,heat*.63,'#fff');
  bowl(g,t,tier);
-}
-
-function fireheart(g,t){
- const wave=sin(2*t),rise=cos(3*t);
- const fire=ramp(g,0,-45,0,18,'#ff7110','#ff2806','#df1706','#ff5513');
- const amber=ramp(g,0,-40,0,14,'#ffcc32','#ff7807','#ffb919','#fff688');
- const light=ramp(g,0,-32,0,11,gold,'#fff37c',hot,'#ffffff');
- facet(g,'#31091d',0,32,-26,3,-27,-30,-12,-17,0,-34,12,-17,27,-30,26,3);
- halo(g,0,-9,48,'#ff3703');
- tongue(g,t,fire);
- g.save();
- g.scale(.82,.88);
- tongue(g,t-.24,amber);
- g.scale(.74,.75);
- tongue(g,t-.5,light);
- g.restore();
- // A spiral of molten amber curls around a white-hot seed.
- const x=3*wave;
- g.fillStyle=ramp(g,0,-29,0,14,'#ffac13','#fb4902','#d72504','#ff9623');
- g.beginPath();
- g.moveTo(1,17);
- g.bezierCurveTo(-19,6,-7+x,-14,4+x,-26+rise*3);
- g.bezierCurveTo(-6+x,-8,19,0,12,-16);
- g.bezierCurveTo(19,-5,12,10,1,17);
- g.fill();
- facet(g,gold,-1,16,-9,2,x,-16+rise*3,5,-4,10,0,6,10);
- facet(g,hot,0,15,-7,3,x,-10+rise*2,8,2);
- facet(g,'#fff',0,13,-5,4,x,-8+rise*2,5,2);
- facet(g,hot,-15,-17+rise*4,-10,-5,-10,3,-15,-6);
- facet(g,gold,-19,-6,-14,3,0,18,-12,10);
- for(const side of [-1,1])shell(g,side,t);
 }
 
 function cinders(g,t){
@@ -309,8 +235,7 @@ export function drawEmberGem(g,t,evolved,tier=evolved?3:0){
  halo(g,0,0,62,'#e52e0b');
  orbit(g,t,true,false,evolved);
  orbit(g,t,false,false,evolved);
- if(tier)risingFire(g,t,tier);
- else fireheart(g,t);
+ risingFire(g,t,tier);
  cinders(g,t);
  orbit(g,t,true,true,evolved);
  orbit(g,t,false,true,evolved);
