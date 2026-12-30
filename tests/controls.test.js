@@ -91,16 +91,17 @@ test('Aether fires twice, tracking both player and target from the current emitt
  let locks=0;
  const acquire=()=>{locks++;return target};
  fireNovaAutoAttack({player},{target});
- const first=nextAetherBeam(player,0,0,acquire);
+ const first=nextAetherBeam(player,0,acquire);
  assert.ok(inAetherBeam(first,target));
  assert.equal(first.damage,18);
- assert.equal(nextAetherBeam(player,.29,.29,acquire),undefined);
+ assert.equal(nextAetherBeam(player,.29,acquire),undefined);
  assert.equal(locks,1);
  player.y=140;
  target.y=-110;
- const second=nextAetherBeam(player,.01,.30,acquire);
+ const second=nextAetherBeam(player,.01,acquire);
  assert.equal(locks,2);
- assert.ok(Math.abs(second.y-player.y)<=player.r+2.5);
+ const distance=Math.hypot(second.x-player.x,second.y-player.y);
+ assert.ok(distance>=54&&distance<=78);
  assert.ok(!inAetherBeam(first,target));
  assert.ok(inAetherBeam(second,target));
  assert.equal(second.damage,first.damage);
@@ -111,24 +112,70 @@ test('Aether reselects after a kill, pierces, and drops shots with no valid targ
  const player={x:5,y:10,r:10,damage:10,sideCannons:1};
  const target={x:145,y:10,hp:4};
  fireNovaAutoAttack({player},{target});
- const beam=nextAetherBeam(player,0,0,()=>target);
+ const beam=nextAetherBeam(player,0,()=>target,null,()=>0);
  assert.ok(inAetherBeam(beam,{x:300,y:10,hp:1}));
  assert.ok(!inAetherBeam(beam,{x:880,y:10,hp:1}));
  assert.ok(!inAetherBeam(beam,{x:-10,y:10,hp:1}));
  target.hp=0;
  const replacement={x:5,y:160,hp:10};
- const next=nextAetherBeam(player,.3,.3,()=>replacement);
+ const next=nextAetherBeam(player,.3,()=>replacement);
  assert.ok(inAetherBeam(next,replacement));
- assert.ok(!inAetherBeam(next,target));
+ assert.ok(!inAetherBeam(next,{...target,hp:4}));
  assert.ok(!inAetherBeam(next,{...replacement,inactive:true}));
- assert.equal(nextAetherBeam(player,.3,.6,()=>null),undefined);
+ assert.equal(nextAetherBeam(player,.3,()=>null),undefined);
  assert.equal(player.aetherBeamQueue.length,0);
+});
+
+test('Aether samples the launch portal at discharge, including both Side Cannons',()=>{
+ const player={x:24,y:10,damage:25,sideCannons:2,evoTier:4};
+ const target={x:340,y:10,r:8,hp:80};
+ const rolls=[.25,0,.5,.5,.25,.2,.75,.9];
+ const random=()=>rolls.shift();
+ const fire=dt=>nextAetherBeam(player,dt,()=>target,null,random);
+ fireNovaAutoAttack({player},{target});
+ let last;
+ for(let i=0;i<4;i++){
+  if(i){
+   assert.equal(fire(.25),undefined);
+   assert.equal(rolls.length,8-i*2);
+   player.x+=10;
+  }
+  const beam=fire(i?.05:0);
+  assert.equal(beam.damage,18);
+  assert.equal(beam.length,700);
+  assert.equal(beam.extra,i>=2);
+  assert.ok(inAetherBeam(beam,target));
+  const x=beam.x-player.x,y=beam.y-player.y;
+  if(!i){
+   assert.ok(Math.abs(x)<1e-8&&y===66);
+   // A second enemy intersects the sloped ray only, not the horizontal aim line.
+   assert.ok(inAetherBeam(beam,{x:182,y:43,r:8,hp:1}));
+   assert.ok(!inAetherBeam(beam,{x:182,y:10,r:8,hp:1}));
+  }else assert.ok(x*last.x+y*last.y<=1e-7);
+  last={x,y};
+ }
+ assert.equal(rolls.length,0);
+ assert.equal(fire(1),undefined);
+});
+
+test('a close cursor cannot place the portal on the aim point or fire backwards',()=>{
+ const player={x:0,y:0,damage:25};
+ const aim={x:54,y:0};
+ fireNovaAutoAttack({player,aim},{});
+ const first=nextAetherBeam(player,0,()=>null,null,()=>0);
+ assert.ok(Math.abs(first.y)>50,'the first roll would place the portal exactly on the cursor');
+ const second=nextAetherBeam(player,.3,()=>null,null,()=>0);
+ for(const ray of [first,second]){
+  assert.ok(ray.ux>0);
+  assert.ok(Math.hypot(aim.x-ray.x,aim.y-ray.y)>50);
+  assert.ok(inAetherBeam(ray,{...aim,hp:1}));
+ }
 });
 
 test('Aether ignores stale aim and hit lists restored from a checkpoint',()=>{
  const player={x:35,y:60,r:15,aetherBeamQueue:[{angle:0,used:['enemy'],beamIndex:1,delay:.12,damage:8}]};
  const target={id:'enemy',x:35,y:-180,hp:40};
- assert.ok(inAetherBeam(nextAetherBeam(player,.12,1,()=>target),target));
+ assert.ok(inAetherBeam(nextAetherBeam(player,.12,()=>target),target));
 });
 
 test('training waits for each distinct action and acknowledges completion once',()=>{
@@ -183,10 +230,10 @@ test('manually aimed Aether volleys follow a held cursor and still fire into ope
  const p={x:0,y:0,r:10,damage:25};
  const aim={x:100,y:0};
  fireNovaAutoAttack({player:p,aim},{target:null});
- const first=nextAetherBeam(p,0,0,()=>null);
- assert.ok(first.ux>.99);
- const second=nextAetherBeam(p,.3,.3,()=>null,{x:0,y:200});
- assert.ok(second.uy>.99);
+ const first=nextAetherBeam(p,0,()=>null);
+ assert.ok(inAetherBeam(first,{...aim,hp:1}));
+ const second=nextAetherBeam(p,.3,()=>null,{x:0,y:200});
+ assert.ok(inAetherBeam(second,{x:0,y:200,hp:1}));
  assert.equal(p.aetherBeamQueue.length,0);
 });
 

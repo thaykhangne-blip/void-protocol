@@ -475,7 +475,6 @@ function draw(){
   for(const e of enemies)if(survival&&!e.titan&&e.isMiniBoss&&e.hp>0)drawBossWarning(ctx,e,combatVisuals);
   drawAbilities(ctx,abilitySprites,core.id,player,combatVisuals,ultimateCinematic,skillFx,W,H);
   if(core.id==='remielle'&&ultimateCinematic)drawFinaleCharge(ctx,crystalSprites,player,ultimateCinematic,combatVisuals,W,H);
-  for(const fx of skillFx)if(fx.type==='aetherWell'&&fx.weaponEnhanced)signatures.well(ctx,fx);
  }
 if(blackHole&&!blackHole.inactive&&(blackHole.hollowSun||blackHole.x>-320&&blackHole.x<W+320&&blackHole.y>-320&&blackHole.y<H+320)){
  let b=blackHole;ctx.save();const gravPulse=.5+.5*Math.sin(performance.now()*.004);ctx.strokeStyle=wc===terminus?wc.accent:b.isFinalBoss?'#ff5da8':b.elite?'#ff72bd':'#a77aff';ctx.globalAlpha=b.hollowSun ? .7 : .12+gravPulse*.12;ctx.lineWidth=1.5;ctx.setLineDash([5,7]);ctx.beginPath();ctx.arc(b.x,b.y,(b.dangerRadius||(b.elite?190:172))+(b.hollowSun?0:gravPulse*5),0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;ctx.translate(b.x,b.y);
@@ -767,8 +766,8 @@ if(enemyShots.length){
 }
 drawParticleBatches(ctx,particles);
 for(const fx of skillFx){
- // Draw the beams before the pilot so the opaque shadow masks their origin.
- if(fx.type==='aetherTwinBeam'){drawSkillBeam(fx,'nova',fx.x1,fx.y1,fx.x2,fx.y2);continue;}
+ // Keep the player visible when firing from the far side of the core.
+ if(fx.type==='aetherTwinBeam'){drawPortalBeam(ctx,abilitySprites.get('nova')?.rifts,fx,combatVisuals.reduced);continue;}
  if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches);continue;}
  if(fx.type==='natureHeal'||fx.type==='aetherShockwave'){
  const u=1-fx.life/fx.max;
@@ -780,7 +779,7 @@ for(const fx of skillFx){
  ctx.arc(fx.x,fx.y,fx.radius*(reducedMotion.matches?1:.4+u*.75),0,Math.PI*2);
  ctx.stroke();
  ctx.restore();
-}else if(fx.type==='eventideHealPulse'){const p=1-fx.life/fx.max,r=(fx.radius||28)+p*34;ctx.save();ctx.globalAlpha=Math.max(0,1-p)*.8;ctx.strokeStyle='#fff7cf';ctx.shadowColor='#fff0a6';ctx.shadowBlur=18;ctx.lineWidth=2.5*(1-p)+.7;ctx.beginPath();ctx.arc(fx.x,fx.y,r,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=Math.max(0,1-p)*.28;ctx.fillStyle='#baffd7';ctx.beginPath();ctx.arc(fx.x,fx.y,Math.max(2,player?.r||8)+p*12,0,Math.PI*2);ctx.fill();ctx.restore();}else if(fx.type==='autoProjectileFade'){
+}else if(fx.type==='eventideHealPulse'){const p=1-fx.life/fx.max,r=(fx.radius||28)+p*34;ctx.save();ctx.globalAlpha=Math.max(0,1-p)*.8;ctx.strokeStyle='#fff7cf';ctx.shadowColor='#fff0a6';ctx.shadowBlur=18;ctx.lineWidth=2.5*(1-p)+.7;ctx.beginPath();ctx.arc(fx.x,fx.y,r,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=Math.max(0,1-p)*.28;ctx.fillStyle='#f5eba6';ctx.beginPath();ctx.arc(fx.x,fx.y,Math.max(2,player?.r||8)+p*12,0,Math.PI*2);ctx.fill();ctx.restore();}else if(fx.type==='autoProjectileFade'){
  const angle=fx.angle||0;
  if(combatVisuals.drawShot(ctx,core?.id,fx.x,fx.y,Math.cos(angle),Math.sin(angle),30,fx.life/fx.max))continue;
  ctx.save();const p=1-fx.life/fx.max;ctx.translate(fx.x,fx.y);ctx.rotate(fx.angle||0);ctx.globalAlpha=Math.max(0,1-p);ctx.strokeStyle=fx.color||'#8cecff';ctx.shadowColor=fx.color||'#8cecff';ctx.shadowBlur=10;ctx.lineWidth=1.8*(1-p);ctx.beginPath();ctx.moveTo(-7,-4);ctx.lineTo(2,0);ctx.lineTo(-7,4);ctx.moveTo(-3,-6);ctx.lineTo(5,0);ctx.lineTo(-3,6);ctx.stroke();ctx.restore();}else if(fx.type==='autoAttackImpact'&&!coreMedia.effects){ctx.save();const p=1-Math.max(0,fx.life)/Math.max(.001,fx.max),fade=1-p,r=(fx.radius||14)*(.35+p*.9);ctx.globalAlpha=fade*.9;ctx.strokeStyle=fx.color||'#8cecff';ctx.shadowColor=fx.color||'#8cecff';ctx.shadowBlur=12;ctx.lineWidth=2.2*fade;ctx.beginPath();ctx.arc(fx.x,fx.y,r,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=fade*.75;for(let n=0;n<6;n++){const a=n*Math.PI/3+p*.5;ctx.beginPath();ctx.moveTo(fx.x+Math.cos(a)*r*.45,fx.y+Math.sin(a)*r*.45);ctx.lineTo(fx.x+Math.cos(a)*(r+5),fx.y+Math.sin(a)*(r+5));ctx.stroke();}ctx.restore();}else if(fx.type==='vengeanceCrescentImpact'){
@@ -821,7 +820,7 @@ const visualRadius=sun?drawSunFace(ctx,abilitySprites.get('nova'),sun,combatVisu
 const playerArt=(tier>=3&&coreMedia.evolved?.get(core?.id))||coreMedia.art?.get(core?.id);
 const playerSprite=combatStrip(playerArt,bodyRadius*2*CORE_ART_SCALE*c.width/W);
 if(!playerSprite&&player&&core?.id==='elemental'&&state==='playing'){const t=performance.now()*.001;ctx.save();ctx.translate(player.x,player.y);ctx.scale(CORE_ART_SCALE,CORE_ART_SCALE);ctx.globalAlpha=.8;const prismColors=['#ff754f','#69eaff','#ffe66d','#70ed8b'];for(let i=0;i<4;i++){const a=t*.65+i*Math.PI/2,r=player.r+7;ctx.save();ctx.rotate(a);ctx.translate(r,0);ctx.rotate(Math.PI/4);ctx.fillStyle=prismColors[i];ctx.fillRect(-2,-2,4,4);ctx.restore();}ctx.strokeStyle='#ffb9ed';ctx.globalAlpha=.45;ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,player.r+4,0,Math.PI*2);ctx.stroke();ctx.restore();}if(player&&core){
-if(saveData.showSignatureOrbit===true)signatures.orbit(ctx,player,core.id,drawIcon,tier);
+if(saveData.showSignatureOrbit===true)signatures.orbit(ctx,player,core.id,drawIcon,tier,enlarged?visualRadius:0);
 if(state==='playing'){
  const manual=saveData.attackMode==='lmb';
  const pointer=manual?movement.cursor:null;
@@ -842,23 +841,6 @@ if(!playerSprite&&core?.id!=='nova'){
 }
 ctx.globalAlpha=!portals.length&&player.inv>0&&Math.floor(performance.now()/75)%2===0?.4:1;
 if(!playerSprite&&core?.id==='frost'){ctx.strokeStyle='#8cecff';ctx.globalAlpha=.8;for(let i=0;i<4;i++){let a=performance.now()*.001+i*Math.PI/2;ctx.beginPath();ctx.moveTo(Math.cos(a)*11,Math.sin(a)*11);ctx.lineTo(Math.cos(a)*15,Math.sin(a)*15);ctx.stroke()}ctx.globalAlpha=1;}
-if(core?.id==='nova'&&!enlarged&&(player.sideCannons||0)>0){
- const emitterCount=Math.max(1,Math.min(2,player.sideCannons||0)),t=reducedMotion.matches?0:combatVisuals.time;
- // Side Cannon emitters are tiny event horizons embedded in Aether's rim.
- // Each perk rank adds one emitter, placed at the edge where its beam exits.
- const emitterAngles=Array.from({length:emitterCount},(_,i)=>t*1.4+i*Math.PI*2/emitterCount);
- for(let i=0;i<emitterCount;i++){
-  const a=emitterAngles[i],rr=player.r+2.5,x=Math.cos(a)*rr,y=Math.sin(a)*rr;
-  ctx.save();ctx.translate(x,y);
-  const glow=ctx.createRadialGradient(0,0,1,0,0,7.5);
-  glow.addColorStop(0,'rgba(255,255,255,.95)');glow.addColorStop(.28,'rgba(255,231,160,.72)');glow.addColorStop(.62,'rgba(255,190,92,.2)');glow.addColorStop(1,'rgba(255,190,92,0)');
-  ctx.globalCompositeOperation='lighter';ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,7.5,0,Math.PI*2);ctx.fill();
-  ctx.globalCompositeOperation='source-over';ctx.fillStyle='#02030a';ctx.strokeStyle='#ffe7a0';ctx.lineWidth=.8;ctx.shadowColor='#fff0ad';ctx.shadowBlur=6;
-  ctx.beginPath();ctx.arc(0,0,2.6,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,246,205,.95)';ctx.lineWidth=.65;ctx.beginPath();ctx.ellipse(0,0,4.2,1.5,t*.8+i,0,Math.PI*2);ctx.stroke();
-  ctx.restore();
- }
-}
 // Ensure Frost and Nature have a solid, colored core beneath their detail effects.
 if(!playerSprite&&(core?.id==='frost'||core?.id==='nature')){
  const frost=core.id==='frost';
