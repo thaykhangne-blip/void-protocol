@@ -1,7 +1,7 @@
 import {SAVE_KEY, loadProfile} from './systems/profile.js?v=3';
 import {ascensions,evolutionStep} from './data/ascension.js?v=2';
 import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=11';
-import {coreTactics} from './data/coreTactics.js?v=1';
+import {coreTactics} from './data/coreTactics.js?v=2';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';

@@ -10,11 +10,12 @@ import {coreDetails,coreIconInfo} from '../src/data/coreGuide.js';
 import {PERKCODEXDATA,PERK_MAX_RANK} from '../src/data/perks.js';
 import {perkOwner} from '../src/systems/perkRules.js';
 import {dashForms} from '../src/systems/dashForms.js';
-import {BASE_ATK} from '../src/systems/voidWeapons.js';
+import {voidWeapons} from '../src/data/voidWeapons.js';
+import {BASE_ATK,getVoidWeapon,getOwnedVoidWeapons,MAX_VOID_WEAPON_REFINEMENT} from '../src/systems/voidWeapons.js';
 
 function guide(){
   const hud=runtimeFile('ui/combatHud');
-  const a={cores,ascensions,coreTactics,coreDetails,coreIconInfo,BASE_ATK,PERKCODEXDATA,PERK_MAX_RANK,perkOwner,dashForms,
+  const a={cores,voidWeapons,getVoidWeapon,ascensions,coreTactics,coreDetails,coreIconInfo,BASE_ATK,PERKCODEXDATA,PERK_MAX_RANK,perkOwner,dashForms,
     perkIcon:()=>'',saveData:{coreUpgrades:{atk:2}},reducedMotion:{matches:false}};
   runInNewContext([hud.slice(hud.indexOf('const skillNames'),hud.indexOf('const unavailableTimers')),
     runtimeFile('progression/upgrades'),runtimeFile('ui/coreCodex'),
@@ -22,31 +23,44 @@ function guide(){
   return a;
 }
 
-test('every guide entry pairs ability text and a tactical cue with its own fast-start movie',()=>{
-  const a=guide(),positions=new Set(),movies=new Set();
-  const asset=name=>readFileSync(new URL('../assets/codex/'+name,import.meta.url));
-  assert.equal(asset('posters.webp').toString('ascii',8,12),'WEBP');
-  assert.deepEqual([...a.codexClips],['normal','passive','skill','ultimate','dash']);
+const asset=name=>readFileSync(new URL('../assets/codex/'+name,import.meta.url));
+function checkDemo(file){
+  const gif=asset(file+'.gif');
+  assert.equal(gif.toString('ascii',0,6),'GIF89a',file);
+  assert.equal(gif.readUInt16LE(6),288);
+  assert.equal(gif.readUInt16LE(8),162);
+  assert.ok(gif.length<525000,file);
+  assert.equal(gif.at(-1),0x3b,file);
+  assert.ok(!gif.includes('NETSCAPE2.0'),file+' must stop after a single play');
+  assert.equal(asset(file+'.webp').toString('ascii',8,12),'WEBP',file);
+}
+
+test('each move and signature pairs a still with an on-demand GIF and matching combat guidance',()=>{
+  const a=guide(),files=new Set();
+  assert.deepEqual([...a.codexClips],['normal','passive','skill','ultimate','dash','weapon']);
   for(const c of cores){
     const {id}=c;
     for(const key of a.codexClips){
-      const {name,effect,tip}=a.coreLesson(id,key);
+      const {name,effect,tip,file}=a.coreLesson(id,key);
       assert.ok(name&&effect.length>20&&tip.length>20,id+' '+key);
       if(key==='skill')assert.equal(name,a.skillNames[id]);
       if(key==='ultimate')assert.equal(name,a.ultimateNames[id]);
+      if(key==='weapon'){
+        const w=voidWeapons.find(w=>w.signatureCoreId===id);
+        assert.equal(file,w.id);
+        assert.equal(name,w.name);
+        assert.equal(effect,getVoidWeapon(w.id,0).passive.description);
+      }
       const html=a.codexFilm(c,key);
       assert.ok(html.includes(effect)&&html.includes(tip)&&html.includes(name));
-      assert.doesNotMatch(html,/undefined|NaN|<video|\.mp4/);
-      positions.add(html.match(/background-position:([^"]+)/)[1]);
-      const file=asset(id+'-'+key+'.mp4');
-      assert.equal(file.toString('ascii',4,8),'ftyp');
-      assert.ok(file.indexOf('moov')>0&&file.indexOf('moov')<file.indexOf('mdat'));
-      assert.ok(file.includes('avc1')&&file.includes('vide')&&!file.includes('soun'));
-      movies.add(file.subarray(-2048).toString('base64'));
+      assert.doesNotMatch(html,/undefined|NaN|<video|\.mp4|\.gif|posters\.webp/);
+      assert.ok(html.includes('src="assets/codex/'+file+'.webp"'));
+      assert.ok(html.includes('data-demo="'+file+'"'));
+      checkDemo(file);
+      files.add(file);
     }
   }
-  assert.equal(positions.size,40);
-  assert.equal(movies.size,40);
+  assert.equal(files.size,48);
 });
 
 test('every profile covers all five forms, both paths and all rank thresholds without mutating progress',()=>{
@@ -69,47 +83,164 @@ test('every profile covers all five forms, both paths and all rank thresholds wi
   assert.equal(JSON.stringify(a.saveData),save);
 });
 
-test('the live guide keeps the chosen move across cores and frees its movie on navigation',()=>{
-  const a=guide(),painted=[],played=[];
+function mockDemo(a){
+  const images=[],timers=new Map();
+  let sequence=0;
+  Object.assign(a,{
+    setTimeout(fn,delay){timers.set(++sequence,{fn,delay});return sequence;},
+    clearTimeout(id){timers.delete(id);},
+    document:{
+      addEventListener(name,fn){this[name]=fn;},
+      removeEventListener(name,fn){if(fn===this[name])delete this[name];},
+      createElement(tag){
+        assert.equal(tag,'img');
+        return {removeAttribute(k){delete this[k];},remove(){this.removed=true;}};
+      }
+    }
+  });
+  function button(demo){
+    const badge={};
+    return {dataset:{demo,label:demo},querySelector:()=>badge,
+      setAttribute(k,v){this[k]=v;},appendChild(img){images.push(img);}};
+  }
+  return {button,images,timers};
+}
+
+test('stop, replay, retry and switching demos cancel loading images and release their timers',()=>{
+  const a=guide(),{button,images,timers}=mockDemo(a);
+  const first=button('stillpoint'),second=button('pale-orbit');
+  a.bindCodexDemo(first);
+  a.bindCodexDemo(second);
+  assert.equal(images.length,0);
+  first.onclick();
+  assert.equal(images[0].src,'assets/codex/stillpoint.gif');
+  second.onclick();
+  assert.ok(images[0].removed&&!images[0].src&&!images[0].onload);
+  images[1].onerror();
+  assert.match(second['aria-label'],/^Retry/);
+  assert.ok(images[1].removed);
+  second.onclick();
+  images[2].onload();
+  assert.equal(timers.size,1);
+  second.onclick();
+  assert.ok(images[2].removed);
+  assert.equal(timers.size,0);
+  second.onclick();
+  images[3].onload();
+  const [timeout]=timers.values();
+  assert.ok(timeout.delay>6500&&timeout.delay<8000);
+  timeout.fn();
+  assert.match(second['aria-label'],/^Replay/);
+  assert.ok(images[3].removed&&!images[3].src);
+  assert.equal(a.document.visibilitychange,undefined);
+  first.onclick();
+  a.document.hidden=true;
+  a.document.visibilitychange();
+  assert.ok(images[4].removed);
+  assert.equal(a.document.visibilitychange,undefined);
+  assert.equal(timers.size,0);
+});
+
+test('entering Cores and browsing forms never builds animation strips or starts a GIF',()=>{
+  const a=guide(),{button,images}=mockDemo(a);
   const node=(dataset={})=>({dataset,style:{setProperty(){}},classList:{remove(){}},
-    setAttribute(k,v){this[k]=String(v);},querySelector:()=>({})});
+    setAttribute(k,v){this[k]=String(v);}});
   const roster=cores.map(c=>node({guideCore:c.id}));
   const pages=['Abilities','Evolutions','Upgrades'].map(guidePage=>node({guidePage}));
   const clips=a.codexClips.map(guideClip=>node({guideClip}));
-  const heading=node(),play=node(),screen={replaceChildren(video){this.video=video;}};
-  const panel={querySelector:s=>s==='.guide-play'?play:screen};
-  const body={querySelector:()=>panel,querySelectorAll:s=>s==='[data-form]'?
-    Array.from({length:5},(_,form)=>node({form})):clips};
+  const heading=node();
+  let play;
+  const panel={querySelector(){return play=button(this.innerHTML.match(/data-demo="([^"]+)"/)[1]);}};
+  const body={querySelector:()=>panel,querySelectorAll:()=>clips};
   const root={...node(),querySelector:s=>s==='.guide-heading'?heading:body,
     querySelectorAll:s=>s==='[data-guide-core]'?roster:pages};
   const modal={querySelector:()=>root};
   let section;
-  Object.assign(a,{state:'start',coreMedia:{},isCoreUnlocked:()=>false,coreUnlockMessage:()=>'LOCKED',
-    $:id=>id==='modal'?modal:id==='coreFilm'?screen.video:node(),addUnifiedCodexTabs:t=>section=t,
-    abilityIcon:()=>'',icon:()=>'',paintEvolution:(_,media,id,tier)=>painted.push([id,tier]),
-    document:{createElement:tag=>{
-      assert.equal(tag,'video');
-      return {...node(),focus(){},play(){played.push(this.src);return Promise.resolve();},
-        pause(){this.paused=true;},removeAttribute(k){delete this[k];},load(){this.unloaded=true;}};
-    }}});
+  Object.assign(a,{state:'start',isCoreUnlocked:()=>false,coreUnlockMessage:()=>'LOCKED',
+    $:id=>id==='modal'?modal:node(),addUnifiedCodexTabs:t=>section=t,
+    abilityIcon:()=>'',itemIcon:()=>'',icon:()=>''});
   a.showCoreCodex();
   assert.equal(section,'cores');
   assert.match(heading.innerHTML,/LOCKED/);
+  assert.equal((modal.innerHTML.match(/class="guide-portrait"/g)||[]).length,8);
+  assert.doesNotMatch(modal.innerHTML,/<canvas|\.gif/);
+  assert.ok(asset('roster.webp').length<100000);
+  assert.match(panel.innerHTML,/ember-normal.webp/);
   clips[3].onclick();
-  assert.equal(played.length,0);
+  assert.equal(images.length,0);
   play.onclick();
-  const first=screen.video;
-  assert.ok(first.controls&&first.playsInline&&first.muted&&first.loop);
+  assert.equal(images[0].src,'assets/codex/ember-ultimate.gif');
   roster[7].onclick();
-  assert.ok(first.paused&&first.unloaded&&!first.src);
+  assert.ok(images[0].removed);
   assert.equal(clips[3]['aria-pressed'],'true');
-  a.reducedMotion.matches=true;
   play.onclick();
-  assert.equal(screen.video.loop,false);
-  assert.deepEqual(played,['assets/codex/ember-ultimate.mp4','assets/codex/nova-ultimate.mp4']);
+  assert.equal(images[1].src,'assets/codex/nova-ultimate.gif');
+  clips[5].onclick();
+  assert.ok(images[1].removed);
+  roster[2].onclick();
+  assert.equal(clips[5]['aria-pressed'],'true');
+  play.onclick();
+  assert.equal(images[2].src,'assets/codex/thunderclap-protocol.gif');
   pages[1].onclick();
-  assert.ok(screen.video.paused&&screen.video.unloaded);
-  assert.deepEqual(painted.slice(-5),[0,1,2,3,4].map(i=>['nova',i]));
+  assert.ok(images[2].removed);
+  for(const [i,c] of cores.entries()){
+    roster[i].onclick();
+    assert.doesNotMatch(body.innerHTML,/<canvas|\.gif/);
+    assert.ok(body.innerHTML.includes(c.id+'-forms.webp'));
+    assert.equal(asset(c.id+'-forms.webp').toString('ascii',8,12),'WEBP');
+  }
+  assert.equal(images.length,3);
   pages[2].onclick();
   assert.ok(body.innerHTML.includes(dashForms.nova.name));
+});
+
+test('registry demos respect discovery and a filter change releases the previous GIF',()=>{
+  const a=guide(),{button,images}=mockDemo(a);
+  const modal={classList:{remove(){}},querySelectorAll:()=>[],querySelector:()=>grid};
+  const source=runtimeFile('ui/codex');
+  Object.assign(a,{state:'start',$:()=>modal,sfx(){},itemIcon:()=>'',weaponStatMarkup:()=>'',
+    getOwnedVoidWeapons,MAX_VOID_WEAPON_REFINEMENT,highlightVoidWeaponNumbers:s=>s,addUnifiedCodexTabs(){}});
+  runInNewContext(source.slice(source.indexOf('function showVoidWeaponCodex'),source.indexOf('function showCompanionCodex')),a);
+  let grid;
+  function render(){
+    a.showVoidWeaponCodex();
+    const cards=[];
+    for(const article of modal.innerHTML.split('<article ').slice(1)){
+      if(!article.includes('is-discovered'))continue;
+      const title=article.match(/<h3>(.*?)<\/h3>/)[1];
+      const card={querySelector(selector){
+        if(selector==='h3')return {textContent:title};
+        if(selector==='[data-demo]')return card.play;
+        assert.ok(article.includes(selector.slice(1)));
+        return {insertAdjacentHTML(_,html){
+          assert.ok(!card.play);
+          assert.doesNotMatch(html,/\.gif|<video/);
+          card.play=button(html.match(/data-demo="([^"]+)"/)[1]);
+        }};
+      }};
+      cards.push(card);
+    }
+    grid={dataset:{},insertAdjacentHTML(){},querySelectorAll:selector=>{
+      assert.equal(selector,'.is-discovered');
+      return cards;
+    }};
+    a.mountWeaponDemos(modal);
+    a.mountWeaponDemos(modal);
+    return cards;
+  }
+  assert.equal(render().length,0);
+  a.saveData.voidWeaponInventory=Object.fromEntries(voidWeapons.map(w=>[w.id,1]));
+  const cards=render();
+  assert.equal(images.length,0);
+  assert.equal(cards.length,voidWeapons.length);
+  for(const [i,w] of voidWeapons.entries()){
+    checkDemo(w.id);
+    cards[i].play.onclick();
+    assert.equal(images[i].src,'assets/codex/'+w.id+'.gif');
+    if(i>0)assert.ok(images[i-1].removed);
+  }
+  a.saveData.voidWeaponInventory={'pale-orbit':1};
+  const [remaining]=render();
+  assert.ok(images.at(-1).removed);
+  assert.equal(remaining.play.dataset.demo,'pale-orbit');
 });
