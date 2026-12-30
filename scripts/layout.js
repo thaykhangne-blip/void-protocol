@@ -54,6 +54,7 @@ export const runtime = {
     'ui/deliveries',
     'ui/patchNotes',
     'ui/codex',
+    'ui/coreCodex',
     'ui/worldSelect',
     'ui/runPanels',
     'ui/pause',
@@ -108,5 +109,5 @@ export const styles = [
   'glass', 'overlays', 'weapons', 'codex',
   'companions', 'typography', 'layout', 'pixelUI',
   'flightControls', 'icons', 'menus', 'archives',
-  'hud', 'survival', 'patchNotes', 'finishes', 'touchFlight',
+  'hud', 'survival', 'patchNotes', 'finishes', 'touchFlight', 'coreCodex',
 ];

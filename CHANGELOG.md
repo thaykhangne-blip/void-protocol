@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.6 — 2026-12-31 — Core Codex
+
+- Open Codex → Cores to study any of the eight cores before unlocking it. Switch cores to compare the same ability.
+- Play 40 short combat demos covering basic attacks, passives, E, Q and dash effects. Each video loads when you press Play.
+- Compare both level 10 paths and their level 15 upgrades. See how each final form, mastery rank and exclusive perk changes your build.
+
 ## v0.8.5 — 2026-12-31 — Mobile flight controls
 
 - Steer with the left joystick in portrait or landscape. Push farther to fly faster and release to stop. The joystick also works at portals and stations.

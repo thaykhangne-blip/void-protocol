@@ -1,5 +1,7 @@
 function showUnifiedCodex(tab='perks'){
-  if(tab==='weapons')showVoidWeaponCodex();
+  stopCodexVideo();
+  if(tab==='cores')showCoreCodex();
+  else if(tab==='weapons')showVoidWeaponCodex();
   else if(tab==='companions')showCompanionCodex();
   else if(tab==='story')showStoryArchive();
   else showPerkCodex();
@@ -10,7 +12,10 @@ function addUnifiedCodexTabs(active){
   if(!modal)return;
   modal.classList.add('unified-codex-modal');
   modal.querySelectorAll('.world-holo-back').forEach(button=>button.remove());
-  const tabs='<nav class="unified-codex-tabs" aria-label="Codex sections"><button type="button" data-unified-codex-tab="perks" '+(active==='perks'?'aria-current="page"':'')+'>PERKS</button><button type="button" data-unified-codex-tab="weapons" '+(active==='weapons'?'aria-current="page"':'')+'>WEAPONS</button><button type="button" data-unified-codex-tab="companions" '+(active==='companions'?'aria-current="page"':'')+'>COMPANIONS</button><button type="button" data-unified-codex-tab="story" '+(active==='story'?'aria-current="page"':'')+'>STORY</button></nav>';
+  const sections=['cores','perks','weapons','companions','story'];
+  const tabs='<nav class="unified-codex-tabs" aria-label="Codex sections">'+sections.map(key=>
+    `<button type="button" data-unified-codex-tab="${key}" ${active===key?'aria-current="page"':''}>${key.toUpperCase()}</button>`
+  ).join('')+'</nav>';
   modal.insertAdjacentHTML('afterbegin',tabs);
   let content=modal.querySelector('.unified-codex-content');
   if(!content){
@@ -23,7 +28,7 @@ function addUnifiedCodexTabs(active){
   modal.querySelectorAll('[data-unified-codex-tab]').forEach(button=>button.onclick=()=>showUnifiedCodex(button.dataset.unifiedCodexTab));
   const tabsNode=modal.querySelector('.unified-codex-tabs');
   tabsNode.insertAdjacentHTML('afterbegin','<button type="button" class="unified-codex-back" aria-label="Back to main menu">←</button>');
-  tabsNode.querySelector('.unified-codex-back').onclick=showMainMenu;
+  tabsNode.querySelector('.unified-codex-back').onclick=()=>{stopCodexVideo();showMainMenu();};
 }
 
 function showCredits(){

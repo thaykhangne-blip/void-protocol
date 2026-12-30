@@ -13,12 +13,12 @@ function showCoreDetails(id){
     nature:[['ATK','×0.92'],['ATK SPEED','×1.00'],['MOVE SPD','×1.05'],['MAX HP','90'],['ELEMENT','NATURE']],
     flash:[['ATK','×0.72'],['ATK SPEED','×1.38'],['MOVE SPD','×1.42'],['MAX HP','72'],['DEF','0'],['CRIT','38%'],['ELEMENT','LIGHTNING']] ,
     'elemental':[['ATK','×1.04'],['ATK SPEED','×1.05'],['MOVE SPD','×1.08'],['MAX HP','86'],['CRIT','18%'],['ELEMENT','SPECTRUM']],
-    vengeance:[['ATK','×0.78'],['ATK SPEED','×0.58'],['MOVE SPD','×1.02'],['MAX HP','96'],['CRIT','14%'],['WEAPON','CRIMSON STAR'],['ELEMENT','BLOOD']]
+    vengeance:[['ATK','×0.94'],['ATK SPEED','×0.87'],['MOVE SPD','×1.02'],['MAX HP','96'],['CRIT','14%'],['WEAPON','CRIMSON STAR'],['ELEMENT','BLOOD']]
   }[id]||[];
   const statMarkup=statRows.map(([k,v])=>`<div class="core-stat"><span>${k}</span><b>${v}</b></div>`).join('');
   const abilities=[{key:'⚔',name:'NORMAL ATTACK',desc:data.normal},{key:'✦',name:'PASSIVE',desc:data.passive},{key:'E',name:'CORE SKILL',desc:data.skill},{key:'Q',name:'ULTIMATE',desc:data.ultimate}];
   const abilityMarkup=abilities.map((a,i)=>`<div class="core-ability-icon" tabindex="0" data-tip-title="${a.name.replace(/"/g,'&quot;')}" data-tip-desc="${a.desc.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" aria-label="${a.name}: ${a.desc.replace(/"/g,'&quot;')}"><span>${abilityIcon(id,i,a.key)}</span><small>${a.name}</small></div>`).join('');
-  const evoGrowth='Milestone growth includes +1.2 ATK and +8 Max HP.';
+  const evoGrowth=coreTactics[id].growth;
   const evoNames=coreIconInfo[id].e;
   const evoMarkup=evoNames.map((e,i)=>{
     const detail=`${e[2]} ${evoGrowth}`;
