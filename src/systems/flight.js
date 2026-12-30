@@ -1,8 +1,14 @@
-// Response time in seconds. At constant thrust, drag brings a core to
-// 95% of its equipped speed in three time constants. Braking is stronger.
-const response = {
-  flash: .034, ember: .039, vengeance: .043, remielle: .046,
-  elemental: .048, nature: .052, frost: .055, nova: .060
+// Time to 95% of equipped speed (seconds) and stopping distance at
+// cruise (world pixels). Upgrades still set each pilot's maximum speed.
+const handling = {
+  flash:     {rise: .30, glide: 25},
+  ember:     {rise: .33, glide: 28},
+  vengeance: {rise: .36, glide: 32},
+  remielle:  {rise: .38, glide: 35},
+  elemental: {rise: .40, glide: 38},
+  nature:    {rise: .43, glide: 42},
+  frost:     {rise: .46, glide: 46},
+  nova:      {rise: .50, glide: 50}
 };
 
 // One transient body per input controller. Never store velocity on a pilot
@@ -26,6 +32,7 @@ export class Flight {
       return 0;
     }
     const tx = speed * x, ty = speed * y;
+    const profile = handling[coreId] ?? handling.elemental;
     let dx, dy;
     if (dash) {
       // Dashes override steering immediately. Keep only normal cruise
@@ -34,10 +41,22 @@ export class Flight {
       this.vy = ty;
       dx = tx * 2.8 * dt;
       dy = ty * 2.8 * dt;
+    } else if (!x && !y) {
+      // Constant braking force. Integrate only to the instant of rest,
+      // including when it falls between frames. Short taps barely drift.
+      const v = Math.hypot(this.vx, this.vy);
+      const stopTime = 2 * profile.glide * v / (speed * speed);
+      const duration = Math.min(dt, stopTime);
+      const remaining = stopTime ? 1 - duration / stopTime : 0;
+      const travel = duration * (1 + remaining) / 2;
+      dx = this.vx * travel;
+      dy = this.vy * travel;
+      this.vx *= remaining;
+      this.vy *= remaining;
     } else {
-      const idle = !x && !y;
-      const tau = response[coreId] ?? .046;
-      const dragTime = idle ? Math.min(.55 * tau, 8 / speed) : tau;
+      // A finger or plotted course specifies an endpoint. Retain precise
+      // steering there. WASD applies thrust and preserves lateral motion.
+      const dragTime = Number.isFinite(distance) ? .046 : profile.rise / Math.log(20);
       // Integrate dv/dt = (target - v) / dragTime exactly over this tick.
       // A turn preserves momentum perpendicular to the new thrust.
       const gain = -Math.expm1(-dt / dragTime);
@@ -46,7 +65,6 @@ export class Flight {
       dy = ty * dt - ay * dragTime;
       this.vx += ax;
       this.vy += ay;
-      if (idle && this.vx ** 2 + this.vy ** 2 < 1) this.stop();
     }
 
     // Stop at the finger or navigation target without orbiting it.

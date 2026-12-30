@@ -55,44 +55,13 @@ function randomCoreEdge(){
 }
 function showPortals(){
   if(player.routeFork)return;
-  // Companion access unlocks after clearing World 1, Room 10. Persist before showing the milestone delivery.
+  // Companion access is independent of the automatic room drop.
   if(currentWorld===0&&room>=10&&!saveData.companionSystemUnlocked){
     const unlock=unlockCompanionSystemAfterClear(saveData,currentWorld,room);
     saveData=unlock.saveData;
     if(unlock.newlyUnlocked){
       persist();
-      showModal('NEW SYSTEM UNLOCKED','COMPANION REGISTRY','Recruit companions through Mystery Deliveries. Equip one from core selection.',[{glyph:'→',color:'#72f6ff',title:'CONTINUE CAMPAIGN',desc:'Proceed to the room reward and portal selection.',action:()=>showPortals()}]);
-      return;
-    }
-  }
-  // Safety net: every campaign milestone must present its delivery before room dialogue.
-  if(currentWorld>=0&&[5,10,15,20].includes(room)){
-    const milestoneKey=`${currentWorld}:${room}`;
-    if(!milestoneDeliveriesPresented.has(milestoneKey)){
-      const pending=(saveData.pendingVoidWeaponRewards||[]).find(item=>Number(item.worldId)===Number(currentWorld)&&Number(item.roomNumber)===Number(room));
-      let delivery=pending;
-      if(!delivery){
-        const roll=Math.random();
-        let rarity=null;
-        if(roll<.05)rarity='legendary';else if(roll<.17)rarity='unique';else if(roll<.50)rarity='rare';
-        if(rarity){
-          const pool=voidWeapons.filter(weapon=>weapon.rarity===rarity);
-          const weapon=pool[Math.floor(Math.random()*pool.length)];
-          const grant=grantVoidWeaponToSave(saveData,weapon.id,1);
-          saveData=grant.saveData;
-          delivery={type:'weapon',weaponId:weapon.id,rarity:weapon.rarity,convertedFragments:grant.convertedFragments||0,worldId:currentWorld,roomNumber:room,claimKey:`fallback:${currentWorld}:${room}:${Date.now()}`};
-        }
-        else{
-          const amount=15+currentWorld*5;
-          saveData.coreCurrency=(saveData.coreCurrency||0)+amount;
-          delivery={type:'nexus-fragments',amount,worldId:currentWorld,roomNumber:room,claimKey:`fallback:${currentWorld}:${room}:${Date.now()}`};
-        }
-        saveData.pendingVoidWeaponRewards=[...(saveData.pendingVoidWeaponRewards||[]),delivery];
-        persist();
-      }
-      milestoneDeliveriesPresented.add(milestoneKey);
-      showVoidWeaponDelivery(delivery,()=>showPortals());
-      return;
+      showRegistryNotice();
     }
   }
   // Portal selection is an in-run canvas state, not a menu. Remove any stale menu back controls.

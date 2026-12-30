@@ -1,4 +1,4 @@
-import {Flight} from './flight.js';
+import {Flight} from './flight.js?v=2';
 
 // Keep input transient. A checkpoint must never restore held keys or touch targets.
 const directions = {
@@ -52,6 +52,7 @@ export function createMovement(){
 
  function releaseTouch(id){
   if(input.touch?.id!==id)return;
+  input.flight.stop();
   input.touch=null;
   setDirection(0,0);
  }

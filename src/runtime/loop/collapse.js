@@ -1,4 +1,5 @@
 function updateCollapse(dt){
+  if(collapseAge===0)startFieldDelivery();
   collapseAge+=dt;
   collapseTimer-=dt;
   if(blackHole){blackHole.spin+=dt*5;blackHole.r=Math.max(1,blackHole.r*(1-dt*.85));}
@@ -18,25 +19,13 @@ function updateCollapse(dt){
     hazardSpawnTimer=3.5;
     hazardHitCooldown=0;
     const defeatedFinalBoss=!!blackHole?.isFinalBoss;
-    let newlyAwardedMilestoneReward=null;
-    if(currentWorld>=0&&[5,10,15,20].includes(room)){
-      const milestoneReward=resolveVoidWeaponMilestoneReward(saveData,currentWorld,room);
-      if(milestoneReward.awarded){saveData=milestoneReward.saveData;newlyAwardedMilestoneReward=milestoneReward.reward||null;persist();}
-    }
     blackHole=null;
-    const pendingDelivery=newlyAwardedMilestoneReward||(saveData.pendingVoidWeaponRewards||[]).find(item=>Number(item.worldId)===Number(currentWorld)&&Number(item.roomNumber)===Number(room));
-    const continueAfterCollapse=()=>{
-      if(levelUpsPending>0||coreEvolutionQueue.length){
-        state='playing';
-        pendingWorldComplete=defeatedFinalBoss;
-        pendingPortalReveal=!defeatedFinalBoss;
-        if(coreEvolutionQueue.length)showCoreEvolution();else showLevelUp()
-      }else if(defeatedFinalBoss){completeWorld()}else showPortals()
-    };
-    if(pendingDelivery){
-      pendingPortalReveal=false;
-      pendingWorldComplete=false;
-      showVoidWeaponDelivery(pendingDelivery,continueAfterCollapse)
-    }else continueAfterCollapse()
+    if(levelUpsPending>0||coreEvolutionQueue.length){
+      state='playing';
+      pendingWorldComplete=defeatedFinalBoss;
+      pendingPortalReveal=!defeatedFinalBoss;
+      if(coreEvolutionQueue.length)showCoreEvolution();else showLevelUp();
+    }else if(defeatedFinalBoss)completeWorld();
+    else showPortals();
   }
 }

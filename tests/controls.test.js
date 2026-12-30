@@ -64,7 +64,7 @@ test('a tap plots a course, WASD takes over and only the inner ring triggers ent
  assert.equal(fly(),null);
  assert.ok(input.flight.vx<forward,'counter-thrust takes over from the tapped course');
  assert.ok(p.x>90,'some forward momentum remains during the turn');
- for(let i=0;i<3;i++)assert.equal(fly(),null);
+ for(let i=0;i<6;i++)assert.equal(fly(),null);
  assert.ok(p.x<90&&input.flight.vx<0);
  input.key('KeyA',false);
  input.key('KeyD',true);

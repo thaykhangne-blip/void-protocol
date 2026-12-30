@@ -25,8 +25,6 @@ function start(resumeSavedRun=false){
   selectedPortal=hoveredPortal=null;
   station=null;
   collapseTimer=collapseAge=0;
-  const unshownDelivery=!survival&&currentWorld>=0&&(saveData.pendingVoidWeaponRewards||[])[0];
-  if(unshownDelivery){showVoidWeaponDelivery(unshownDelivery,()=>start(resumeSavedRun));return;}
   // Release the world-selection preview as soon as gameplay starts; previews are procedural canvas effects, not reusable run assets.
   hoveredWorldPreview=null;
   environmentHazards=[];

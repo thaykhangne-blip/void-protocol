@@ -1,6 +1,6 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile} from './systems/profile.js';
+import {SAVE_KEY, loadProfile} from './systems/profile.js?v=2';
 import {coreIconInfo, coreDetails} from './data/coreGuide.js';
 import {drawParticleBatches} from './render/effects/particles.js';
 import {createStarChart} from './ui/starChart.js?v=3';
@@ -14,7 +14,7 @@ import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=6';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
-import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=6';
+import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=7';
 import {createIconSet} from './ui/icons.js?v=32';
 import { createGameAudio } from './audio/audio.js?v=3';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=7';
@@ -29,7 +29,7 @@ import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/ti
 import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=1';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=33';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=34';
 import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=32';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=3';
@@ -59,7 +59,8 @@ import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survi
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
 import {createDrill,drills} from './modes/training.js?v=2';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, grantVoidWeapon as grantVoidWeaponToSave, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=7';
+import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=8';
 import { voidWeapons } from './data/voidWeapons.js?v=3';
 import { companions } from './data/companions.js?v=2';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, grantCompanion, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=2';
@@ -142,6 +143,16 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-30",
+    "title": "Core handling and Mystery Deliveries",
+    "changes": [
+      "All eight cores have distinct WASD acceleration, cornering and stopping distances. Dashes still respond immediately.",
+      "The Void Shop opens on Mystery Deliveries. Browse legendary gear and companions, check the next pull's odds and skip the reveal at any time. Permanent Upgrades has its own tab.",
+      "Campaign milestone boxes open on the map and fly to your core. A short notice shows the reward or duplicate conversion. Companion access unlocks without a popup at World 1, Room 10."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-30",
     "title": "Aether effects and perk icons",
     "changes": [
       "Aether reuses portal details and Rend labels during combat. Black Sun draws its spiral with fewer particles and a single set of jets.",
@@ -215,16 +226,6 @@ const PATCH_NOTES = [
     "changes": [
       "Aether has a steady black center and a thin, bright rim. Gold gas flows through a tilted disk that bends above and below the shadow. The pulsing aura and expanding rings are gone.",
       "The four evolutions extend the disk, add a second layer of bent light and develop twin polar jets. Stasis, gravity wells and Black Sun share the new disk. Twin beams now emerge from behind the shadow."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-30",
-    "title": "Auralis, Aether and Survival performance",
-    "changes": [
-      "Auralis returns to her curved wings, rounded hourglass and floating halo, with deeper shadows and finer pixel highlights.",
-      "Each ring of light around Aether now expands and fades before the next one appears.",
-      "Core animations and enemy hit flashes use less memory. Daybreak and Finale reuse wing poses. Combat sprites can recover after a browser graphics reset."
     ]
   }
 ];
@@ -3755,7 +3756,6 @@ const narrative=createNarrativeSystem({
   onType:()=>sfx('text')
 });
 let roomDialogueShown=new Set();
-const milestoneDeliveriesPresented=new Set();
 
 function world(){return currentWorld===-1?tutorialWorld:(worlds[currentWorld]||worlds[0])}
 
@@ -3868,6 +3868,108 @@ function restoreRunPlayer(snapshot,perks){
 }
 
 
+// A campaign drop is already owned when its box appears. The saved
+// queue records unshown notices, never rolls that still need granting.
+let fieldDelivery = null;
+
+function startFieldDelivery(){
+  if(survival || currentWorld < 0 || ![5,10,15,20].includes(room))return;
+  const grant = resolveVoidWeaponMilestoneReward(saveData,currentWorld,room);
+  if(!grant.awarded)return;
+  saveData=grant.saveData;
+  persist();
+  const x=blackHole?.x ?? W/2, y=blackHole?.y ?? H/2;
+  fieldDelivery={pilot:player,reward:grant.reward,age:0,x:x/W,y:y/H};
+}
+
+function showRegistryNotice(){
+  const notice={title:'Companion registry unlocked',caption:'Equip from core selection',id:'solace',color:deliveryTints.companion};
+  fieldDelivery={pilot:player,age:.55,notice};
+  const status=$('deliveryStatus');
+  if(status)status.textContent=notice.title+' · '+notice.caption;
+}
+
+function updateFieldDelivery(dt){
+  if(!player || currentWorld<0 || survival)return;
+  if(!['playing','collapse','portal'].includes(state))return;
+  if(fieldDelivery?.pilot!==player)fieldDelivery=null;
+  if(!fieldDelivery){
+    // Resume an interrupted reveal, including saves from the old modal.
+    const pending=saveData.pendingVoidWeaponRewards?.[0];
+    if(!pending || state!=='playing' || player.roomEntry)return;
+    fieldDelivery={pilot:player,reward:pending,age:0,x:player.x/W,y:player.y/H};
+  }
+  const drop=fieldDelivery;
+  drop.age+=dt;
+  if(!drop.notice && drop.age>=.55){
+    const {reward}=drop;
+    const item=deliveryItem(reward);
+    const extra=reward.convertedFragments;
+    const title=item ? item.name : '+'+reward.amount+' Nexus Fragments';
+    const caption=extra ? 'Converted to '+extra+' fragments' :
+      item ? item.rarity+' '+(reward.type==='companion'?'companion':'weapon') : 'Mystery delivery';
+    drop.notice={title,caption,id:item?.id||'fragments',color:deliveryColor(reward)};
+    const status=$('deliveryStatus');
+    if(status)status.textContent=caption+' · '+title;
+    saveData.pendingVoidWeaponRewards=saveData.pendingVoidWeaponRewards.filter(r=>r.claimKey!==reward.claimKey);
+    persist();
+    sfx('xp');
+  }
+  if(drop.age>3.4)fieldDelivery=null;
+}
+
+function drawFieldDelivery(){
+  const drop=fieldDelivery;
+  if(!drop || drop.pilot!==player || survival || currentWorld<0 ||
+     !['playing','collapse','portal'].includes(state))return;
+  const age=drop.age, quiet=reducedMotion.matches;
+  const color=drop.notice?.color||deliveryColor(drop.reward);
+  ctx.save();
+  ctx.shadowBlur=0;
+  ctx.imageSmoothingEnabled=false;
+  if(drop.reward && age<1.35 && state==='collapse'){
+    // Land beside the collapse so the boss label stays clear.
+    const below=drop.y<.68;
+    const x=Math.max(54,Math.min(W-54,drop.x*W));
+    const y=Math.max(92,Math.min(H-68,drop.y*H+(below?76:-110)));
+    const open=Math.max(0,(age-.55)/.8);
+    const lift=quiet?0:Math.max(0,1-age/.42)**2*72;
+    const travel=quiet?0:open*open;
+    const cx=x+(player.x-x)*travel;
+    const cy=y+(player.y-y)*travel-lift+(quiet?0:Math.sin(open*Math.PI)*(below?46:-46));
+    ctx.globalAlpha=Math.min(1,(1-open)*4);
+    if(!quiet){
+      ctx.fillStyle=color;
+      for(let i=0;i<12;i++){
+        const angle=i*Math.PI/6+age*.8,r=28+open*51;
+        ctx.fillRect(cx+Math.cos(angle)*r,cy+Math.sin(angle)*r,3,3);
+      }
+    }
+    drawIcon(ctx,drop.notice?.id||'chest',cx,cy,open?44-18*travel:51);
+  }
+  if(drop.notice){
+    const {id,title,caption}=drop.notice;
+    const width=Math.min(330,W-32);
+    const top=W<760?Math.min(H*.27,142):H*.10;
+    ctx.translate(Math.round((W-width)/2),Math.round(top));
+    ctx.globalAlpha=quiet?1:Math.min(1,(3.4-age)*3,(age-.55)*9);
+    ctx.fillStyle='#050d20ed';
+    ctx.fillRect(0,0,width,56);
+    ctx.fillStyle=color;
+    ctx.fillRect(0,0,3,56);
+    ctx.fillRect(3,0,42,1);
+    drawIcon(ctx,id,32,28,35);
+    ctx.textAlign='left';
+    ctx.font='bold 11px monospace';
+    ctx.fillText(caption.toUpperCase(),59,20,width-70);
+    ctx.font='bold 16px monospace';
+    ctx.fillStyle='#fff';
+    ctx.fillText(title,59,41,width-70);
+  }
+  ctx.restore();
+}
+
+
 function resetRunInterface(){
   returnBuildPanelHome();
   clearToast();
@@ -3895,8 +3997,6 @@ function start(resumeSavedRun=false){
   selectedPortal=hoveredPortal=null;
   station=null;
   collapseTimer=collapseAge=0;
-  const unshownDelivery=!survival&&currentWorld>=0&&(saveData.pendingVoidWeaponRewards||[])[0];
-  if(unshownDelivery){showVoidWeaponDelivery(unshownDelivery,()=>start(resumeSavedRun));return;}
   // Release the world-selection preview as soon as gameplay starts; previews are procedural canvas effects, not reusable run assets.
   hoveredWorldPreview=null;
   environmentHazards=[];
@@ -4667,44 +4767,13 @@ function randomCoreEdge(){
 }
 function showPortals(){
   if(player.routeFork)return;
-  // Companion access unlocks after clearing World 1, Room 10. Persist before showing the milestone delivery.
+  // Companion access is independent of the automatic room drop.
   if(currentWorld===0&&room>=10&&!saveData.companionSystemUnlocked){
     const unlock=unlockCompanionSystemAfterClear(saveData,currentWorld,room);
     saveData=unlock.saveData;
     if(unlock.newlyUnlocked){
       persist();
-      showModal('NEW SYSTEM UNLOCKED','COMPANION REGISTRY','Recruit companions through Mystery Deliveries. Equip one from core selection.',[{glyph:'→',color:'#72f6ff',title:'CONTINUE CAMPAIGN',desc:'Proceed to the room reward and portal selection.',action:()=>showPortals()}]);
-      return;
-    }
-  }
-  // Safety net: every campaign milestone must present its delivery before room dialogue.
-  if(currentWorld>=0&&[5,10,15,20].includes(room)){
-    const milestoneKey=`${currentWorld}:${room}`;
-    if(!milestoneDeliveriesPresented.has(milestoneKey)){
-      const pending=(saveData.pendingVoidWeaponRewards||[]).find(item=>Number(item.worldId)===Number(currentWorld)&&Number(item.roomNumber)===Number(room));
-      let delivery=pending;
-      if(!delivery){
-        const roll=Math.random();
-        let rarity=null;
-        if(roll<.05)rarity='legendary';else if(roll<.17)rarity='unique';else if(roll<.50)rarity='rare';
-        if(rarity){
-          const pool=voidWeapons.filter(weapon=>weapon.rarity===rarity);
-          const weapon=pool[Math.floor(Math.random()*pool.length)];
-          const grant=grantVoidWeaponToSave(saveData,weapon.id,1);
-          saveData=grant.saveData;
-          delivery={type:'weapon',weaponId:weapon.id,rarity:weapon.rarity,convertedFragments:grant.convertedFragments||0,worldId:currentWorld,roomNumber:room,claimKey:`fallback:${currentWorld}:${room}:${Date.now()}`};
-        }
-        else{
-          const amount=15+currentWorld*5;
-          saveData.coreCurrency=(saveData.coreCurrency||0)+amount;
-          delivery={type:'nexus-fragments',amount,worldId:currentWorld,roomNumber:room,claimKey:`fallback:${currentWorld}:${room}:${Date.now()}`};
-        }
-        saveData.pendingVoidWeaponRewards=[...(saveData.pendingVoidWeaponRewards||[]),delivery];
-        persist();
-      }
-      milestoneDeliveriesPresented.add(milestoneKey);
-      showVoidWeaponDelivery(delivery,()=>showPortals());
-      return;
+      showRegistryNotice();
     }
   }
   // Portal selection is an in-run canvas state, not a menu. Remove any stale menu back controls.
@@ -6862,164 +6931,6 @@ function coreUpgradeRank(coreId,id){
 
 function coreUpgradeCost(def,rank){return Math.floor(def.base*Math.pow(1.34,rank))}
 
-function showVoidWeaponTenPull(rewards,onDone){
-  const valid=(rewards||[]).filter(reward=>reward&&reward.claimKey);
-  if(!valid.length){onDone?.();return;}
-  const single=valid.length===1;
-  const rarityRank=reward=>reward.type==='companion'?5:reward.type!=='weapon'?0:reward.rarity==='legendary'?5:reward.rarity==='unique'?4:3;
-  const topRank=Math.max(...valid.map(rarityRank));
-  const tier=topRank>=5?'gold':topRank>=4?'purple':'blue';
-  const accent=tier==='gold'?'#ffd66b':tier==='purple'?'#c69aff':'#72dfff';
-  let phase='box',revealed=false,boxOpening=false;
-  state='voidWeaponDelivery';
-  const overlay=$('overlay'),modal=$('modal');
-  overlay.classList.remove('hidden','closing');
-  modal.className='modal void-delivery-modal void-ten-pull-modal';
-  const render=()=>{
-    if(phase==='box'){
-      renderDeck(menuHeading('MYSTERY DELIVERY',boxOpening?'OPENING…':single?'ONE REWARD':'TEN REWARDS','chest'),'<div class="void-delivery-stage '+(boxOpening?'is-opening':'is-sealed')+'" style="--delivery-accent:'+accent+'"><div class="void-delivery-orbit orbit-one"></div><div class="void-delivery-orbit orbit-two"></div><div class="void-delivery-scan" aria-hidden="true"></div><div class="void-delivery-rune-ring" aria-hidden="true">◇ · ✦ · ◇ · ✧ · ◇ · ✦ · ◇ · ✧</div><div class="void-delivery-box">'+icon('chest','')+'<span class="delivery-box-glow"></span><span class="delivery-box-lid"></span><span class="delivery-box-mark">'+(boxOpening?'✦':'?')+'</span><span class="delivery-box-base"></span></div>'+(boxOpening?'<div class="void-delivery-sparks" aria-hidden="true">✦ · ✧ · ✦</div>':'')+'</div><p class="void-delivery-hint">'+(boxOpening?'OPENING…':single?'ONE REWARD SEALED INSIDE':'THE BOX CONTAINS 10 REWARDS')+'</p><div class="void-delivery-actions"><button class="btn void-delivery-primary" id="voidTenPullAction" '+(boxOpening?'disabled':'')+'>'+(boxOpening?'OPENING…':'OPEN MYSTERY BOX')+'</button></div>');
-      const beginOpening=()=>{
-        if(boxOpening)return;
-        sfx('ui');
-        boxOpening=true;
-        render();
-        setTimeout(()=>{phase='sequence';render();},820);
-      };
-      modal.querySelector('#voidTenPullAction')?.addEventListener('click',beginOpening);
-      modal.querySelector('.void-delivery-stage')?.addEventListener('click',beginOpening);
-      return;
-    }
-    const cards=valid.map((reward,index)=>{
-      const weapon=reward.type==='weapon'?getVoidWeapon(reward.weaponId):null;
-      const companion=reward.type==='companion'?getCompanion(reward.companionId):null;
-      const rank=rarityRank(reward);
-      const cardTier=rank>=5?'gold':rank>=4?'purple':'blue';
-      const color=companion?.color||(rank>=5?'#ffd66b':rank>=4?'#c69aff':'#72dfff');
-      const glyph=weapon||companion?itemIcon(weapon||companion):icon('fragments','✧');
-      const title=reward.presentationOnly?'MILESTONE REWARD':(weapon?.name||companion?.name||'NEXUS FRAGMENTS');
-      const detail=reward.presentationOnly?'ALREADY CLAIMED':(companion?'LEGENDARY ★★★★★ COMPANION'+(reward.convertedFragments?' · +'+reward.convertedFragments+' FRAGMENTS':''):weapon?(weapon.rarity==='legendary'?'LEGENDARY ★★★★★':weapon.rarity==='unique'?'UNIQUE ★★★★':'RARE ★★★')+' VOID WEAPON':'+ '+reward.amount+' FRAGMENTS');
-      const conversion=reward.convertedFragments?'<em class="void-duplicate-conversion">'+icon('fragments','✦')+' CONVERTED TO '+reward.convertedFragments.toLocaleString()+' FRAGMENTS</em>':'';
-      return '<article class="void-ten-pull-card tier-'+cardTier+'" style="--pull-accent:'+color+';animation-delay:'+(index*35)+'ms"><span class="void-ten-pull-index">PULL '+String(index+1).padStart(2,'0')+'</span><div class="void-ten-pull-glyph">'+(revealed?glyph:icon('unknown','?'))+'</div><b>'+(revealed?title:'SEALED')+'</b><small>'+(revealed?detail:'MYSTERY REWARD')+'</small>'+(revealed?conversion:'')+'</article>';
-    }).join('');
-    renderDeck(menuHeading('MYSTERY DELIVERY',revealed?(single?'REWARD':'REWARDS'):'OPENING…','chest'),'<div class="void-ten-pull-stage tier-'+tier+' '+(revealed?'is-revealed':'is-sealed')+'" style="--pull-accent:'+accent+'"><div class="void-ten-pull-rings" aria-hidden="true"></div><div class="void-ten-pull-grid '+(single?'is-single':'')+'">'+cards+'</div></div><div class="void-delivery-actions"><button class="btn void-delivery-primary" id="voidTenPullAction" style="--delivery-accent:'+accent+'">'+(revealed?'SECURE '+(single?'REWARD':'REWARDS'):(single?'REVEAL REWARD':'REVEAL ALL 10'))+'</button></div>');
-    modal.querySelector('#voidTenPullAction')?.addEventListener('click',()=>{
-      sfx('ui');
-      if(!revealed){revealed=true;render();return;}
-      const claims=new Set(valid.filter(reward=>!reward.presentationOnly).map(reward=>reward.claimKey));
-      if(claims.size){
-        saveData.pendingVoidWeaponRewards=(saveData.pendingVoidWeaponRewards||[]).filter(item=>!claims.has(item.claimKey));
-        persist();
-      }
-      hideModal();
-      setTimeout(()=>onDone?.(),340);
-    });
-  };
-  render();
-}
-
-function deliveryOdds(){
-  const remaining=Math.max(1,60-(saveData.voidWeaponPity||0));
-  const signature=saveData.voidWeaponNextLegendarySignature;
-  const guaranteed=remaining===1;
-  const rates=guaranteed?[[signature?'Signature weapon':'Legendary weapon',100]]:
-  [
-    [signature?'Signature weapon':'Legendary weapon',signature?5:2.5],
-    ...(signature?[]:[['Legendary companion',2.5]]),
-    ['Unique weapon',12],
-    ['Rare weapon',33],
-    ['50 fragments',50]
-  ];
-  return '<div class="delivery-odds">'+rates.map(([item,pct])=>'<div><b>'+pct+'%</b>'+item+'</div>').join('')+
-  '</div><p>Next pull odds · '+(guaranteed?'Legendary guaranteed':remaining+' pulls until guaranteed legendary')+'</p>';
-}
-
-function showCoreUpgradeSystem(back=showMainMenu,initialTab='upgrades'){
-  let activeTab=initialTab;
-  state='voidShop';
-  $('overlay').classList.remove('hidden','closing');
-  const modal=$('modal');
-  const render=()=>{
-    modal.className='modal core-upgrade-modal void-shop-modal';
-    const upgrade=saveData.coreUpgrades||{};
-    const upgradesHtml=coreUpgradeDefs.map(d=>{
-      const rank=coreUpgradeRank(null,d.id),cost=coreUpgradeCost(d,rank),max=rank>=d.max;
-      return `<div class="core-upgrade-card"><div class="core-upgrade-icon">${perkIcon(d.glyph,d.name)}</div><b>${d.name}</b><small>${d.desc}</small><div class="core-upgrade-rank">RANK ${rank} / ${d.max}<progress aria-label="${d.name} rank" value="${rank}" max="${d.max}"></progress></div><button class="btn" data-upgrade="${d.id}" ${max||saveData.coreCurrency<cost?'disabled':''}>${max?'MAX RANK':`UPGRADE · ${cost} ${icon('fragments','✦')}`}</button></div>`
-    }).join('');
-    renderDeck(menuHeading('NEXUS EXCHANGE','VOID SHOP','shop','coreUpgradeBack','previous menu'),`<div class="currency-banner">${icon('fragments','✦')} NEXUS FRAGMENTS <b>${saveData.coreCurrency||0}</b></div><nav class="void-shop-tabs"><button type="button" data-shop-tab="upgrades" ${activeTab==='upgrades'?'aria-current="page"':''}>PERMANENT UPGRADES</button><button type="button" data-shop-tab="boxes" ${activeTab==='boxes'?'aria-current="page"':''}>MYSTERY DELIVERIES</button></nav>${activeTab==='upgrades'?'<div class="core-upgrade-grid">'+upgradesHtml+'</div>':`<section class="void-shop-boxes"><div class="void-shop-box-art">${icon('chest','')}<span>?</span><i></i><i></i></div><h3>MYSTERY DELIVERY</h3>${deliveryOdds()}<div class="void-shop-purchase-row"><button type="button" class="btn" id="buyMysteryOne" ${!developerMode&&saveData.coreCurrency<500?'disabled':''}>OPEN ×1 <b>${developerMode?'FREE · DEV MODE':'500 '+icon('fragments','✦')}</b></button><button type="button" class="btn" id="buyMysteryTen" ${!developerMode&&saveData.coreCurrency<4500?'disabled':''}><span class="void-pull-discount-tag">SAVE 10%</span>OPEN ×10 <b>${developerMode?'FREE · DEV MODE':'4,500 '+icon('fragments','✦')}</b></button></div></section>`}`);
-    modal.querySelectorAll('[data-shop-tab]').forEach(b=>b.onclick=()=>{activeTab=b.dataset.shopTab;render()});
-    modal.querySelectorAll('[data-upgrade]').forEach(b=>b.onclick=()=>{
-      const d=coreUpgradeDefs.find(x=>x.id===b.dataset.upgrade),rank=coreUpgradeRank(null,d.id),cost=coreUpgradeCost(d,rank);
-      if(!d||rank>=d.max||saveData.coreCurrency<cost)return;
-      saveData.coreCurrency-=cost;
-      saveData.coreUpgrades[d.id]=rank+1;
-      persist();
-      sfx('ui');
-      render()
-    });
-    const buy=count=>{
-      const cost=count===10?4500:500;
-      if(!developerMode&&saveData.coreCurrency<cost)return;
-      if(!developerMode)saveData.coreCurrency-=cost;
-      const rewards=[];
-      for(let i=0;i<count;i++){
-        const nextPity=Math.min(60,Math.max(0,Number(saveData.voidWeaponPity)||0)+1);
-        const guaranteedLegendary=nextPity>=60;
-        const roll=Math.random();
-        let pool=null;
-        let rarity=null;
-        if(guaranteedLegendary||roll<.05){rarity='legendary';pool=voidWeapons.filter(w=>w.rarity==='legendary');}
-        else if(roll<.17){rarity='unique';pool=voidWeapons.filter(w=>w.rarity==='unique');}
-        else if(roll<.50){rarity='rare';pool=voidWeapons.filter(w=>w.rarity==='rare');}
-        if(rarity==='legendary'){
-          const mustBeSignature=Boolean(saveData.voidWeaponNextLegendarySignature);
-          const awardCompanion=!guaranteedLegendary&&!mustBeSignature&&Math.random()>=0.5;
-          saveData.voidWeaponPity=0;
-          if(awardCompanion){
-            const companionPool=companions.filter(companion=>companion.rarity==='legendary');
-            const companion=companionPool[Math.floor(Math.random()*companionPool.length)];
-            const grant=grantCompanion(saveData,companion.id,1);
-            saveData=grant.saveData;
-            rewards.push({type:'companion',companionId:companion.id,rarity:companion.rarity,stars:companion.stars,convertedFragments:grant.convertedFragments||0,worldId:-1,roomNumber:i+1,claimKey:'shop:'+Date.now()+':'+i});
-          }else{
-            const eligible=mustBeSignature?pool.filter(w=>w.category==='signature'):pool;
-            const weapon=eligible[Math.floor(Math.random()*eligible.length)];
-            if(mustBeSignature)saveData.voidWeaponNextLegendarySignature=false;
-            else if(guaranteedLegendary&&weapon.category==='general')saveData.voidWeaponNextLegendarySignature=true;
-            const grant=grantVoidWeaponToSave(saveData,weapon.id,1);
-            saveData=grant.saveData;
-            const convertedFragments=grant.convertedFragments||0;
-            rewards.push({type:'weapon',weaponId:weapon.id,rarity:weapon.rarity,convertedFragments,worldId:-1,roomNumber:i+1,claimKey:'shop:'+Date.now()+':'+i});
-          }
-        }else{
-          saveData.voidWeaponPity=nextPity;
-          if(pool?.length){
-            const weapon=pool[Math.floor(Math.random()*pool.length)];
-            const grant=grantVoidWeaponToSave(saveData,weapon.id,1);
-            saveData=grant.saveData;
-            const convertedFragments=grant.convertedFragments||0;
-            rewards.push({type:'weapon',weaponId:weapon.id,rarity:weapon.rarity,convertedFragments,worldId:-1,roomNumber:i+1,claimKey:'shop:'+Date.now()+':'+i});
-          }
-          else{
-            const amount=50;
-            saveData.coreCurrency+=amount;
-            rewards.push({type:'nexus-fragments',amount,worldId:-1,roomNumber:i+1,claimKey:'shop:'+Date.now()+':'+i});
-          }
-        }
-      }
-      saveData.pendingVoidWeaponRewards=[...(saveData.pendingVoidWeaponRewards||[]),...rewards];
-      persist();
-      sfx('ui');
-      const finish=()=>showCoreUpgradeSystem(back,'boxes');
-      hideModal();
-      showVoidWeaponTenPull(rewards,finish);
-    };
-    modal.querySelector('#buyMysteryOne')?.addEventListener('click',()=>buy(1));
-    modal.querySelector('#buyMysteryTen')?.addEventListener('click',()=>buy(10));
-    modal.querySelector('#coreUpgradeBack').onclick=back;
-  };
-  render();
-}
-
 function awardCoreCurrency(){
   if(currentWorld===-1)return;
   const reward=8+(currentWorld+1)*5+Math.max(0,room-1)*3;
@@ -7357,14 +7268,6 @@ function showModal(eyebrow,title,desc,choices){
   m.querySelectorAll('[data-i]').forEach((b,i)=>b.onclick=()=>{sfx('ui');choices[i].action()});
 }
 
-function showVoidWeaponDelivery(reward,onDone){
-  if(typeof onDone!=='function')return;
-  const milestoneKey=reward&&Number.isInteger(Number(reward.worldId))&&Number.isInteger(Number(reward.roomNumber))?`${Number(reward.worldId)}:${Number(reward.roomNumber)}`:null;
-  if(!reward||!reward.claimKey){if(milestoneKey)milestoneDeliveriesPresented.add(milestoneKey);onDone();return;}
-  if(milestoneKey)milestoneDeliveriesPresented.add(milestoneKey);
-  showVoidWeaponTenPull([reward],onDone);
-}
-
 function confirmInGame(title,desc,confirmTitle,onConfirm,onCancel,cancelTitle='CANCEL'){
   showModal('CONFIRM',title,desc,[
     {glyph:'⚠',color:'#ffe38a',title:confirmTitle,action:onConfirm},
@@ -7487,6 +7390,213 @@ function showMainMenu(){
   $('openPatchNotes').onclick=showPatchNotes;
   $('openCredits').onclick=showCredits;
   $('openSettings').onclick=()=>showSettings('start');
+}
+
+
+// The shop and the field use the same item names and rarity colors.
+function deliveryItem(reward){
+  if(reward.type==='weapon')return getVoidWeapon(reward.weaponId);
+  if(reward.type==='companion')return getCompanion(reward.companionId);
+  return null;
+}
+
+const deliveryTints={
+  legendary:'#ffda81',signature:'#ffda81',companion:'#ffda81',
+  unique:'#c398ff',rare:'#73d7ff',fragments:'#84eccf'
+};
+
+function deliveryColor(reward){
+  return deliveryTints[reward.rarity || deliveryItem(reward)?.rarity] || deliveryTints.fragments;
+}
+
+function shopBalance(){
+  return `<div class="supply-wallet">${icon('fragments','✦')}<span>NEXUS FRAGMENTS</span>
+    <strong>${saveData.coreCurrency.toLocaleString('en-US')}</strong></div>`;
+}
+
+function shopUpgradeCards(){
+  return coreUpgradeDefs.map(d=>{
+    const rank=coreUpgradeRank(null,d.id),cost=coreUpgradeCost(d,rank),max=rank>=d.max;
+    return `<article class="supply-upgrade">
+      <div>${perkIcon(d.glyph,d.name)}<strong>${d.name}</strong></div>
+      <span>${d.desc}</span><label>RANK ${rank} / ${d.max}
+        <progress aria-label="${d.name} rank" value="${rank}" max="${d.max}"></progress>
+      </label>
+      <button type="button" data-upgrade="${d.id}" class="supply-action"
+        ${max||saveData.coreCurrency<cost?'disabled':''}>${max?'MAX RANK':'UPGRADE · '+cost+' '+icon('fragments','✦')}</button>
+    </article>`;
+  }).join('');
+}
+
+function pullButton(count){
+  const cost=deliveryCost[count],multi=count===10;
+  return `<button type="button" class="supply-action ${multi?'multi':''}"
+    id="${multi?'buyMysteryTen':'buyMysteryOne'}" ${!developerMode&&saveData.coreCurrency<cost?'disabled':''}>
+    ${multi&&!developerMode?'<span class="saving">10% OFF</span>':''}
+    <strong>PULL ×${count}</strong><span>${developerMode?'FREE · DEV MODE':icon('fragments','✦')+' '+cost.toLocaleString('en-US')}</span>
+  </button>`;
+}
+
+function deliveryPanel(){
+  const pity=saveData.voidWeaponPity||0,remaining=pityLimit-pity;
+  const guaranteed=saveData.voidWeaponNextLegendarySignature?'Signature weapon':remaining===1?'Legendary weapon':'Legendary reward';
+  const rates=deliveryRates(saveData).map(([tier,label,rate])=>
+    `<div style="--rarity:${deliveryTints[tier]}"><dt>${label}</dt><dd>${rate}%</dd></div>`).join('');
+  return `<div class="supply-body">
+    <section class="supply-preview" aria-label="Legendary reward preview">
+      <div id="supplyDisplay" aria-live="polite"></div>
+      <button type="button" class="supply-arrow" id="supplyPrev" aria-label="Previous reward preview">‹</button>
+      <button type="button" class="supply-arrow" id="supplyNext" aria-label="Next reward preview">›</button>
+    </section>
+    <section class="supply-panel">
+      <div class="supply-eyebrow">STANDARD POOL</div>
+      <h3>Mystery Delivery</h3>
+      <div class="supply-guarantee">
+        <div><span>${guaranteed} within <strong>${remaining}</strong> ${remaining===1?'pull':'pulls'}</span>
+          <span>${pity} / ${pityLimit}</span></div>
+        <progress aria-label="Legendary guarantee" value="${pity}" max="${pityLimit}"></progress>
+      </div>
+      <div class="supply-rates"><div class="supply-caption">NEXT PULL ODDS</div><dl>${rates}</dl></div>
+      <div class="supply-actions">${pullButton(1)}${pullButton(10)}</div>
+    </section>
+  </div>`;
+}
+
+function setupDeliveryPreview(modal){
+  const preview=$('supplyDisplay');
+  const signature=saveData.voidWeaponNextLegendarySignature;
+  const pool=[...voidWeapons,...companions].filter(item=>item.rarity==='legendary'
+    && (!signature||item.category==='signature')
+    && (saveData.voidWeaponPity<pityLimit-1||!companions.includes(item)));
+  let index=pool.findIndex(item=>item.id==='prism-paradox');
+  function show(step){
+    index=(index+step+pool.length)%pool.length;
+    const item=pool[index],isCompanion=companions.includes(item);
+    const category=isCompanion?'COMPANION':item.category==='signature'?'SIGNATURE WEAPON':'VOID WEAPON';
+    const neighbor=offset=>itemIcon(pool[(index+offset+pool.length)%pool.length]);
+    preview.style.setProperty('--tint',item.color||'#c598ff');
+    preview.innerHTML=`<div class="supply-sky" aria-hidden="true">
+      <div class="supply-orbit"><i></i><i></i><i></i><i></i></div>
+      <div class="supply-arc"></div><div class="supply-arc cross"></div>
+      <div class="supply-satellite left">${neighbor(-1)}</div>
+      <div class="supply-satellite right">${neighbor(1)}</div>
+      <div class="supply-prize">${itemIcon(item)}</div>
+    </div>
+    <div class="supply-name"><div class="supply-stars">★★★★★</div>
+      <strong>${item.name}</strong>
+      <span>${category} &nbsp; / &nbsp; PREVIEW ${String(index+1).padStart(2,'0')} / ${pool.length}</span>
+    </div>`;
+  }
+  show(0);
+  modal.querySelector('#supplyPrev').onclick=()=>show(-1);
+  modal.querySelector('#supplyNext').onclick=()=>show(1);
+}
+
+function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
+  let tab=initialTab;
+  const modal=$('modal');
+  $('overlay').classList.remove('hidden','closing');
+  function render(){
+    state='voidShop';
+    modal.className='modal core-gallery supply-screen';
+    const button=(id,text)=>`<button type="button" data-shop-tab="${id}" ${tab===id?'aria-current="page"':''}>${text}</button>`;
+    modal.innerHTML=`<div class="supply-shell">
+      <div class="supply-header">
+        <button type="button" id="coreUpgradeBack" class="gallery-back" aria-label="Back to main menu">←</button>
+        <h2 id="menuHeading">VOID SHOP</h2>
+        <nav aria-label="Void Shop">${button('boxes','Mystery Deliveries')}${button('upgrades','Permanent Upgrades')}</nav>
+        ${shopBalance()}
+      </div>
+      <div class="supply-content">${tab==='boxes'?deliveryPanel():'<section class="supply-upgrades">'+shopUpgradeCards()+'</section>'}</div>
+    </div>`;
+    $('coreUpgradeBack').onclick=back;
+    for(const element of modal.querySelectorAll('[data-shop-tab]')){
+      element.onclick=()=>{
+        tab=element.dataset.shopTab;
+        render();
+        modal.querySelector('[aria-current="page"]').focus({preventScroll:true});
+      };
+    }
+    if(tab==='upgrades'){
+      for(const b of modal.querySelectorAll('[data-upgrade]')){
+        b.onclick=()=>{
+          const d=coreUpgradeDefs.find(def=>def.id===b.dataset.upgrade);
+          const rank=coreUpgradeRank(null,d.id),cost=coreUpgradeCost(d,rank);
+          if(rank>=d.max || saveData.coreCurrency<cost)return;
+          const scroll=modal.querySelector('.supply-content').scrollTop;
+          saveData.coreCurrency-=cost;
+          saveData.coreUpgrades[d.id]=rank+1;
+          persist();
+          sfx('ui');
+          render();
+          modal.querySelector('.supply-content').scrollTop=scroll;
+          modal.querySelector('[data-upgrade="'+d.id+'"]').focus({preventScroll:true});
+        };
+      }
+      return;
+    }
+    setupDeliveryPreview(modal);
+    const buy=count=>{
+      if(state!=='voidShop')return;
+      const purchase=buyDeliveries(saveData,count,developerMode);
+      if(!purchase)return;
+      saveData=purchase.saveData;
+      persist();
+      sfx('ui');
+      showDeliveryResults(purchase.rewards,render);
+    };
+    $('buyMysteryOne').onclick=()=>buy(1);
+    $('buyMysteryTen').onclick=()=>buy(10);
+  }
+  render();
+}
+
+function deliveryCard(reward,index){
+  const item=deliveryItem(reward);
+  const name=item?.name||'Nexus Fragments';
+  const stars={legendary:5,unique:4,rare:3}[reward.rarity];
+  const kind=reward.type==='companion'?'COMPANION':'VOID WEAPON';
+  const detail=item?reward.rarity.toUpperCase()+' '+kind:'+'+reward.amount+' FRAGMENTS';
+  return `<article class="supply-card" style="--rarity:${deliveryColor(reward)};--order:${index}">
+    ${reward.isNew?'<span class="supply-new">NEW</span>':''}
+    <div class="supply-item">${item?itemIcon(item):icon('fragments','✦')}</div>
+    <div class="supply-stars">${item?'★'.repeat(stars):'◆'}</div>
+    <strong>${name}</strong><span>${detail}</span>
+    ${reward.convertedFragments?'<em>Converted to '+reward.convertedFragments+' fragments</em>':''}
+  </article>`;
+}
+
+function showDeliveryResults(rewards,onDone){
+  state='voidWeaponDelivery';
+  const modal=$('modal'),single=rewards.length===1;
+  const highest=['legendary','unique','rare'].find(t=>rewards.some(r=>r.rarity===t))||'fragments';
+  const color=deliveryTints[highest];
+  let timer;
+  function reveal(){
+    clearTimeout(timer);
+    if(state!=='voidWeaponDelivery')return;
+    modal.innerHTML=`<section class="supply-shell supply-results" style="--rarity:${color}">
+      <div class="supply-header"><h2 id="menuHeading">DELIVERY RECEIVED</h2>${shopBalance()}</div>
+      <div class="supply-content">
+        <div class="supply-grid ${single?'single':''}">${rewards.map(deliveryCard).join('')}</div>
+      </div>
+      <button type="button" class="supply-action multi cancel-action" id="voidTenPullAction">CONTINUE</button>
+    </section>`;
+    $('voidTenPullAction').onclick=onDone;
+    $('voidTenPullAction').focus({preventScroll:true});
+  }
+  if(reducedMotion.matches){reveal();return;}
+  const trails=Array.from({length:single?1:10},(_,i)=>
+    `<i style="--angle:${36*i-40}deg;--order:${i};--trail:${deliveryColor(rewards[i])}"></i>`).join('');
+  modal.innerHTML=`<section class="supply-warp" style="--rarity:${color}">
+    <h2 id="menuHeading">MYSTERY DELIVERY</h2>
+    <div aria-hidden="true"><div class="supply-orbit"></div>${trails}<b>✦</b></div>
+    <button type="button" class="supply-action cancel-action" id="skipDelivery">SKIP ›</button>
+  </section>`;
+  const skip=$('skipDelivery');
+  skip.onclick=reveal;
+  skip.focus({preventScroll:true});
+  timer=setTimeout(()=>{if(skip.isConnected)reveal();},1350);
 }
 
 
@@ -9289,6 +9399,7 @@ function draw(){
   drawRouteGates();
   const visualRadius=drawPilot();
   drawForeground(visualRadius);
+  drawFieldDelivery();
 }
 
 
@@ -12867,6 +12978,7 @@ function updatePrismAllies(dt){
 
 
 function updateCollapse(dt){
+  if(collapseAge===0)startFieldDelivery();
   collapseAge+=dt;
   collapseTimer-=dt;
   if(blackHole){blackHole.spin+=dt*5;blackHole.r=Math.max(1,blackHole.r*(1-dt*.85));}
@@ -12886,26 +12998,14 @@ function updateCollapse(dt){
     hazardSpawnTimer=3.5;
     hazardHitCooldown=0;
     const defeatedFinalBoss=!!blackHole?.isFinalBoss;
-    let newlyAwardedMilestoneReward=null;
-    if(currentWorld>=0&&[5,10,15,20].includes(room)){
-      const milestoneReward=resolveVoidWeaponMilestoneReward(saveData,currentWorld,room);
-      if(milestoneReward.awarded){saveData=milestoneReward.saveData;newlyAwardedMilestoneReward=milestoneReward.reward||null;persist();}
-    }
     blackHole=null;
-    const pendingDelivery=newlyAwardedMilestoneReward||(saveData.pendingVoidWeaponRewards||[]).find(item=>Number(item.worldId)===Number(currentWorld)&&Number(item.roomNumber)===Number(room));
-    const continueAfterCollapse=()=>{
-      if(levelUpsPending>0||coreEvolutionQueue.length){
-        state='playing';
-        pendingWorldComplete=defeatedFinalBoss;
-        pendingPortalReveal=!defeatedFinalBoss;
-        if(coreEvolutionQueue.length)showCoreEvolution();else showLevelUp()
-      }else if(defeatedFinalBoss){completeWorld()}else showPortals()
-    };
-    if(pendingDelivery){
-      pendingPortalReveal=false;
-      pendingWorldComplete=false;
-      showVoidWeaponDelivery(pendingDelivery,continueAfterCollapse)
-    }else continueAfterCollapse()
+    if(levelUpsPending>0||coreEvolutionQueue.length){
+      state='playing';
+      pendingWorldComplete=defeatedFinalBoss;
+      pendingPortalReveal=!defeatedFinalBoss;
+      if(coreEvolutionQueue.length)showCoreEvolution();else showLevelUp();
+    }else if(defeatedFinalBoss)completeWorld();
+    else showPortals();
   }
 }
 
@@ -13963,6 +14063,7 @@ function frame(t){
       signatures.advance(dt);
     }
     update(dt);
+    updateFieldDelivery(dt);
     if(survival&&state==='playing'&&roomTime>=saveAt)saveSurvival();
     if(drill)tickTraining(dt);
   }

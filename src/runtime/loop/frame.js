@@ -11,6 +11,7 @@ function frame(t){
       signatures.advance(dt);
     }
     update(dt);
+    updateFieldDelivery(dt);
     if(survival&&state==='playing'&&roomTime>=saveAt)saveSurvival();
     if(drill)tickTraining(dt);
   }
