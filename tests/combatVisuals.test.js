@@ -667,6 +667,32 @@ test('Crimson guard follows both shield pools, 12s Surge and 14s Rampage with on
  assert.deepEqual(steady,paint({...rampage,bloodlettingTimer:8,vengeanceShieldRegenTimer:.5}));
 });
 
+test('Crimson wings open and fold on both casts, with steady reduced-motion feathers',()=>{
+ const {g,v,ops}=combatFixture();
+ const sprites=buildAbilitySprites(cores,{});
+ const pilot=Object.freeze({x:420,y:320,hp:60,maxHp:100});
+ function feathers(ultimate,age,reduced=false){
+  v.reset();
+  v.cast('vengeance',pilot,ultimate);
+  v.advance(age,pilot,reduced);
+  ops.length=0;
+  drawAbilities(g,sprites,'vengeance',pilot,v);
+  const curves=ops.filter(([op])=>op==='bezierCurveTo');
+  assert.ok(curves.length>0);
+  assert.ok(curves.every(row=>row.slice(1).every(Number.isFinite)));
+  assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
+  return curves;
+ }
+ const lift=curves=>Math.max(...curves.map(row=>-row[6]));
+ const spread=lift(feathers(false,.37));
+ assert.ok(spread>lift(feathers(false,.06)));
+ assert.ok(spread>lift(feathers(false,.65)));
+ assert.ok(lift(feathers(true,.02))>lift(feathers(true,.45)));
+ for(const ultimate of [false,true]){
+  assert.deepEqual(feathers(ultimate,.06,true),feathers(ultimate,.55,true));
+ }
+});
+
 test('Crimson charge scales with missing HP and a new Surge remains visible during Q release',()=>{
  const {g,v,ops}=combatFixture();
  const sprites=buildAbilitySprites(cores,{});

@@ -1,5 +1,6 @@
 import {facet,glint,halo,ramp} from '../gemArt.js';
-import {ink,wine,blood,red,coral,rose,pearl,eye,pinion,star} from './crimsonSigil.js';
+import {ink,wine,blood,red,coral,rose,pearl,eye,star} from './crimsonSigil.js?v=1';
+import {plume,wing,quill} from './crimsonWings.js?v=1';
 
 const {sin,cos,PI}=Math;
 const tau=PI*2;
@@ -25,9 +26,9 @@ function crown(g,t,tier){
  g.fillStyle=red;g.fill();
  facet(g,coral,tip,top,18,-38,24,-29,17,-35);
  facet(g,pearl,tip,top,18,-38,16,-39);
- facet(g,blood,23,-19,30,-44-tier*2,31,-24,27,-9);
- facet(g,red,25,-21,30,-44-tier*2,29,-24);
- facet(g,rose,30,-44-tier*2,29,-32,27,-26);
+ g.save();g.translate(25,-10);g.rotate(-1.32);
+ plume(g,34+tier*2,-7+1.5*cos(t),10,3);
+ g.restore();
  if(tier){
   g.save();g.translate(23,-26);g.rotate(1.15);
   eye(g,0,0,8.6,.93+.07*cos(t));g.restore();
@@ -40,45 +41,37 @@ function crown(g,t,tier){
 }
 
 function plumage(g,t,tier){
- const fan=sin(t)*3;
- // Long black pennants and their ivory lining sweep below the stone.
- g.save();g.translate(3,11);
- g.rotate(1.39+.06*cos(t));
- pinion(g,42+tier*1.8,13,-12+fan);
- g.rotate(-.23);
- pinion(g,37+tier*1.4,9,-11+fan,true);
+ const beat=sin(t),lag=sin(t-.8);
+ // Two trailing feathers turn out from the keel and part as the fan rises.
+ g.save();g.translate(6,10);g.rotate(1.22+.04*lag);
+ plume(g,45+tier*1.6,-6+3*beat,16,6);
+ plume(g,36+tier*2,-17+3*lag,11,5,true);
+ if(tier>=2)plume(g,36+tier*2,-30+3*lag,12,4);
  g.restore();
- if(tier>=2){
-  g.save();g.translate(17,9);
-  g.rotate(.88+.08*sin(t-.5));
-  pinion(g,36,12,-8+fan);
-  pinion(g,27,6,-6+fan,true);
-  g.restore();
- }
- // Each feather hinges at the shoulder. Successive tips lag the leader.
- const count=tier>=3?5:tier?4:3;
- for(let i=count-1;i>=0;i--){
-  const sway=sin(t-i*.53);
-  g.save();g.translate(11,6+i*1.6);
-  g.rotate(-.39+.17*i+.091*sway);
-  const length=42+tier*2-i*1.6;
-  pinion(g,length,16-i*.9,-14+3.1*sway,i===count-1);
-  if(i===0&&tier>=2){
-   g.translate(length*.59,-5);g.rotate(-.31);
-   eye(g,0,0,8+.6*tier,.86+.12*cos(t));
-  }
-  g.restore();
- }
+
+ g.save();g.translate(12,4);
+ const span=43+tier*1.75,height=38+tier*2.6;
+ g.rotate(.052*sin(t+.7));
+ wing(g,span,height,t,tier>=3?5:tier?4:3);
+ // The high pinion unfurls behind the upper row of eyes.
  if(tier===4){
-  g.save();g.translate(19,-1);g.rotate(-.81+.06*sin(t));
-  pinion(g,54,15,-11);
-  eye(g,35,-5,7.5);
+  g.save();g.rotate(-.41);
+  plume(g,49,-39+3*lag,16,1);
+  g.translate(33,-13+1.6*lag);g.rotate(-.72);
+  eye(g,0,0,7.5);
   g.restore();
  }
- // Bright collar and a split seam that points to the central eye.
- g.save();g.translate(5,9);g.rotate(.28+.04*cos(t));
- pinion(g,32,11,-6,true);
- pinion(g,21,7,-5);
+ if(tier>=2){
+  g.save();g.translate(.58*span,height*(-.17+.052*beat));
+  g.rotate(-.48+.08*lag);
+  eye(g,0,0,8+.6*tier,.86+.12*cos(t));
+  g.restore();
+ }
+ g.restore();
+ // A fine ivory covert curls away from the dark flight feathers.
+ g.save();g.translate(6,8);g.rotate(.11+.03*cos(t));
+ plume(g,36+tier,2*lag,12,9,true);
+ plume(g,29,-6+2*beat,8,7);
  g.restore();
 }
 
@@ -136,15 +129,13 @@ export function drawCrimsonFrame(g,t,evolved,tier=evolved?3:0){
  halo(g,0,-1,57,'#af0828');
  if(tier>=2)aureole(g,t,tier);
  if(tier===4){
-  // The final halo opens into a fan behind the crown and lower vanes.
-  for(let side=-1;side<=1;side+=2){
+  // Slender echoes follow the wing tips around the outer halo.
+  for(const side of [-1,1]){
    g.save();g.scale(side,1);
-   for(let i=0;i<9;i++){
-    const a=-1.29+i*.319;
-    const reach=50+(i%2?3:9)+1.2*sin(t+i);
-    g.save();g.rotate(a);
-    facet(g,blood,37,-5,reach,0,37,5);
-    facet(g,rose,43,-1,reach,0,38,1);
+   for(let i=0;i<3;i++){
+    g.save();g.rotate(-.78+i*.86);
+    g.translate(35,0);g.rotate(-.36);
+    quill(g,25,-14+3*sin(t-i),4,red);
     g.restore();
    }
    g.restore();

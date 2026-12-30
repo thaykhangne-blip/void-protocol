@@ -13,19 +13,19 @@ import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=7';
 import {drawFrostWard} from './render/cores/frostFx.js?v=2';
 import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=8';
 import {drawDash} from './render/effects/elementFx.js?v=2';
-import {drawCrimsonImpact,drawBleed,drawBloodGuard,drawBloodHost} from './render/cores/crimson/crimsonFx.js?v=4';
+import {drawCrimsonImpact,drawBleed,drawBloodGuard,drawBloodHost} from './render/cores/crimson/crimsonFx.js?v=5';
 import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=7';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=7';
-import {createIconSet} from './ui/icons.js?v=39';
+import {createIconSet} from './ui/icons.js?v=40';
 import { createGameAudio } from './audio/audio.js?v=4';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=43';
-import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=33';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=27';
+import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=44';
+import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=34';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=28';
 import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=14';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
 import {buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=4';
@@ -33,11 +33,11 @@ import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/ti
 import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=2';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=40';
-import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=38';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=41';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=39';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=34';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=35';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=5';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=6';
 import { cores, elements } from './data/cores.js?v=5';
@@ -151,6 +151,7 @@ const PATCH_NOTES = [
     "title": "The crimson eye",
     "changes": [
       "Crimson now carries a ruby eye under a crown of black glass. As you evolve, more eyes open along the crown and wings.",
+      "Crimson’s wings now unfold in layers, with curved feathers and silver edges. Smaller feathers follow the shield, blades and Blood Dividend’s orbit.",
       "Piercing blades leave twin red trails. Crimson Surge folds a pair of wings into your shield, and Sanguine Rampage opens a giant eye that closes as the shield forms.",
       "Blood Dividend now orbits as a split garnet shard when signature orbits are enabled. Its blades leave a double trail and its mark breaks into eight pieces on impact."
     ]

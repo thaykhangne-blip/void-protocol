@@ -1,5 +1,6 @@
 import {facet,halo,ramp,glint} from '../gemArt.js';
-import {eye,star,pinion,ink,wine,blood,red,coral,rose,pearl} from './crimsonSigil.js';
+import {eye,star,ink,wine,blood,red,coral,rose,pearl} from './crimsonSigil.js?v=1';
+import {plume,wing,quill} from './crimsonWings.js?v=1';
 
 const {sin,cos,PI}=Math;
 
@@ -26,7 +27,7 @@ export function reaver(g,r,t,extra,signature){
  crescent(g,r,.16,pearl);
  for(const side of [-1,1]){
   const x=-r*(.92+.1*sin(t));
-  facet(g,signature?pearl:coral,0,0,x,side*r*.62,-r*.52,side*r*.15);
+  quill(g,x,side*r*.66,side*r*.17,signature?pearl:coral);
   if(signature)star(g,-r*.86,side*r,r*.2);
  }
  g.save();g.translate(-.18*r,0);g.rotate(PI/2);
@@ -41,8 +42,7 @@ export function drawReaverShot(g,t,signature){
  halo(g,-14,0,25,red);
  for(const side of [-1,1]){
   g.save();g.scale(1,side);
-  facet(g,blood,-4,3,-61,16+6*sin(t),-28,6);
-  facet(g,rose,-14,4,-59,16+6*sin(t),-25,6);
+  plume(g,-60,16+6*sin(t),10,3,signature);
   g.restore();
  }
  reaver(g,28,t,false,signature);
@@ -74,8 +74,10 @@ export function drawDividendIcon(g){
   facet(g,wine,0,-60,9,-18,0,-4,-4,-20);
   facet(g,pearl,0,-60,-6,-21,-11,-11,-8,-34);
   facet(g,red,0,-60,4,-14,0,-9);
-  facet(g,coral,14,-28,25,-42,21,-18,13,-8);
-  facet(g,ink,15,-24,24,-40,18,-15);
+  g.save();g.translate(10,-7);g.rotate(-1.03);
+  plume(g,38,-6,12,7);
+  quill(g,25,4,3,pearl);
+  g.restore();
   star(g,26,-18,4,rose);
   g.restore();
  }
@@ -105,7 +107,7 @@ export function drawCrimsonEmblem(g,index){
  }else if(index===1){
   for(const side of [-1,1]){
    g.save();g.scale(side,1);
-   pinion(g,54,21,-23);
+   wing(g,58,43,0,3);
    g.restore();
   }
   facet(g,red,0,-54,35,-13,0,55,-35,-13);
@@ -113,7 +115,10 @@ export function drawCrimsonEmblem(g,index){
   star(g,0,0,31,red);star(g,0,0,19);eye(g,0,0,14);
  }else if(index===2){
   for(const side of [-1,1]){
-   g.save();g.scale(side,1);g.translate(25,0);
+   g.save();g.scale(side,1);
+   g.save();g.translate(18,4);g.rotate(-.37);
+   wing(g,38,38,0,3);g.restore();
+   g.translate(25,0);
    crescent(g,49,.87,red);crescent(g,49,.28,pearl);
    g.rotate(PI/2);eye(g,0,0,14);
    g.restore();
@@ -121,8 +126,9 @@ export function drawCrimsonEmblem(g,index){
   star(g,0,0,22,red);star(g,0,0,12);
  }else{
   for(const side of [-1,1]){
-   g.save();g.scale(side,1);g.translate(9,0);g.rotate(-.32);
-   pinion(g,53,24,-20);g.rotate(.65);pinion(g,45,18,-4);
+   g.save();g.scale(side,1);g.translate(6,0);
+   wing(g,55,54,0,5);
+   g.rotate(.9);plume(g,49,-8,13,7,true);
    g.restore();
   }
   star(g,0,0,34,red);
