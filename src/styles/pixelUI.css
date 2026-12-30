@@ -98,7 +98,8 @@
  letter-spacing:.065em!important;
 }
 #overlay #modal .eyebrow{color:var(--ice);letter-spacing:.12em;font-size:12px}
-#overlay #modal:not(.main-menu-modal) :is(button,.choice,.setting-row,.world-holo-readouts>div,.codex-entry,.credits-card,.companion-codex-card,.void-weapon-codex-card,.companion-inventory-card,.void-weapon-card,.build-panel,.core-upgrade-card,.void-ten-pull-card,.orb-render-stage),
+/* The demo button uses its background for a frame from the video. */
+#overlay #modal:not(.main-menu-modal) :is(button:not(:where(.guide-play)),.choice,.setting-row,.world-holo-readouts>div,.codex-entry,.credits-card,.companion-codex-card,.void-weapon-codex-card,.companion-inventory-card,.void-weapon-card,.build-panel,.core-upgrade-card,.void-ten-pull-card,.orb-render-stage),
 #pauseBtn,.screen :is(#combatStatsToggle,#combatStatsPanel,#particlePanel,#roomHud,#tutorialTip,.toast),#coreGlobalTooltip,#perkGlobalTooltip,.global-back-button{
  border-radius:0!important;
  background:var(--flight-panel)!important;
@@ -113,7 +114,7 @@
  letter-spacing:.035em;
  transition:none!important;
 }
-#overlay #modal:not(.main-menu-modal) :is(button,.choice):not(:disabled):is(:hover,:focus-visible),#pauseBtn:hover,.global-back-button:hover{
+#overlay #modal:not(.main-menu-modal) :is(button:not(:where(.guide-play)),.choice):not(:disabled):is(:hover,:focus-visible),#pauseBtn:hover,.global-back-button:hover{
  color:#fff!important;
  background:#1c415b!important;
  border-color:var(--ice)!important;
