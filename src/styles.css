@@ -2787,7 +2787,7 @@ button.global-back-button { transition: opacity .18s ease; }
  letter-spacing:.065em!important;
 }
 #overlay #modal .eyebrow{color:var(--ice);letter-spacing:.12em;font-size:12px}
-/* The demo button uses its background for a frame from the video. */
+/* Keep menu chrome off the full-bleed demo controls. */
 #overlay #modal:not(.main-menu-modal) :is(button:not(:where(.guide-play)),.choice,.setting-row,.world-holo-readouts>div,.codex-entry,.credits-card,.companion-codex-card,.void-weapon-codex-card,.companion-inventory-card,.void-weapon-card,.build-panel,.core-upgrade-card,.void-ten-pull-card,.orb-render-stage),
 #pauseBtn,.screen :is(#combatStatsToggle,#combatStatsPanel,#particlePanel,#roomHud,#tutorialTip,.toast),#coreGlobalTooltip,#perkGlobalTooltip,.global-back-button{
  border-radius:0!important;
@@ -4613,11 +4613,12 @@ button.global-back-button { transition: opacity .18s ease; }
 #modal .core-guide button[aria-pressed=true]{
  box-shadow:inset 0 -3px var(--tint);
 }
-#modal .core-guide :is(button,summary,video,a):focus-visible{outline:2px solid white;outline-offset:2px}
+#modal .core-guide :is(button,summary,a):focus-visible{outline:2px solid white;outline-offset:2px}
 .core-guide .guide-roster{grid-template-columns:repeat(8,minmax(0,1fr))}
 #modal .core-guide .guide-roster button{flex-direction:column;gap:4px;font-size:12px;padding:6px 1px 9px}
-#modal .core-guide canvas{
- display:block;position:static;transform:none;aspect-ratio:1;object-fit:contain;
+#modal .core-guide .guide-portrait{
+ display:block;aspect-ratio:1;background-repeat:no-repeat;
+ background-image:url('../assets/codex/roster.webp');background-size:800% 100%;
  width:44px!important;height:auto!important;margin:0 auto;pointer-events:none;
 }
 .guide-heading{
@@ -4632,7 +4633,8 @@ button.global-back-button { transition: opacity .18s ease; }
 .guide-stats{display:grid;grid-template-columns:auto auto;gap:5px 16px;color:#9db3ce;font:13px/1.35 var(--font-ui)}
 .guide-stats span{display:flex;gap:6px;justify-content:space-between;white-space:nowrap}
 .guide-body{margin-top:14px}
-.core-guide .guide-clips,.core-guide .guide-forms{grid-template-columns:repeat(5,minmax(0,1fr))}
+.core-guide .guide-clips{grid-template-columns:repeat(6,minmax(0,1fr))}
+.core-guide .guide-forms{grid-template-columns:repeat(5,minmax(0,1fr))}
 #modal .core-guide .pixel-icon{--icon-size:24px}
 .core-guide .guide-film{
  grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);align-items:start;gap:clamp(14px,2cqw,24px);margin-top:14px;
@@ -4641,15 +4643,17 @@ button.global-back-button { transition: opacity .18s ease; }
  aspect-ratio:16/9;display:grid;place-items:center;min-width:0;width:100%;overflow:hidden;
  border-radius:6px;outline:1px solid var(--line);background:#030814;position:relative;
 }
-.guide-screen a{color:var(--tint)}
-.guide-screen video,#overlay #modal .core-guide .guide-play{
- position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;padding:0;
+#overlay #modal .guide-screen .guide-play{
+ display:flex;align-items:end;justify-content:start;position:absolute;inset:0;
+ width:100%;height:100%;background:#030814;border:0;cursor:pointer;padding:0;outline-offset:-3px;
 }
-#overlay #modal .core-guide .guide-play{
- align-items:end;justify-content:start;outline-offset:-3px;
- background-image:url('../assets/codex/posters.webp');background-size:500% 800%;background-repeat:no-repeat;
+#modal .guide-screen .guide-play img{
+ display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;
 }
+#modal .guide-screen .guide-play:focus-visible{outline:2px solid white}
+#modal .void-weapon-codex-card .guide-screen{--tint:var(--weapon-accent);margin:12px 0;outline-color:#314762}
 #modal .guide-play span{
+ position:relative;z-index:1;
  display:block;margin:12px;padding:9px 13px;border-radius:4px;background:#071325ec;
  box-shadow:0 2px 9px #0008;border:1px solid var(--tint);color:white;font:13px var(--display);
 }
@@ -4657,7 +4661,7 @@ button.global-back-button { transition: opacity .18s ease; }
 .guide-tip{margin-top:14px;padding:9px 12px;border-left:2px solid var(--tint);background:#102037}
 #overlay #modal .guide-body>h3{margin:19px 0 10px}
 .core-guide .guide-forms{text-align:center;background:linear-gradient(180deg,#0d1f36,#091225);padding:10px 4px;border:1px solid var(--line);border-radius:6px}
-#modal .core-guide .guide-forms canvas{width:min(100%,116px)!important}
+#modal .core-guide .guide-forms .guide-portrait{background-size:500% 100%;width:min(100%,116px)!important}
 .core-guide .guide-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 .core-guide :is(.guide-pair,.guide-trio){margin-top:10px}
 .core-guide article,.core-guide summary{
@@ -4675,20 +4679,27 @@ button.global-back-button { transition: opacity .18s ease; }
  .core-guide .guide-trio{grid-template-columns:1fr}
  .core-guide .guide-film{grid-template-columns:1fr 1fr}
 }
+@container guide (max-width:760px){
+ #modal .core-guide .guide-clips button{flex-direction:column;font-size:11px;gap:4px}
+}
 @container guide (max-width:650px){
  .core-guide .guide-roster{grid-template-columns:repeat(4,minmax(0,1fr))}
  .core-guide .guide-film,.core-guide .guide-pair{grid-template-columns:minmax(0,1fr)}
  .core-guide :is(.guide-roster,.guide-pages,.guide-forms,.guide-clips){gap:4px}
  #modal .core-guide .guide-roster button{padding:5px 1px 6px;gap:2px}
- #modal .core-guide .guide-roster canvas{width:32px!important}
+ #modal .core-guide .guide-roster .guide-portrait{width:32px!important}
  #modal .core-guide button{font-size:12px;gap:3px;padding:4px 1px}
- #modal .guide-clips button{flex-direction:column;font-size:11px}
  #overlay #modal .core-guide h2{font-size:18px!important}
  #overlay #modal .core-guide p{font-size:15px!important}
  .guide-stats{font-size:12px;gap:3px 9px}
  .guide-heading{margin:0;padding:10px 0}
  .guide-body,.core-guide .guide-film{margin-top:9px}
  #modal .core-guide small{font-size:11px}
+}
+@container guide (max-width:480px){
+ .core-guide .guide-clips{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #modal .core-guide .guide-clips button{flex-direction:row;font-size:11px;line-height:1.15}
+ #modal .guide-clips .pixel-icon{--icon-size:20px}
 }
 @container guide (max-width:380px){
  .guide-heading{grid-template-columns:1fr}
@@ -4699,7 +4710,7 @@ button.global-back-button { transition: opacity .18s ease; }
 @container arena (max-height:500px) and (orientation:landscape){
  #overlay #modal.unified-codex-modal>.unified-codex-tabs{padding-block:5px!important}
  #modal .core-guide .guide-roster button{flex-direction:row;flex-wrap:wrap;font-size:10px}
- #modal .core-guide .guide-roster canvas{width:28px!important;margin:0}
+ #modal .core-guide .guide-roster .guide-portrait{width:28px!important;margin:0}
  .guide-heading{padding-block:6px}
  .guide-body,.core-guide .guide-film{margin-top:8px}
  .core-guide .guide-film{grid-template-columns:1fr 1fr}

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.7 — 2026-12-31 — Faster Core Codex and weapon demos
+
+- Opening Cores and browsing evolutions now uses still portraits so the game can skip building full animations for every ship.
+- Play any of 40 ability GIFs on demand. Stop or replay a demo, or switch tabs to close it.
+- Choose Void Weapon in a core’s ability list to see its signature in action. Open Codex → Weapons for Rank 0 demos of all 33 weapons as you discover them.
+
 ## v0.8.6 — 2026-12-31 — Core Codex
 
 - Open Codex → Cores to study any of the eight cores before unlocking it. Switch cores to compare the same ability.

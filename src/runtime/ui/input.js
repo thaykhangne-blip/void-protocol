@@ -242,6 +242,7 @@ function setupInputHandlers(){
       dismissTooltips();
       return;
     }
+    if(state==='voidweapon-codex')mountWeaponDemos(modal);
     heading.id='menuHeading';
     modal.setAttribute('aria-labelledby',heading.id);
     const page=modal.className+'|'+heading.textContent;

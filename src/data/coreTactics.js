@@ -2,6 +2,7 @@
 // evolution paths, perk thresholds and stats come from the regular game data.
 export const coreTactics={
   ember:{
+    weapon:'Follow the small homing fireball beside each heavy shot. Keep firing into the same group so the next volley hits burning targets.',
     style:'Skirt the edge of a pack to keep several targets burning.',
     basic:'Fire shots',passive:'Burning targets',
     normal:'Set a target alight, then switch targets while the burn keeps ticking.',
@@ -15,6 +16,7 @@ export const coreTactics={
     growth:'+1 ATK · +8 Max HP · +2 DEF'
   },
   frost:{
+    weapon:'Use E against a tight formation. Once a ship freezes, another arrow triggers Glacial Shatter and chills nearby ships.',
     style:'Freeze a group, then spend the critical damage bonus on its toughest member.',
     basic:'Ice arrows',passive:'Frozen targets',
     normal:'Keep hitting the same ship. The fifth Chill stack freezes it, giving you a moment to reposition.',
@@ -28,6 +30,7 @@ export const coreTactics={
     growth:'+0.8 ATK · +10 Max HP · +2 DEF'
   },
   flash:{
+    weapon:'Keep shooting while enemies are close together. The sixth attack sends an extra surge down the chain. Watch the counter reset.',
     style:'Use mobility to line up chain hits, then call down lightning while enemies are vulnerable.',
     basic:'Chain lightning',passive:'Chain vulnerability',
     normal:'Aim at the edge of a cluster so the bolt has two nearby targets to jump to.',
@@ -41,6 +44,7 @@ export const coreTactics={
     growth:'+0.9 ATK · +7 Max HP'
   },
   nature:{
+    weapon:'Summon both drones early. After five seconds, watch each one send out a homing seed. A third drone adds splash damage when the seeds hit.',
     style:'Bind targets for your drones and keep the support drone alive to sustain the formation.',
     basic:'Binding vines',passive:'Living drones',
     normal:'Pin a fast ship, then move out of its line of fire. Bound targets can still shoot.',
@@ -54,6 +58,7 @@ export const coreTactics={
     growth:'Drone capacity grows at levels 5 and 10.'
   },
   elemental:{
+    weapon:'Keep three different marks on the same target. A hit then detonates them and spreads marks to ships within 82 pixels.',
     style:'Keep striking one target to combine different marks, then spread reactions to the pack.',
     basic:'Elemental cubes',passive:'Elemental marks',
     normal:'The cube color signals its element. Keep firing before existing marks expire to collect different colors.',
@@ -67,6 +72,7 @@ export const coreTactics={
     growth:'+5.5% ATK · +8 Max HP'
   },
   vengeance:{
+    weapon:'Cast E at full HP. The shield costs health, but Blood Dividend holds the pre-cast damage bonus for six seconds.',
     style:'Trade hull for a shield, then use the missing HP to fight through a dangerous wave.',
     basic:'Crimson blades',passive:'Defiance',
     normal:'Line enemies up to pierce several with one blade. The homing follow-up helps keep Bleed on moving targets.',
@@ -80,6 +86,7 @@ export const coreTactics={
     growth:'+1 ATK · +7 Max HP'
   },
   remielle:{
+    weapon:'Focus fire until the fourth Lumine stack. Watch the feathers fly from that target to nearby enemies. Save Q for when Light Crystals are still on the field.',
     style:'Finish weaker ships to make crystals, then spend stored Void Bursts on the next wave.',
     basic:'Lumine feathers',passive:'Light Crystals',
     normal:'Focus on one ship until four stacks trigger Lumox. Watch the stored Void Burst counter increase.',
@@ -93,6 +100,7 @@ export const coreTactics={
     growth:'+0.8 ATK · +7 Max HP'
   },
   nova:{
+    weapon:'On the fifth attack, watch the nearest ship pull its neighbors inward. Use the damage reduction while the singularity is active, then let it collapse.',
     style:'Stack Rend on priority targets, then pull nearby ships together for a heavier collapse.',
     basic:'Twin beams',passive:'Aether Rend',
     normal:'Position several enemies in line. The beams aim independently and can pierce the entire row.',

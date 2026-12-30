@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.6-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.7-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -24,17 +24,18 @@ Void Protocol is a browser-based action roguelike built around quick combat, dis
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.6. This is an active work in progress, not a finished release.
+> **Current version:** Beta v0.8.7. This is an active work in progress, not a finished release.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
 
-### v0.8.6 — Core Codex
+### v0.8.7 — Core Codex and weapon demos
 
 Open **Codex → Cores** and choose any core, including a locked one. The guide keeps the current ability or page selected when you switch cores.
 
-- **Abilities** has 40 silent gameplay videos. Choose Basic, Passive, E, Q or Dash and press Play. The demonstrations use staged targets and may show upgraded attack speed or guaranteed critical hits to make triggers visible. Each dash clip compares one and three distinct exclusive perks.
+- **Abilities** has 40 on-demand GIFs. Choose Basic, Passive, E, Q or Dash and press Play. Only one GIF runs at a time. Stop it with a second tap or let it play once. The demonstrations use staged targets and may show upgraded attack speed or guaranteed critical hits to make triggers visible. Each dash clip compares one and three distinct exclusive perks.
+- **Void Weapon** shows the signature effect at Rank 0 and how to trigger it. Visit **Codex → Weapons** to play Rank 0 demos for any of the 33 weapons you have discovered. The cards show your own refinement values.
 - **Evolutions** shows the base form and four milestones. Compare both level 10 paths and their level 15 effects before choosing a build.
 - **Upgrades** shows mastery effects, the 11 exclusive perks for each core, the thresholds for upgraded abilities and your shared permanent ranks.
 

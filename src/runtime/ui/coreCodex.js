@@ -1,69 +1,123 @@
-// Column order in the poster sheet. Rows follow core selection order.
-const codexClips=['normal','passive','skill','ultimate','dash'];
-const clipLabels=['Basic','Passive','E','Q','Dash'];
+const codexClips=['normal','passive','skill','ultimate','dash','weapon'];
+const clipLabels=['Basic','Passive','E','Q','Dash','Void Weapon'];
+function coreSignature(id){
+  return voidWeapons.find(weapon=>weapon.signatureCoreId===id);
+}
 
+// Only the selected thumbnail is needed before Play. GIFs never loop.
+// Keep the button mounted for keyboard focus and cancel stale loads on exit.
+let activeCodexDemo=null;
 function stopCodexVideo(){
-  const video=$('coreFilm');
-  if(!video)return;
-  video.pause();
-  video.removeAttribute('src');
-  video.load();
+  activeCodexDemo?.stop();
+}
+
+function codexDemo(file,label,weapon=false){
+  return `<div class="guide-screen">
+    <button type="button" class="guide-play" data-demo="${file}" data-label="${label}" aria-label="Play ${label}">
+      <img src="assets/codex/${file}.webp" alt="" width="320" height="180" loading="lazy" decoding="async">
+      <span>▶ &nbsp;${weapon?'Play R0 demo':'Play demo'}</span>
+    </button>
+  </div>`;
+}
+
+function bindCodexDemo(button){
+  const {demo,label}=button.dataset;
+  const badge=button.querySelector('span');
+  function status(action,text){
+    button.setAttribute('aria-label',action+' '+label);
+    badge.textContent=text;
+  }
+  button.onclick=()=>{
+    const stopping=activeCodexDemo?.button===button;
+    stopCodexVideo();
+    if(stopping)return;
+    const image=document.createElement('img');
+    let timer;
+    function onVisibility(){
+      if(document.hidden)stop();
+    }
+    function stop(failed=false){
+      document.removeEventListener('visibilitychange',onVisibility);
+      clearTimeout(timer);
+      image.onload=image.onerror=null;
+      image.removeAttribute('src');
+      image.remove();
+      activeCodexDemo=null;
+      status(failed?'Retry':'Replay',failed?'↻ Retry demo':'▶ Replay');
+    }
+    document.addEventListener('visibilitychange',onVisibility);
+    activeCodexDemo={button,stop};
+    status('Cancel','× Cancel');
+    image.alt='';
+    image.decoding='async';
+    image.onload=()=>{
+      status('Stop','■ Stop');
+      // Single-pass clips last at most 6.5 s. Release decoded frames even
+      // if the player leaves the Codex open after the animation finishes.
+      timer=setTimeout(stop,6800);
+    };
+    image.onerror=()=>stop(true);
+    button.appendChild(image);
+    image.src='assets/codex/'+demo+'.gif';
+  };
+}
+
+// The registry rebuilds its cards on every filter change. Add the demo
+// only to named, discovered cards after the reusable modal mounts its grid.
+function mountWeaponDemos(modal){
+  const grid=modal.querySelector('.void-weapon-codex-grid');
+  if(!grid||grid.dataset.demos)return;
+  grid.dataset.demos='ready';
+  stopCodexVideo();
+  const cards=grid.querySelectorAll('.is-discovered');
+  if(!cards.length)return;
+  grid.insertAdjacentHTML('beforebegin','<p class="guide-caption">Training demos show Rank 0. Some drills boost attack speed or guarantee critical hits.</p>');
+  const byName=new Map(voidWeapons.map(w=>[w.name,w]));
+  for(const card of cards){
+    const weapon=byName.get(card.querySelector('h3').textContent);
+    if(!weapon)continue;
+    const footer=card.querySelector('.void-weapon-codex-footer');
+    footer.insertAdjacentHTML('beforebegin',codexDemo(weapon.id,weapon.name+' · R0',true));
+    bindCodexDemo(card.querySelector('[data-demo]'));
+  }
 }
 
 function coreLesson(id,key){
   const guide=coreDetails[id],tips=coreTactics[id],form=dashForms[id].tiers[0];
+  if(key==='weapon'){
+    const weapon=getVoidWeapon(coreSignature(id).id,0);
+    return {name:weapon.name,effect:weapon.passive.description,tip:tips.weapon,file:weapon.id};
+  }
   const titles={normal:tips.basic,passive:tips.passive,skill:skillNames[id],ultimate:ultimateNames[id],dash:form.name};
   const effect=key==='dash'?
     `Dash in your current or last direction. At ${form.at} exclusive perk, ${form.base[0].toLowerCase()+form.base.slice(1)} At ${form.enhance} different perks, ${form.boost[0].toLowerCase()+form.boost.slice(1)}`:
     guide[key].replace(/^.*? — /,'').replace(/^E · /,'');
-  return {name:titles[key],effect,tip:key==='passive'?tips.trigger:tips[key]};
+  return {name:titles[key],effect,tip:key==='passive'?tips.trigger:tips[key],file:id+'-'+key};
 }
 
 function codexFilm(c,key){
   const column=codexClips.indexOf(key);
-  const {name,effect,tip}=coreLesson(c.id,key);
-  const x=column*100/(codexClips.length-1),y=cores.indexOf(c)*100/(cores.length-1);
-  const label=c.name+' · '+name;
-  // Keep the movie out of the DOM until Play. Switching cores only changes
-  // the background position of a single, shared sheet of still frames.
+  const {name,effect,tip,file}=coreLesson(c.id,key);
+  const header=['Basic attack','Passive','Core skill · E','Ultimate · Q · 100 Energy','Dash · Space','Signature Void Weapon · R0'][column];
   return `<div class="guide-film">
-    <div class="guide-media"><div class="guide-screen">
-      <button type="button" class="guide-play" aria-label="Play ${label}" style="background-position:${x}% ${y}%">
-        <span>▶ &nbsp; Play demo</span>
-      </button>
-    </div><div class="guide-caption">Training demo · Some drills boost attack speed or guarantee critical hits.</div></div>
+    <div class="guide-media">${codexDemo(file,c.name+' · '+name,key==='weapon')}
+      <div class="guide-caption">Training demo · Some drills boost attack speed or guarantee critical hits.</div>
+      ${key==='weapon'?'<div class="guide-tip">Equip on '+c.name+' to activate this passive. Other cores receive only the base stats.</div>':''}
+    </div>
     <div class="guide-copy" aria-live="polite">
-      <small>${['Basic attack','Passive','Core skill · E','Ultimate · Q · 100 Energy','Dash · Space'][column]}</small>
+      <small>${header}</small>
       <h3>${name}</h3><p id="guideEffect">${effect}</p>
       <div class="guide-tip"><small>In combat</small><p id="guideTip">${tip}</p></div>
     </div>
   </div>`;
 }
 
-function playCodexFilm(screen,c,key){
-  const video=document.createElement('video');
-  const url='assets/codex/'+c.id+'-'+key+'.mp4';
-  video.id='coreFilm';
-  video.controls=video.playsInline=video.muted=true;
-  video.loop=!reducedMotion.matches;
-  video.setAttribute('aria-label',c.name+' · '+coreLesson(c.id,key).name);
-  video.setAttribute('aria-describedby','guideEffect guideTip');
-  video.onerror=()=>{
-    if(!video.isConnected||!video.hasAttribute('src'))return;
-    screen.innerHTML=`<a href="${url}">Open the demo video ↗</a>`;
-    screen.firstChild.focus({preventScroll:true});
-  };
-  screen.replaceChildren(video);
-  video.src=url;
-  video.focus({preventScroll:true});
-  // Browsers in low-power mode may require a second tap on native controls.
-  video.play().catch(()=>{});
-}
-
+// These stills are cropped from the same first poses as the in-game portraits.
+// paintEvolution would generate a whole animation strip per uncached form.
 function codexEvolution(id){
   const spec=ascensions[id],tips=coreTactics[id];
   const portraits=['Base','Lv 5','Lv 10','Lv 15','Lv 20'].map((label,tier)=>
-    `<div><canvas width="152" height="152" data-form="${tier}" aria-label="${label} form"></canvas><small>${label}</small></div>`).join('');
+    `<div><span class="guide-portrait" data-form="${tier}" aria-hidden="true" style="background-image:url('assets/codex/${id}-forms.webp');background-position:${tier*25}% 0"></span><small>${label}</small></div>`).join('');
   const step=(label,[title,detail])=>`<article><small>${label}</small><h3>${title}</h3><p>${detail}</p></article>`;
   const paths=spec.paths.map(([name,first,next],i)=>`<article>
     <small>Lv 10 · Path ${i+1}</small><h3>${name}</h3><p>${first}</p>
@@ -105,9 +159,9 @@ function showCoreCodex(){
   modal.className='modal core-codex-modal';
   let selected=cores[0],page='Abilities',key='normal';
   modal.innerHTML=`<div class="core-guide">
-    <div class="guide-roster" role="group" aria-label="Choose a core">${cores.map(c=>
+    <div class="guide-roster" role="group" aria-label="Choose a core">${cores.map((c,i)=>
       `<button type="button" data-guide-core="${c.id}" style="--tint:${c.color}">
-        <canvas width="96" height="96" aria-hidden="true"></canvas>${c.name.replace(/ CORE$/,'')}</button>`).join('')}</div>
+        <span class="guide-portrait" aria-hidden="true" style="background-position:${i*100/(cores.length-1)}% 0"></span>${c.name.replace(/ CORE$/,'')}</button>`).join('')}</div>
     <div class="guide-heading"></div>
     <div class="guide-pages" role="group" aria-label="Core guide">${['Abilities','Evolutions','Upgrades'].map(label=>
       `<button type="button" data-guide-page="${label}">${label}</button>`).join('')}</div>
@@ -120,7 +174,12 @@ function showCoreCodex(){
     for(const b of body.querySelectorAll('[data-guide-clip]'))b.setAttribute('aria-pressed',b.dataset.guideClip===key);
     const panel=body.querySelector('.guide-lesson');
     panel.innerHTML=codexFilm(selected,key);
-    panel.querySelector('.guide-play').onclick=()=>playCodexFilm(panel.querySelector('.guide-screen'),selected,key);
+    bindCodexDemo(panel.querySelector('.guide-play'));
+  }
+  function clipIcon(id,clip,i){
+    if(clip==='weapon')return itemIcon(coreSignature(id));
+    if(clip==='dash')return icon('speed','➤');
+    return abilityIcon(id,i,coreIconInfo[id].a[i][0]);
   }
   function renderPage(){
     stopCodexVideo();
@@ -128,13 +187,12 @@ function showCoreCodex(){
     const {id}=selected;
     if(page==='Abilities'){
       body.innerHTML=`<div class="guide-clips" role="group" aria-label="Choose an ability">${codexClips.map((clip,i)=>
-        `<button type="button" data-guide-clip="${clip}">${i===4?icon('speed','➤'):abilityIcon(id,i,coreIconInfo[id].a[i][0])}${clipLabels[i]}</button>`).join('')}</div>
+        `<button type="button" data-guide-clip="${clip}">${clipIcon(id,clip,i)}${clipLabels[i]}</button>`).join('')}</div>
         <div class="guide-lesson"></div>`;
       for(const b of body.querySelectorAll('[data-guide-clip]'))b.onclick=()=>{stopCodexVideo();key=b.dataset.guideClip;renderFilm();};
       renderFilm();
     }else if(page==='Evolutions'){
       body.innerHTML=codexEvolution(id);
-      for(const canvas of body.querySelectorAll('[data-form]'))paintEvolution(canvas,coreMedia,id,Number(canvas.dataset.form),0,true);
     }else body.innerHTML=codexUpgrades(id);
   }
   function select(c){
@@ -149,10 +207,7 @@ function showCoreCodex(){
         <span>Speed <b>×${c.speed.toFixed(2)}</b></span></div>`;
     renderPage();
   }
-  roster.forEach((b,i)=>{
-    paintEvolution(b.querySelector('canvas'),coreMedia,cores[i].id,0,0,true);
-    b.onclick=()=>select(cores[i]);
-  });
+  roster.forEach((b,i)=>{b.onclick=()=>select(cores[i]);});
   for(const b of pages)b.onclick=()=>{page=b.dataset.guidePage;renderPage();};
   select(selected);
 }
