@@ -23,7 +23,7 @@ export const coreIconInfo={
   frost:{
     a:[
       ['❄','NORMAL ATTACK','Ice bolts apply chill. At 5 stacks, enemies freeze briefly.'],
-      ['✧','PASSIVE','Each frozen enemy adds 12 percentage points to your critical damage.'],
+      ['✧','PASSIVE','Each frozen enemy adds 12% to your critical damage.'],
       ['E','CORE SKILL','CRYSTAL ASCENDANCY · For 12 seconds, fire 65% faster. Empowered arrows shatter on impact and always crit.'],
       ['Q','ULTIMATE','Snowstorm damages all targets once per second for 8s. Orbiting icicles freeze for 8s. The final blast deals 50% more damage to frozen or marked targets.']
     ],
@@ -139,7 +139,7 @@ export const coreDetails={
     element:'FROST',
     accent:'#8cecff',
     base:'ATK ×0.80 · Move Speed ×1.00 · ATK Speed ×1.00 · Max HP 82 · DEF 18 · Crit Chance 28% · 1 Ice Bolt',
-    passive:"FROST PASSIVE — Each frozen enemy adds 12 percentage points to critical damage.",
+    passive:"FROST PASSIVE — Each frozen enemy adds 12% to critical damage.",
     normal:'Ice bolts apply chill. At 5 stacks, enemies freeze briefly.',
     skill:'E · CRYSTAL ASCENDANCY — Fire 65% faster for 12s. Empowered arrows shatter on impact and a frost field chills nearby enemies.',
     ultimate:'Q · SNOWSTORM — At 100 energy, Snowstorm damages all targets every second for 8s, then blasts and freezes survivors. Bosses and the Singularity take an extra opening hit.',
