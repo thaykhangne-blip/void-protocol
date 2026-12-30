@@ -18,65 +18,8 @@ function showCoreDetails(id){
   const statMarkup=statRows.map(([k,v])=>`<div class="core-stat"><span>${k}</span><b>${v}</b></div>`).join('');
   const abilities=[{key:'⚔',name:'NORMAL ATTACK',desc:data.normal},{key:'✦',name:'PASSIVE',desc:data.passive},{key:'E',name:'CORE SKILL',desc:data.skill},{key:'Q',name:'ULTIMATE',desc:data.ultimate}];
   const abilityMarkup=abilities.map((a,i)=>`<div class="core-ability-icon" tabindex="0" data-tip-title="${a.name.replace(/"/g,'&quot;')}" data-tip-desc="${a.desc.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" aria-label="${a.name}: ${a.desc.replace(/"/g,'&quot;')}"><span>${abilityIcon(id,i,a.key)}</span><small>${a.name}</small></div>`).join('');
-  const evoGrowth={
-    ember:'Core growth: +10% attack damage, +8 Max HP (heal 8), +2 DEF.',
-    frost:'Core growth: +8% attack damage, +10 Max HP (heal 10), +3 DEF.',
-    nova:'Core growth: +8% attack damage, +6 Max HP (heal 6).',
-    remielle:'Core growth: +8% attack damage, +7 Max HP (heal 7).',
-    nature:'Core growth: +8% attack damage, +6 Max HP (heal 6), +4% drone efficacy.',
-    'elemental':'Core growth: +10% attack damage, +8 Max HP (heal 8).',
-    vengeance:'Core growth: +10% attack damage, +8 Max HP (heal 8).'
-  }[id];
-  const evoNames={
-    ember:[
-      ['♨','Cinderheart','Burn damage +30% from all sources, including Ring of Fire.'],
-      ['✹','Ashfall','Burning enemies explode on defeat, damaging and igniting nearby enemies.'],
-      ['✦','Phoenix Furnace','Defeating a burning enemy restores 3 HP.'],
-      ['☀','Inferno Crown','Deal 20% more damage to burning enemies.']
-    ],
-    frost:[
-      ['❄','Permafrost','Ice hits slow enemies for 50% longer.'],
-      ['⬡','Glacial Bastion','Your emergency ward freezes enemies within 120 px for 2s.'],
-      ['✧','Shatterglass','Deal 15% more damage to slowed enemies.'],
-      ['❅','Absolute Zero','Chill/slow duration is set to 3.2 seconds.']
-    ],
-    nova:[
-      ['◉','Event Horizon','Stasis lasts 0.6s longer.'],
-      ['✦','Singularity Amplifier','Collapse damage rises 12% per capture, up to 60%.'],
-      ['◈','Gravitational Resonance','Field pulses slow enemies by 20% for 1.2s.'],
-      ['◉','Black Sun Aftershock','Black Sun releases an aftershock for 35% of its collapse damage.']
-    ],
-    remielle:[
-      ['❀','Prismatic Snare','Lumox burst damage increased by 20%.'],
-      ['✧','Prism Flight','Daybreak Waltz lasts 1.5 seconds longer, allowing more autonomous light strikes.'],
-      ['◌','Prismatic','Enemies carrying Lumine Buildup take 15% more damage from all your attacks.'],
-      ['✦','Luminous Armory','Store a fourth Void Burst and gain +25% Lumox damage.']
-    ],
-    nature:[
-      ['❧','Root Network','Vine binds last 0.5 seconds longer per rank.'],
-      ['❧','Symbiosis','Support drones heal more and provide a stronger attack buff.'],
-      ['❧','Predator Bloom','DPS drones deal more damage and attack faster.'],
-      ['✦','Worldtree Protocol','Verdant Overdrive lasts longer and improves drone output.']
-    ],
-    flash:[
-      ['ϟ','Storm Circuit','Lightning chains jump to two additional enemies and deal 15% more chain damage.'],
-      ['⚡','Static Overload','Stunned enemies take 20% more damage from all sources.'],
-      ['✦','Capacitor Cascade','Critical normal attacks increase chain damage and add one chain jump.'],
-      ['☼','Thunder God','Thunderfield strikes 30% faster and deals 20% more damage.']
-    ],
-    'elemental':[
-      ['◈','Spectrum Calibration','Elemental attacks deal 10% more damage.'],
-      ['✺','Chromatic Tempest','Elemental Convergence cooldown reduced by 2 seconds.'],
-      ['✦','Convergence','Elemental damage increased by another 12%.'],
-      ['◈','Fourfold Cataclysm','Prismatic Cataclysm’s initial burst deals 25% more damage.']
-    ],
-    'vengeance':[
-      ['⟡','Crimson Momentum','Dashing through bleeding enemies slashes them and grants Blood Shield.'],
-      ['♥','Blood Frenzy','Bleed ticks twice as fast below half HP.'],
-      ['☠','Ruthless Pursuit','Blades always crit bleeding enemies below 30% HP.'],
-      ['✦','Last Rites','Each rank adds 0.05% damage reduction per 1% HP missing and 20% more starting shield for Sanguine Rampage.']
-    ]
-  }[id];
+  const evoGrowth='Milestone growth includes +1.2 ATK and +8 Max HP.';
+  const evoNames=coreIconInfo[id].e;
   const evoMarkup=evoNames.map((e,i)=>{
     const detail=`${e[2]} ${evoGrowth}`;
     return `<div class="core-evo-icon" tabindex="0" data-tip-title="LV ${[5,10,15,20][i]} · ${e[1]}" data-tip-desc="${detail.replace(/&/g,'&amp;').replace(/"/g,'&quot;') }" aria-label="Level ${[5,10,15,20][i]} ${e[1]}: ${detail}"><span>${evolutionIcon(id,i,e[0])}</span><small>LV ${[5,10,15,20][i]}</small></div>`

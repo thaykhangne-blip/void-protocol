@@ -66,6 +66,7 @@ function updateEnemyFleet(dt){
         applyDamage(e,(e.lightCrystalWaveDotDps||0)*.5,'#ffb9e9',false,'CRYSTAL WAVE DOT');
       }
     }
+    if(e.elementalEffects)updateElementalEffects(e,dt);
     if(e.bleedDuration>0)tickBladeBleed(e,dt);
     if(e.burn>0)tickEnemyBurn(e,dt);
     if(e.vineBound>0)e.vineBound=Math.max(0,e.vineBound-dt);

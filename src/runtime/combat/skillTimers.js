@@ -1,6 +1,7 @@
 function updateCoreSkill(dt){
   if(!player||!core)return;
   tickPerkTimers(player,dt);
+  tickAscendedFields(dt);
   clampVengeanceShields();
   player.frostEmergencyCooldown=Math.max(0,(player.frostEmergencyCooldown||0)-dt);
   player.frostEmergencyTimer=Math.max(0,(player.frostEmergencyTimer||0)-dt);
@@ -116,6 +117,10 @@ function updateCoreSkill(dt){
       }
     }
     if(player.frostStormTimer<=0){
+      if(player.ascension>=5)liveTargets(player,Infinity,t=>{
+        if(player.ascension>=20)t.frozen=Math.max(t.frozen||0,2.5);
+        if(t.fracture>0)fractureHit(t,0,true);
+      });
       const finisher=player.damage*(2.2+(player.ultLevel||0)*.35)*(player.frostStormPower||1);
       let hitCount=0;
       for(const e of enemies){

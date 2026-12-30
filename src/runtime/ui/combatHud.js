@@ -310,7 +310,7 @@ function updateUI(){
 }
 
 function currentShieldHp(){
-  return Math.max(0,player.skillShieldHp||0)+Math.max(0,player.companionShieldHp||0)+
+  return Math.max(0,player.keystone||0)+Math.max(0,player.skillShieldHp||0)+Math.max(0,player.companionShieldHp||0)+
   Math.max(0,player.companionBarrierHp||0)+
   (core?.id==='frost' && player.frostEmergencyTimer>0 ? Math.max(0,player.frostEmergencyShield||0) : 0)+(core?.id==='vengeance' ?
   Math.max(0,player.vengeanceShieldHp||0)+Math.max(0,player.vengeanceHealingShield||0) : 0);
@@ -395,17 +395,25 @@ function setAbilityMeter(button,action,available,fraction){
 function renderUltimateMeter(){
   // Drone hits and the cast sequence can change availability between vitals updates.
   const casting=!!ultimateCinematic, active=blackSunActive();
+  const recast=!casting&&recastField(true);
+  hud.ultimateHud.classList.toggle('can-recast',!!recast);
   const ready=setAbilityMeter(hud.ultimateHud,'ultimate',energy>=100&&!casting&&!active,energy/100);
   const status=casting?'CASTING':active?'ACTIVE':ready?'READY':Math.floor(energy)+'%';
-  setHudText(hud.ultimatePct,status);
+  setHudText(hud.ultimatePct,recast||status);
+  if(recast){setHudTitle(hud.ultimateHud,'Q · '+recast+' EARLY');return;}
   setHudTitle(hud.ultimateHud,`${ultimateNames[core?.id]||'Ultimate'} · ${Math.floor(energy)}/100 energy · Q to cast · consumes all energy${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);
 }
 
 function renderAbilities(){
-  if(core&&skillIconCore!==core.id){
-    skillIconCore=core.id;
-    hud.skillHud.querySelector('b').innerHTML=abilityIcon(core.id,2,'')+'<kbd>E</kbd>';
-    hud.ultimateHud.querySelector('b').innerHTML=abilityIcon(core.id,3,'')+'<kbd>Q</kbd>';
+  const eTier=player.ascension>=15?3:player.ascension>=5?1:0;
+  const qTier=player.ascension>=20?4:0;
+  const artKey=core?.id+'-'+eTier+'-'+qTier;
+  if(core&&skillIconCore!==artKey){
+    skillIconCore=artKey;
+    hud.skillHud.classList.toggle('evolved',!!eTier);
+    hud.ultimateHud.classList.toggle('evolved',!!qTier);
+    hud.skillHud.querySelector('b').innerHTML=(eTier?evolutionIcon(core.id,eTier-1,'✦'):abilityIcon(core.id,2,''))+'<kbd>E</kbd>';
+    hud.ultimateHud.querySelector('b').innerHTML=(qTier?evolutionIcon(core.id,3,'✦'):abilityIcon(core.id,3,''))+'<kbd>Q</kbd>';
     hud.ultimateHud.style.setProperty('--core-color',core.color||'#b28cff');
   }
   renderUltimateMeter();
@@ -416,21 +424,23 @@ function renderAbilities(){
   setHudText(hud.dashStatus,!trainingAction('dash')?'—':(cap>1?pips+' ':'')+(dashReady&&charges>=cap?'READY':cooldown||'WAIT'));
   setHudTitle(hud.dashHud,`Dash through hostile shots to clear them and gain 4 Energy once per dash · SPACE · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
 
+  const recast=recastField(false);
+  hud.skillHud.classList.toggle('can-recast',!!recast);
   if(core?.id==='nature'){
     const count=player.natureDroneCharges||0,max=Math.min(2,player.natureDroneCap||2);
     const timer=Math.max(0,player.natureDroneChargeTimer||0);
-    const time=Math.max(.1,timer/(player.natureSeedling?1.2:1)).toFixed(1)+'s';
+    const time=Math.max(.1,timer*(player.voidWeaponPassive&&player.voidWeaponRefinementLevel>=2?.96:1)/(player.natureSeedling?1.2:1)).toFixed(1)+'s';
     const pips='◆'.repeat(count)+'◇'.repeat(Math.max(0,max-count));
     setAbilityMeter(hud.skillHud,'skill',count>0,count>=max?1:1-timer/12);
     setHudText(hud.skillStatus,pips+' '+(count<max?time:'READY'));
     setHudTitle(hud.skillHud,`Symbiotic Deployment · E · ${count}/${max} charges · ${count<max?time+' until next charge':'Fully charged'} · ${natureDrones.filter(d=>d.hp>0).length}/${player.natureDroneCap||2} drones`);
   }else{
     const cd=Math.max(0,player.skillCooldown||0);
-    const duration=core?.id==='vengeance'?16*cooldownFactor():coreSkillCooldown();
+    const duration=core?.id==='vengeance'?16*cooldownFactor()*(player.voidWeaponPassive&&player.voidWeaponRefinementLevel>=2?.96:1):coreSkillCooldown();
     const ready=setAbilityMeter(hud.skillHud,'skill',cd<=0,1-cd/duration);
     const status=!trainingAction('skill')?'—':ready?'READY':Math.max(.1,cd).toFixed(1)+'s';
-    setHudText(hud.skillStatus,status);
-    setHudTitle(hud.skillHud,`${skillNames[core?.id]||'Core skill'} · E · ${cd>0?status+' cooldown':'Ready'} · Rank ${player.skillLevel||0}`);
+    setHudText(hud.skillStatus,recast||status);
+    setHudTitle(hud.skillHud,recast?'E · LAUNCH EARLY':`${skillNames[core?.id]||'Core skill'} · E · ${cd>0?status+' cooldown':'Ready'} · Rank ${player.skillLevel||0}`);
   }
 }
 

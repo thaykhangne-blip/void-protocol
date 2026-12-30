@@ -13,7 +13,7 @@ function configureVoidWeaponAutoAttack(target){
     player.voidWeaponChargedAttack=true;
     player.voidWeaponChargedTarget=target;
   }else if(effect==='cinder-oath'){
-    fireCinderBarrage(bullets,player,target,rank,CORE_TARGET_RANGE);
+    fireCinderBarrage(bullets,player,heatPriority(target),rank,CORE_TARGET_RANGE);
   }
 }
 
@@ -27,7 +27,7 @@ function shoot(){
   if(!target&&!aim)return null;
   const echoAttackTarget=activeCompanion()?.id==='echo'?target:null;
   player.voidWeaponOnPrimaryAttack=configureVoidWeaponAutoAttack;
-  const nextShootCd=executeAutoAttack({
+  const attack={
     player,
     blackHole,
     enemies,
@@ -58,8 +58,22 @@ function shoot(){
     element,
     energy,
     firePhaseFlowAttack
-  });
+  };
+  const nextShootCd=executeAutoAttack(attack);
   player.voidWeaponOnPrimaryAttack=null;
+  if(target&&player.voidWeaponPassive==='general-omega-spindle'){
+    player.spindleCount=player.spindleTime>0?(player.spindleCount||0)+1:1;
+    player.spindleTime=2;
+    if(player.spindleCount>=6){
+      player.spindleCount=0;
+      const start=bullets.length,beam=player.aetherBeamQueue?.length||0;
+      executeAutoAttack({...attack,addEnergy:()=>{},applyDamage:(t,n,color,crit,tag='')=>
+        applyDamage(t,n,color,crit,'OMEGA ECHO '+tag)});
+      for(let i=start;i<bullets.length;i++)bullets[i].omega=true;
+      for(let i=beam;i<(player.aetherBeamQueue?.length||0);i++)player.aetherBeamQueue[i].omega=true;
+      burst(player.x,player.y,'#b2eaff',8);
+    }
+  }
   if(player?.voidWeaponPassive==='eventide-array'&&player.voidWeaponChargedAttack&&core?.id==='nova'&&!skillFx.some(f=>(f.type==='aetherWell'&&f.weaponEnhanced||f.type==='aetherCollapse'&&f.weaponEnhanced)&&f.life>0)){
     const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));
     const target=player.voidWeaponChargedTarget&&player.voidWeaponChargedTarget.hp>0?player.voidWeaponChargedTarget:enemies.filter(e=>e.hp>0).sort((a,b)=>dist(player,a)-dist(player,b))[0];
@@ -82,6 +96,7 @@ function shoot(){
       tickTimer:.15,
       weaponEnhanced:true
     });
+    gainMass();
     sfx('eventide_open',(x-player.x)/CORE_TARGET_RANGE);
     notify(`EVENTIDE ARRAY · SINGULARITY ${rank}/5`);
     player.voidWeaponChargedAttack=false;
@@ -113,6 +128,7 @@ function shoot(){
     player.voidWeaponChargedAttack=false;
     player.voidWeaponChargedTarget=null;
   }
+  if(nextShootCd!==null&&target&&player.voidWeaponPassive&&player.voidWeaponRefinementLevel>=4)addEnergy(.2);
   if(nextShootCd!==null){
     shootCd=nextShootCd;
     combatVisuals.kick=Math.max(combatVisuals.kick,.78);

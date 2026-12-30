@@ -140,6 +140,11 @@ function start(resumeSavedRun=false){
       }
       enemies=Array.isArray(ws.enemies)?JSON.parse(JSON.stringify(ws.enemies)):[];
       enemies=restoreFleet(enemies,blackHole);
+      if(Array.isArray(ws.fields))skillFx=ws.fields.map(f=>({
+        ...f,target:f.targetIndex===-2?blackHole:enemies[f.targetIndex],
+        capturedEnemies:f.type==='aetherBlackSun'?new Set(f.capturedEnemies||[]):undefined
+      }));
+      if(Array.isArray(ws.crystals))featherTraps=structuredClone(ws.crystals);
       camera.x=Number.isFinite(ws.camera?.x)?ws.camera.x:0;
       camera.y=Number.isFinite(ws.camera?.y)?ws.camera.y:0;
       natureDrones=Array.isArray(ws.natureDrones)?JSON.parse(JSON.stringify(ws.natureDrones)):[];
@@ -171,11 +176,13 @@ function start(resumeSavedRun=false){
       pendingPortalReveal=!!ws.pendingPortalReveal;
       pendingWorldComplete=!!ws.pendingWorldComplete;
     }
-    if(player.routeFork){restoreRouteFork();return;}
+    restoreAscension();
+    if(player.routeFork&&!coreEvolutionQueue.length){restoreRouteFork();return;}
     state='playing';
     hideModal();
     updateUI();
     last=performance.now();
+    if(coreEvolutionQueue.length)showCoreEvolution();
     notify(saved.worldState?'RUN RESTORED · ROOM STATE RECOVERED':'RUN RESTORED · CORE, STATS AND BUILD RECOVERED');
   }
   else showCoreSelection();

@@ -100,7 +100,8 @@ test('score and longest time are independent and only five results are retained'
 });
 
 // Run the same fragment that the build injects, with a small in-memory arena.
-const fragment=runtimeSource('survivalRun');
+const progression=runtimeSource('progression');
+const fragment=progression.slice(progression.indexOf('function restoreAscension'),progression.indexOf('function showCoreEvolution'))+runtimeSource('survivalRun');
 function arena(){
  const noop=()=>{},store=new Map([['void_orb_save_v1','original campaign']]);
  const env={...rules,saveData:{coreCurrency:8,campaignCheckpoint:{room:4}},persist:()=>true,

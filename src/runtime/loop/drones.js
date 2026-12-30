@@ -1,7 +1,7 @@
 function updateAlliedDrones(dt){
   // Nature Core: persistent companion AI. Drones orbit the player, support healing/buffs, and fire visible thorn bolts.
   if(core?.id==='nature'&&player&&state==='playing'){
-    player.natureDroneChargeTimer=Math.max(0,(player.natureDroneChargeTimer||0)-dt*(player.natureSeedling?1.2:1));
+    player.natureDroneChargeTimer=Math.max(0,(player.natureDroneChargeTimer||0)-dt*(player.natureSeedling?1.2:1)/(player.voidWeaponPassive&&player.voidWeaponRefinementLevel>=2?.96:1));
     const natureChargeCap=Math.min(2,player.natureDroneCap||2);
     if(player.natureDroneChargeTimer<=0&&(player.natureDroneCharges||0)<natureChargeCap){
       player.natureDroneCharges=(player.natureDroneCharges||0)+1;
@@ -9,11 +9,16 @@ function updateAlliedDrones(dt){
     }
     natureDrones=natureDrones.filter(d=>d.hp>0);
     player.natureDrones=natureDrones;
+    const guard=player.path==='Guardian',predator=player.path==='Predator';
+    const focus=predator&&player.ascension>=15?enemies.find(t=>t.hp>0&&(t.rooted>0||t.vineBound>0)&&withinCoreRange(player,t)):null;
     natureDrones.forEach((d,i)=>{
+      d.guardTime=Math.max(0,(d.guardTime||0)-dt);
       d.empowerTimer=Math.max(0,(d.empowerTimer||0)-dt);
       d.empowered=(d.empowerTimer||0)>0;
       d.angle=(d.angle||0)+dt*(d.type==='support'?.9:1.3);
-      const tx=player.x+Math.cos(d.angle+i*Math.PI)*42,ty=player.y+Math.sin(d.angle+i*Math.PI)*30;
+      const radius=player.ascension>=20&&player.natureUltBuffTimer>0?106:guard?34:predator?72:42;
+      const angle=player.path?natureDrones[0].angle+2*Math.PI*i/natureDrones.length:d.angle+i*Math.PI;
+      const tx=player.x+Math.cos(angle)*radius,ty=player.y+Math.sin(angle)*radius*.78;
       d.x+=(tx-d.x)*Math.min(1,dt*4);
       d.y+=(ty-d.y)*Math.min(1,dt*4);
       d.attackTimer=(d.attackTimer||0)-dt;
@@ -23,7 +28,7 @@ function updateAlliedDrones(dt){
           if(player.pollenArmor)relicState().pollen=true;
           d.healTimer=Math.max(.25,1.5-(player.natureSupportRateUpgrade||0)*.15-(player.natureUltBuffTimer>0?.45:0));
           energy=Math.min(100,energy+1);
-          const healAmount=(player.natureOverdrive>0?5:3)*(d.empowered?1.25:1)*(player.natureUltBuffTimer>0?(player.natureUltHealMult||1):1);
+          const healAmount=(guard?1.25:1)*(player.natureOverdrive>0?5:3)*(d.empowered?1.25:1)*(player.natureUltBuffTimer>0?(player.natureUltHealMult||1):1);
           const healUnit=(unit,x,y,radius=10)=>{
             const before=unit.hp;
             unit.hp=Math.min(unit.maxHp,unit.hp+healAmount);
@@ -34,6 +39,7 @@ function updateAlliedDrones(dt){
             }
             return restored;
           };
+          excessHealing(healAmount-Math.max(0,player.maxHp-player.hp));
           healUnit(player,player.x,player.y,player.r);
           for(const ally of natureDrones){
             healUnit(ally,ally.x,ally.y,9);
@@ -49,9 +55,9 @@ function updateAlliedDrones(dt){
         const singularityTarget=blackHole&&inRange(blackHole)?blackHole:null;
         const objectiveTargets=[...priorityTargets,...(singularityTarget?[singularityTarget]:[])];
         const regularTargets=enemies.filter(e=>inRange(e)&&!priorityTargets.includes(e));
-        const target=objectiveTargets.sort((a,b)=>dist(d,a)-dist(d,b))[0]||regularTargets.sort((a,b)=>dist(d,a)-dist(d,b))[0];
+        const target=(focus&&inRange(focus)?focus:null)||objectiveTargets.sort((a,b)=>dist(d,a)-dist(d,b))[0]||regularTargets.sort((a,b)=>dist(d,a)-dist(d,b))[0];
         if(target){
-          d.attackTimer=Math.max(.22,1.05-(player.natureDpsRateUpgrade||0)*.12-(player.natureUltBuffTimer>0?.25:0));
+          d.attackTimer=Math.max(.22,1.05-(player.natureDpsRateUpgrade||0)*.12-(player.natureUltBuffTimer>0?.25:0))/(predator?1.2:1);
           energy=Math.min(100,energy+1);
           const worldtreeBonus=player.natureWorldtreeProtocol?1+.20*Math.min(4,player.natureWorldtreeProtocol):1;
           bullets.push({
@@ -59,7 +65,7 @@ function updateAlliedDrones(dt){
             y:d.y,
             vx:(target.x-d.x)/Math.max(1,dist(d,target))*420,
             vy:(target.y-d.y)/Math.max(1,dist(d,target))*420,
-            damage:player.damage*(d.empowered?1.25:1)*(player.natureUltBuffTimer>0?1.30:1)*(player.natureOverdrive>0?1.20:.95)*(1+(player.natureDpsDamageUpgrade||0)*.16)*worldtreeBonus,
+            damage:player.damage*(focus===target?1.4:1)*(d.empowered?1.25:1)*(player.natureUltBuffTimer>0?1.30:1)*(player.natureOverdrive>0?1.20:.95)*(1+(player.natureDpsDamageUpgrade||0)*.16)*worldtreeBonus,
             r:4.5,
             life:1.8,
             rangeLeft:CORE_TARGET_RANGE,

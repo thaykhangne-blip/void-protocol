@@ -77,6 +77,11 @@ function startSurvival(resume=false){
   environmentHazards,hazardSpawnTimer,hazardHitCooldown,companionCombatState,roomCombatStats,
   ultimateCinematic}=arena);
  syncCoreRelics(player,build);
+ restoreAscension();
+ if(!player.weaponScalingV2&&player.voidWeaponStatBonusesApplied){
+   player.damage-=player.voidWeaponDamageBonus||0;
+   player.weaponScalingV2=true;
+ }
  // Runs from before the boss clock may already have a Warden or a pending arrival.
  if(!Number.isFinite(survival.nextBoss)){
   survival.bossDeck=[];
@@ -178,7 +183,8 @@ function spawnSurvivalPack(count,threat,boss=false){
   const spec=pick(roles);
   const chief=boss?nextBoss(survival,enemies):null;
   const elite=!boss&&threat.eliteChance>0&&Math.random()<threat.eliteChance;
-  const hp=Math.round(threat.hp*(boss?threat.wardenHull*(chief.titan?1.28:1):spec.hp*(elite?2.3:1)));
+  const evolutionScale=player.ascension>=15?1+Math.min(boss?.16:.08,Math.max(0,wave-4)*.015):1;
+  const hp=Math.round(evolutionScale*threat.hp*(boss?threat.wardenHull*(chief.titan?1.28:1):spec.hp*(elite?2.3:1)));
   const e={...spec,id:'horde-'+Math.random().toString(36).slice(2),
    x:player.x+Math.cos(a)*distance,y:player.y+Math.sin(a)*distance,
    role:boss?'miniboss':spec.role,type:spec.type,

@@ -4,6 +4,9 @@ export const runtime = {
   coreRelics: ['progression/relics'],
   combat: [
     'combat/targeting',
+    'combat/ascendedHits',
+    'combat/ascendedFields',
+    'combat/armory',
     'combat/lumine',
     'combat/elements',
     'combat/attacks',
@@ -58,6 +61,7 @@ export const runtime = {
   ],
   rendering: [
     'render/assets',
+    'render/ascension',
     'render/indicators',
     'render/backdrop',
     'render/title',

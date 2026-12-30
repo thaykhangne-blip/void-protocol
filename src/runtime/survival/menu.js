@@ -46,7 +46,7 @@ function pauseSurvival(){
  const summary='WAVE '+survival.wave+' · '+clockText(roomTime)+' · '+metricFormat.format(survivalScore(survival,roomTime))+' PTS · '+survivalFragments(survival)+' NEXUS FRAGMENTS';
  showModal('SURVIVAL PAUSED',summary,'',[
   {glyph:menuIcon('play'),title:'RESUME RUN',action:resumeGame},
-  {glyph:'◈',title:'ORBITAL BUILD',action:showOrbitalBuild},
+  {glyph:'◈',title:'ORBITAL BUILD',desc:pathSummary(),action:showOrbitalBuild},
   {glyph:menuIcon('settings'),title:'SETTINGS',action:()=>showSettings('paused')},
   {glyph:'↻',title:'RESTART SURVIVAL',action:()=>confirmInGame('RESTART SURVIVAL?','Deploy a new core to replace this run.','CHOOSE CORE',()=>{
    saveSurvival();startSurvival();
@@ -67,6 +67,7 @@ function showSurvivalResult(result,record){
    ${[['Time',clockText(time)],['Wave',wave],['Kills',kills],['Best chain',combo],['Bosses',bosses],['Level',level]]
     .map(([label,value])=>`<div>${label}<b>${value}</b></div>`).join('')}
   </div>
+  ${runReport()}
   <div class="survival-payout">${icon('fragments','✦')} +${result.fragments} NEXUS FRAGMENTS</div>
   <div class="endless-note">${core.name} · ${Math.floor(time)*10} time + ${survival.killScore} combat + ${survival.eventScore} events</div>
   <div class="endless-actions"><button id="retrySurvival" class="endless-play">PLAY AGAIN</button><button id="leaveSurvival">RECORDS</button></div>

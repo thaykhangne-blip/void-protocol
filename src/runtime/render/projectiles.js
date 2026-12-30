@@ -413,17 +413,26 @@ function drawPlayerAttacks(ctx){
     ctx.restore();
   }
   drawSkillEffects(ctx);
+  drawEvolutionSignals(ctx);
 }
 
 // Long arcs, homing ribbons and chain links can span the arena. Ordinary
 // hits, dash trails and short volleys only need the area they occupy.
 function includeAttackEffects(){
+  if(player?.ascension>=5||player?.voidWeaponRefinementLevel===5){
+    combatPixels.include(player.x,player.y,135);
+    if(core.id==='ember'||core.id==='frost'){
+      for(const e of enemies)if(e.heat||e.fracture)combatPixels.include(e.x,e.y,(e.r||10)+22);
+      if(blackHole&&(blackHole.heat||blackHole.fracture))combatPixels.include(blackHole.x,blackHole.y,blackHole.r+22);
+    }
+  }
   if(lightningArcs.length||lasers.length||ultFx.length||signatures.count||
      (player?.voidWeaponPassive&&(bullets.length||skillMissiles.length))){
     combatPixels.include(0,0,Infinity);
     return;
   }
   for(const fx of skillFx){
+    if(fx.ascended&&fx.type!=='bladeSlash'){combatPixels.include(fx.x,fx.y,fx.radius+26);continue;}
     switch(fx.type){
       // Gravity fields and the last freeze are already in the cast pass.
       case 'aetherBlackSun':case 'aetherStasis':case 'aetherCollapse':

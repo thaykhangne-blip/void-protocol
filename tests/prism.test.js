@@ -10,7 +10,7 @@ function fragment(file,begin,end){
  const text=runtimeSource(file);
  return text.slice(text.indexOf(begin),text.indexOf(end,text.indexOf(begin)));
 }
-const cast=runtimeFile('combat/ultimate');
+const cast=runtimeFile('combat/ascendedFields')+'\n'+runtimeFile('combat/ultimate');
 const start=fragment('campaign','function start(resumeSavedRun','function makeRoomPlan');
 const types=['ember','flash','frost','nature'];
 

@@ -43,7 +43,7 @@ export function nextAetherBeam(player,dt,acquire,heldAim=null,random=Math.random
  const x=player.x+Math.cos(angle)*radius;
  const y=player.y+Math.sin(angle)*radius;
  const aim=Math.atan2(focus.y-y,focus.x-x);
- return {x,y,extra:beam.beamIndex>=2,ux:Math.cos(aim),uy:Math.sin(aim),length:beam.length||700,damage:beam.damage};
+ return {x,y,...(beam.omega?{omega:true}:{}),extra:beam.beamIndex>=2,ux:Math.cos(aim),uy:Math.sin(aim),length:beam.length||700,damage:beam.damage};
 }
 
 export function inAetherBeam(ray,target) {

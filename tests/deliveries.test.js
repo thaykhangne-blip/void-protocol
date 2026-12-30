@@ -75,7 +75,7 @@ function field(saveData = fresh()) {
   const status = {textContent: ''};
   const env = {
     saveData, status, player: {x: 100, y: 100}, state: 'collapse', currentWorld: 0,
-    room: 5, survival: null, W: 800, H: 600, blackHole: {x: 150, y: 200, spin: 0, r: 40},
+    room: 5, level: 6, survival: null, W: 800, H: 600, blackHole: {x: 150, y: 200, spin: 0, r: 40},
     xpDrops: [], particles: [], levelUpsPending: 0, coreEvolutionQueue: [],
     collapseAge: 0, collapseTimer: 2.45, compactEffectsByLife() {},
     $: () => status, persist() {}, sfx() {}, getCompanion, getVoidWeapon,

@@ -1,8 +1,10 @@
+import {evolutionStep,ascensions} from '../src/data/ascension.js';
 import {runtimeSource} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
 import {dashForms} from '../src/systems/dashForms.js';
+import {coreIconInfo} from '../src/data/coreGuide.js';
 import {cores} from '../src/data/cores.js';
 import * as perks from '../src/data/perks.js';
 import * as rules from '../src/systems/perkRules.js';
@@ -191,7 +193,7 @@ test('Flash has one Thunder God rank and Static Overload rewards hits',()=>{
 
 test('early Ember burn perks survive Cinderheart and a milestone cannot rerun',()=>{
  const a=arena(cores.find(c=>c.id==='ember'));
- Object.assign(a,{burst(){},sfx(){},notify(){},updateUI(){}});
+ Object.assign(a,{evolutionStep,ascensions,burst(){},sfx(){},notify(){},updateUI(){}});
  runInNewContext(fragment('progression','applyCoreEvolution','showCoreEvolution'),a);
  rules.grantPerk(a.build,a.levelPerks().find(o=>o.title==='EMBER: PYRE CASCADE'));
  a.applyCoreEvolution(5);
@@ -251,7 +253,7 @@ test('legacy build labels restore ranks once and exchanges remove the correspond
 
 test('Codex jump links and sections match the selection roster and point to unique groups',()=>{
  const modal={querySelectorAll:()=>[],classList:{remove(){}}};
- const env={...perks,dashForms,perkOwner:rules.perkOwner,cores,$:()=>modal,perkIcon:()=>'',addUnifiedCodexTabs(){},state:null};
+ const env={...perks,coreIconInfo,evolutionIcon:()=>'',dashForms,perkOwner:rules.perkOwner,cores,$:()=>modal,perkIcon:()=>'',addUnifiedCodexTabs(){},state:null};
  runInNewContext(fragment('menus','showPerkCodex','showWorldSelect'),env);
  env.showPerkCodex();
  const links=[...modal.innerHTML.matchAll(/data-codex-jump="([^"]+)">([^<]+)/g)];
@@ -259,7 +261,9 @@ test('Codex jump links and sections match the selection roster and point to uniq
  const ids=[...modal.innerHTML.matchAll(/id="codex-section-([^"]+)"/g)].map(m=>m[1]);
  assert.deepEqual(ids,['general',...cores.map(c=>c.id)]);
  const articles=modal.innerHTML.match(/<article /g);
- assert.equal(articles.length,perks.PERKCODEXDATA.length-2);
+ // Sixteen previous evolution tooltips are replaced by all 32 milestones.
+ assert.equal(articles.length,perks.PERKCODEXDATA.length-2-16+32);
+ for(const c of cores)assert.ok(modal.innerHTML.includes('LV 20 · '+ascensions[c.id].final[0]));
  for(const [title] of perks.PERKCODEXDATA){
   const owner=rules.perkOwner(title);
   if(!owner)continue;

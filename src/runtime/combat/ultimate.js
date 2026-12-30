@@ -2,6 +2,7 @@ let ultimateCinematic=null;
 function castUltimate(){
   if(!trainingAction("ultimate"))return;
   if(state!=='playing'||!player||!core)return;
+  if(!ultimateCinematic&&recastAbility(true))return;
   if(energy<100||blackSunActive()){indicateUnavailable(hud.ultimateHud);return;}
   if(ultimateCinematic)return;
   movement.fire=null;
@@ -16,6 +17,7 @@ function resolveUltimateCast(){
   playCoreSound(core.id,'ultimate');
   const spent=energy;
   energy=Math.min(100,(player.afterglowCapacitor||0)*8);
+  ascendedUltimate();
   const lv=ultLevel,energyPower=(.65+spent/100)*(1+lv*.18),center={x:player.x,y:player.y},ultRange=Math.min(520,Math.max(340,Math.min(W,H)*.55));
   const inUltRange=target=>!!target&&dist(center,target)<=ultRange+(target.r||0);
   drill?.record("ultimate");
@@ -61,8 +63,8 @@ function resolveUltimateCast(){
     const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));
     const afterimage=player.voidWeaponPassive==='last-light-first-dawn'
     ? 1+Math.min(5,crystals)*[.08,.10,.12,.14,.16][rank-1] : 1;
-    const dmg=player.damage*(.92+lv*.24)*energyPower*(1+lv*.08)*(1+lightCrystalCount*.12);
-    const flareDps=player.damage*(.22+lv*.04)*flares*energyPower*(1+lightCrystalCount*.12)*afterimage;
+    const dmg=player.damage*(player.path==='Radiance'?1+.12*flares:1)*(.92+lv*.24)*energyPower*(1+lv*.08)*(1+lightCrystalCount*.12);
+    const flareDps=player.damage*(player.path==='Radiance'&&player.ascension>=15?1+.1*lightCrystalCount:1)*(.22+lv*.04)*flares*energyPower*(1+lightCrystalCount*.12)*afterimage;
     player.voidflares=0;
     burst(player.x,player.y,'#ff9ed8',30);
     burst(player.x,player.y,'#fff0fa',16);
@@ -88,6 +90,7 @@ function resolveUltimateCast(){
         targetRef:null,
         hit:false,
         fromUltimate:true,
+        finaleSet:flares>=4&&player.ascension>=20?player.finaleSet:0,
         crystalZone:true,
         zoneAge:0,
         zoneTick:.5,
@@ -208,6 +211,8 @@ function resolveUltimateCast(){
     const radius=Math.min(Math.max(W,H)*.72,Math.max(360,Math.min(W,H)*.62))*(1+(player.aetherWellRadiusBonus||0));
     const rawCollapseDamage=player.damage*(2.8+lv*.55)*energyPower*(1+lv*.12)*(player.aetherCollapseMult||1);
     const collapseDamage=Math.min(player.damage*8,rawCollapseDamage);
+    const massPower=1+.06*(player.mass||0);
+    player.mass=0;
     // Detonate lingering Aether singularities and Eventide Array wells before Black Sun begins.
     // Black Sun interrupts unfinished volleys and queued Eventide effects.
     player.aetherBeamQueue=[];
@@ -215,6 +220,7 @@ function resolveUltimateCast(){
     player.voidWeaponChargedTarget=null;
     const lingeringWells=skillFx.filter(f=>f.type==='aetherWell'||f.type==='aetherUltWell'||(f.type==='aetherStasis'&&f.phase==='moving'));
     for(const well of lingeringWells){
+      collapseWake(well);
       const wellRadius=well.radius||112,wellDamage=well.collapseDamage||player.damage*1.5;
       if(well.type!=='aetherWell'){
         burst(well.x,well.y,'#fff7cf',22);
@@ -238,7 +244,7 @@ function resolveUltimateCast(){
       radius,
       color:'#fff0a6',
       damage:player.damage*(.17+lv*.035)*energyPower*(1+Math.min(.24,player.aetherBlackSunDamageBonus||0)),
-      collapseDamage,
+      collapseDamage,massPower,
       tickTimer:.2,
       capturedEnemies:new Set(),
       isUltimate:true

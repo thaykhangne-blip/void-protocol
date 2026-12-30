@@ -2,6 +2,7 @@ function updatePassiveAttacks(dt){
   if(core?.id==='remielle'){
     featherTraps=featherTraps.filter(feather=>feather&&typeof feather==='object');
     for(const feather of featherTraps){
+      if(feather.hit||feather.life<=0)continue;
       if(feather.fromUltimate&&(feather.launchElapsed||0)<(feather.launchDuration||.38)){
         feather.launchElapsed=(feather.launchElapsed||0)+dt;
         const launchT=Math.min(1,feather.launchElapsed/(feather.launchDuration||.38)),launchEase=1-Math.pow(1-launchT,3);
@@ -84,7 +85,6 @@ function updatePassiveAttacks(dt){
       burst(player.x,player.y,core?.color||'#c29aff',14);
       ultFx.push({x:player.x,y:player.y,r:radius,life:.28,max:.28,color:core?.color||'#c29aff'});
       for(const e of enemies){
-        updateElementalEffects(e,dt);
         if(e.hp>0&&dist(player,e)<radius)applyDamage(e,player.damage*.38,core?.color||'#c29aff',false,'PULSE');
       }
       if(blackHole&&dist(player,blackHole)<radius+blackHole.r)applyDamage(blackHole,player.damage*.25,core?.color||'#c29aff',false,'PULSE');

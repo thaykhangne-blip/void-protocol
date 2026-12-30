@@ -164,7 +164,7 @@ function spawnMiniBoss(){
   if(enemies.length>=fleetSlots(blackHole))return;
   const lateStageFactor=currentWorld===-1||room<10?1:1.25+(room-10)*.075+Math.pow((room-10)/10,2)*.25;
   const lateDamageFactor=currentWorld===-1||room<10?1:1.15+(room-10)*.045+Math.pow((room-10)/10,2)*.15;
-  const hp=Math.round((620+room*58+Math.pow(room,1.2)*2)*(1+(level-1)*.078)*(1+currentWorld*.22+Math.pow(currentWorld,2)*.012)*lateStageFactor);
+  const hp=Math.round((620+room*58+Math.pow(room,1.2)*2)*(1+(level-1)*.078)*(1+currentWorld*.22+Math.pow(currentWorld,2)*.012)*lateStageFactor*(player.ascension>=15?1.08:1));
   const colors=['#ff754f','#78eaff','#86ffc2','#d4a0ff'];
   const color=colors[currentWorld]||'#d4a0ff';
   const miniBoss={

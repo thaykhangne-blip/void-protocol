@@ -1,11 +1,12 @@
 function coreSkillCooldown(){
-  return Math.max(5,(core?.id==='vengeance'?16:core?.id==='ember'?14:core?.id==='frost'?16:core?.id==='remielle'?13:core?.id==='elemental'?Math.max(7,16-(player?.elementalCooldownBonus||0)):core?.id==='nova'?13:11)-(player?.skillLevel||0)*1.5)*cooldownFactor()
+  return Math.max(5,(core?.id==='vengeance'?16:core?.id==='ember'?14:core?.id==='frost'?16:core?.id==='remielle'?13:core?.id==='elemental'?Math.max(7,16-(player?.elementalCooldownBonus||0)):core?.id==='nova'?13:11)-(player?.skillLevel||0)*1.5)*cooldownFactor()*(player?.voidWeaponPassive&&player.voidWeaponRefinementLevel>=2?.96:1)
 }
 
 function useCoreSkill(){
   if(!trainingAction("skill")||(drill&&state!=="playing"))return;
   if(state==='paused'&&pausedFrom==='playing'&&player&&core){pendingCoreSkill=true;notify('E SKILL QUEUED · ACTIVATES ON RESUME');return;}
   if(state!=='playing'||!player||!core)return;
+  if(core.id==='nova'&&recastAbility(false))return;
   if(core.id==='nature'){
     const droneCap=player.natureDroneCap||2;
     natureDrones=natureDrones.filter(d=>d.hp>0);
@@ -23,6 +24,7 @@ function useCoreSkill(){
       const eligible=natureDrones.filter(d=>d.hp>0);
       eligible.forEach(d=>{d.empowerTimer=12;});
       burst(player.x,player.y,'#baffc5',24);
+      if(player.voidWeaponPassive==='general-axiom-engine')player.axiomTime=3;
       combatVisuals.cast(core.id,player);
       playCoreSound(core.id,'skill');
       notify('VERDANT RESONANCE · DRONE DAMAGE +25% · HEALING +25% · 12s');
@@ -41,15 +43,23 @@ function useCoreSkill(){
   addEnergy(skillEnergy);
   notify(`E SKILL · +${skillEnergy} ULTIMATE ENERGY`);
   drill?.record("skill");
+  if(player.voidWeaponPassive==='general-axiom-engine')player.axiomTime=3;
   combatVisuals.cast(core.id,player);
   playCoreSound(core.id,'skill');
   if(core.id==='vengeance'){
     const bloodCost=Math.round(player.hp*.30);
-    player.hp=Math.max(1,player.hp-bloodCost);
+    if(player.voidWeaponPassive==='blood-dividend'){
+      const rank=player.voidWeaponRank||1;
+      player.reprisalFloor=Math.max(0,2*player.hp/player.maxHp-1)*(.4+.1*rank);
+      player.reprisalTime=6;
+    }
+    const spent=Math.min(player.hp-1,bloodCost);
+    player.hp-=spent;
+    addDebt(Math.ceil(100*spent/player.maxHp));
     player.bloodlettingTimer=12;
     player.skillActive=12;
-    player.skillCooldown=16*cooldownFactor();
-    const shieldRequested=Math.round(player.maxHp*.30*1.30);
+    player.skillCooldown=16*cooldownFactor()*(player.voidWeaponPassive&&player.voidWeaponRefinementLevel>=2?.96:1);
+    const shieldRequested=Math.round(player.maxHp*.30*1.30+(player.path==='Bloodguard'?spent*.5:0));
     const shieldGain=grantVengeanceShield(shieldRequested);
     player.vengeanceShieldCap=player.vengeanceShieldHp;
     player.vengeanceShieldDuration=Math.max(player.vengeanceShieldDuration||0,12);

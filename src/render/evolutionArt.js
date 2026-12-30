@@ -13,10 +13,10 @@ const wine='#60082c',scarlet='#ff264e';
 export function evolutionTier(id,p){
  if(!p)return 0;
  if(id!=='vengeance')return Math.min(4,p.evoTier||0);
- // Crimson gains exclusive perks in place of the four level rewards.
+ // Exclusive perks may unlock a form before its guaranteed milestone.
  const perks=Number(!!p.vengeanceCrimsonMomentum)+Number(!!p.vengeanceBloodFrenzy)+
   Number(!!p.vengeanceRuthlessPursuit)+Number(!!p.vengeanceBloodConversion)+Number(!!p.vengeanceSanguineReservoir);
- return Math.min(4,perks+(p.crimsonRedTide||0)+(p.vengeanceRedHarvest||0)+(p.vengeanceLastRites||0));
+ return Math.min(4,Math.max(p.evoTier||0,perks+(p.crimsonRedTide||0)+(p.vengeanceRedHarvest||0)+(p.vengeanceLastRites||0)));
 }
 
 // The point of the stone is on +X. Keep the top and bottom planes

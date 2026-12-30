@@ -1,5 +1,6 @@
 import {SAVE_KEY, loadProfile} from './systems/profile.js?v=2';
-import {coreIconInfo, coreDetails} from './data/coreGuide.js';
+import {ascensions,evolutionStep} from './data/ascension.js';
+import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=8';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
@@ -21,7 +22,7 @@ import { createGameAudio } from './audio/audio.js?v=4';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
 import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=39';
-import { evolutionTier, aetherScale, drawCrest, paintEvolution } from './render/evolutionArt.js?v=28';
+import { evolutionTier, aetherScale, drawCrest, paintEvolution } from './render/evolutionArt.js?v=29';
 import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=26';
 import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=14';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
@@ -48,8 +49,8 @@ import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltim
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=2';
 import { fireCinderBarrage, guideCinderFireball } from './abilities/autoAttacks/cinder.js';
 import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectiles.js';
-import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=8';
-import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=4';
+import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=9';
+import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=5';
 import {makeEventideShards} from './render/cores/aether/eventideArt.js?v=2';
 import {createRendLabels} from './render/cores/aether/rend.js';
 import {drawPortalBeam} from './render/cores/aether/aetherRifts.js';
@@ -61,8 +62,8 @@ import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survi
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
 import {createDrill,drills} from './modes/training.js?v=2';
 import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=8';
-import { voidWeapons } from './data/voidWeapons.js?v=3';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=9';
+import { voidWeapons } from './data/voidWeapons.js?v=4';
 import { companions } from './data/companions.js?v=2';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, grantCompanion, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=2';
 

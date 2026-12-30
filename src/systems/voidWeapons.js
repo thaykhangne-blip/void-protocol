@@ -1,6 +1,6 @@
 /* Persistent Void Weapon inventory helpers. No DOM or game-loop dependencies. */
 import {worlds} from '../data/worlds.js?v=6';
-import { voidWeapons, VOID_WEAPON_BY_ID } from '../data/voidWeapons.js?v=3';
+import { voidWeapons, VOID_WEAPON_BY_ID } from '../data/voidWeapons.js?v=4';
 import { companions, COMPANION_BY_ID } from '../data/companions.js?v=2';
 import { grantCompanion, normalizeCompanionSave } from './companions.js?v=2';
 
@@ -97,14 +97,24 @@ export function getRankedVoidWeaponDescription(description, rank = 1) {
   });
 }
 
-function withPassiveRank(weapon, rank = 1) {
+function withPassiveRank(weapon, rank, refinement) {
   if (!weapon) return null;
+  // Keep the original five combat tables and interpolate the first passive
+  // stat between R0 and R2. This preserves every previously attained rank.
+  const values = weapon.passive.values;
+  const statBonus = refinement === 1 ? Number(((values[0]+values[1])/2).toFixed(5)) : values[rank-1];
+  let description = getRankedVoidWeaponDescription(weapon.passive.description,rank);
+  if (refinement === 1) description = description.replace(/[\d.]+%/,parseFloat((statBonus*100).toFixed(3))+'%');
+  if (refinement >= 2) description += ' E recharges in 4% less time.';
+  if (refinement >= 3) description += ' Critical hits gain 5 percentage points of critical damage.';
+  if (refinement >= 4) description += ' Targeted basic attacks restore 0.2 extra energy.';
+  if (refinement >= 5) description += ' Mastered · Gold orbit.';
   return {
     ...weapon,
     passive: weapon.passive ? {
       ...weapon.passive,
       rank,
-      description: getRankedVoidWeaponDescription(weapon.passive.description, rank)
+      description, statBonus
     } : weapon.passive
   };
 }
@@ -112,7 +122,7 @@ function withPassiveRank(weapon, rank = 1) {
 export function getVoidWeapon(weaponId, refinementLevel = 0) {
   const weapon = VOID_WEAPON_BY_ID[weaponId] || null;
   const rank = Math.max(1, Math.min(MAX_VOID_WEAPON_REFINEMENT, Math.floor(Number(refinementLevel) || 1)));
-  return withPassiveRank(weapon, rank);
+  return withPassiveRank(weapon, rank, Math.floor(Number(refinementLevel)));
 }
 
 // Resolve the card and the equipped stats together. Only a mismatched
@@ -120,12 +130,12 @@ export function getVoidWeapon(weaponId, refinementLevel = 0) {
 function resolveWeapon(weapon, refinementLevel, active = true) {
   const refinement = refinementLevel * 0.02;
   const passive = active ? getVoidWeapon(weapon.id, refinementLevel).passive : null;
-  const statBonus = passive?.values?.[passive.rank - 1] || 0;
+  const statBonus = passive?.statBonus || 0;
   const bonus = key => passive?.statKey === key ? statBonus : 0;
   const stats = {
     atkFlat: (weapon.stats.atkFlat ?? (weapon.stats.atkPct || 0) * BASE_ATK) + refinement * BASE_ATK + bonus('atkFlat') * BASE_ATK,
     hpPct: weapon.stats.hpPct + refinement + bonus('hpPct'),
-    armorPct: weapon.stats.armorPct + refinement,
+    armorPct: weapon.stats.armorPct + refinement + bonus('armorPct'),
     critChance: bonus('critChance'),
     critDamage: bonus('critDamage'),
     fireRate: bonus('fireRate'),
@@ -217,7 +227,7 @@ export function getVoidWeaponBonuses(saveData, coreId) {
 export function applyVoidWeaponStats(player, bonuses, { restoring = false } = {}) {
   const { stats, signaturePassive: passive, refinementLevel } = bonuses;
   if (!restoring || !player.voidWeaponStatBonusesApplied) {
-    player.damage += stats.atkFlat + stats.damage;
+    player.damage += stats.atkFlat;
     player.critChance = Math.min(.95, (player.critChance || 0) + stats.critChance);
     player.critDamage = (player.critDamage ?? 1.8) + stats.critDamage;
     player.fireRate = (player.fireRate ?? 1) * (1 + stats.fireRate);
@@ -228,6 +238,15 @@ export function applyVoidWeaponStats(player, bonuses, { restoring = false } = {}
              player.voidWeaponPassive === passive.effectId) {
     player.damage += passive.statBonus * BASE_ATK;
   }
+  if (restoring && player.voidWeaponStatBonusesApplied && !player.weaponScalingV2) {
+    // Legacy snapshots included DMG as flat ATK. Remove exactly that addition once.
+    player.damage -= player.voidWeaponDamageBonus || 0;
+    if (passive?.statKey === 'armorPct' && player.voidWeaponPassive === passive.effectId) {
+      const prior = 1 + stats.armorPct - passive.statBonus;
+      player.armor = Math.round((player.armor || 0) * (1 + stats.armorPct) / prior);
+    }
+  }
+  player.weaponScalingV2 = true;
   player.voidWeaponStatBonusesApplied = true;
   player.voidWeaponPassiveAtkApplied = true;
   player.voidWeaponPassive = passive?.effectId || null;

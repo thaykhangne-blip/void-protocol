@@ -5,8 +5,11 @@ function enemyDamageFactor(target){
 
 function tickEnemyBurn(e,dt){
   e.burn-=dt;
-  const dot=(e.burnDps||8)*dt*Math.max(1,e.burnStacks||1)*enemyDamageFactor(e);
+  const dot=(e.burnDps||8)*dt*Math.max(1,e.burnStacks||1)*enemyDamageFactor(e)*(1+(player.voidWeaponDamageBonus||0));
   if(e.burn<=0)e.burnStacks=0;
+  const effective=Math.min(Math.max(0,e.hp),dot);
+  trackDamage(effective,'BURN');
+  recordCombatMetric('damageDealt',effective);
   e.hp-=dot;
   e.burnPending=(e.burnPending||0)+dot;
   e.burnTick=(e.burnTick||0)-dt;
@@ -43,10 +46,10 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
     const health=Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp)));
     const cap=[.50,.60,.70,.80,.90][rank-1];
     const bonus=health<.5?[.20,.25,.30,.35,.40][rank-1]:(health-.5)*2*cap;
-    multiplier*=1+bonus;
+    multiplier*=1+(player.reprisalTime>0?Math.max(bonus,player.reprisalFloor):bonus);
   }
   if(player?.voidWeaponPassive==='verdant-covenant'){
-    const activeDrones=Math.min(5,natureDrones.filter(d=>d.hp>0).length);
+    const activeDrones=Math.min(4,natureDrones.filter(d=>d.hp>0).length);
     multiplier*=1+activeDrones*([.05,.06,.07,.08,.09][(player.voidWeaponRank||1)-1]||.05);
   }
   if(player?.voidWeaponPassive==='stillpoint'&&(target.frozen||0)>0)multiplier*=1+([.25,.30,.35,.40,.45][(player.voidWeaponRank||1)-1]||.25);
@@ -86,7 +89,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   let prismEffectNames=player?.voidWeaponPassive==='prism-paradox'?Object.entries(target.elementalEffects||{}).filter(([name,remaining])=>remaining>0).map(([name])=>name):[];
   const prismEffectCount=new Set(prismEffectNames).size;
   const prismThreshold=[3,3,2,2,2][Math.max(1,Math.min(5,player?.voidWeaponRank||1))-1];
-  let prismDetonation=player?.voidWeaponPassive==='prism-paradox'&&prismEffectCount>=prismThreshold&&!String(tag).includes('PRISMATIC DETONATION');
+  let prismDetonation=player?.voidWeaponPassive==='prism-paradox'&&prismEffectCount>=prismThreshold&&!/PRISMATIC DETONATION|THERMAL SHOCK|SUPERCONDUCT|WILDFIRE|OVERGROWTH|^CATACLYSM|REACTION ECHO/.test(tag);
   multiplier*=enemyDamageFactor(target);
   const finisher=player?.vengeanceRuthlessPursuit&&tag==='CRIMSON REAVER'&&target.bleedDuration>0&&target.hp<target.maxHp*.3;
   const crit=!!forceCrit||!!finisher||(allowCrit&&Math.random()<(player?.critChance??.12));
@@ -140,6 +143,13 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   if(crit&&core?.id==='ember'&&(target.burn||0)>0)critDamageMultiplier+=.25+Math.max(1,level)*.01;
   if(crit&&core?.id==='elemental'&&activeElementCount>0)critDamageMultiplier*=1+.08*Math.min(5,activeElementCount);
   if(crit&&core?.id==='nova'&&tag==='AETHER')critDamageMultiplier+=player?.novaLaserCritBonus||0;
+  if(!isCompanionDamage){
+    if(crit&&player.voidWeaponPassive&&player.voidWeaponRefinementLevel>=3)critDamageMultiplier+=.05;
+    multiplier*=(1+(player.voidWeaponDamageBonus||0))*generalHitBonus(target,crit);
+    if(player.path==='Bloodlust'&&player.ascension>=15&&blade&&player.hp<player.maxHp*.5)multiplier*=1+(player.debt||0)*.005;
+    if(player.path==='Oblivion'&&/COLLAPSE|SINGULARITY DETONATION/.test(tag))multiplier*=1.2;
+  }
+  if(target.exposed>0)multiplier*=1.2;
   const dealt=amount*multiplier*(crit?critDamageMultiplier:1);
   let remaining=dealt;
   if(target===blackHole&&target.isFinalBoss&&!target.hollowSun&&(target.bossPhase||1)===2&&(target.breakStun||0)<=0){
@@ -167,6 +177,8 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   const actualHpDamage=Math.max(0,Math.min(Math.max(0,target.hp),remaining));
   recordCombatMetric('damageDealt',actualHpDamage+Math.max(0,dealt-remaining));
   if(String(tag).startsWith('COMPANION '))recordCombatMetric('companionDamageDealt',Math.max(0,actualHpDamage+Math.max(0,dealt-remaining)));
+  const applied=actualHpDamage+Math.max(0,dealt-remaining);
+  trackDamage(applied,tag,projectile);
   target.hp-=remaining;
   if(harvest){
     // Only actual damage to hull or shields counts. Overkill never grants shield.
@@ -201,11 +213,18 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
     for(const linked of enemies){
       if(linked!==target&&linked.hp>0&&linked.flashLinkedUntil>0&&group.includes(linked.id??linked.flashLinkId)){
         const share=Math.min(linked.hp,dealt*.42);
+        trackDamage(share,'LINK SHARE');
+        recordCombatMetric('damageDealt',share);
         linked.hp-=share;
         floatDamage(linked.x,linked.y,share,'#ffe875',false,'LINK SHARE',linked);
         addLightningArc(target,linked);
       }
     }
+  }
+  if(applied>0&&!isCompanionDamage){
+    if(player.voidWeaponPassive==='general-singularity-forge')stackForge(target,tag,projectile);
+    ascendedHit(target,tag,projectile);
+    target.lastHitWasCrit=crit;
   }
   if(prismDetonation){
     sfx('prism_burst',(target.x-player.x)/CORE_TARGET_RANGE);

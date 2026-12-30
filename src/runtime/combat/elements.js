@@ -67,8 +67,9 @@ function applyElementalStrike(target,elementName,damage,boosted=false,source='EL
   const fresh=(player.elementalAftershock||player.prismCrossfade)&&!(target.elementalEffects?.[elementName]>0)
   &&Object.values(target.elementalEffects||{}).some(n=>n>0);
   addElementalEffect(target,elementName);
-  const bonus=(player?.elementalDamageMult||1)*(boosted?1.12:1)*(1);
+  const bonus=(player?.elementalDamageMult||1)*(boosted?1.12:1)*(player.path==='Dominance'?1.3:1);
   applyDamage(target,damage*bonus,spec.color,true,source+' · '+spec.name,false,projectile);
+  prismReaction(target,elementName);
   if(fresh&&player.prismCrossfade&&!(relicState().refractionCd>0)){
     const other=nearestRelicTarget(target,145);
     if(other){

@@ -150,7 +150,8 @@ test('training locks and an active Black Sun suppress ready lights and audio',()
  game.core=cores.find(c=>c.id==='nova');
  game.skillFx=[{type:'aetherBlackSun',life:1}];
  game.renderAbilities();
- assert.equal(hud.ultimatePct.textContent,'ACTIVE');
+ assert.equal(hud.ultimatePct.textContent,'COLLAPSE');
+ assert.ok(hud.ultimateHud.classList.contains('can-recast'));
  assert.equal(ready(hud.ultimateHud),false);
  assert.deepEqual(sounds,[]);
 });
