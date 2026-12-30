@@ -4,7 +4,7 @@ import { createMovement, movementKey, flyToPortal } from '../src/systems/control
 import { fireNovaAutoAttack, nextAetherBeam, inAetherBeam } from '../src/abilities/autoAttacks/nova.js';
 import { createDrill, drills } from '../src/modes/training.js';
 
-test('WASD moves at constant speed, cancels opposing keys and stops on release',()=>{
+test('WASD normalizes direction, cancels opposing keys and clears input on release',()=>{
  const input=createMovement();
  for(const [code,x,y] of [['KeyW',0,-1],['KeyA',-1,0],['KeyS',0,1],['KeyD',1,0]]){
   input.key(code,true);
@@ -58,10 +58,14 @@ test('a tap plots a course, WASD takes over and only the inner ring triggers ent
  input.course={gate};
  assert.equal(fly(),null);
  assert.ok(p.x>90&&p.x<100);
+ const forward=input.flight.vx;
  input.key('KeyA',true);
  assert.equal(input.course,null);
  assert.equal(fly(),null);
- assert.equal(p.x,90);
+ assert.ok(input.flight.vx<forward,'counter-thrust takes over from the tapped course');
+ assert.ok(p.x>90,'some forward momentum remains during the turn');
+ for(let i=0;i<3;i++)assert.equal(fly(),null);
+ assert.ok(p.x<90&&input.flight.vx<0);
  input.key('KeyA',false);
  input.key('KeyD',true);
  while(p.x<250)assert.equal(fly(),null);

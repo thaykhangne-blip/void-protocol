@@ -1,6 +1,6 @@
 function updateSpawns(dt,step){
   // Distance travelled advances the spawn clock, while stationary pilots still face waves.
-  spawnTimer-=dt+(roamingSector()&&(movement.x||movement.y)?step/540:0);
+  spawnTimer-=dt+(roamingSector()?step/540:0);
   const hostileCap=drill?0:Math.min(fleetSlots(blackHole),4+Math.floor(room/2.5)+Math.floor(currentWorld/1)+(room>=10?2:0)+(roomType==='escort'?7:0)+(roomType==='multiObjective'?9:0)+(roomType==='challenge'?4:0));
   const hordeStillNeedsKills=!['horde','ambush'].includes(roomType)||roomObjective.kills<roomObjective.target;
   const roomStillNeedsCore=roomType!=='miniboss'||blackHole.hp>0;

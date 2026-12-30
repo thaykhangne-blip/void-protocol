@@ -1,3 +1,5 @@
+import {Flight} from './flight.js';
+
 // Keep input transient. A checkpoint must never restore held keys or touch targets.
 const directions = {
  KeyW:[0,-1], KeyA:[-1,0], KeyS:[0,1], KeyD:[1,0]
@@ -9,7 +11,7 @@ export function movementKey(code){
 
 export function createMovement(){
  const held=new Set();
- const input={x:0,y:0,headingX:1,headingY:0,course:null,touch:null,fire:null,cursor:null};
+ const input={flight:new Flight(),x:0,y:0,headingX:1,headingY:0,course:null,touch:null,fire:null,cursor:null};
 
  function setDirection(x,y){
   const length=Math.hypot(x,y);
@@ -86,6 +88,7 @@ export function createMovement(){
 
  function clear(resetHeading=false){
   held.clear();
+  input.flight.stop();
   input.course=null;
   input.touch=null;
   input.fire=null;
@@ -98,7 +101,7 @@ export function createMovement(){
 
 // Fly to a tapped point or steer manually. Only the luminous inner disk
 // can capture the pilot. Gate labels and the surrounding halo are inert.
-export function flyToPortal(player,input,gates,width,height,dt,reduced=false){
+export function flyToPortal(player,input,gates,width,height,dt,reduced=false,coreId,station=false){
  for(const gate of gates){
   if(gate.opening<1){
    const age=reduced?Math.max(0,gate.opening):gate.opening;
@@ -107,21 +110,22 @@ export function flyToPortal(player,input,gates,width,height,dt,reduced=false){
  }
  const course=input.course;
  const target=course?.gate||course;
- let dx=input.x,dy=input.y;
- let distance=Math.min(480,Math.max(245,player.speed||0,Math.min(width,height)*.46))*dt;
+ const speed=Math.min(480,Math.max(245,player.speed||0,Math.min(width,height)*.46));
+ let dx=input.x,dy=input.y,distance=Infinity;
  if(target){
   dx=target.x-player.x;dy=target.y-player.y;
-  const left=Math.hypot(dx,dy);
-  distance=Math.min(distance,left);
-  if(left<=distance&&course.id==null&&(course.gate?.opening??1)>=1)input.course=null;
-  if(!left&&course.gate&&(course.gate.opening??1)>=1)return course.gate;
-  if(left){dx/=left;dy/=left;}
+  distance=Math.hypot(dx,dy);
+  if(distance){dx/=distance;dy/=distance;}
  }
- if(!dx&&!dy)return null;
- input.headingX=dx;input.headingY=dy;
+ if(dx||dy){input.headingX=dx;input.headingY=dy;}
  const pad=(player.r||8)+6;
- player.x=Math.max(pad,Math.min(width-pad,player.x+dx*distance));
- player.y=Math.max(pad,Math.min(height-pad,player.y+dy*distance));
+ const travel=input.flight.move(player,dx,dy,speed,dt,{
+  coreId,distance,
+  bounds:{left:pad,right:width-pad,top:station?height*.085:pad,bottom:station?height*.79:height-pad}
+ });
+ if(target&&course.id==null&&(course.gate?.opening??1)>=1&&
+    Math.hypot(target.x-player.x,target.y-player.y)<.01)input.course=null;
+ if(!travel&&!target&&!dx&&!dy)return null;
  // A course to a specific portal can cross a different gate on the way.
  return gates.find(g=>(g.opening??1)>=1&&(!course?.gate||course.gate===g)&&
   Math.hypot(player.x-g.x,player.y-g.y)<=g.r*.86)||null;

@@ -48,7 +48,7 @@ function restoreRouteFork(){
 }
 
 function updatePortalFlight(dt){
-  const entered=flyToPortal(player,movement,portals,W,H,dt,reducedMotion.matches);
+  const entered=flyToPortal(player,movement,portals,W,H,dt,reducedMotion.matches,core?.id);
   if(entered){beginPortalTransition(entered);return;}
   selectedPortal=movement.course?.gate||hoveredPortal||null;
   if(!selectedPortal){

@@ -229,16 +229,7 @@ function drawObjectives(wc){
     ctx.fillRect(b.x-bw/2,b.y-b.r-27,bw,5);
     ctx.fillStyle=wc.accent;
     ctx.fillRect(b.x-bw/2,b.y-b.r-27,bw*Math.max(0,b.hp/b.maxHp),5);
-    if((b.aetherRendStacks||0)>0){
-      ctx.save();
-      ctx.font='bold 10px monospace';
-      ctx.textAlign='center';
-      ctx.fillStyle='#fff7cf';
-      ctx.shadowColor='#fff0a6';
-      ctx.shadowBlur=8;
-      ctx.fillText(`◉ REND ${b.aetherRendStacks}/10`,b.x,b.y-b.r-53);
-      ctx.restore();
-    }
+    drawRend(ctx,b,true);
     if(b.isFinalBoss&&!b.hollowSun&&(b.bossPhase||1)===2){
       const breakW=bw,breakY=b.y-b.r-19,breakRatio=Math.max(0,Math.min(1,(b.breakHp??b.breakMaxHp)/Math.max(1,b.breakMaxHp)));
       ctx.fillStyle='#262b39';

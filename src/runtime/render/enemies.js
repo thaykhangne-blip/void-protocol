@@ -540,16 +540,7 @@ function drawEnemyFleet(){
         ctx.restore();
       }
     }
-    if((e.aetherRendStacks||0)>0){
-      ctx.save();
-      ctx.font='bold 8px monospace';
-      ctx.textAlign='center';
-      ctx.fillStyle='#fff7cf';
-      ctx.shadowColor='#fff0a6';
-      ctx.shadowBlur=6;
-      ctx.fillText(`◉ REND ${e.aetherRendStacks}/10`,e.x,e.y-e.r-25);
-      ctx.restore();
-    }
+    drawRend(ctx,e);
     if(e.slow>0||e.frozen>0)drawIceStatus(ctx,e,combatVisuals);
     if(e.bleedDuration>0)drawBleed(ctx,e,combatVisuals);
     if(e.burn>0){

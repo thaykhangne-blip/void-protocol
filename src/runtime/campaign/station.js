@@ -188,8 +188,7 @@ function interactStation(dock){
 function updateStation(dt){
   const s=station;
   s.age+=dt;
-  const entered=flyToPortal(s.pilot,movement,[s.exit],W,H,dt,reducedMotion.matches);
-  s.pilot.y=Math.max(H*.085,Math.min(H*.79,s.pilot.y));
+  const entered=flyToPortal(s.pilot,movement,[s.exit],W,H,dt,reducedMotion.matches,core?.id,true);
   s.bay.u=s.pilot.x/W;
   s.bay.v=s.pilot.y/H;
   const near=nearDock(s);

@@ -14,8 +14,8 @@ import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=6';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
-import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=5';
-import {createIconSet} from './ui/icons.js?v=31';
+import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=6';
+import {createIconSet} from './ui/icons.js?v=32';
 import { createGameAudio } from './audio/audio.js?v=3';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
@@ -29,7 +29,7 @@ import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/ti
 import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=1';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=32';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=33';
 import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=32';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=3';
@@ -50,6 +50,7 @@ import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectil
 import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=8';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=4';
 import {makeArray} from './render/cores/aether/eventideArt.js';
+import {createRendLabels} from './render/cores/aether/rend.js';
 import {drawPortalBeam} from './render/cores/aether/aetherRifts.js';
 import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.js?v=2';
 import {layoutStation,drawStation,stationDockAt,nearDock} from './render/world/stationArt.js?v=3';
@@ -91,6 +92,7 @@ const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const combatVisuals=new CombatVisuals(coreMedia.effects,buildGlows([...cores,...companions]));
 const crystalSprites=buildCrystalSprites();
 const abilitySprites=buildAbilitySprites(cores,coreMedia.casts,coreMedia.art?.get('nova')?.preview,coreMedia.art?.get('ember')?.flame);
+const drawRend=createRendLabels(document);
 const eventide=makeArray(coreMedia.art?.get('nova')?.preview);
 if(eventide)coreMedia.signatures.set('nova',eventide);
 const signatures=new SignatureFx(coreMedia.signatures,combatVisuals);
@@ -137,6 +139,24 @@ let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing'
 const GAME_VERSION="0.7.3";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.7.3",
+    "date": "2026-12-30",
+    "title": "Aether effects and perk icons",
+    "changes": [
+      "Aether reuses portal details and Rend labels during combat. Black Sun draws its spiral with fewer particles and a single set of jets.",
+      "Auralis and Aether evolution perks now use dedicated icons from the same artwork sheet as the other cores."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-30",
+    "title": "Core flight",
+    "changes": [
+      "Cores accelerate, carry momentum through turns and brake on release. Flash responds fastest and Aether glides a little longer.",
+      "Cores lean into turns and settle as they slow down. Aether’s disk keeps its tilt. Dashes still respond immediately."
+    ]
+  },
   {
     "version": "0.7.3",
     "date": "2026-12-30",
@@ -205,26 +225,6 @@ const PATCH_NOTES = [
       "Auralis returns to her curved wings, rounded hourglass and floating halo, with deeper shadows and finer pixel highlights.",
       "Each ring of light around Aether now expands and fades before the next one appears.",
       "Core animations and enemy hit flashes use less memory. Daybreak and Finale reuse wing poses. Combat sprites can recover after a browser graphics reset."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-30",
-    "title": "Aether and Auralis",
-    "changes": [
-      "Light sweeps over Aether’s black center and bends into a smaller, delayed arc below. The same moving gold strands appear in stasis fields, gravity wells and Black Sun.",
-      "Auralis has layered crystal feathers, a faceted rose-quartz hourglass and a white-gold halo. Its portrait, evolutions and combat sprite now share the same pixel art."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-30",
-    "title": "Combat and core builds",
-    "changes": [
-      "Dash through enemy shots to clear them and gain 4 Energy once per dash. Gold brackets warn when a shot is about to hit. Rapid damage ticks now share a number and shield loss appears separately.",
-      "Your first core-exclusive perk unlocks a special dash. Three different exclusives enhance it. Check your next milestone on the level-up screen or open Orbital Build.",
-      "Backdraft, Cold Snap, Static Recall, Thorn Weave, Crossfade, Red Tide, First Light and Tidal Lock now spread attacks or status effects to other enemies.",
-      "Survival awards permanent Nexus Fragments. Earn 1 per wave cleared, 2 per objective secured and 5 per boss defeated. Pause to check your earnings."
     ]
   }
 ];
@@ -4817,7 +4817,7 @@ function restoreRouteFork(){
 }
 
 function updatePortalFlight(dt){
-  const entered=flyToPortal(player,movement,portals,W,H,dt,reducedMotion.matches);
+  const entered=flyToPortal(player,movement,portals,W,H,dt,reducedMotion.matches,core?.id);
   if(entered){beginPortalTransition(entered);return;}
   selectedPortal=movement.course?.gate||hoveredPortal||null;
   if(!selectedPortal){
@@ -5067,8 +5067,7 @@ function interactStation(dock){
 function updateStation(dt){
   const s=station;
   s.age+=dt;
-  const entered=flyToPortal(s.pilot,movement,[s.exit],W,H,dt,reducedMotion.matches);
-  s.pilot.y=Math.max(H*.085,Math.min(H*.79,s.pilot.y));
+  const entered=flyToPortal(s.pilot,movement,[s.exit],W,H,dt,reducedMotion.matches,core?.id,true);
   s.bay.u=s.pilot.x/W;
   s.bay.v=s.pilot.y/H;
   const near=nearDock(s);
@@ -9524,16 +9523,7 @@ function drawObjectives(wc){
     ctx.fillRect(b.x-bw/2,b.y-b.r-27,bw,5);
     ctx.fillStyle=wc.accent;
     ctx.fillRect(b.x-bw/2,b.y-b.r-27,bw*Math.max(0,b.hp/b.maxHp),5);
-    if((b.aetherRendStacks||0)>0){
-      ctx.save();
-      ctx.font='bold 10px monospace';
-      ctx.textAlign='center';
-      ctx.fillStyle='#fff7cf';
-      ctx.shadowColor='#fff0a6';
-      ctx.shadowBlur=8;
-      ctx.fillText(`◉ REND ${b.aetherRendStacks}/10`,b.x,b.y-b.r-53);
-      ctx.restore();
-    }
+    drawRend(ctx,b,true);
     if(b.isFinalBoss&&!b.hollowSun&&(b.bossPhase||1)===2){
       const breakW=bw,breakY=b.y-b.r-19,breakRatio=Math.max(0,Math.min(1,(b.breakHp??b.breakMaxHp)/Math.max(1,b.breakMaxHp)));
       ctx.fillStyle='#262b39';
@@ -10281,16 +10271,7 @@ function drawEnemyFleet(){
         ctx.restore();
       }
     }
-    if((e.aetherRendStacks||0)>0){
-      ctx.save();
-      ctx.font='bold 8px monospace';
-      ctx.textAlign='center';
-      ctx.fillStyle='#fff7cf';
-      ctx.shadowColor='#fff0a6';
-      ctx.shadowBlur=6;
-      ctx.fillText(`◉ REND ${e.aetherRendStacks}/10`,e.x,e.y-e.r-25);
-      ctx.restore();
-    }
+    drawRend(ctx,e);
     if(e.slow>0||e.frozen>0)drawIceStatus(ctx,e,combatVisuals);
     if(e.bleedDuration>0)drawBleed(ctx,e,combatVisuals);
     if(e.burn>0){
@@ -13087,7 +13068,7 @@ function updateSingularity(dt,bh){
 
 function updateSpawns(dt,step){
   // Distance travelled advances the spawn clock, while stationary pilots still face waves.
-  spawnTimer-=dt+(roamingSector()&&(movement.x||movement.y)?step/540:0);
+  spawnTimer-=dt+(roamingSector()?step/540:0);
   const hostileCap=drill?0:Math.min(fleetSlots(blackHole),4+Math.floor(room/2.5)+Math.floor(currentWorld/1)+(room>=10?2:0)+(roomType==='escort'?7:0)+(roomType==='multiObjective'?9:0)+(roomType==='challenge'?4:0));
   const hordeStillNeedsKills=!['horde','ambush'].includes(roomType)||roomObjective.kills<roomObjective.target;
   const roomStillNeedsCore=roomType!=='miniboss'||blackHole.hp>0;
@@ -13299,14 +13280,16 @@ function updatePassiveAttacks(dt){
 
 function updatePilotMovement(dt){
   const haste=core?.id==='remielle'&&(player.skillActive||0)>0?1.25:1;
-  let step=player.speed*haste*(dash>0?2.8:1)*dt;
-  if(movement.touch)step=Math.min(step,movement.updateTouch(player));
-  if(movement.x||movement.y){
-    const nx=player.x+movement.x*step,ny=player.y+movement.y*step;
-    if(!mazeBlocked(nx,player.y,player.r))player.x=nx;
-    if(!mazeBlocked(player.x,ny,player.r))player.y=ny;
-  }
-  if(roamingSector()){
+  const roaming=roamingSector();
+  const remaining=movement.touch?movement.updateTouch(player):Infinity;
+  const step=movement.flight.move(player,movement.x,movement.y,player.speed*haste,dt,{
+    coreId:core?.id,
+    dash:dash>0,
+    distance:remaining<=2?0:remaining,
+    blocked:roomType==='lockdown'?mazeBlocked:null,
+    bounds:roaming?null:{left:12,right:W-12,top:12,bottom:H-12}
+  });
+  if(roaming){
     followCore(dt);
     // Return outpaced patrols ahead of the pilot. No kills, loot, healing or
     // new identities. Guardians and ships assaulting an objective stay put.
@@ -13323,9 +13306,6 @@ function updatePilotMovement(dt){
         }
       }
     }
-  }else{
-    player.x=Math.max(12,Math.min(W-12,player.x));
-    player.y=Math.max(12,Math.min(H-12,player.y));
   }
   return step;
 }
@@ -14054,11 +14034,13 @@ function reflowRoom(oldWidth,oldHeight){
  ],activeMaze,player);
  if(station){
   layoutStation(station,W,H);
+  movement.flight.stop();
   movement.course=null;
   station.hover=null;
  }
  if(portals.length){
   layoutRoutes(portals,W,H,player?.routeFork?.side??1);
+  movement.flight.stop();
   movement.course=null;hoveredPortal=selectedPortal=null;
  }
  combatVisuals.lastX=combatVisuals.lastY=null;

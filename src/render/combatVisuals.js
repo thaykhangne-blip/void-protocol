@@ -100,7 +100,7 @@ export class CombatVisuals {
  reset(){
   this.time=0;
   this.lastX=this.lastY=null;
-  this.bank=this.speed=this.kick=0;
+  this.bank=this.bankRate=this.speed=this.kick=0;
   this.count=this.serial=this.sparkCount=0;
   this.skillCast=this.ultimateCast=null;
   this.recent=new WeakMap();
@@ -113,9 +113,15 @@ export class CombatVisuals {
   this.time+=dt;
   if(this.lastX!==null){
    const dx=player.x-this.lastX, dy=player.y-this.lastY;
-   const follow=1-Math.exp(-dt*11);
-   this.bank+=(clamp(dx/(dt*190))-this.bank)*follow;
-   this.speed+=(Math.min(1,Math.hypot(dx,dy)/(dt*190))-this.speed)*follow;
+   // Critically damped roll follows actual travel, independent of aim.
+   // Camera panning is already removed from lastX and lastY.
+   const cruise=player.speed||190;
+   const target=clamp(dx/(dt*cruise));
+   const omega=29,decay=Math.exp(-omega*dt);
+   const offset=this.bank-target,slope=this.bankRate+omega*offset;
+   this.bank=target+(offset+slope*dt)*decay;
+   this.bankRate=(this.bankRate-omega*slope*dt)*decay;
+   this.speed+=(Math.min(1,Math.hypot(dx,dy)/(dt*cruise))-this.speed)*(1-Math.exp(-dt*15));
   }
   this.lastX=player.x;
   this.lastY=player.y;

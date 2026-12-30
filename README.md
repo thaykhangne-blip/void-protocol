@@ -162,7 +162,9 @@ Open **Settings** from the main menu or pause menu to adjust music and sound eff
 
 ## Controls
 
-Move with **WASD** or drag on a touchscreen. In **Settings → Controls → Normal Attack**, choose **Auto** (default) to fire automatically at targets in range, or **LMB** to aim and fire with the left mouse button. You can switch while paused. This preference is saved in your browser.
+Move with **WASD** or drag on a touchscreen. Cores build speed, carry momentum around corners and brake when you release the controls. Flash turns quickly and Aether has the longest glide. A dash immediately follows your current or last input direction.
+
+In **Settings → Controls → Normal Attack**, choose **Auto** (default) to fire automatically at targets in range, or **LMB** to aim and fire with the left mouse button. You can switch while paused. This preference is saved in your browser.
 
 | Key | Action |
 | --- | --- |
@@ -250,6 +252,7 @@ Start with the feature you want to change. The game runs directly from a static 
 | --- | --- |
 | Boot and input | `src/game-bootstrap.js`, `src/runtime/startup.js`, `src/runtime/viewport.js` and `src/runtime/ui/input.js` |
 | Frame order | `src/runtime/loop/update.js` runs the simulation. `src/runtime/render/scene.js` orders the drawing passes. |
+| Movement | `src/systems/controls.js` tracks input. `src/systems/flight.js` integrates velocity and resolves movement against walls. |
 | Combat and upgrades | `src/runtime/combat/` handles attacks, skills and damage. `src/runtime/progression/` handles perks, builds and leveling. |
 | Runs | `src/runtime/campaign/`, `src/runtime/survival/` and `src/runtime/training/` manage active runs. Reusable mode rules live in `src/modes/`. |
 | Game rules and data | `src/systems/`, `src/abilities/` and `src/data/` contain independent modules. Save normalization lives in `src/systems/profile.js`. |

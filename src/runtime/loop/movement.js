@@ -1,13 +1,15 @@
 function updatePilotMovement(dt){
   const haste=core?.id==='remielle'&&(player.skillActive||0)>0?1.25:1;
-  let step=player.speed*haste*(dash>0?2.8:1)*dt;
-  if(movement.touch)step=Math.min(step,movement.updateTouch(player));
-  if(movement.x||movement.y){
-    const nx=player.x+movement.x*step,ny=player.y+movement.y*step;
-    if(!mazeBlocked(nx,player.y,player.r))player.x=nx;
-    if(!mazeBlocked(player.x,ny,player.r))player.y=ny;
-  }
-  if(roamingSector()){
+  const roaming=roamingSector();
+  const remaining=movement.touch?movement.updateTouch(player):Infinity;
+  const step=movement.flight.move(player,movement.x,movement.y,player.speed*haste,dt,{
+    coreId:core?.id,
+    dash:dash>0,
+    distance:remaining<=2?0:remaining,
+    blocked:roomType==='lockdown'?mazeBlocked:null,
+    bounds:roaming?null:{left:12,right:W-12,top:12,bottom:H-12}
+  });
+  if(roaming){
     followCore(dt);
     // Return outpaced patrols ahead of the pilot. No kills, loot, healing or
     // new identities. Guardians and ships assaulting an objective stay put.
@@ -24,9 +26,6 @@ function updatePilotMovement(dt){
         }
       }
     }
-  }else{
-    player.x=Math.max(12,Math.min(W-12,player.x));
-    player.y=Math.max(12,Math.min(H-12,player.y));
   }
   return step;
 }

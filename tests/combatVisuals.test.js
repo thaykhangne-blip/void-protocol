@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from '../src/render/abilitySprites.js';
 import { cores } from '../src/data/cores.js';
+import {createRendLabels} from '../src/render/cores/aether/rend.js';
 import {drawPortalBeam} from '../src/render/cores/aether/aetherRifts.js';
 import {aetherShadowRadius} from '../src/render/cores/aether/aetherArt.js';
 import { arenaCursor, CombatVisuals, maxImpacts, projectileCore } from '../src/render/combatVisuals.js';
@@ -1181,4 +1182,26 @@ test('Eventide sends a pulse inward and Black Sun draws loose matter without lin
  const matter=life=>paint('aetherBlackSun',life).filter(([op])=>op==='fillRect');
  assert.ok(matter(2.9).length>100);
  assert.notDeepEqual(matter(2.9),matter(2.6));
+});
+
+test('Aether caches both sizes of Rend labels and reuses them across a wave',()=>{
+ const labels=[],copies=[];
+ const ink={save(){},restore(){},scale(){},fillText(text){labels.push(text);}};
+ const sheet={getContext:()=>ink};
+ const render=createRendLabels({createElement:()=>sheet});
+ const g={drawImage(...args){copies.push(args);}};
+ const p={x:100,y:200,r:10};
+ render(g,p);
+ assert.equal(copies.length,0);
+ for(let frame=0;frame<5;frame++){
+  for(let rank=1;rank<=10;rank++){
+   p.aetherRendStacks=rank;
+   render(g,p);render(g,p,true);
+  }
+ }
+ assert.equal(labels.length,20);
+ assert.equal(new Set(labels).size,10);
+ assert.equal(copies.length,100);
+ assert.equal(new Set(copies.map(([,x,y])=>x+','+y)).size,20);
+ assert.ok(copies.every(([image,...coords])=>image===sheet&&coords.every(Number.isFinite)));
 });

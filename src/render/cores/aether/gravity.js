@@ -73,23 +73,31 @@ function infall(g,t,outer,inner,count,opacity){
  g.restore();
 }
 
-// Each particle's tail samples its own earlier positions. The orbit
-// tightens as it approaches the shadow. No fixed spokes or connectors.
+// Reuse a compact buffer of orbital parameters. Draw one brightness
+// layer at a time to avoid changing paint for every pixel in a trail.
+const motes=64;
+const ages=new Float32Array(motes),reaches=new Float32Array(motes);
+const trails=['#fffbe0','#e0d181','#c5b670','#ad9f5c'];
 function swirl(g,t,outer,disk,opacity){
  if(opacity<=0)return;
  const inner=disk*aetherShadowRadius/aetherRadius;
+ for(let i=0;i<motes;i++){
+  ages[i]=(i*.618034+t*(.29+i%5*.029))%1;
+  reaches[i]=(outer-inner)*(.34+.66*(i%11)/10);
+ }
  g.save();
- for(let i=0;i<76;i++){
-  const age=(i*.618034+t*(.29+i%5*.029))%1;
-  const reach=inner+(outer-inner)*(.34+.66*(i%11)/10);
-  const fade=opacity*Math.min(1,age*6,(1-age)*10);
-  const size=i%4?2:3;
-  for(let j=0;j<6;j++){
-   const u=Math.max(0,age-j*.005);
-   const r=inner+(reach-inner)*(1-u)*(1+.46*u);
+ for(let j=trails.length-1;j>=0;j--){
+  g.fillStyle=trails[j];
+  const alpha=opacity*(1-j*.25);
+  let lastFade=-1;
+  for(let i=0;i<motes;i++){
+   const age=ages[i],u=age-j*.006;
+   if(u<0)continue;
+   const fade=Math.min(1,age*6,(1-age)*10);
+   if(fade!==lastFade){g.globalAlpha=alpha*fade;lastFade=fade;}
+   const r=inner+reaches[i]*(1-u)*(1+.46*u);
    const a=i*goldenAngle+u*(2.5+u*u*5.6);
-   g.globalAlpha=fade*(1-j*.17);
-   g.fillStyle=j?(i%3?'#b6a967':'#e0d181'):(i%3?'#fff9c4':'#fffef0');
+   const size=i%4?2:3;
    g.fillRect(Math.round(Math.cos(a)*r),Math.round(Math.sin(a)*r),size,size);
   }
  }
@@ -164,18 +172,17 @@ function stasisMarks(g,fx,r,reduced){
  const left=1-clamp((fx.max-fx.life)/(5+(fx.stasisBonus||0)));
  g.save();
  for(let i=0;i<40;i++){
-  const a=tau*(i/40-.25),long=i%5===0;
-  g.save();g.rotate(a);
+  const long=i%5===0;
+  g.rotate(i?tau/40:-tau/4);
   g.globalAlpha=i/40<left?.88:.2;
   g.fillStyle=long?'#fffae1':'#dace7d';
   g.fillRect(r-(long?11:6),-1,long?9:4,2);
-  g.restore();
  }
+ g.restore();
  if(!reduced){
   const a=tau*(left-.25);
   glint(g,Math.cos(a)*r,Math.sin(a)*r,4,'#e9df94');
  }
- g.restore();
 }
 
 function wake(g,s,fx,d,t){

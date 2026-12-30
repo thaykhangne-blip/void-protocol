@@ -297,7 +297,8 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
   g.restore();
  }
  g.translate(p.x,p.y);
- if(id!=='frost'&&id!=='nature'&&id!=='remielle')drawAccents(g,id,p,v,cinematic,e,q,scale,emberRadius(p));
+ // Black Sun already draws its own polar jets throughout charge and release.
+ if(id!=='frost'&&id!=='nature'&&id!=='remielle'&&!(id==='nova'&&(cinematic||q<1)))drawAccents(g,id,p,v,cinematic,e,q,scale,emberRadius(p));
  if(id==='ember'){
   drawEmberCast(g,s.image,p,v,cinematic,e,q,scale,emberRadius(p),rim);
   g.restore();

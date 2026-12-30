@@ -9,7 +9,7 @@ const clamp=x=>Math.min(1,Math.max(0,x));
 export function makeRifts(doc){
  if(!doc)return;
  const sheet=doc.createElement('canvas');
- sheet.width=side*frames;sheet.height=side;
+ sheet.width=side*frames;sheet.height=side+28;
  return paintSprite(sheet,g=>{
   const pixels=g.createImageData(sheet.width,side),data=pixels.data;
   for(let y=0;y<side;y++)for(let x=0;x<side;x++){
@@ -37,6 +37,19 @@ export function makeRifts(doc){
    }
   }
   g.putImageData(pixels,0,0);
+  // Bake the rim highlights and lance bevels into the same small strip.
+  // Position, angle, travel and muzzle width still follow the live shot.
+  g.save();
+  for(let i=0;i<frames;i++){
+   const a=i*tau/frames;
+   for(const sign of [-1,1]){
+    const y=Math.sin(a)*side*.29*sign;
+    spark(g,i*side+32+Math.cos(a)*side*.17*sign-y*.15,32+y,4);
+   }
+  }
+  g.translate(0,side+14);
+  flashArt(g);spearArt(g,112);
+  g.restore();
  });
 }
 
@@ -57,17 +70,26 @@ function mouth(g,sheet,r,t){
   g.beginPath();g.ellipse(0,0,r*.31,r*.56,.15,0,tau);
   g.fillStyle=ink;g.fill();g.lineWidth=2;g.strokeStyle=light;g.stroke();
  }
- const a=t*4.4;
- for(let i=0;i<2;i++){
-  const y=Math.sin(a+i*Math.PI)*r*.58;
-  spark(g,Math.cos(a+i*Math.PI)*r*.34-y*.15,y,Math.ceil(r*.14));
- }
 }
 
 function facet(g,color,x,y,tip,w){
  g.fillStyle=color;g.beginPath();
  g.moveTo(x,y);g.lineTo(x+8,y-w);g.lineTo(tip,y);
  g.lineTo(x+8,y+w);g.closePath();g.fill();
+}
+
+function flashArt(g){
+  facet(g,'#fff7a85c',0,0,105,12);
+  facet(g,light,0,0,82,6);
+  facet(g,ivory,0,0,68,4);
+}
+
+function spearArt(g,x){
+  facet(g,light,x,0,x+96,9);
+  facet(g,ink,x+1,0,x+87,7.5);
+  facet(g,'#b1a05a',x+7,-2,x+59,3);
+  facet(g,ivory,x+14,0,x+80,1.6);
+  facet(g,ivory,x+4,0,x+18,4);
 }
 
 export function drawPortalBeam(g,sheet,fx,reduced){
@@ -88,7 +110,7 @@ export function drawPortalBeam(g,sheet,fx,reduced){
  if(!reduced){
   g.save();
   const opacity=g.globalAlpha;
-  for(let i=0;i<14;i++){
+  for(let i=0;i<9;i++){
    const f=(t*2+i*.618)%1,a=i*2.4+t*3.6+f*f;
    const d=r*(1.28-f*.69);
    g.globalAlpha=opacity*Math.sin(Math.PI*f);
@@ -107,16 +129,15 @@ export function drawPortalBeam(g,sheet,fx,reduced){
   g.fillStyle=gold;g.fillRect(0,-w,len,1);g.fillRect(0,w-1,len,1);
   g.fillStyle=ivory;g.fillRect(0,-1.25*power,len,2.5*power);
   const x=clamp((t-.024)*5.6)**1.75*(len-96);
-  facet(g,'#fff7a85c',0,0,105,12*power);
-  facet(g,light,0,0,82,6*power);
-  facet(g,ivory,0,0,68,4*power);
-  facet(g,light,x,0,x+96,9);
-  facet(g,ink,x+1,0,x+87,7.5);
-  facet(g,'#b1a05a',x+7,-2,x+59,3);
-  facet(g,ivory,x+14,0,x+80,1.6);
-  facet(g,ivory,x+4,0,x+18,4);
+  if(sheet){
+   g.drawImage(sheet,0,64,112,28,0,-14*power,112,28*power);
+   g.drawImage(sheet,112,64,100,28,x,-14,100,28);
+  }else{
+   g.save();g.scale(1,power);flashArt(g);g.restore();
+   spearArt(g,x);
+  }
   if(!reduced){
-   for(let i=0;i<18;i++){
+   for(let i=0;i<12;i++){
     const k=(i*.618+t*5.1)%1;
     g.globalAlpha=power*(1-k);
     g.fillStyle=i%3?light:ivory;

@@ -24,11 +24,13 @@ function reflowRoom(oldWidth,oldHeight){
  ],activeMaze,player);
  if(station){
   layoutStation(station,W,H);
+  movement.flight.stop();
   movement.course=null;
   station.hover=null;
  }
  if(portals.length){
   layoutRoutes(portals,W,H,player?.routeFork?.side??1);
+  movement.flight.stop();
   movement.course=null;hoveredPortal=selectedPortal=null;
  }
  combatVisuals.lastX=combatVisuals.lastY=null;
