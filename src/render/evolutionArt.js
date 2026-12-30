@@ -1,9 +1,9 @@
 import {drawAuralisCrest} from './cores/auralis/auralisCore.js?v=5';
 import {drawFrostCrest} from './cores/frostArt.js?v=2';
-import {drawEmberCrest} from './cores/ember/emberCrest.js';
+import {drawEmberCrest} from './cores/ember/emberCrest.js?v=2';
 import {drawNatureCrest} from './cores/natureArt.js?v=2';
 import {facet} from './cores/gemArt.js';
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=30';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=31';
 
 const {sin,cos,PI}=Math;
 const tau=PI*2;

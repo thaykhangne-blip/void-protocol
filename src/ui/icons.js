@@ -1,7 +1,7 @@
 import {paintSprite,spriteLost} from '../render/spriteCache.js';
-import {paintEvolution} from '../render/evolutionArt.js?v=28';
+import {paintEvolution} from '../render/evolutionArt.js?v=30';
 import {COMPANION_BY_ID} from '../data/companions.js?v=2';
-import {coreSlots} from '../render/coreMedia.js?v=39';
+import {coreSlots} from '../render/coreMedia.js?v=40';
 import {newPerks} from '../data/perks.js?v=8';
 import {voidWeapons} from '../data/voidWeapons.js?v=5';
 
@@ -169,7 +169,7 @@ export function createIconSet(media){
  function itemIcon(item,hidden=false){
   return hidden?icon('lock','?'):icon(item.id,item.glyph);
  }
- // Use a still from the evolved gem for the level-15 reward, including
+ // Use a still from the evolved flame for the level-15 reward, including
  // its archived perk label in the Codex and existing builds.
  const furnace=media.evolved?.get('ember')?.sprite?.toDataURL?.();
  // Use the same shipped evolution tiles as the other cores. Baking these

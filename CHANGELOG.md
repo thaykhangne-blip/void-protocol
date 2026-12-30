@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.2 — 2026-12-30 — Ember rekindled
+
+- Ember now carries a flickering white-hot flame in a shell of dark volcanic glass and gold. Both fire rings keep their original paths and spin in opposite directions.
+- Cinderheart sprouts a pair of winglets. The wings spread at level 10 and rise above a long phoenix tail at level 15. Inferno Crown adds a floating sunstone crown and a full fan of feathers at level 20.
+
 ## v0.8.1 — 2026-12-30 — Exclusive ability upgrades
 
 - Collect different core perks to unlock and enhance Dash at 1 and 3, E at 4 and 7, and Q at 8 and 11. Extra ranks improve the perk and keep your milestone count unchanged.

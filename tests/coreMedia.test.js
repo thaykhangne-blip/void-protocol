@@ -6,6 +6,7 @@ import { companions } from '../src/data/companions.js';
 import { PERKCODEXDATA } from '../src/data/perks.js';
 import { createIconSet } from '../src/ui/icons.js';
 import { cores } from '../src/data/cores.js';
+import { drawEmberGem } from '../src/render/cores/ember/emberGem.js';
 import { paintEvolution } from '../src/render/evolutionArt.js';
 import {makeEventideShards} from '../src/render/cores/aether/eventideArt.js';
 import {spriteLost} from '../src/render/spriteCache.js';
@@ -405,6 +406,24 @@ test('Echo shares Auralis pink in its card and orbit without recoloring other ic
  drawIcon(g,'echo',10,10,20);
  drawIcon(g,'bastion',10,10,20);
  assert.deepEqual(draws,[[tile,0,0,48,48,0,0,20,20],[atlas,96,0,48,48,0,0,20,20]]);
+});
+
+test('both Ember rings pass behind and in front of the flame on every frame',t=>{
+ setup(t);
+ const g=document.createElement('canvas').getContext('2d');
+ for(const evolved of [false,true])for(let i=0;i<32;i++){
+  const halves=new Set();
+  let tilt,body=false;
+  g.rotate=angle=>{tilt=angle;};
+  g.lineTo=()=>{body=true;};
+  g.ellipse=(x,y,rx,ry,rotation,start,end)=>{
+   assert.equal(end-start,Math.PI);
+   assert.equal(start,body?0:Math.PI);
+   halves.add((body?'front':'back')+(tilt>0?'Right':'Left'));
+  };
+  drawEmberGem(g,i*Math.PI/16,evolved);
+  assert.deepEqual(halves,new Set(['backLeft','backRight','frontLeft','frontRight']));
+ }
 });
 
 test('Ember keeps its generated art and furnace icon without cast or equipment atlases',async t=>{
