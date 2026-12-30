@@ -175,11 +175,12 @@ function images(t){
 function traceScenery(sky,id,w,h,x=0,y=0,time=0,reduced=false){
  const layers=[],marks=[];
  let depth=0;
- sky.draw({save(){depth++;},restore(){depth--;},
+ const covered=sky.draw({save(){depth++;},restore(){depth--;},
   drawImage(image,...args){layers.push({image,source:args.slice(0,4),dest:args.slice(4)});},
   fillRect(...rect){marks.push([this.globalAlpha,...rect]);}
  },w,h,id,x,y,time,reduced);
  assert.equal(depth,0);
+ assert.equal(covered,layers.length>0,'only a drawn sky can replace the opaque backdrop fill');
  return {layers,marks};
 }
 

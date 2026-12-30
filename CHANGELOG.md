@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Combat rendering
+
+- Crowded fights reuse the artwork for damage numbers, stun stars and planetary glows while their movement and animations continue.
+- Long Prism runs now draw particles using only the colors visible in the current frame. Past effects no longer add work to every frame.
+
 ## v0.7.3 — 2026-12-30 — Core handling and Mystery Deliveries
 
 - All eight cores have distinct WASD acceleration, cornering and stopping distances. Dashes still respond immediately.

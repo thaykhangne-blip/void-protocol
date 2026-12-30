@@ -1,24 +1,36 @@
-// Reusable particle batches. Reused between frames to avoid per-frame bucket allocations.
-const particleDrawBuckets=new Map();
+// Only index this frame's colors. Prism can produce thousands of distinct
+// color/opacity pairs over a run. Reuse the storage, not the old keys.
+const buckets=[];
+const indices=new Map();
 const particleGlyphs=[];
-export function drawParticleBatches(target,items){
- for(const bucket of particleDrawBuckets.values())bucket.length=0;
- particleGlyphs.length=0;
- for(let i=0;i<items.length;i++){
-  const p=items[i],alpha=Math.max(0,Math.min(1,p.life/Math.max(.001,p.max)));
-  if(alpha<=0)continue;
+export function drawParticleBatches(target,items,width=Infinity,height=Infinity){
+ if(!items.length){target.globalAlpha=1;return;}
+ let count=0;
+ for(const p of items){
+  if(p.life<=0)continue;
+  const margin=p.glyph?36:Math.max(2,p.size||2);
+  if(p.x < -margin||p.x>width+margin||p.y < -margin||p.y>height+margin)continue;
   if(p.glyph){particleGlyphs.push(p);continue;}
-  const opacity=Math.max(1,Math.min(8,Math.round(alpha*8))),key=(p.color||'#ffffff')+'|'+opacity;
-  let bucket=particleDrawBuckets.get(key);
-  if(!bucket){bucket=[];particleDrawBuckets.set(key,bucket);}
-  bucket.push(p);
+  const color=p.color||'#ffffff';
+  const opacity=Math.max(1,Math.min(8,Math.round(p.life/Math.max(.001,p.max)*8)));
+  const key=color+'|'+opacity;
+  let group=indices.get(key);
+  if(!group){
+   group=buckets[count]??={items:[]};
+   count++;
+   group.color=color;
+   group.alpha=opacity/8;
+   indices.set(key,group);
+  }
+  group.items.push(p);
  }
- for(const [key,bucket] of particleDrawBuckets){
-  if(!bucket.length)continue;
-  const split=key.lastIndexOf('|'),color=key.slice(0,split),opacity=Number(key.slice(split+1))/8;
-  target.globalAlpha=opacity;target.fillStyle=color;target.beginPath();
+ indices.clear();
+ for(let i=0;i<count;i++){
+  const {items:bucket,color,alpha}=buckets[i];
+  target.globalAlpha=alpha;target.fillStyle=color;target.beginPath();
   for(let i=0;i<bucket.length;i++){const p=bucket[i],size=Math.max(2,Math.round(p.size||2));target.rect(Math.round(p.x),Math.round(p.y),size,size);}
   target.fill();
+  bucket.length=0;
  }
  target.globalAlpha=1;
  for(let i=0;i<particleGlyphs.length;i++){
@@ -29,5 +41,6 @@ export function drawParticleBatches(target,items){
   target.shadowColor=p.color||'#72ff9b';target.shadowBlur=p.glyph==='+'?13:10;
   target.fillStyle=p.color||'#72ff9b';target.fillText(p.glyph,p.x,p.y);target.restore();
  }
+ particleGlyphs.length=0;
  target.globalAlpha=1;
 }

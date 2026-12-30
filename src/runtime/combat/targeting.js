@@ -71,10 +71,14 @@ function drawPrimaryTargetIndicator(target){
   ctx.save();
   ctx.translate(target.x,target.y);
   ctx.globalAlpha=.95;
+  // Give the four arcs one shadow pass unless each needs a distinct hue.
+  ctx.beginPath();
   for(let i=0;i<4;i++){
+    const start=i*Math.PI/2+.32;
+    ctx.moveTo(radius*Math.cos(start),radius*Math.sin(start));
+    ctx.arc(0,0,radius,start,(i+1)*Math.PI/2-.32);
+    if(!prism&&i<3)continue;
     const color=prism?rainbowCoreColor(i*90+now*.04):accent;
-    ctx.beginPath();
-    ctx.arc(0,0,radius,i*Math.PI/2+.32,(i+1)*Math.PI/2-.32);
     if(manual){
       // Keep the selected target legible through bright beams and boss warnings.
       ctx.lineWidth=5;
@@ -87,6 +91,7 @@ function drawPrimaryTargetIndicator(target){
     ctx.strokeStyle=color;
     ctx.shadowColor=color;
     ctx.stroke();
+    if(prism)ctx.beginPath();
   }
   ctx.shadowBlur=0;
   ctx.globalAlpha=.95;

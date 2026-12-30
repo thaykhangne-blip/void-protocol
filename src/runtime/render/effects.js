@@ -15,7 +15,7 @@ function drawSkillBeam(fx,id,x,y,tx,ty){
 }
 
 function drawCombatEffects(){
-  drawParticleBatches(ctx,particles);
+  drawParticleBatches(ctx,particles,W,H);
   for(const fx of skillFx){
     // Keep the player visible when firing from the far side of the core.
     if(fx.type==='aetherTwinBeam'){drawPortalBeam(ctx,abilitySprites.get('nova')?.rifts,fx,combatVisuals.reduced);continue;}
@@ -285,20 +285,6 @@ function drawCombatEffects(){
     ctx.stroke();
     ctx.restore()
   }
-  for(const d of damageTexts){
-    ctx.save();
-    ctx.globalAlpha=Math.min(1,d.life/d.max);
-    ctx.textAlign='center';
-    ctx.textBaseline='middle';
-    ctx.font=d.crit?'18px Relay,monospace':'13px Relay,monospace';
-    ctx.lineWidth=d.crit?3:2;
-    ctx.strokeStyle='#070914';
-    ctx.strokeText(d.text,d.x,d.y);
-    ctx.fillStyle=d.color;
-    ctx.shadowColor=d.color;
-    ctx.shadowBlur=d.crit?8:0;
-    ctx.fillText(d.text,d.x,d.y);
-    ctx.restore()
-  }
+  drawDamageLabels(ctx,damageTexts,W,H,c.width/W);
   ctx.globalAlpha=1;
 }

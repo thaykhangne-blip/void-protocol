@@ -1,6 +1,7 @@
 import {SAVE_KEY, loadProfile} from './systems/profile.js?v=2';
 import {coreIconInfo, coreDetails} from './data/coreGuide.js';
-import {drawParticleBatches} from './render/effects/particles.js';
+import {createDamageLabels} from './render/effects/damageLabels.js';
+import {drawParticleBatches} from './render/effects/particles.js?v=2';
 import {createStarChart} from './ui/starChart.js?v=3';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js';
 import {loadSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=2';
@@ -10,7 +11,7 @@ import {drawDash} from './render/effects/elementFx.js?v=2';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './render/cores/crimson/crimsonFx.js?v=3';
 import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
-import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=6';
+import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=7';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=7';
 import {createIconSet} from './ui/icons.js?v=32';
@@ -92,6 +93,7 @@ const combatVisuals=new CombatVisuals(coreMedia.effects,buildGlows([...cores,...
 const crystalSprites=buildCrystalSprites();
 const abilitySprites=buildAbilitySprites(cores,coreMedia.casts,coreMedia.art?.get('nova')?.preview,coreMedia.art?.get('ember')?.flame);
 const drawRend=createRendLabels(document);
+const drawDamageLabels=createDamageLabels(document);
 const eventide=makeArray(coreMedia.art?.get('nova')?.preview);
 if(eventide)coreMedia.signatures.set('nova',eventide);
 const signatures=new SignatureFx(coreMedia.signatures,combatVisuals);
