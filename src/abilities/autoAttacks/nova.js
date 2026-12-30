@@ -12,7 +12,7 @@ export function fireNovaAutoAttack({player,aim}, {target}) {
  }
 }
 
-export function nextAetherBeam(player,dt,time,acquire,heldAim=null) {
+export function nextAetherBeam(player,dt,acquire,heldAim=null,random=Math.random) {
  const queue=player.aetherBeamQueue, beam=queue?.[0];
  if(!beam)return;
  beam.delay-=dt;
@@ -22,11 +22,28 @@ export function nextAetherBeam(player,dt,time,acquire,heldAim=null) {
  const target=acquire(cursor);
  const focus=target&&target.hp>0&&!target.inactive?target:cursor;
  if(!focus)return;
- const angle=time*1.4+(beam.beamIndex||0)*2*Math.PI/(beam.beamCount||2);
- const x=player.x+Math.cos(angle)*(player.r+2.5);
- const y=player.y+Math.sin(angle)*(player.r+2.5);
+ // Pick once at discharge, after reacquiring. Leave a gap between mouths
+ // even if the player is holding still or alternating targets.
+ const previous=player.lastAetherPortal;
+ let angle=Number.isFinite(previous)
+  ? (previous+Math.PI*(.5+random()))%(2*Math.PI)
+  : random()*2*Math.PI;
+ const radius=54+Math.min(4,player.evoTier||0)*3+random()*24;
+ // At point-blank range a forward portal could sit on or beyond the
+ // cursor and fire backwards. Move it to the more open flank instead.
+ const dx=focus.x-player.x,dy=focus.y-player.y,range=Math.hypot(dx,dy);
+ if(range<radius+16){
+  const heading=Math.atan2(dy,dx);
+  if(radius*Math.cos(angle-heading)>range-16){
+   const side=Math.sin((previous??angle)-heading)>0?-1:1;
+   angle=heading+side*Math.PI/2;
+  }
+ }
+ player.lastAetherPortal=angle;
+ const x=player.x+Math.cos(angle)*radius;
+ const y=player.y+Math.sin(angle)*radius;
  const aim=Math.atan2(focus.y-y,focus.x-x);
- return {x,y,ux:Math.cos(aim),uy:Math.sin(aim),length:beam.length||700,damage:beam.damage};
+ return {x,y,extra:beam.beamIndex>=2,ux:Math.cos(aim),uy:Math.sin(aim),length:beam.length||700,damage:beam.damage};
 }
 
 export function inAetherBeam(ray,target) {

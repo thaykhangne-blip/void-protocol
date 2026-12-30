@@ -4,7 +4,7 @@ import {createStarChart} from './ui/starChart.js?v=2';
 import {positionHollowSun,advanceHollowSun} from './systems/hollowSun.js';
 import {loadSun,drawHollowSun,drawJets,drawSunCollapse} from './systems/hollowSunArt.js?v=2';
 import {drawPrismFlight} from './systems/daybreakFx.js?v=7';
-import {drawIceBurst,drawIceStatus,frostRadius} from './systems/castArts.js?v=4';
+import {drawIceBurst,drawIceStatus,frostRadius} from './systems/castArts.js?v=5';
 import {drawDash} from './systems/elementFx.js?v=2';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './systems/crimsonFx.js?v=3';
 import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
@@ -12,13 +12,13 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './systems/orbitalScenery.js?v=6';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=5';
-import {createIconSet} from './ui/icons.js?v=29';
+import {createIconSet} from './ui/icons.js?v=30';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=3';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
 import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=38';
 import { evolutionTier, aetherScale, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=27';
-import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=24';
+import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=25';
 import {drawPrismAllies} from './systems/prismFx.js?v=14';
 import {paintSprite,spriteLost} from './systems/spriteCache.js';
 import {buildFleetArt,flashHull,paleHull} from './systems/enemyArt.js?v=4';
@@ -27,7 +27,7 @@ import {campaignTitan,advanceTitan} from './systems/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=1';
 import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=32';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=31';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=32';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=29';
@@ -44,8 +44,9 @@ import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltim
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=2';
 import { fireCinderBarrage, guideCinderFireball } from './abilities/autoAttacks/cinder.js';
 import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectiles.js';
-import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=7';
-import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=3';
+import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=8';
+import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=4';
+import {drawPortalBeam} from './systems/aetherRifts.js';
 import {routeChoices,routeTier,threatNames,campaignRules} from './systems/routes.js?v=2';
 import {layoutStation,drawStation,stationDockAt,nearDock} from './systems/stationArt.js?v=3';
 import {layoutRoutes,drawRoutePortals,routeHit} from './systems/routeArt.js?v=4';
@@ -84,9 +85,11 @@ const c=document.getElementById('game'),ctx=c.getContext('2d');
 const $=id=>document.getElementById(id);
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const combatVisuals=new CombatVisuals(coreMedia.effects,buildGlows([...cores,...companions]));
-const signatures=new SignatureFx(coreMedia.signatures,combatVisuals);
 const crystalSprites=buildCrystalSprites();
 const abilitySprites=buildAbilitySprites(cores,coreMedia.casts,coreMedia.art?.get('nova')?.preview,coreMedia.art?.get('ember')?.flame);
+const eventide=abilitySprites.get('nova')?.array;
+if(eventide)coreMedia.signatures.set('nova',eventide);
+const signatures=new SignatureFx(coreMedia.signatures,combatVisuals);
 const fleetArt=buildFleetArt(worlds,paint=>{
  if(window.requestIdleCallback)window.requestIdleCallback(paint,{timeout:250});
  else setTimeout(paint,32);
@@ -130,6 +133,16 @@ let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing'
 const GAME_VERSION="0.7.3";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.7.3",
+    "date": "2026-12-30",
+    "title": "Aether’s portal volleys",
+    "changes": [
+      "Each piercing beam fires from a fresh portal around Aether, including the extra shots from Side Cannons. The beams still aim independently, fire 0.3 seconds apart and apply Rend.",
+      "Event Horizon seals enemies inside four gates before the singularity launches. Six orbiting portals feed Black Sun as it grows, then the disk shatters on collapse.",
+      "Eventide Array now frames a miniature black hole with four swept blades. The same blades close around its gravity well and break apart on detonation."
+    ]
+  },
   {
     "version": "0.7.3",
     "date": "2026-12-30",
@@ -209,15 +222,6 @@ const PATCH_NOTES = [
       "Survival waves now flow straight into the next wave. Timed objectives, hazards and bosses continue during combat. Meteor Hunt joins the rotation from wave 7.",
       "The first Void Market opens at 22 seconds. Enter its gold ring and tap an offer or press 1–3 to buy. Tap the reroll button or press R to refresh unsold perks for free.",
       "Survival saves at a portal or station resume in the arena with purchases intact. Campaign routes are unchanged."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-30",
-    "title": "Void Market",
-    "changes": [
-      "The Void Market now rolls fresh offers on each visit in Campaign and Survival. Use the center terminal or press Q or R to reroll for free.",
-      "Purchased items stay sold for the visit. Resuming a save keeps the current selection."
     ]
   }
 ];
@@ -3811,7 +3815,7 @@ function selectCore(index,animate=true){selected=(index+cores.length)%cores.leng
  const coreIconInfo={
  ember:{a:[['✦','NORMAL ATTACK','Fire shots ignite enemies, dealing burn damage over time.'],['✧','PASSIVE','Critical hits against burning enemies deal +25% critical damage, gaining another +1% per player level.'],['E','CORE SKILL','RING OF FIRE · Cooldown 14s. Surround yourself with a damaging orange fire ring that burns nearby enemies.'],['Q','ULTIMATE','SOLAR FLARE · Spend 100 energy to scorch all enemies and ignite them, dealing burst damage followed by burn damage over time.']],e:[['♨','LV 5','Burn damage +30% from all sources.'],['✹','LV 10','Burning enemies explode on defeat, damaging and igniting nearby enemies.'],['✦','LV 15','Defeating a burning enemy restores 3 HP.'],['☀','LV 20','Deal 20% more damage to burning enemies.']]},
  frost:{a:[['❄','NORMAL ATTACK','Ice bolts apply chill. At 5 stacks, enemies freeze briefly.'],['✧','PASSIVE','Each frozen enemy adds 12 percentage points to your critical damage.'],['E','CORE SKILL','CRYSTAL ASCENDANCY · For 12 seconds, fire 65% faster. Empowered arrows shatter on impact and always crit.'],['Q','ULTIMATE','Snowstorm damages all targets once per second for 8s. Orbiting icicles freeze for 8s. The final blast deals 50% more damage to frozen or marked targets.']],e:[['❄','LV 5','Ice hits slow enemies for 50% longer.'],['⬡','LV 10','Your emergency ward freezes enemies within 120 px for 2s.'],['✧','LV 15','Deal 15% more damage to slowed enemies.'],['❅','LV 20','Chill/slow duration is set to 3.2 seconds.']]},
- nova:{a:[['◉','NORMAL ATTACK','Fire two piercing beams 0.3s apart. Each aims independently and applies Rend. Twin Cannon adds one beam per rank, up to four.'],['✦','PASSIVE','Aether beams, Event Horizon, Black Sun, and Void Weapon singularities apply Aether Rend. Each stack reduces enemy ATK by 5% and increases damage taken by 5%, up to 10 stacks. Works on enemies, minibosses, bosses, and the Singularity.'],['E','CORE SKILL','EVENT HORIZON · A field follows you for 5 seconds, immobilizing nearby enemies and dealing Aether damage while applying Rend. It then launches a black hole toward the Singularity, a boss, the densest enemy cluster, or a random direction before collapsing.'],['Q','ULTIMATE','BLACK SUN · Spend 100 energy to become invulnerable for 10 seconds and draw nearby enemies in. Energy gain pauses during Black Sun. Existing Aether singularities detonate on activation. Primary beam attacks and their Void Weapon triggers pause during the transformation. The final blast grows with each unique enemy consumed; bosses and the Singularity take 100% more explosion damage.']],e:[['◉','LV 5','Event Horizon holds enemies in stasis for an extra 0.6 seconds.'],['ϟ','LV 10','Each enemy caught adds 12% collapse damage, up to 60%.'],['◈','LV 15','Aether pulses slow enemies by 20% for 1.2 seconds.'],['◉','LV 20','Black Sun releases an aftershock for 35% of its collapse damage.']]},
+ nova:{a:[['◉','NORMAL ATTACK','Fire two piercing beams 0.3s apart. Each opens a portal at a random position around you, aims independently and applies Rend. Side Cannons add one beam per rank, up to four.'],['✦','PASSIVE','Aether beams, Event Horizon, Black Sun, and Void Weapon singularities apply Aether Rend. Each stack reduces enemy ATK by 5% and increases damage taken by 5%, up to 10 stacks. Works on enemies, minibosses, bosses, and the Singularity.'],['E','CORE SKILL','EVENT HORIZON · A field follows you for 5 seconds, immobilizing nearby enemies and dealing Aether damage while applying Rend. It then launches a black hole toward the Singularity, a boss, the densest enemy cluster, or a random direction before collapsing.'],['Q','ULTIMATE','BLACK SUN · Spend 100 energy to become invulnerable for 10 seconds and draw nearby enemies in. Energy gain pauses during Black Sun. Existing Aether singularities detonate on activation. Primary beam attacks and their Void Weapon triggers pause during the transformation. The final blast grows with each unique enemy consumed; bosses and the Singularity take 100% more explosion damage.']],e:[['◉','LV 5','Event Horizon holds enemies in stasis for an extra 0.6 seconds.'],['ϟ','LV 10','Each enemy caught adds 12% collapse damage, up to 60%.'],['◈','LV 15','Aether pulses slow enemies by 20% for 1.2 seconds.'],['◉','LV 20','Black Sun releases an aftershock for 35% of its collapse damage.']]},
  flash:{a:[['ϟ','NORMAL ATTACK','Lightning jumps to nearby enemies for 58% of primary-hit damage per hop.'],['✦','PASSIVE','Enemies hit by chain lightning take +25% ultimate damage for 6 seconds.'],['E','CORE SKILL','Stuns nearby enemies and makes them take 25% more damage. Gain 0.45s of invulnerability on hit.'],['Q','ULTIMATE','Calls down lightning strikes for 10 seconds.']],e:[['ϟ','LV 5','Chain lightning deals 10% more damage on each jump.'],['⚡','LV 10','Static Shock stuns last 20% longer.'],['✦','LV 15','Critical primary bolts stun each chain target for 0.5s.'],['☼','LV 20','Thunderfield strikes 15% faster and deals 10% more damage.']]},
  remielle:{a:[['✦','NORMAL ATTACK','Feather shots build Lumine. At 4 stacks, Lumox deals bonus damage and grants a Void Burst.'],['✧','PASSIVE','Enemy defeats generate Light Crystals that attack nearby enemies and boost Void Burst damage.'],['E','CORE SKILL','Enter Prism Flight for 6.5s. Gain 25% attack, projectile and movement speed, a shield worth 25% of Max HP, and repeated light strikes.'],['Q','ULTIMATE','Deals burst damage, creates Light Crystal zones, and applies damage over time.']],e:[['❀','LV 5','Lumox burst damage increased by 20%.'],['✧','LV 10','Daybreak Waltz lasts 1.5 seconds longer.'],['◌','LV 15','Enemies carrying Lumine Buildup take 15% more damage.'],['✦','LV 20','Store a fourth Void Burst and gain +25% Lumox damage.']]},
  nature:{a:[['❧','NORMAL ATTACK','Vines root enemies for 2 seconds, but rooted enemies can still attack.'],['✦','PASSIVE','Each living summoned drone increases damage from all sources by +10%.'],['E','CORE SKILL','Summon drones that orbit, attack nearby enemies, and heal you and allies.'],['Q','ULTIMATE','Boosts active drones, improving healing, damage, attack buffs, and speed.']],e:[['❧','LV 5','Deploy a third drone. Your squad now has two attack drones and one support drone.'],['❧','LV 10','Deploy a fourth drone. Your squad now has three attack drones and one support drone.'],['❧','LV 15','Attack drones deal 16% more damage.'],['✦','LV 20','Drone attacks deal 20% more damage.']]},
@@ -3866,7 +3870,7 @@ function showCoreDetails(id){
  const data={
  ember:{element:'FIRE',accent:'#ff9c65',base:'ATK ×1.35 · Move Speed ×0.96 · ATK Speed ×0.96 · Max HP 100 · Orb radius 11',passive:"EMBER PASSIVE — Critical hits against burning enemies deal +25% critical damage, gaining another +1% per player level.",normal:'Fire shots ignite enemies, dealing burn damage over time.',skill:'E · RING OF FIRE — Cooldown 14s. Surrounds you with a damaging ring that burns enemies. Skill upgrades increase its damage, size, and duration.',ultimate:'Q · SOLAR FLARE — At 100 energy, damages all enemies and sets them on fire. Mastery increases damage and burn duration.',visual:'Fire ring, ember bursts, and burn effects. Evolutions add explosions and healing.',evolutions:'LV5 Cinderheart: burn damage +30%. LV10 Ashfall: burning enemies explode on defeat. LV15 Phoenix Furnace: restore 3 HP when a burning enemy dies. LV20 Inferno Crown: +20% damage to burning enemies.',exclusive:'Rare relic: stronger Ring of Fire. Other perks improve burn damage; evolutions add explosions, healing, and bonus damage.'},
  frost:{element:'FROST',accent:'#8cecff',base:'ATK ×0.80 · Move Speed ×1.00 · ATK Speed ×1.00 · Max HP 82 · DEF 18 · Crit Chance 28% · 1 Ice Bolt',passive:"FROST PASSIVE — Each frozen enemy adds 12 percentage points to critical damage.",normal:'Ice bolts apply chill. At 5 stacks, enemies freeze briefly.',skill:'E · CRYSTAL ASCENDANCY — Fire 65% faster for 12s. Empowered arrows shatter on impact and a frost field chills nearby enemies.',ultimate:'Q · SNOWSTORM — At 100 energy, Snowstorm damages all targets every second for 8s, then blasts and freezes survivors. Bosses and the Singularity take an extra opening hit.',visual:'Ice bolts, frost bursts, and a visible shield. Evolutions improve freeze effects.',evolutions:'LV5 Permafrost: slow lasts 50% longer. LV10 Glacial Bastion: Your emergency ward freezes enemies within 120 px for 2s. LV15 Shatterglass: +15% damage to slowed enemies. LV20 Absolute Zero: chill/slow duration is set to 3.2s.',exclusive:'Absolute Aegis increases frost field range and skill duration; Crystal Resonance adds Chill on every third ice arrow hit; Shatter Protocol boosts damage against frozen and chilled enemies.'},
- nova:{element:'AETHER (BLACK SUN)',accent:'#fff7cf',base:'ATK ×0.90 · Move Speed ×1.28 · ATK Speed ×1.00 · Max HP 78 · Twin piercing beams',passive:"AETHER PASSIVE — Aether beams, Event Horizon, Black Sun, and Void Weapon singularities apply Aether Rend: each stack reduces enemy ATK by 5% and increases damage taken by 5%, up to 10 stacks. Applies to regular enemies, singularity cores, minibosses, and bosses.",normal:'Fire two piercing beams 0.3s apart. Each aims independently and applies Rend. Twin Cannon adds one beam per rank, up to four.',skill:'E · EVENT HORIZON — 10-second sequence: immobilizes enemies in range for 5 seconds while dealing Aether damage and applying Rend, then launches a moving singularity for 4 seconds before a final collapse.',ultimate:'Q · BLACK SUN — Requires 100 energy. Transform into a Black Sun for 10 seconds, becoming invulnerable while continuously pulling nearby enemies into the core. Energy gain pauses during Black Sun. The final explosion gains damage for every unique enemy consumed. Bosses and the Singularity take 100% additional explosion damage.',visual:'Pale-gold piercing beams are Aether’s primary attack. Event Horizon forms a stasis well before releasing a moving singularity, while Black Sun becomes a dense dark orb wrapped in collapsing photon rings.',evolutions:'LV5 adds 0.6s of stasis. LV10 adds 12% collapse damage per capture, up to 60%. LV15 slows enemies by 20% for 1.2s on a field pulse. LV20 adds a 35% aftershock.',exclusive:'Aether upgrades improve singularity radius, collapse damage, and Black Sun duration and damage.'},
+ nova:{element:'AETHER (BLACK SUN)',accent:'#fff7cf',base:'ATK ×0.90 · Move Speed ×1.28 · ATK Speed ×1.00 · Max HP 78 · Twin piercing beams',passive:"AETHER PASSIVE — Aether beams, Event Horizon, Black Sun, and Void Weapon singularities apply Aether Rend: each stack reduces enemy ATK by 5% and increases damage taken by 5%, up to 10 stacks. Applies to regular enemies, singularity cores, minibosses, and bosses.",normal:'Fire two piercing beams 0.3s apart. Each opens a portal at a random position around you, aims independently and applies Rend. Side Cannons add one beam per rank, up to four.',skill:'E · EVENT HORIZON — 10-second sequence: immobilizes enemies in range for 5 seconds while dealing Aether damage and applying Rend, then launches a moving singularity for 4 seconds before a final collapse.',ultimate:'Q · BLACK SUN — Requires 100 energy. Transform into a Black Sun for 10 seconds, becoming invulnerable while continuously pulling nearby enemies into the core. Energy gain pauses during Black Sun. The final explosion gains damage for every unique enemy consumed. Bosses and the Singularity take 100% additional explosion damage.',visual:'Pale-gold piercing beams are Aether’s primary attack. Event Horizon forms a stasis well before releasing a moving singularity, while Black Sun becomes a dense dark orb wrapped in collapsing photon rings.',evolutions:'LV5 adds 0.6s of stasis. LV10 adds 12% collapse damage per capture, up to 60%. LV15 slows enemies by 20% for 1.2s on a field pulse. LV20 adds a 35% aftershock.',exclusive:'Aether upgrades improve singularity radius, collapse damage, and Black Sun duration and damage.'},
  remielle:{element:'LUMINE',accent:'#ff9ed8',base:'ATK ×0.96 · Move Speed ×1.12 · ATK Speed ×1.12 · Max HP 88 · Crit Chance 15% · Stores up to 3 Void Burst charges (4 after Luminous Armory)',passive:"Each enemy slain generates 1 Light Crystal on the field. After 3 seconds, Light Crystals launch toward the nearest enemy. Up to 5 Light Crystals can be generated from slain enemies. Additionally, each Light Crystal on the field increases Void Burst damage by 12%, up to 48%.",normal:'Feather shots build Lumine. At 4 stacks, Lumox deals bonus damage and grants a Void Burst. Q uses stored Void Burst.',skill:'E · DAYBREAK WALTZ / PRISM FLIGHT — Cooldown 13s. Enter Prism Flight for 6.5s, gaining 25% attack, projectile and movement speed, a shield worth 25% of Max HP, and repeated light strikes. Upgrades extend its duration.',ultimate:'Q · RADIANT FINALE — Requires 100 energy. Deals burst damage to nearby enemies and the singularity core, then creates 5 Light Crystal zones that damage enemies nearby. Applies 8 seconds of damage over time, scaled by stored Void Burst. Affected enemies take 50% more Lumox damage.',visual:'Pink feather shots, Lumox bursts, and bright Prism Flight strikes.',evolutions:'LV5 Prismatic Snare: Lumox burst damage +20%. LV10 Prism Flight: Daybreak Waltz lasts 1.5s longer. LV15 Prismatic: marked enemies take +15% damage. LV20 Luminous Armory: store a fourth Void Burst and gain +25% Lumox damage.',exclusive:'Exclusive perks can strengthen Prism Flight strikes, extend its duration, add extra strikes, and improve Lumox. Evolution names and effects are listed separately above.'},
  nature:{element:'NATURE',accent:'#70e58a',base:'ATK ×0.92 · Move Speed ×1.05 · ATK Speed ×1.00 · Max HP 90 · Support-and-summon specialist',passive:"NATURE PASSIVE — Each living summoned drone increases damage from all sources by +10%.",normal:'Vines root hit enemies for 2 seconds, but they can still attack.',skill:'E · SYMBIOTIC DEPLOYMENT — Summon drones that orbit, attack nearby enemies, and heal you and allies. Evolves at LV5 to command 3 DPS drones, then at LV10 to command 3 DPS drones + 1 support drone (4 total).' ,ultimate:'Q · VERDANT OVERDRIVE — Boosts all active drones for 12 seconds, improving healing, damage, attack buffs, and speed.',visual:'Green vines and support and attack drones. Verdant Overdrive boosts them with a bright green glow.',evolutions:'LV5 Root Network: immediately deploys 2 DPS drones and 1 support drone, raising the active limit to 3. LV10 Symbiosis: immediately deploys 3 DPS drones and 1 support drone, raising the active limit to 4. LV15 Predator Bloom: DPS drones deal 16% more damage. LV20 Worldtree Protocol: DPS drone attacks deal 20% more damage.',exclusive:'Root Network improves vine bind duration; Symbiosis improves support-drone healing and attack buffs; Predator Bloom improves DPS drones; Worldtree Protocol extends and strengthens Verdant Overdrive. Rare perks can improve drone durability and damage reduction.'},flash:{element:'LIGHTNING',accent:'#ffe875',base:'ATK ×0.72 · Move Speed ×1.42 · ATK Speed ×1.38 · Max HP 72 · DEF 0 · Crit Chance 38% · 2 chain hops at 58% damage each',passive:"FLASH PASSIVE — Enemies hit by chain lightning take +25% damage from ultimate abilities for 6 seconds.",normal:'Lightning jumps to up to two nearby enemies for 58% of primary-hit damage per hop. Flash is fast with a high critical chance, but very little hull.',skill:'E · STATIC SHOCK — Stuns up to 3 nearby enemies and makes them take 25% more damage. Landing a hit grants 0.45s of invulnerability. Stun duration can grow through mastery and perks.',ultimate:'Q · THUNDERFIELD — At 100 energy, calls down lightning strikes for 10 seconds. Strike frequency and damage scale with Overdrive upgrades.',visual:'A gold-white lightning shard with branching arcs and bright impact flashes.',evolutions:'LV5 Arc Conductor: chain damage +10%. LV10 Static Charge: Static Shock stuns last 20% longer. LV15 Capacitor Surge: Critical primary bolts stun each chain target for 0.5s. LV20 Thunderfield Overdrive: strikes 15% faster and deal 10% more damage.',exclusive:'Storm Circuit adds chain jumps and damage; Static Overload increases damage taken by stunned enemies; Capacitor Cascade empowers chains after a critical primary hit; Thunder God strengthens Thunderfield.'},
  'elemental':{element:'SPECTRUM',accent:'#ff71cd',base:'ATK ×1.04 · Move Speed ×1.08 · ATK Speed ×1.05 · Max HP 86 · Crit Chance 18%',passive:prismAbilities.passive,normal:prismAbilities.normal,skill:'E · '+prismAbilities.skill+' Base cooldown 16s.',ultimate:'Q · PRISMATIC CATACLYSM — '+prismAbilities.ultimate+' Mini-cores orbit you and attack at +65% speed. Each mastery rank increases burst damage.',visual:'Fire, Ice, Lightning and Nature cubes mark enemies. Empower them with E and call orbiting mini-cores with Q.',evolutions:'LV5 Spectrum Calibration: +10% elemental damage. LV10 Chromatic Tempest: Elemental Convergence cooldown reduced by 2 seconds. LV15 Convergence: +12% elemental damage. LV20 Fourfold Cataclysm increases burst damage by 25%.',exclusive:'Spectrum Mastery boosts all four elemental damage types; Cubic Overload strengthens cube damage and size; Chain Reaction improves lightning chains; Frost Lattice accelerates chill and lowers the freeze threshold; Verdant Swarm adds homing seed missiles during Elemental Convergence; Burning Constellation increases burn damage.'},
@@ -5233,7 +5237,6 @@ function draw(){
   for(const e of enemies)if(survival&&!e.titan&&e.isMiniBoss&&e.hp>0)drawBossWarning(ctx,e,combatVisuals);
   drawAbilities(ctx,abilitySprites,core.id,player,combatVisuals,ultimateCinematic,skillFx,W,H);
   if(core.id==='remielle'&&ultimateCinematic)drawFinaleCharge(ctx,crystalSprites,player,ultimateCinematic,combatVisuals,W,H);
-  for(const fx of skillFx)if(fx.type==='aetherWell'&&fx.weaponEnhanced)signatures.well(ctx,fx);
  }
 if(blackHole&&!blackHole.inactive&&(blackHole.hollowSun||blackHole.x>-320&&blackHole.x<W+320&&blackHole.y>-320&&blackHole.y<H+320)){
  let b=blackHole;ctx.save();const gravPulse=.5+.5*Math.sin(performance.now()*.004);ctx.strokeStyle=wc===terminus?wc.accent:b.isFinalBoss?'#ff5da8':b.elite?'#ff72bd':'#a77aff';ctx.globalAlpha=b.hollowSun ? .7 : .12+gravPulse*.12;ctx.lineWidth=1.5;ctx.setLineDash([5,7]);ctx.beginPath();ctx.arc(b.x,b.y,(b.dangerRadius||(b.elite?190:172))+(b.hollowSun?0:gravPulse*5),0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;ctx.translate(b.x,b.y);
@@ -5525,8 +5528,8 @@ if(enemyShots.length){
 }
 drawParticleBatches(ctx,particles);
 for(const fx of skillFx){
- // Draw the beams before the pilot so the opaque shadow masks their origin.
- if(fx.type==='aetherTwinBeam'){drawSkillBeam(fx,'nova',fx.x1,fx.y1,fx.x2,fx.y2);continue;}
+ // Keep the player visible when firing from the far side of the core.
+ if(fx.type==='aetherTwinBeam'){drawPortalBeam(ctx,abilitySprites.get('nova')?.rifts,fx,combatVisuals.reduced);continue;}
  if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches);continue;}
  if(fx.type==='natureHeal'||fx.type==='aetherShockwave'){
  const u=1-fx.life/fx.max;
@@ -5538,7 +5541,7 @@ for(const fx of skillFx){
  ctx.arc(fx.x,fx.y,fx.radius*(reducedMotion.matches?1:.4+u*.75),0,Math.PI*2);
  ctx.stroke();
  ctx.restore();
-}else if(fx.type==='eventideHealPulse'){const p=1-fx.life/fx.max,r=(fx.radius||28)+p*34;ctx.save();ctx.globalAlpha=Math.max(0,1-p)*.8;ctx.strokeStyle='#fff7cf';ctx.shadowColor='#fff0a6';ctx.shadowBlur=18;ctx.lineWidth=2.5*(1-p)+.7;ctx.beginPath();ctx.arc(fx.x,fx.y,r,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=Math.max(0,1-p)*.28;ctx.fillStyle='#baffd7';ctx.beginPath();ctx.arc(fx.x,fx.y,Math.max(2,player?.r||8)+p*12,0,Math.PI*2);ctx.fill();ctx.restore();}else if(fx.type==='autoProjectileFade'){
+}else if(fx.type==='eventideHealPulse'){const p=1-fx.life/fx.max,r=(fx.radius||28)+p*34;ctx.save();ctx.globalAlpha=Math.max(0,1-p)*.8;ctx.strokeStyle='#fff7cf';ctx.shadowColor='#fff0a6';ctx.shadowBlur=18;ctx.lineWidth=2.5*(1-p)+.7;ctx.beginPath();ctx.arc(fx.x,fx.y,r,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=Math.max(0,1-p)*.28;ctx.fillStyle='#f5eba6';ctx.beginPath();ctx.arc(fx.x,fx.y,Math.max(2,player?.r||8)+p*12,0,Math.PI*2);ctx.fill();ctx.restore();}else if(fx.type==='autoProjectileFade'){
  const angle=fx.angle||0;
  if(combatVisuals.drawShot(ctx,core?.id,fx.x,fx.y,Math.cos(angle),Math.sin(angle),30,fx.life/fx.max))continue;
  ctx.save();const p=1-fx.life/fx.max;ctx.translate(fx.x,fx.y);ctx.rotate(fx.angle||0);ctx.globalAlpha=Math.max(0,1-p);ctx.strokeStyle=fx.color||'#8cecff';ctx.shadowColor=fx.color||'#8cecff';ctx.shadowBlur=10;ctx.lineWidth=1.8*(1-p);ctx.beginPath();ctx.moveTo(-7,-4);ctx.lineTo(2,0);ctx.lineTo(-7,4);ctx.moveTo(-3,-6);ctx.lineTo(5,0);ctx.lineTo(-3,6);ctx.stroke();ctx.restore();}else if(fx.type==='autoAttackImpact'&&!coreMedia.effects){ctx.save();const p=1-Math.max(0,fx.life)/Math.max(.001,fx.max),fade=1-p,r=(fx.radius||14)*(.35+p*.9);ctx.globalAlpha=fade*.9;ctx.strokeStyle=fx.color||'#8cecff';ctx.shadowColor=fx.color||'#8cecff';ctx.shadowBlur=12;ctx.lineWidth=2.2*fade;ctx.beginPath();ctx.arc(fx.x,fx.y,r,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=fade*.75;for(let n=0;n<6;n++){const a=n*Math.PI/3+p*.5;ctx.beginPath();ctx.moveTo(fx.x+Math.cos(a)*r*.45,fx.y+Math.sin(a)*r*.45);ctx.lineTo(fx.x+Math.cos(a)*(r+5),fx.y+Math.sin(a)*(r+5));ctx.stroke();}ctx.restore();}else if(fx.type==='vengeanceCrescentImpact'){
@@ -5579,7 +5582,7 @@ const visualRadius=sun?drawSunFace(ctx,abilitySprites.get('nova'),sun,combatVisu
 const playerArt=(tier>=3&&coreMedia.evolved?.get(core?.id))||coreMedia.art?.get(core?.id);
 const playerSprite=combatStrip(playerArt,bodyRadius*2*CORE_ART_SCALE*c.width/W);
 if(!playerSprite&&player&&core?.id==='elemental'&&state==='playing'){const t=performance.now()*.001;ctx.save();ctx.translate(player.x,player.y);ctx.scale(CORE_ART_SCALE,CORE_ART_SCALE);ctx.globalAlpha=.8;const prismColors=['#ff754f','#69eaff','#ffe66d','#70ed8b'];for(let i=0;i<4;i++){const a=t*.65+i*Math.PI/2,r=player.r+7;ctx.save();ctx.rotate(a);ctx.translate(r,0);ctx.rotate(Math.PI/4);ctx.fillStyle=prismColors[i];ctx.fillRect(-2,-2,4,4);ctx.restore();}ctx.strokeStyle='#ffb9ed';ctx.globalAlpha=.45;ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,player.r+4,0,Math.PI*2);ctx.stroke();ctx.restore();}if(player&&core){
-if(saveData.showSignatureOrbit===true)signatures.orbit(ctx,player,core.id,drawIcon,tier);
+if(saveData.showSignatureOrbit===true)signatures.orbit(ctx,player,core.id,drawIcon,tier,enlarged?visualRadius:0);
 if(state==='playing'){
  const manual=saveData.attackMode==='lmb';
  const pointer=manual?movement.cursor:null;
@@ -5600,23 +5603,6 @@ if(!playerSprite&&core?.id!=='nova'){
 }
 ctx.globalAlpha=!portals.length&&player.inv>0&&Math.floor(performance.now()/75)%2===0?.4:1;
 if(!playerSprite&&core?.id==='frost'){ctx.strokeStyle='#8cecff';ctx.globalAlpha=.8;for(let i=0;i<4;i++){let a=performance.now()*.001+i*Math.PI/2;ctx.beginPath();ctx.moveTo(Math.cos(a)*11,Math.sin(a)*11);ctx.lineTo(Math.cos(a)*15,Math.sin(a)*15);ctx.stroke()}ctx.globalAlpha=1;}
-if(core?.id==='nova'&&!enlarged&&(player.sideCannons||0)>0){
- const emitterCount=Math.max(1,Math.min(2,player.sideCannons||0)),t=reducedMotion.matches?0:combatVisuals.time;
- // Side Cannon emitters are tiny event horizons embedded in Aether's rim.
- // Each perk rank adds one emitter, placed at the edge where its beam exits.
- const emitterAngles=Array.from({length:emitterCount},(_,i)=>t*1.4+i*Math.PI*2/emitterCount);
- for(let i=0;i<emitterCount;i++){
-  const a=emitterAngles[i],rr=player.r+2.5,x=Math.cos(a)*rr,y=Math.sin(a)*rr;
-  ctx.save();ctx.translate(x,y);
-  const glow=ctx.createRadialGradient(0,0,1,0,0,7.5);
-  glow.addColorStop(0,'rgba(255,255,255,.95)');glow.addColorStop(.28,'rgba(255,231,160,.72)');glow.addColorStop(.62,'rgba(255,190,92,.2)');glow.addColorStop(1,'rgba(255,190,92,0)');
-  ctx.globalCompositeOperation='lighter';ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,7.5,0,Math.PI*2);ctx.fill();
-  ctx.globalCompositeOperation='source-over';ctx.fillStyle='#02030a';ctx.strokeStyle='#ffe7a0';ctx.lineWidth=.8;ctx.shadowColor='#fff0ad';ctx.shadowBlur=6;
-  ctx.beginPath();ctx.arc(0,0,2.6,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,246,205,.95)';ctx.lineWidth=.65;ctx.beginPath();ctx.ellipse(0,0,4.2,1.5,t*.8+i,0,Math.PI*2);ctx.stroke();
-  ctx.restore();
- }
-}
 // Ensure Frost and Nature have a solid, colored core beneath their detail effects.
 if(!playerSprite&&(core?.id==='frost'||core?.id==='nature')){
  const frost=core.id==='frost';
@@ -6527,22 +6513,22 @@ function renderHud(){
 
 function updateAetherBeamQueue(dt){
  if(state!=='playing'||core?.id!=='nova'||!player?.aetherBeamQueue?.length)return;
- const ray=nextAetherBeam(player,dt,combatVisuals.time,getPrimaryAttackTarget,movement.fire?.held?movement.fire:null);
+ const ray=nextAetherBeam(player,dt,getPrimaryAttackTarget,movement.fire?.held?movement.fire:null);
  if(!ray)return;
  const {x,y,ux,uy,length,damage}=ray;
  sfx('aether_beam');
- skillFx.push({type:'aetherTwinBeam',x1:x,y1:y,x2:x+ux*length,y2:y+uy*length,life:.22,max:.22,color:'#ffe7a0'});
+ skillFx.push({type:'aetherTwinBeam',x1:x,y1:y,x2:x+ux*length,y2:y+uy*length,life:.52,max:.52,extra:ray.extra});
  // Every beam pierces once per enemy. A hit by one emitter never consumes
  // the next emitter's hit, even if both choose the same enemy.
  for(const t of [...enemies,blackHole]){
   if(!inAetherBeam(ray,t))continue;
-  applyDamage(t,damage,'#ffe7a0',true,'AETHER TWIN BEAM');
+  applyDamage(t,damage,'#f6edac',true,'AETHER TWIN BEAM');
   if(t!==blackHole&&!t.isMiniBoss&&!t.isFinalBoss&&!t.isBoss&&!['boss','miniboss','warden'].includes(t.role)){
    const knock=Math.min(38,14+damage*.025),d=Math.hypot(t.x-x,t.y-y)||1;
    t.x+=(t.x-x)/d*knock;t.y+=(t.y-y)/d*knock;
    t.stunned=Math.max(t.stunned||0,.5);
   }
-  burst(t.x,t.y,'#ffe7a0',5);
+  burst(t.x,t.y,'#f6edac',5);
  }
 }
 

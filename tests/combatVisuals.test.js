@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from '../src/systems/abilitySprites.js';
 import { cores } from '../src/data/cores.js';
+import {drawPortalBeam} from '../src/systems/aetherRifts.js';
 import {aetherShadowRadius} from '../src/systems/aetherArt.js';
 import { arenaCursor, CombatVisuals, maxImpacts, projectileCore } from '../src/systems/combatVisuals.js';
 
@@ -1112,4 +1113,46 @@ test('beam detail is bounded over large sectors and vanishes for coincident endp
   assert.ok(ops.length>5&&ops.length<200);
   assert.equal(ops.at(-1)[0],'restore');
  }
+});
+
+test('Aether draws the stored firing path, leaves a closing gate, and freezes its reduced pose',()=>{
+ const sheet={},beam={x1:75,y1:107,x2:635,y2:527,max:.52};
+ function draw(life,reduced=false){
+  const {g,ops}=combatFixture(reduced);
+  g.globalAlpha=1;
+  drawPortalBeam(g,sheet,{...beam,life},reduced);
+  assert.ok(ops.flat().every(x=>typeof x!=='number'||Number.isFinite(x)));
+  assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
+  return ops;
+ }
+ const first=draw(.5);
+ assert.deepEqual(first.find(([op])=>op==='translate'),['translate',75,107]);
+ assert.equal(first.find(([op])=>op==='rotate')[1],Math.atan2(420,560));
+ assert.ok(first.some(([op,x,y,w])=>op==='fillRect'&&x===0&&w===700));
+ const gate=draw(.16);
+ assert.ok(gate.some(([op,image])=>op==='drawImage'&&image===sheet));
+ assert.ok(!gate.some(([op,x,y,w])=>op==='fillRect'&&w===700));
+ assert.notDeepEqual(first,draw(.44));
+ assert.deepEqual(draw(.5,true),draw(.39,true));
+ assert.deepEqual(draw(.16,true),[]);
+});
+
+test('Aether separates stasis seals, the wake, Black Sun and the Eventide casing',()=>{
+ const lens={height:128,width:4096},rifts={},frame={};
+ const sprites=new Map([['nova',{lens,rifts,array:{frame}}]]);
+ const field={x:70,y:81,radius:155,max:10,life:7,vx:1,vy:0};
+ const images=(type,phase,reduced=false)=>{
+  const {g,ops,v}=combatFixture(reduced);
+  g.globalAlpha=1;
+  drawAbilities(g,sprites,'nova',player,v,null,[{...field,type,phase,weaponEnhanced:type==='aetherWell'}]);
+  assert.ok(ops.flat().every(x=>typeof x!=='number'||Number.isFinite(x)));
+  return ops.filter(([op])=>op==='drawImage').map(([,image])=>image);
+ };
+ const portals=img=>img===rifts;
+ assert.equal(images('aetherStasis','stasis').filter(portals).length,4);
+ assert.equal(images('aetherStasis','moving').filter(portals).length,2);
+ assert.equal(images('aetherStasis','moving',true).filter(portals).length,0);
+ assert.equal(images('aetherBlackSun').filter(portals).length,6);
+ assert.deepEqual(images('aetherWell'),[frame,lens]);
+ assert.deepEqual(images('aetherWell',null,true),[frame,lens]);
 });

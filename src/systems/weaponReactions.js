@@ -84,15 +84,15 @@ export function drawReaction(g,id,r,u,seed){
    break;
   case 'nova':
    g.rotate(aetherTilt);
-   for(let i=0;i<3;i++){
-    const a=u*turn+i*turn/3;
-    const ring=d*(.96-i*.18);
-    g.beginPath();g.ellipse(0,0,ring,ring*.38,0,a,a+4);
-    filament(g,'#f89937',1.4,'#ffe799');
+   for(let i=0;i<4;i++){
+    const a=u*turn+i*turn/4;
+    g.beginPath();g.arc(0,0,d,a-.9,a);
+    filament(g,'#decf81',1.4,'#fff7af');
+    shine(g,d*cos(a),d*sin(a),4*(1-u),'#fffcd1');
    }
    // The dark disk contracts faster than the luminous shock front.
    g.beginPath();g.arc(0,0,r*.4*(1-u)**3,0,turn);
-   g.fillStyle='#080615';g.fill();g.lineWidth=1;g.strokeStyle='#fff3c3';g.stroke();
+   g.fillStyle='#050506';g.fill();g.lineWidth=1;g.strokeStyle='#fff9bc';g.stroke();
    break;
  }
  g.restore();

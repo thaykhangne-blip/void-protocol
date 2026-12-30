@@ -149,6 +149,7 @@ export function createIconSet(media){
   for(const {id,signatureCoreId,color} of voidWeapons){
    if(!signatureCoreId)continue;
    const effect=media.signatures?.get(signatureCoreId);
+   if(effect?.frame&&id==='eventide-array')continue;
    const image=id==='prism-paradox'?media.prismCrystal:effect?.icon;
    if(image){
     // Reuse standalone art for both HTML cards and the in-game orbit.
@@ -160,6 +161,12 @@ export function createIconSet(media){
    const tile=effect?.emblem;
    if(tile)register(id,'signatures',tile.image,tile.index,4,color);
   }
+ }
+ const array=media.signatures?.get('nova');
+ if(array?.frame){
+  const {icon:image,thumbnail}=array;
+  const markup='<span aria-hidden="true" class="pixel-icon pixel-equipment pixel-eventide" style="background-image:url('+image.toDataURL()+');background-size:100% 100%"></span>';
+  slots.set('eventide-array',{image,thumbnail,size:image.width,x:0,y:0,markup});
  }
  function icon(name,fallback='✦'){
   return slots.get(name)?.markup??fallback;

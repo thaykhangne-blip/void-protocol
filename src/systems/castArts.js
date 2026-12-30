@@ -204,7 +204,7 @@ export function drawAccents(g,id,p,v,cinematic,e,q,scale,fireRadius){
      const k=(u*1.7+j*.2)%1;
      const y=start+r*k,x=r*.095*(1-k)*sin(u*17+j*5);
      g.beginPath();g.moveTo(x,y);g.lineTo(x*.58,y+19*(1-k));
-     filament(g,'#e6b84d',1,'#ffe9a2');
+     filament(g,'#dfd285',1,'#fff8ba');
      shine(g,x,y,3*sin(PI*k),'#fffad8');
     }
    }

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Aether’s portal volleys
+
+- Each piercing beam fires from a fresh portal around Aether, including the extra shots from Side Cannons. The beams still aim independently, fire 0.3 seconds apart and apply Rend.
+- Event Horizon seals enemies inside four gates before the singularity launches. Six orbiting portals feed Black Sun as it grows, then the disk shatters on collapse.
+- Eventide Array now frames a miniature black hole with four swept blades. The same blades close around its gravity well and break apart on detonation.
+
 ## v0.7.3 — 2026-12-30 — Aether’s evolution size
 
 - Aether keeps its original black hole and flowing disk at every evolution. Its diameter grows by 10% of its starting size at levels 5, 10, 15 and 20. Its hitbox and ability ranges stay the same.

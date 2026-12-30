@@ -520,3 +520,17 @@ for(const id of ['flash','nature'])test(id+' keeps its full animation in selecti
   }
  }
 });
+
+test('Eventide shares the new array between the inventory, portrait and combat thumbnail',()=>{
+ const icon={width:128,toDataURL:()=>'data:image/png;base64,eventide'},thumbnail={width:32};
+ const signatures=new Map([['nova',{frame:{},icon,thumbnail}]]);
+ const weapon=voidWeapons.find(w=>w.id==='eventide-array');
+ for(const equipment of [null,{naturalWidth:1280}]){
+  const items=createIconSet({equipment,signatures});
+  assert.match(items.itemIcon(weapon),/pixel-eventide.*base64,eventide/);
+  const calls=[],g={drawImage(...args){calls.push(args);}};
+  items.drawIcon(g,weapon.id,0,0,80);
+  items.drawIcon(g,weapon.id,0,0,24);
+  assert.deepEqual(calls,[[icon,0,0,128,128,-40,-40,80,80],[thumbnail,0,0,32,32,-12,-12,24,24]]);
+ }
+});

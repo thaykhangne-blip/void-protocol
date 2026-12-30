@@ -1,6 +1,8 @@
 import {drawDaybreakCast,drawFinaleWings} from './auralisWings.js?v=7';
 import {drawDaybreakGuard} from './daybreakFx.js?v=7';
-import {drawIceField,frostRadius,drawFrostStorm,drawFreeze,drawBloom,drawAccents} from './castArts.js?v=4';
+import {drawIceField,frostRadius,drawFrostStorm,drawFreeze,drawBloom,drawAccents} from './castArts.js?v=5';
+import {makeRifts,drawRiftField,drawWakeGates,fracture} from './aetherRifts.js';
+import {makeArray,drawArray} from './eventideArt.js';
 import {aetherTilt,aetherRadius,aetherShadowRadius} from './aetherArt.js?v=9';
 import {drawEmberCast} from './emberFx.js';
 import {drawPrismCast} from './prismFx.js?v=14';
@@ -137,7 +139,9 @@ export function buildAbilitySprites(cores,atlas,lens,flame){
   });
   sprites.set(id,{image,color});
  }
- if(lens&&sprites.has('nova'))sprites.get('nova').lens=lens;
+ if(lens&&sprites.has('nova')){
+  Object.assign(sprites.get('nova'),{lens,rifts:makeRifts(lens.ownerDocument),array:makeArray(lens)});
+ }
  return sprites;
 }
 
@@ -299,7 +303,8 @@ function chargeSun(g,s,u,scale){
   stamp(g,s,false,0,0,r*7.3,-t*.96,.52*opening);
   stamp(g,s,false,0,0,r*5.4,t*.57,.35*opening);
  }
- infall(g,t+u*u,scale*327,r,48,opening);
+ if(s.rifts)drawRiftField(g,s.rifts,scale*(335-132*opening)*(1-pinch),t,true,u,false);
+ infall(g,t+u*u,scale*327,r,36,opening);
  jets(g,t,r,scale*(90+180*u),opening);
  horizon(g,s,r,t*1.4,.94,10);
 }
@@ -343,8 +348,9 @@ function stasisMarks(g,fx,r,reduced){
  g.restore();
 }
 
-function wake(g,fx,d,t){
+function wake(g,s,fx,d,t){
  g.save();g.rotate(Math.atan2(fx.vy,fx.vx));
+ if(s.rifts)drawWakeGates(g,s.rifts,t);
  for(let i=0;i<30;i++){
   const u=(t*1.48+i*.618)%1,y=Math.sin(i*2.07+u*3)*d*(1-u*.6);
   g.globalAlpha=(1-u)*.73;g.fillStyle=i%3?'#e0d484':'#fff9d3';
@@ -373,7 +379,8 @@ function gravity(g,s,p,fx,t,reduced,transformed){
     rim(g,reach*.89,'#d0bf71',1.5,(1-shock)*.78);
     jets(g,shock,0,reach,.8*(1-shock));
     g.save();g.rotate(aetherTilt);
-    g.globalAlpha=1-shock;g.fillStyle='#ffecab';
+    if(s.rifts)fracture(g,reach,shock,fx.ultimate);
+    g.globalAlpha=1-shock;g.fillStyle='#fff4ad';
     g.fillRect(-reach,-2,reach*2,4);
     g.fillStyle='#fffdec';g.fillRect(-reach*.56,-4,reach*1.12,8);
     g.restore();
@@ -386,9 +393,11 @@ function gravity(g,s,p,fx,t,reduced,transformed){
   const phase=t*(moving?1.8:sun?1.2:.78);
   rim(g,r,paleGold,1.35,.46);
   if(stasis)stasisMarks(g,fx,r,reduced);
+  if((sun||stasis&&!transformed)&&s.rifts)drawRiftField(g,s.rifts,r,phase,sun,power,reduced);
+  if(fx.weaponEnhanced&&s.array)drawArray(g,s.array.frame,fx,reduced);
   if(!reduced){
-   if(moving&&Number.isFinite(fx.vx))wake(g,fx,disk,phase);
-   if(!stasis)infall(g,phase,r,disk,sun?58:23,.85);
+   if(moving&&Number.isFinite(fx.vx))wake(g,s,fx,disk,phase);
+   if(!stasis)infall(g,phase,r,disk,sun?36:18,.85);
    if(sun)jets(g,phase,disk,70+power*72,.55+power*.3);
    for(let i=0;i<6;i++){
     const a=phase*.34+i*tau/6;

@@ -1,5 +1,5 @@
 import {gold,pearl,pink,amber,featherGlow,star} from './auralisLight.js?v=3';
-import {drawReaction} from './weaponReactions.js?v=7';
+import {drawReaction} from './weaponReactions.js?v=8';
 import {drawWake,shine} from './elementFx.js?v=2';
 import {drawCrimsonBlade} from './crimsonFx.js?v=3';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
@@ -182,9 +182,10 @@ function scatter(g,e,pieces,u){
     gravity=r*(life*life-.6*life);
     break;
    case 'nova':
-    angle+=1.7*life;
-    distance=r*(.14+.86*travel)*(.81+seed*.22);
-    spin=life*2;
+    angle+=.74*travel;
+    distance=r*(.12+.88*travel)*(.8+seed*.2);
+    spin=life*(1.2+seed);
+    size*=.65;
     break;
   }
   const x=Math.cos(angle)*distance,y=Math.sin(angle)*distance+gravity;
@@ -233,9 +234,13 @@ export function drawSignatureWake(g,id,color,r,minor,phase,time){
    continue;
   }
   g.lineWidth=(id==='vengeance'?4:id==='ember'?3:1.5)*f;
-  g.strokeStyle=id==='nova'?(i<3?'#fffbea':'#edc16a'):color;
+  g.strokeStyle=id==='nova'?(i<3?'#fffbea':'#c8b864'):color;
   g.beginPath();g.ellipse(0,0,r,minor,0,a-.11,a);g.stroke();
-  if(id==='vengeance'){
+  if(id==='nova'){
+   g.lineWidth=1;g.strokeStyle='#dfd281';
+   g.beginPath();g.ellipse(0,0,r+4,minor+4,0,a-.18,a-.08);g.stroke();
+   if(i%3===0)shine(g,x,y,2.8*f,'#fff9c2');
+  }else if(id==='vengeance'){
    g.lineWidth=f;g.strokeStyle='#ffb1be';
    g.beginPath();g.ellipse(0,0,r+3,minor+3,0,a-.11,a);g.stroke();
   }else if(id==='ember'){
@@ -392,30 +397,6 @@ export class SignatureFx{
   }
  }
 
- // Eventide follows the simulation's well lifetime. Infall accelerates as
- // material approaches the throat, then the very same center erupts.
- well(g,fx){
-  const {reduced}=this.visuals;
-  if(!this.media?.has('nova')||reduced)return;
-  const t=fx.max-fx.life,r=fx.radius;
-  const collapse=clamp(1-fx.life/.3),open=ease(clamp(t*6))*(1-collapse**2);
-  g.save();
-  g.translate(fx.x,fx.y);
-  g.rotate(-.32);
-  g.scale(open,open*.61);
-  for(let i=0;i<22;i++){
-   const u=(t*(.86+i%4*.1)+i*.618)%1;
-   const a=i*2.4+t*1.5+u*u*4.5,rad=r*(1-.88*u);
-   g.globalAlpha=Math.sin(u*Math.PI);
-   g.lineWidth=1+i%3*.55;
-   g.strokeStyle=i%3?'#fff0a6':'#c99448';
-   g.beginPath();g.arc(0,0,rad,a-.08-u*u*.63,a);g.stroke();
-   g.fillStyle=i%2?'#fff8c4':'#08070c';
-   g.fillRect(rad*Math.cos(a)-2,rad*Math.sin(a)-2,4,4);
-  }
-  g.restore();
- }
-
  // Match equipped IDs on the selection screen and active passives during a
  // run. Equipping another core's weapon grants stats without its satellite.
  portrait(canvas,id,equippedId,drawIcon,time,reduced){
@@ -425,11 +406,12 @@ export class SignatureFx{
   this.satellite(canvas.getContext('2d'),weapon,drawIcon,half,half,half*.75,half*.47,time,reduced);
  }
 
- orbit(g,p,id,drawIcon,tier=p?.evoTier||0){
+ orbit(g,p,id,drawIcon,tier=p?.evoTier||0,clearance=0){
   const weapon=weapons.get(id);
   if(!weapon||weapon.passive.effectId!==p?.voidWeaponPassive)return;
   const {time,reduced}=this.visuals;
-  const radius=(id==='nova'?46:42)+Math.min(4,tier)*2;
+  const normal=(id==='nova'?46:42)+Math.min(4,tier)*2;
+  const radius=clearance?Math.max(normal,(clearance+14)/orbits[id].aspect):normal;
   // Pulse only when the matching weapon connects, never during link flight.
   let pulse=0;
   if(!reduced)for(let i=0;i<this.count;i++){
@@ -470,7 +452,7 @@ export class SignatureFx{
    g.fillStyle='#04040a';
    g.beginPath();g.arc(0,0,size*.183,0,tau);g.fill();
   }
-  g.imageSmoothingEnabled=!crystal&&id!=='remielle';
+  g.imageSmoothingEnabled=!crystal&&id!=='remielle'&&id!=='nova';
   if(!drawIcon(g,weapon.id,0,0,size)){
    // A failed atlas still leaves a distinct, core-colored glyph.
    g.textAlign='center';g.textBaseline='middle';
