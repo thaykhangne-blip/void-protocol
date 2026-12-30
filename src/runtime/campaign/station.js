@@ -131,7 +131,7 @@ function cycleStation(step){
   movement.course=null;
   layoutStation(station,W,H);
   stationAnnouncement();
-  sfx('ui');
+  sfx(canReroll?'reroll':'ui');
   if(canReroll)saveRunCheckpoint();
 }
 
@@ -151,6 +151,7 @@ function interactStation(dock){
   if(dock.cycle){cycleStation(1);return;}
   const blocked=dockStatus(dock);
   if(blocked){
+    sfx('unavailable');
     station.feedback={text:blocked,until:station.age+1.25};
     return;
   }
@@ -180,7 +181,11 @@ function interactStation(dock){
     until:station.age+1.6,
     dock
   };
-  sfx('level');
+  if(dock.id==='repair'||service==='heal')sfx('repair');
+  else if(service==='shop')sfx('purchase');
+  else if(service==='forge')sfx('forge');
+  else if(service==='exchange')sfx('reroll');
+  else sfx('objective');
   updateUI();
   saveRunCheckpoint();
 }

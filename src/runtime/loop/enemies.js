@@ -36,7 +36,7 @@ function updateEnemyFleet(dt){
         e.shieldPulse=0;
         burst(e.x,e.y,'#a8f6ff',32);
         skillFx.push({type:'bossShieldPulse',x:e.x,y:e.y,life:.8,max:.8,radius:62,color:e.color||'#a8f6ff'});
-        sfx('ultimate');
+        sfx('aegis_up');
         notify('MINI-BOSS AEGIS · 40% SHIELD ACTIVE');
       }
       if(e.shieldTriggered&&(e.shieldHp||0)<=0&&e.hp>0){
@@ -49,7 +49,7 @@ function updateEnemyFleet(dt){
           e.shieldCooldown=rand(9,13);
           burst(e.x,e.y,e.color||'#a8f6ff',24);
           skillFx.push({type:'bossShieldPulse',x:e.x,y:e.y,life:.75,max:.75,radius:68,color:e.color||'#a8f6ff'});
-          sfx('ultimate');
+          sfx('aegis_up');
           notify(`MINI-BOSS AEGIS · ${Math.round(e.shieldMax/e.maxHp*100)}% SHIELD REACTIVATED`);
         }
       }
@@ -107,8 +107,11 @@ function updateEnemyFleet(dt){
           e.x+=ex/el*e.speed*moveFactor*dt;
           e.y+=ey/el*e.speed*moveFactor*dt;
         }
+        const aiming=!!e.salvo,shotsBefore=enemyShots.length;
         if(e.titan)advanceTitan(e,dt,targetX,targetY,volley,enemyShots,survival?e.damage:14+room*.45);
         else advanceBoss(e,dt,volley,Math.atan2(ey,ex),enemyShots);
+        if(!aiming&&e.salvo)sfx('boss_aim',(e.x-player.x)/CORE_TARGET_RANGE);
+        if(enemyShots.length>shotsBefore)sfx('boss_volley',(e.x-player.x)/CORE_TARGET_RANGE);
       }
       else if(e.role==='miniboss'){
         e.x+=ex/el*e.speed*moveFactor*dt;
@@ -116,6 +119,7 @@ function updateEnemyFleet(dt){
         e.cd-=fireStep;
         if(e.cd<=0){
           e.cd=1.65;
+          sfx('boss_volley',(e.x-player.x)/CORE_TARGET_RANGE);
           const aim=Math.atan2(targetY-e.y,targetX-e.x),count=5;
           for(let k=0;k<count;k++){
             const angle=aim+(k-(count-1)/2)*.22,dx=Math.cos(angle),dy=Math.sin(angle);
@@ -137,13 +141,18 @@ function updateEnemyFleet(dt){
         if(e.telegraph>0){
           e.telegraph-=dt;
           if(e.telegraph<=0){
+            sfx('hostile_fire',(e.x-player.x)/CORE_TARGET_RANGE);
             const aa=e.aimAngle||Math.atan2(targetY-e.y,targetX-e.x);
             enemyShots.push({x:e.x,y:e.y,vx:Math.cos(aa)*145*shotSpeed,vy:Math.sin(aa)*145*shotSpeed,r:5,life:4,color:e.color,damage:e.damage*1.15});
             e.cd=2.8;
           }
         }else{
           e.cd-=fireStep;
-          if(e.cd<=0){e.aimAngle=Math.atan2(targetY-e.y,targetX-e.x);e.aimX=targetX;e.aimY=targetY;e.telegraph=.9;e.cd=3.7;}
+          if(e.cd<=0){
+            e.aimAngle=Math.atan2(targetY-e.y,targetX-e.x);
+            e.aimX=targetX;e.aimY=targetY;e.telegraph=.9;e.cd=3.7;
+            sfx('aim_warning',(e.x-player.x)/CORE_TARGET_RANGE);
+          }
         }
       }
       else if(e.role==='rammer'){
@@ -158,6 +167,7 @@ function updateEnemyFleet(dt){
           e.cd-=fireStep;
           if(e.cd<=0){
             e.chargeWindup=.58;
+            sfx('rush_warning',(e.x-player.x)/CORE_TARGET_RANGE);
             e.chargeX=targetX;
             e.chargeY=targetY;
             const ca=Math.atan2(e.chargeY-e.y,e.chargeX-e.x);
@@ -173,6 +183,7 @@ function updateEnemyFleet(dt){
         e.cd-=fireStep;
         if(e.cd<=0){
           e.cd=2.2;
+          sfx('hostile_fire',(e.x-player.x)/CORE_TARGET_RANGE);
           enemyShots.push({x:e.x,y:e.y,vx:ex/el*115*shotSpeed,vy:ey/el*115*shotSpeed,r:3,life:3,color:'#ff9d83',damage:e.damage});
         }
       }

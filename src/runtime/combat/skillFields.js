@@ -67,6 +67,7 @@ function updateSkillFields(dt){
         if(fx.tickTimer<=0)fx.tickTimer=.32;
       }else if(fx.phase!=='collapse'){
         fx.phase='collapse';
+        sfx('well_collapse',(fx.x-player.x)/CORE_TARGET_RANGE);
         burst(fx.x,fx.y,'#fff7cf',20);
         burst(fx.x,fx.y,'#050509',12);
         skillFx.push({type:'aetherCollapse',x:fx.x,y:fx.y,life:.72,max:.72,radius:fx.radius,color:'#fff0a6'});
@@ -145,6 +146,7 @@ function updateSkillFields(dt){
       }
       if(fx.tickTimer<=0)fx.tickTimer=.32;
       if(previousLife>0&&fx.life<=0){
+        if(!isUlt)sfx('well_collapse',(fx.x-player.x)/CORE_TARGET_RANGE);
         const trapped=enemies.filter(e=>e.hp>0&&dist(e,fx)<r*1.15).length,crowdMultiplier=isUlt?1+Math.min(6,Math.max(0,trapped-1))*.12:1;
         if(isUlt){
           burst(fx.x,fx.y,'#fff7cf',64);

@@ -82,6 +82,7 @@ function shoot(){
       tickTimer:.15,
       weaponEnhanced:true
     });
+    sfx('eventide_open',(x-player.x)/CORE_TARGET_RANGE);
     notify(`EVENTIDE ARRAY · SINGULARITY ${rank}/5`);
     player.voidWeaponChargedAttack=false;
     player.voidWeaponChargedTarget=null;
@@ -92,6 +93,7 @@ function shoot(){
     const hit=new Set();
     let from=first;
     if(first){
+      sfx('overload',(first.x-player.x)/CORE_TARGET_RANGE);
       signatures.emit('flash',first,31,player);
       hit.add(first);
       applyDamage(first,damage,'#fff7b0',true,'OVERLOAD CIRCUIT');

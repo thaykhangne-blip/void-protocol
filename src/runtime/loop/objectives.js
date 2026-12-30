@@ -13,6 +13,7 @@ function updateObjectives(dt){
       if(d<5){
         escortRoute.index++;
         if(escortRoute.index>=escortRoute.points.length){completeObjectiveRoom();return true;}
+        sfx('objective');
         notify(`ESCORT WAYPOINT ${escortRoute.index+1}/${escortRoute.points.length} SECURED`);
       }
     }
@@ -25,6 +26,7 @@ function updateObjectives(dt){
         node.progress=Math.min(9,node.progress+dt);
         if(node.progress>=9){
           node.captured=true;
+          sfx('objective');
           roomObjective.kills=(roomObjective.kills||0)+1;
           addEnergy(5);
           burst(node.x,node.y,node.color,18);
@@ -38,6 +40,7 @@ function updateObjectives(dt){
     for(const key of keyNodes){
       if(!key.collected&&dist(player,key)<key.r+player.r+4){
         key.collected=true;
+        sfx('key_pickup');
         roomObjective.kills=(roomObjective.kills||0)+1;
         addEnergy(4);
         burst(key.x,key.y,'#ffe38a',12);
@@ -49,10 +52,12 @@ function updateObjectives(dt){
   if(roomType==='cargo'&&cargoRoute){
     if(!cargoRoute.picked&&Math.hypot(player.x-cargoRoute.from.x,player.y-cargoRoute.from.y)<32){
       cargoRoute.picked=true;
+      sfx('latch');
       notify(`CARGO ${cargoRoute.delivered+1}/${cargoRoute.total} SECURED · DELIVER TO SHIP ${cargoRoute.toLabel}`);
     }
     if(cargoRoute.picked&&Math.hypot(player.x-cargoRoute.to.x,player.y-cargoRoute.to.y)<34){
       cargoRoute.delivered++;
+      sfx('objective');
       if(cargoRoute.delivered>=cargoRoute.total){completeObjectiveRoom();return true;}
       const delivered=cargoRoute.delivered,total=cargoRoute.total;
       cargoRoute=createCargoRoute(delivered,total);

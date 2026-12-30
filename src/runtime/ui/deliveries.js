@@ -75,6 +75,7 @@ function setupDeliveryPreview(modal){
     && (saveData.voidWeaponPity<pityLimit-1||!companions.includes(item)));
   let index=pool.findIndex(item=>item.id==='prism-paradox');
   function show(step){
+    if(step)sfx('ui');
     index=(index+step+pool.length)%pool.length;
     const item=pool[index],isCompanion=companions.includes(item);
     const category=isCompanion?'COMPANION':item.category==='signature'?'SIGNATURE WEAPON':'VOID WEAPON';
@@ -117,6 +118,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
     $('coreUpgradeBack').onclick=back;
     for(const element of modal.querySelectorAll('[data-shop-tab]')){
       element.onclick=()=>{
+        sfx('ui');
         tab=element.dataset.shopTab;
         render();
         modal.querySelector('[aria-current="page"]').focus({preventScroll:true});
@@ -132,7 +134,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
           saveData.coreCurrency-=cost;
           saveData.coreUpgrades[d.id]=rank+1;
           persist();
-          sfx('ui');
+          sfx('forge');
           render();
           modal.querySelector('.supply-content').scrollTop=scroll;
           modal.querySelector('[data-upgrade="'+d.id+'"]').focus({preventScroll:true});
@@ -147,7 +149,6 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
       if(!purchase)return;
       saveData=purchase.saveData;
       persist();
-      sfx('ui');
       showDeliveryResults(purchase.rewards,render);
     };
     $('buyMysteryOne').onclick=()=>buy(1);
@@ -176,10 +177,13 @@ function showDeliveryResults(rewards,onDone){
   const modal=$('modal'),single=rewards.length===1;
   const highest=['legendary','unique','rare'].find(t=>rewards.some(r=>r.rarity===t))||'fragments';
   const color=deliveryTints[highest];
-  let timer;
+  let timer,revealed=false;
   function reveal(){
     clearTimeout(timer);
-    if(state!=='voidWeaponDelivery')return;
+    if(revealed||state!=='voidWeaponDelivery')return;
+    revealed=true;
+    // One cue for the best reward, even on a skipped ten-pull.
+    sfx(highest==='fragments'?'purchase':'supply_'+highest);
     modal.innerHTML=`<section class="supply-shell supply-results" style="--rarity:${color}">
       <div class="supply-header"><h2 id="menuHeading">DELIVERY RECEIVED</h2>${shopBalance()}</div>
       <div class="supply-content">
@@ -191,6 +195,7 @@ function showDeliveryResults(rewards,onDone){
     $('voidTenPullAction').focus({preventScroll:true});
   }
   if(reducedMotion.matches){reveal();return;}
+  sfx('supply_scan');
   const trails=Array.from({length:single?1:10},(_,i)=>
     `<i style="--angle:${36*i-40}deg;--order:${i};--trail:${deliveryColor(rewards[i])}"></i>`).join('');
   modal.innerHTML=`<section class="supply-warp" style="--rarity:${color}">

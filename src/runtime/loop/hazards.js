@@ -35,6 +35,7 @@ function updateHazardsAndDrops(dt){
     orb.life-=dt;
     attractXP(orb,player,dist(player,orb),dt);
     if(dist(player,orb)<player.r+orb.r+4){
+      sfx('xp');
       gainXP(orb.value);
       orb.life=0;
       burst(orb.x,orb.y,'#ff79b8',4);

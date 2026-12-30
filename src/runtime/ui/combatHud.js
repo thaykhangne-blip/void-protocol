@@ -358,6 +358,7 @@ const ultimateNames = {
 // Failed casts highlight the existing energy or cooldown readout.
 const unavailableTimers=new WeakMap();
 function indicateUnavailable(button){
+  sfx('unavailable');
   clearTimeout(unavailableTimers.get(button));
   button.classList.add('unavailable');
   unavailableTimers.set(button,setTimeout(()=>button.classList.remove('unavailable'),520));
@@ -366,8 +367,16 @@ function indicateUnavailable(button){
 // The rail measures the next charge. A lit frame means the action can be
 // used now, even if another dash or Nature charge is still recharging.
 const readyAt={dash:null,skill:null,ultimate:null};
+// Observe availability here so cooldown reductions and refunded charges count.
+// A new pilot or a locked training button must never trigger a refill sound.
+const waitingForCharge={dash:null,skill:null};
 function setAbilityMeter(button,action,available,fraction){
-  const ready=available&&!button.disabled&&trainingAction(action);
+  const enabled=!button.disabled&&trainingAction(action);
+  const ready=available&&enabled;
+  if(action!=='ultimate'){
+    if(ready&&waitingForCharge[action]===player)sfx(action+'_ready');
+    waitingForCharge[action]=enabled&&!available?player:null;
+  }
   const fill=String(Math.floor(Math.max(0,Math.min(1,fraction))*100)/100);
   if(button.style.getPropertyValue('--fill')!==fill)button.style.setProperty('--fill',fill);
   // Each new room restarts the combat clock. Suppress stale entrance cues.

@@ -152,7 +152,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
       target.stunDamageTaken=1;
       burst(target.x,target.y,'#ffffff',46);
       skillFx.push({type:'bossShieldPulse',x:target.x,y:target.y,life:1.1,max:1.1,radius:112,color:'#ffffff'});
-      sfx('ultimate');
+      sfx('guard_break');
       notify('BREAK STUN · BOSS VULNERABLE');
     }
   }
@@ -161,6 +161,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
     const absorbed=Math.min(target.shieldHp,remaining);
     target.shieldHp-=absorbed;
     remaining-=absorbed;
+    if(absorbed>0&&target.shieldHp===0)sfx('aegis_down',(target.x-player.x)/CORE_TARGET_RANGE);
     if(absorbed>0)floatDamage(target.x,target.y,absorbed,'#9f9cff',false,'SHIELD',target);
   }
   const actualHpDamage=Math.max(0,Math.min(Math.max(0,target.hp),remaining));
@@ -182,6 +183,15 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
         pushOnHit(target,angle,crit,actualHpDamage);
       }
     }
+    // Match only the primary impact. Splash and damage ticks share its sound.
+    const passive=player?.voidWeaponPassive;
+    if(passive&&tag){
+      const pan=(target.x-player.x)/CORE_TARGET_RANGE;
+      if(passive==='cinder-oath'&&tag==='INFERNAL BARRAGE')sfx('cinder_burst',pan);
+      if(passive==='stillpoint'&&tag==='GLACIAL SHATTER')sfx('ice_shatter',pan);
+      if(passive==='verdant-covenant'&&tag==='PREDATORY BLOOM')sfx('bloom',pan);
+      if(passive==='blood-dividend'&&tag==='CRIMSON REAVER'&&player.hp!==player.maxHp*.5)sfx('blood_pulse',pan);
+    }
     if(!signatures.hit(player,core?.id,target,tag))combatVisuals.hit(core?.id,target,crit,tag);
   }
   floatDamage(target.x,target.y,remaining,color||core?.color||'#eaf5ff',crit,tag,target);
@@ -198,6 +208,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
     }
   }
   if(prismDetonation){
+    sfx('prism_burst',(target.x-player.x)/CORE_TARGET_RANGE);
     const rank=Math.max(1,Math.min(5,player?.voidWeaponRank||1));
     const detonationDamage=player.damage*([1.5,1.75,2,2.25,2.5][rank-1]);
     const spreadRange=82;

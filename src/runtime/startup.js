@@ -1,8 +1,8 @@
 const dismissTooltips=setupTooltipHandlers();
 setupInputHandlers();
 setupCombatHudHandlers();
-hud.ultimateHud.onclick=()=>{sfx('ui');castUltimate();};
-hud.skillHud.onclick=()=>{sfx('ui');useCoreSkill();};
+hud.ultimateHud.onclick=castUltimate;
+hud.skillHud.onclick=useCoreSkill;
 hud.dashHud.onclick=performDash;
 hud.pauseBtn.onclick=()=>{sfx('ui');pauseGame();};
 showMainMenu();

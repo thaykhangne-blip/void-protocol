@@ -108,6 +108,7 @@ function damagePlayer(d){
   if(player.inv>0)return;
   const incomingDamage=relicProtection(Math.max(0,Number(d)||0));
   if(incomingDamage<=0)return;
+  const healthBefore=player.hp;
   beginCompanionIncomingDamage(incomingDamage);
   if(core?.id==='nova'&&player?.voidWeaponPassive==='eventide-array'&&hasAetherEventideSingularity()){
     const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));
@@ -192,7 +193,12 @@ function damagePlayer(d){
       notify('EMERGENCY WARD · 30% MAX HP · 8s');
     }
   }
-  if(incomingDamage>0&&player.hp>0)sfx(d>0?'damage':'shield');
+  if(player.hp>0){
+    if(hasSkillShield&&player.skillShieldHp<=0)sfx('ward_break');
+    else sfx(d>0?'damage':'shield');
+    // One warning on crossing the threshold, after any automatic rescue.
+    if(healthBefore>player.maxHp*.25&&player.hp<=player.maxHp*.25)sfx('hull_low');
+  }
   burst(player.x,player.y,core?.id==='frost'&&(player.skillShield||0)>0?'#8cecff':core?.id==='remielle'&&(player.skillShield||0)>0?'#ff9ed8':'#ff6c9d',12);
   updateUI();
   if(player.hp<=0){

@@ -17,7 +17,7 @@ import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=7';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=7';
 import {createIconSet} from './ui/icons.js?v=33';
-import { createGameAudio } from './audio/audio.js?v=3';
+import { createGameAudio } from './audio/audio.js?v=4';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
 import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=38';
@@ -144,6 +144,16 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-30",
+    "title": "Combat and station audio",
+    "changes": [
+      "Hear incoming charges and aimed shots from the direction they start. Boss phase changes, shields and guard breaks now have distinct sounds.",
+      "All eight signatures have their own accents. Listen for E and dash recharges, intercepted shots and a warning when a hit drops your hull to 25% or below.",
+      "XP pickups, cargo, keys and beacons give audio feedback. Market rerolls, repairs, forging, equipment changes and Mystery Delivery reveals each have their own cues."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-30",
     "title": "Eventide Array",
     "changes": [
       "Aether’s signature now appears as a slender shard of starry glass with a curved gold seam in the loadout, Codex and orbit. Its hits scatter matching splinters."
@@ -219,14 +229,6 @@ const PATCH_NOTES = [
     "title": "Aether’s circular shadow",
     "changes": [
       "Aether’s left edge now dips below the right. The two bright bends follow the circular shadow, and only the foreground band crosses the center. The evolutions, polar jets and Black Sun share the new angle."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-30",
-    "title": "Aether’s light arcs",
-    "changes": [
-      "The upper and lower arcs around Aether’s shadow now have matching curves and a more even glow across all four evolutions. The tilted disk still flows in front of the shadow."
     ]
   }
 ];
@@ -466,7 +468,7 @@ function interceptShots(x,y){
   }
   if(count){
     addEnergy(4);
-    sfx('shield');
+    sfx('intercept');
   }
 }
 
@@ -732,6 +734,7 @@ function applyLumineBuildup(target,amount=1){
     target.lumineTimer=0;
     player.voidflares=Math.min(player.maxVoidflares||3,stored+1);
     if(player.voidWeaponPassive==='last-light-first-dawn'){
+      sfx('dawn_feathers',(target.x-player.x)/CORE_TARGET_RANGE);
       const count=[2,3,4,5,6][rank-1];
       const featherDamage=player.damage*([.75,.90,1.05,1.20,1.35][rank-1]);
       const featherTargets=enemies.filter(e=>e.hp>0&&!e.inactive&&e!==target&&dist(e,target)<300).sort((a,b)=>dist(a,target)-dist(b,target));
@@ -1039,6 +1042,7 @@ function shoot(){
       tickTimer:.15,
       weaponEnhanced:true
     });
+    sfx('eventide_open',(x-player.x)/CORE_TARGET_RANGE);
     notify(`EVENTIDE ARRAY · SINGULARITY ${rank}/5`);
     player.voidWeaponChargedAttack=false;
     player.voidWeaponChargedTarget=null;
@@ -1049,6 +1053,7 @@ function shoot(){
     const hit=new Set();
     let from=first;
     if(first){
+      sfx('overload',(first.x-player.x)/CORE_TARGET_RANGE);
       signatures.emit('flash',first,31,player);
       hit.add(first);
       applyDamage(first,damage,'#fff7b0',true,'OVERLOAD CIRCUIT');
@@ -1314,7 +1319,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
       target.stunDamageTaken=1;
       burst(target.x,target.y,'#ffffff',46);
       skillFx.push({type:'bossShieldPulse',x:target.x,y:target.y,life:1.1,max:1.1,radius:112,color:'#ffffff'});
-      sfx('ultimate');
+      sfx('guard_break');
       notify('BREAK STUN · BOSS VULNERABLE');
     }
   }
@@ -1323,6 +1328,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
     const absorbed=Math.min(target.shieldHp,remaining);
     target.shieldHp-=absorbed;
     remaining-=absorbed;
+    if(absorbed>0&&target.shieldHp===0)sfx('aegis_down',(target.x-player.x)/CORE_TARGET_RANGE);
     if(absorbed>0)floatDamage(target.x,target.y,absorbed,'#9f9cff',false,'SHIELD',target);
   }
   const actualHpDamage=Math.max(0,Math.min(Math.max(0,target.hp),remaining));
@@ -1344,6 +1350,15 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
         pushOnHit(target,angle,crit,actualHpDamage);
       }
     }
+    // Match only the primary impact. Splash and damage ticks share its sound.
+    const passive=player?.voidWeaponPassive;
+    if(passive&&tag){
+      const pan=(target.x-player.x)/CORE_TARGET_RANGE;
+      if(passive==='cinder-oath'&&tag==='INFERNAL BARRAGE')sfx('cinder_burst',pan);
+      if(passive==='stillpoint'&&tag==='GLACIAL SHATTER')sfx('ice_shatter',pan);
+      if(passive==='verdant-covenant'&&tag==='PREDATORY BLOOM')sfx('bloom',pan);
+      if(passive==='blood-dividend'&&tag==='CRIMSON REAVER'&&player.hp!==player.maxHp*.5)sfx('blood_pulse',pan);
+    }
     if(!signatures.hit(player,core?.id,target,tag))combatVisuals.hit(core?.id,target,crit,tag);
   }
   floatDamage(target.x,target.y,remaining,color||core?.color||'#eaf5ff',crit,tag,target);
@@ -1360,6 +1375,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
     }
   }
   if(prismDetonation){
+    sfx('prism_burst',(target.x-player.x)/CORE_TARGET_RANGE);
     const rank=Math.max(1,Math.min(5,player?.voidWeaponRank||1));
     const detonationDamage=player.damage*([1.5,1.75,2,2.25,2.5][rank-1]);
     const spreadRange=82;
@@ -1806,6 +1822,7 @@ function updateSkillFields(dt){
         if(fx.tickTimer<=0)fx.tickTimer=.32;
       }else if(fx.phase!=='collapse'){
         fx.phase='collapse';
+        sfx('well_collapse',(fx.x-player.x)/CORE_TARGET_RANGE);
         burst(fx.x,fx.y,'#fff7cf',20);
         burst(fx.x,fx.y,'#050509',12);
         skillFx.push({type:'aetherCollapse',x:fx.x,y:fx.y,life:.72,max:.72,radius:fx.radius,color:'#fff0a6'});
@@ -1884,6 +1901,7 @@ function updateSkillFields(dt){
       }
       if(fx.tickTimer<=0)fx.tickTimer=.32;
       if(previousLife>0&&fx.life<=0){
+        if(!isUlt)sfx('well_collapse',(fx.x-player.x)/CORE_TARGET_RANGE);
         const trapped=enemies.filter(e=>e.hp>0&&dist(e,fx)<r*1.15).length,crowdMultiplier=isUlt?1+Math.min(6,Math.max(0,trapped-1))*.12:1;
         if(isUlt){
           burst(fx.x,fx.y,'#fff7cf',64);
@@ -2374,6 +2392,7 @@ function damagePlayer(d){
   if(player.inv>0)return;
   const incomingDamage=relicProtection(Math.max(0,Number(d)||0));
   if(incomingDamage<=0)return;
+  const healthBefore=player.hp;
   beginCompanionIncomingDamage(incomingDamage);
   if(core?.id==='nova'&&player?.voidWeaponPassive==='eventide-array'&&hasAetherEventideSingularity()){
     const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));
@@ -2458,7 +2477,12 @@ function damagePlayer(d){
       notify('EMERGENCY WARD · 30% MAX HP · 8s');
     }
   }
-  if(incomingDamage>0&&player.hp>0)sfx(d>0?'damage':'shield');
+  if(player.hp>0){
+    if(hasSkillShield&&player.skillShieldHp<=0)sfx('ward_break');
+    else sfx(d>0?'damage':'shield');
+    // One warning on crossing the threshold, after any automatic rescue.
+    if(healthBefore>player.maxHp*.25&&player.hp<=player.maxHp*.25)sfx('hull_low');
+  }
   burst(player.x,player.y,core?.id==='frost'&&(player.skillShield||0)>0?'#8cecff':core?.id==='remielle'&&(player.skillShield||0)>0?'#ff9ed8':'#ff6c9d',12);
   updateUI();
   if(player.hp<=0){
@@ -3919,7 +3943,7 @@ function updateFieldDelivery(dt){
     if(status)status.textContent=caption+' · '+title;
     saveData.pendingVoidWeaponRewards=saveData.pendingVoidWeaponRewards.filter(r=>r.claimKey!==reward.claimKey);
     persist();
-    sfx('xp');
+    sfx(item?'supply_'+item.rarity:'purchase');
   }
   if(drop.age>3.4)fieldDelivery=null;
 }
@@ -4460,6 +4484,7 @@ function enterRoom(){
   if(finalBossRoom&&currentWorld===terminus.id)positionHollowSun(blackHole,W,H,player.roomEntry);
   player.inv=1.5;
   if(miniBossRoom)spawnMiniBoss();
+  if(miniBossRoom||finalBossRoom)sfx('boss_incoming');
   if(finalBossRoom)notify(`${world().name} · FINAL BOSS: ${world().boss}`);else if(miniBossRoom)notify(`${world().name} · MINI-BOSS DETECTED`);else if(roomType==='singularity')notify(`${world().name} · GRAVITY WELL DETECTED`);else if(roomType==='horde')notify(`CLEAR THE SWARM · ELIMINATE ${roomObjective.target} HOSTILES`);else if(roomType==='defense')notify('SHIP DEFENSE · HOLD FOR '+roomObjective.duration+' SECONDS');else if(roomType==='cargo')notify('CARGO RUN · COMPLETE '+cargoRoute.total+' DELIVERIES');else if(roomObjective.hazard)notify(roomTypeName()+' · '+roomObjective.duration+' SECONDS');else if(roomType==='survival')notify(`LAST STAND · SURVIVE FOR ${roomObjective.duration} SECONDS`);else if(roomType==='ambush')notify(`AMBUSH · ELIMINATE ${roomObjective.target} HOSTILES`);else if(roomType==='escort')notify(`SHIP ESCORT · REACH ALL ${escortRoute.points.length} WAYPOINTS`);else if(roomType==='multiObjective')notify('BEACON CONTROL · CAPTURE ALL 3 BEACONS');else if(roomType==='lockdown')notify('KEY HUNT · FIND ALL 3 ACCESS KEYS');else if(roomType==='challenge')notify(`HIGH-RISK CONTRACT · ${challengeModifier.name} · ELIMINATE ${roomObjective.target} HOSTILES · BONUS ${challengeModifier.bonusShards} SHARDS`);
   $('phase').textContent=`S${currentWorld+1} · RUN ${String(run).padStart(2,'0')} · ${String(room).padStart(2,'0')}/${world().rooms}`;
 }
@@ -4658,7 +4683,7 @@ function applyWorldBossDebuff(bh){
     burst(bh.x,bh.y,'#d6a0ff',12);
     notify('BOSS CURSE · HOMING MISSILES');
   }
-  sfx('damage');
+  sfx('boss_curse');
 }
 
 function campaignBossName(step){
@@ -5085,7 +5110,7 @@ function cycleStation(step){
   movement.course=null;
   layoutStation(station,W,H);
   stationAnnouncement();
-  sfx('ui');
+  sfx(canReroll?'reroll':'ui');
   if(canReroll)saveRunCheckpoint();
 }
 
@@ -5105,6 +5130,7 @@ function interactStation(dock){
   if(dock.cycle){cycleStation(1);return;}
   const blocked=dockStatus(dock);
   if(blocked){
+    sfx('unavailable');
     station.feedback={text:blocked,until:station.age+1.25};
     return;
   }
@@ -5134,7 +5160,11 @@ function interactStation(dock){
     until:station.age+1.6,
     dock
   };
-  sfx('level');
+  if(dock.id==='repair'||service==='heal')sfx('repair');
+  else if(service==='shop')sfx('purchase');
+  else if(service==='forge')sfx('forge');
+  else if(service==='exchange')sfx('reroll');
+  else sfx('objective');
   updateUI();
   saveRunCheckpoint();
 }
@@ -5411,7 +5441,7 @@ function showEquipmentGallery(kind,coreId){
   const commit=result=>{
     saveData=result.saveData;
     persist();
-    sfx('ui');
+    sfx(result.refined?'forge':result.unequipped?'release':'latch');
     render(false);
   };
   function render(animate){
@@ -5465,23 +5495,24 @@ function showEquipmentGallery(kind,coreId){
     const id=items[selected]?.id;
     if(!weapons){
       const result=saveData.equippedCompanionId===id?unequipCompanion(saveData):equipCompanion(saveData,id);
-      if(!result.equipped&&!result.unequipped){sfx('damage');return;}
+      if(!result.equipped&&!result.unequipped){sfx('unavailable');return;}
       commit(result);
     }else if(action.id==='voidWeaponUnequip'){
       commit(unequipVoidWeapon(saveData,coreId));
     }else if(action.hasAttribute('data-equip-weapon')){
       const result=equipVoidWeapon(saveData,coreId,id);
-      if(!result.equipped){notify('COULD NOT EQUIP WEAPON');return;}
+      if(!result.equipped){sfx('unavailable');notify('COULD NOT EQUIP WEAPON');return;}
       commit(result);
     }else if(action.hasAttribute('data-refine-weapon')){
       const result=refineVoidWeapon(saveData,id);
-      if(!result.refined){notify(result.reason==='max-refinement'?'MAX RANK REACHED':'NEED AN EXTRA COPY');return;}
+      if(!result.refined){sfx('unavailable');notify(result.reason==='max-refinement'?'MAX RANK REACHED':'NEED AN EXTRA COPY');return;}
       items[selected]=getOwnedVoidWeapons(result.saveData).find(w=>w.id===id);
       commit(result);
       notify('WEAPON REFINED · RANK '+result.level);
     }
   };
   function toggleGrid(open){
+    sfx('ui');
     modal.classList.toggle('browsing',open);
     browse.setAttribute('aria-expanded',String(open));
     browse.setAttribute('aria-label',open?'Close weapon grid':'Browse all weapons');
@@ -6613,7 +6644,8 @@ function dashChargeCapacity(){return 1+Math.min(1,player?.extraDashChargeRank||0
 function dashCooldownDuration(){return Math.max(1.4,3.5-Math.min(3,player?.dashPower||0)*.55)*cooldownFactor()}
 
 function performDash(){
-  if(!trainingAction('dash')||state!=='playing'||!player||(player.dashCharges||0)<=0)return;
+  if(!trainingAction('dash')||state!=='playing'||!player)return;
+  if((player.dashCharges||0)<=0){indicateUnavailable(hud.dashHud);return;}
   drill?.record('dash');
   sfx('dash');
   const ox=player.x,oy=player.y;
@@ -7476,6 +7508,7 @@ function setupDeliveryPreview(modal){
     && (saveData.voidWeaponPity<pityLimit-1||!companions.includes(item)));
   let index=pool.findIndex(item=>item.id==='prism-paradox');
   function show(step){
+    if(step)sfx('ui');
     index=(index+step+pool.length)%pool.length;
     const item=pool[index],isCompanion=companions.includes(item);
     const category=isCompanion?'COMPANION':item.category==='signature'?'SIGNATURE WEAPON':'VOID WEAPON';
@@ -7518,6 +7551,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
     $('coreUpgradeBack').onclick=back;
     for(const element of modal.querySelectorAll('[data-shop-tab]')){
       element.onclick=()=>{
+        sfx('ui');
         tab=element.dataset.shopTab;
         render();
         modal.querySelector('[aria-current="page"]').focus({preventScroll:true});
@@ -7533,7 +7567,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
           saveData.coreCurrency-=cost;
           saveData.coreUpgrades[d.id]=rank+1;
           persist();
-          sfx('ui');
+          sfx('forge');
           render();
           modal.querySelector('.supply-content').scrollTop=scroll;
           modal.querySelector('[data-upgrade="'+d.id+'"]').focus({preventScroll:true});
@@ -7548,7 +7582,6 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
       if(!purchase)return;
       saveData=purchase.saveData;
       persist();
-      sfx('ui');
       showDeliveryResults(purchase.rewards,render);
     };
     $('buyMysteryOne').onclick=()=>buy(1);
@@ -7577,10 +7610,13 @@ function showDeliveryResults(rewards,onDone){
   const modal=$('modal'),single=rewards.length===1;
   const highest=['legendary','unique','rare'].find(t=>rewards.some(r=>r.rarity===t))||'fragments';
   const color=deliveryTints[highest];
-  let timer;
+  let timer,revealed=false;
   function reveal(){
     clearTimeout(timer);
-    if(state!=='voidWeaponDelivery')return;
+    if(revealed||state!=='voidWeaponDelivery')return;
+    revealed=true;
+    // One cue for the best reward, even on a skipped ten-pull.
+    sfx(highest==='fragments'?'purchase':'supply_'+highest);
     modal.innerHTML=`<section class="supply-shell supply-results" style="--rarity:${color}">
       <div class="supply-header"><h2 id="menuHeading">DELIVERY RECEIVED</h2>${shopBalance()}</div>
       <div class="supply-content">
@@ -7592,6 +7628,7 @@ function showDeliveryResults(rewards,onDone){
     $('voidTenPullAction').focus({preventScroll:true});
   }
   if(reducedMotion.matches){reveal();return;}
+  sfx('supply_scan');
   const trails=Array.from({length:single?1:10},(_,i)=>
     `<i style="--angle:${36*i-40}deg;--order:${i};--trail:${deliveryColor(rewards[i])}"></i>`).join('');
   modal.innerHTML=`<section class="supply-warp" style="--rarity:${color}">
@@ -12556,6 +12593,7 @@ const ultimateNames = {
 // Failed casts highlight the existing energy or cooldown readout.
 const unavailableTimers=new WeakMap();
 function indicateUnavailable(button){
+  sfx('unavailable');
   clearTimeout(unavailableTimers.get(button));
   button.classList.add('unavailable');
   unavailableTimers.set(button,setTimeout(()=>button.classList.remove('unavailable'),520));
@@ -12564,8 +12602,16 @@ function indicateUnavailable(button){
 // The rail measures the next charge. A lit frame means the action can be
 // used now, even if another dash or Nature charge is still recharging.
 const readyAt={dash:null,skill:null,ultimate:null};
+// Observe availability here so cooldown reductions and refunded charges count.
+// A new pilot or a locked training button must never trigger a refill sound.
+const waitingForCharge={dash:null,skill:null};
 function setAbilityMeter(button,action,available,fraction){
-  const ready=available&&!button.disabled&&trainingAction(action);
+  const enabled=!button.disabled&&trainingAction(action);
+  const ready=available&&enabled;
+  if(action!=='ultimate'){
+    if(ready&&waitingForCharge[action]===player)sfx(action+'_ready');
+    waitingForCharge[action]=enabled&&!available?player:null;
+  }
   const fill=String(Math.floor(Math.max(0,Math.min(1,fraction))*100)/100);
   if(button.style.getPropertyValue('--fill')!==fill)button.style.setProperty('--fill',fill);
   // Each new room restarts the combat clock. Suppress stale entrance cues.
@@ -13045,10 +13091,12 @@ function updateSingularity(dt,bh){
   if(bh.frozen>0)bh.frozen=Math.max(0,bh.frozen-dt);
   if(bh.lumineTimer>0){bh.lumineTimer=Math.max(0,bh.lumineTimer-dt);if(bh.lumineTimer===0)bh.lumineStacks=0;}
   if(bh.hollowSun){
+    const jet=bh.jet,windingUp=jet&&jet.age<jet.warning,shotsBefore=enemyShots.length;
     advanceHollowSun(bh,player,dt,enemyShots,aetherRendAttackMultiplier(bh),damagePlayer,message=>{
-      sfx(bh.jet?'portal':'ultimate');
+      sfx(bh.jet!==jet?'boss_aim':'boss_phase');
       notify(message);
     });
+    if(enemyShots.length>shotsBefore||(windingUp&&jet.age>=jet.warning))sfx('boss_volley');
     bh.minionTimer-=dt;
     if(bh.hp>0&&bh.minionTimer<=0&&!bh.jet&&enemies.length<3){
       spawnBossMinion('boss');
@@ -13077,7 +13125,6 @@ function updateSingularity(dt,bh){
             bh.shieldPulse=0;
             burst(bh.x,bh.y,'#ff79c6',42);
             skillFx.push({type:'bossShieldPulse',x:bh.x,y:bh.y,life:.9,max:.9,radius:88,color:'#ff79c6'});
-            sfx('ultimate');
             notify('FINAL BOSS · PHASE II · AEGIS SHIELD ACTIVE');
           }
           bh.breakVulnerable=0;
@@ -13086,14 +13133,14 @@ function updateSingularity(dt,bh){
           bh.breakHp=bh.breakMaxHp;
           bh.debuffTimer=2;
           burst(bh.x,bh.y,'#ff79c6',38);
-          sfx('ultimate');
+          sfx('boss_phase');
           notify('FINAL BOSS · PHASE II · BREAK THE CORE');
         }
         if(bh.bossPhase===2){
           if((bh.breakStun||0)>0){
             bh.breakStun=Math.max(0,bh.breakStun-dt);
             bh.stunned=bh.breakStun;
-            if(bh.breakStun===0){bh.breakHp=bh.breakMaxHp;bh.stunned=0;notify('BOSS GUARD RESTORED · BREAK BAR RECHARGED');}
+            if(bh.breakStun===0){bh.breakHp=bh.breakMaxHp;bh.stunned=0;sfx('aegis_up');notify('BOSS GUARD RESTORED · BREAK BAR RECHARGED');}
           }else{bh.breakHp=Math.max(0,bh.breakHp??bh.breakMaxHp);}
         }
         bh.debuffTimer=(bh.debuffTimer??5)-dt;
@@ -13112,7 +13159,10 @@ function updateSingularity(dt,bh){
       }
       if((bh.singularityShieldActive||0)>0){
         bh.singularityShieldActive=Math.max(0,bh.singularityShieldActive-dt);
-        if(bh.singularityShieldActive===0){bh.shieldHp=0;bh.shieldMax=0;notify('SINGULARITY AEGIS · SHIELD COLLAPSED');}
+        if(bh.singularityShieldActive===0){
+          if(bh.shieldHp>0)sfx('aegis_down');
+          bh.shieldHp=0;bh.shieldMax=0;notify('SINGULARITY AEGIS · SHIELD COLLAPSED');
+        }
       }else{
         bh.singularityShieldTimer=(bh.singularityShieldTimer??rand(8,12))-dt;
         if(bh.singularityShieldTimer<=0){
@@ -13123,7 +13173,7 @@ function updateSingularity(dt,bh){
           bh.shieldPulse=0;
           burst(bh.x,bh.y,'#ffffff',28);
           skillFx.push({type:'bossShieldPulse',x:bh.x,y:bh.y,life:.8,max:.8,radius:90,color:'#ffffff'});
-          sfx('ultimate');
+          sfx('aegis_up');
           notify('SINGULARITY AEGIS · SHIELD ACTIVE');
         }
       }
@@ -13139,7 +13189,7 @@ function updateSingularity(dt,bh){
         bh.shieldCooldown=rand(12,17);
         burst(bh.x,bh.y,bh.isFinalBoss?'#ff79c6':'#a8f6ff',30);
         skillFx.push({type:'bossShieldPulse',x:bh.x,y:bh.y,life:.85,max:.85,radius:bh.isFinalBoss?102:78,color:bh.isFinalBoss?'#ff79c6':'#a8f6ff'});
-        sfx('ultimate');
+        sfx('aegis_up');
         notify(bh.isFinalBoss?'FINAL BOSS AEGIS · SHIELD REACTIVATED':'SINGULARITY AEGIS · SHIELD REACTIVATED');
       }
     }
@@ -13169,13 +13219,14 @@ function updateSingularity(dt,bh){
       bh.shieldMax=Math.round(bh.maxHp*.50);
       bh.shieldHp=bh.shieldMax;
       burst(bh.x,bh.y,'#a8f6ff',30);
-      sfx('ultimate');
+      sfx('aegis_up');
       notify('MINIBOSS AEGIS · 50% HP SHIELD');
     }
     bh.spin+=dt;
     bh.fire-=dt;
     if(bh.fire<=0&&roomTime>1.5){
       bh.fire=bh.isFinalBoss?.95:bh.elite?1.05:1.65;
+      sfx(bh.isFinalBoss?'boss_volley':'hostile_fire',(bh.x-player.x)/CORE_TARGET_RANGE);
       let a=Math.atan2(player.y-bh.y,player.x-bh.x);
       for(let j=0;j<(bh.isFinalBoss?9:bh.elite?5:3);j++){
         let aa=a+(j-((bh.isFinalBoss?9:bh.elite?5:3)-1)/2)*(bh.isFinalBoss?.18:.22);
@@ -13227,6 +13278,7 @@ function updateObjectives(dt){
       if(d<5){
         escortRoute.index++;
         if(escortRoute.index>=escortRoute.points.length){completeObjectiveRoom();return true;}
+        sfx('objective');
         notify(`ESCORT WAYPOINT ${escortRoute.index+1}/${escortRoute.points.length} SECURED`);
       }
     }
@@ -13239,6 +13291,7 @@ function updateObjectives(dt){
         node.progress=Math.min(9,node.progress+dt);
         if(node.progress>=9){
           node.captured=true;
+          sfx('objective');
           roomObjective.kills=(roomObjective.kills||0)+1;
           addEnergy(5);
           burst(node.x,node.y,node.color,18);
@@ -13252,6 +13305,7 @@ function updateObjectives(dt){
     for(const key of keyNodes){
       if(!key.collected&&dist(player,key)<key.r+player.r+4){
         key.collected=true;
+        sfx('key_pickup');
         roomObjective.kills=(roomObjective.kills||0)+1;
         addEnergy(4);
         burst(key.x,key.y,'#ffe38a',12);
@@ -13263,10 +13317,12 @@ function updateObjectives(dt){
   if(roomType==='cargo'&&cargoRoute){
     if(!cargoRoute.picked&&Math.hypot(player.x-cargoRoute.from.x,player.y-cargoRoute.from.y)<32){
       cargoRoute.picked=true;
+      sfx('latch');
       notify(`CARGO ${cargoRoute.delivered+1}/${cargoRoute.total} SECURED · DELIVER TO SHIP ${cargoRoute.toLabel}`);
     }
     if(cargoRoute.picked&&Math.hypot(player.x-cargoRoute.to.x,player.y-cargoRoute.to.y)<34){
       cargoRoute.delivered++;
+      sfx('objective');
       if(cargoRoute.delivered>=cargoRoute.total){completeObjectiveRoom();return true;}
       const delivered=cargoRoute.delivered,total=cargoRoute.total;
       cargoRoute=createCargoRoute(delivered,total);
@@ -13477,6 +13533,7 @@ function updateHazardsAndDrops(dt){
     orb.life-=dt;
     attractXP(orb,player,dist(player,orb),dt);
     if(dist(player,orb)<player.r+orb.r+4){
+      sfx('xp');
       gainXP(orb.value);
       orb.life=0;
       burst(orb.x,orb.y,'#ff79b8',4);
@@ -13873,7 +13930,7 @@ function updateEnemyFleet(dt){
         e.shieldPulse=0;
         burst(e.x,e.y,'#a8f6ff',32);
         skillFx.push({type:'bossShieldPulse',x:e.x,y:e.y,life:.8,max:.8,radius:62,color:e.color||'#a8f6ff'});
-        sfx('ultimate');
+        sfx('aegis_up');
         notify('MINI-BOSS AEGIS · 40% SHIELD ACTIVE');
       }
       if(e.shieldTriggered&&(e.shieldHp||0)<=0&&e.hp>0){
@@ -13886,7 +13943,7 @@ function updateEnemyFleet(dt){
           e.shieldCooldown=rand(9,13);
           burst(e.x,e.y,e.color||'#a8f6ff',24);
           skillFx.push({type:'bossShieldPulse',x:e.x,y:e.y,life:.75,max:.75,radius:68,color:e.color||'#a8f6ff'});
-          sfx('ultimate');
+          sfx('aegis_up');
           notify(`MINI-BOSS AEGIS · ${Math.round(e.shieldMax/e.maxHp*100)}% SHIELD REACTIVATED`);
         }
       }
@@ -13944,8 +14001,11 @@ function updateEnemyFleet(dt){
           e.x+=ex/el*e.speed*moveFactor*dt;
           e.y+=ey/el*e.speed*moveFactor*dt;
         }
+        const aiming=!!e.salvo,shotsBefore=enemyShots.length;
         if(e.titan)advanceTitan(e,dt,targetX,targetY,volley,enemyShots,survival?e.damage:14+room*.45);
         else advanceBoss(e,dt,volley,Math.atan2(ey,ex),enemyShots);
+        if(!aiming&&e.salvo)sfx('boss_aim',(e.x-player.x)/CORE_TARGET_RANGE);
+        if(enemyShots.length>shotsBefore)sfx('boss_volley',(e.x-player.x)/CORE_TARGET_RANGE);
       }
       else if(e.role==='miniboss'){
         e.x+=ex/el*e.speed*moveFactor*dt;
@@ -13953,6 +14013,7 @@ function updateEnemyFleet(dt){
         e.cd-=fireStep;
         if(e.cd<=0){
           e.cd=1.65;
+          sfx('boss_volley',(e.x-player.x)/CORE_TARGET_RANGE);
           const aim=Math.atan2(targetY-e.y,targetX-e.x),count=5;
           for(let k=0;k<count;k++){
             const angle=aim+(k-(count-1)/2)*.22,dx=Math.cos(angle),dy=Math.sin(angle);
@@ -13974,13 +14035,18 @@ function updateEnemyFleet(dt){
         if(e.telegraph>0){
           e.telegraph-=dt;
           if(e.telegraph<=0){
+            sfx('hostile_fire',(e.x-player.x)/CORE_TARGET_RANGE);
             const aa=e.aimAngle||Math.atan2(targetY-e.y,targetX-e.x);
             enemyShots.push({x:e.x,y:e.y,vx:Math.cos(aa)*145*shotSpeed,vy:Math.sin(aa)*145*shotSpeed,r:5,life:4,color:e.color,damage:e.damage*1.15});
             e.cd=2.8;
           }
         }else{
           e.cd-=fireStep;
-          if(e.cd<=0){e.aimAngle=Math.atan2(targetY-e.y,targetX-e.x);e.aimX=targetX;e.aimY=targetY;e.telegraph=.9;e.cd=3.7;}
+          if(e.cd<=0){
+            e.aimAngle=Math.atan2(targetY-e.y,targetX-e.x);
+            e.aimX=targetX;e.aimY=targetY;e.telegraph=.9;e.cd=3.7;
+            sfx('aim_warning',(e.x-player.x)/CORE_TARGET_RANGE);
+          }
         }
       }
       else if(e.role==='rammer'){
@@ -13995,6 +14061,7 @@ function updateEnemyFleet(dt){
           e.cd-=fireStep;
           if(e.cd<=0){
             e.chargeWindup=.58;
+            sfx('rush_warning',(e.x-player.x)/CORE_TARGET_RANGE);
             e.chargeX=targetX;
             e.chargeY=targetY;
             const ca=Math.atan2(e.chargeY-e.y,e.chargeX-e.x);
@@ -14010,6 +14077,7 @@ function updateEnemyFleet(dt){
         e.cd-=fireStep;
         if(e.cd<=0){
           e.cd=2.2;
+          sfx('hostile_fire',(e.x-player.x)/CORE_TARGET_RANGE);
           enemyShots.push({x:e.x,y:e.y,vx:ex/el*115*shotSpeed,vy:ey/el*115*shotSpeed,r:3,life:3,color:'#ff9d83',damage:e.damage});
         }
       }
@@ -14249,8 +14317,8 @@ prewarmRenderAssets();
 const dismissTooltips=setupTooltipHandlers();
 setupInputHandlers();
 setupCombatHudHandlers();
-hud.ultimateHud.onclick=()=>{sfx('ui');castUltimate();};
-hud.skillHud.onclick=()=>{sfx('ui');useCoreSkill();};
+hud.ultimateHud.onclick=castUltimate;
+hud.skillHud.onclick=useCoreSkill;
 hud.dashHud.onclick=performDash;
 hud.pauseBtn.onclick=()=>{sfx('ui');pauseGame();};
 showMainMenu();

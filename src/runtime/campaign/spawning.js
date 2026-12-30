@@ -152,7 +152,7 @@ function applyWorldBossDebuff(bh){
     burst(bh.x,bh.y,'#d6a0ff',12);
     notify('BOSS CURSE · HOMING MISSILES');
   }
-  sfx('damage');
+  sfx('boss_curse');
 }
 
 function campaignBossName(step){

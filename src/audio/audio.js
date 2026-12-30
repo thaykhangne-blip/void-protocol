@@ -1,3 +1,4 @@
+import {feedback} from './feedback.js';
 import {coreSounds} from './coreSounds.js';
 import {createSoundtrack} from './soundtrack.js?v=2';
 
@@ -39,7 +40,7 @@ const effects={
 // Limit bursts of simultaneous hits, pickups and repeated passive effects.
 const gaps={
  crystal_spawn:.15,crystal_strike:.11,finale_land:.45,
- hit:.085,crit:.12,kill:.09,xp:.075,damage:.18,shield:.15,ui:.044,text:.052,ultimate:.15,portal:.13,clear:.5,defeat:.5,
+ hit:.085,crit:.12,kill:.09,xp:.12,damage:.18,shield:.15,ui:.044,text:.052,ultimate:.15,portal:.13,clear:.5,defeat:.5,
  aether_beam:.115,aether_black_sun_pulse:.72,
  companion_ruin_fire:.42,companion_ruin_hit:.11,companion_solace_heal:.7,companion_sanctuary:2.5,
  companion_bastion_wave:.45,companion_bastion_barrier:2.5,companion_echo_pulse:.25,companion_echo_burst:.65
@@ -162,10 +163,11 @@ function createMixer(ac,scene){
  function effect(type,pan){
   const shot=type.startsWith('shoot_');
   const coreId=shot?type.slice(6):type==='aether_beam'?'nova':null;
-  const notes=coreId?coreSounds[coreId]?.attack:effects[type];
+  const cue=feedback[type];
+  const notes=coreId?coreSounds[coreId]?.attack:cue?.layers??effects[type];
   if(!notes)return;
   const now=ac.currentTime;
-  const gap=shot ? .09 : gaps[type];
+  const gap=shot ? .09 : cue?.gap??gaps[type];
   if(gap&&now-(last.get(type)??-Infinity)<gap)return;
   last.set(type,now);
   const vary=shot||type==='hit'||type==='kill'||type==='xp';
