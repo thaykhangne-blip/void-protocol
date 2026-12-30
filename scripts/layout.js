@@ -25,6 +25,7 @@ export const runtime = {
   campaign: [
     'campaign/worlds',
     'campaign/checkpoints',
+    'campaign/deliveries',
     'campaign/start',
     'campaign/rooms',
     'campaign/spawning',
@@ -46,6 +47,7 @@ export const runtime = {
   menus: [
     'ui/modals',
     'ui/mainMenu',
+    'ui/deliveries',
     'ui/patchNotes',
     'ui/codex',
     'ui/worldSelect',

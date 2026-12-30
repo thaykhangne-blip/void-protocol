@@ -16,20 +16,20 @@ function simulate(coreId, hz) {
   }
   return [
     hold(1, 0, .1), hold(1, 0, .9), hold(0, 1, .1), hold(0, 1, .9),
-    hold(0, -1, .2), hold(0, 0, .4)
+    hold(0, -1, 1.2), hold(0, 0, .6)
   ];
 }
 
-test('all cores accelerate to equipped speed, arc into turns and brake within eight pixels', () => {
+test('all cores accelerate to equipped speed, arc into turns and glide according to their weight', () => {
   const responses = new Map();
   for (const {id} of cores) {
     const [launch, cruise, turn, straight, reverse, stop] = simulate(id, 60);
     assert.ok(launch.vx > 0 && launch.vx < 200);
-    assert.ok(cruise.vx > 199.99);
+    assert.ok(cruise.vx > 199.49);
     assert.ok(turn.x > cruise.x && turn.vx > 0 && turn.vy > 0);
-    assert.ok(straight.vy > 199.99 && reverse.vy < 0);
-    assert.ok(stop.y < reverse.y && stop.y >= reverse.y - 8);
-    assert.deepEqual([stop.vx, stop.vy], [0, 0]);
+    assert.ok(straight.vy > 199.49 && reverse.vy < 0);
+    assert.ok(stop.y < reverse.y && reverse.y - stop.y >= 24.9 && reverse.y - stop.y <= 50.01);
+    assert.equal(Math.hypot(stop.vx, stop.vy), 0);
     responses.set(id, launch.vx);
   }
   assert.equal(responses.get('flash'), Math.max(...responses.values()));
@@ -54,7 +54,7 @@ test('diagonal thrust, dashes, braking and focus resets cannot leave excess spee
   const input = createMovement(), body = input.flight, p = {x: 0, y: 0};
   input.key('KeyW', true);
   input.key('KeyD', true);
-  body.move(p, input.x, input.y, 300, 1);
+  body.move(p, input.x, input.y, 300, 2);
   assert.ok(Math.abs(Math.hypot(body.vx, body.vy) - 300) < .001);
   const distance = body.move(p, -1, 0, 300, .025, {dash: true});
   assert.ok(Math.abs(distance - 21) < 1e-6);
@@ -93,4 +93,39 @@ test('touch targets and station courses stop without overshooting or drifting', 
   assert.deepEqual(p, {x: 125, y: 170});
   assert.equal(input.course, null);
   assert.equal(input.flight.vy, 0);
+});
+
+test('every core has a distinct WASD response at base and upgraded speed', () => {
+  const expected = {
+    flash: [.30, 25], ember: [.33, 28], vengeance: [.36, 32], remielle: [.38, 35],
+    elemental: [.40, 38], nature: [.43, 42], frost: [.46, 46], nova: [.50, 50]
+  };
+  for (const {id: coreId} of cores) {
+    const [rise, glide] = expected[coreId];
+    for (const speed of [180, 340]) {
+      const body = new Flight(), p = {x: 0, y: 0};
+      body.move(p, 1, 0, speed, rise, {coreId});
+      assert.ok(Math.abs(body.vx / speed - .95) < 1e-8, coreId);
+      body.move(p, 1, 0, speed, 2, {coreId});
+      const from = p.x;
+      for (let i = 0; i < 60; i++) body.move(p, 0, 0, speed, 1 / 60, {coreId});
+      assert.ok(Math.abs(p.x - from - glide) < .001, coreId);
+      assert.equal(body.vx, 0);
+      body.move(p, -1, 0, speed, .016, {coreId});
+      const moved = body.move(p, 1, 0, speed, .016, {coreId, dash: true});
+      assert.ok(Math.abs(moved - speed * 2.8 * .016) < 1e-8, coreId);
+    }
+  }
+});
+
+test('releasing touch mid-flight stops immediately and idle pilots stay in bounds', () => {
+  const input = createMovement(), p = {x: 32, y: 50};
+  input.touchAt(1, 170, 50, p);
+  input.flight.move(p, 1, 0, 210, .1, {distance: 138, coreId: 'nova'});
+  assert.ok(input.flight.vx > 0);
+  input.releaseTouch(1);
+  assert.equal(input.flight.vx, 0);
+  p.y = -20;
+  input.flight.move(p, 0, 0, 210, .02, {bounds: {left: 0, right: 200, top: 12, bottom: 180}});
+  assert.equal(p.y, 12);
 });

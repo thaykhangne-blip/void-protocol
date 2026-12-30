@@ -76,8 +76,10 @@ export function normalizeVoidWeaponSave(saveData = {}) {
     if (reward.type === 'companion') return Object.prototype.hasOwnProperty.call(COMPANION_BY_ID, reward.companionId);
     return reward.type === 'nexus-fragments' && Number.isFinite(Number(reward.amount)) && Number(reward.amount) > 0;
   }).map(reward => {
-    if (reward.type === 'weapon') return { type: 'weapon', weaponId: reward.weaponId, worldId: Number(reward.worldId), roomNumber: Number(reward.roomNumber), claimKey: reward.claimKey };
-    if (reward.type === 'companion') return { type: 'companion', companionId: reward.companionId, rarity: 'legendary', stars: 5, worldId: Number(reward.worldId), roomNumber: Number(reward.roomNumber), claimKey: reward.claimKey };
+    const convertedFragments = Math.max(0, Math.floor(Number(reward.convertedFragments) || 0));
+    const conversion = convertedFragments ? {convertedFragments} : {};
+    if (reward.type === 'weapon') return { type: 'weapon', weaponId: reward.weaponId, ...conversion, worldId: Number(reward.worldId), roomNumber: Number(reward.roomNumber), claimKey: reward.claimKey };
+    if (reward.type === 'companion') return { type: 'companion', companionId: reward.companionId, ...conversion, rarity: 'legendary', stars: 5, worldId: Number(reward.worldId), roomNumber: Number(reward.roomNumber), claimKey: reward.claimKey };
     return { type: 'nexus-fragments', amount: Math.floor(Number(reward.amount)), worldId: Number(reward.worldId), roomNumber: Number(reward.roomNumber), claimKey: reward.claimKey };
   });
   return normalizeCompanionSave(normalized);
@@ -287,14 +289,14 @@ export function resolveVoidWeaponMilestoneReward(saveData, worldId, roomNumber, 
     const companion = rewardPool[index];
     const granted = grantCompanion(safe, companion.id, 1);
     Object.assign(safe, granted.saveData);
-    reward = { type: 'companion', companionId: companion.id, rarity: companion.rarity, stars: companion.stars, worldId: world, roomNumber: room, claimKey: claim.key };
+    reward = { ...(granted.convertedFragments ? {convertedFragments: granted.convertedFragments} : {}), type: 'companion', companionId: companion.id, rarity: companion.rarity, stars: companion.stars, worldId: world, roomNumber: room, claimKey: claim.key };
   } else if (rewardPool?.length) {
     const poolRoll = Math.max(0, Math.min(0.999999999, (roll - poolStart) / poolWidth));
     const index = Math.min(rewardPool.length - 1, Math.floor(poolRoll * rewardPool.length));
     const weapon = rewardPool[index];
     const granted = grantVoidWeapon(safe, weapon.id, 1);
     Object.assign(safe, granted.saveData);
-    reward = { type: 'weapon', weaponId: weapon.id, rarity: weapon.rarity, worldId: world, roomNumber: room, claimKey: claim.key };
+    reward = { ...(granted.convertedFragments ? {convertedFragments: granted.convertedFragments} : {}), type: 'weapon', weaponId: weapon.id, rarity: weapon.rarity, worldId: world, roomNumber: room, claimKey: claim.key };
   } else {
     const amount = 15 + world * 5;
     safe.coreCurrency = Math.max(0, Number(safe.coreCurrency) || 0) + amount;

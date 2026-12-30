@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Core handling and Mystery Deliveries
+
+- All eight cores have distinct WASD acceleration, cornering and stopping distances. Dashes still respond immediately.
+- The Void Shop opens on Mystery Deliveries. Browse legendary gear and companions, check the next pull's odds and skip the reveal at any time. Permanent Upgrades has its own tab.
+- Campaign milestone boxes open on the map and fly to your core. A short notice shows the reward or duplicate conversion. Companion access unlocks without a popup at World 1, Room 10.
+
 ## v0.7.3 — 2026-12-30 — Aether effects and perk icons
 
 - Aether reuses portal details and Rend labels during combat. Black Sun draws its spiral with fewer particles and a single set of jets.

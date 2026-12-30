@@ -64,4 +64,5 @@ function draw(){
   drawRouteGates();
   const visualRadius=drawPilot();
   drawForeground(visualRadius);
+  drawFieldDelivery();
 }

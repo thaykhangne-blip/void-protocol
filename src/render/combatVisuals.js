@@ -117,7 +117,7 @@ export class CombatVisuals {
    // Camera panning is already removed from lastX and lastY.
    const cruise=player.speed||190;
    const target=clamp(dx/(dt*cruise));
-   const omega=29,decay=Math.exp(-omega*dt);
+   const omega=21,decay=Math.exp(-omega*dt);
    const offset=this.bank-target,slope=this.bankRate+omega*offset;
    this.bank=target+(offset+slope*dt)*decay;
    this.bankRate=(this.bankRate-omega*slope*dt)*decay;
@@ -321,7 +321,7 @@ export class CombatVisuals {
     }
     ctx.restore();
    }
-   ctx.rotate(angleFor(core.id,t)+.23*this.bank);
+   ctx.rotate(angleFor(core.id,t)+.38*this.bank);
    radius*=1+.036*(strength-.5)+.095*energy;
   }
   drawFrame(ctx,sprite,coreSpriteFrame(sprite,t,this.reduced),-radius,-radius,radius*2);

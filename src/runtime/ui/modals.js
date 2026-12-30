@@ -55,14 +55,6 @@ function showModal(eyebrow,title,desc,choices){
   m.querySelectorAll('[data-i]').forEach((b,i)=>b.onclick=()=>{sfx('ui');choices[i].action()});
 }
 
-function showVoidWeaponDelivery(reward,onDone){
-  if(typeof onDone!=='function')return;
-  const milestoneKey=reward&&Number.isInteger(Number(reward.worldId))&&Number.isInteger(Number(reward.roomNumber))?`${Number(reward.worldId)}:${Number(reward.roomNumber)}`:null;
-  if(!reward||!reward.claimKey){if(milestoneKey)milestoneDeliveriesPresented.add(milestoneKey);onDone();return;}
-  if(milestoneKey)milestoneDeliveriesPresented.add(milestoneKey);
-  showVoidWeaponTenPull([reward],onDone);
-}
-
 function confirmInGame(title,desc,confirmTitle,onConfirm,onCancel,cancelTitle='CANCEL'){
   showModal('CONFIRM',title,desc,[
     {glyph:'⚠',color:'#ffe38a',title:confirmTitle,action:onConfirm},

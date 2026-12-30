@@ -109,6 +109,10 @@ Inside a station, fly near a terminal to see its offer. Press **E** or **Enter**
 
 Campaign starts with simpler jobs. Later routes introduce two-sided ambushes, shrinking containment rings, falling debris, escorts, beacon captures, key mazes and shielded elites. Delivery counts and hold times increase with the threat tier. Before rooms 5, 10, 15 and 20, choose the Market or Repair Gate. Both lead to the named boss.
 
+The first time you clear each of those milestones in a world, a Mystery Delivery opens on the map. The reward goes straight to your inventory or fragment balance. The on-screen notice also shows any duplicate conversion.
+
+In **Void Shop → Mystery Deliveries**, you can preview legendary equipment and companions, check your next pull's odds and spend 500 Nexus Fragments on one pull or 4,500 on ten. Shop pulls have their own legendary guarantee. Campaign drops leave it unchanged.
+
 ## Campaign titans
 
 | Sector | Room 10 | Room 15 |
@@ -162,7 +166,7 @@ Open **Settings** from the main menu or pause menu to adjust music and sound eff
 
 ## Controls
 
-Move with **WASD** or drag on a touchscreen. Cores build speed, carry momentum around corners and brake when you release the controls. Flash turns quickly and Aether has the longest glide. A dash immediately follows your current or last input direction.
+Move with **WASD** or drag on a touchscreen. Each core builds speed and carries momentum around corners. With WASD, Flash reaches 95% speed in 0.30 seconds and coasts 25 pixels from full speed. Aether takes 0.50 seconds and coasts 50 pixels. The other six cores fall between them. A dash immediately follows your current or last input direction.
 
 In **Settings → Controls → Normal Attack**, choose **Auto** (default) to fire automatically at targets in range, or **LMB** to aim and fire with the left mouse button. You can switch while paused. This preference is saved in your browser.
 

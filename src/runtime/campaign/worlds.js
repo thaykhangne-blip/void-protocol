@@ -25,7 +25,6 @@ const narrative=createNarrativeSystem({
   onType:()=>sfx('text')
 });
 let roomDialogueShown=new Set();
-const milestoneDeliveriesPresented=new Set();
 
 function world(){return currentWorld===-1?tutorialWorld:(worlds[currentWorld]||worlds[0])}
 
