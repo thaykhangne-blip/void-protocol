@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Eventide Array
+
+- Aether’s signature now appears as a slender shard of starry glass with a curved gold seam in the loadout, Codex and orbit. Its hits scatter matching splinters.
+
 ## v0.7.3 — 2026-12-30 — Combat rendering
 
 - Crowded fights reuse the artwork for damage numbers, stun stars and planetary glows while their movement and animations continue.

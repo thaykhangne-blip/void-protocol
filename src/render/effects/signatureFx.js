@@ -448,11 +448,7 @@ export class SignatureFx{
    }
    g.restore();
   }
-  if(id==='nova'){
-   g.fillStyle='#04040a';
-   g.beginPath();g.arc(0,0,size*.183,0,tau);g.fill();
-  }
-  g.imageSmoothingEnabled=!crystal&&id!=='remielle'&&id!=='nova';
+  g.imageSmoothingEnabled=!crystal&&id!=='remielle';
   if(!drawIcon(g,weapon.id,0,0,size)){
    // A failed atlas still leaves a distinct, core-colored glyph.
    g.textAlign='center';g.textBaseline='middle';
