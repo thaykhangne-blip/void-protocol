@@ -1,0 +1,147 @@
+/* Selectors size against the scaled game area, including UI zoom. */
+.screen>#overlay:has(.world-hologram-modal){
+ padding:10px!important;
+ touch-action:pan-x pan-y;
+}
+.screen>#overlay #modal.world-hologram-modal{
+ width:min(100%,1120px)!important;
+ max-height:100%!important;
+ overflow:auto!important;
+ scrollbar-width:thin;
+ scrollbar-color:#415473 transparent;
+ overscroll-behavior:contain;
+ container-type:inline-size;
+}
+#modal.world-hologram-modal .world-holo-node{flex:1 0 102px!important}
+#modal.world-hologram-modal .world-holo-node.locked{opacity:.76}
+#modal.world-hologram-modal .world-holo-node.active{opacity:1}
+#modal.world-hologram-modal .world-holo-node b{display:block}
+#modal.world-hologram-modal .world-holo-track{touch-action:pan-x pan-y;padding:5px}
+#modal .world-holo-navigation{position:sticky;bottom:-1px;z-index:13;background:#060d1d;border-radius:6px}
+#modal.core-hologram-modal .core-holo-stage{
+ grid-template-columns:9% minmax(0,1fr) 9% 52%!important;
+ grid-template-areas:"abilities visual evolutions data";
+ gap:12px!important;
+ padding:14px!important;
+}
+#modal.core-hologram-modal .core-holo-side-icons{
+ position:relative;
+ z-index:2;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ gap:7px;
+ min-width:0;
+}
+#modal.core-hologram-modal .core-holo-abilities{grid-area:abilities}
+#modal.core-hologram-modal .core-holo-evolutions{grid-area:evolutions}
+#modal.core-hologram-modal .core-holo-visual{grid-area:visual;padding:0}
+#modal.core-hologram-modal .core-holo-planet{width:min(95%,200px)!important}
+#modal.core-hologram-modal .world-holo-data{grid-area:data;padding:3px 0}
+#modal.core-hologram-modal .world-holo-description{
+ min-height:0!important;
+ margin:10px 0!important;
+ font-size:14px!important;
+ line-height:1.4!important;
+}
+#modal.core-hologram-modal .core-holo-icon-heading{
+ font:10px/1.3 var(--display);
+ letter-spacing:.06em;
+ color:#abbfdf;
+}
+#modal.core-hologram-modal .core-holo-mini-icon{
+ width:100%;
+ min-width:0;
+ min-height:50px;
+ padding:6px 4px;
+ border-radius:6px;
+ cursor:help;
+}
+#modal.core-hologram-modal .core-holo-mini-icon>small{
+ font:600 11px/1.2 var(--font-ui);
+ color:#d9e7ff;
+ overflow-wrap:anywhere;
+}
+#modal.core-hologram-modal .core-holo-mini-icon:is(:hover,:focus-visible){border-color:var(--world-accent)}
+#modal .core-loadout-row :is(.void-weapon-slot,.companion-equipment-slot){
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr);
+ gap:5px 10px;
+ padding:10px;
+ height:100%;
+}
+#modal .core-loadout-row :is(.void-weapon-slot-glyph,.companion-equipment-glyph){
+ width:34px;
+ height:34px;
+ font-size:20px;
+}
+#modal .core-loadout-row :is(.void-weapon-slot-action,.companion-equipment-action){grid-column:2}
+#modal .core-loadout-row :is(.void-weapon-slot-copy,.companion-equipment-copy) b{font-size:13px}
+#modal #manageCoreCompanion:disabled{cursor:default}
+@container (max-width:890px){
+ #modal.core-hologram-modal .core-holo-stage{
+  grid-template-columns:minmax(67px,1fr) minmax(0,2fr) minmax(67px,1fr)!important;
+  grid-template-areas:"abilities visual evolutions" "data data data";
+  gap:8px!important;
+  padding:10px!important;
+ }
+ #modal.core-hologram-modal .core-holo-mini-icon{min-height:40px;padding:4px}
+ #modal.core-hologram-modal .core-holo-mini-icon>small{font-size:10px}
+ #modal.core-hologram-modal .core-holo-icon-heading{font-size:9px}
+ #modal.core-hologram-modal .core-holo-side-icons{gap:5px}
+ #modal.core-hologram-modal .core-holo-visual{min-height:0!important}
+ #modal.core-hologram-modal .core-holo-planet{width:min(100%,170px)!important}
+ #modal.core-hologram-modal .core-holo-readouts{margin:0!important}
+ #modal.core-hologram-modal .core-holo-readouts>div{padding:5px!important}
+ #modal.core-hologram-modal .world-holo-description{font-size:13px!important;margin:7px 0!important}
+ #modal .world-holo-subtitle,#modal .world-holo-footer{display:none}
+ #modal .world-holo-navigation{margin-top:6px!important;gap:4px!important}
+ #modal .world-holo-data h3{font-size:24px!important}
+ #modal .world-holo-deploy{min-height:42px!important;margin-top:0!important}
+ #modal .core-loadout-row{margin:8px 0;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #modal .core-loadout-row :is(.void-weapon-slot,.companion-equipment-slot){min-height:66px;padding:6px;gap:3px;display:flex;flex-direction:column;align-items:stretch;text-align:center}
+ #modal .core-loadout-row :is(.void-weapon-slot-copy small,.companion-equipment-copy small){display:none}
+ #modal .core-loadout-row :is(.void-weapon-slot-glyph,.companion-equipment-glyph){
+  --icon-size:24px;
+  width:24px;
+  height:24px;
+  flex:0 0 24px;
+  align-self:center;
+  border:none;
+  background:none;
+ }
+ #modal .core-loadout-row :is(.void-weapon-slot-copy,.companion-equipment-copy){flex:auto}
+ #modal .core-loadout-row :is(.void-weapon-slot-copy,.companion-equipment-copy) b{font-size:11px}
+}
+@container (max-width:610px){
+ #modal.world-hologram-modal>.world-holo-topline{display:none}
+ #modal.world-hologram-modal>h2{font-size:18px!important;letter-spacing:.06em!important;margin:4px 0 16px!important;padding:0 28px}
+ #modal.world-hologram-modal:not(.core-hologram-modal) .world-holo-stage{grid-template-columns:minmax(0,1fr)!important}
+ #modal .world-holo-name-row{flex-wrap:wrap;justify-content:center;gap:6px}
+ #modal .world-holo-readouts b{font-size:11px!important;overflow-wrap:anywhere}
+ #modal .world-holo-readouts small{letter-spacing:.03em!important}
+ #modal .world-holo-data h3{font-size:21px!important}
+ #modal .world-holo-node{padding:8px!important}
+ #modal .world-holo-kicker{letter-spacing:.08em;font-size:10px}
+}
+
+@media(orientation:landscape) and (max-height:620px){
+ @container (min-width:650px) and (max-width:890px){
+  #modal.core-hologram-modal .core-holo-stage{
+   grid-template-columns:76px minmax(0,1fr) 76px 52%!important;
+   grid-template-areas:"abilities visual evolutions data";
+  }
+  #modal .world-holo-topline{display:none}
+  #modal .world-holo-readouts>div{padding:4px!important}
+  #modal .world-holo-data h3{font-size:20px!important;margin:2px!important}
+  #modal .world-holo-description{font-size:12px!important}
+  #modal .world-holo-rule{margin:4px 0!important}
+ }
+}
+@container (max-width:300px){
+ #modal.core-hologram-modal .core-holo-stage{padding:6px!important;gap:5px!important;grid-template-columns:60px minmax(0,1fr) 60px!important}
+ #modal .world-holo-readouts{gap:4px!important}
+ #modal .world-holo-readouts>div{padding:5px 2px!important}
+ #modal .world-holo-readouts b{font-size:10px!important}
+ #modal .world-holo-deploy{font-size:11px!important;letter-spacing:.05em!important}
+}

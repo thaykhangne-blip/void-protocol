@@ -1,0 +1,84 @@
+/* Inventory and UI use six columns. Core abilities have their own 8 × 8 grid. */
+.pixel-icon{
+ display:inline-block;
+ flex:none;
+ width:var(--icon-size,18px);
+ height:var(--icon-size,18px);
+ background-size:600% 600%;
+ background-repeat:no-repeat;
+ image-rendering:pixelated;
+ vertical-align:middle;
+ pointer-events:none;
+}
+/* Use the equipped companion's own color. Locks never inherit an aura. */
+#modal :is(.companion-equipment-slot.is-equipped,.companion-inventory-card:not(.is-locked),.companion-codex-card.is-discovered)
+ :is(.companion-equipment-glyph,.companion-inventory-glyph,.companion-codex-glyph) .pixel-icon{
+ filter:drop-shadow(0 0 4px color-mix(in srgb,var(--companion-accent) 62%,transparent));
+}
+.pixel-talents{background-image:url('../assets/pixel/talents.svg');background-size:400% 300%}
+.pixel-perks{background-image:url('../assets/pixel/perks.webp');background-size:600% 1200%;image-rendering:auto}
+.pixel-abilities{background-image:url('../assets/pixel/abilities.webp');background-size:800% 800%;image-rendering:auto}
+.pixel-icons{background-image:url('../assets/pixel/icons.webp')}
+.pixel-items{background-image:url('../assets/pixel/items.webp')}
+.pixel-signatures{
+ background-image:url('../assets/cores/signatures.webp');
+ background-size:400% 400%;
+ image-rendering:auto;
+ filter:drop-shadow(0 0 3px var(--signature-glow,#f7d87866));
+}
+.launch-actions button{--icon-size:26px}
+#modal .orb:has(.pixel-icon){
+ --icon-size:36px;
+ background:#0b0f2e;
+ border-radius:0;
+ box-shadow:none;
+}
+#modal :is(.core-upgrade-icon,.perk-icon-glyph){--icon-size:29px}
+#modal :is(.void-weapon-slot-glyph,.void-weapon-card-glyph,.void-weapon-current-glyph,.void-weapon-codex-glyph,.companion-equipment-glyph){
+ --icon-size:32px;
+}
+#modal :is(.companion-inventory-glyph,.companion-codex-glyph,.void-ten-pull-glyph){--icon-size:40px}
+#modal :is(.companion-inventory-glyph,.companion-codex-glyph,.void-ten-pull-glyph,.void-weapon-card-glyph,.void-weapon-codex-glyph):has(.pixel-icon){
+ border-radius:0;
+ background:#090c29;
+ box-shadow:none;
+}
+#overlay #modal .codex-entry b .pixel-icon{--icon-size:22px;margin-right:4px}
+#overlay #modal .core-holo-mini-icon:has(.pixel-icon){
+ --icon-size:22px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:2px;
+ padding:4px 2px;
+}
+#overlay #modal .core-holo-mini-icon:has(.pixel-icon)>small{margin:0;line-height:1.12!important}
+#modal :is(.void-shop-box-art,.void-delivery-box):has(.pixel-icon){
+ --icon-size:96px;
+ height:96px;
+ width:96px;
+ border:none;
+ background:none;
+ box-shadow:none;
+}
+#modal .void-delivery-box:has(.pixel-icon){--icon-size:118px;width:118px;height:118px}
+#modal .void-shop-box-art:has(.pixel-icon)::before,#modal .void-shop-box-art:has(.pixel-icon)::after,
+#modal .void-shop-box-art>.pixel-icon~*,#modal .void-delivery-box>.pixel-icon~*{display:none}
+#modal .currency-banner{--icon-size:23px}
+#modal .void-weapon-empty{--icon-size:46px}
+#modal :is(.core-upgrade-card .btn,.void-shop-purchase-row .btn,.void-duplicate-conversion){--icon-size:14px}
+.screen .shard-glyph,.screen .status-icon{--icon-size:16px}
+@media(max-width:760px){
+ #overlay #modal .core-holo-mini-icon:has(.pixel-icon){--icon-size:17px;gap:1px;padding:2px}
+ #overlay #modal .core-holo-mini-icon:has(.pixel-icon)>small{font-size:9px!important}
+ #modal .launch-actions button{--icon-size:19px}
+ #modal .orb:has(.pixel-icon){--icon-size:28px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #modal :is(.void-weapon-card,.companion-inventory-card,.choice,.core-upgrade-card,.core-holo-mini-icon):is(:hover,:focus-within) .pixel-icon,
+ .launch-actions button:is(:hover,:focus-visible) .pixel-icon{
+  animation:pixelIconLift .42s steps(3) both;
+ }
+ @keyframes pixelIconLift{50%{translate:0 -3px;filter:brightness(1.28)}}
+}

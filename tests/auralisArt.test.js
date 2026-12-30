@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildCrystalSprites,drawLightCrystals,drawFinaleCharge} from '../src/systems/auralisArt.js';
-import {buildAbilitySprites,drawAbilities} from '../src/systems/abilitySprites.js';
-import {drawDaybreakGuard,drawPrismFlight} from '../src/systems/daybreakFx.js';
+import {buildCrystalSprites,drawLightCrystals,drawFinaleCharge} from '../src/render/cores/auralis/auralisArt.js';
+import {buildAbilitySprites,drawAbilities} from '../src/render/abilitySprites.js';
+import {drawDaybreakGuard,drawPrismFlight} from '../src/render/cores/auralis/daybreakFx.js';
 
 const sprites={drop:{},finale:{},tail:{}};
 const player=Object.freeze({x:300,y:200});

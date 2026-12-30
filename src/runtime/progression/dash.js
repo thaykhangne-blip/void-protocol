@@ -1,0 +1,29 @@
+function cooldownFactor(){return 1-.10*Math.min(3,player?.cooldownReduction||0)}
+
+function dashChargeCapacity(){return 1+Math.min(1,player?.extraDashChargeRank||0)}
+
+function dashCooldownDuration(){return Math.max(1.4,3.5-Math.min(3,player?.dashPower||0)*.55)*cooldownFactor()}
+
+function performDash(){
+  if(!trainingAction('dash')||state!=='playing'||!player||(player.dashCharges||0)<=0)return;
+  drill?.record('dash');
+  sfx('dash');
+  const ox=player.x,oy=player.y;
+  const {headingX:dx,headingY:dy}=movement;
+  const color=core?.id==='elemental'?rainbowCoreColor(rand(0,180)):(core?.color||'#72f6ff');
+  dashTrails.push({x:ox,y:oy,dx,dy,life:.26,max:.26,active:true,color,phase:rand(0,Math.PI*2)});
+  if(dashTrails.length>8)dashTrails.shift();
+  dash=.17;
+  if(dashCooldown<=0)dashCooldown=dashCooldownDuration();
+  player.dashCharges=Math.max(0,player.dashCharges-1);
+  if(player.phaseMomentumRank>0)player.dashMomentumTimer=2.5;
+  if(player.phaseBattery)addEnergy(4*player.phaseBattery);
+  player.inv=Math.max(player.inv,.25);
+  player.x=Math.max(12,Math.min(W-12,player.x+dx*86));
+  player.y=Math.max(12,Math.min(H-12,player.y+dy*86));
+  if(!drill){
+    interceptShots(ox,oy);
+    castDashForm();
+  }
+  onRelicDash(ox,oy);
+}

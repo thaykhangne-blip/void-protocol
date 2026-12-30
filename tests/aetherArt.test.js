@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {paintAetherStrip,aetherTilt,aetherRadius} from '../src/systems/aetherArt.js';
+import {paintAetherStrip,aetherTilt,aetherRadius} from '../src/render/cores/aether/aetherArt.js';
 
 const frames=32,size=128;
 function render(){

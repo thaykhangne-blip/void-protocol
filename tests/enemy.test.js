@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from '../src/systems/impact.js';
-import {drawTitanShot,drawTitanCharge,drawTitanPlate} from '../src/systems/titanArt.js';
-import {advanceTitan,campaignTitan,titans} from '../src/systems/titans.js';
+import {drawTitanShot,drawTitanCharge,drawTitanPlate} from '../src/render/entities/titanArt.js';
+import {advanceTitan,campaignTitan,titans} from '../src/modes/titans.js';
 import {worlds} from '../src/data/worlds.js';
-import {buildFleetArt,flashHull,titanFrames} from '../src/systems/enemyArt.js';
+import {buildFleetArt,flashHull,titanFrames} from '../src/render/entities/enemyArt.js';
 
 function ship(options={}){
  return {hp:90,maxHp:100,x:0,y:0,role:'chaser',...options};

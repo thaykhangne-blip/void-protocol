@@ -162,7 +162,9 @@ Open **Settings** from the main menu or pause menu to adjust music and sound eff
 
 ## Controls
 
-Move with **WASD** or drag on a touchscreen. In **Settings → Controls → Normal Attack**, choose **Auto** (default) to fire automatically at targets in range, or **LMB** to aim and fire with the left mouse button. You can switch while paused. This preference is saved in your browser.
+Move with **WASD** or drag on a touchscreen. Cores build speed, carry momentum around corners and brake when you release the controls. Flash turns quickly and Aether has the longest glide. A dash immediately follows your current or last input direction.
+
+In **Settings → Controls → Normal Attack**, choose **Auto** (default) to fire automatically at targets in range, or **LMB** to aim and fire with the left mouse button. You can switch while paused. This preference is saved in your browser.
 
 | Key | Action |
 | --- | --- |
@@ -244,16 +246,26 @@ The current beta is **v0.7.3**. Combat, enemy behaviour, room objectives, core b
 
 ## Game source layout
 
-The browser entry point is the generated `src/game.js` bundle. Edit the authored runtime bootstrap in `src/game-bootstrap.js` and the feature source fragments instead of hand-editing the generated bundle:
+Start with the feature you want to change. The game runs directly from a static server, with no package installation required.
 
-- `src/systems/combat.js`: attacks, damage, core skills, ultimates, and combat effects
-- `src/systems/campaign.js`: world/run setup, encounter flow, rooms, objectives, and portals
-- `src/systems/progression.js`: leveling, evolutions, perks, core setup, and upgrades
-- `src/ui/menus.js`: menus, codex, pause/settings screens, shops, and upgrade dialogs
-- `src/systems/runtime.js`: save helpers, layout and startup
-- `src/systems/audio.js` and `src/systems/soundtrack.js`: imported Web Audio mixer, sound effects and adaptive world music
+| Area | Where to edit |
+| --- | --- |
+| Boot and input | `src/game-bootstrap.js`, `src/runtime/startup.js`, `src/runtime/viewport.js` and `src/runtime/ui/input.js` |
+| Frame order | `src/runtime/loop/update.js` runs the simulation. `src/runtime/render/scene.js` orders the drawing passes. |
+| Movement | `src/systems/controls.js` tracks input. `src/systems/flight.js` integrates velocity and resolves movement against walls. |
+| Combat and upgrades | `src/runtime/combat/` handles attacks, skills and damage. `src/runtime/progression/` handles perks, builds and leveling. |
+| Runs | `src/runtime/campaign/`, `src/runtime/survival/` and `src/runtime/training/` manage active runs. Reusable mode rules live in `src/modes/`. |
+| Game rules and data | `src/systems/`, `src/abilities/` and `src/data/` contain independent modules. Save normalization lives in `src/systems/profile.js`. |
+| Art and audio | `src/render/` groups cores, effects, entities and world art. `src/audio/` owns the mixer, effects and soundtrack. |
+| Menus and HUD | `src/runtime/ui/` reads game state. `src/ui/` holds standalone widgets, icons and directly loaded stylesheets. `src/styles/` holds the shared styles. |
 
-After editing the source fragments, run `npm run build` to regenerate `src/game.js`. Run `npm run check` to rebuild and check the generated bundle and source files. The fragments share the existing runtime closure; this keeps current game-state behavior intact while making feature ownership clearer.
+### Making changes
+
+Use ES imports for standalone modules. Files in `src/runtime/` share the bootstrap closure so they can access the current run without exposing global state. Register new runtime files and shared stylesheet parts once in [scripts/layout.js](scripts/layout.js). Its order controls initialization and the CSS cascade. Write shared CSS URLs relative to `src/styles.css`.
+
+1. Use Node.js 22 or newer. Run `npm run build` to regenerate `src/game.js` and `src/styles.css` and commit changed outputs with their sources.
+2. Run `npm run check` to catch missing or duplicate sources, stale outputs, syntax errors and broken browser imports, then run the test suite. The check leaves files untouched.
+3. Run `npm run serve` and open [localhost:8000](http://localhost:8000). When changing a versioned browser resource, update the matching import or HTML query string so returning players get the new version.
 
 ### Updating the in-game patch notes
 

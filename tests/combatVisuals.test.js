@@ -1,22 +1,23 @@
-import {drawCoreLight,drawDash,drawConduit} from '../src/systems/elementFx.js';
-import {drawIceField,drawIceStatus,drawIceBurst,frostRadius} from '../src/systems/castArts.js';
-import {drawReaction} from '../src/systems/weaponReactions.js';
-import {drawPrismAllies} from '../src/systems/prismFx.js';
-import {drawBleed,drawCrimsonImpact,drawBloodGuard} from '../src/systems/crimsonFx.js';
-import {drawFlashArc,drawShockCage} from '../src/systems/flashFx.js';
+import {drawCoreLight,drawDash,drawConduit} from '../src/render/effects/elementFx.js';
+import {drawIceField,drawIceStatus,drawIceBurst,frostRadius} from '../src/render/effects/castArts.js';
+import {drawReaction} from '../src/render/effects/weaponReactions.js';
+import {drawPrismAllies} from '../src/render/cores/prism/prismFx.js';
+import {drawBleed,drawCrimsonImpact,drawBloodGuard} from '../src/render/cores/crimson/crimsonFx.js';
+import {drawFlashArc,drawShockCage} from '../src/render/cores/flash/flashFx.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from '../src/systems/abilitySprites.js';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from '../src/render/abilitySprites.js';
 import { cores } from '../src/data/cores.js';
-import {drawPortalBeam} from '../src/systems/aetherRifts.js';
-import {aetherShadowRadius} from '../src/systems/aetherArt.js';
-import { arenaCursor, CombatVisuals, maxImpacts, projectileCore } from '../src/systems/combatVisuals.js';
+import {createRendLabels} from '../src/render/cores/aether/rend.js';
+import {drawPortalBeam} from '../src/render/cores/aether/aetherRifts.js';
+import {aetherShadowRadius} from '../src/render/cores/aether/aetherArt.js';
+import { arenaCursor, CombatVisuals, maxImpacts, projectileCore } from '../src/render/combatVisuals.js';
 
 import {voidWeapons} from '../src/data/voidWeapons.js';
-import {aetherScale,drawCrest,evolutionTier,paintEvolution} from '../src/systems/evolutionArt.js';
-import {SignatureFx} from '../src/systems/signatureFx.js';
+import {aetherScale,drawCrest,evolutionTier,paintEvolution} from '../src/render/evolutionArt.js';
+import {SignatureFx} from '../src/render/effects/signatureFx.js';
 import {panGroup} from '../src/systems/sector.js';
-import {combatStrip,coreSpriteFrame,frameNumber,frames,coreFrames,effectFrames} from '../src/systems/pixelSprites.js';
+import {combatStrip,coreSpriteFrame,frameNumber,frames,coreFrames,effectFrames} from '../src/render/pixelSprites.js';
 
 const shot={height:48},hit={height:80},body={height:48};
 const effects = new Map([['ember',{shot,hit,anchor:.825}]]);
@@ -1137,9 +1138,9 @@ test('Aether draws the stored firing path, leaves a closing gate, and freezes it
  assert.deepEqual(draw(.16,true),[]);
 });
 
-test('Aether separates stasis seals, the wake, Black Sun and the Eventide casing',()=>{
- const lens={height:128,width:4096},rifts={},frame={};
- const sprites=new Map([['nova',{lens,rifts,array:{frame}}]]);
+test('Only Event Horizon uses portal sprites in Aether fields',()=>{
+ const lens={height:128,width:4096},rifts={};
+ const sprites=new Map([['nova',{lens,rifts}]]);
  const field={x:70,y:81,radius:155,max:10,life:7,vx:1,vy:0};
  const images=(type,phase,reduced=false)=>{
   const {g,ops,v}=combatFixture(reduced);
@@ -1152,7 +1153,55 @@ test('Aether separates stasis seals, the wake, Black Sun and the Eventide casing
  assert.equal(images('aetherStasis','stasis').filter(portals).length,4);
  assert.equal(images('aetherStasis','moving').filter(portals).length,2);
  assert.equal(images('aetherStasis','moving',true).filter(portals).length,0);
- assert.equal(images('aetherBlackSun').filter(portals).length,6);
- assert.deepEqual(images('aetherWell'),[frame,lens]);
- assert.deepEqual(images('aetherWell',null,true),[frame,lens]);
+ for(const reduced of [false,true]){
+  assert.deepEqual(images('aetherBlackSun',null,reduced),[lens]);
+  assert.deepEqual(images('aetherWell',null,reduced),[lens]);
+  const {g,ops,v}=combatFixture(reduced);
+  g.globalAlpha=1;
+  drawAbilities(g,sprites,'nova',player,v,{timer:.8,duration:1.7},[],960,540);
+  assert.ok(!ops.some(([op,img])=>op==='drawImage'&&img===rifts));
+  assert.ok(!ops.some(([op])=>op==='quadraticCurveTo'));
+ }
+});
+
+test('Eventide sends a pulse inward and Black Sun draws loose matter without links',()=>{
+ const lens={height:128,width:4096},sprites=new Map([['nova',{lens,rifts:{}}]]);
+ function paint(type,life,reduced=false){
+  const {g,ops,v}=combatFixture(reduced);
+  g.globalAlpha=1;
+  v.advance(3-life,player,reduced);
+  const field={type,x:player.x,y:player.y,max:3,life,radius:180,weaponEnhanced:type==='aetherWell'};
+  drawAbilities(g,sprites,'nova',player,v,null,[field]);
+  assert.ok(!ops.some(([op])=>op==='quadraticCurveTo'));
+  return ops;
+ }
+ const radius=life=>paint('aetherWell',life).find(([op])=>op==='arc')[3];
+ assert.ok(radius(2.9)>radius(2.6)&&radius(2.6)>radius(2.2));
+ assert.ok(radius(1.9)>radius(2.2),'the next wave starts outside');
+ assert.ok(!paint('aetherWell',2.6,true).some(([op])=>op==='arc'));
+ const matter=life=>paint('aetherBlackSun',life).filter(([op])=>op==='fillRect');
+ assert.ok(matter(2.9).length>100);
+ assert.notDeepEqual(matter(2.9),matter(2.6));
+});
+
+test('Aether caches both sizes of Rend labels and reuses them across a wave',()=>{
+ const labels=[],copies=[];
+ const ink={save(){},restore(){},scale(){},fillText(text){labels.push(text);}};
+ const sheet={getContext:()=>ink};
+ const render=createRendLabels({createElement:()=>sheet});
+ const g={drawImage(...args){copies.push(args);}};
+ const p={x:100,y:200,r:10};
+ render(g,p);
+ assert.equal(copies.length,0);
+ for(let frame=0;frame<5;frame++){
+  for(let rank=1;rank<=10;rank++){
+   p.aetherRendStacks=rank;
+   render(g,p);render(g,p,true);
+  }
+ }
+ assert.equal(labels.length,20);
+ assert.equal(new Set(labels).size,10);
+ assert.equal(copies.length,100);
+ assert.equal(new Set(copies.map(([,x,y])=>x+','+y)).size,20);
+ assert.ok(copies.every(([image,...coords])=>image===sheet&&coords.every(Number.isFinite)));
 });

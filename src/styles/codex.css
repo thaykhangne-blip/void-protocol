@@ -1,0 +1,448 @@
+/* Unified Codex shell: identical frame, spacing, scrolling and tab transitions
+   regardless of which archive is active. */
+#modal.unified-codex-modal{
+  box-sizing:border-box!important;
+  display:block!important;
+  width:min(900px,calc(100vw - 32px))!important;
+  max-width:900px!important;
+  height:min( min(82dvh,900px), calc(100dvh - 36px))!important;
+  max-height:calc(100dvh - 36px)!important;
+  min-height:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#405779 #0a1120;
+  padding:clamp(18px,3vw,28px)!important;
+  text-align:left;
+  background:
+    radial-gradient(ellipse at 50% 0,rgba(33,55,88,.96),rgba(10,17,32,.99) 66%),
+    #0a1120!important;
+  border:1px solid #385271!important;
+  border-radius:8px!important;
+  box-shadow:0 24px 90px rgba(0,0,0,.48),inset 0 1px 0 rgba(180,220,255,.09)!important;
+  color:#edf5ff;
+  scroll-behavior:smooth;
+  transition:opacity .14s ease,transform .14s ease;
+}
+#modal.unified-codex-modal>.eyebrow{margin-top:2px;color:#b3a0ff;letter-spacing:3px}
+#modal.unified-codex-modal>h2{
+  margin:8px 0 10px!important;
+  text-align:center;
+  font-size:clamp(22px,3vw,30px)!important;
+  line-height:1.2;
+  letter-spacing:1.7px;
+}
+#modal.unified-codex-modal>p{
+  max-width:760px;
+  margin:0 auto 16px!important;
+  text-align:center;
+  color:#9fb4d0;
+  font-size:11px;
+  line-height:1.7;
+}
+#modal.unified-codex-modal .unified-codex-tabs{
+  position:sticky;
+  top:calc(-1 * clamp(18px,3vw,28px));
+  z-index:30;
+  margin:0 calc(-1 * clamp(18px,3vw,28px)) 20px!important;
+  padding:12px clamp(18px,3vw,28px) 13px!important;
+  background:linear-gradient(180deg,#101b2d 82%,rgba(16,27,45,.94));
+  border-bottom:1px solid rgba(114,246,255,.2);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+}
+#modal.unified-codex-modal .unified-codex-tabs button{
+  min-height:40px;
+  border-radius:5px;
+  font-size:10px;
+  transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease;
+}
+#modal.unified-codex-modal .codex-sections,
+#modal.unified-codex-modal .void-weapon-codex-grid,
+#modal.unified-codex-modal .story-archive-section{animation:unifiedCodexContentIn .18s ease both}
+#modal.unified-codex-modal .codex-section,
+#modal.unified-codex-modal .void-weapon-codex-card,
+#modal.unified-codex-modal .story-memo,
+#modal.unified-codex-modal .story-archive-scene{
+  border-radius:6px;
+}
+#modal.unified-codex-modal .menu-actions{margin-top:22px;padding-top:12px;border-top:1px solid rgba(114,246,255,.14)}
+#modal.unified-codex-modal .story-archive-section{margin-top:18px}
+#modal.unified-codex-modal .void-weapon-codex-summary{margin:14px 0}
+@keyframes unifiedCodexContentIn{from{opacity:.7;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){
+  #modal.unified-codex-modal{width:calc(100vw - 20px)!important;height:calc(100dvh - 20px)!important;max-height:calc(100dvh - 20px)!important;padding:16px!important}
+  #modal.unified-codex-modal .unified-codex-tabs{top:-16px;margin:0 -16px 16px!important;padding:10px 16px 11px!important}
+  #modal.unified-codex-modal .unified-codex-tabs button{font-size:8px;letter-spacing:.3px;min-height:38px}
+}
+@media(prefers-reduced-motion:reduce){#modal.unified-codex-modal,#modal.unified-codex-modal .codex-sections,#modal.unified-codex-modal .void-weapon-codex-grid,#modal.unified-codex-modal .story-archive-section{animation:none;transition:none}}
+
+
+/* Codex scrolling fix: keep the tab bar in normal flow at the top of the
+   scroll container; don't use negative sticky offsets that drag the whole
+   modal contents under the header. Keep the back control above the tab row. */
+#modal.unified-codex-modal{
+  height: min(82dvh, 900px)!important;
+  max-height: calc(100dvh - 36px)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain!important;
+  scroll-padding-top:72px;
+}
+#modal.unified-codex-modal .unified-codex-tabs{
+  position:sticky!important;
+  top:0!important;
+  z-index:40!important;
+  margin-top:0!important;
+}
+#modal.unified-codex-modal>.world-holo-back{
+  position:sticky!important;
+  top:8px!important;
+  z-index:60!important;
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  margin:0 0 4px!important;
+  transform:none!important;
+}
+#modal.unified-codex-modal .codex-sections,
+#modal.unified-codex-modal .void-weapon-codex-grid,
+#modal.unified-codex-modal .story-archive-section{
+  scroll-margin-top:72px;
+}
+@media(max-width:600px){
+  #modal.unified-codex-modal{height:calc(100dvh - 20px)!important;max-height:calc(100dvh - 20px)!important}
+  #modal.unified-codex-modal .unified-codex-tabs{top:0!important}
+}
+
+
+/* Final Codex structure: fixed tab row, independently scrolling page body,
+   and a back control positioned outside the modal frame. */
+#modal.unified-codex-modal{
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+  height:min(82dvh,900px)!important;
+  max-height:calc(100dvh - 36px)!important;
+  padding:0!important;
+}
+#modal.unified-codex-modal>.unified-codex-tabs{
+  flex:0 0 auto!important;
+  position:relative!important;
+  inset:auto!important;
+  z-index:5!important;
+  margin:0!important;
+  padding:12px clamp(18px,3vw,28px)!important;
+  background:#101b2d!important;
+  border-bottom:1px solid rgba(114,246,255,.2)!important;
+}
+#modal.unified-codex-modal>.unified-codex-content{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:#405779 #0a1120;
+  padding:clamp(18px,3vw,28px)!important;
+  scroll-behavior:smooth;
+}
+.unified-codex-back{
+   position:absolute!important;
+   left:max(12px,calc((100vw - 900px)/2 - 64px))!important;
+   top:clamp(24px,8vh,76px)!important;
+   z-index:10020!important;
+   display:grid!important;
+   place-items:center!important;
+   width:44px!important;
+   height:44px!important;
+   padding:0!important;
+   border:1px solid #3d5c7c!important;
+   border-radius:5px!important;
+   background:linear-gradient(145deg,#25344b,#111d33)!important;
+   color:var(--cyan,#72f6ff)!important;
+   font:inherit!important;
+   font-size:22px!important;
+   line-height:1!important;
+   cursor:pointer!important;
+   box-shadow:0 5px 16px #0004!important;
+   transition:background .12s,border-color .12s,transform .12s,box-shadow .12s!important;
+ }
+.unified-codex-back:hover{background:#1b3450!important;border-color:#72f6ff!important;transform:translateY(-1px)!important;box-shadow:0 5px 16px #0004!important}
+@media(max-width:600px){
+ #modal.unified-codex-modal{height:calc(100dvh - 20px)!important;max-height:calc(100dvh - 20px)!important}
+ #modal.unified-codex-modal>.unified-codex-tabs{padding:10px 12px!important}
+ #modal.unified-codex-modal>.unified-codex-content{padding:16px!important}
+ .unified-codex-back{left:10px!important;top:10px!important;width:40px!important;height:40px!important}
+}
+
+
+/* Align the external Codex back button with the modal's top edge. */
+.unified-codex-back{
+  top:clamp(24px,8vh,76px)!important;
+  transform:translateY(0)!important;
+  margin:0!important;
+}
+/* The Codex shell clips its own rounded corners so its background cannot
+   bleed beyond the upper-left and upper-right edges. */
+#modal.unified-codex-modal{
+  position:relative!important;
+  isolation:isolate;
+  overflow:hidden!important;
+  clip-path:inset(0 round 8px);
+  border-radius:8px!important;
+  background-clip:padding-box!important;
+}
+#modal.unified-codex-modal>.unified-codex-tabs{
+  box-sizing:border-box!important;
+  width:100%!important;
+  flex-shrink:0!important;
+  border-radius:7px 7px 0 0!important;
+  margin:0!important;
+}
+@media(max-width:600px){
+ .unified-codex-back{top:10px!important}
+}
+
+
+/* The Perk Codex sections should be transparent containers; retain the
+   borders and backgrounds on the individual perk entries themselves. */
+#modal.unified-codex-modal .codex-sections>.codex-section{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+
+
+/* Remove the large panel fill from the Perk Codex sections wrapper itself. */
+#modal.unified-codex-modal .codex-sections{
+  background:transparent!important;
+  background-color:transparent!important;
+  box-shadow:none!important;
+}
+
+
+/* Prevent Perk Codex section panels from bleeding past the right edge. */
+#modal.unified-codex-modal .codex-sections,
+#modal.unified-codex-modal .codex-sections>.codex-section{
+  box-sizing:border-box!important;
+  max-width:100%!important;
+  min-width:0!important;
+}
+#modal.unified-codex-modal .codex-sections{
+  width:100%!important;
+  overflow-x:clip!important;
+}
+#modal.unified-codex-modal .codex-sections>.codex-section{
+  width:100%!important;
+}
+
+
+/* Keep the Perk Codex section background clipped to its rounded border. */
+#modal.unified-codex-modal .codex-sections>.codex-section{
+  overflow:hidden!important;
+  border-radius:8px!important;
+  clip-path:inset(0 round 8px);
+  background-clip:padding-box!important;
+}
+#modal.unified-codex-modal .codex-sections>.codex-section::before,
+#modal.unified-codex-modal .codex-sections>.codex-section::after{
+  max-width:100%!important;
+}
+
+
+/* Disable the backdrop blur on the Codex tab bar. */
+#modal.unified-codex-modal>.unified-codex-tabs{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+
+
+/* Compact Codex back control, aligned with the modal's top edge. */
+.unified-codex-back{
+  top:5vh!important;
+  width:44px!important;
+  height:44px!important;
+  border-radius:5px!important;
+  font-size:22px!important;
+}
+@media(max-width:600px){
+  .unified-codex-back{top:10px!important;width:40px!important;height:40px!important}
+}
+
+
+/* Signature weapon visual language: restrained orbiting marks and clear equipment badges. */
+.core-holo-node{position:relative}
+.world-holo-node.has-signature-weapon{border-color:color-mix(in srgb,var(--world-accent,#72f6ff) 62%,#263550);box-shadow:inset 0 0 18px color-mix(in srgb,var(--world-accent,#72f6ff) 10%,transparent)}
+.signature-weapon-badge{position:absolute;top:5px;right:6px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;font-size:12px;line-height:1;color:#fff4cf;background:rgba(12,18,32,.94);border:1px solid #ffe7a1;box-shadow:0 0 9px rgba(255,220,130,.5),inset 0 0 5px rgba(255,220,130,.12);z-index:3}
+.core-holo-planet.has-signature-weapon{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--world-accent,#72f6ff) 48%,transparent))}
+.core-holo-planet.has-signature-weapon:after{content:"✦";position:absolute;right:-7px;top:8%;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;font-size:13px;color:#fff2bd;background:rgba(8,14,26,.94);border:1px solid #ffe7a1;box-shadow:0 0 12px rgba(255,220,130,.55);z-index:8;animation:signatureBadgePulse 2.6s ease-in-out infinite}
+@keyframes signatureBadgePulse{0%,100%{box-shadow:0 0 7px rgba(255,220,130,.35)}50%{box-shadow:0 0 15px rgba(255,220,130,.8)}}
+
+
+/* Place the signature marker on the selected core's first ability glyph, not the bottom navigation node. */
+.core-holo-mini-icon{position:relative}
+.core-holo-mini-icon>.signature-weapon-badge{top:-5px;right:-5px;width:16px;height:16px;font-size:10px;pointer-events:none}
+
+/* Keep the signature star optically centered inside its circular badge. */
+.core-holo-mini-icon>.signature-weapon-badge{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ box-sizing:border-box;
+ padding:0;
+ line-height:1;
+ text-align:center;
+ font-family:Arial,sans-serif;
+ font-size:10px;
+ font-weight:700;
+ transform:translate(0,0);
+}
+
+/* Signature marker belongs on the small satellite beside the core, not on the ability tile. */
+#modal.core-hologram-modal .core-holo-planet{position:relative}
+#modal.core-hologram-modal .core-orbit-signature-badge{
+ position:absolute;
+ left:-54%;
+ top:-48%;
+ right:auto;
+ width:22px;
+ height:22px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ box-sizing:border-box;
+ padding:0;
+ margin:0;
+ border-radius:50%;
+ line-height:1;
+ text-align:center;
+ font-family:Arial,sans-serif;
+ font-size:12px;
+ font-weight:700;
+ color:#fff4cf;
+ background:rgba(12,18,32,.96);
+ border:1px solid #ffe7a1;
+ box-shadow:0 0 10px rgba(255,220,130,.65),inset 0 0 5px rgba(255,220,130,.15);
+ z-index:12;
+ pointer-events:none;
+}
+#modal.core-hologram-modal .core-holo-mini-icon>.signature-weapon-badge{display:none!important}
+
+/* Anchor the signature badge to the visual stage itself, independent of the planet transform. */
+#modal.core-hologram-modal .core-holo-visual{position:relative}
+#modal.core-hologram-modal .core-satellite-signature-badge{
+ position:absolute;
+ left:calc(50% - clamp(75px,9.5vw,115px) - 25px);
+ top:calc(50% - clamp(75px,9.5vw,115px) - 25px);
+ width:22px;height:22px;display:flex;align-items:center;justify-content:center;
+ box-sizing:border-box;padding:0;margin:0;border-radius:50%;line-height:1;text-align:center;
+ font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#fff4cf;
+ background:rgba(12,18,32,.96);border:1px solid #ffe7a1;
+ box-shadow:0 0 10px rgba(255,220,130,.65),inset 0 0 5px rgba(255,220,130,.15);
+ z-index:20;pointer-events:none;
+}
+#modal.core-hologram-modal .core-orbit-signature-badge{display:none!important}
+
+
+/* Ten-pull batch reveal: all ten rewards share one screen and use the highest pull rarity for the reveal tier. */
+.void-ten-pull-modal{width:min(850px,calc(100vw - 28px))!important;max-height:calc(100dvh - 28px)!important;overflow-y:auto!important}
+.void-ten-pull-stage{position:relative;isolation:isolate;overflow:hidden;padding:16px;border:1px solid color-mix(in srgb,var(--pull-accent) 70%,#263b5c);border-radius:8px;background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--pull-accent) 17%,transparent),#0b1220 75%);box-shadow:inset 0 0 36px color-mix(in srgb,var(--pull-accent) 8%,transparent),0 0 24px color-mix(in srgb,var(--pull-accent) 10%,transparent);transition:background .4s,box-shadow .4s}
+.void-ten-pull-stage.is-sealed{animation:voidTenPullCharge 2.4s ease-in-out infinite}
+.void-ten-pull-stage.is-revealed{animation:voidTenPullBurst .7s ease-out both}
+.void-ten-pull-rings{position:absolute;z-index:-1;left:50%;top:50%;width:260px;height:260px;border:1px dashed color-mix(in srgb,var(--pull-accent) 60%,transparent);border-radius:50%;transform:translate(-50%,-50%);opacity:.25;animation:voidDeliveryOrbit 12s linear infinite;pointer-events:none}
+.void-ten-pull-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.void-ten-pull-card{min-width:0;min-height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 6px;border:1px solid color-mix(in srgb,var(--pull-accent) 48%,#263b5c);border-radius:5px;background:linear-gradient(160deg,color-mix(in srgb,var(--pull-accent) 10%,#18243a),#0a1120 80%);text-align:center;box-shadow:inset 0 0 18px color-mix(in srgb,var(--pull-accent) 6%,transparent)}
+.void-ten-pull-card .void-ten-pull-index{font-size:8px;letter-spacing:1px;color:#9fb5d0}
+.void-ten-pull-glyph{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--pull-accent);border-radius:5px;color:var(--pull-accent);font-size:26px;text-shadow:0 0 14px var(--pull-accent);background:#090f1d}
+.void-ten-pull-card b{max-width:100%;font-size:9px;line-height:1.4;color:#f2f7ff;overflow-wrap:anywhere}
+.void-ten-pull-card small{font-size:8px;line-height:1.4;color:var(--pull-accent)}
+.void-ten-pull-card.tier-gold{--pull-accent:#ffd66b!important;border-color:#b38b38;box-shadow:inset 0 0 20px #ffd66b12,0 0 12px #ffd66b12}
+.void-ten-pull-card.tier-purple{--pull-accent:#c69aff!important;border-color:#8060b4;box-shadow:inset 0 0 20px #c69aff12,0 0 12px #c69aff12}
+.void-ten-pull-card.tier-blue{--pull-accent:#72dfff!important}
+.void-ten-pull-stage.is-revealed .void-ten-pull-card{animation:voidTenPullCardReveal .55s cubic-bezier(.15,.8,.25,1) both}
+.void-ten-pull-stage.is-revealed .void-ten-pull-card.tier-gold{box-shadow:inset 0 0 26px #ffd66b20,0 0 18px #ffd66b24}
+.void-ten-pull-stage.is-revealed .void-ten-pull-card.tier-purple{box-shadow:inset 0 0 26px #c69aff20,0 0 15px #c69aff20}
+@keyframes voidTenPullCharge{0%,100%{box-shadow:inset 0 0 24px color-mix(in srgb,var(--pull-accent) 7%,transparent)}50%{box-shadow:inset 0 0 46px color-mix(in srgb,var(--pull-accent) 20%,transparent)}}
+@keyframes voidTenPullBurst{0%{filter:brightness(2.2);transform:scale(.99)}100%{filter:brightness(1);transform:scale(1)}}
+@keyframes voidTenPullCardReveal{0%{opacity:.15;transform:translateY(10px) scale(.92);filter:brightness(2)}65%{opacity:1;transform:translateY(-3px) scale(1.03)}100%{opacity:1;transform:translateY(0) scale(1);filter:brightness(1)}}
+@media(max-width:560px){.void-ten-pull-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.void-ten-pull-card{min-height:112px}.void-ten-pull-card:last-child{grid-column:1/-1}.void-ten-pull-modal{padding:14px!important}.void-ten-pull-stage{padding:9px}}
+@media(prefers-reduced-motion:reduce){.void-ten-pull-stage,.void-ten-pull-card{animation:none!important}}
+
+
+/* Single pulls share the mystery-box flow and use one centered result card. */
+.void-ten-pull-grid.is-single{grid-template-columns:minmax(180px,260px);justify-content:center}
+.void-ten-pull-grid.is-single .void-ten-pull-card{min-height:190px;padding:18px}
+.void-ten-pull-grid.is-single .void-ten-pull-glyph{width:64px;height:64px;font-size:38px}
+.void-ten-pull-grid.is-single .void-ten-pull-card b{font-size:12px}
+.void-ten-pull-grid.is-single .void-ten-pull-card small{font-size:10px}
+
+
+/* Duplicate overflow conversion reward indicator. */
+.void-duplicate-conversion{display:block;margin-top:7px;color:#9fffe3;font-size:10px;font-style:normal;font-weight:800;letter-spacing:.08em;text-shadow:0 0 7px #62ffd977,0 0 16px #62ffd944;animation:voidFragmentGlow 1.8s ease-in-out infinite alternate;}
+@keyframes voidFragmentGlow{from{text-shadow:0 0 5px #62ffd955,0 0 10px #62ffd922}to{text-shadow:0 0 9px #62ffd9cc,0 0 19px #62ffd966}}
+@media(prefers-reduced-motion:reduce){.void-duplicate-conversion{animation:none}}
+
+
+/* Special discount tag for the ten-pull purchase button. */
+.void-shop-purchase-row #buyMysteryTen{position:relative;overflow:visible;isolation:isolate;}
+.void-shop-purchase-row #buyMysteryTen .void-pull-discount-tag{top:-14px;right:10px;padding:5px 10px;border-radius:5px;background:linear-gradient(135deg,#fff6c7 0%,#ffd76b 48%,#ffad35 100%);color:#261700;font-size:12px;font-weight:950;letter-spacing:.08em;text-shadow:0 1px 0 rgba(255,255,255,.35);box-shadow:0 0 0 2px rgba(7,13,25,.9),0 0 12px rgba(255,214,107,.78),0 0 24px rgba(255,184,69,.38);transform:rotate(4deg);}
+.void-shop-purchase-row #buyMysteryTen:hover .void-pull-discount-tag{transform:translateY(-2px) rotate(2deg);box-shadow:0 0 0 2px rgba(7,13,25,.9),0 0 16px rgba(255,214,107,.95),0 0 30px rgba(255,184,69,.5);}
+@media(prefers-reduced-motion:reduce){.void-shop-purchase-row #buyMysteryTen .void-pull-discount-tag{transition:none;}}
+.void-pull-discount-tag{position:absolute;top:-11px;right:8px;z-index:2;display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;border:1px solid #ffe38a;border-radius:4px;background:linear-gradient(135deg,#fff0a8,#ffbf55);color:#241600;font-size:11px;font-weight:900;letter-spacing:.06em;line-height:1;box-shadow:0 0 10px #ffd66b88,0 0 22px #ffd66b44;transform:rotate(3deg);}
+
+
+/* Prism redesign: a four-element spectrum, with no violet fifth-element band. */
+.orb-render.elemental{--orb:#ff71cd;--orb2:#fff}
+.orb-render.elemental .orb-core{width:30px;height:30px;border-radius:5px;transform:rotate(45deg);background:conic-gradient(from 45deg,#ff754f 0deg 90deg,#69eaff 90deg 180deg,#ffe66d 180deg 270deg,#70ed8b 270deg 360deg);box-shadow:0 0 12px #ff71cd,0 0 30px #ff71cd66,inset 0 0 8px #fff8}
+.orb-render.elemental .orb-wing{width:8px;height:45px;top:22px;left:43px;border-radius:2px;background:linear-gradient(180deg,#ff754f 0 25%,#69eaff 25% 50%,#ffe66d 50% 75%,#70ed8b 75%);transform:rotate(24deg);box-shadow:0 0 12px #ff71cd88}
+.orb-render.elemental .orb-wing.wing-right{transform:rotate(-24deg);left:42px;top:22px}
+.orb-render.elemental .orb-orbit{border-color:#ff71cd!important;box-shadow:0 0 10px #ff71cd88}
+.motif-elemental{width:30px;height:30px;background:conic-gradient(from 45deg,#ff754f 0deg 90deg,#69eaff 90deg 180deg,#ffe66d 180deg 270deg,#70ed8b 270deg);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);color:#ff71cd;filter:drop-shadow(0 0 5px #ff71cd88)}
+.motif-elemental.m2{transform:rotate(45deg) scale(.72);margin-left:-22px}
+.motif-elemental.m3{transform:rotate(-28deg) scale(.56);margin-left:-22px}
+#modal.core-hologram-modal .core-holo-planet.elemental-spectrum{border-color:#ff71cd!important;box-shadow:0 0 26px #ff71cd55,inset 0 0 28px #ff71cd18!important}
+#modal.core-hologram-modal .core-holo-planet.elemental-spectrum:before{background:conic-gradient(from 45deg,#ff754f,#69eaff,#ffe66d,#70ed8b,#ff754f)!important;opacity:.9!important}
+#modal.core-hologram-modal .core-holo-planet.elemental-spectrum .core-holo-planet-surface{background:radial-gradient(circle at 35% 30%,#fff 0%,#ffb7e9 9%,#7b3c85 27%,#171c3a 63%,#090d1c 100%)!important;box-shadow:inset 0 0 25px #ff71cd44,0 0 24px #ff71cd55!important}
+#modal.core-hologram-modal .core-holo-planet.elemental-spectrum .core-holo-planet-surface:before{background:conic-gradient(from 45deg,#ff754f 0deg 90deg,#69eaff 90deg 180deg,#ffe66d 180deg 270deg,#70ed8b 270deg 360deg)!important;opacity:.7!important}
+#modal.core-hologram-modal .core-holo-planet.elemental-spectrum .world-holo-atmosphere{border-color:#ff71cd!important;box-shadow:0 0 20px #ff71cd44,inset 0 0 20px #ff71cd22!important}
+#modal.core-hologram-modal .core-holo-planet.elemental-spectrum #coreHoloGlyph{color:#fff!important;text-shadow:0 0 8px #fff,0 0 22px #ff71cd,0 0 34px #69eaff!important}
+
+
+/* Core portraits and the miniature navigation strip share the decoded atlas. */
+#modal.core-hologram-modal .core-holo-planet{
+ isolation:isolate;
+ overflow:visible!important;
+ filter:drop-shadow(0 0 15px color-mix(in srgb,var(--world-accent) 32%,transparent));
+}
+#modal.core-hologram-modal .core-holo-planet .world-holo-planet-surface{opacity:.28!important}
+#modal.core-hologram-modal .core-holo-planet #coreHoloGlyph{
+ display:grid;
+ place-items:center;
+ inset:6%;
+ pointer-events:none;
+}
+#modal.core-hologram-modal #coreHoloTrack .world-holo-node{
+ padding:6px 8px!important;
+ gap:2px 6px;
+ grid-template-columns:29px minmax(0,1fr);
+}
+#coreHoloTrack .world-holo-node>span{
+ display:grid;
+ place-items:center;
+ width:29px;
+ height:29px;
+}
+#modal.core-hologram-modal :is(#coreHoloGlyph,#coreHoloTrack) canvas,
+#modal :is(.orb,.orb-render-stage,#resumeCampaign)>canvas{
+ position:static;
+ width:100%!important;
+ height:100%!important;
+ aspect-ratio:1;
+ transform:none;
+ pointer-events:none;
+}
+#modal #resumeCampaign>canvas{width:34px!important;height:34px!important;flex:none}
+#modal .orb-render-stage>canvas{max-width:180px;max-height:180px}
+#coreHoloTrack .locked:not(.active) canvas{filter:saturate(.45)}

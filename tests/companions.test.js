@@ -1,5 +1,5 @@
+import {runtimeSource} from './runtimeSource.js';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 import { companions, COMPANION_BY_ID, MAX_EQUIPPED_COMPANIONS } from '../src/data/companions.js';
@@ -166,7 +166,7 @@ test('Companion combat runtime state is transient and starts clean', () => {
 });
 
 test('companion loadout preserves each ability and keeps unrecruited slots anonymous', () => {
-  const source = readFileSync(new URL('../src/ui/loadout.js', import.meta.url), 'utf8');
+  const source = runtimeSource('loadout');
   const inspector = runInNewContext(source+'\ncompanionInspector', { companions, icon: () => '' });
   const hidden = inspector(null, baseSave(), [], null);
   assert.match(hidden, /Clear World 1, Room 10/);

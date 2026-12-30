@@ -2,7 +2,7 @@
 // Install the authoring dependency with npm install --no-save --package-lock=false @napi-rs/canvas@0.1.100
 import {createRequire} from 'node:module';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
-import {orbitalScenes,atlas,shardTiles,portraitSky} from '../src/systems/orbitalScenery.js';
+import {orbitalScenes,atlas,shardTiles,portraitSky} from '../src/render/world/orbitalScenery.js';
 const {createCanvas,loadImage}=createRequire(import.meta.url)('@napi-rs/canvas');
 
 const palettes={

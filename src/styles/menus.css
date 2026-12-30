@@ -1,0 +1,406 @@
+/* One frame for every game menu. Base the dimensions on the scaled
+   overlay so changing UI zoom or rotating a phone never crops the frame. */
+.screen > #overlay:has(> #modal:not(.main-menu-modal)){
+ padding:10px!important;
+ align-items:center!important;
+ justify-content:center!important;
+ overflow:hidden!important;
+}
+.screen > #overlay > #modal.modal:not(.main-menu-modal){
+ box-sizing:border-box!important;
+ flex:0 0 auto!important;
+ width:min(1120px,100%)!important;
+ height:min(800px,100%)!important;
+ min-width:0!important;
+ min-height:0!important;
+ max-width:100%!important;
+ max-height:100%!important;
+ margin:0!important;
+ /* Keep the border stationary during the scan-in. */
+ transform:none!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain;
+ scrollbar-width:thin;
+ scrollbar-gutter:stable both-edges;
+}
+.screen > #overlay > #modal.modal.unified-codex-modal{
+ overflow:hidden!important;
+ scrollbar-gutter:auto;
+}
+#overlay #modal .unified-codex-tabs button.unified-codex-back{
+ position:static!important;
+ flex:0 0 36px!important;
+ width:36px!important;
+ height:40px!important;
+ min-width:0!important;
+ padding:0!important;
+ transform:none!important;
+ font-size:20px!important;
+}
+#overlay #modal .unified-codex-tabs button{min-width:0;overflow-wrap:anywhere}
+#overlay #modal.world-hologram-modal{
+ display:flex!important;
+ flex-direction:column!important;
+}
+#overlay #modal.world-hologram-modal > *{flex-shrink:0}
+#overlay #modal.world-hologram-modal .world-holo-stage{flex:1 0 auto}
+#overlay #modal.core-hologram-modal .world-holo-footer{justify-content:flex-end}
+#overlay #modal.core-hologram-modal #coreHoloDescription{
+ height:3lh;
+ scrollbar-color:#687bbf #0d1334;
+ overflow-y:auto;
+ scrollbar-width:thin;
+ overscroll-behavior:auto;
+}
+#overlay #modal.core-hologram-modal .core-loadout-row{min-height:110px}
+#overlay #modal.core-hologram-modal .core-holo-mini-icon{height:62px}
+@container (max-width:890px){
+ #overlay #modal.core-hologram-modal .core-holo-mini-icon{height:48px}
+ #overlay #modal.core-hologram-modal .core-loadout-row{min-height:105px}
+}
+@container (max-width:340px){
+ #overlay #modal.core-hologram-modal .core-loadout-row{min-height:122px}
+ #overlay #modal.core-hologram-modal .core-holo-readouts b{min-height:2lh;display:grid;align-items:center}
+}
+
+#overlay #modal.choice-modal .choices:has(>.cancel-action){grid-template-columns:repeat(2,minmax(0,1fr))}
+#overlay #modal.choice-modal .choices:has(>.choice:only-child){grid-template-columns:minmax(0,520px);justify-content:center}
+#overlay #modal.manual-modal .manual-content{width:min(720px,100%);align-self:center;line-height:2}
+#overlay #modal #coreHoloDescription:focus-visible{outline:1px solid var(--ice);outline-offset:2px}
+@container (max-width:270px){
+ #overlay #modal.core-hologram-modal .core-loadout-row{min-height:144px}
+}
+@media(max-width:640px){
+ #overlay #modal.choice-modal .choices:has(>.cancel-action){grid-template-columns:minmax(0,1fr)}
+}
+
+/* Fit the HUD to the space left after the player's UI zoom. */
+.screen{container:arena / size}
+.screen>#overlay,.screen>#overlay>#modal{transition-property:opacity,filter!important}
+@container arena (max-width:700px){
+ .screen #roomHud{left:8px;top:8px;padding:6px 8px;max-width:calc(100% - 128px);font-size:11px}
+ .screen #roomTitle{font-size:12px}
+ .screen #roomDetails,.screen #roomObjective{font-size:10px!important}
+ .screen #statusHud{left:auto;right:8px;bottom:68px;transform:none;width:156px;gap:3px;grid-template-rows:repeat(2,27px)}
+ .screen > .particle-panel#particlePanel{
+  left:8px!important;bottom:8px!important;width:184px!important;max-width:calc(100% - 180px)!important;
+  padding:6px 7px!important;
+ }
+ .screen > .particle-panel#particlePanel .stat,
+ .screen > .particle-panel#particlePanel .stat b{font:10px/1.25 var(--font-ui)!important}
+ .screen > .particle-panel#particlePanel .stat{flex-wrap:wrap;gap:2px!important;overflow-wrap:anywhere}
+ .screen > .particle-panel#particlePanel .stat b{min-width:0}
+ .screen #combatStatsToggle{height:40px!important}
+}
+@container arena (max-width:480px){
+ .screen #roomHud{max-width:calc(100% - 70px)}
+ .screen .particle-panel#particlePanel .stat:not(.shard-stat)>span{display:none}
+}
+@container arena (max-height:390px){
+ .screen #roomHud{padding:5px 8px}
+ .screen #roomTitle{font-size:12px}
+ .screen #roomDetails,.screen #roomObjective{font-size:10px!important;line-height:1.3}
+ .screen #statusHud{grid-template-rows:repeat(2,22px)}
+ .screen #combatStatsToggle{top:43%}
+ .screen > .particle-panel#particlePanel{padding-block:4px!important}
+ .screen > .particle-panel#particlePanel .stat{margin:2px 0!important}
+}
+@container arena (max-width:480px) and (max-height:390px){
+ .screen #roomHud{max-width:calc(100% - 122px)}
+}
+/* Reserve space for Resume as well as New Run at high UI zoom. */
+@container arena (max-height:760px) and (orientation:portrait){
+ .screen>#overlay:has(.main-menu-modal){padding-top:min(31cqh,45cqw)!important}
+ #modal.main-menu-modal h2{width:min(80%,32cqh);margin:10px auto}
+ #modal .launch-actions{margin:14px 0;gap:7px}
+ #modal .launch-actions button{min-height:42px;font-size:13px;padding:5px 9px}
+ #modal .launch-actions .launch-primary{min-height:50px;font-size:16px}
+}
+@container arena (max-height:600px) and (orientation:portrait){
+ .screen>#overlay:has(.main-menu-modal){padding-top:min(32cqh,50cqw)!important;padding-bottom:12px!important}
+ .launch-kicker{display:none}
+}
+@container arena (max-height:580px) and (orientation:landscape){
+ .screen>#overlay:has(.main-menu-modal){padding:10px 5%!important}
+ #modal.main-menu-modal{width:min(430px,max(44%,288px))}
+ #modal.main-menu-modal h2{width:min(75%,46cqh);margin:0 0 10px}
+ #modal .launch-actions{margin:14px 0;gap:7px}
+ #modal .launch-actions button{min-height:40px;padding:4px 8px;font-size:13px}
+ #modal .launch-actions .launch-primary{min-height:48px;font-size:16px}
+ .launch-kicker{display:none}
+}
+@container arena (max-height:410px){
+ .launch-footer{display:none}
+ #modal.main-menu-modal h2{width:min(62%,38cqh);margin:0 0 7px}
+ #modal .launch-actions{margin:9px 0 4px;gap:6px}
+ #modal .launch-actions button{min-height:39px;gap:6px;font-size:12px}
+ #modal .launch-actions .launch-primary{min-height:44px;font-size:15px;margin:0}
+}
+
+/* Sector radar is independent of the arena's backing resolution. */
+.screen #radar{
+ position:absolute;
+ pointer-events:none;
+ z-index:5;
+ top:62px;
+ right:12px;
+ width:clamp(72px,min(15cqw,20cqh),136px);
+ aspect-ratio:1;
+ filter:drop-shadow(0 2px 6px #02081688);
+}
+.screen #radar[hidden]{display:none}
+.screen #radar #minimap{
+ display:block;
+ position:static;
+ transform:none;
+ width:100%!important;
+ height:100%!important;
+ aspect-ratio:1;
+ image-rendering:auto!important;
+}
+@container arena (max-width:700px){
+ .screen #radar{top:56px;right:8px}
+ .screen #roomHud{max-width:calc(100% - 116px)}
+}
+@container arena (max-height:440px){
+ .screen #radar{top:54px;width:60px}
+ .screen #combatStatsToggle{top:50%}
+}
+
+/* Navigation, ship systems and inventory share the same lit focus edge. */
+.launch-sectors{display:flex;gap:3px;transform:skew(-17deg)}
+.launch-sectors i{width:10px;height:10px;background:#25304e;box-shadow:inset 0 0 0 1px #415072}
+.launch-sectors i.open{background:#61f9dd;box-shadow:0 0 8px #4effdc66}
+.launch-progress{gap:12px}
+#modal.main-menu-modal .launch-new{border-color:#6ad8f7;background:linear-gradient(100deg,#12324bea,#0a172fee)}
+#modal.main-menu-modal .launch-actions button:focus-visible{outline:2px solid #fff;outline-offset:-5px}
+#modal.main-menu-modal .launch-actions .pixel-icon{--icon-size:24px}
+#overlay #modal:not(.main-menu-modal) :is(button,.choice):focus-visible{outline:2px solid #fff;outline-offset:-4px}
+#overlay #modal:not(.main-menu-modal) :is(.unified-codex-tabs,.void-shop-tabs) button[aria-current=page]{
+ color:#a4fff2!important;
+ border-color:#345977!important;
+ box-shadow:inset 0 -3px #61f1cf!important;
+}
+#overlay #modal:not(.main-menu-modal) :is(.companion-inventory-card,.companion-codex-card,.void-weapon-card,.void-weapon-codex-card,.core-upgrade-card,.choice){
+ border-top-color:#527491!important;
+ background:var(--console)!important;
+}
+#overlay #modal:not(.main-menu-modal) :is(.companion-inventory-card,.void-weapon-card).is-equipped,
+#overlay #modal.pause-menu .choice:first-child{
+ background:var(--selected)!important;
+ border-color:#4edfc6!important;
+ box-shadow:inset 4px 0 #4edfc6!important;
+}
+#overlay #modal.pause-menu:not(.training-pause) .choice:nth-child(4){border-left:4px solid #ff7188!important}
+#overlay #modal.pause-menu .choice:first-child b{color:#8dffe1!important}
+#overlay #modal .choice.rare-choice,#overlay #modal .codex-entry.codex-featured{border-left:3px solid var(--warm)!important}
+#overlay #modal .choices .orb{display:grid;place-items:center;background:#05102280;box-shadow:inset 0 0 0 1px #6386b34c}
+#overlay #modal .setting-row{border-width:0 0 1px!important;padding:14px!important}
+#overlay #modal .setting-row:focus-within{background:#122c41!important}
+#overlay #modal .setting-row small,#overlay #modal .core-upgrade-card small{
+ font:13px/1.4 var(--font-ui)!important;
+ color:#b6cada!important;
+}
+#overlay #modal .core-upgrade-card{padding:14px;gap:8px;clip-path:var(--cut)}
+#overlay #modal .core-upgrade-card>b{font:15px/1.25 var(--display);color:#e3f4ff}
+#overlay #modal .core-upgrade-icon{--icon-size:29px}
+#overlay #modal .core-upgrade-rank{display:flex;align-items:center;gap:12px;color:#aad1f0;font:12px var(--display)}
+.core-upgrade-rank progress{flex:1;min-width:0;width:0;height:6px;border:0;background:#243b54;accent-color:var(--ice)}
+.core-upgrade-rank progress::-webkit-progress-bar{background:#243b54}
+.core-upgrade-rank progress::-webkit-progress-value{background:#65efd7}
+#overlay #modal .core-upgrade-card .btn{font-size:12px}
+#overlay #modal .core-upgrade-grid{gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,268px),1fr))}
+#overlay #modal .currency-banner{border-color:#2e4b63!important;background:#0a2034!important}
+#overlay #modal .world-holo-planet-wrap{
+ background:
+  radial-gradient(circle closest-side,transparent 77%,color-mix(in srgb,var(--accent) 26%,transparent) 78%,transparent 79% 92%,#9ccbf92e 93%,transparent 94%),
+  radial-gradient(1px 1px at 15px 15px,#779bc4 99%,transparent) 0 0/31px 31px,
+  radial-gradient(1px 1px at 14px 12px,#846e9e 99%,transparent) 0 0/47px 43px;
+}
+#overlay #modal .world-holo-navigation .world-holo-node .nav-planet{
+ display:block;position:static;flex:none;margin:0;
+ width:24px;height:24px;
+ background:url(../assets/pixel/worlds.webp) 0 0/200% 200% no-repeat;
+ image-rendering:pixelated;opacity:1;box-shadow:none;
+}
+#overlay #modal .world-holo-node:not(.active) .nav-planet{filter:saturate(.65)}
+#overlay #modal .world-holo-stage .world-holo-readouts>div{
+ background:#0e2035!important;
+ border-width:0 0 2px!important;
+ border-color:#2b4a62!important;
+}
+#overlay #modal .world-holo-stage .world-holo-readouts small{color:#a4bcce!important}
+#overlay #modal .world-holo-stage .world-holo-deploy:enabled{
+ background:linear-gradient(110deg,color-mix(in srgb,var(--accent),white 28%),var(--accent))!important;
+ clip-path:var(--cut);
+}
+#overlay #modal.world-hologram-modal>h2{margin:4px auto 14px!important}
+#overlay #modal .world-holo-lock:empty{display:none}
+#overlay #modal .world-holo-navigation{border-radius:0;padding-block:4px}
+@container (min-width:891px){
+ #overlay #modal .world-holo-data{text-align:left!important}
+ #overlay #modal .world-holo-data .world-holo-description{text-align:left!important;font-size:15px!important}
+ #overlay #modal .world-holo-stage .world-holo-readouts>div{text-align:left!important;padding:12px 14px!important}
+ #overlay #modal .world-holo-stage .world-holo-readouts b{font-size:17px}
+ #overlay #modal .world-holo-data .world-holo-kicker{font-size:12px!important}
+ #overlay #modal .world-holo-stage .core-holo-mini-icon{--icon-size:25px}
+}
+@container (max-width:320px){
+ .launch-sectors{display:none}
+ #modal.main-menu-modal .launch-actions .pixel-icon{--icon-size:17px}
+}
+.screen #roomHud,.screen #particlePanel,#pauseBtn{clip-path:var(--cut)}
+.screen #roomObjective:not(.critical){color:#ffda86}
+.screen #combatStatsToggle{border-right:2px solid var(--ice)!important}
+@media(prefers-reduced-motion:no-preference){
+ #modal .launch-actions button,#overlay #modal:not(.main-menu-modal) button{
+  transition:color .12s,border-color .12s,box-shadow .12s,filter .12s!important;
+ }
+ #modal button:enabled:hover{filter:brightness(1.15)}
+}
+
+/* Descriptions keep lowercase and enough leading for tails and punctuation. */
+#overlay #modal :is(p,.choice-copy small,.world-holo-description,.codex-entry small,.setting-row small,.core-upgrade-card small,.credits-typewriter,.dialogue-field-line,.dialogue-field-scene-subtitle,.companion-equipment-copy em,.void-weapon-slot-copy em),
+#perkGlobalTooltip,#coreGlobalTooltip,.perk-hover-card,.toast{
+ font-family:var(--font-ui)!important;
+ font-weight:400!important;
+ font-synthesis:none;
+ letter-spacing:normal!important;
+}
+#overlay #modal .world-holo-stage .world-holo-description{
+ font-size:16px!important;
+ line-height:1.52!important;
+ color:#cbdcf1;
+}
+#overlay #modal .world-holo-stage .core-holo-mini-icon>small{letter-spacing:0}
+#overlay #modal :is(.codex-entry,.choice-copy,.setting-row) small{
+ font-size:14px!important;
+ line-height:1.45!important;
+}
+#overlay #modal .dialogue-field-line{font-size:clamp(15px,2cqi,18px)!important;line-height:1.55!important}
+#coreGlobalTooltip,#perkGlobalTooltip{
+ transition:none!important;
+ width:min(360px,calc(100vw - 20px));
+ max-height:calc(100dvh - 16px);
+ padding:13px 15px;
+ border-radius:0;
+ border:1px solid #527494;
+ box-shadow:inset 0 2px #8bcdff32,0 5px 20px #000c;
+}
+#coreGlobalTooltip b,#perkGlobalTooltip b{font:13px/1.4 var(--display);color:#86efff;margin-bottom:7px}
+#coreGlobalTooltip p,#perkGlobalTooltip span{font:15px/1.45 var(--font-ui);color:#dcecff;margin:0}
+@container (max-width:890px){
+ #overlay #modal .world-holo-stage .world-holo-description{font-size:14px!important;line-height:1.4!important}
+}
+@container (max-height:540px){
+ #overlay #modal .world-holo-stage .world-holo-description{font-size:13px!important;line-height:1.35!important}
+}
+@media(max-width:480px),(max-height:430px){
+ #coreGlobalTooltip p,#perkGlobalTooltip span{font-size:14px}
+}
+
+@container (max-width:480px){
+ #overlay #modal.core-hologram-modal .core-loadout-row{min-height:90px}
+ #overlay #modal.core-hologram-modal .core-loadout-row button{min-height:86px!important;padding:5px!important;gap:2px!important}
+ #overlay #modal.core-hologram-modal .core-holo-mini-icon{height:45px;min-height:44px}
+}
+
+/* Flight deck. Keep the outer frame stationary and let long lists scroll. */
+.screen #overlay #modal:focus{outline:none}
+#modal.main-menu-modal .launch-actions #startCampaign.launch-new{grid-column:auto}
+#modal.main-menu-modal .launch-actions #startCampaign.launch-new .menu-arrow{display:none}
+#modal.main-menu-modal #startTraining{background:linear-gradient(115deg,#153747f5,#0d2038ed);border-color:#3b718c}
+#overlay #modal .world-holo-topline:has(.world-training){
+ display:flex!important;align-items:center;min-height:34px;justify-content:space-between
+}
+#overlay #modal .world-training{
+ display:inline-flex;gap:7px;align-items:center;justify-content:center;
+ width:auto!important;min-height:34px;padding:6px 12px!important;
+ font:12px var(--display)!important;letter-spacing:0;color:#bcf6ff!important
+}
+#overlay #modal .world-training .pixel-icon{--icon-size:20px}
+/* Give the title its own grid row, outside the scrollport. Neither page
+   padding nor a scrollbar gutter may open a gap above the heading. */
+.screen>#overlay>#modal.modal:has(>.deck-heading){
+ --deck-pad:clamp(14px,2.5cqw,28px);
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto minmax(0,1fr);
+ align-items:stretch;
+ justify-items:stretch;
+ overflow:hidden!important;
+ overflow:clip!important;
+ scrollbar-gutter:auto;
+ padding:0!important;
+ background:#070f20!important;
+}
+#modal.modal{--deck-light:#73edff}
+#modal:is(.void-shop-modal,.trade-modal,.void-delivery-modal){--deck-light:#ffd184}
+#modal:is(.survival-board,.credits-modal){--deck-light:#ff91bc}
+#modal:is(.companion-inventory-modal,.build-modal,.manual-modal){--deck-light:#b8a3ff}
+#modal.evolution-modal{--deck-light:var(--evo,#73edff)}
+#overlay #modal .deck-heading{
+ position:relative;z-index:2;isolation:isolate;overflow:hidden;
+ display:flex;align-items:center;gap:16px;min-width:0;
+ margin:0;padding:clamp(14px,2.4cqh,22px) var(--deck-pad);
+ background:
+  linear-gradient(107deg,#15355080,transparent 60%),
+  repeating-linear-gradient(115deg,transparent 0 9px,#609ed609 9px 10px),
+  #0a192d;
+ border-bottom:1px solid #365675;
+ box-shadow:inset 0 1px #87ddff26,0 5px 16px #03091670;
+}
+#overlay #modal .deck-heading::before,
+#overlay #modal .unified-codex-tabs::before{
+ content:"";position:absolute;pointer-events:none;inset:auto 0 0;height:3px;
+ background:
+  linear-gradient(90deg,var(--deck-light) 0 66%,transparent 66% 69%,var(--deck-light) 69% 83%,transparent 83% 86%,var(--deck-light) 86% 92%,transparent 92% 95%,var(--deck-light) 95%)
+  left bottom/min(32%,190px) 100% no-repeat,
+  linear-gradient(90deg,#4686ab77,transparent 85%) bottom/100% 1px no-repeat;
+}
+#overlay #modal .deck-scroll{
+ grid-row:2;position:relative;isolation:isolate;z-index:0;
+ min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;
+ overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable;
+ scrollbar-color:#5083a3 #081425;scroll-padding-block:12px;
+ padding:var(--deck-pad);
+}
+#overlay #modal :is(.deck-scroll,.unified-codex-content){
+ background:
+  linear-gradient(180deg,transparent,#080f20dd 80%),
+  linear-gradient(#6599cc0b 1px,transparent 1px) 0 0/32px 32px,
+  linear-gradient(90deg,#6599cc0b 1px,transparent 1px) 0 0/32px 32px,
+  radial-gradient(ellipse at 5% 0%,#10304b80,transparent 68%),#081122;
+}
+#overlay #modal .deck-scroll:focus-visible{outline:1px solid var(--deck-light);outline-offset:-2px}
+#overlay #modal .deck-label{min-width:0;flex:1;text-align:left}
+#overlay #modal .deck-label .eyebrow{
+ display:flex;align-items:center;gap:9px;
+ text-align:left!important;font:11px/1.35 var(--display)!important;letter-spacing:1.4px!important;
+ margin:0 0 5px!important;color:var(--deck-light)!important
+}
+#overlay #modal .deck-label .eyebrow::before{
+ content:"";width:16px;height:9px;flex:none;transform:skew(-20deg);
+ background:linear-gradient(90deg,currentColor 0 25%,transparent 25% 37%,currentColor 37% 62%,transparent 62% 75%,currentColor 75%);
+}
+#overlay #modal .deck-label h2{
+ text-align:left!important;font:clamp(20px,3.1cqw,32px)/1.12 var(--display)!important;
+ margin:0!important;color:#eff9ff!important;letter-spacing:.3px!important;overflow-wrap:anywhere
+}
+#overlay #modal button.deck-back{
+ display:grid;place-items:center;flex:0 0 42px;width:42px!important;min-width:0!important;height:42px!important;
+ padding:0!important;color:var(--deck-light)!important;border:1px solid #396682!important;
+ font:22px var(--display)!important;background:#102d43!important;clip-path:var(--cut)
+}
+#overlay #modal button.deck-back:hover{background:#174261!important}
+#overlay #modal .deck-emblem{
+ position:relative;display:grid;place-items:center;flex:none;width:56px;height:56px;
+ color:var(--deck-light);background:radial-gradient(ellipse,#3672ad66,transparent 74%)
+}
+#overlay #modal .deck-emblem::before{
+ content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+ background:conic-gradient(currentColor 38deg,transparent 38deg 65deg,#5880a5 65deg 176deg,transparent 176deg 180deg,currentColor 180deg 218deg,transparent 218deg 245deg,#5880a5 245deg 356deg,transparent 356deg);
+ mask:radial-gradient(closest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+}
+#overlay #modal .deck-emblem .pixel-icon{--icon-size:36px}

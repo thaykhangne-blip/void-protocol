@@ -1,3 +1,4 @@
+import {runtimeSource} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,9 +8,9 @@ import { readPatchNotes } from '../scripts/patchNotes.js';
 const source = path => readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const notes = readPatchNotes(source('CHANGELOG.md'));
 const {version} = JSON.parse(source('package.json'));
-const menus = source('src/ui/menus.js');
-const input = source('src/systems/input.js');
-const runtime = source('src/systems/runtime.js');
+const menus = runtimeSource('menus');
+const input = runtimeSource('input');
+const runtime = runtimeSource('runtime');
 const code = [
  menus.slice(menus.indexOf('function menuHeading'),menus.indexOf('function showModal')),
  menus.slice(menus.indexOf('const menuIcons'),menus.indexOf('function showUnifiedCodex')),

@@ -1,7 +1,7 @@
-import {paintSprite,spriteLost} from '../systems/spriteCache.js';
-import {paintEvolution} from '../systems/evolutionArt.js?v=27';
+import {paintSprite,spriteLost} from '../render/spriteCache.js';
+import {paintEvolution} from '../render/evolutionArt.js?v=27';
 import {COMPANION_BY_ID} from '../data/companions.js?v=2';
-import {coreSlots} from '../systems/coreMedia.js?v=38';
+import {coreSlots} from '../render/coreMedia.js?v=38';
 import {newPerks} from '../data/perks.js?v=7';
 import {voidWeapons} from '../data/voidWeapons.js?v=2';
 
@@ -177,9 +177,11 @@ export function createIconSet(media){
  // Use a still from the evolved gem for the level-15 reward, including
  // its archived perk label in the Codex and existing builds.
  const furnace=media.evolved?.get('ember')?.sprite?.toDataURL?.();
- // Rasterize the live poses just once for the small milestone tiles.
+ // Use the same shipped evolution tiles as the other cores. Baking these
+ // from live preview canvases during startup can cache a transparent pose.
+ // Keep a generated fallback for installations missing the ability atlas.
  const stages=new Map();
- for(const id of ['nova','remielle']){
+ if(!media.abilities)for(const id of ['nova','remielle']){
   const tile=media.art?.get(id)?.preview?.ownerDocument?.createElement('canvas');
   if(!tile)continue;
   tile.width=tile.height=80;

@@ -6,10 +6,10 @@ import { companions } from '../src/data/companions.js';
 import { PERKCODEXDATA } from '../src/data/perks.js';
 import { createIconSet } from '../src/ui/icons.js';
 import { cores } from '../src/data/cores.js';
-import { paintEvolution } from '../src/systems/evolutionArt.js';
-import {spriteLost} from '../src/systems/spriteCache.js';
-import { buildCore,combatStrip,coreSpriteFrame } from '../src/systems/pixelSprites.js';
-import { coreCue, coreSlots, preloadCoreMedia } from '../src/systems/coreMedia.js';
+import { paintEvolution } from '../src/render/evolutionArt.js';
+import {spriteLost} from '../src/render/spriteCache.js';
+import { buildCore,combatStrip,coreSpriteFrame } from '../src/render/pixelSprites.js';
+import { coreCue, coreSlots, preloadCoreMedia } from '../src/render/coreMedia.js';
 
 const urls={equipment:'equipment',perks:'perks',evolved:'evolved',signatures:'signatures',abilities:'abilities',casts:'casts',art:'art',effects:'effects',sounds:'sfx',hazards:'hazards',drones:'drones',bosses:'bosses',horizon:'horizon',worlds:'worlds',items:'items',icons:'icons'};
 const dimensions={equipment:[1280,800],perks:[384,768],evolved:[512,256],signatures:[320,320],abilities:[384,384],casts:[512,512],art:[512,256],effects:[320,320],items:[384,384],icons:[288,288],hazards:[384,192],drones:[128,64],bosses:[256,128],worlds:[512,512],horizon:[640,360]};
@@ -55,7 +55,29 @@ test('every core ability and evolution has a distinct tile shared with its perk 
  assert.equal(abilityIcon('unknown',0,'?'),'?');
 });
 
-test('Aether caches four live evolution poses for the selector and Codex',()=>{
+test('Aether and Auralis milestones use the shipped tiles even when live preview canvases are empty',()=>{
+ const preview={ownerDocument:{createElement(){throw Error('Unexpected preview readback');}}};
+ const art=new Map([['nova',{preview}],['remielle',{preview}]]);
+ const {perkIcon,evolutionIcon}=createIconSet({art,abilities:{naturalWidth:384}});
+ const names={
+  remielle:['PRISMATIC SNARE','PRISM FLIGHT','PRISMATIC','LUMINOUS WINGS'],
+  nova:['EVENT HORIZON','SINGULARITY AMPLIFIER','GRAVITATIONAL RESONANCE','BLACK SUN AFTERSHOCK']
+ };
+ const tiles=new Set();
+ for(const [id,labels] of Object.entries(names)){
+  labels.forEach((label,i)=>{
+   const glyph=perkIcon('',id==='nova'?'AETHER: '+label:label);
+   assert.equal(glyph,evolutionIcon(id,i));
+   assert.match(glyph,/pixel-abilities.*background-position/);
+   assert.doesNotMatch(glyph,/data:image/);
+   tiles.add(glyph);
+  });
+ }
+ assert.equal(tiles.size,8);
+ assert.equal(perkIcon('','LUMINOUS ARMORY'),perkIcon('','LUMINOUS WINGS'));
+});
+
+test('Aether caches four live poses when the ability atlas is unavailable',()=>{
  let frames=0;
  const g=new Proxy({globalAlpha:1,drawImage:()=>frames++},{get:(obj,key)=>obj[key]??(()=>{})});
  const tile={getContext:()=>g,toDataURL:()=>'data:image/png;base64,tier'+frames};

@@ -1,18 +1,18 @@
+import {runtimeSource} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 function source(path,start,end){
- const text=readFileSync(new URL('../src/'+path+'.js',import.meta.url),'utf8');
+ const text=runtimeSource(path);
  if(!start)return text;
  const a=text.indexOf('function '+start+'('),b=text.indexOf('function '+end+'(',a+1);
  assert.ok(a>=0&&b>a);
  return text.slice(a,b);
 }
 
-const ui=source('systems/tooltips')+'\n'+source('ui/menus','returnBuildPanelHome','showOrbitalBuild')+
- source('systems/campaign','resetRunInterface','makeRoomPlan')+'\nconst dismissTooltips=setupTooltipHandlers();';
+const ui=source('tooltips')+'\n'+source('menus','returnBuildPanelHome','showOrbitalBuild')+
+ source('campaign','resetRunInterface','makeRoomPlan')+'\nconst dismissTooltips=setupTooltipHandlers();';
 
 function mockPage(){
  const visible=new Set(),listeners=new Map();
@@ -99,7 +99,7 @@ test('signature orbits are opt-in across cores and toggling leaves equipment alo
  const env={saveData:{equippedVoidWeapons,uiScale:1},developerMode:false,$,sfx:noop,
   menuHeading:noop,renderDeck:(heading,markup)=>env.screen=markup,
   persist:()=>saved.push(JSON.stringify(env.saveData))};
- runInNewContext(source('ui/menus','showSettings','forgeOptions'),env);
+ runInNewContext(source('menus','showSettings','forgeOptions'),env);
  env.showSettings();
  assert.match(env.screen,/id="shardToggle"[^>]*aria-pressed="false">OFF/);
  $('shardToggle').onclick();

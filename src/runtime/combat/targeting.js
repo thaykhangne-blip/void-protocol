@@ -1,0 +1,129 @@
+let combatStatsDirty = true;
+function recordCombatMetric(key,amount){
+  if(!Object.prototype.hasOwnProperty.call(roomCombatStats,key)||!Number.isFinite(amount)||amount<=0)return;
+  roomCombatStats[key]+=amount;
+  combatStatsDirty=true;
+}
+
+const CORE_TARGET_RANGE=440,RICOCHET_LINK_RANGE=160;
+const ELEMENTAL_CORE_ELEMENTS=[{name:'FIRE',color:'#ff4358'},{name:'FROST',color:'#52dcff'},{name:'LIGHTNING',color:'#ffe66d'},{name:'NATURE',color:'#65ed83'}];
+
+function withinCoreRange(a,b,range=CORE_TARGET_RANGE){return !!(a&&b)&&dist(a,b)<=range;}
+
+function addLightningArc(a,b,kind){
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,px=-dy/len,py=dx/len;
+  const steps=Math.max(4,Math.min(8,Math.round(len/24))),pts=[{x:a.x,y:a.y}];
+  for(let i=1;i<steps;i++){
+    const t=i/steps,offset=(Math.random()-.5)*Math.min(34,len*.18);
+    pts.push({x:a.x+dx*t+px*offset,y:a.y+dy*t+py*offset});
+  }
+  pts.push({x:b.x,y:b.y});
+  const life=kind==='thunder' ? .36 : kind==='shock' ? .32 : kind==='chain' ? .26 : .19;
+  lightningArcs.push({pts,kind,life,maxLife:life});
+}
+
+function triggerChainAttack(source,damage){
+  let from=source;
+  const hit=new Set([source]);
+  const isFlash=core?.id==='flash';
+  const criticalCascade=isFlash&&!!source?.lastHitWasCrit;
+  const chainCount=isFlash?Math.min(4,Math.max(2,2+(player?.flashChainBonus||0)+(criticalCascade?(player?.flashCritChainTargets||0):0))):(player?.chainLightning||0);
+  for(let i=0;i<chainCount;i++){
+    const candidates=enemies.filter(o=>o.hp>0&&!hit.has(o)&&withinCoreRange(player,o)&&dist(o,from)<RICOCHET_LINK_RANGE);
+    if(isFlash&&blackHole&&!blackHole.inactive&&blackHole.hp>0&&!hit.has(blackHole)&&withinCoreRange(player,blackHole)&&dist(blackHole,from)<RICOCHET_LINK_RANGE)candidates.push(blackHole);
+    const next=candidates.sort((a,b)=>dist(a,from)-dist(b,from))[0];
+    if(!next)break;
+    addLightningArc(from,next);
+    if(isFlash&&enemies.includes(next))next.flashUltVulnerabilityUntil=performance.now()+6000;
+    applyDamage(next,damage*(isFlash?0.58:0.55)*(isFlash?(player?.flashChainPower||1)*(criticalCascade?1+(player?.flashCritChainBonus||0):1):1),'#ffe875',true,'CHAIN');
+    burst(next.x,next.y,'#ffe875',7);
+    hit.add(next);
+    from=next;
+  }
+}
+
+
+
+function getPriorityTarget(origin,maxRange=Infinity,excluded=[]){
+  if(blackHole&&blackHole.hp>0&&!blackHole.inactive&&!excluded.includes(blackHole)&&dist(origin,blackHole)<=maxRange)return blackHole;
+  let objective=null,objectiveDistance=Infinity,target=null,best=maxRange;
+  for(const e of enemies){
+    if(!e||e.hp<=0||e.inactive||excluded.includes(e))continue;
+    const d=dist(origin,e);
+    if(d>maxRange)continue;
+    if(e.isMiniBoss||e.isFinalBoss||e.isBoss||e.role==='miniboss'||e.role==='boss'){if(d<objectiveDistance){objectiveDistance=d;objective=e;}}else if(d<best){best=d;target=e;}
+  }
+  return objective||target;
+}
+
+function nearestTarget(maxRange=Infinity){return getPriorityTarget(player,maxRange)}
+
+function getPrimaryAttackTarget(aim=null){
+  return selectPrimaryAttackTarget({player,core,coreTargetRange:CORE_TARGET_RANGE,nearestTarget,aim,enemies,blackHole});
+}
+
+function drawPrimaryTargetIndicator(target){
+  if(!target)return;
+  const now=reducedMotion.matches?0:performance.now();
+  const manual=saveData.attackMode==='lmb',prism=core?.id==='elemental';
+  const pulse=.5+.5*Math.sin(now*.006),radius=(target.r||10)+14+pulse*1.2;
+  const accent=core?.color||'#72f6ff';
+  ctx.save();
+  ctx.translate(target.x,target.y);
+  ctx.globalAlpha=.95;
+  for(let i=0;i<4;i++){
+    const color=prism?rainbowCoreColor(i*90+now*.04):accent;
+    ctx.beginPath();
+    ctx.arc(0,0,radius,i*Math.PI/2+.32,(i+1)*Math.PI/2-.32);
+    if(manual){
+      // Keep the selected target legible through bright beams and boss warnings.
+      ctx.lineWidth=5;
+      ctx.shadowBlur=0;
+      ctx.strokeStyle='#05091b';
+      ctx.stroke();
+    }
+    ctx.lineWidth=manual?2.5:prism?2.2:1.8;
+    ctx.shadowBlur=10+pulse*5+(prism?5:0);
+    ctx.strokeStyle=color;
+    ctx.shadowColor=color;
+    ctx.stroke();
+  }
+  ctx.shadowBlur=0;
+  ctx.globalAlpha=.95;
+  for(let i=0;i<4;i++){
+    if(manual){
+      ctx.rotate(Math.PI/2);
+      ctx.beginPath();
+      ctx.moveTo(radius-5,0);
+      ctx.lineTo(radius+3,-4);
+      ctx.lineTo(radius+3,4);
+      ctx.closePath();
+      ctx.lineWidth=2;
+      ctx.strokeStyle='#05091b';
+      ctx.stroke();
+      ctx.fillStyle='#ffffff';
+      ctx.fill();
+    }else{
+      const a=i*Math.PI/2+Math.PI/4+now*.00012,x=Math.cos(a),y=Math.sin(a);
+      ctx.strokeStyle=prism?rainbowCoreColor(i*90+45+now*.04):'#ffffff';
+      ctx.lineWidth=prism?2:1.2;
+      ctx.beginPath();
+      ctx.moveTo(x*(radius+2),y*(radius+2));
+      ctx.lineTo(x*(radius+(prism?7:6)),y*(radius+(prism?7:6)));
+      ctx.stroke();
+    }
+  }
+  ctx.fillStyle=prism?rainbowCoreColor(180+now*.04):accent;
+  ctx.beginPath();
+  ctx.arc(0,0,prism?2.2:1.8,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function droneHull(type){
+  return (type==='support'?42:34)+(player.natureSeedling?6:0);
+}
+
+function blackSunActive(){
+  return core?.id==='nova'&&skillFx.some(fx=>fx.type==='aetherBlackSun'&&fx.life>0);
+}

@@ -1,16 +1,16 @@
+import {runtimeSource} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {worlds,terminus} from '../src/data/worlds.js';
-import {routeChoices,campaignRules,routeTier} from '../src/systems/routes.js';
-import {layoutRoutes,routeHit} from '../src/systems/routeArt.js';
-import {layoutStation,nearDock,stationDockAt} from '../src/systems/stationArt.js';
+import {routeChoices,campaignRules,routeTier} from '../src/modes/routes.js';
+import {layoutRoutes,routeHit} from '../src/render/world/routeArt.js';
+import {layoutStation,nearDock,stationDockAt} from '../src/render/world/stationArt.js';
 import {createMovement,flyToPortal} from '../src/systems/controls.js';
-import {campaignTitan} from '../src/systems/titans.js';
+import {campaignTitan} from '../src/modes/titans.js';
 import {fleetSlots} from '../src/systems/sector.js';
 import {mazeCellSize} from '../src/systems/framePolicy.js';
-import * as rules from '../src/systems/survival.js';
+import * as rules from '../src/modes/survival.js';
 
 test('Campaign forks offer distinct encounters, all stations and a predictable risk premium',()=>{
  const missions=new Set(),services=new Set();
@@ -72,7 +72,7 @@ test('gates project away from the pilot and stay separated on small, portrait an
  }
 });
 
-const read=file=>readFileSync(new URL('../src/systems/'+file+'.js',import.meta.url),'utf8');
+const read=file=>runtimeSource(file);
 const campaign=read('campaign');
 const section=(a,b)=>campaign.slice(campaign.indexOf('function '+a+'('),campaign.indexOf('function '+b+'('));
 function arena(){

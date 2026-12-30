@@ -1,0 +1,99 @@
+/* Void Weapon refinement controls */
+.void-weapon-refine-button{width:100%;margin-top:6px;font-size:9px!important;padding:9px 7px!important;border-color:color-mix(in srgb,var(--weapon-accent) 55%,#354a63)!important;color:var(--weapon-accent)!important}
+.void-weapon-refine-button:disabled{opacity:.45;cursor:default}
+
+/* Void Weapon Codex */
+#modal.void-weapon-codex-modal{box-sizing:border-box;width:min(900px,100%);max-height:calc(100dvh - 36px)!important;overflow-x:hidden!important;overflow-y:auto!important;padding:clamp(18px,3vw,28px);background:radial-gradient(ellipse at 50% 0,#182b48,#0a1120 65%);border:1px solid #385271}
+.void-weapon-codex-modal h2{font-size:clamp(22px,4vw,30px);letter-spacing:1.8px}
+.void-weapon-codex-modal>p{font-size:11px;line-height:1.7;color:#9fb4d0}
+.void-weapon-codex-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.void-weapon-codex-summary>div{padding:12px;border:1px solid #30445f;background:#0b1525;border-radius:5px}
+.void-weapon-codex-summary b,.void-weapon-codex-summary small{display:block}
+.void-weapon-codex-summary b{font-size:20px;color:#e9f7ff}
+.void-weapon-codex-summary small{font-size:8px;letter-spacing:1px;color:#8fa9c9;margin-top:5px}
+.void-weapon-codex-filters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.void-weapon-codex-filters button{padding:8px 10px;border:1px solid #344a66;background:#0c1728;color:#9fb4d0;font-size:9px;letter-spacing:.6px;border-radius:4px;cursor:pointer}
+.void-weapon-codex-filters button.active{border-color:#8cecff;color:#e8fbff;background:#163047}
+.void-weapon-codex-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.void-weapon-codex-card{min-width:0;padding:13px;border:1px solid color-mix(in srgb,var(--weapon-accent) 38%,#273952);border-radius:6px;background:linear-gradient(145deg,color-mix(in srgb,var(--weapon-accent) 7%,#101a2b),#0b1220 70%)}
+.void-weapon-codex-card.is-undiscovered{filter:saturate(.55);background:linear-gradient(145deg,#121b2b,#0b1220)}
+.void-weapon-codex-card-head{display:flex;align-items:center;gap:9px;min-width:0}
+.void-weapon-codex-glyph{display:grid;place-items:center;flex:0 0 36px;height:36px;color:var(--weapon-accent);font-size:24px;border:1px solid color-mix(in srgb,var(--weapon-accent) 55%,#26364c);border-radius:4px}
+.void-weapon-codex-card-head>div{flex:1;min-width:0}
+.void-weapon-codex-card-head small{font-size:8px;letter-spacing:1px;color:var(--weapon-accent)}
+.void-weapon-codex-card h3{margin:4px 0 0;font-size:11px;line-height:1.4;overflow-wrap:anywhere;color:#f2f6ff}
+.void-weapon-codex-rank{font-size:9px;white-space:nowrap;color:var(--weapon-accent)}
+.void-weapon-codex-description,.void-weapon-codex-secret{font-size:10px;line-height:1.55;color:#a8bad2;min-height:31px;margin:10px 0!important}
+.void-weapon-codex-stats{display:flex;justify-content:space-between;gap:5px;padding:8px 0;border-top:1px solid #25364d;border-bottom:1px solid #25364d}
+.void-weapon-codex-stats span{font-size:8px;color:#91a9c7}.void-weapon-codex-stats b{color:#e9f7ff;font-size:10px}
+.void-weapon-codex-passive{margin:10px 0}.void-weapon-codex-passive small{font-size:9px;font-weight:800;color:var(--weapon-accent)}.void-weapon-codex-passive p{font-size:9px;line-height:1.6;color:#a8bad2;margin:5px 0!important}
+.void-weapon-codex-footer{display:flex;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid #25364d;font-size:8px;letter-spacing:.5px;color:#c6d8ed}
+.void-weapon-codex-equipment,.void-weapon-codex-lock{margin-top:7px;font-size:8px;letter-spacing:.7px;color:#8fa9c9}
+.void-weapon-codex-lock{padding:12px;border:1px dashed #344a66;text-align:center}
+@media(max-width:580px){.void-weapon-codex-grid{grid-template-columns:1fr}.void-weapon-codex-summary>div{padding:9px}.void-weapon-codex-summary b{font-size:17px}.void-weapon-codex-footer{flex-wrap:wrap}}
+
+
+/* Signature Void Weapon feedback in core selection and armory. */
+#modal.core-hologram-modal .core-holo-planet.has-signature-weapon{
+  filter:drop-shadow(0 0 12px color-mix(in srgb,var(--world-accent) 55%,transparent));
+  animation:signatureCorePulse 2.8s ease-in-out infinite;
+}
+#modal.core-hologram-modal .core-holo-planet.has-signature-weapon::after{
+  content:"";
+  position:absolute;
+  inset:-13px;
+  border:1px solid color-mix(in srgb,var(--world-accent) 78%,transparent);
+  border-radius:50%;
+  box-shadow:0 0 12px color-mix(in srgb,var(--world-accent) 48%,transparent),inset 0 0 14px color-mix(in srgb,var(--world-accent) 20%,transparent);
+  pointer-events:none;
+  animation:signatureCoreOrbit 7s linear infinite;
+}
+#modal.core-hologram-modal .core-holo-planet.has-signature-weapon #coreHoloGlyph{
+  text-shadow:0 0 12px var(--world-accent),0 0 28px var(--world-accent),0 0 54px color-mix(in srgb,var(--world-accent) 70%,transparent);
+}
+.void-weapon-slot.is-signature-active{
+  border-color:color-mix(in srgb,var(--weapon-accent) 80%,#fff);
+  box-shadow:inset 0 0 26px color-mix(in srgb,var(--weapon-accent) 12%,transparent),0 0 14px color-mix(in srgb,var(--weapon-accent) 22%,transparent);
+  background:linear-gradient(110deg,color-mix(in srgb,var(--weapon-accent) 13%,#101e34),rgba(20,24,44,.96));
+}
+.void-weapon-slot.is-signature-active .void-weapon-slot-glyph{
+  box-shadow:0 0 12px color-mix(in srgb,var(--weapon-accent) 45%,transparent);
+  animation:signatureGlyphPulse 2.2s ease-in-out infinite;
+}
+.void-weapon-slot.is-signature-active .void-weapon-slot-copy em{color:var(--weapon-accent);text-shadow:0 0 8px color-mix(in srgb,var(--weapon-accent) 50%,transparent)}
+@keyframes signatureCorePulse{0%,100%{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--world-accent) 38%,transparent))}50%{filter:drop-shadow(0 0 18px color-mix(in srgb,var(--world-accent) 75%,transparent))}}
+@keyframes signatureCoreOrbit{to{transform:rotate(360deg)}}
+@keyframes signatureGlyphPulse{0%,100%{transform:scale(1);box-shadow:0 0 7px color-mix(in srgb,var(--weapon-accent) 30%,transparent)}50%{transform:scale(1.06);box-shadow:0 0 15px color-mix(in srgb,var(--weapon-accent) 60%,transparent)}}
+@media(prefers-reduced-motion:reduce){#modal.core-hologram-modal .core-holo-planet.has-signature-weapon,.void-weapon-slot.is-signature-active .void-weapon-slot-glyph{animation:none}.void-weapon-slot.is-signature-active .void-weapon-slot-glyph{transform:none}}
+
+
+/* Shared navigation for the unified Codex. */
+.unified-codex-tabs{display:flex;gap:8px;position:sticky;top:-1px;z-index:20;margin:0 0 18px;padding:10px 0 12px;background:linear-gradient(180deg,#101b2d 78%,rgba(16,27,45,0));border-bottom:1px solid rgba(114,246,255,.18)}
+.unified-codex-tabs button{flex:1;min-width:0;padding:11px 8px;border:1px solid #304966;border-radius:4px;background:#0b1525;color:#9fb5d0;font:inherit;font-size:10px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.unified-codex-tabs button:hover{border-color:#72f6ff;color:#eafaff}
+.unified-codex-tabs button[aria-current="page"]{border-color:#72f6ff;background:linear-gradient(120deg,rgba(114,246,255,.18),rgba(126,113,255,.14));color:#eafaff;box-shadow:inset 0 -2px #72f6ff,0 0 14px rgba(114,246,255,.08)}
+@media(max-width:520px){.unified-codex-tabs{gap:5px}.unified-codex-tabs button{padding:10px 4px;font-size:8px;letter-spacing:.4px}}
+
+
+/* Keep the armory independently scrollable inside the core-selection modal. */
+#modal.void-weapon-inventory-modal{
+  display:block!important;
+  max-height:calc(100dvh - 36px)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  scrollbar-width:thin;
+  scrollbar-color:#405779 #0a1120;
+}
+#modal.void-weapon-inventory-modal .void-weapon-inventory-list{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  max-height:none;
+  overflow:visible;
+}
+@media(max-width:760px){
+  #modal.void-weapon-inventory-modal .void-weapon-inventory-list{grid-template-columns:minmax(0,1fr)}
+}

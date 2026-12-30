@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Aether effects and perk icons
+
+- Aether reuses portal details and Rend labels during combat. Black Sun draws its spiral with fewer particles and a single set of jets.
+- Auralis and Aether evolution perks now use dedicated icons from the same artwork sheet as the other cores.
+
+## v0.7.3 — 2026-12-30 — Core flight
+
+- Cores accelerate, carry momentum through turns and brake on release. Flash responds fastest and Aether glides a little longer.
+- Cores lean into turns and settle as they slow down. Aether’s disk keeps its tilt. Dashes still respond immediately.
+
+## v0.7.3 — 2026-12-30 — Aether’s inward pull
+
+- Eventide Array summons a bare black hole. A pale wave contracts toward its shadow with each pulse.
+- Matter spirals into Black Sun as it charges and pulls enemies in. The six outer portals and their connecting lines are gone.
+
 ## v0.7.3 — 2026-12-30 — Aether’s portal volleys
 
 - Each piercing beam fires from a fresh portal around Aether, including the extra shots from Side Cannons. The beams still aim independently, fire 0.3 seconds apart and apply Rend.
