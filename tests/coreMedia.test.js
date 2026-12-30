@@ -426,6 +426,34 @@ test('both Ember rings pass behind and in front of the flame on every frame',t=>
  }
 });
 
+test('Ember grows the same single plume at level 5 throughout the animation',t=>{
+ setup(t);
+ const g=document.createElement('canvas').getContext('2d');
+ function outerPlume(time,tier){
+  // The first flame contour starts at its local origin. Ring trails
+  // start on an ellipse and never pass through the origin.
+  let root,curve,plume;
+  g.translate=(x,y)=>{root=[x,y];};
+  g.moveTo=(x,y)=>{curve=x===0&&y===0?[]:null;};
+  g.bezierCurveTo=(...points)=>curve?.push(...points);
+  g.fill=()=>{if(!plume&&curve?.length)plume={root,curve};};
+  drawEmberGem(g,time,false,tier);
+  assert.ok(plume);
+  const {root:origin,curve:points}=plume;
+  const width=Math.max(...points.filter((_,j)=>j%2===0));
+  const height=-Math.min(...points.filter((_,j)=>j%2===1));
+  const profile=points.map((v,j)=>Math.round(1000*v/(j%2?height:width)));
+  return {origin,width,height,profile};
+ }
+ for(let i=0;i<32;i++){
+  const time=i*Math.PI/16;
+  const base=outerPlume(time,0),grown=outerPlume(time,1);
+  assert.deepEqual(base.origin,grown.origin);
+  assert.ok(base.height<grown.height&&base.width<grown.width);
+  assert.deepEqual(base.profile,grown.profile);
+ }
+});
+
 test('Ember shares each flame between combat and portraits while bounding the preview cache',t=>{
  const {draws}=setup(t);
  const cache=new Map();

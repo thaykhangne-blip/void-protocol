@@ -19,12 +19,12 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=7';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=7';
-import {createIconSet} from './ui/icons.js?v=37';
+import {createIconSet} from './ui/icons.js?v=38';
 import { createGameAudio } from './audio/audio.js?v=4';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=41';
-import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=31';
+import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=42';
+import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=32';
 import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=26';
 import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=14';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
@@ -33,11 +33,11 @@ import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/ti
 import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=2';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=38';
-import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=36';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=39';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=37';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=32';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=33';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=5';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=6';
 import { cores, elements } from './data/cores.js?v=5';
@@ -151,7 +151,7 @@ const PATCH_NOTES = [
     "title": "Ember's evolving flame",
     "changes": [
       "Ember sheds its pointed wings, tail and metal crown. The dark glass opens around a brighter flame, with both fire rings still swirling around it.",
-      "Watch a single plume rise at level 5 and split into two at level 10. At level 15 the fire curls into a spiral. At level 20 it spreads into a white-gold crown of flame."
+      "Ember starts with a small flame in the same open glass cup as its evolutions. The plume grows taller at level 5 and splits in two at level 10. At level 15 the fire curls into a spiral. At level 20 it spreads into a white-gold crown of flame."
     ]
   },
   {

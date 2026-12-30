@@ -2,7 +2,7 @@ import {paintSprite,spriteLost} from './spriteCache.js';
 import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './cores/auralis/luminousFeather.js?v=4';
 import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './cores/auralis/auralisCore.js?v=5';
 import {drawFrostFrame,drawFrostArrow,drawFrostHit} from './cores/frostArt.js?v=2';
-import {drawEmberGem} from './cores/ember/emberGem.js?v=4';
+import {drawEmberGem} from './cores/ember/emberGem.js?v=5';
 import {drawFlameFrame,drawEmberShot,drawEmberHit} from './cores/ember/emberArt.js?v=2';
 import {drawPrismFrame} from './cores/prism/prismArt.js?v=2';
 import {drawCrimsonFrame} from './cores/crimson/crimsonArt.js?v=5';
