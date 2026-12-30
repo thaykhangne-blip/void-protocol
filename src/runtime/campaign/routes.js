@@ -41,7 +41,7 @@ function restoreRouteFork(){
   layoutRoutes(portals,W,H,fork.side);
   blackHole=null;
   selectedPortal=hoveredPortal=null;
-  c.setAttribute('aria-label','Fly into a portal with WASD, click or tap. '+portals.map((g,i)=>
+  c.setAttribute('aria-label','Use WASD or the joystick to fly into a portal, or tap a gate. '+portals.map((g,i)=>
   (i+1)+' from left. '+g.label+'. '+g.benefit+'. '+(g.service?g.destination+'. ':'')+g.desc).join('. '));
   hideModal();
   updateUI();

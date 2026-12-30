@@ -18,7 +18,7 @@ import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=7';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
-import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=7';
+import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=8';
 import {createIconSet} from './ui/icons.js?v=40';
 import { createGameAudio } from './audio/audio.js?v=4';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=7';
@@ -57,12 +57,12 @@ import {makeEventideShards} from './render/cores/aether/eventideArt.js?v=2';
 import {createRendLabels} from './render/cores/aether/rend.js';
 import {drawPortalBeam} from './render/cores/aether/aetherRifts.js';
 import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.js?v=2';
-import {layoutStation,drawStation,stationDockAt,nearDock} from './render/world/stationArt.js?v=3';
-import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js?v=4';
+import {layoutStation,drawStation,stationDockAt,nearDock} from './render/world/stationArt.js?v=4';
+import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js?v=5';
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
-import {createDrill,drills} from './modes/training.js?v=2';
+import {createDrill,drills} from './modes/training.js?v=3';
 import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=2';
 import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=10';
 import { voidWeapons } from './data/voidWeapons.js?v=5';
@@ -136,15 +136,25 @@ const audio=createGameAudio({
  scene:()=>({world:currentWorld,state,roomType})
 });
 const {sfx,playCoreSound}=audio;
-const movement=createMovement();
+const movement=createMovement(parkFlightStick);
 const camera={x:0,y:0};
 let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.4";
+const GAME_VERSION="0.8.5";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.5",
+    "date": "2026-12-31",
+    "title": "Mobile flight controls",
+    "changes": [
+      "Steer with the left joystick in portrait or landscape. Push farther to fly faster and release to stop. The joystick also works at portals and stations.",
+      "Tap Dash, E or Q with your other thumb. In LMB mode, touch and hold the arena to aim and fire. In Auto mode, you can still drag on the arena to move.",
+      "The gauges move clear of your thumbs when you rotate your phone. Rotation releases held controls and keeps your run in place."
+    ]
+  },
   {
     "version": "0.8.4",
     "date": "2026-12-30",
@@ -232,15 +242,6 @@ const PATCH_NOTES = [
     "title": "Eventide Array",
     "changes": [
       "Aether’s signature now appears as a slender shard of starry glass with a curved gold seam in the loadout, Codex and orbit. Its hits scatter matching splinters."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-30",
-    "title": "Combat rendering",
-    "changes": [
-      "Crowded fights reuse the artwork for damage numbers, stun stars and planetary glows while their movement and animations continue.",
-      "Long Prism runs now draw particles using only the colors visible in the current frame. Past effects no longer add work to every frame."
     ]
   }
 ];
@@ -5710,7 +5711,7 @@ function restoreRouteFork(){
   layoutRoutes(portals,W,H,fork.side);
   blackHole=null;
   selectedPortal=hoveredPortal=null;
-  c.setAttribute('aria-label','Fly into a portal with WASD, click or tap. '+portals.map((g,i)=>
+  c.setAttribute('aria-label','Use WASD or the joystick to fly into a portal, or tap a gate. '+portals.map((g,i)=>
   (i+1)+' from left. '+g.label+'. '+g.benefit+'. '+(g.service?g.destination+'. ':'')+g.desc).join('. '));
   hideModal();
   updateUI();
@@ -5894,7 +5895,7 @@ function visitRouteStop(fork){
 function stationAnnouncement(){
   const {gate,docks,pageCount,bay,canReroll}=station;
   const names=docks.map(d=>d.title+(d.price?' '+d.price+' shards':'')).join(', ');
-  c.setAttribute('aria-label',gate.label+'. Fly with WASD. Press E near a dock to interact. '+
+  c.setAttribute('aria-label',gate.label+'. Fly with WASD or the joystick. Tap a nearby dock or press E to interact. '+
   (canReroll?'Q or R rerolls market stock for free. ':
   pageCount>1?'Q and R rotate stock. Bay '+(bay.page+1)+' of '+pageCount+'. ':'')+
   names+'. Fly through the top portal to enter '+gate.destination+'.');
@@ -6015,7 +6016,7 @@ function renderStation(){
     time,
     reduced,
     warp,
-    touch:touchPrompts.matches,
+    touch:touchFlight(),
     course:movement.course,
     claimed:player.routeFork.claimed
   },
@@ -8849,15 +8850,15 @@ function showFlightManual(returnState='paused'){
   const modal=$('modal');
   modal.className='modal manual-modal';
   const commands=[
-    ['speed','Move','WASD','Drag to steer on touchscreens.'],
+    ['speed','Move','WASD','Drag the left joystick to steer. Push farther to fly faster. Release to stop.'],
     saveData.attackMode==='lmb'
-    ?['attack','Normal attack','LMB','Click to fire. Hold to keep firing toward the cursor.']
+    ?['attack','Normal attack','LMB','Click or touch the arena to aim and fire. Hold for continuous fire.']
     :['attack','Normal attack','Auto','Your core fires at targets in range. Switch to LMB in Settings to aim.'],
     ['rapid','Dash','Space','Surge in your last direction.'],
     ['fire','Core skill','E','Build energy with your skill. The cyan mark left of your HP bar shows when it’s ready.','skill'],
     ['sun','Ultimate','Q','Spend 100 energy when the gold mark lights up on the right.','ultimate'],
     ['shop','Stations','E','Fly near a terminal and press E or tap it to interact. Q / R rotates stock.'],
-    ['void','Portals','WASD','Fly into a gate. Click, tap or drag to steer.'],
+    ['void','Portals','WASD','Steer with the joystick or tap a gate to fly there.'],
     ['attack','Room stats','T','Check damage and healing.'],
     ['settings','Pause','Esc / P','Resume or inspect your build.']
   ];
@@ -8997,7 +8998,7 @@ function showSettings(returnState='paused'){
     const manual=saveData.attackMode==='lmb';
     $('attackAuto').setAttribute('aria-pressed',String(!manual));
     $('attackLmb').setAttribute('aria-pressed',String(manual));
-    $('attackModeHint').textContent=manual?'Click or hold the left mouse button to fire toward the cursor.':'Fire automatically at targets in range.';
+    $('attackModeHint').textContent=manual?'Click or touch the arena to fire. Hold to keep shooting as you aim.':'Fire automatically at targets in range.';
   }
   for(const [button,mode] of [['attackAuto','auto'],['attackLmb','lmb']]){
     $(button).onclick=()=>{
@@ -12498,7 +12499,7 @@ function drawRouteGates(){
     drawRoutePortals(ctx,W,H,portals,portalTransition?.route||selectedPortal,player,{
       fork,
       shards,
-      touch:touchPrompts.matches,
+      touch:touchFlight(),
       reduced:reducedMotion.matches,
       threat:fork?threatNames[routeTier(fork.step)]:'',
       course:movement.course,
@@ -12842,7 +12843,67 @@ function scrollFromHeading(e){
   pane.scrollTop+=e.deltaY*unit;
 }
 
+// The pad is in screen space. Capture one thumb even when it leaves the
+// circle. A second pointer is free to fire, dash or trigger an ability.
+function parkFlightStick(id){
+  const pad=hud.flightStick;
+  pad.classList.remove('steering');
+  pad.querySelector('.stick-thumb').style.transform='';
+  if(pad.hasPointerCapture(id))pad.releasePointerCapture(id);
+}
+
+function setupFlightStick(){
+  const pad=hud.flightStick,thumb=pad.querySelector('.stick-thumb');
+  let cx,cy,radius;
+  function steer(e){
+    const x=(e.clientX-cx)/radius,y=(e.clientY-cy)/radius;
+    if(!movement.stickAt(e.pointerId,x,y))return false;
+    // The thumb is one third of the pad, so it can move one thumb width.
+    const k=100/Math.max(1,Math.hypot(x,y));
+    thumb.style.transform='translate('+x*k+'%,'+y*k+'%)';
+    return true;
+  }
+  pad.addEventListener('pointerdown',e=>{
+    if(pad.hidden||e.button!==0||movement.stickId!==null)return;
+    const rect=pad.getBoundingClientRect();
+    if(!rect.width)return;
+    e.preventDefault();
+    cx=rect.left+rect.width/2;
+    cy=rect.top+rect.height/2;
+    radius=rect.width/3;
+    if(!steer(e))return;
+    hoveredPortal=null;
+    if(station)station.hover=null;
+    pad.setPointerCapture(e.pointerId);
+    pad.classList.add('steering');
+  });
+  pad.addEventListener('pointermove',e=>{
+    if(movement.stickId===e.pointerId)steer(e);
+  });
+  for(const event of ['pointerup','pointercancel','lostpointercapture']){
+    pad.addEventListener(event,e=>movement.releaseStick(e.pointerId));
+  }
+  pad.addEventListener('contextmenu',e=>e.preventDefault());
+}
+
+// A second finger need not generate a browser click. Trigger touch actions
+// on contact, then ignore the matching click while retaining keyboard input.
+function bindFlightAction(button,action){
+  let touch=false;
+  button.addEventListener('pointerdown',e=>{
+    touch=e.pointerType==='touch';
+    if(!touch||button.disabled)return;
+    e.preventDefault();
+    action();
+  });
+  button.onclick=e=>{
+    if(touch&&(e.pointerType==='touch'||e.detail>0))return;
+    action();
+  };
+}
+
 function setupInputHandlers(){
+  setupFlightStick();
   // The shell stays mounted, but its children change with each screen.
   const modal=$('modal');
   modal.addEventListener('wheel',scrollFromHeading,{passive:true});
@@ -12896,7 +12957,7 @@ function setupInputHandlers(){
     }else if(state==='portal'){
       hoveredPortal=portalAt(e);
       if(movement.course?.id===e.pointerId&&e.buttons)steerTo(e);
-    }else if(state==='playing'&&saveData.attackMode==='lmb'&&e.pointerType==='mouse'){
+    }else if(state==='playing'&&saveData.attackMode==='lmb'&&(e.pointerType==='mouse'||movement.fire?.id===e.pointerId)){
       const {x,y}=point(e);
       if(!(e.buttons&1))movement.releaseFire(e.pointerId);
       movement.aimAt(e.pointerId,x,y);
@@ -12922,12 +12983,12 @@ function setupInputHandlers(){
       movement.clear();
       steerTo(e);
       c.setPointerCapture(e.pointerId);
-    }else if(state==='playing'&&player&&saveData.attackMode==='lmb'&&e.pointerType==='mouse'
-    &&!ultimateCinematic&&!player.roomEntry&&trainingAction('attack')&&!blackSunActive()){
+    }else if(state==='playing'&&player&&saveData.attackMode==='lmb'){
+      if(movement.fire?.held||ultimateCinematic||player.roomEntry||!trainingAction('attack')||blackSunActive())return;
       const {x,y}=point(e);
       movement.pressFire(e.pointerId,x,y);
       c.setPointerCapture(e.pointerId);
-    }else if(state==='playing'&&player&&['touch','pen'].includes(e.pointerType)){
+    }else if(state==='playing'&&player&&movement.stickId===null&&['touch','pen'].includes(e.pointerType)){
       const {x,y}=point(e);
       movement.touchAt(e.pointerId,x,y,player);
       c.setPointerCapture(e.pointerId);
@@ -12943,12 +13004,17 @@ function setupInputHandlers(){
       if(e.pointerType==='mouse'&&(event==='pointercancel'||(event==='lostpointercapture'&&movement.fire?.held))){
         movement.cursor=null;
       }
+      if(e.pointerType!=='mouse'&&movement.fire?.id===e.pointerId)movement.cursor=null;
       movement.releaseFire(e.pointerId,event!=='pointerup');
     });
   }
   window.addEventListener('keydown',handleGameKey);
   window.addEventListener('keyup',e=>movement.key(e.code,false));
   window.addEventListener('blur',()=>movement.clear());
+  window.addEventListener('resize',()=>{
+    // Rotation changes the pad's center and any captured world targets.
+    if(movement.stickId!==null||movement.touch||movement.fire?.held||movement.course?.id!=null)movement.clear();
+  });
 }
 
 
@@ -13048,6 +13114,7 @@ function setupTooltipHandlers(){
 // The arena HUD lives outside the reusable modal. Its nodes survive every room.
 const hud = Object.fromEntries([
   'particlePanel',
+  'flightStick',
   'pauseBtn',
   'radar',
   'minimap',
@@ -13119,7 +13186,7 @@ function toggleCombatStats(){
 }
 
 function setupCombatHudHandlers(){
-  hud.dashHud.querySelector('b').innerHTML=icon('speed','')+'<span>'+(touchPrompts.matches?'DASH':'SPACE')+'</span>';
+  touchPrompts.addEventListener('change',syncTouchHud);
   hud.combatStatsToggle.addEventListener('click', toggleCombatStats);
   setCombatStatsOpen(false);
 }
@@ -13321,7 +13388,7 @@ function renderRoomHud(){
 }
 
 function renderDrillHud(){
-  const touch=touchPrompts.matches;
+  const touch=touchFlight();
   const complete=drill.done;
   const key=touch?'':drill.key+'  ·  ';
   const step=drill.index+1;
@@ -13329,14 +13396,25 @@ function renderDrillHud(){
   setHudText(hud.roomTitle,'TRAINING  '+step+' / '+drills.length);
   setHudText(hud.roomDetails,drill.title+progress);
   const hint=drill.id==='attack'&&saveData.attackMode==='lmb'
-  ?'LMB  ·  Click or hold to fire at the drones.'
+  ?(touch?'Tap or hold on the arena to fire at the drones.':'LMB  ·  Click or hold to fire at the drones.')
   :key+(touch?drill.touch:drill.hint);
   setHudText(hud.roomObjective,complete?'COMPLETE':hint);
   hud.roomHud.classList.toggle('task-done',complete);
   renderTaskMeter(drill.index+drill.count/drill.goal,drills.length);
 }
 
-const touchPrompts=matchMedia('(pointer:coarse)');
+const touchPrompts=matchMedia('(pointer:coarse), (any-pointer:coarse)');
+function touchFlight(){
+  return touchPrompts.matches||globalThis.navigator?.maxTouchPoints>0;
+}
+function syncTouchHud(){
+  const touch=touchFlight();
+  hud.dashHud.querySelector('b').innerHTML=icon('speed','')+'<span>'+(touch?'DASH':'SPACE')+'</span>';
+  const visible=touch&&c.tabIndex===0;
+  hud.flightStick.hidden=!visible;
+  hud.flightStick.classList.toggle('navigating',state==='station'||state==='portal');
+  if(!visible&&movement.stickId!=null)movement.releaseStick();
+}
 function focusDrillControls(){
   hud.roomHud.classList.toggle('training',!!drill);
   hud.roomHud.classList.remove('task-done');
@@ -13503,12 +13581,13 @@ function renderHud(){
     hudState = state;
     if(!playing)movement.clear();
     c.tabIndex = playing || state==='portal' || state==='station' ? 0 : -1;
+    syncTouchHud();
     hud.radar.hidden=!playing;
     hud.bossStatus.hidden=true;
     hud.bossAlert.hidden=true;
     radarTime=-Infinity;
     hud.roomHud.hidden = !playing && (state!=='portal'||!!player?.routeFork);
-    hud.particlePanel.style.display = playing?'block':'none';
+    hud.particlePanel.style.display = playing?'var(--vitals-layout,block)':'none';
     hud.combatStatsToggle.style.display = playing?'flex':'none';
     for(const button of [hud.ultimateHud,hud.skillHud,hud.dashHud]){
       button.style.display = playing?'grid':'none';
@@ -15192,10 +15271,10 @@ prewarmRenderAssets();
 const dismissTooltips=setupTooltipHandlers();
 setupInputHandlers();
 setupCombatHudHandlers();
-hud.ultimateHud.onclick=castUltimate;
-hud.skillHud.onclick=useCoreSkill;
-hud.dashHud.onclick=performDash;
-hud.pauseBtn.onclick=()=>{sfx('ui');pauseGame();};
+bindFlightAction(hud.ultimateHud,castUltimate);
+bindFlightAction(hud.skillHud,useCoreSkill);
+bindFlightAction(hud.dashHud,performDash);
+bindFlightAction(hud.pauseBtn,()=>{sfx('ui');pauseGame();});
 showMainMenu();
 requestAnimationFrame(frame);
 window.__voidLoaderReady?.();

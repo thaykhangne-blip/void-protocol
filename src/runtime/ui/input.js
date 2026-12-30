@@ -171,7 +171,67 @@ function scrollFromHeading(e){
   pane.scrollTop+=e.deltaY*unit;
 }
 
+// The pad is in screen space. Capture one thumb even when it leaves the
+// circle. A second pointer is free to fire, dash or trigger an ability.
+function parkFlightStick(id){
+  const pad=hud.flightStick;
+  pad.classList.remove('steering');
+  pad.querySelector('.stick-thumb').style.transform='';
+  if(pad.hasPointerCapture(id))pad.releasePointerCapture(id);
+}
+
+function setupFlightStick(){
+  const pad=hud.flightStick,thumb=pad.querySelector('.stick-thumb');
+  let cx,cy,radius;
+  function steer(e){
+    const x=(e.clientX-cx)/radius,y=(e.clientY-cy)/radius;
+    if(!movement.stickAt(e.pointerId,x,y))return false;
+    // The thumb is one third of the pad, so it can move one thumb width.
+    const k=100/Math.max(1,Math.hypot(x,y));
+    thumb.style.transform='translate('+x*k+'%,'+y*k+'%)';
+    return true;
+  }
+  pad.addEventListener('pointerdown',e=>{
+    if(pad.hidden||e.button!==0||movement.stickId!==null)return;
+    const rect=pad.getBoundingClientRect();
+    if(!rect.width)return;
+    e.preventDefault();
+    cx=rect.left+rect.width/2;
+    cy=rect.top+rect.height/2;
+    radius=rect.width/3;
+    if(!steer(e))return;
+    hoveredPortal=null;
+    if(station)station.hover=null;
+    pad.setPointerCapture(e.pointerId);
+    pad.classList.add('steering');
+  });
+  pad.addEventListener('pointermove',e=>{
+    if(movement.stickId===e.pointerId)steer(e);
+  });
+  for(const event of ['pointerup','pointercancel','lostpointercapture']){
+    pad.addEventListener(event,e=>movement.releaseStick(e.pointerId));
+  }
+  pad.addEventListener('contextmenu',e=>e.preventDefault());
+}
+
+// A second finger need not generate a browser click. Trigger touch actions
+// on contact, then ignore the matching click while retaining keyboard input.
+function bindFlightAction(button,action){
+  let touch=false;
+  button.addEventListener('pointerdown',e=>{
+    touch=e.pointerType==='touch';
+    if(!touch||button.disabled)return;
+    e.preventDefault();
+    action();
+  });
+  button.onclick=e=>{
+    if(touch&&(e.pointerType==='touch'||e.detail>0))return;
+    action();
+  };
+}
+
 function setupInputHandlers(){
+  setupFlightStick();
   // The shell stays mounted, but its children change with each screen.
   const modal=$('modal');
   modal.addEventListener('wheel',scrollFromHeading,{passive:true});
@@ -225,7 +285,7 @@ function setupInputHandlers(){
     }else if(state==='portal'){
       hoveredPortal=portalAt(e);
       if(movement.course?.id===e.pointerId&&e.buttons)steerTo(e);
-    }else if(state==='playing'&&saveData.attackMode==='lmb'&&e.pointerType==='mouse'){
+    }else if(state==='playing'&&saveData.attackMode==='lmb'&&(e.pointerType==='mouse'||movement.fire?.id===e.pointerId)){
       const {x,y}=point(e);
       if(!(e.buttons&1))movement.releaseFire(e.pointerId);
       movement.aimAt(e.pointerId,x,y);
@@ -251,12 +311,12 @@ function setupInputHandlers(){
       movement.clear();
       steerTo(e);
       c.setPointerCapture(e.pointerId);
-    }else if(state==='playing'&&player&&saveData.attackMode==='lmb'&&e.pointerType==='mouse'
-    &&!ultimateCinematic&&!player.roomEntry&&trainingAction('attack')&&!blackSunActive()){
+    }else if(state==='playing'&&player&&saveData.attackMode==='lmb'){
+      if(movement.fire?.held||ultimateCinematic||player.roomEntry||!trainingAction('attack')||blackSunActive())return;
       const {x,y}=point(e);
       movement.pressFire(e.pointerId,x,y);
       c.setPointerCapture(e.pointerId);
-    }else if(state==='playing'&&player&&['touch','pen'].includes(e.pointerType)){
+    }else if(state==='playing'&&player&&movement.stickId===null&&['touch','pen'].includes(e.pointerType)){
       const {x,y}=point(e);
       movement.touchAt(e.pointerId,x,y,player);
       c.setPointerCapture(e.pointerId);
@@ -272,10 +332,15 @@ function setupInputHandlers(){
       if(e.pointerType==='mouse'&&(event==='pointercancel'||(event==='lostpointercapture'&&movement.fire?.held))){
         movement.cursor=null;
       }
+      if(e.pointerType!=='mouse'&&movement.fire?.id===e.pointerId)movement.cursor=null;
       movement.releaseFire(e.pointerId,event!=='pointerup');
     });
   }
   window.addEventListener('keydown',handleGameKey);
   window.addEventListener('keyup',e=>movement.key(e.code,false));
   window.addEventListener('blur',()=>movement.clear());
+  window.addEventListener('resize',()=>{
+    // Rotation changes the pad's center and any captured world targets.
+    if(movement.stickId!==null||movement.touch||movement.fire?.held||movement.course?.id!=null)movement.clear();
+  });
 }

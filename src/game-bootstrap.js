@@ -16,7 +16,7 @@ import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=7';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
-import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=7';
+import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=8';
 import {createIconSet} from './ui/icons.js?v=40';
 import { createGameAudio } from './audio/audio.js?v=4';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=7';
@@ -55,12 +55,12 @@ import {makeEventideShards} from './render/cores/aether/eventideArt.js?v=2';
 import {createRendLabels} from './render/cores/aether/rend.js';
 import {drawPortalBeam} from './render/cores/aether/aetherRifts.js';
 import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.js?v=2';
-import {layoutStation,drawStation,stationDockAt,nearDock} from './render/world/stationArt.js?v=3';
-import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js?v=4';
+import {layoutStation,drawStation,stationDockAt,nearDock} from './render/world/stationArt.js?v=4';
+import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js?v=5';
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
-import {createDrill,drills} from './modes/training.js?v=2';
+import {createDrill,drills} from './modes/training.js?v=3';
 import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=2';
 import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=10';
 import { voidWeapons } from './data/voidWeapons.js?v=5';
@@ -134,7 +134,7 @@ const audio=createGameAudio({
  scene:()=>({world:currentWorld,state,roomType})
 });
 const {sfx,playCoreSound}=audio;
-const movement=createMovement();
+const movement=createMovement(parkFlightStick);
 const camera={x:0,y:0};
 let station=null;
 let selectedPortal=null,hoveredPortal=null;

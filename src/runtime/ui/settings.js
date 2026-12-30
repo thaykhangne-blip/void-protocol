@@ -36,7 +36,7 @@ function showSettings(returnState='paused'){
     const manual=saveData.attackMode==='lmb';
     $('attackAuto').setAttribute('aria-pressed',String(!manual));
     $('attackLmb').setAttribute('aria-pressed',String(manual));
-    $('attackModeHint').textContent=manual?'Click or hold the left mouse button to fire toward the cursor.':'Fire automatically at targets in range.';
+    $('attackModeHint').textContent=manual?'Click or touch the arena to fire. Hold to keep shooting as you aim.':'Fire automatically at targets in range.';
   }
   for(const [button,mode] of [['attackAuto','auto'],['attackLmb','lmb']]){
     $(button).onclick=()=>{

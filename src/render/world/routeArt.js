@@ -127,28 +127,31 @@ export function drawRoutePortals(ctx,w,h,gates,active,player,info,time,drawIcon)
   orbit(ctx,x,y,r*(1+(focus ? .06+warp*.44 : 0)),color,time+i*1.7,focus,g.icon,drawIcon);
   ctx.restore();
   const max=Math.min(w*(gates.length===2 ? .36 : .292),378);
-  const line=y+side*(r*1.43+12*scale);
+  // The touch pad occupies the lower-left approach on short screens.
+  const above=side<0||info.touch;
+  const line=y+(above?-1:1)*(r*1.43+12*scale);
   const detail=g.service?'Then '+g.destination:g.bonus?
    (g.risk?'SURGE':'DIRECT')+'  +'+(g.bonus+g.contract)+' shards':g.desc;
   ctx.globalAlpha*=(1-warp)*labelOpacity;
-  caption(ctx,g.label,x,side<0?line-23*scale:line,19*scale,focus?white:color,max,'Relay');
-  caption(ctx,detail,x,side<0?line:line+23*scale,18*scale,focus?color:white,max);
+  caption(ctx,g.label,x,above?line-23*scale:line,19*scale,focus?white:color,max,'Relay');
+  caption(ctx,detail,x,above?line:line+23*scale,18*scale,focus?color:white,max);
   ctx.restore();
  }
  if(fork&&!warp){
   ctx.globalAlpha=smooth(gates[0].opening);
   let y=fork.side<0?h-48*scale:35*scale;
   if(Math.abs(player.y-y-12*scale)<52*scale)y+=fork.side*96*scale;
-  const limit=Math.min(w*.78,760);
+  const gutter=info.touch&&fork.side<0?Math.min(w*.32,h*.31):0;
+  const limit=Math.min(w*.78,w*.94-gutter,760);
   const stage='ROOM '+String(fork.step).padStart(2,'0');
   const heading=stage+'   /   '+(fork.boss?'BOSS':info.threat+' THREAT')+'    ·    '+info.shards+' SHARDS';
-  const hint=info.touch?'Fly into a portal  ·  Tap or drag to steer':'Fly into a portal  ·  WASD or click to steer';
+  const hint=info.touch?'Use the joystick or tap a portal':'Fly into a portal  ·  WASD or click to steer';
   const line=active?active.benefit+'   ·   '+active.desc:hint;
   const fade=ctx.createLinearGradient(0,y-45*scale,0,y+63*scale);
   fade.addColorStop(0,'#01071b00');fade.addColorStop(.5,'#01071bbc');fade.addColorStop(1,'#01071b00');
   ctx.fillStyle=fade;ctx.fillRect(0,y-45*scale,w,108*scale);
-  caption(ctx,heading,center,y,17*scale,active?.color||'#a6def7',limit);
-  caption(ctx,line,center,y+24*scale,20*scale,white,limit);
+  caption(ctx,heading,center+gutter/2,y,17*scale,active?.color||'#a6def7',limit);
+  caption(ctx,line,center+gutter/2,y+24*scale,20*scale,white,limit);
  }
  ctx.restore();
 }
