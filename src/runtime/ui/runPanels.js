@@ -1,0 +1,116 @@
+const buildPanelNode=document.querySelector('.build-panel');
+const buildPanelHome=buildPanelNode?.parentNode;
+const buildPanelMarker=document.createComment('Orbital Build returns to its home outside the arena');
+if(buildPanelNode&&buildPanelHome)buildPanelHome.insertBefore(buildPanelMarker,buildPanelNode);
+
+function returnBuildPanelHome(){
+  // Removing a hovered or focused perk need not fire mouseout or focusout.
+  dismissTooltips();
+  if(buildPanelNode&&buildPanelMarker.parentNode)buildPanelMarker.parentNode.insertBefore(buildPanelNode,buildPanelMarker.nextSibling);
+  buildPanelNode?.classList.remove('pause-build-panel');
+  $('orbitalCurrentStats')?.remove();
+  $('orbitalEarnedPerks')?.remove();
+}
+
+function showOrbitalBuild(){
+  if(state!=='paused')return;
+  const modal=$('modal');
+  modal.className='modal build-modal';
+  const pane=renderDeck(menuHeading('RUN PAUSED','ORBITAL BUILD','codex','buildBack','pause menu'));
+  $('buildBack').onclick=()=>{returnBuildPanelHome();showPauseMenu()};
+  if(buildPanelNode){
+    pane.appendChild(buildPanelNode);
+    buildPanelNode.classList.add('pause-build-panel');
+    if(statsContent)statsContent.classList.remove('collapsed');
+    if(statsToggle){statsToggle.textContent='− HIDE STATS';statsToggle.setAttribute('aria-expanded','true');}
+  }
+  let currentStats=$('orbitalCurrentStats');
+  if(!currentStats){
+    currentStats=document.createElement('section');
+    currentStats.id='orbitalCurrentStats';
+    currentStats.className='panel orbital-current-stats';
+    currentStats.style.cssText='display:block!important;visibility:visible!important;position:relative;width:100%;margin-top:12px;text-align:left;background:#0b1020;border:1px solid #293754;border-radius:7px;padding:12px;flex:0 0 auto';
+    currentStats.innerHTML='<h3 style="margin:0 0 10px;color:#9aaac7;font-size:11px;letter-spacing:1.5px">CURRENT COMBAT STATS</h3><div id="orbitalCurrentStatsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px"></div>';
+  }
+  const statGrid=currentStats.querySelector('#orbitalCurrentStatsGrid');
+  if(statGrid){
+    const rows=[
+      ['CORE',core?.name||'Unbound',core?.color||'#72f6ff'],
+      ['ELEMENT',element?.name||'None',element?.color||'#72f6ff'],
+      ['BASE ATK',Math.round(10*(core?.dmg??1)),'#ffe38a'],
+      ['ATK BONUS',((Math.max(0,((player?.damage||0)/Math.max(1,10*(core?.dmg??1)))-1))*100).toFixed(1)+'%','#ffe38a'],
+      ['CRIT CHANCE',Math.round((player?.critChance||0)*100)+'%','#ff9ed8'],
+      ['CRIT DAMAGE',Math.round((player?.critDamage||1)*100)+'%','#ff9ed8'],
+      ['ATK SPEED',(player?.fireRate||0).toFixed(2)+'/s','#72f6ff'],
+      ['PROJECTILES / BEAMS',String(player?.shots||1),'#72f6ff'],
+      ['PROJECTILE SPEED',Math.round(player?.shotSpeed||0),'#72f6ff'],
+      ['MOVEMENT SPEED',Math.round(player?.speed||0),'#72f6ff'],
+      ['BASE DEF',Math.round(core?.id==='frost'?18:0),'#8cecff'],
+      ['DEF BONUS',Math.round(Math.min(.7,(player?.armor||0)/100)*100)+'%','#8cecff'],
+      ['HP',Math.ceil(player?.hp||0)+' / '+Math.ceil(player?.maxHp||0),'#ff789d'],
+      ['ULTIMATE MASTERY',(ultLevel||0)+' / 5','#c29aff']
+    ];
+    if(core?.id==='remielle')rows.push(['VOID BURST',(player?.voidflares||0)+' / '+(player?.maxVoidflares||3),'#ff9ed8']);
+    const weaponBonus=getVoidWeaponBonuses(saveData,core?.id||'');
+    statGrid.innerHTML=rows.map(([label,value,color])=>'<div style="min-width:0;padding:9px 11px;background:linear-gradient(145deg,#111b2d,#0c1424);border:1px solid #263550;border-radius:7px"><div style="font-size:9px;letter-spacing:1px;color:#8799b7;margin-bottom:5px">'+label+'</div><strong style="font-size:13px;color:'+color+';overflow-wrap:anywhere;white-space:normal">'+value+'</strong></div>').join('');
+    let weaponPanel=statGrid.querySelector('#orbitalVoidWeaponPanel');
+    if(weaponBonus.weapon){
+      const accent=weaponBonus.weapon.color||'#72f6ff';
+      const passive=weaponBonus.signaturePassive;
+      const rank=passive?Math.max(1,Math.min(5,passive.rank||1)):0;
+      const rankLabel=['I','II','III','IV','V'][rank-1]||'—';
+      const panel=document.createElement('section');
+      panel.id='orbitalVoidWeaponPanel';
+      panel.style.cssText='grid-column:1/-1;min-width:0;position:relative;overflow:hidden;margin-top:2px;padding:13px 15px 14px;background:linear-gradient(120deg,rgba(16,27,46,.98),rgba(10,17,31,.98));border:1px solid '+accent+'55;border-left:3px solid '+accent+';border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.025)';
+      panel.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:11px"><div style="min-width:0"><div style="font-size:9px;letter-spacing:1.5px;color:#8799b7;margin-bottom:4px">VOID WEAPON · SIGNATURE SYSTEM</div><div style="font-size:15px;font-weight:800;letter-spacing:.15px;color:'+accent+'">'+weaponBonus.weapon.name+'</div></div><span style="flex-shrink:0;padding:5px 8px;border:1px solid '+accent+'55;border-radius:5px;background:'+accent+'12;color:'+accent+';font-size:9px;font-weight:800;letter-spacing:1px">'+(passive?'REFINEMENT '+rankLabel:'NON-SIGNATURE CORE')+'</span></div>'+(passive?'<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><span style="width:5px;height:5px;border-radius:50%;background:'+accent+';box-shadow:0 0 8px '+accent+';flex-shrink:0"></span><span style="font-size:10px;letter-spacing:1.1px;color:#a9b8d2">SIGNATURE PASSIVE</span><strong style="font-size:12px;color:#f1f5ff">'+passive.name+'</strong></div><p style="margin:0;color:#b9c7df;font-size:12px;line-height:1.7;overflow-wrap:anywhere">'+highlightVoidWeaponNumbers(passive.description)+'</p>':'<p style="margin:0;color:#9aaac7;font-size:12px;line-height:1.6">The signature passive activates only when this weapon is equipped to '+(weaponBonus.weapon.signatureCoreId||'its matching core').toUpperCase()+'.</p>');
+      statGrid.appendChild(panel);
+    }
+  }
+  if(currentStats.parentNode!==pane)pane.appendChild(currentStats);
+  let earned=$('orbitalEarnedPerks');
+  if(!earned){
+    earned=document.createElement('section');
+    earned.id='orbitalEarnedPerks';
+    earned.className='panel orbital-earned-perks';
+    earned.style.cssText='display:block!important;visibility:visible!important;position:relative;width:100%;margin-top:12px;text-align:left;max-height:34vh;overflow:auto;background:#0b1020;border:1px solid #293754;border-radius:7px;padding:12px;flex:0 0 auto';
+    earned.innerHTML='<h3 style="margin:0 0 4px;color:#9aaac7;font-size:11px;letter-spacing:1.5px">PERKS ACQUIRED THIS RUN</h3><div style="font-size:11px;color:#72819e;margin-bottom:6px">Hover over or focus an icon to view its description and rank.</div><div id="orbitalEarnedPerksList"></div>';
+  }
+  const list=earned.querySelector('#orbitalEarnedPerksList');
+  if(list){
+    list.innerHTML=typeof perkRankMarkup==='function'?perkRankMarkup():'<div class="upgrade" style="color:#72819e">Perk details unavailable.</div>';
+    const grid=list.querySelector('.perk-icon-grid');
+    if(grid){
+      grid.style.gridTemplateColumns='repeat(auto-fill,minmax(46px,1fr))';
+      grid.style.gap='9px';
+      grid.style.padding='8px 2px 12px';
+    }
+    earned.querySelector('h3').textContent='PERKS ACQUIRED THIS RUN';
+  }
+  if(!earned.isConnected)pane.appendChild(earned);
+}
+
+function showFlightManual(returnState='paused'){
+  settingsReturn=returnState;
+  state='settings';
+  $('overlay').classList.remove('hidden','closing');
+  const modal=$('modal');
+  modal.className='modal manual-modal';
+  const commands=[
+    ['speed','Move','WASD','Drag to steer on touchscreens.'],
+    saveData.attackMode==='lmb'
+    ?['attack','Normal attack','LMB','Click to fire. Hold to keep firing toward the cursor.']
+    :['attack','Normal attack','Auto','Your core fires at targets in range. Switch to LMB in Settings to aim.'],
+    ['rapid','Dash','Space','Surge in your last direction.'],
+    ['fire','Core skill','E','Build energy with your skill. The cyan mark left of your HP bar shows when it’s ready.','skill'],
+    ['sun','Ultimate','Q','Spend 100 energy when the gold mark lights up on the right.','ultimate'],
+    ['shop','Stations','E','Fly near a terminal and press E or tap it to interact. Q / R rotates stock.'],
+    ['void','Portals','WASD','Fly into a gate. Click, tap or drag to steer.'],
+    ['attack','Room stats','T','Check damage and healing.'],
+    ['settings','Pause','Esc / P','Resume or inspect your build.']
+  ];
+  renderDeck(menuHeading('SETTINGS','FLIGHT MANUAL','codex','manualBack','settings'),
+  '<div class="manual-keys">'+commands.map(([art,label,key,hint,action])=>
+  `<article${action?' data-action="'+action+'"':''}>${icon(art,"✦")}<div><b>${label}</b><p>${hint}</p></div><kbd>${key}</kbd></article>`
+  ).join('')+'</div><section class="manual-map"><h3>SECTOR MAP</h3><div><b>▲ You</b><b>● Hostile</b><b>● Hazard</b><b>◆ Objective</b></div><p>Follow the gold arrows. Stay outside black hole rings.</p></section>');
+  $('manualBack').onclick=()=>showSettings(returnState);
+}

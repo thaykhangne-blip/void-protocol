@@ -1,6 +1,6 @@
 # Companion System
 
-The initial Companion collection, equipment UI, World 1 Room 10 unlock, and first combat runtime are implemented. Combat logic lives in `src/systems/companionRuntime.js`, a dedicated source fragment included by `scripts/build.js`; the generated `src/game.js` bundle is rebuilt from the canonical source fragments.
+The initial Companion collection, equipment UI, World 1 Room 10 unlock, and first combat runtime are implemented. Combat logic lives in `src/runtime/combat/companions.js`, a dedicated source fragment included by `scripts/build.js`; the generated `src/game.js` bundle is rebuilt from the canonical source fragments.
 
 ## Design decisions
 

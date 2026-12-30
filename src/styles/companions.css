@@ -1,0 +1,98 @@
+/* Companion registry and equipment */
+.companion-codex-modal{width:min(980px,100%);max-height:calc(100vh - 34px);overflow:auto;text-align:left;padding:clamp(14px,2.5vw,26px)}
+.companion-codex-modal>h2,.companion-codex-modal>.eyebrow,.companion-codex-modal>p{text-align:center}
+.companion-codex-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.companion-codex-summary>div{min-width:0;padding:10px;border:1px solid #293754;background:#0a1020;border-radius:5px;text-align:center}
+.companion-codex-summary b{display:block;color:#ffe38a;font-size:clamp(15px,2.5vw,22px);overflow-wrap:anywhere}
+.companion-codex-summary small{display:block;margin-top:3px;color:#9aaac7;font-size:10px;letter-spacing:1px}
+.companion-codex-unlock{padding:11px;margin:10px 0 16px;border:1px solid #7969b6;background:#17132c;color:#d7cbff;text-align:center;font-weight:700;letter-spacing:1px}
+.companion-codex-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.companion-codex-card{min-width:0;padding:14px;border:1px solid color-mix(in srgb,var(--companion-accent) 55%,#293754);border-radius:6px;background:linear-gradient(145deg,#11192b,#080d19);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--companion-accent) 20%,transparent)}
+.companion-codex-card.is-equipped{border-color:var(--companion-accent);box-shadow:0 0 18px color-mix(in srgb,var(--companion-accent) 14%,transparent),inset 0 2px 0 var(--companion-accent)}
+.companion-codex-card.is-undiscovered{filter:saturate(.5)}
+.companion-codex-card-head{display:flex;align-items:center;gap:11px;min-width:0}
+.companion-codex-glyph{display:grid;place-items:center;flex:0 0 48px;height:48px;border:1px solid var(--companion-accent);border-radius:50%;color:var(--companion-accent);font-size:27px;text-shadow:0 0 15px var(--companion-accent)}
+.companion-codex-card-head>div{min-width:0}
+.companion-codex-card-head small{display:block;color:var(--companion-accent);font-size:9px;letter-spacing:1px;line-height:1.5}
+.companion-codex-card-head h3{margin:3px 0;color:#f2f5ff;font-size:19px;letter-spacing:1px}
+.companion-codex-card-head p{margin:0;color:#9aaac7;font-size:11px}
+.companion-codex-description{color:#aebbd4;font-size:12px;line-height:1.5}
+.companion-codex-kit{margin-top:10px;border-top:1px solid #293754;padding-top:9px}
+.companion-codex-kit small{display:block;margin-top:8px;color:var(--companion-accent);font-size:10px;font-weight:700;letter-spacing:1px}
+.companion-codex-kit p{margin:3px 0;color:#b4c0d8;font-size:11px;line-height:1.5}
+.companion-codex-footer{display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:9px;border-top:1px solid #293754;color:#d9e4fa;font-size:10px;letter-spacing:.5px}
+.companion-codex-lock{margin-top:10px;color:#7f8da8;font-size:10px;letter-spacing:1.5px}
+.companion-codex-action{width:100%;margin-top:12px;border-color:var(--companion-accent);color:var(--companion-accent)}
+.companion-codex-action:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:620px){.companion-codex-grid{grid-template-columns:minmax(0,1fr)}.companion-codex-summary{grid-template-columns:1fr}.companion-codex-modal{max-height:calc(100vh - 18px);padding:12px}.companion-codex-footer{flex-wrap:wrap}}
+
+
+/* Core selection: keep Void Weapon and Companion as distinct side-by-side loadout slots. */
+.core-loadout-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch;margin:10px 0 14px}
+.core-loadout-row>.void-weapon-equipment,.core-loadout-row>.companion-equipment{min-width:0;margin:0}
+.core-loadout-row .void-weapon-slot,.core-loadout-row .companion-equipment-slot{box-sizing:border-box;width:100%;min-height:88px;display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px;border-radius:10px;cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
+.core-loadout-row .void-weapon-slot{border:1px solid #f4df9a;background:linear-gradient(115deg,rgba(244,223,154,.13),rgba(18,28,49,.94) 55%);color:#f5e8b5}
+.core-loadout-row .void-weapon-slot:hover{background:linear-gradient(115deg,rgba(244,223,154,.2),rgba(18,28,49,.98) 55%)}
+.core-loadout-row .companion-equipment-slot{border:1px solid #8b79ff;background:linear-gradient(115deg,rgba(139,121,255,.16),rgba(16,24,48,.96) 58%);color:#d8d1ff}
+.core-loadout-row .companion-equipment-slot:hover{background:linear-gradient(115deg,rgba(139,121,255,.25),rgba(16,24,48,.98) 58%)}
+.core-loadout-row .void-weapon-slot-glyph,.core-loadout-row .companion-equipment-glyph{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:8px;font-size:25px;border:1px solid currentColor;background:rgba(3,8,20,.62)}
+.core-loadout-row .companion-equipment-glyph{color:#c3b8ff;box-shadow:0 0 16px rgba(139,121,255,.12)}
+.core-loadout-row .void-weapon-slot-copy,.core-loadout-row .companion-equipment-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.core-loadout-row .void-weapon-slot-copy small,.core-loadout-row .companion-equipment-copy small{font-size:9px;letter-spacing:1.5px;opacity:.78}
+.core-loadout-row .void-weapon-slot-copy b,.core-loadout-row .companion-equipment-copy b{font-size:14px;overflow-wrap:anywhere}
+.core-loadout-row .void-weapon-slot-copy em,.core-loadout-row .companion-equipment-copy em{font-size:10px;font-style:normal;line-height:1.35;opacity:.85}
+.core-loadout-row .void-weapon-slot-action,.core-loadout-row .companion-equipment-action{flex:0 0 auto;font-size:10px;letter-spacing:.6px;white-space:nowrap}
+@media(max-width:760px){.core-loadout-row{grid-template-columns:minmax(0,1fr)}.core-loadout-row .void-weapon-slot,.core-loadout-row .companion-equipment-slot{min-height:76px}}
+
+
+/* Dedicated Companion inventory: equipment management, not an archive/codex view. */
+.companion-inventory-modal{width:min(1080px,100%);max-height:calc(100vh - 28px);overflow:auto;overscroll-behavior:contain;text-align:left;padding:clamp(14px,2.4vw,26px)}
+.companion-inventory-modal>h2,.companion-inventory-modal>.eyebrow,.companion-inventory-modal .deck-scroll>p{text-align:center}
+.companion-inventory-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.companion-inventory-summary>div{min-width:0;padding:11px;border:1px solid #293754;background:#0a1020;border-radius:6px;text-align:center}
+.companion-inventory-summary b{display:block;color:#c8bbff;font-size:clamp(15px,2.5vw,22px);overflow-wrap:anywhere}
+.companion-inventory-summary small{display:block;margin-top:4px;color:#9aaac7;font-size:10px;letter-spacing:1px}
+.companion-inventory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.companion-inventory-card{min-width:0;padding:14px;border:1px solid color-mix(in srgb,var(--companion-accent) 58%,#293754);border-radius:8px;background:linear-gradient(145deg,#121a2e,#080d19);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--companion-accent) 20%,transparent)}
+.companion-inventory-card.is-equipped{border-color:var(--companion-accent);box-shadow:0 0 20px color-mix(in srgb,var(--companion-accent) 18%,transparent),inset 0 2px 0 var(--companion-accent)}
+.companion-inventory-card.is-locked{filter:saturate(.45);opacity:.78}
+.companion-inventory-card-head{display:flex;align-items:center;gap:11px;min-width:0}
+.companion-inventory-glyph{display:grid;place-items:center;flex:0 0 48px;height:48px;border:1px solid var(--companion-accent);border-radius:10px;color:var(--companion-accent);font-size:27px;text-shadow:0 0 15px var(--companion-accent);background:#080d19}
+.companion-inventory-card-head>div{flex:1;min-width:0}
+.companion-inventory-card-head small{display:block;color:var(--companion-accent);font-size:9px;letter-spacing:1px;line-height:1.5}
+.companion-inventory-card-head h3{margin:3px 0;color:#f2f5ff;font-size:18px;letter-spacing:.7px;overflow-wrap:anywhere}
+.companion-inventory-card-head p{margin:0;color:#9aaac7;font-size:11px}
+.companion-inventory-status{flex:0 0 auto;color:var(--companion-accent);font-size:9px;font-weight:800;letter-spacing:.6px;text-align:right}
+.companion-inventory-description{color:#aebbd4;font-size:12px;line-height:1.5;margin:12px 0}
+.companion-inventory-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+.companion-inventory-stats span{min-width:0;padding:7px;border:1px solid #293754;border-radius:4px;background:#0a1020;color:#8499ba;font-size:9px;letter-spacing:.6px}
+.companion-inventory-stats b{display:block;margin-top:4px;color:#e2e9fb;font-size:11px;letter-spacing:0;overflow-wrap:anywhere}
+.companion-inventory-passive{margin:8px 0;color:#bdc8df;font-size:11px;line-height:1.45}
+.companion-inventory-equip{width:100%;margin-top:10px;border:1px solid var(--companion-accent);color:#edf0ff;background:color-mix(in srgb,var(--companion-accent) 13%,#0a1020)}
+.companion-inventory-equip:disabled{opacity:.48;cursor:not-allowed}
+@media(max-width:680px){.companion-inventory-grid{grid-template-columns:minmax(0,1fr)}.companion-inventory-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.companion-inventory-card-head h3{font-size:16px}.companion-inventory-status{font-size:8px}}
+
+
+/* Companion inventory scrolling and readable icon-led ability descriptions. */
+.overlay.companion-inventory-overlay{align-items:flex-start;justify-content:center;overflow-y:auto;overscroll-behavior:contain;padding:14px 18px}
+.companion-inventory-modal{flex:0 0 auto;min-height:0;max-height:none;height:auto;overflow:visible;margin:auto}
+.companion-inventory-grid{align-items:stretch}
+.companion-inventory-ability{display:grid;grid-template-columns:30px minmax(0,1fr);gap:9px;align-items:start;margin:10px 0;padding:10px;border:1px solid color-mix(in srgb,var(--companion-accent) 35%,#293754);border-radius:6px;background:rgba(5,10,22,.72);text-align:left}
+.companion-inventory-ability-icon{display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--companion-accent);border-radius:6px;color:var(--companion-accent);font-size:17px;background:color-mix(in srgb,var(--companion-accent) 10%,#080d19);box-shadow:0 0 12px color-mix(in srgb,var(--companion-accent) 12%,transparent)}
+.companion-inventory-ability>div{min-width:0}
+.companion-inventory-ability small{display:block;color:var(--companion-accent);font-size:9px;font-weight:800;letter-spacing:1px;line-height:1.5}
+.companion-inventory-ability p{margin:4px 0 0;color:#c5d0e5;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+#shieldTrack{box-sizing:border-box;border:1px solid #847ace;overflow:hidden}
+#shieldTrack #shieldbar{display:block;height:100%;min-width:0;transition:width .15s}
+@media(max-width:680px){.overlay.companion-inventory-overlay{padding:8px}.companion-inventory-grid{grid-template-columns:minmax(0,1fr)}.companion-inventory-modal{width:100%}}
+
+
+/* Keep the core HP and EXP status HUD in the bottom-left during runs. */
+.screen > .particle-panel#particlePanel{top:auto!important;right:auto!important;bottom:12px!important;left:12px!important;}
+@media(max-width:700px){.screen > .particle-panel#particlePanel{top:auto!important;right:auto!important;bottom:8px!important;left:8px!important;}}
+
+
+/* Keep the pause/menu control at the top-right during runs. */
+.bottom{position:fixed!important;top:12px!important;right:12px!important;bottom:auto!important;left:auto!important;z-index:120!important;margin:0!important;padding:0!important;}
+.bottom>div{justify-content:flex-end!important;}
+@media(max-width:700px){.bottom{top:8px!important;right:8px!important;}}

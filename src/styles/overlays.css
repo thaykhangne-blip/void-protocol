@@ -1,0 +1,220 @@
+/* Perk Codex scroll fix: dedicated modal class plus a single, dependable scroll region. */
+.screen>.overlay:has(#modal.codex-modal) {
+  align-items:flex-start!important;
+  justify-content:center!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+}
+#modal.codex-modal {
+  display:flex!important;
+  flex-direction:column!important;
+  flex:0 0 auto!important;
+  width:min(1100px,100%)!important;
+  max-height:calc(100dvh - 76px)!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+#modal.codex-modal .codex-sections {
+  flex:1 1 auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  scrollbar-width:thin;
+  scrollbar-color:#354563 #0a1020;
+}
+#modal.codex-modal .codex-list {
+  max-height:none!important;
+  overflow:visible!important;
+}
+#modal.codex-modal .menu-actions {
+  flex:0 0 auto!important;
+}
+/* World/core selection use the same global back button helper. Give that exact control glass. */
+#modal .global-back-button,
+#modal.world-hologram-modal .global-back-button,
+#modal.core-hologram-modal .global-back-button,
+#modal:has(.world-grid) .global-back-button,
+#modal:has(.core-hologram-modal) .global-back-button,
+button.global-back-button {
+  background-color:rgba(13,27,48,.38)!important;
+  background-image:linear-gradient(135deg,rgba(255,255,255,.2) 0%,rgba(146,195,255,.06) 45%,rgba(183,145,255,.1) 100%)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(180%)!important;
+  backdrop-filter:blur(18px) saturate(180%)!important;
+  border:1px solid rgba(147,218,255,.42)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(160,201,255,.1),0 6px 20px rgba(0,0,0,.22)!important;
+}
+#modal .global-back-button:hover,
+button.global-back-button:hover {
+  background-color:rgba(24,46,72,.52)!important;
+  background-image:linear-gradient(135deg,rgba(255,255,255,.26),rgba(146,195,255,.09) 45%,rgba(183,145,255,.14))!important;
+  border-color:rgba(153,237,255,.8)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 18px rgba(114,246,255,.13)!important;
+}
+@media(max-width:760px) {
+  #modal.codex-modal {max-height:calc(100dvh - 36px)!important}
+}
+
+
+/* Back-button glass fix: global back buttons are moved to document.body by markGlobalBackButtons(). */
+button.global-back-button {
+  background-color:rgba(13,27,48,.38)!important;
+  background-image:linear-gradient(135deg,rgba(255,255,255,.2) 0%,rgba(146,195,255,.06) 45%,rgba(183,145,255,.1) 100%)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(180%)!important;
+  backdrop-filter:blur(18px) saturate(180%)!important;
+  border:1px solid rgba(147,218,255,.52)!important;
+  border-left:1px solid rgba(147,218,255,.52)!important;
+  border-radius:0 10px 10px 0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(160,201,255,.1),0 6px 20px rgba(0,0,0,.22)!important;
+  isolation:isolate;
+}
+button.global-back-button:hover {
+  background-color:rgba(24,46,72,.52)!important;
+  background-image:linear-gradient(135deg,rgba(255,255,255,.26),rgba(146,195,255,.09) 45%,rgba(183,145,255,.14))!important;
+  border-color:rgba(153,237,255,.8)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 18px rgba(114,246,255,.13)!important;
+}
+
+
+/* Core selection: six compact stat readouts arranged in two rows. */
+#modal.core-hologram-modal .core-holo-readouts {
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:7px!important;
+}
+#modal.core-hologram-modal .core-holo-readouts>div {
+  min-width:0;
+  padding:9px 10px!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(125,171,231,.035) 52%,rgba(181,145,255,.055))!important;
+  border-color:rgba(145,194,239,.24)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(155%);
+  backdrop-filter:blur(12px) saturate(155%);
+}
+#modal.core-hologram-modal .core-holo-readouts small {
+  font-size:8px!important;
+  margin-bottom:5px!important;
+}
+#modal.core-hologram-modal .core-holo-readouts b {
+  font-size:12px!important;
+  overflow-wrap:anywhere;
+}
+#modal.core-hologram-modal .core-holo-details {display:none!important}
+@media(max-width:760px) {
+  #modal.core-hologram-modal .core-holo-readouts {grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+  #modal.core-hologram-modal .core-holo-readouts>div {padding:7px 5px!important}
+  #modal.core-hologram-modal .core-holo-readouts b {font-size:11px!important}
+}
+
+
+/* Edge controls align to the viewport, not the scaled game wrapper. */
+button.global-back-button { transition: opacity .18s ease; }
+#combatStatsToggle {
+ position:fixed!important;
+ right:0!important;
+ left:auto!important;
+ top:50%!important;
+ transform:translateY(-50%)!important;
+ z-index:10040!important;
+}
+@media (max-width:700px) {
+ #combatStatsToggle { right:0!important; }
+}
+
+/* The legacy toast notification system is disabled globally. */
+.toast { display:none!important; }
+
+
+/* Mystery delivery box reward reveal */
+.void-delivery-modal{width:min(540px,100%);padding:clamp(18px,4vw,30px);border:1px solid #3d5579;background:radial-gradient(ellipse at 50% 36%,#172743 0,#0b1222 65%);box-shadow:0 0 36px #72f6ff22,0 18px 60px #000b;overflow:hidden}
+.void-delivery-modal h2{letter-spacing:2.5px;font-size:clamp(20px,4vw,29px)}
+.void-delivery-stage{height:210px;position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;border:1px solid #263b5c;border-radius:8px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--delivery-accent) 12%,transparent),transparent 62%);transition:background .45s,border-color .45s}
+.void-delivery-stage:before{content:"";position:absolute;width:112px;height:112px;border:1px solid color-mix(in srgb,var(--delivery-accent) 65%,transparent);border-radius:50%;opacity:0;transform:scale(.25);pointer-events:none}
+.void-delivery-stage.is-opening:before{animation:voidDeliveryShockwave .85s cubic-bezier(.12,.7,.25,1) both}
+.void-delivery-stage:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--delivery-accent) 18%,transparent) 48%,transparent 52%);opacity:0;pointer-events:none}
+.void-delivery-stage.is-opening:after{animation:voidDeliveryScan .75s ease-out both}
+.void-delivery-scan{position:absolute;inset:0;opacity:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 17px,color-mix(in srgb,var(--delivery-accent) 13%,transparent) 18px 19px);mask-image:linear-gradient(transparent,#000,transparent)}
+.void-delivery-stage.is-sealed .void-delivery-scan{opacity:.28;animation:voidDeliveryScanLine 4s linear infinite}
+.void-delivery-rune-ring{position:absolute;width:190px;height:190px;display:grid;place-items:center;border:1px dashed color-mix(in srgb,var(--delivery-accent) 38%,transparent);border-radius:50%;font-size:11px;letter-spacing:7px;color:var(--delivery-accent);opacity:.25;animation:voidDeliveryOrbit 18s linear infinite;pointer-events:none}
+.void-delivery-stage.is-opening{background:radial-gradient(ellipse at center,color-mix(in srgb,var(--delivery-accent) 32%,transparent),transparent 68%);border-color:color-mix(in srgb,var(--delivery-accent) 70%,#263b5c)}
+.void-delivery-orbit{position:absolute;width:170px;height:170px;border:1px solid color-mix(in srgb,var(--delivery-accent) 55%,transparent);border-radius:50%;transform:rotateX(67deg);animation:voidDeliveryOrbit 7s linear infinite}
+.void-delivery-orbit.orbit-two{width:130px;height:130px;transform:rotateY(67deg);animation-duration:5s;animation-direction:reverse;opacity:.55}
+.void-delivery-box{position:relative;width:108px;height:90px;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--delivery-accent) 40%,transparent));transition:transform .45s cubic-bezier(.2,.85,.25,1);z-index:1}
+.delivery-box-base{position:absolute;left:7px;right:7px;bottom:0;height:58px;border:2px solid var(--delivery-accent);background:linear-gradient(135deg,#243651,#111a2d 65%);clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%);box-shadow:inset 0 0 20px color-mix(in srgb,var(--delivery-accent) 16%,transparent)}
+.delivery-box-lid{position:absolute;z-index:2;left:0;right:0;top:16px;height:20px;border:2px solid var(--delivery-accent);background:linear-gradient(135deg,#3a4d68,#17243a);transform-origin:8% 100%;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.delivery-box-mark{position:absolute;z-index:3;top:37px;left:0;right:0;text-align:center;color:var(--delivery-accent);font-size:32px;font-weight:800;text-shadow:0 0 12px var(--delivery-accent)}
+.delivery-box-glow{position:absolute;inset:0;border-radius:50%;background:var(--delivery-accent);filter:blur(24px);opacity:.12;transform:scale(.6);transition:opacity .5s,transform .5s}
+.void-delivery-stage.is-sealed{cursor:pointer}
+.void-delivery-stage.is-sealed .void-delivery-box{animation:voidDeliveryHover 2.2s ease-in-out infinite}
+.void-delivery-stage.is-opening .delivery-box-lid{transform:translate(-17px,-38px) rotate(-42deg)}
+.void-delivery-stage.is-opening .delivery-box-glow,.void-delivery-stage.is-collected .delivery-box-glow{opacity:.72;transform:scale(1.65)}
+.void-delivery-stage.is-opening .void-delivery-box{transform:translateY(-10px) scale(1.12);animation:voidDeliveryReveal .7s cubic-bezier(.15,.8,.25,1) both}
+.void-delivery-stage.is-opening .void-delivery-orbit{animation-duration:1.8s;opacity:.9}
+.void-delivery-stage.is-opening .orbit-two{animation-duration:1.25s}
+.void-delivery-stage.is-opening .void-delivery-rune-ring{opacity:.7;animation-duration:2.2s}
+.void-delivery-stage.is-collected .void-delivery-box{transform:translateY(20px) scale(.72);opacity:.3}
+.void-delivery-stage.is-collected .void-delivery-rune-ring{opacity:0;transition:opacity .3s}
+.void-delivery-sparks{position:absolute;inset:0;display:grid;place-items:center;color:var(--delivery-accent);font-size:24px;letter-spacing:14px;text-shadow:0 0 14px var(--delivery-accent);animation:voidDeliverySpark 1s ease-in-out infinite alternate;pointer-events:none}
+.void-delivery-hint{font-size:10px!important;letter-spacing:2px;color:#c7d7f0!important}
+.void-delivery-reward{display:flex;align-items:center;gap:14px;text-align:left;padding:14px;margin-top:14px;border:1px solid color-mix(in srgb,var(--delivery-accent) 55%,#263b5c);border-radius:6px;background:color-mix(in srgb,var(--delivery-accent) 8%,#0c1425);animation:voidDeliveryRewardIn .35s ease-out both}
+.void-delivery-glyph{flex:0 0 48px;height:48px;display:grid;place-items:center;font-size:34px;border:1px solid currentColor;border-radius:6px;background:#090f1d}
+.void-delivery-reward b,.void-delivery-reward small{display:block}
+.void-delivery-reward b{color:#fff;font-size:13px;letter-spacing:.7px}
+.void-delivery-reward small{color:#aebdd8;font-size:10px;line-height:1.6;margin-top:5px}
+.void-delivery-actions{display:flex;justify-content:center;margin-top:16px}
+.void-delivery-primary{min-width:190px;border-color:var(--delivery-accent,#72f6ff)!important;box-shadow:0 0 18px color-mix(in srgb,var(--delivery-accent,#72f6ff) 18%,transparent)}
+@keyframes voidDeliveryOrbit{to{transform:rotateX(67deg) rotateZ(360deg)}}
+@keyframes voidDeliveryHover{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes voidDeliverySpark{from{opacity:.45;transform:scale(.9)}to{opacity:1;transform:scale(1.1)}}
+@keyframes voidDeliveryShockwave{0%{opacity:.9;transform:scale(.25)}75%{opacity:.45}100%{opacity:0;transform:scale(2.5)}}
+@keyframes voidDeliveryScan{0%{opacity:0;transform:translateY(-35%)}25%{opacity:.8}100%{opacity:0;transform:translateY(35%)}}
+@keyframes voidDeliveryScanLine{0%{transform:translateY(-35%)}100%{transform:translateY(35%)}}
+@keyframes voidDeliveryReveal{0%{filter:brightness(1);transform:translateY(0) scale(.94)}35%{filter:brightness(1.8);transform:translateY(-15px) scale(1.17)}70%{filter:brightness(1.25);transform:translateY(-7px) scale(1.09)}100%{filter:brightness(1);transform:translateY(-10px) scale(1.12)}}
+@keyframes voidDeliveryRewardIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){.void-delivery-stage{height:175px}.void-delivery-modal{padding:16px}.void-delivery-reward{padding:10px;gap:10px}.void-delivery-glyph{flex-basis:40px;height:40px;font-size:28px}}
+@media(prefers-reduced-motion:reduce){.void-delivery-orbit,.void-delivery-stage.is-sealed .void-delivery-box,.void-delivery-sparks,.void-delivery-reward{animation:none}.delivery-box-lid,.void-delivery-box,.delivery-box-glow{transition:none}}
+
+/* Void Weapon armory and core equipment slot */
+.void-weapon-equipment{position:relative;z-index:4;width:min(640px,100%);margin:10px auto 0}
+.void-weapon-slot{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:11px 14px;border:1px solid rgba(125,190,235,.32);border-radius:7px;background:linear-gradient(110deg,rgba(16,30,52,.96),rgba(20,24,44,.92));color:#eaf4ff;cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
+.void-weapon-slot:hover{border-color:rgba(114,246,255,.75);background:linear-gradient(110deg,rgba(22,43,69,.98),rgba(29,29,57,.96));transform:translateY(-1px)}
+.void-weapon-slot.is-equipped{border-color:color-mix(in srgb,var(--weapon-accent) 65%,#30415d);box-shadow:inset 0 0 24px color-mix(in srgb,var(--weapon-accent) 8%,transparent)}
+.void-weapon-slot-glyph{display:grid;place-items:center;flex:0 0 38px;height:38px;border:1px solid currentColor;border-radius:5px;color:var(--weapon-accent,#72f6ff);font-size:25px;background:#080f1c}
+.void-weapon-slot-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.void-weapon-slot-copy small,.void-weapon-current small{font-size:8px;letter-spacing:1.5px;color:#8fa9c9}
+.void-weapon-slot-copy b{font-size:11px;letter-spacing:.7px;overflow-wrap:anywhere}
+.void-weapon-slot-copy em,.void-weapon-current em{font-style:normal;font-size:9px;color:#a9c2dc}
+.void-weapon-slot-action{font-size:9px;letter-spacing:1px;color:#a7dfff;white-space:nowrap}
+#modal.void-weapon-inventory-modal, .screen>.overlay #modal.void-weapon-inventory-modal{box-sizing:border-box;width:min(720px,100%);max-height:calc(100dvh - 36px)!important;overflow-x:hidden!important;overflow-y:auto!important;padding:clamp(18px,3vw,28px);background:radial-gradient(ellipse at 50% 0,#182b48,#0a1120 65%);border:1px solid #385271}
+.void-weapon-inventory-modal h2{font-size:clamp(20px,4vw,28px);letter-spacing:1.8px}
+.void-weapon-inventory-modal .deck-scroll>p{font-size:11px;line-height:1.7;color:#9fb4d0}
+.void-weapon-current{display:flex;align-items:center;gap:12px;padding:12px;margin:15px 0;border:1px solid #344b68;background:#0b1525;border-radius:6px}
+.void-weapon-current-glyph{display:grid;place-items:center;flex:0 0 42px;height:42px;font-size:28px;color:#9bb6d5;border:1px solid currentColor;border-radius:5px}
+.void-weapon-current>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.void-weapon-current b{font-size:12px;color:#f1f7ff}
+.void-weapon-current em{font-size:8px;letter-spacing:.4px}
+.void-weapon-inventory-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.void-weapon-card{min-width:0;padding:13px;border:1px solid color-mix(in srgb,var(--weapon-accent) 28%,#273952);border-radius:6px;background:linear-gradient(145deg,color-mix(in srgb,var(--weapon-accent) 6%,#101a2b),#0b1220 65%)}
+.void-weapon-card.is-equipped{border-color:color-mix(in srgb,var(--weapon-accent) 75%,#52657c);box-shadow:inset 0 0 18px color-mix(in srgb,var(--weapon-accent) 8%,transparent)}
+.void-weapon-card-head{display:flex;align-items:center;gap:9px;min-width:0}
+.void-weapon-card-glyph{display:grid;place-items:center;flex:0 0 34px;height:34px;color:var(--weapon-accent);font-size:23px;border:1px solid color-mix(in srgb,var(--weapon-accent) 55%,#26364c);border-radius:4px}
+.void-weapon-card-head>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.void-weapon-card-head b{font-size:10px;line-height:1.4;color:#f2f6ff;overflow-wrap:anywhere}
+.void-weapon-card-head small,.void-weapon-card-status{font-size:8px;letter-spacing:.5px;color:#9db1cc}
+.void-weapon-card-status{white-space:nowrap}
+.void-weapon-card-desc{min-height:30px;margin:10px 0!important;font-size:10px!important;line-height:1.5!important}
+.void-weapon-stats{display:flex;justify-content:space-between;gap:5px;padding:8px 0;border-top:1px solid #25364d;border-bottom:1px solid #25364d}
+.void-weapon-stats span{font-size:8px;color:#91a9c7}
+.void-weapon-stats b{color:#e9f7ff;font-size:10px}
+.void-weapon-passive{margin:10px 0;min-height:88px}
+.void-weapon-passive small{font-size:9px;line-height:1.5;font-weight:800;letter-spacing:.3px;color:var(--weapon-accent)}
+.void-weapon-passive p{font-size:9px;line-height:1.6;color:#a8bad2;margin:5px 0!important}
+.void-weapon-equip-button{width:100%;font-size:9px!important;padding:9px 7px!important}
+.void-weapon-equip-button:disabled{opacity:.55;cursor:default}
+.void-weapon-empty{grid-column:1/-1;text-align:center;padding:32px 15px;border:1px dashed #344a66;border-radius:6px;color:#a9bfd9}
+.void-weapon-empty>span{font-size:30px;color:#83dfff}
+.void-weapon-empty b{display:block;font-size:11px;letter-spacing:1.4px;margin:10px 0}
+.void-weapon-empty p{font-size:10px;line-height:1.6;max-width:340px;margin:0 auto;color:#8da5c2}
+@media(max-width:580px){.void-weapon-inventory-list{grid-template-columns:1fr}.void-weapon-passive{min-height:0}.void-weapon-card-desc{min-height:0}.void-weapon-slot{gap:8px;padding:9px}.void-weapon-slot-action{font-size:8px}.void-weapon-current{flex-wrap:wrap}.void-weapon-current .btn{margin-left:auto}}

@@ -1,6 +1,6 @@
+import {runtimeSource} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {dashForms} from '../src/systems/dashForms.js';
 import {cores} from '../src/data/cores.js';
@@ -9,14 +9,14 @@ import * as rules from '../src/systems/perkRules.js';
 import {createIconSet} from '../src/ui/icons.js';
 
 function fragment(path,start,end){
- const source=readFileSync(new URL('../src/'+path+'.js',import.meta.url),'utf8');
+ const source=runtimeSource(path);
  const i=source.indexOf('function '+start+'('),j=source.indexOf('function '+end+'(',i+1);
  assert.ok(i>=0&&j>i);
  return source.slice(i,j);
 }
-const offers=fragment('systems/coreRelics','equippedExclusives','dashEffect')+
- fragment('systems/progression','perkRank','showLevelUp')+
- fragment('ui/menus','buildCount','marketRank')+fragment('ui/menus','roomPerks','chooseUpgrade');
+const offers=fragment('coreRelics','equippedExclusives','dashEffect')+
+ fragment('progression','perkRank','showLevelUp')+
+ fragment('menus','buildCount','marketRank')+fragment('menus','roomPerks','chooseUpgrade');
 function arena(core){
  const env={...perks,...rules,core,build:[],survival:null,ultLevel:0,updateUI(){},restoreHull(){},
   player:{critChance:.1,armor:0,critDamage:1.8,fireRate:1,maxHp:90,hp:70,speed:190,damage:10},
@@ -169,8 +169,8 @@ test('a pilot sprinting away cannot outrun an attracted orb or pull one from out
 
 test('Black Sun pauses energy gains without consuming an existing refund',()=>{
  const env={core:{id:'nova'},skillFx:[{type:'aetherBlackSun',life:1}],energy:16,notify(){},updateUI(){}};
- runInNewContext(fragment('systems/combat','blackSunActive','applyLumineBuildup')+
-  fragment('systems/progression','addEnergy','addShards'),env);
+ runInNewContext(fragment('combat','blackSunActive','applyLumineBuildup')+
+  fragment('progression','addEnergy','addShards'),env);
  assert.equal(env.addEnergy(20),0);
  assert.equal(env.energy,16);
  env.skillFx[0].life=0;
@@ -192,7 +192,7 @@ test('Flash has one Thunder God rank and Static Overload rewards hits',()=>{
 test('early Ember burn perks survive Cinderheart and a milestone cannot rerun',()=>{
  const a=arena(cores.find(c=>c.id==='ember'));
  Object.assign(a,{burst(){},sfx(){},notify(){},updateUI(){}});
- runInNewContext(fragment('systems/progression','applyCoreEvolution','showCoreEvolution'),a);
+ runInNewContext(fragment('progression','applyCoreEvolution','showCoreEvolution'),a);
  rules.grantPerk(a.build,a.levelPerks().find(o=>o.title==='EMBER: PYRE CASCADE'));
  a.applyCoreEvolution(5);
  assert.equal(a.player.burnMult,1.15*1.3);
@@ -252,7 +252,7 @@ test('legacy build labels restore ranks once and exchanges remove the correspond
 test('Codex jump links and sections match the selection roster and point to unique groups',()=>{
  const modal={querySelectorAll:()=>[],classList:{remove(){}}};
  const env={...perks,dashForms,perkOwner:rules.perkOwner,cores,$:()=>modal,perkIcon:()=>'',addUnifiedCodexTabs(){},state:null};
- runInNewContext(fragment('ui/menus','showPerkCodex','showWorldSelect'),env);
+ runInNewContext(fragment('menus','showPerkCodex','showWorldSelect'),env);
  env.showPerkCodex();
  const links=[...modal.innerHTML.matchAll(/data-codex-jump="([^"]+)">([^<]+)/g)];
  assert.deepEqual(links.map(m=>[m[1],m[2]]),cores.map(c=>[c.id,c.name.replace(/ CORE$/,'')]));

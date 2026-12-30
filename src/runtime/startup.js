@@ -1,0 +1,10 @@
+const dismissTooltips=setupTooltipHandlers();
+setupInputHandlers();
+setupCombatHudHandlers();
+hud.ultimateHud.onclick=()=>{sfx('ui');castUltimate();};
+hud.skillHud.onclick=()=>{sfx('ui');useCoreSkill();};
+hud.dashHud.onclick=performDash;
+hud.pauseBtn.onclick=()=>{sfx('ui');pauseGame();};
+showMainMenu();
+requestAnimationFrame(frame);
+window.__voidLoaderReady?.();

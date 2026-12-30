@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMovement, movementKey, flyToPortal } from '../src/systems/controls.js';
 import { fireNovaAutoAttack, nextAetherBeam, inAetherBeam } from '../src/abilities/autoAttacks/nova.js';
-import { createDrill, drills } from '../src/systems/training.js';
+import { createDrill, drills } from '../src/modes/training.js';
 
 test('WASD moves at constant speed, cancels opposing keys and stops on release',()=>{
  const input=createMovement();

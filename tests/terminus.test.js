@@ -1,12 +1,12 @@
+import {runtimeSource} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {restoreCampaign,worlds,terminus} from '../src/data/worlds.js';
 import {campaignInterludes,campaignConvergenceScene,worldOutroScenes,corporateMemos,withEvidence} from '../src/data/story.js';
-import {positionHollowSun,advanceHollowSun} from '../src/systems/hollowSun.js';
-import {drawJets,drawHollowSun} from '../src/systems/hollowSunArt.js';
-import {campaignTitan} from '../src/systems/titans.js';
+import {positionHollowSun,advanceHollowSun} from '../src/modes/hollowSun.js';
+import {drawJets,drawHollowSun} from '../src/render/world/hollowSunArt.js';
+import {campaignTitan} from '../src/modes/titans.js';
 
 test('legacy clear opens Pale Terminus and keeps Hard mode without granting a new clear',()=>{
  const old=restoreCampaign({bestRooms:[20,20,20,20],unlockedWorlds:4,lastWorld:3,hardModeByWorld:{3:true}});
@@ -23,8 +23,8 @@ test('legacy clear opens Pale Terminus and keeps Hard mode without granting a ne
 });
 
 test('the reunion leads to Pale Terminus and only its clear plays the new ending',()=>{
- const src=name=>readFileSync(new URL('../src/'+name+'.js',import.meta.url),'utf8');
- const campaign=src('systems/campaign'),menus=src('ui/menus');
+ const src=runtimeSource;
+ const campaign=src('campaign'),menus=src('menus');
  const saveData=restoreCampaign({bestRooms:[20,20,20,0],storyProgress:{recoveredFiles:[]}});
  const calls=[],results=[];
  const env={worlds,worldOutroScenes,corporateMemos,withEvidence,campaignInterludes,campaignConvergenceScene,

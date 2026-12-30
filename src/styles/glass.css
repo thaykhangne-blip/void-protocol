@@ -1,0 +1,289 @@
+/* Liquid-glass controls: apply the glass treatment to menu buttons/cards themselves, not a second modal surface. */
+#modal:has(.world-grid){
+  max-height:calc(100% - 12px);
+  overflow-y:auto;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+}
+#modal:has(.world-grid)::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* Keep the existing menu backdrop and modal layout untouched. Give interactive surfaces the glass effect. */
+#modal .world-card,
+#modal .choice,
+#modal .btn,
+#modal .setting-row button,
+#modal .collapse-btn,
+#modal .codex-jump-links button,
+#modal .tutorial-tip button,
+#modal .core-holo-mini-icon{
+  position:relative;
+  isolation:auto;
+  overflow:visible;
+  border:1px solid rgba(191,222,255,.3);
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.19) 0%,rgba(190,224,255,.075) 22%,rgba(109,151,212,.035) 55%,rgba(205,180,255,.09) 100%),
+    rgba(13,25,46,.42);
+  -webkit-backdrop-filter:blur(16px) saturate(165%);
+  backdrop-filter:blur(16px) saturate(165%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(177,207,255,.08),0 5px 18px rgba(0,0,0,.18);
+  transition:transform .16s ease,border-color .16s ease,background-color .16s ease,box-shadow .16s ease;
+}
+#modal .world-card:before,
+#modal .choice:before,
+#modal .btn:before,
+#modal .setting-row button:before,
+#modal .collapse-btn:before,
+#modal .codex-jump-links button:before,
+#modal .tutorial-tip button:before,
+#modal .core-holo-mini-icon:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:linear-gradient(118deg,rgba(255,255,255,.14),transparent 28%,transparent 68%,rgba(132,174,255,.09));
+}
+#modal .world-card:hover:not(:disabled),
+#modal .choice:hover:not(:disabled),
+#modal .btn:hover:not(:disabled),
+#modal .setting-row button:hover:not(:disabled),
+#modal .collapse-btn:hover,
+#modal .codex-jump-links button:hover,
+#modal .tutorial-tip button:hover,
+#modal .core-holo-mini-icon:hover{
+  border-color:rgba(190,237,255,.68);
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.23),rgba(145,190,241,.1) 42%,rgba(191,157,255,.13)),
+    rgba(31,53,83,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.27),inset 0 -1px 0 rgba(181,211,255,.1),0 8px 24px rgba(0,0,0,.23),0 0 18px rgba(117,190,255,.1);
+  transform:translateY(-2px);
+}
+#modal .world-card:active:not(:disabled),
+#modal .choice:active:not(:disabled),
+#modal .btn:active:not(:disabled){
+  transform:translateY(0) scale(.985);
+}
+#modal .world-card:focus-visible,
+#modal .choice:focus-visible,
+#modal .btn:focus-visible,
+#modal .setting-row button:focus-visible{
+  outline:2px solid rgba(135,235,255,.82);
+  outline-offset:2px;
+}
+#modal .world-card:disabled,
+#modal .choice:disabled{
+  opacity:.45;
+  filter:saturate(.65);
+  box-shadow:none;
+}
+@media(prefers-reduced-transparency:reduce){
+  #modal .world-card,#modal .choice,#modal .btn,#modal .setting-row button,#modal .collapse-btn,#modal .codex-jump-links button,#modal .tutorial-tip button,#modal .core-holo-mini-icon{
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+    background:rgba(15,27,48,.94);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #modal .world-card,#modal .choice,#modal .btn,#modal .setting-row button,#modal .collapse-btn,#modal .codex-jump-links button,#modal .tutorial-tip button,#modal .core-holo-mini-icon{transition:none}
+}
+
+
+
+/* Liquid-glass correction: style existing surfaces only. Do not create or restyle a container behind menu elements. */
+/* Existing interactive controls and existing cards only. */
+#modal .world-card,
+#modal .choice,
+#modal .btn,
+#modal .setting-row button,
+#modal .collapse-btn,
+#modal .codex-jump-links button,
+#modal .tutorial-tip button,
+#modal .core-holo-mini-icon,
+#modal .core-info-button,
+#modal .core-selection-back,
+.overlay button,
+.overlay .btn,
+.hud-button,
+.pause-button,
+.menu-button,
+.back-button,
+button.pause-btn,
+button.menu-btn,
+button.back-btn,
+#pauseBtn,
+#menuBtn,
+#backBtn,
+#pauseButton,
+#menuButton,
+#backButton {
+  -webkit-backdrop-filter:blur(16px) saturate(170%);
+  backdrop-filter:blur(16px) saturate(170%);
+  border-color:rgba(190,222,255,.32);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(177,207,255,.07),0 5px 18px rgba(0,0,0,.2);
+}
+#modal .world-card,
+#modal .choice,
+#modal .btn,
+#modal .setting-row button,
+#modal .collapse-btn,
+#modal .codex-jump-links button,
+#modal .tutorial-tip button,
+#modal .core-holo-mini-icon,
+#modal .core-info-button,
+#modal .core-selection-back,
+.overlay button,
+.overlay .btn,
+.hud-button,
+.pause-button,
+.menu-button,
+.back-button,
+button.pause-btn,
+button.menu-btn,
+button.back-btn,
+#pauseBtn,
+#menuBtn,
+#backBtn,
+#pauseButton,
+#menuButton,
+#backButton {
+  background-image:linear-gradient(135deg,rgba(255,255,255,.17),rgba(142,183,255,.045) 48%,rgba(205,180,255,.085));
+}
+#modal .world-card:hover:not(:disabled),
+#modal .choice:hover:not(:disabled),
+#modal .btn:hover:not(:disabled),
+#modal .setting-row button:hover:not(:disabled),
+#modal .collapse-btn:hover,
+#modal .codex-jump-links button:hover,
+#modal .tutorial-tip button:hover,
+#modal .core-holo-mini-icon:hover,
+.overlay button:hover,
+.overlay .btn:hover,
+.hud-button:hover,
+.pause-button:hover,
+.menu-button:hover,
+.back-button:hover,
+button.pause-btn:hover,
+button.menu-btn:hover,
+button.back-btn:hover,
+#pauseBtn:hover,
+#menuBtn:hover,
+#backBtn:hover,
+#pauseButton:hover,
+#menuButton:hover,
+#backButton:hover {
+  border-color:rgba(202,240,255,.72);
+  filter:brightness(1.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 24px rgba(0,0,0,.22),0 0 16px rgba(114,220,255,.1);
+}
+/* Glass only on existing in-game HUD pieces; no new backing panel or container background. */
+.shard-hud,
+.status-chip {
+  -webkit-backdrop-filter:blur(16px) saturate(170%);
+  backdrop-filter:blur(16px) saturate(170%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 -1px 0 rgba(171,203,255,.06),0 6px 18px rgba(0,0,0,.2);
+}
+.shard-hud,
+.status-chip {
+  background-image:linear-gradient(135deg,rgba(255,255,255,.13),rgba(142,183,255,.035) 48%,rgba(201,172,255,.065));
+  border-color:rgba(185,215,255,.28);
+}
+@media(prefers-reduced-transparency:reduce){
+  #modal .world-card,#modal .choice,#modal .btn,#modal .setting-row button,#modal .collapse-btn,
+  #modal .codex-jump-links button,#modal .tutorial-tip button,#modal .core-holo-mini-icon,
+  #modal .core-info-button,#modal .core-selection-back,.overlay button,.overlay .btn,
+  .hud-button,.pause-button,.menu-button,.back-button,.shard-hud,.status-chip,
+  .ability-key {
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+}
+
+
+/* Global glass and scroll reliability pass: existing surfaces only, never add a backing panel. */
+/* Upgrade Matrix cards and the existing currency banner were still opaque. */
+#modal .currency-banner,
+#modal .core-upgrade-card,
+#modal .core-upgrade-card .btn,
+#modal.settings-modal .setting-row,
+#modal.settings-modal .setting-row button,
+#modal.settings-modal input,
+#modal.settings-modal select,
+#modal.settings-modal textarea,
+#modal.codex-modal .codex-sections,
+#modal.codex-modal .codex-section,
+#modal.codex-modal .codex-entry,
+#modal.codex-modal .codex-feature-key,
+#modal .core-detail-block,
+#modal .core-detail-scroll,
+#modal .upgrade,
+#modal .panel,
+#modal .setting-row {
+  background-color:rgba(13,24,43,.48)!important;
+  background-image:linear-gradient(135deg,rgba(255,255,255,.15),rgba(150,190,245,.045) 44%,rgba(198,171,255,.07))!important;
+  -webkit-backdrop-filter:blur(16px) saturate(165%)!important;
+  border-color:rgba(183,216,255,.25);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(173,204,255,.06),0 5px 16px rgba(0,0,0,.14);
+}
+/* Preserve distinct card accents while adding translucent highlights. */
+#modal .core-upgrade-card,
+#modal .codex-section,
+#modal .codex-entry,
+#modal .core-detail-block {
+  background-image:linear-gradient(135deg,rgba(255,255,255,.12),rgba(146,183,239,.035) 48%,rgba(194,167,255,.055))!important;
+}
+#modal .currency-banner {
+  border-color:rgba(255,220,130,.34)!important;
+}
+/* Reliable wheel/touch scrolling across screens: the overlay is the outer scroll area,
+   and each long content region can scroll without being trapped by a fixed-height flex parent. */
+.screen>.overlay {
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+}
+.screen>.overlay #modal {
+  flex:0 0 auto!important;
+  min-height:0;
+  max-height:none!important;
+  overflow:visible!important;
+}
+#modal.settings-modal,
+#modal.codex-modal,
+#modal.manual-modal,
+#modal.story-archive-modal,
+#modal.credits-modal,
+#modal.build-modal {
+  box-sizing:border-box;
+  min-height:0;
+  max-height:calc(100dvh - 150px)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+}
+#modal.settings-modal .setting-row {
+  flex-shrink:0;
+}
+#modal.codex-modal .codex-sections,
+#modal.codex-modal .codex-list,
+#modal.codex-modal .core-upgrade-grid {
+  min-height:0;
+  max-height:none!important;
+  overflow:visible!important;
+}
+#modal.codex-modal .codex-sections {
+  display:flex;
+  flex-direction:column;
+}
+#modal .core-upgrade-grid {
+  max-height:none!important;
+  overflow:visible!important;
+}
+@media(max-width:760px) {
+  .screen>.overlay {padding:12px 10px 24px!important}
+  #modal.settings-modal,#modal.codex-modal,#modal.manual-modal,#modal.story-archive-modal,#modal.credits-modal,#modal.build-modal {
+    max-height:calc(100dvh - 100px)!important;
+  }
+}

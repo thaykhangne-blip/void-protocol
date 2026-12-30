@@ -1,0 +1,54 @@
+/* v189: fluid UI motion, kept transform/opacity-only for low-cost compositing */
+:root{--ui-ease:cubic-bezier(.22,.75,.25,1);--ui-fast:180ms;--ui-medium:320ms}
+.btn,.choice,.world-card,.collapse-btn,.codex-jump-links button,.setting-row button,.core-ability-icon,.core-evo-icon,.core-exclusive-icons>span{transition:transform var(--ui-fast) var(--ui-ease),opacity var(--ui-fast) ease,border-color var(--ui-fast) ease,background-color var(--ui-fast) ease,box-shadow var(--ui-fast) ease,color var(--ui-fast) ease}
+.btn:hover:not(:disabled),.collapse-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 16px #0004}
+.choice:hover:not(:disabled),.world-card:hover:not(:disabled){transform:translateY(-3px) scale(1.012);box-shadow:0 8px 22px #0005}
+.btn:active:not(:disabled),.choice:active:not(:disabled),.world-card:active:not(:disabled){transform:translateY(0) scale(.985)}
+.btn:focus-visible,.choice:focus-visible,.world-card:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.panel{transition:border-color 220ms ease,box-shadow 220ms ease}
+.overlay:not(.hidden){animation:uiOverlayIn 260ms ease both;backdrop-filter:blur(2px)}
+.overlay.closing{animation:uiOverlayOut 220ms ease both;pointer-events:none}.overlay.closing>.modal{animation:uiModalOut 220ms var(--ui-ease) both}.overlay.closing .choices>.choice,.overlay.closing .world-grid>.world-card{animation:uiCardOut 160ms ease both}@keyframes uiOverlayOut{to{opacity:0;backdrop-filter:blur(0)}}@keyframes uiModalOut{to{opacity:0;transform:translateY(12px) scale(.97)}}@keyframes uiCardOut{to{opacity:0;transform:translateY(6px) scale(.985)}}
+.overlay:not(.hidden)>.modal{animation:uiModalIn 360ms var(--ui-ease) both;transform-origin:50% 55%}
+.overlay:not(.hidden) .choices>.choice,.overlay:not(.hidden) .world-grid>.world-card{animation:uiCardIn 360ms var(--ui-ease) both}
+.overlay:not(.hidden) .choices>.choice:nth-child(2),.overlay:not(.hidden) .world-grid>.world-card:nth-child(2){animation-delay:35ms}
+.overlay:not(.hidden) .choices>.choice:nth-child(3),.overlay:not(.hidden) .world-grid>.world-card:nth-child(3){animation-delay:70ms}
+.overlay:not(.hidden) .choices>.choice:nth-child(4),.overlay:not(.hidden) .world-grid>.world-card:nth-child(4){animation-delay:105ms}
+.core-detail-block,.codex-entry{transition:border-color 200ms ease,background-color 200ms ease,transform 200ms var(--ui-ease)}
+.codex-entry:hover{border-color:#48627f;background:#101b30;transform:translateY(-1px)}
+@keyframes uiOverlayIn{from{opacity:0}to{opacity:1}}
+@keyframes uiModalIn{from{opacity:0;transform:translateY(12px) scale(.985);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes uiCardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}}
+
+/* Small build label in the settings menu. */
+.version-note{margin:14px 0 0;text-align:center;font-size:.68rem;letter-spacing:.12em;color:var(--muted);opacity:.72}
+
+/* Compact version stamp on the main campaign screen. */
+.main-version-note{margin-top:6px;font-size:.62rem;letter-spacing:.14em}
+
+/* Pause/menu control stays hidden on non-run screens; the game loop reveals it for active run states. */
+#pauseBtn{display:none}
+
+
+/* v210: keep hovered/focused core selection cards above adjacent wrappers so the full frame remains visible. */
+.core-choice-wrap{position:relative;z-index:0}
+.core-choice-wrap:hover,.core-choice-wrap:focus-within{z-index:5}
+
+
+/* v211: keep core-selection hover frames above neighboring cards without scaling outside the card's box. */
+.core-choice-wrap{position:relative;z-index:0;isolation:isolate}
+.core-choice-wrap:hover,.core-choice-wrap:focus-within{z-index:20}
+.core-choice-wrap>.choice{position:relative;z-index:0}
+.core-choice-wrap:hover>.choice,.core-choice-wrap:focus-within>.choice{z-index:1;border-color:var(--cyan)!important;box-shadow:inset 0 0 0 1px #72f6ff66,0 0 12px #72f6ff22;transform:none!important}
+
+
+/* v213: center perk titles in level-up and portal evolution cards. */
+
+/* Elemental Core: five-element spectrum preview. */
+.orb-render.elemental{--orb:#ff71cd;--orb2:#fff}.orb-render.elemental .orb-core{width:31px;height:31px;border-radius:3px;transform:rotate(45deg);background:conic-gradient(#ff4358,#52dcff,#ffe66d,#b58cff,#65ed83,#ff4358);box-shadow:0 0 16px #ff71cd,0 0 36px #7584ff99}.orb-render.elemental .orb-wing{width:11px;height:52px;top:18px;left:42px;border-radius:2px;background:linear-gradient(#ff4358,#52dcff,#ffe66d,#b58cff,#65ed83);transform:rotate(26deg);box-shadow:0 0 10px #ff71cd}.orb-render.elemental .orb-wing.wing-right{transform:rotate(-26deg);left:41px;top:20px}.orb-render.elemental .orb-orbit{border-color:#ff71cd!important;box-shadow:0 0 10px #b765ff}.motif-elemental{width:30px;height:30px;background:conic-gradient(#ff4358,#52dcff,#ffe66d,#b58cff,#65ed83,#ff4358);clip-path:polygon(50% 0,95% 28%,82% 82%,50% 100%,18% 82%,5% 28%);color:#ff71cd}.motif-elemental.m2{transform:rotate(45deg) scale(.76);margin-left:-22px}.motif-elemental.m3{transform:rotate(-28deg) scale(.6);margin-left:-22px}
+
+/* Elemental Convergence: visible, pulsing duration chip while E's ten-second empowerment is active. */
+.status-chip.elemental-convergence{border-color:#ff71cd;box-shadow:0 0 12px #ff71cd66,inset 0 0 10px #ff71cd22;animation:elementalBuffPulse .72s ease-in-out infinite alternate}.status-chip.elemental-convergence .status-icon{font-size:16px;text-shadow:0 0 9px #ff71cd,0 0 16px #b58cff}.status-chip.elemental-convergence .status-time{color:#ffe6fb;text-shadow:0 0 7px #ff71cd88}@keyframes elementalBuffPulse{from{filter:brightness(1);box-shadow:0 0 8px #ff71cd44,inset 0 0 5px #ff71cd15}to{filter:brightness(1.4);box-shadow:0 0 16px #ff71cd88,inset 0 0 12px #ff71cd33}}
+
+/* Locked core cards remain visible but cannot be selected until their world is cleared. */
+.core-choice-wrap>.choice.core-locked{opacity:.68;filter:grayscale(.72);border-style:dashed;cursor:not-allowed;background:#0d1422}.core-choice-wrap>.choice.core-locked:hover{transform:none;border-color:#334565;background:#0d1422}.core-choice-wrap>.choice.core-locked .choice-copy small{color:#f1c978}

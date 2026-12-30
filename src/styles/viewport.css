@@ -1,0 +1,139 @@
+/* Global arcade typography: consistent across menus, HUD, modals, and controls */
+:root{--font-ui:'Rajdhani',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+html,body,button,input,select,textarea{font-family:var(--font-ui)!important}
+
+
+/* v291: scale the play area and supporting UI for desktop displays without browser-zoom side effects */
+@media (min-width: 1200px) {
+  body { padding: clamp(18px, 1.5vw, 28px); }
+  .wrap { width: min(1540px, 100%); }
+  main { grid-template-columns: minmax(0, 1fr) clamp(280px, 22vw, 330px); gap: clamp(14px, 1.2vw, 20px); }
+  .screen { width: min(100%, calc((100dvh - 115px) * 1.428571)); }
+  .panel { padding: clamp(14px, 1.05vw, 18px); }
+  .panel h3 { font-size: clamp(10px, .78vw, 13px); }
+  .stat { font-size: clamp(11px, .82vw, 13px); }
+  .controls, .upgrade { font-size: clamp(10px, .78vw, 12px); }
+  .upgrade em, .controls small { font-size: clamp(10px, .72vw, 11px); }
+  .btn, .collapse-btn, .setting-row { font-size: clamp(11px, .82vw, 13px); }
+  .modal { width: min(720px, 100%); }
+  .modal h2 { font-size: clamp(26px, 2.2vw, 36px); }
+  .modal p { font-size: clamp(13px, 1vw, 16px); }
+  .choices, .world-grid { gap: clamp(10px, .9vw, 14px); }
+  .choice, .world-card { padding: clamp(14px, 1.1vw, 18px); }
+  .choice b, .world-card b { font-size: clamp(13px, .95vw, 16px); }
+  .choice small, .world-card small { font-size: clamp(11px, .8vw, 13px); }
+}
+@media (min-width: 1600px) and (min-height: 850px) {
+  .screen { width: min(100%, calc((100dvh - 100px) * 1.428571)); }
+  .shard-hud { font-size: 14px; padding: 9px 12px; }
+}
+@media (max-width: 1199px) {
+  .wrap { width: min(1100px, 100%); }
+}
+
+
+/* v292: keep the in-game UI-size control legible while the rest of the interface is scaled */
+.ui-scale-row input[type=range]{min-width:0;cursor:pointer}
+.ui-scale-row>b{min-width:48px;text-align:right;color:var(--cyan);font-variant-numeric:tabular-nums}
+
+
+/* v293: compensate the fullscreen arena for wrapper zoom so HUD anchors remain visible at every UI scale */
+.screen{width:calc(100vw / var(--ui-scale,1))!important;height:calc(100dvh / var(--ui-scale,1))!important;max-width:none!important;max-height:none!important}
+
+
+
+
+/* v301: restrained void-glitch transitions for boot, pause, and incoming dialogue */
+#voidLoader{isolation:isolate;overflow:hidden}
+#voidLoader:before,#voidLoader:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;z-index:5}
+#voidLoader:before{background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(114,246,255,.11) 6px,transparent 7px);mix-blend-mode:screen}
+#voidLoader:after{background:linear-gradient(90deg,transparent 0 18%,rgba(255,79,180,.14) 18% 18.4%,transparent 18.4% 72%,rgba(114,246,255,.13) 72% 72.5%,transparent 72.5%);mix-blend-mode:screen}
+#voidLoader.is-hiding{animation:voidLoaderGlitchOut .52s steps(1,end) both}
+#voidLoader.is-hiding:before{opacity:1;animation:voidLoaderScanTear .52s steps(1,end) both}
+#voidLoader.is-hiding:after{opacity:1;animation:voidLoaderColorTear .52s steps(1,end) both}
+.void-loader-content{position:relative;z-index:1}
+@keyframes voidLoaderGlitchOut{0%{opacity:1;transform:translateX(0);filter:none;clip-path:inset(0)}12%{transform:translateX(-5px);filter:hue-rotate(80deg) contrast(1.4);clip-path:inset(10% 0 66%)}24%{transform:translateX(7px);clip-path:inset(48% 0 30%)}36%{transform:translateX(-2px);filter:hue-rotate(-65deg);clip-path:inset(75% 0 8%)}52%{opacity:1;transform:translateX(4px);clip-path:inset(0 0 0)}68%{opacity:.78;transform:translateX(-8px) scaleX(1.015);filter:brightness(2.2) saturate(1.8)}100%{opacity:0;transform:translateX(12px) scaleX(1.04);filter:brightness(2.8);clip-path:inset(0 0 0)}}
+@keyframes voidLoaderScanTear{0%,100%{opacity:0}12%,24%,36%,52%,68%{opacity:1}}
+@keyframes voidLoaderColorTear{0%,100%{opacity:0}24%,36%,68%{opacity:1;transform:translateX(0)}30%{transform:translateX(12px)}40%{transform:translateX(-9px)}72%{opacity:.8;transform:translateX(18px)}}
+#overlay:not(.hidden)>.modal{animation:voidModalGlitchIn .38s steps(1,end) both}
+#overlay:not(.hidden).closing>.modal{animation:uiModalOut 220ms var(--ui-ease) both}
+#overlay:not(.hidden):after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,transparent 0 4px,rgba(114,246,255,.07) 5px,transparent 6px);mix-blend-mode:screen;animation:voidOverlayScanIn .38s ease-out both}
+#overlay.closing:after{animation:none;opacity:0}
+@keyframes voidModalGlitchIn{0%{opacity:0;transform:translateX(-9px) skewX(-1.4deg);filter:hue-rotate(85deg) blur(2px);clip-path:inset(0 0 75%)}14%{opacity:1;transform:translateX(7px) skewX(1deg);filter:hue-rotate(-55deg);clip-path:inset(35% 0 38%)}27%{transform:translateX(-3px);clip-path:inset(70% 0 4%)}42%{transform:translateX(2px);filter:hue-rotate(20deg);clip-path:inset(0)}58%{transform:translateX(-1px);filter:none}100%{opacity:1;transform:translateX(0) skewX(0);filter:none;clip-path:inset(0)}}
+@keyframes voidOverlayScanIn{0%{opacity:.7;transform:translateY(-8px)}100%{opacity:0;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#voidLoader.is-hiding,#voidLoader.is-hiding:before,#voidLoader.is-hiding:after,#overlay:not(.hidden)>.modal,#overlay:not(.hidden):after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+
+/* Core selection: show all eight cores in a wider, balanced grid. */
+#modal.core-selection-modal{width:min(1220px,calc(100vw - 40px));}
+#modal.core-selection-modal .choices{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch;}
+#modal.core-selection-modal .core-choice-wrap>.choice{min-height:245px;}
+#modal.core-selection-modal .core-choice-wrap>.choice>.choice-copy>small{line-height:1.55;}
+@media(max-width:980px){#modal.core-selection-modal .choices{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:560px){#modal.core-selection-modal{width:calc(100vw - 20px);}#modal.core-selection-modal .choices{grid-template-columns:minmax(0,1fr);}}
+
+
+/* Final override: core selection must use the viewport, not the generic 720px modal width. */
+#modal.core-selection-modal{width:min(1180px,calc(100vw - 48px))!important;max-width:1180px!important;flex:0 1 1180px!important;margin:0 auto!important;}
+#modal.core-selection-modal .choices{width:100%!important;max-width:none!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:18px!important;}
+#modal.core-selection-modal .core-choice-wrap>.choice,#modal.core-selection-modal .choices>.choice{min-width:0;padding:26px 22px 20px!important;}
+#modal.core-selection-modal .choice-copy{min-width:0;}
+#modal.core-selection-modal .choice-copy small{font-size:12px;line-height:1.5;overflow-wrap:anywhere;}
+@media(max-width:980px){#modal.core-selection-modal{width:calc(100vw - 32px)!important;}#modal.core-selection-modal .choices{grid-template-columns:repeat(2,minmax(0,1fr))!important;}}
+@media(max-width:560px){#modal.core-selection-modal{width:calc(100vw - 20px)!important;}#modal.core-selection-modal .choices{grid-template-columns:minmax(0,1fr)!important;}#modal.core-selection-modal .core-choice-wrap>.choice,#modal.core-selection-modal .choices>.choice{padding:16px!important;}}
+
+
+/* Unified UI sizing system: consistent typography, spacing, controls, and cards. */
+:root{--ui-font-xs:11px;--ui-font-sm:13px;--ui-font-md:15px;--ui-font-lg:18px;--ui-space-1:6px;--ui-space-2:10px;--ui-space-3:14px;--ui-space-4:18px;--ui-control-height:40px;--ui-radius:4px;}
+button,input,select,textarea{font:inherit;box-sizing:border-box;}
+.btn,.collapse-btn,.setting-row,.world-card,.choice,.menu-actions button,.modal button:not(.modal-close){box-sizing:border-box;font-family:inherit;}
+.btn,.collapse-btn,.menu-actions button{min-height:var(--ui-control-height);padding:10px 16px;font-size:var(--ui-font-sm);line-height:1.25;}
+.setting-row{min-height:var(--ui-control-height);font-size:var(--ui-font-sm);line-height:1.35;}
+.modal p,.modal .world-card small,.modal .choice small{font-size:var(--ui-font-sm);line-height:1.55;}
+.modal h2{font-size:clamp(26px,2.2vw,34px);line-height:1.15;}
+.modal .choices,.modal .world-grid{gap:var(--ui-space-3);}
+.modal .choice,.modal .world-card{padding:var(--ui-space-4);border-radius:var(--ui-radius);}
+.modal .choice b,.modal .world-card b{font-size:var(--ui-font-md);line-height:1.3;}
+.modal .choice small,.modal .world-card small{font-size:var(--ui-font-sm);line-height:1.55;}
+.modal .menu-actions{gap:var(--ui-space-2);}
+@media(max-width:700px){:root{--ui-font-xs:10px;--ui-font-sm:12px;--ui-font-md:14px;--ui-font-lg:16px;--ui-space-3:10px;--ui-space-4:14px;--ui-control-height:38px}.modal h2{font-size:clamp(23px,6vw,30px);}}
+
+
+/* World loading interstitial */
+.world-loading{width:min(460px,82vw);margin:0 auto;padding:30px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}.world-loading h2{margin:0;font-size:clamp(30px,4vw,46px);letter-spacing:.12em}.world-loading p{margin:0;color:#9eacc9;font-size:14px;line-height:1.5}.world-loading small{font-size:10px;letter-spacing:.25em;color:#7d8ba9}.world-loading-track{width:min(340px,76vw);height:3px;background:#19243b;overflow:hidden;margin-top:8px}.world-loading-track span{display:block;width:40%;height:100%;background:var(--world-accent,#72f6ff);box-shadow:0 0 14px var(--world-accent,#72f6ff);animation:worldLoadSweep 1s ease-in-out infinite alternate}@keyframes worldLoadSweep{from{transform:translateX(-10%)}to{transform:translateX(165%)}}
+
+
+/* Vengeance Core detail-page render: crimson palette and blade-like accents. */
+.orb-render.vengeance{--orb:#ff304f;--orb2:#ffe0e5}
+.motif-crimson{width:38px;height:9px;background:linear-gradient(90deg,transparent,#ffb2bf 22%,#ff304f 70%,transparent);clip-path:polygon(0 50%,25% 0,100% 50%,25% 100%);transform:rotate(-28deg);color:#ff304f}
+.motif-crimson.m2{transform:rotate(28deg) scaleX(.78);margin-left:-25px;opacity:.82}
+.motif-crimson.m3{transform:rotate(90deg) scaleX(.55);margin-left:-24px;opacity:.65}
+
+/* Four ability entries now include each core's passive. */
+.core-ability-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:640px){.core-ability-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Auralis feather motif refresh: light, tapered, and agile rather than leaf-like. */
+.motif-feather{
+  width:17px;height:58px;
+  position:relative;
+  background:linear-gradient(105deg,#fffaff 0%,#ffe8f6 34%,#ffb9e2 72%,#f78acb 100%);
+  border-radius:88% 12% 82% 18% / 22% 12% 88% 78%;
+  transform:rotate(28deg);
+  box-shadow:0 0 7px #ff9ed833;
+  clip-path:polygon(50% 0,68% 9%,83% 23%,100% 39%,78% 47%,68% 61%,56% 78%,50% 100%,43% 80%,31% 64%,15% 51%,0 40%,19% 28%,31% 14%);
+}
+.motif-feather::before{
+  content:"";position:absolute;left:48%;top:9%;width:1px;height:83%;
+  background:linear-gradient(180deg,#fff 0%,#ff9ed8 75%,#ffd9f0 100%);
+  transform:rotate(-5deg);opacity:.8;
+}
+.motif-feather::after{
+  content:"";position:absolute;left:24%;top:28%;width:53%;height:38%;
+  border-top:1px solid #fff8;
+  border-bottom:1px solid #fff6;
+  transform:rotate(-28deg);
+}
+.motif-feather.m2{transform:rotate(-24deg) scale(.78);margin-left:-22px}
+.motif-feather.m3{transform:rotate(54deg) scale(.6);margin-left:-21px}

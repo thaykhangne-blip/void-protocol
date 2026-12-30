@@ -1,13 +1,14 @@
+import {runtimeSource} from './runtimeSource.js';
 import {chartLayout} from '../src/ui/starChart.js';
-import {atlas,createOrbitalScenery,orbitalScenes,portraitSky,shardTiles} from '../src/systems/orbitalScenery.js';
+import {atlas,createOrbitalScenery,orbitalScenes,portraitSky,shardTiles} from '../src/render/world/orbitalScenery.js';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {approachPoint, fleetSlots, followAxis, hostileLimit, panGroup, restoreFleet, wrapSector} from '../src/systems/sector.js';
-import {mapPosition,drawGlobe,drawHazard,drawHorizonRings,drawPlanetWeather,drawAtmosphere} from '../src/systems/sectorArt.js';
+import {mapPosition,drawGlobe,drawHazard,drawHorizonRings,drawPlanetWeather,drawAtmosphere} from '../src/render/world/sectorArt.js';
 import {reflowArena} from '../src/systems/framePolicy.js';
-import {buildCompanionSprites,drawCompanionEffects} from '../src/systems/companionSprites.js';
+import {buildCompanionSprites,drawCompanionEffects} from '../src/render/entities/companionSprites.js';
 
 test('ships and a separately tracked boss share one cap, including on older saves',()=>{
  const well={hp:1};
@@ -275,7 +276,7 @@ test('replay, resize and late or failed scenery downloads cannot swap sectors or
 });
 
 test('deployment starts once on decode or timeout and ignores abandoned loads',async()=>{
- const menus=readFileSync(new URL('../src/ui/menus.js',import.meta.url),'utf8');
+ const menus=runtimeSource('menus');
  const source=menus.slice(menus.indexOf('function beginSelectedWorld('),menus.indexOf('function showWorldSelect('));
  for(const kind of ['cached','slow','cancelled']){
   let finish,starts=0;

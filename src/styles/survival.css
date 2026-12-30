@@ -1,0 +1,90 @@
+/* Survival sits directly below Campaign, regardless of either save slot. */
+#modal.main-menu-modal .launch-actions :is(#startCampaign.launch-new,#startSurvival){grid-column:1/-1}
+#modal.main-menu-modal .launch-actions #startSurvival{
+ color:#ffe5f0;border-color:#ce659b;background:linear-gradient(110deg,#592444f7,#221736f5);
+}
+#modal.main-menu-modal #startSurvival:is(:hover,:focus-visible){border-color:#ffafcd;filter:brightness(1.2)}
+#modal.main-menu-modal #startSurvival small{
+ margin-left:auto;font:600 12px var(--font-ui);color:#ffbad2;white-space:nowrap
+}
+#modal.main-menu-modal #startSurvival svg{margin-left:0;color:#ffaccb}
+#overlay #modal.survival-board{
+ width:min(600px,100%)!important;max-height:100%!important;overflow:auto!important;text-align:left;
+ padding:clamp(14px,3vh,28px)!important;--icon-size:25px
+}
+.endless-records,.endless-results,.endless-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.endless-records>div,.endless-results>div{
+ padding:14px 12px;background:var(--console);border:1px solid #355578;clip-path:var(--cut);color:#b4ccee;
+ font:600 12px/1.4 var(--font-ui);font-variant-numeric:tabular-nums
+}
+.endless-records>div{display:flex;align-items:center;gap:12px}
+.endless-records b,.endless-results b{display:block;color:var(--ice);font:22px/1.3 var(--display);margin-top:5px}
+.endless-records>div:first-child b,.endless-score{color:#ffda80}
+.endless-results{grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.endless-score{font:16px var(--display);text-align:center;margin:18px auto}
+.endless-score b{font:clamp(26px,5vw,42px) var(--display)}
+#modal.survival-board .endless-rules p{
+ display:flex;gap:14px;align-items:center;font:15px/1.45 var(--font-ui);margin:16px 0;color:#d5e3ff
+}
+.endless-rules .pixel-icon,.endless-records .pixel-icon{flex:none}
+.endless-actions{margin-top:16px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+#overlay #modal.survival-board .endless-actions button{
+ display:block;padding:12px 6px!important;min-height:50px;font:15px var(--display)!important;cursor:pointer
+}
+#overlay #modal.survival-board .endless-actions button.endless-play:enabled{
+ background:linear-gradient(110deg,#acfff0,#69deff)!important;color:#09182a!important
+}
+.endless-actions button:only-child{grid-column:1/-1}
+.endless-actions small{display:block;font:600 12px var(--font-ui);margin-top:4px}
+.endless-history{font:14px/1.5 var(--font-ui);margin-top:16px}
+.endless-history summary{cursor:pointer;color:#9aeffd}
+.endless-history div{display:flex;justify-content:space-between;padding:6px;border-bottom:1px solid #30425c}
+.endless-history b,.endless-history strong{width:40%}
+.endless-history strong{text-align:right;color:var(--warm)}
+.endless-note{font:13px/1.4 var(--font-ui);color:#acc0dd;margin-top:14px;text-align:center}
+.screen #fieldMarket:not([hidden]){
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 44px;gap:5px;
+ position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:142px;
+ width:min(530px,calc(100% - 24px));pointer-events:auto
+}
+#fieldMarket button{
+ border:1px solid #ffd47e;color:#fff0d3;background:linear-gradient(113deg,#3e2c28,#161c2c);clip-path:var(--cut);
+ padding:8px;display:grid;grid-template-columns:22px 1fr;column-gap:6px;align-items:center;
+ cursor:pointer;font:600 13px/1.2 var(--font-ui);touch-action:manipulation;--icon-size:22px
+}
+#fieldMarket kbd{grid-area:1/1;font:13px var(--display);color:#fff}
+#fieldMarket button.field-reroll{grid-template-columns:1fr;place-items:center;font:700 22px/1 sans-serif;padding:4px}
+#fieldMarket .pixel-icon{grid-area:2/1}
+#fieldMarket b{grid-area:2/2;color:#ffdb74}
+#fieldMarket span:not(.pixel-icon){grid-area:1/2;overflow-wrap:anywhere}
+#fieldMarket button:disabled{cursor:default;background:#10162af5;color:#96a1ba;border-color:#525d79}
+#fieldMarket button:disabled b{color:#c8b6a3}
+#fieldMarket button:enabled:is(:hover,:focus-visible){background:#694032;border-color:#fff}
+@container arena (min-width:1030px){
+ .screen #fieldMarket:not([hidden]){top:12px;bottom:auto;width:min(500px,calc(100% - 570px))}
+}
+@container arena (max-width:650px){
+ #modal.survival-board .endless-rules p{font-size:13px;gap:9px;margin:12px 0}
+ .endless-records>div,.endless-results>div{padding:8px;gap:6px;font-size:11px}
+ .endless-records b,.endless-results b{font-size:17px}
+ .endless-records .pixel-icon{--icon-size:18px}
+ .screen #fieldMarket:not([hidden]){bottom:132px;gap:3px}
+ #fieldMarket button{font-size:11px;padding:5px;grid-template-columns:15px 1fr;column-gap:2px;--icon-size:15px}
+}
+/* A short arena has room for the market between the status panel and
+   the compact shortcuts. Move status chips up while it is open. */
+@container arena (max-height:490px) and (max-width:1029px){
+ .screen #fieldMarket:not([hidden]){inset:auto 180px 8px min(34cqw,240px);width:auto;transform:none}
+ .screen #encounterHud:has(#fieldMarket:not([hidden]))~#statusHud{bottom:68px;right:8px;left:auto;transform:none;width:156px}
+ #fieldMarket button{font-size:10px;padding:4px;grid-template-columns:1fr;min-height:42px}
+ #fieldMarket button :is(kbd,.pixel-icon){display:none}
+ #fieldMarket button span:not(.pixel-icon),#fieldMarket button b{grid-area:auto}
+}
+@container arena (max-height:490px) and (max-width:650px){
+ .screen #fieldMarket:not([hidden]){inset:90px 15px auto;width:auto}
+}
+@container arena (max-height:760px){
+ #modal.main-menu-modal .launch-actions{gap:6px;margin-block:12px}
+ #modal.main-menu-modal .launch-actions button{min-height:39px}
+ #modal.main-menu-modal .launch-actions .launch-primary{min-height:46px}
+}

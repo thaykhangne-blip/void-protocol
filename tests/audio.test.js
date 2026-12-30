@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {audioPreferences, createGameAudio} from '../src/systems/audio.js';
-import {createSoundtrack, musicMode, playStep} from '../src/systems/soundtrack.js';
+import {audioPreferences, createGameAudio} from '../src/audio/audio.js';
+import {createSoundtrack, musicMode, playStep} from '../src/audio/soundtrack.js';
 import {executeAutoAttack} from '../src/abilities/autoAttacks/execute.js';
 import {cores} from '../src/data/cores.js';
-import {coreSounds} from '../src/systems/coreSounds.js';
-import {coreCue} from '../src/systems/coreMedia.js';
+import {coreSounds} from '../src/audio/coreSounds.js';
+import {coreCue} from '../src/render/coreMedia.js';
 
 test('older saves keep independent toggles and a deliberately silent volume',()=>{
  assert.deepEqual(audioPreferences({musicVolume:0,sfxEnabled:false}),{

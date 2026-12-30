@@ -1,5 +1,5 @@
+import {runtimeSource} from './runtimeSource.js';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { cores } from '../src/data/cores.js';
 import { voidWeapons } from '../src/data/voidWeapons.js';
@@ -473,7 +473,7 @@ test('loadout previews use the destination stats without moving or refining the 
   };
   const original = structuredClone(saveData);
   const [current, preview] = getOwnedVoidWeapons(saveData);
-  const source = readFileSync(new URL('../src/ui/loadout.js', import.meta.url), 'utf8');
+  const source = runtimeSource('loadout');
   const { weaponInspector, weaponStatMarkup } = runInNewContext(source+'\n({weaponInspector,weaponStatMarkup})', {
     cores, saveData, BASE_ATK, MAX_VOID_WEAPON_REFINEMENT, getVoidWeaponBonuses,
     icon: () => '', itemIcon: () => '', highlightVoidWeaponNumbers: text => text

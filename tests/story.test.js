@@ -1,13 +1,13 @@
+import {runtimeSource} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {cores} from '../src/data/cores.js';
 import {worlds} from '../src/data/worlds.js';
 import {allStoryScenes,worldIntroScenes,worldOutroScenes,inRunCommsScenes,campaignInterludes,
  campaignConvergenceScene,corporateMemos,withEvidence} from '../src/data/story.js';
 import {createNarrativeSystem} from '../src/systems/narrative.js';
-import {evolutionTier} from '../src/systems/evolutionArt.js';
+import {evolutionTier} from '../src/render/evolutionArt.js';
 
 test('all field calls are reachable once, in order, under the original archive keys',()=>{
  assert.equal(new Set(allStoryScenes.map(s=>s.id)).size,60);
@@ -68,7 +68,7 @@ function fixture(t){
   coreMedia:{},reducedMotion:{matches:false},
   paintEvolution(canvas,media,id,tier,time,reduced){draws.push({canvas,id,tier,time,reduced});}
  };
- const source=readFileSync(new URL('../src/systems/campaign.js',import.meta.url),'utf8');
+ const source=runtimeSource('campaign');
  const start=source.indexOf('const narrative='),end=source.indexOf('\n});',start);
  const system=runInNewContext(source.slice(start,end+4)+'\nnarrative',env);
  const esc=()=>listeners.keydown?.({key:'Escape',preventDefault(){},stopImmediatePropagation(){}});

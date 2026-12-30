@@ -1,13 +1,13 @@
+import {runtimeSource} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {syncCoreRelics} from '../src/data/perks.js';
 import {activePrismSummons} from '../src/abilities/ultimateScaling.js';
-import * as rules from '../src/systems/survival.js';
+import * as rules from '../src/modes/survival.js';
 import {worlds} from '../src/data/worlds.js';
 import {fleetSlots,hostileLimit} from '../src/systems/sector.js';
-import {drawSurvivalEvent,drawBossWarning} from '../src/systems/survivalArt.js';
+import {drawSurvivalEvent,drawBossWarning} from '../src/render/world/survivalArt.js';
 
 test('wave pressure rises past campaign length while density and speed stay bounded',()=>{
  assert.equal(rules.waveAt(29.99),1);
@@ -100,7 +100,7 @@ test('score and longest time are independent and only five results are retained'
 });
 
 // Run the same fragment that the build injects, with a small in-memory arena.
-const fragment=readFileSync(new URL('../src/systems/survivalRun.js',import.meta.url),'utf8');
+const fragment=runtimeSource('survivalRun');
 function arena(){
  const noop=()=>{},store=new Map([['void_orb_save_v1','original campaign']]);
  const env={...rules,saveData:{coreCurrency:8,campaignCheckpoint:{room:4}},persist:()=>true,
@@ -525,7 +525,7 @@ test('later event rotations include Meteor Hunt and still space markets two or t
 test('waves advance in combat without interrupting the market, the next event or the boss clock',()=>{
  const a=arena();
  Object.assign(a,{roomTime:0,roomObjective:{},c:{getAttribute:()=>''},addShards:n=>a.shards+=n});
- runInNewContext(readFileSync(new URL('../src/systems/routeRun.js',import.meta.url),'utf8'),a);
+ runInNewContext(runtimeSource('routeRun'),a);
  a.startSurvival();
  const run=a.runState();
  const advance=dt=>{a.advanceRoomClock(dt);a.tickSurvival(dt);};

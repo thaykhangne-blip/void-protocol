@@ -1,0 +1,88 @@
+function hideModal(){
+  dismissTooltips();
+  const overlay=$('overlay'),modal=$('modal');
+  if(overlay.classList.contains('hidden'))return;
+  overlay.classList.remove('closing');
+  void overlay.offsetWidth;
+  overlay.classList.add('closing');
+  const finish=()=>{
+    if(overlay.classList.contains('closing')){overlay.classList.add('hidden');overlay.classList.remove('closing')}
+    modal.style.animation='';
+  };
+  overlay.addEventListener('animationend',
+
+  function onEnd(e){
+    if(e.target!==overlay||e.animationName!=='uiOverlayOut')return;
+    overlay.removeEventListener('animationend',onEnd);
+    finish()
+  });
+  setTimeout(()=>{if(overlay.classList.contains('closing'))finish()},320)
+}
+
+function pauseGame(){
+  movement.clear();
+  if(state==='paused'){restorePausedPage();return;}
+  if(player&&core&&['playing','portal','station'].includes(state))saveRunCheckpoint();
+  const nonPausable=['start','worldselect','settings','dead','menu','codex','storyarchive','cutscene','worldcomplete'];
+  if(!player||nonPausable.includes(state))return;
+  pausedFrom=state;
+  const overlay=$('overlay'),modal=$('modal');
+  pausedOverlayVisible=!overlay.classList.contains('hidden')&&!overlay.classList.contains('closing');
+  pausedModalClassName=modal.className;
+  pausedPageNodes=pausedOverlayVisible?Array.from(modal.childNodes):null;
+  state='paused';
+  showPauseMenu()
+}
+
+function restorePausedPage(){
+  returnBuildPanelHome();
+  state=pausedFrom;
+  const overlay=$('overlay'),modal=$('modal');
+  if(pausedOverlayVisible&&pausedPageNodes){
+    modal.replaceChildren(...pausedPageNodes);
+    modal.className=pausedModalClassName;
+    overlay.classList.remove('hidden')
+  }else hideModal();
+  pausedPageNodes=null;
+  pausedOverlayVisible=false;
+  pausedModalClassName='';
+  last=performance.now();
+  if(pendingCoreSkill){pendingCoreSkill=false;if(state==='playing')useCoreSkill();}
+}
+
+function resumeGame(){restorePausedPage()}
+
+function showPauseMenu(){
+  if(drill){pauseTraining();return;}
+  if(survival){pauseSurvival();return;}
+  returnBuildPanelHome();
+  showModal('RUN PAUSED',world().name,'',[
+    {glyph:menuIcon('play'),color:'#72f6ff',title:'RESUME RUN',action:resumeGame},
+    {glyph:'◈',color:'#ff9ed8',title:'ORBITAL BUILD',action:showOrbitalBuild},
+    {glyph:menuIcon('settings'),color:'#c29aff',title:'SETTINGS',action:()=>showSettings('paused')},
+    {
+      glyph:'↻',
+      color:'#ffe38a',
+      title:'RESTART RUN',
+      desc:'Delete checkpoint',
+      action:()=>{
+        confirmInGame('RESTART THIS RUN?','Your checkpoint and build will be lost. Restart from Room 1?','RESTART RUN',()=>{returnBuildPanelHome();saveData.campaignCheckpoint=null;persist();run++;start()},showPauseMenu,'CANCEL')
+      }
+    },
+    {
+      glyph:'⌂',
+      color:'#72f6ff',
+      title:'CAMPAIGN MAP',
+      desc:'Save and leave',
+      action:()=>{
+        confirmInGame('LEAVE THIS RUN?',"Save your checkpoint and return to the campaign map?",'SAVE & LEAVE',()=>{saveRunCheckpoint();returnBuildPanelHome();showWorldSelect()},showPauseMenu,'STAY IN RUN')
+      }
+    }
+  ]);
+  $('modal').classList.add('pause-menu');
+  const summary=document.createElement('div');
+  summary.className='run-strip';
+  summary.style.setProperty('--core',core?.color||'#72f6ff');
+  summary.innerHTML=`<b>${core?.name||"Core"} · LV ${level}</b><span>ROOM ${room} / ${world().rooms}</span><span>${icon("heart","HP")} ${Math.ceil(player.hp)} / ${player.maxHp}</span><span>${icon("shield","Shield")} ${Math.ceil(currentShieldHp())}</span><span>${icon("shards","Shards")} ${shards}</span>`;
+  $('modal').querySelector('.choices').before(summary);
+}

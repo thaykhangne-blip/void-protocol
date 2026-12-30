@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Aether’s inward pull
+
+- Eventide Array summons a bare black hole. A pale wave contracts toward its shadow with each pulse.
+- Matter spirals into Black Sun as it charges and pulls enemies in. The six outer portals and their connecting lines are gone.
+
 ## v0.7.3 — 2026-12-30 — Aether’s portal volleys
 
 - Each piercing beam fires from a fresh portal around Aether, including the extra shots from Side Cannons. The beams still aim independently, fire 0.3 seconds apart and apply Rend.

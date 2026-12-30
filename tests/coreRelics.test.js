@@ -1,6 +1,6 @@
+import {runtimeSource,runtimeFile} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {executeAutoAttack} from '../src/abilities/autoAttacks/execute.js';
 import {applyVoidWeaponStats,getVoidWeaponBonuses,getVoidWeapon} from '../src/systems/voidWeapons.js';
@@ -8,11 +8,11 @@ import {dashForms,drawDashEffect} from '../src/systems/dashForms.js';
 import {PERK_MAX_RANK,normalizeRelicLabel} from '../src/data/perks.js';
 import {perkOwner} from '../src/systems/perkRules.js';
 import {pointSegmentDistance} from '../src/utils/geometry.js';
-import {emberRadius} from '../src/systems/abilitySprites.js';
+import {emberRadius} from '../src/render/abilitySprites.js';
 import {createRicochetSystem} from '../src/systems/ricochet.js';
 import {tickPerkTimers,secondWindHeal} from '../src/systems/perkRules.js';
 
-const source=name=>readFileSync(new URL('../src/systems/'+name+'.js',import.meta.url),'utf8');
+const source=runtimeSource;
 function between(s,from,to){
  const i=s.indexOf(from),j=s.indexOf(to,i+1);
  assert.ok(i>=0&&j>i,from);
@@ -22,19 +22,18 @@ const combat=source('combat'),loop=source('gameLoop'),progression=source('progre
 // Run the actual damage, projectile, dash and skill paths without canvas or audio.
 const engine=[
  source('coreRelics'),
- between(combat,'let combatStatsDirty','const SAVE_KEY'),
- combat.slice(combat.indexOf('function getPriorityTarget')),
+ combat,
  between(progression,'function addEnergy','function showCoreEvolution'),
  between(progression,'function cooldownFactor','function newPlayer'),
  between(loop,'function resolveDefeatedEnemies','function update(dt)'),
- 'function drones(dt){'+between(loop,'// Nature Core: persistent','if(player?.voidWeaponPassive===')+'}',
- 'function projectiles(dt){const bh=blackHole||{inactive:true,hp:0};'+between(loop,'if(bullets.length){','const volley=survival?')+'}'
+ runtimeFile('loop/drones'),
+ runtimeFile('loop/playerShots')+'\nfunction projectiles(dt){updatePlayerShots(dt,blackHole||{inactive:true,hp:0});}'
 ].join('\n');
 
 const enemy=(x=140,y=100)=>({hp:1000,maxHp:1000,x,y,r:8,type:'drone',damage:5});
 function arena(id,upgrades={}){
  const noop=()=>{},one=()=>1;
- const a={PERK_MAX_RANK,normalizeRelicLabel,perkOwner,dashForms,enemyShots:[],core:{id},player:{x:100,y:100,r:8,damage:20,hp:100,maxHp:100,armor:0,skillCooldown:0,critChance:0,
+ const a={PERK_MAX_RANK,normalizeRelicLabel,perkOwner,dashForms,lasers:[],enemyShots:[],core:{id},player:{x:100,y:100,r:8,damage:20,hp:100,maxHp:100,armor:0,skillCooldown:0,critChance:0,
   dashCharges:1,inv:0,shots:1,...upgrades},enemies:[enemy()],blackHole:null,build:[],state:'playing',roomType:'horde',
   roomObjective:{kills:0,target:10},roomCombatStats:{},stageXpCap:100,stageXpEarned:0,room:1,level:1,
   W:800,H:600,roomKills:0,kills:0,xpDrops:[],energy:0,shards:0,survival:null,drill:null,element:null,
@@ -176,7 +175,7 @@ test('Nature vines shorten one recharge per volley, support pulses protect, and 
  a.fire();
  assert.equal(a.player.natureDroneChargeTimer,11.2);
  d.healTimer=0;
- a.drones(.01);
+ a.updateAlliedDrones(.01);
  assert.equal(a.relicProtection(100),76);
  assert.equal(a.relicProtection(100),100);
  d.hp=d.maxHp*.5;
@@ -288,13 +287,11 @@ test('Survival DEF reduces actual damage once before shields and leaves campaign
 
 test('burn ticks and their floating damage use the same Survival mitigation as direct hits',()=>{
  const a=arena('ember');
- const burn=between(loop,'if(e.burn>0){e.burn-=dt;', 'if(e.vineBound>0)');
  let shown;
  a.floatDamage=(_x,_y,value)=>shown=value;
  a.survival={wave:7};
  a.e=Object.assign(a.enemies[0],{burn:1,burnStacks:2,burnDps:20,armor:15});
- a.dt=.25;
- runInNewContext(burn,a);
+ a.tickEnemyBurn(a.e,.25);
  assert.equal(a.e.hp,991.5);
  assert.equal(shown,8.5);
 });

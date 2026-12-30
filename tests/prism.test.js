@@ -1,16 +1,16 @@
+import {runtimeSource,runtimeFile} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import * as scaling from '../src/abilities/ultimateScaling.js';
 import {cores} from '../src/data/cores.js';
 import {fireElementalAutoAttack} from '../src/abilities/autoAttacks/elemental.js';
 
 function fragment(file,begin,end){
- const text=readFileSync(new URL('../src/systems/'+file+'.js',import.meta.url),'utf8');
+ const text=runtimeSource(file);
  return text.slice(text.indexOf(begin),text.indexOf(end,text.indexOf(begin)));
 }
-const cast=fragment('combat','function resolveUltimateCast()', 'function rainbowCoreColor');
+const cast=runtimeFile('combat/ultimate');
 const start=fragment('campaign','function start(resumeSavedRun','function makeRoomPlan');
 const types=['ember','flash','frost','nature'];
 
@@ -21,7 +21,7 @@ function arena(){
   enemies:[{x:100,hp:50},{x:1000,hp:50}],blackHole:{x:60,hp:75},dist:(a,b)=>Math.abs(a.x-b.x),
   playCoreSound:noop,drill:null,combatVisuals:{cast:noop},applyDamage:(target,n)=>hits.push(n),
   burst:noop,pick:()=>({}),ELEMENTAL_CORE_ELEMENTS:[],notify:noop,updateUI:noop,
-  resetRunInterface:noop,endUltimateCinematic:noop,window:{},
+  resetRunInterface:noop,audio:{stopCharge:noop},window:{},
   movement:{clear:noop},survival:null,currentWorld:1,saveData:{},persist:noop,
   resetCompanionCombatRuntime:noop,newPlayer:()=>({}),makeRoomPlan:()=>[],enterRoom:noop,
   showCoreSelection:noop,$:()=>({})};

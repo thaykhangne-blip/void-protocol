@@ -1,0 +1,154 @@
+/* Launch screen */
+:where(button,input,[tabindex]):focus-visible{
+ outline:2px solid #b1f8ff!important;
+ outline-offset:3px;
+}
+/* Relay for display lettering, Signal for mixed-case pixel text. */
+:root{
+ --font-ui:Signal,system-ui,sans-serif;
+ --display:Relay,ui-monospace,monospace;
+ --ink:#050d1b;
+ --deck:#0c192b;
+ --edge:#324d68;
+ --alloy:repeating-linear-gradient(115deg,transparent 0 8px,#7cbef609 8px 9px);
+ --ticks:linear-gradient(90deg,#88d9ff80 0 18px,transparent 18px 21px,#88d9ff60 21px 25px,transparent 25px 28px,#88d9ff50 28px 31px,transparent 31px) left top/100% 2px no-repeat;
+ --flight-panel:var(--alloy),linear-gradient(115deg,#143049,#0b1a2f 68%);
+ --console:var(--ticks),var(--alloy),linear-gradient(122deg,#132e48,#0b192c 74%);
+ --selected:var(--alloy),linear-gradient(105deg,#18445c,#102c42);
+ --cut:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+ --ice:#70edfe;
+ --skill-signal:#63f6ed;
+ --ultimate-signal:#ffda76;
+ --warm:#ffcc54;
+ --cap:inset 0 1px #daeaff12,inset 0 -2px #0207126e,0 2px 0 #0209196e;
+}
+.screen canvas,#modal canvas{image-rendering:pixelated!important}
+.screen>#overlay{backdrop-filter:none!important}
+.screen>#overlay:has(.main-menu-modal){
+ background:transparent!important;
+ padding:clamp(15px,4vh,44px) 7%!important;
+ justify-content:flex-start!important;
+}
+#modal.main-menu-modal{
+ container-type:inline-size;
+ width:min(39%,454px);
+ max-width:100%;
+ padding:0;
+ text-align:left;
+ background:transparent!important;
+}
+.launch-menu{font-family:var(--display);font-synthesis:none}
+.launch-kicker,.launch-progress,.launch-footer{
+ display:flex;
+ align-items:center;
+ font-size:13px;
+ letter-spacing:.04em;
+ line-height:1.4;
+}
+.launch-kicker{color:var(--ice);letter-spacing:.18em;gap:12px}
+.launch-kicker:before,.launch-kicker:after{
+ content:"";height:6px;width:26px;
+ background:repeating-linear-gradient(90deg,var(--ice) 0 5px,transparent 5px 9px);
+}
+#modal.main-menu-modal h2{
+ display:block;
+ margin:clamp(14px,3vh,30px) 0 15px;
+ width:100%;
+ padding:0;
+ line-height:0;
+}
+.launch-menu h2 svg{display:block;width:100%;height:auto;overflow:visible}
+.launch-progress{gap:16px;color:#bec6ee;font-size:12px}
+.launch-progress b{color:#fff7cd;margin-right:5px;font-size:15px}
+.launch-progress span+span{border-left:2px solid #47446c;padding-left:16px}
+.launch-actions{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+ margin:clamp(16px,4vh,36px) 0 18px;
+}
+#modal .launch-actions button{
+ display:flex;align-items:center;gap:12px;
+ background:var(--alloy),linear-gradient(118deg,#102c43f5,#101932e8);
+ border:1px solid #46687c;
+ clip-path:var(--cut);
+ border-radius:0;
+ padding:0 clamp(10px,1.4vw,20px) 2px;
+ color:#f0f6ff;
+ font:16px var(--display);
+ letter-spacing:.025em;
+ min-height:52px;
+ cursor:pointer;
+ text-align:left;
+ box-shadow:var(--cap);
+ backdrop-filter:none;
+ transition:none;
+}
+.launch-actions svg{width:20px;height:20px;flex:none;color:var(--ice)}
+.launch-actions svg:last-child:not(:first-child){margin-left:auto}
+#openCoreUpgrade svg{color:var(--warm)}
+#openUnifiedCodex svg{color:#9cf7d3}
+#openSettings svg{color:#7ac7ff}
+#openCredits svg{color:#ff94c6}
+#modal .launch-actions button:is(:hover,:focus-visible){background:#303675;border-color:var(--ice);transform:translateY(-2px)}
+#modal .launch-actions .launch-primary,#modal .launch-actions .launch-new{grid-column:1/-1}
+#modal .launch-actions .launch-primary{
+ background:
+  repeating-linear-gradient(115deg,transparent 0 6px,#fff3ad42 6px 8px) right/18% 100% no-repeat,
+  linear-gradient(105deg,#ffe793,#ffbd58 68%,#ff9d57);
+ color:#151835;
+ border-color:#ffe799;
+ box-shadow:inset 0 2px #fff2aa,inset 0 -3px #cf612d;
+ font-size:21px;
+ min-height:62px;
+ margin-bottom:3px;
+}
+#modal .launch-actions .launch-primary:is(:hover,:focus-visible){background:#ffe595}
+#modal .launch-actions button:active{transform:translateY(2px)}
+.launch-primary svg{color:inherit}
+.launch-primary small{display:block;font-size:12px;margin-top:4px;letter-spacing:.05em}
+.launch-footer{justify-content:space-between;font-size:11px;color:#acbde2}
+.launch-footer span+span{color:#85ddfb}
+@media(prefers-reduced-motion:no-preference){
+ .launch-primary svg:last-child{animation:pixelPush 1s steps(3) infinite alternate}
+}
+@keyframes pixelPush{to{translate:5px 0}}
+@media(max-width:1050px){
+ #modal.main-menu-modal{width:46%}
+ #modal .launch-actions button{gap:8px;font-size:14px}
+}
+@media(max-width:1100px) and (orientation:portrait){
+ .screen>#overlay:has(.main-menu-modal){padding:calc(min(74vw,42dvh) / var(--ui-scale,1)) 6% 22px!important;justify-content:center!important;background:linear-gradient(0deg,#040522 0 55%,transparent 67%)!important}
+ #modal.main-menu-modal{width:min(100%,380px)}
+ .launch-kicker,.launch-progress{justify-content:center}
+ .launch-kicker{font-size:12px}
+ .launch-progress{font-size:11px;gap:10px}
+ .launch-actions{margin:20px 0 14px}
+}
+@media(max-height:660px){
+ #modal.main-menu-modal h2{width:80%;margin:10px 0}
+ .launch-actions{margin:14px 0;gap:7px}
+ #modal .launch-actions button{min-height:40px;padding:5px 10px;font-size:13px}
+ #modal .launch-actions .launch-primary{font-size:17px;min-height:48px}
+ .launch-kicker,.launch-progress{font-size:11px}
+}
+@media(max-height:660px) and (orientation:portrait){
+ .screen>#overlay:has(.main-menu-modal){padding-top:calc(35dvh / var(--ui-scale,1))!important}
+ #modal.main-menu-modal h2{margin-inline:auto}
+}
+@media(max-height:470px) and (orientation:landscape){
+ .screen>#overlay:has(.main-menu-modal){padding:10px 5%!important}
+ #modal.main-menu-modal{width:max(45%,300px)}
+ #modal.main-menu-modal h2{width:min(60%,48vh);margin:0 0 8px}
+ .launch-kicker{display:none}
+}
+@container (max-width:340px){
+ .launch-kicker{font-size:11px}
+ .launch-kicker:before,.launch-kicker:after{display:none}
+ .launch-actions{gap:6px;margin:14px 0}
+ #modal .launch-actions button{font-size:12px;gap:6px;padding:6px;min-height:42px}
+ #modal .launch-actions .launch-primary{font-size:15px;min-height:50px}
+ .launch-progress,.launch-footer{font-size:10px}
+ .launch-progress b{font-size:11px}
+ .launch-progress span+span{padding-left:8px}
+}

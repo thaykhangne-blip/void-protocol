@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildNatureSummons,drawNatureSummons} from '../src/systems/natureSummons.js';
-import {drawCompanionAura,drawCompanionEffects} from '../src/systems/companionSprites.js';
-import {buildPrismCrystal} from '../src/systems/prismCrystal.js';
+import {buildNatureSummons,drawNatureSummons} from '../src/render/cores/natureSummons.js';
+import {drawCompanionAura,drawCompanionEffects} from '../src/render/entities/companionSprites.js';
+import {buildPrismCrystal} from '../src/render/cores/prism/prismCrystal.js';
 
 function surface(){
  const calls=[];
