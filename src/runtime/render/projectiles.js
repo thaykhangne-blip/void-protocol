@@ -20,6 +20,8 @@ function drawProjectiles(){
     combatVisuals.streak(ctx,'flash',first.x,first.y,end.x,end.y,fade);
   }
   for(const o of xpDrops){
+    const reach=o.r*1.5+1;
+    if(o.x < -reach||o.x>W+reach||o.y < -reach||o.y>H+reach)continue;
     ctx.save();
     ctx.globalAlpha=Math.min(1,o.life);
     const size=o.r*3+(reducedMotion.matches?0:Math.sin(o.pulse)*1.2);

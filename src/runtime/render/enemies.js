@@ -330,36 +330,51 @@ function drawEnemyCreature(e,flash=0){
   ctx.drawImage(sprite,Math.round(e.x)-sprite.width/2,Math.round(e.y)-sprite.height/2);
 }
 
+function paintStunStar(g,scale){
+  g.strokeStyle='#ffe7a0';
+  g.fillStyle='#fff3bd';
+  g.shadowColor='#ffe7a0';
+  g.shadowBlur=8*scale;
+  g.beginPath();
+  g.moveTo(0,-4.5);
+  g.lineTo(1.4,-1.4);
+  g.lineTo(4.5,0);
+  g.lineTo(1.4,1.4);
+  g.lineTo(0,4.5);
+  g.lineTo(-1.4,1.4);
+  g.lineTo(-4.5,0);
+  g.lineTo(-1.4,-1.4);
+  g.closePath();
+  g.fill();
+  g.stroke();
+}
+
 function drawEnemyFleet(){
+  let star,spin;
   for(const e of enemies){
     if(e.hp>0&&(e.stunned||0)>0){
       if(core?.id==='flash'){drawShockCage(ctx,e,combatVisuals);continue;}
-      ctx.save();
-      const spin=performance.now()*.006;
-      ctx.strokeStyle='#ffe7a0';
-      ctx.fillStyle='#fff3bd';
-      ctx.shadowColor='#ffe7a0';
-      ctx.shadowBlur=8;
+      // Share one glowing star across the whole group. Only its orbit changes.
+      if(spin===undefined){
+        spin=performance.now()*.006;
+        star=getRenderSprite('stun-star',80,80,g=>{
+          g.translate(40,40);
+          g.scale(2,2);
+          paintStunStar(g,2);
+        });
+        if(spriteLost(star))star=null;
+      }
       for(let si=0;si<3;si++){
         const a=spin+si*Math.PI*2/3,sx=e.x+Math.cos(a)*12,sy=e.y-e.r-13+Math.sin(a)*4;
         ctx.save();
         ctx.translate(sx,sy);
-        ctx.rotate(a+performance.now()*.003);
-        ctx.beginPath();
-        ctx.moveTo(0,-4.5);
-        ctx.lineTo(1.4,-1.4);
-        ctx.lineTo(4.5,0);
-        ctx.lineTo(1.4,1.4);
-        ctx.lineTo(0,4.5);
-        ctx.lineTo(-1.4,1.4);
-        ctx.lineTo(-4.5,0);
-        ctx.lineTo(-1.4,-1.4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        ctx.rotate(a+spin*.5);
+        if(star){
+          ctx.imageSmoothingEnabled=true;
+          ctx.drawImage(star,-20,-20,40,40);
+        }else paintStunStar(ctx,1);
         ctx.restore();
       }
-      ctx.restore();
     }
     if(e.isElite&&e.hp>0){
       ctx.save();

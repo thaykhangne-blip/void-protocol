@@ -47,6 +47,17 @@ function drawFirstLight(x,y,r,t){
   ctx.restore();
 }
 
+// Bake the halo, ice rings and opaque limb at the planet atlas's own
+// resolution. The camera and weather move independently of this layer.
+function paintPlanet(g,wc,cx,cy,size){
+  const halo=g.createRadialGradient(cx,cy,size*.38,cx,cy,size*.76);
+  halo.addColorStop(0,wc.accent+'77');
+  halo.addColorStop(1,wc.accent+'00');
+  g.fillStyle=halo;
+  g.fillRect(cx-size,cy-size,size*2,size*2);
+  drawGlobe(g,coreMedia.worlds,wc.id,cx,cy,size*60/128,wc.accent);
+}
+
 function drawCinematicWorldBackdrop(wc){
   const t=reducedMotion.matches?0:performance.now()*.001;
   if(wc.id===terminus.id){
@@ -79,13 +90,19 @@ function drawCinematicWorldBackdrop(wc){
     const x=Math.floor(W*.758-size/2),y=Math.floor(H*.287-size/2);
     ctx.save();
     ctx.imageSmoothingEnabled=false;
-    const cx=x+size/2,cy=y+size/2;
-    const halo=ctx.createRadialGradient(cx,cy,size*.38,cx,cy,size*.76);
-    halo.addColorStop(0,wc.accent+'77');
-    halo.addColorStop(1,wc.accent+'00');
-    ctx.fillStyle=halo;
-    ctx.fillRect(cx-size,cy-size,size*2,size*2);
-    drawGlobe(ctx,coreMedia.worlds,wc.id,cx,cy,size*60/128,wc.accent);
+    // The globe's dark backing is always opaque, even in a dim scene.
+    // Bake the scene opacity into the other layers instead of fading the backing.
+    const opacity=ctx.globalAlpha;
+    const planet=getRenderSprite('planet-'+wc.id+'-'+opacity,416,416,g=>{
+      g.globalAlpha=opacity;
+      paintPlanet(g,wc,208,208,256);
+    });
+    const left=x-size*40/128,top=y-size*40/128,span=size*208/128;
+    if(planet&&!spriteLost(planet)){
+      ctx.globalAlpha=1;
+      ctx.drawImage(planet,left,top,span,span);
+      ctx.globalAlpha=opacity;
+    }else paintPlanet(ctx,wc,x+size/2,y+size/2,size);
     if(!reducedMotion.matches){
       if(!weather){
         weather=skyLayer(wc.id,208,208);
@@ -98,7 +115,7 @@ function drawCinematicWorldBackdrop(wc){
         weather.frame=frame;
         weather.key=wc.id;
       }
-      ctx.drawImage(weather.canvas,x-size*40/128,y-size*40/128,size*208/128,size*208/128);
+      ctx.drawImage(weather.canvas,left,top,span,span);
     }
     ctx.restore();
     return;

@@ -3,7 +3,7 @@ function draw(){
   const overPortal=state==='portal'&&!!hoveredPortal;
   const cursor=state==='station'?(station.hover?'pointer':'crosshair'):arenaCursor(state,overPortal,saveData.attackMode==='lmb');
   if(c.style.cursor!==cursor)c.style.cursor=cursor;
-  ctx.clearRect(0,0,W,H);
+  if(state==='worldselect')ctx.clearRect(0,0,W,H);
   if(state==='start'||state==='patchNotes'||state==='survivalMenu'||(state==='worldselect'&&hoveredWorldPreview===null)){drawMenuCinematicBackground();return;}
   if(state==='worldloading'){
     const w=world();
@@ -38,9 +38,12 @@ function draw(){
   const wc=briefing?(worlds[narrative.worldIndex]||world()):world();
   const viewX=briefing?0:camera.x,viewY=briefing?0:camera.y;
   const skyTime=reducedMotion.matches?0:briefing?performance.now()*.001:combatVisuals.time;
-  ctx.fillStyle='#050916';
-  ctx.fillRect(0,0,W,H);
-  scenery.draw(ctx,W,H,!briefing&&survival?'survival':wc.id,viewX,viewY,skyTime,reducedMotion.matches);
+  // Every loaded sky has an opaque, overscanned first layer. Only clear
+  // the arena ourselves while the atlas is loading or unavailable.
+  if(!scenery.draw(ctx,W,H,!briefing&&survival?'survival':wc.id,viewX,viewY,skyTime,reducedMotion.matches)){
+    ctx.fillStyle='#050916';
+    ctx.fillRect(0,0,W,H);
+  }
   drawFlightSky(wc,viewX,viewY,skyTime);
   ctx.save();
   ctx.globalAlpha=wc===terminus ? (briefing ? .68 : .46) : wc.id>=0&&!survival ? (briefing ? .72 : .46) : .34;

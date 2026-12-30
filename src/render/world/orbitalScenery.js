@@ -108,8 +108,8 @@ export function createOrbitalScenery(invalidate=()=>{}){
 
  function draw(g,width,height,id,x,y,time,reduced){
   const entry=cache.get(id);
-  if(!entry){preload(id);return;}
-  if(!entry.image)return;
+  if(!entry){preload(id);return false;}
+  if(!entry.image)return false;
   const sheet=entry.image;
   const {width:sourceWidth,skyHeight,stationWidth,stationHeight}=atlas;
   const unit=Math.min(width,height)/256;
@@ -128,7 +128,7 @@ export function createOrbitalScenery(invalidate=()=>{}){
   if(shards){
    drawTides(g,sheet,width,height,unit,driftX*unit,driftY*unit,reduced?0:time,id);
    g.restore();
-   return;
+   return true;
   }
   const ax=Math.round(width*.095-driftX*unit),ay=Math.round(height*.48-driftY*unit);
   g.globalAlpha=.75;
@@ -150,6 +150,7 @@ export function createOrbitalScenery(invalidate=()=>{}){
   g.fillRect(ax-2*unit,ay,5*unit,unit);
   g.fillRect(ax,ay-unit,unit,3*unit);
   g.restore();
+  return true;
  }
  return {draw,preload};
 }

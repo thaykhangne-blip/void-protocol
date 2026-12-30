@@ -2,7 +2,8 @@
 
 import {SAVE_KEY, loadProfile} from './systems/profile.js?v=2';
 import {coreIconInfo, coreDetails} from './data/coreGuide.js';
-import {drawParticleBatches} from './render/effects/particles.js';
+import {createDamageLabels} from './render/effects/damageLabels.js';
+import {drawParticleBatches} from './render/effects/particles.js?v=2';
 import {createStarChart} from './ui/starChart.js?v=3';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js';
 import {loadSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=2';
@@ -12,7 +13,7 @@ import {drawDash} from './render/effects/elementFx.js?v=2';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './render/cores/crimson/crimsonFx.js?v=3';
 import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
-import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=6';
+import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=7';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=7';
 import {createIconSet} from './ui/icons.js?v=32';
@@ -94,6 +95,7 @@ const combatVisuals=new CombatVisuals(coreMedia.effects,buildGlows([...cores,...
 const crystalSprites=buildCrystalSprites();
 const abilitySprites=buildAbilitySprites(cores,coreMedia.casts,coreMedia.art?.get('nova')?.preview,coreMedia.art?.get('ember')?.flame);
 const drawRend=createRendLabels(document);
+const drawDamageLabels=createDamageLabels(document);
 const eventide=makeArray(coreMedia.art?.get('nova')?.preview);
 if(eventide)coreMedia.signatures.set('nova',eventide);
 const signatures=new SignatureFx(coreMedia.signatures,combatVisuals);
@@ -140,6 +142,15 @@ let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing'
 const GAME_VERSION="0.7.3";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.7.3",
+    "date": "2026-12-30",
+    "title": "Combat rendering",
+    "changes": [
+      "Crowded fights reuse the artwork for damage numbers, stun stars and planetary glows while their movement and animations continue.",
+      "Long Prism runs now draw particles using only the colors visible in the current frame. Past effects no longer add work to every frame."
+    ]
+  },
   {
     "version": "0.7.3",
     "date": "2026-12-30",
@@ -217,15 +228,6 @@ const PATCH_NOTES = [
     "title": "Aether’s tilted disk",
     "changes": [
       "Aether’s pale yellow disk now sweeps diagonally across a black shadow. Fine strands curl around the edges, with bright highlights where the light bends. The four evolutions, gravity wells and Black Sun share the new angle and colors."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-30",
-    "title": "Aether’s black hole",
-    "changes": [
-      "Aether has a steady black center and a thin, bright rim. Gold gas flows through a tilted disk that bends above and below the shadow. The pulsing aura and expanding rings are gone.",
-      "The four evolutions extend the disk, add a second layer of bent light and develop twin polar jets. Stasis, gravity wells and Black Sun share the new disk. Twin beams now emerge from behind the shadow."
     ]
   }
 ];
@@ -644,10 +646,14 @@ function drawPrimaryTargetIndicator(target){
   ctx.save();
   ctx.translate(target.x,target.y);
   ctx.globalAlpha=.95;
+  // Give the four arcs one shadow pass unless each needs a distinct hue.
+  ctx.beginPath();
   for(let i=0;i<4;i++){
+    const start=i*Math.PI/2+.32;
+    ctx.moveTo(radius*Math.cos(start),radius*Math.sin(start));
+    ctx.arc(0,0,radius,start,(i+1)*Math.PI/2-.32);
+    if(!prism&&i<3)continue;
     const color=prism?rainbowCoreColor(i*90+now*.04):accent;
-    ctx.beginPath();
-    ctx.arc(0,0,radius,i*Math.PI/2+.32,(i+1)*Math.PI/2-.32);
     if(manual){
       // Keep the selected target legible through bright beams and boss warnings.
       ctx.lineWidth=5;
@@ -660,6 +666,7 @@ function drawPrimaryTargetIndicator(target){
     ctx.strokeStyle=color;
     ctx.shadowColor=color;
     ctx.stroke();
+    if(prism)ctx.beginPath();
   }
   ctx.shadowBlur=0;
   ctx.globalAlpha=.95;
@@ -8891,6 +8898,17 @@ function drawFirstLight(x,y,r,t){
   ctx.restore();
 }
 
+// Bake the halo, ice rings and opaque limb at the planet atlas's own
+// resolution. The camera and weather move independently of this layer.
+function paintPlanet(g,wc,cx,cy,size){
+  const halo=g.createRadialGradient(cx,cy,size*.38,cx,cy,size*.76);
+  halo.addColorStop(0,wc.accent+'77');
+  halo.addColorStop(1,wc.accent+'00');
+  g.fillStyle=halo;
+  g.fillRect(cx-size,cy-size,size*2,size*2);
+  drawGlobe(g,coreMedia.worlds,wc.id,cx,cy,size*60/128,wc.accent);
+}
+
 function drawCinematicWorldBackdrop(wc){
   const t=reducedMotion.matches?0:performance.now()*.001;
   if(wc.id===terminus.id){
@@ -8923,13 +8941,19 @@ function drawCinematicWorldBackdrop(wc){
     const x=Math.floor(W*.758-size/2),y=Math.floor(H*.287-size/2);
     ctx.save();
     ctx.imageSmoothingEnabled=false;
-    const cx=x+size/2,cy=y+size/2;
-    const halo=ctx.createRadialGradient(cx,cy,size*.38,cx,cy,size*.76);
-    halo.addColorStop(0,wc.accent+'77');
-    halo.addColorStop(1,wc.accent+'00');
-    ctx.fillStyle=halo;
-    ctx.fillRect(cx-size,cy-size,size*2,size*2);
-    drawGlobe(ctx,coreMedia.worlds,wc.id,cx,cy,size*60/128,wc.accent);
+    // The globe's dark backing is always opaque, even in a dim scene.
+    // Bake the scene opacity into the other layers instead of fading the backing.
+    const opacity=ctx.globalAlpha;
+    const planet=getRenderSprite('planet-'+wc.id+'-'+opacity,416,416,g=>{
+      g.globalAlpha=opacity;
+      paintPlanet(g,wc,208,208,256);
+    });
+    const left=x-size*40/128,top=y-size*40/128,span=size*208/128;
+    if(planet&&!spriteLost(planet)){
+      ctx.globalAlpha=1;
+      ctx.drawImage(planet,left,top,span,span);
+      ctx.globalAlpha=opacity;
+    }else paintPlanet(ctx,wc,x+size/2,y+size/2,size);
     if(!reducedMotion.matches){
       if(!weather){
         weather=skyLayer(wc.id,208,208);
@@ -8942,7 +8966,7 @@ function drawCinematicWorldBackdrop(wc){
         weather.frame=frame;
         weather.key=wc.id;
       }
-      ctx.drawImage(weather.canvas,x-size*40/128,y-size*40/128,size*208/128,size*208/128);
+      ctx.drawImage(weather.canvas,left,top,span,span);
     }
     ctx.restore();
     return;
@@ -9338,7 +9362,7 @@ function draw(){
   const overPortal=state==='portal'&&!!hoveredPortal;
   const cursor=state==='station'?(station.hover?'pointer':'crosshair'):arenaCursor(state,overPortal,saveData.attackMode==='lmb');
   if(c.style.cursor!==cursor)c.style.cursor=cursor;
-  ctx.clearRect(0,0,W,H);
+  if(state==='worldselect')ctx.clearRect(0,0,W,H);
   if(state==='start'||state==='patchNotes'||state==='survivalMenu'||(state==='worldselect'&&hoveredWorldPreview===null)){drawMenuCinematicBackground();return;}
   if(state==='worldloading'){
     const w=world();
@@ -9373,9 +9397,12 @@ function draw(){
   const wc=briefing?(worlds[narrative.worldIndex]||world()):world();
   const viewX=briefing?0:camera.x,viewY=briefing?0:camera.y;
   const skyTime=reducedMotion.matches?0:briefing?performance.now()*.001:combatVisuals.time;
-  ctx.fillStyle='#050916';
-  ctx.fillRect(0,0,W,H);
-  scenery.draw(ctx,W,H,!briefing&&survival?'survival':wc.id,viewX,viewY,skyTime,reducedMotion.matches);
+  // Every loaded sky has an opaque, overscanned first layer. Only clear
+  // the arena ourselves while the atlas is loading or unavailable.
+  if(!scenery.draw(ctx,W,H,!briefing&&survival?'survival':wc.id,viewX,viewY,skyTime,reducedMotion.matches)){
+    ctx.fillStyle='#050916';
+    ctx.fillRect(0,0,W,H);
+  }
   drawFlightSky(wc,viewX,viewY,skyTime);
   ctx.save();
   ctx.globalAlpha=wc===terminus ? (briefing ? .68 : .46) : wc.id>=0&&!survival ? (briefing ? .72 : .46) : .34;
@@ -10172,36 +10199,51 @@ function drawEnemyCreature(e,flash=0){
   ctx.drawImage(sprite,Math.round(e.x)-sprite.width/2,Math.round(e.y)-sprite.height/2);
 }
 
+function paintStunStar(g,scale){
+  g.strokeStyle='#ffe7a0';
+  g.fillStyle='#fff3bd';
+  g.shadowColor='#ffe7a0';
+  g.shadowBlur=8*scale;
+  g.beginPath();
+  g.moveTo(0,-4.5);
+  g.lineTo(1.4,-1.4);
+  g.lineTo(4.5,0);
+  g.lineTo(1.4,1.4);
+  g.lineTo(0,4.5);
+  g.lineTo(-1.4,1.4);
+  g.lineTo(-4.5,0);
+  g.lineTo(-1.4,-1.4);
+  g.closePath();
+  g.fill();
+  g.stroke();
+}
+
 function drawEnemyFleet(){
+  let star,spin;
   for(const e of enemies){
     if(e.hp>0&&(e.stunned||0)>0){
       if(core?.id==='flash'){drawShockCage(ctx,e,combatVisuals);continue;}
-      ctx.save();
-      const spin=performance.now()*.006;
-      ctx.strokeStyle='#ffe7a0';
-      ctx.fillStyle='#fff3bd';
-      ctx.shadowColor='#ffe7a0';
-      ctx.shadowBlur=8;
+      // Share one glowing star across the whole group. Only its orbit changes.
+      if(spin===undefined){
+        spin=performance.now()*.006;
+        star=getRenderSprite('stun-star',80,80,g=>{
+          g.translate(40,40);
+          g.scale(2,2);
+          paintStunStar(g,2);
+        });
+        if(spriteLost(star))star=null;
+      }
       for(let si=0;si<3;si++){
         const a=spin+si*Math.PI*2/3,sx=e.x+Math.cos(a)*12,sy=e.y-e.r-13+Math.sin(a)*4;
         ctx.save();
         ctx.translate(sx,sy);
-        ctx.rotate(a+performance.now()*.003);
-        ctx.beginPath();
-        ctx.moveTo(0,-4.5);
-        ctx.lineTo(1.4,-1.4);
-        ctx.lineTo(4.5,0);
-        ctx.lineTo(1.4,1.4);
-        ctx.lineTo(0,4.5);
-        ctx.lineTo(-1.4,1.4);
-        ctx.lineTo(-4.5,0);
-        ctx.lineTo(-1.4,-1.4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        ctx.rotate(a+spin*.5);
+        if(star){
+          ctx.imageSmoothingEnabled=true;
+          ctx.drawImage(star,-20,-20,40,40);
+        }else paintStunStar(ctx,1);
         ctx.restore();
       }
-      ctx.restore();
     }
     if(e.isElite&&e.hp>0){
       ctx.save();
@@ -10428,6 +10470,8 @@ function drawProjectiles(){
     combatVisuals.streak(ctx,'flash',first.x,first.y,end.x,end.y,fade);
   }
   for(const o of xpDrops){
+    const reach=o.r*1.5+1;
+    if(o.x < -reach||o.x>W+reach||o.y < -reach||o.y>H+reach)continue;
     ctx.save();
     ctx.globalAlpha=Math.min(1,o.life);
     const size=o.r*3+(reducedMotion.matches?0:Math.sin(o.pulse)*1.2);
@@ -10870,7 +10914,7 @@ function drawSkillBeam(fx,id,x,y,tx,ty){
 }
 
 function drawCombatEffects(){
-  drawParticleBatches(ctx,particles);
+  drawParticleBatches(ctx,particles,W,H);
   for(const fx of skillFx){
     // Keep the player visible when firing from the far side of the core.
     if(fx.type==='aetherTwinBeam'){drawPortalBeam(ctx,abilitySprites.get('nova')?.rifts,fx,combatVisuals.reduced);continue;}
@@ -11140,21 +11184,7 @@ function drawCombatEffects(){
     ctx.stroke();
     ctx.restore()
   }
-  for(const d of damageTexts){
-    ctx.save();
-    ctx.globalAlpha=Math.min(1,d.life/d.max);
-    ctx.textAlign='center';
-    ctx.textBaseline='middle';
-    ctx.font=d.crit?'18px Relay,monospace':'13px Relay,monospace';
-    ctx.lineWidth=d.crit?3:2;
-    ctx.strokeStyle='#070914';
-    ctx.strokeText(d.text,d.x,d.y);
-    ctx.fillStyle=d.color;
-    ctx.shadowColor=d.color;
-    ctx.shadowBlur=d.crit?8:0;
-    ctx.fillText(d.text,d.x,d.y);
-    ctx.restore()
-  }
+  drawDamageLabels(ctx,damageTexts,W,H,c.width/W);
   ctx.globalAlpha=1;
 }
 
