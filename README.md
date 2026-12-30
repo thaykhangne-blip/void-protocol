@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.0-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.1-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -24,11 +24,26 @@ Void Protocol is a browser-based action roguelike built around quick combat, dis
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.0. This is an active work in progress, not a finished release.
+> **Current version:** Beta v0.8.1. This is an active work in progress, not a finished release.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.1 — Exclusive ability upgrades
+
+In Campaign and Survival, each core has eleven exclusive perks. The first rank of each counts toward **Dash at 1/3**, **E at 4/7**, and **Q at 8/11**. Upgrading the same perk adds no extra milestone progress. Exchanging away its last rank removes its contribution.
+
+| Core | E upgrade | Q upgrade |
+| --- | --- | --- |
+| Ember | Firestarter seeds Heat, then detonates it. | Afterburn adds a delayed solar wave, then reignites survivors. |
+| Frost | Ice Lance freezes targets, then shatters them. | Whiteout spreads Fracture, then freezes and shatters. |
+| Flash | Live Current charges lightning, then adds a conductor. | Thunderhead calls three strikes, then six with stun. |
+| Nature | Seedbed binds enemies, then commands an immediate volley and heal. | Wild Garden plants a turret, then a second and repairs drones. |
+| Prism | Twin Prism fills missing marks, then completes the set. | Refraction spreads Fire and Ice, then all four marks. |
+| Crimson | Blood Price slashes and bleeds, then cuts again and banks Debt. | Reaping Moon calls two blades, then four with Bleed. |
+| Auralis | First Rays applies Lumine, then sends feathers. | Starfall doubles its feather volley and adds Lumine. |
+| Aether | Tidal Surge stacks Rend, then strikes the nearest foe. | Eclipse applies Rend, then maximizes it and hits again. |
 
 ### v0.8.0 — Core Ascension
 
@@ -42,7 +57,7 @@ Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A
 
 Gold brackets mark hostile shots on course to hit you within a quarter second. Dash through shots to clear them and earn 4 Energy once per dash. This stacks with Phase Battery. A shot hits only the first body it reaches. Rapid damage ticks on one target share a number, with shield and hull damage shown separately.
 
-Your first exclusive perk unlocks a special dash. Three **different** exclusives enhance it. Extra ranks still improve the original perk. Level-ups, markets and Relic Labs favor a new exclusive until the enhanced dash unlocks. Check the upgrade screen, Orbital Build or the Perk Codex for details.
+Your first exclusive perk unlocks a special dash. Three **different** exclusives enhance it. Extra ranks still improve the original perk. Level-ups, markets and Relic Labs favor a new exclusive until the enhanced Q unlocks. Check the upgrade screen, Orbital Build or the Perk Codex for details.
 
 | Core | First exclusive | Three different exclusives |
 | --- | --- | --- |
@@ -240,7 +255,7 @@ The code is split into separate files rather than packed into one enormous HTML 
 
 ## Where development stands
 
-The current beta is **v0.8.0**. Combat, enemy behaviour, room objectives, core balance, visuals, progression, and story are all still being worked on. Expect rough edges. If something is broken, unfair, confusing, or unexpectedly hilarious, a clear bug report with steps to reproduce it is useful.
+The current beta is **v0.8.1**. Combat, enemy behaviour, room objectives, core balance, visuals, progression, and story are all still being worked on. Expect rough edges. If something is broken, unfair, confusing, or unexpectedly hilarious, a clear bug report with steps to reproduce it is useful.
 
 - [Report a bug or suggest a feature](https://github.com/thaykhangne-blip/void-protocol/issues)
 - [Browse the source](https://github.com/thaykhangne-blip/void-protocol)

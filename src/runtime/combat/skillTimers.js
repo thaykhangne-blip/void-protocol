@@ -40,6 +40,7 @@ function updateCoreSkill(dt){
         }
         if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&dist(player,blackHole)<radius+blackHole.r){
           ringHit=true;
+          ignite(blackHole);
           applyDamage(blackHole,player.damage*(.42+(player.skillLevel||0)*.12)*(1+(player.emberSkillRelic||0)*.22),'#ff9c65',false,'FIRE RING');
         }
         if(ringHit&&player.sunfireReservoir)addEnergy(player.sunfireReservoir);

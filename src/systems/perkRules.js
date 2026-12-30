@@ -34,9 +34,8 @@ export function drawPerks(options,count=3,random=Math.random,owned=null){
   hand.push(item);
  }
  if(both){
-  // Keep a route to each dash milestone while the third slot can still
-  // roll a rank-up. After the enhanced dash, all ranks have equal weight.
-  const fresh=owned&&owned.size<3?exclusive.filter(p=>!owned.has(p.title)):[];
+  // Keep one route to the next ability tier. The free slot still rolls rank-ups.
+  const fresh=owned&&owned.size<11?exclusive.filter(p=>!owned.has(p.title)):[];
   take(fresh.length?fresh:exclusive);
   take(shared);
  }
@@ -61,7 +60,7 @@ export function perkStat(value,bonus,cap){
 }
 
 const cooldowns=['secondWindCd','siphonCd','batteryCd'];
-const relicTimers=['blueCd','oathCd','lastSparkCd','fourfoldCd','tidalCd','refractionCd','recallCd','thornCd'];
+const relicTimers=['blueCd','oathCd','lastSparkCd','fourfoldCd','tidalCd','refractionCd','recallCd','thornCd','morningCd','haloCd','backdraftCd','featherCd'];
 export function tickPerkTimers(player,dt){
  const state=player.relicState;
  if(state)for(const key of relicTimers){

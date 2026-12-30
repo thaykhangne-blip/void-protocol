@@ -31,7 +31,7 @@ function applyRend(target,stacks){
 }
 
 function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,projectile=null){
-  if(!target||amount<=0)return 0;
+  if(!target||target.inactive||amount<=0)return 0;
   const appliesAetherRend=/AETHER|BLACK SUN|SINGULARITY SHARD|EVENTIDE ARRAY/i.test(String(tag||''))||(core?.id==='nova'&&target===blackHole);
   if(appliesAetherRend)applyRend(target,player?.aetherRendPulseBonus&&/GRAVITY|STASIS|BLACK SUN/i.test(String(tag||''))?2:1);
   let multiplier=getCompanionDamageAmplification(target,performance.now());
@@ -50,21 +50,21 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   }
   if(player?.voidWeaponPassive==='verdant-covenant'){
     const activeDrones=Math.min(4,natureDrones.filter(d=>d.hp>0).length);
-    multiplier*=1+activeDrones*([.05,.06,.07,.08,.09][(player.voidWeaponRank||1)-1]||.05);
+    multiplier*=1+activeDrones*([.04,.045,.05,.055,.06][(player.voidWeaponRank||1)-1]||.04);
   }
   if(player?.voidWeaponPassive==='stillpoint'&&(target.frozen||0)>0)multiplier*=1+([.25,.30,.35,.40,.45][(player.voidWeaponRank||1)-1]||.25);
   if(player?.voidWeaponPassive==='cinder-oath'&&(target.burn||0)>0)multiplier*=1+([.25,.30,.35,.40,.45][(player.voidWeaponRank||1)-1]||.25);
   if(player?.voidWeaponPassive==='prism-paradox'){
     const effectNames=Object.entries(target.elementalEffects||{}).filter(([name,remaining])=>remaining>0).map(([name])=>name);
     const effectCount=Math.min(3,new Set(effectNames).size);
-    if(effectCount)multiplier*=1+effectCount*([.08,.10,.12,.14,.16][(player.voidWeaponRank||1)-1]||.08);
+    if(effectCount)multiplier*=1+effectCount*([.065,.08,.095,.11,.125][(player.voidWeaponRank||1)-1]||.065);
   }
   if(target===blackHole&&target.isFinalBoss&&!target.hollowSun&&(target.bossPhase||1)===2&&(target.breakStun||0)<=0)multiplier*=.20;
   if((target.stunned||0)>0)multiplier*=(target.stunDamageTaken||1.25)*(core?.id==='flash'?1+(player?.flashStunDamageBonus||0):1);
   const activeElementCount=core?.id==='elemental'?Object.values(target.elementalEffects||{}).filter(remaining=>remaining>0).length:0;
   if(core?.id==='nature'){
-    const activeDrones=natureDrones.filter(d=>d.hp>0).length;
-    if(activeDrones)multiplier*=1+.10*activeDrones;
+    const activeDrones=Math.min(4,natureDrones.filter(d=>d.hp>0).length);
+    if(activeDrones)multiplier*=1+.04*activeDrones;
     if(player?.natureEvergreenCovenant&&activeDrones)multiplier*=1+.06*activeDrones;
   }
   if(core?.id==='flash'&&(target.flashUltVulnerabilityUntil||0)>performance.now()&&/(SOLAR|FLARE|SNOWSTORM|RADIANT FINALE|VERDANT OVERDRIVE|THUNDERFIELD|PRISMATIC CATACLYSM|BLACK SUN|PHASE NOVA|VOIDFLARE|VOID BURST)/i.test(String(tag)))multiplier*=1.25;
@@ -79,6 +79,9 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   if(player?.lastStand>0&&player.hp<=player.maxHp*.35)multiplier*=1+.15*Math.min(2,player.lastStand);
   if((player?.dashMomentumTimer||0)>0&&(player?.phaseMomentumRank||0)>0)multiplier*=1+.10*Math.min(2,player.phaseMomentumRank);
   if((player?.singularityHunter||0)>0&&(target===blackHole||target.isMiniBoss||target.isFinalBoss))multiplier*=1+.12*Math.min(3,player.singularityHunter);
+  // Give Flash a way to spend chain power on an isolated objective.
+  if(core?.id==='flash'&&tag==='LIGHTNING'&&(target===blackHole||target.isMiniBoss||target.isBoss)&&
+    !enemies.some(e=>e!==target&&e.hp>0&&dist(e,target)<=160))multiplier*=1.45;
   const blade=core?.id==='vengeance'&&String(tag).startsWith('CRIMSON REAVER');
   const harvest=blade?Math.min(3,player.vengeanceRedHarvest||0):0;
   if(harvest)multiplier*=1+.18*harvest;
@@ -89,7 +92,8 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   let prismEffectNames=player?.voidWeaponPassive==='prism-paradox'?Object.entries(target.elementalEffects||{}).filter(([name,remaining])=>remaining>0).map(([name])=>name):[];
   const prismEffectCount=new Set(prismEffectNames).size;
   const prismThreshold=[3,3,2,2,2][Math.max(1,Math.min(5,player?.voidWeaponRank||1))-1];
-  let prismDetonation=player?.voidWeaponPassive==='prism-paradox'&&prismEffectCount>=prismThreshold&&!/PRISMATIC DETONATION|THERMAL SHOCK|SUPERCONDUCT|WILDFIRE|OVERGROWTH|^CATACLYSM|REACTION ECHO/.test(tag);
+  const prismDetonation=!(target.detonationCd>0)&&player?.voidWeaponPassive==='prism-paradox'&&prismEffectCount>=prismThreshold&&!/PRISMATIC DETONATION|THERMAL SHOCK|SUPERCONDUCT|WILDFIRE|OVERGROWTH|^CATACLYSM|REACTION ECHO/.test(tag);
+  if(prismDetonation)target.detonationCd=2.5;
   multiplier*=enemyDamageFactor(target);
   const finisher=player?.vengeanceRuthlessPursuit&&tag==='CRIMSON REAVER'&&target.bleedDuration>0&&target.hp<target.maxHp*.3;
   const crit=!!forceCrit||!!finisher||(allowCrit&&Math.random()<(player?.critChance??.12));
@@ -138,7 +142,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   if(crit&&core?.id==='frost'){
     const frozenCount=enemies.filter(enemy=>enemy.hp>0&&(enemy.frozen||0)>0).length+(blackHole&&!blackHole.inactive&&blackHole.hp>0&&(blackHole.frozen||0)>0?1:0);
     // Frost and Stillpoint each grant 12 percentage points per frozen enemy.
-    critDamageMultiplier+=frozenCount*(player.voidWeaponPassive==='stillpoint' ? .24 : .12);
+    critDamageMultiplier+=Math.min(6,frozenCount)*(player.voidWeaponPassive==='stillpoint' ? .24 : .12);
   }
   if(crit&&core?.id==='ember'&&(target.burn||0)>0)critDamageMultiplier+=.25+Math.max(1,level)*.01;
   if(crit&&core?.id==='elemental'&&activeElementCount>0)critDamageMultiplier*=1+.08*Math.min(5,activeElementCount);
@@ -223,6 +227,11 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   }
   if(applied>0&&!isCompanionDamage){
     if(player.voidWeaponPassive==='general-singularity-forge')stackForge(target,tag,projectile);
+    if(projectile?.natureDroneShot&&player.sporeBurst){
+      const state=relicState();
+      state.spores=((state.spores||0)+1)%4;
+      if(!state.spores)areaStrike(target,90,.55,'SPORE BURST');
+    }
     ascendedHit(target,tag,projectile);
     target.lastHitWasCrit=crit;
   }

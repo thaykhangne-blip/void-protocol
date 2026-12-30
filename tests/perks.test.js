@@ -276,7 +276,7 @@ test('Codex jump links and sections match the selection roster and point to uniq
  }
 });
 
-test('while building a dash the guaranteed exclusive prefers new effects without suppressing rank-ups',()=>{
+test('while building toward Q the guaranteed exclusive prefers new effects without suppressing rank-ups',()=>{
  const shared={title:'PHASE BATTERY'},rank={title:'EMBER: KINDLED ENGINE'},fresh={title:'EMBER: CINDER MARK'};
  const pool=[rank,shared,fresh];
  const owned=new Set([rank.title]);
@@ -284,5 +284,39 @@ test('while building a dash the guaranteed exclusive prefers new effects without
  assert.ok(mixed.includes(fresh)&&mixed.includes(shared));
  assert.ok(rules.drawPerks(pool,3,()=>0,owned).includes(rank));
  owned.add('EMBER: PYRE CASCADE');owned.add('EMBER: SCORCHING WAKE');
+ assert.ok(rules.drawPerks(pool,2,()=>0,owned).includes(fresh));
+ owned.add(fresh.title);
  assert.ok(rules.drawPerks(pool,2,()=>0,owned).includes(rank));
+});
+
+test('every core reaches all six milestones through 11 different actual draft choices',()=>{
+ const names=new Set();
+ for(const c of cores){
+  const tiers=dashForms[c.id].tiers;
+  assert.deepEqual(tiers.map(t=>[t.key,t.at,t.enhance]),[['DASH',1,3],['E',4,7],['Q',8,11]]);
+  for(const tier of tiers){
+   assert.ok(tier.base&&tier.boost&&tier.name);
+   names.add(tier.name);
+  }
+  for(const mode of [null,{wave:5}])for(const method of ['levelPerks','roomPerks']){
+   const a=arena(c);
+   a.survival=mode;
+   for(let i=0;i<11;i++){
+    const owned=a.equippedExclusives();
+    const pool=a[method]().filter(p=>a.perkAvailable(p));
+    const hand=rules.drawPerks(pool,3,()=>.31,owned);
+    const next=hand.find(p=>rules.perkOwner(p.title)===c.id&&!owned.has(p.title));
+    assert.ok(next,c.id+' '+method+' '+i);
+    assert.ok(hand.some(p=>!rules.perkOwner(p.title)));
+    rules.grantPerk(a.build,next);
+    assert.equal(a.equippedExclusives().size,i+1,c.id+' '+next.title);
+   }
+   const last=a.build.pop();
+   a.build.push('MARKET: '+a.build[0]);
+   assert.equal(a.equippedExclusives().size,10);
+   a.build.push('MARKET: '+last);
+   assert.equal(a.equippedExclusives().size,11);
+  }
+ }
+ assert.equal(names.size,24);
 });

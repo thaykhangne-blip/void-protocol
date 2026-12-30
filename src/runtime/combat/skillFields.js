@@ -20,7 +20,11 @@ function updateSkillFields(dt){
           e.stunDamageTaken=1;
           if(fx.tickTimer<=0)applyAetherPulse(e,fx.damage,'AETHER EVENT HORIZON STASIS');
         }
-        if(fx.tickTimer<=0)fx.tickTimer=.32;
+        if(fx.tickTimer<=0){
+          if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&dist(fx,blackHole)<=fx.radius+blackHole.r)
+            applyAetherPulse(blackHole,fx.damage,'AETHER EVENT HORIZON STASIS');
+          fx.tickTimer=.32;
+        }
         fx.soundPulseTimer=(fx.soundPulseTimer||0)-dt;
         if(fx.soundPulseTimer<=0){sfx('aether_black_sun_pulse');fx.soundPulseTimer=.92;}
       }else if(elapsed<stasisDuration+4+(fx.wellDurationBonus||0)){
@@ -51,8 +55,12 @@ function updateSkillFields(dt){
           fx.vy=aimY/aimLength;
           burst(fx.x,fx.y,'#fff7cf',14);
         }
-        fx.x+=fx.vx*185*dt;
-        fx.y+=fx.vy*185*dt;
+        // Anchor the travelling field once it reaches a stationary objective.
+        const pinned=blackHole&&!blackHole.inactive&&blackHole.hp>0&&dist(blackHole,fx)<=blackHole.r+12;
+        if(!pinned){
+          fx.x+=fx.vx*185*dt;
+          fx.y+=fx.vy*185*dt;
+        }else if(fx.tickTimer<=dt)applyAetherPulse(blackHole,fx.damage*.65,'AETHER EVENT HORIZON GRAVITY');
         if(!roamingSector()){
           fx.x=Math.max(32,Math.min(W-32,fx.x));
           fx.y=Math.max(32,Math.min(H-32,fx.y));
@@ -102,9 +110,9 @@ function updateSkillFields(dt){
         e.x+=dx/d*pull;
         e.y+=dy/d*pull;
         if(d<=Math.max(32,player.r+18))fx.capturedEnemies.add(e.id??e);
-        if(fx.tickTimer<=0)applyAetherPulse(e,fx.damage*(boss?.55:1),'BLACK SUN GRAVITY');
+        if(fx.tickTimer<=0)applyAetherPulse(e,fx.damage*(boss?.75:.8),'BLACK SUN GRAVITY');
       }
-      if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&dist(fx,blackHole)<=fx.radius*(1+(player.aetherBlackSunRadiusBonus||0))+(blackHole.r||0)&&fx.tickTimer<=0)applyDamage(blackHole,fx.damage*.55,'#fff0a6',false,'BLACK SUN GRAVITY');
+      if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&dist(fx,blackHole)<=fx.radius*(1+(player.aetherBlackSunRadiusBonus||0))+(blackHole.r||0)&&fx.tickTimer<=0)applyDamage(blackHole,fx.damage*.95,'#fff0a6',false,'BLACK SUN GRAVITY');
       if(fx.tickTimer<=0)fx.tickTimer=.32;
       if(previousLife>0&&fx.life<=0){
         collapseWake(fx);
@@ -149,9 +157,14 @@ function updateSkillFields(dt){
         e.y+=dy/d*pull;
         if(fx.tickTimer<=0)applyAetherPulse(e,fx.damage*(boss?.55:1),isUlt?'BLACK SUN GRAVITY':isWeapon?'EVENTIDE ARRAY GRAVITY':'AETHER GRAVITY');
       }
-      if(fx.tickTimer<=0)fx.tickTimer=.32;
+      const onObjective=isWeapon&&blackHole&&!blackHole.inactive&&blackHole.hp>0&&dist(fx,blackHole)<=r+blackHole.r;
+      if(fx.tickTimer<=0){
+        if(onObjective)applyAetherPulse(blackHole,fx.damage*.55,'EVENTIDE ARRAY GRAVITY');
+        fx.tickTimer=.32;
+      }
       if(previousLife>0&&fx.life<=0){
         collapseWake(fx);
+        if(onObjective)applyDamage(blackHole,fx.collapseDamage,'#fff7cf',true,'EVENTIDE ARRAY COLLAPSE');
         if(!isUlt)sfx('well_collapse',(fx.x-player.x)/CORE_TARGET_RANGE);
         const trapped=enemies.filter(e=>e.hp>0&&dist(e,fx)<r*1.15).length,crowdMultiplier=isUlt?1+Math.min(6,Math.max(0,trapped-1))*.12:1;
         if(isUlt){

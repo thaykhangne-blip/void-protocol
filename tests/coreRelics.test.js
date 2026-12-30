@@ -370,8 +370,9 @@ test('Red Harvest uses landed blade and cleave damage, excluding overkill and Bl
  a.enemies.push(other);
  a.hit('crimson',{vengeanceBlade:true});
  near(t.hp,1000-10*1.36);
- near(other.hp,1000-10*.62*1.36);
- const firstShield=10*1.62*1.36*.04*1.2;
+ near(other.hp,1000-10*.85*1.36);
+ assert.equal(other.bleedStacks,1);
+ const firstShield=10*1.85*1.36*.04*1.2;
  near(a.player.vengeanceShieldHp,firstShield);
  a.tickBladeBleed(t,.5);
  near(a.player.vengeanceShieldHp,firstShield);
@@ -710,12 +711,12 @@ test('Flash discharge refunds dash and a conductor works on a lone boss',()=>{
  assert.ok(a.skillFx.find(f=>f.type==='conductor').used);
 });
 
-test('Nature deploys four allies and seed turrets are limited to three',()=>{
+test('Nature deploys four allies and seed turrets are limited to two',()=>{
  const a=arena('nature',{ascension:5});
  a.applyCoreEvolution(10);
  assert.deepEqual(Array.from(a.natureDrones,d=>d.type),['support','dps','dps','dps']);
  for(let i=0;i<8;i++)a.weaponMissileHit({voidWeaponSeed:true,voidWeaponSeedSplash:true},a.enemies[0]);
- assert.equal(a.skillFx.filter(f=>f.type==='thornTurret'&&f.life>0).length,3);
+ assert.equal(a.skillFx.filter(f=>f.type==='thornTurret'&&f.life>0).length,2);
 });
 
 test('Prism pairs trigger distinct reactions and respect cooldowns',()=>{
@@ -811,4 +812,175 @@ test('Forge explosions stay out of the counter and Keystone converts only excess
  a.damagePlayer(10);
  assert.equal(a.player.keystone,0);
  assert.ok(t.hp<before);
+});
+
+function milestoneArena(id,count,mode='campaign'){
+ const a=arena(id,{ascension:15,path:ascensions[id].paths[0][0],fireRate:1,
+   skillShield:0,natureDroneCharges:2,natureDroneCap:2,charge:0});
+ a.hud={};a.indicateUnavailable=()=>{};
+ a.core.color=dashForms[id].color;
+ a.build=Object.keys(PERK_MAX_RANK).filter(t=>perkOwner(t)===id).slice(0,count);
+ if(mode==='survival')a.survival={wave:6};
+ a.blackHole={...enemy(160),inactive:!!a.survival};
+ a.natureDrones=[{x:90,y:90,hp:20,maxHp:40,attackTimer:2,healTimer:2,type:'support'}];
+ a.elementalSummons=[];
+ return a;
+}
+
+test('both modes apply the 4/7 and 8/11 cast effects for every core, with no early unlock',()=>{
+ for(const id of Object.keys(dashForms))for(const mode of ['campaign','survival']){
+  for(const [key,limit] of [['E',4],['Q',8]]){
+   const a=milestoneArena(id,limit-1,mode);
+   a.castExclusive(key);
+   assert.equal(a.skillFx.length,0);
+   assert.equal(a.enemies[0].hp,1000);
+  }
+  for(const n of [4,6,7,10]){
+   const a=milestoneArena(id,n,mode),t=a.enemies[0],enhanced=n>=7;
+   a.castExclusive('E');
+   assert.ok(a.skillFx.some(f=>f.type==='dashEffect'&&f.boost===enhanced),id);
+   switch(id){
+    case 'ember':assert.equal(t.heat,enhanced?0:3);assert.ok(t.burn>0);break;
+    case 'frost':assert.equal(t.frozen,2);assert.equal(a.bullets.length,enhanced?(a.survival?4:8):0);break;
+    case 'flash':assert.equal(a.player.charge,100);assert.equal(t.hp<1000,enhanced);break;
+    case 'nature':assert.equal(t.vineBound,2);assert.equal(a.natureDrones[0].healTimer,enhanced?0:2);break;
+    case 'elemental':assert.equal(Object.keys(t.elementalEffects).length,enhanced?4:2);break;
+    case 'vengeance':assert.equal(t.bleedStacks,2);assert.equal(a.player.debt||0,enhanced?15:0);break;
+    case 'remielle':assert.equal(t.lumineStacks,2);assert.equal(a.skillMissiles.length,enhanced?(a.survival?2:4):0);break;
+    case 'nova':assert.equal(t.aetherRendStacks,4);assert.equal(t.hp<1000,enhanced);break;
+   }
+   if(a.survival)assert.equal(a.blackHole.hp,1000);
+  }
+  for(const n of [8,10,11]){
+   const a=milestoneArena(id,n,mode),t=a.enemies[0],enhanced=n===11;
+   a.castExclusive('Q');
+   const fx=type=>a.skillFx.find(f=>f.type===type);
+   switch(id){
+    case 'ember':a.stepCastField(fx('afterburn'),1,true);assert.equal(t.burn>0,enhanced);assert.ok(t.hp<1000);break;
+    case 'frost':assert.equal(t.frozen>0,enhanced);assert.equal(t.fracture,enhanced?0:2);break;
+    case 'flash':assert.equal(fx('thunderhead').left,enhanced?6:3);break;
+    case 'nature':assert.equal(a.skillFx.filter(f=>f.garden).length,enhanced?2:1);assert.equal(a.natureDrones[0].hp,enhanced?32:20);break;
+    case 'elemental':assert.equal(Object.keys(t.elementalEffects).length,enhanced?4:2);assert.ok(t.hp<1000);break;
+    case 'vengeance':assert.equal(fx('bloodHost').count,enhanced?4:2);assert.equal(t.bleedStacks||0,enhanced?2:0);break;
+    case 'remielle':assert.equal(a.skillMissiles.length,enhanced?10:5);assert.equal(t.lumineStacks||0,enhanced?1:0);break;
+    case 'nova':assert.equal(t.aetherRendStacks,enhanced?10:5);assert.equal(!!fx('eclipse'),enhanced);break;
+   }
+   if(a.survival)assert.equal(a.blackHole.hp,1000);
+  }
+ }
+});
+
+test('a blocked cast or an early Aether recast never duplicates a milestone',()=>{
+ const a=milestoneArena('nova',11);
+ a.player.skillCooldown=5;
+ a.useCoreSkill();
+ assert.equal(a.skillFx.length,0);
+ a.player.skillCooldown=0;
+ a.useCoreSkill();
+ assert.equal(a.enemies[0].aetherRendStacks,4);
+ a.useCoreSkill();
+ assert.equal(a.enemies[0].aetherRendStacks,4);
+ a.energy=100;
+ a.resolveUltimateCast();
+ const count=a.skillFx.filter(f=>f.type==='eclipse').length;
+ assert.equal(count,2);
+ a.castUltimate();
+ assert.equal(a.skillFx.filter(f=>f.type==='eclipse').length,count);
+});
+
+test('Nature gets enhanced E even when recharging an already complete formation',()=>{
+ const a=milestoneArena('nature',7);
+ a.player.natureDroneCap=1;
+ a.useCoreSkill();
+ assert.equal(a.natureDrones[0].healTimer,0);
+ assert.equal(a.player.natureDroneCharges,1);
+ assert.equal(a.enemies[0].vineBound,2);
+ a.player.natureDroneCharges=0;
+ a.natureDrones[0].healTimer=4;
+ a.useCoreSkill();
+ assert.equal(a.natureDrones[0].healTimer,4);
+});
+
+test('new Nature support and drone passives operate on combat events',()=>{
+ const a=milestoneArena('nature',0);
+ const [t]=a.enemies,[d]=a.natureDrones;
+ Object.assign(a.player,{sporeBurst:1,taproot:1,sapReturn:1,natureDroneChargeTimer:4});
+ Object.assign(d,{angle:0,healTimer:0});
+ a.updateAlliedDrones(.1);
+ near(a.player.natureDroneChargeTimer,3.3);
+ assert.equal(t.vineBound,1);
+ for(let i=0;i<4;i++)a.applyDamage(t,1,'#fff',false,'',false,{natureDroneShot:true});
+ assert.ok(t.hp<990);
+ assert.equal(a.player.relicState.spores,0);
+});
+
+test('Auralis cooldowns limit Lumox shield and energy, while dash and Q preserve resources',()=>{
+ const a=milestoneArena('remielle',11);
+ Object.assign(a.player,{morningStar:1,haloMend:1,auralisTailwind:1,dawnAfterimage:1,skillCooldown:4,skillShield:5,skillShieldMax:20,skillShieldHp:10});
+ const t=a.enemies[0];
+ for(let i=0;i<3;i++)a.applyLumineBuildup(t,4);
+ assert.equal(a.energy,3);
+ assert.equal(a.player.skillShieldHp,13);
+ a.castDashForm();
+ assert.equal(a.player.skillCooldown,3);
+ a.energy=100;
+ a.resolveUltimateCast();
+ assert.ok(a.player.voidflares>=1);
+});
+
+test('Prismatic Detonation has an independent cooldown per target and no recursive trigger',()=>{
+ const a=milestoneArena('elemental',0);
+ Object.assign(a.player,{voidWeaponPassive:'prism-paradox',voidWeaponRank:5});
+ a.coreMedia={signatures:null};
+ const t=a.enemies[0];
+ t.elementalEffects={FIRE:8,FROST:8};
+ const hit=()=>a.applyDamage(t,1,'#fff',false,'ELEMENTAL AUTO ATTACK');
+ hit();
+ assert.equal(t.detonationCd,2.5);
+ const before=t.hp;
+ hit();
+ assert.ok(t.hp>before-2);
+ a.tickReaction(t,2.5);
+ hit();
+ assert.ok(t.hp<before-40);
+});
+
+test('crowd splash is smaller than primary Heat and Instability hits',()=>{
+ for(const id of ['ember','nova']){
+  const a=milestoneArena(id,0,'survival'),[t]=a.enemies,other=enemy(145);
+  a.enemies.push(other);
+  if(id==='ember')a.heatHit(t,5);
+  else{
+   t.aetherRendStacks=10;
+   a.ascendedHit(t,'AETHER TWIN BEAM');
+   const hp=other.hp;
+   a.ascendedHit(t,'AETHER TWIN BEAM');
+   assert.equal(other.hp,hp);
+  }
+  assert.ok(other.hp<1000&&other.hp>t.hp);
+ }
+});
+
+test('Fracture cannot hit the same singularity again with the shards it emitted',()=>{
+ const a=milestoneArena('frost',0);
+ a.enemies=[];
+ a.fractureHit(a.blackHole,5);
+ assert.equal(a.bullets.length,4);
+ const health=a.blackHole.hp;
+ a.projectiles(.01);
+ assert.equal(a.blackHole.hp,health);
+});
+
+test('a full Auralis signature volley has a cooldown separate from Lumox',()=>{
+ const a=milestoneArena('remielle',0),[t]=a.enemies;
+ Object.assign(a.player,{voidWeaponPassive:'last-light-first-dawn',voidWeaponRank:5});
+ const count=()=>a.skillMissiles.filter(m=>m.extraPierce).length;
+ a.applyLumineBuildup(t,4);
+ assert.equal(count(),6);
+ a.applyLumineBuildup(t,4);
+ assert.equal(count(),6);
+ assert.equal(a.player.voidflares,2);
+ a.tickPerkTimers(a.player,1.25);
+ a.applyLumineBuildup(t,4);
+ assert.equal(count(),12);
 });

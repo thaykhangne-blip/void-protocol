@@ -15,7 +15,7 @@
  :is(.companion-equipment-glyph,.companion-inventory-glyph,.companion-codex-glyph) .pixel-icon{
  filter:drop-shadow(0 0 4px color-mix(in srgb,var(--companion-accent) 62%,transparent));
 }
-.pixel-talents{background-image:url('../assets/pixel/talents.svg');background-size:400% 300%}
+.pixel-talents{background-image:url('../assets/pixel/talents.svg?v=2');background-size:400% 500%}
 .pixel-perks{background-image:url('../assets/pixel/perks.webp');background-size:600% 1200%;image-rendering:auto}
 .pixel-abilities{background-image:url('../assets/pixel/abilities.webp');background-size:800% 800%;image-rendering:auto}
 .pixel-icons{background-image:url('../assets/pixel/icons.webp')}

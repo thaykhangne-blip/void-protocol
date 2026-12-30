@@ -317,6 +317,7 @@ function castDashForm(){
     break;
   }
   case 'remielle':
+  if(player.auralisTailwind)player.skillCooldown=Math.max(0,player.skillCooldown-1);
   for(const e of near.slice(0,boost?3:2)){
     if(e.hp<=0)continue;
     link(e);

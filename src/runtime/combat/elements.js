@@ -86,7 +86,7 @@ function applyElementalStrike(target,elementName,damage,boosted=false,source='EL
   }
   if(elementName==='FIRE'){
     target.burn=Math.max(target.burn||0,boosted?3.8:2.6);
-    target.burnStacks=boosted?5:Math.max(1,target.burnStacks||1);
+    target.burnStacks=boosted?2:Math.max(1,target.burnStacks||1);
     target.burnDps=Math.max(target.burnDps||0,(boosted?Math.max(9,(player?.damage||10)*.9):9)*(player?.burnMult||1)*(player?.elementalBurnPower||1));
     target.burnFx=0;
     target.burnTick=0;
@@ -135,7 +135,7 @@ function applyElementalStrike(target,elementName,damage,boosted=false,source='EL
 function applyElementalAutoSplash(primary,elementName,damage){
   const spec=ELEMENTAL_CORE_ELEMENTS.find(e=>e.name===elementName);
   if(!primary||!spec)return;
-  const radius=34,splashDamage=damage*.35;
+  const radius=64,splashDamage=damage*.45;
   let hits=0;
   for(const e of enemies){
     if(e===primary||e.hp<=0||dist(primary,e)>radius)continue;

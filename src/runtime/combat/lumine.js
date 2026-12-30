@@ -18,6 +18,14 @@ function applyLumineBuildup(target,amount=1){
     const dmg=player.damage*(1.35*(player.luminizeMult||1)+stored*.12)*(target.voidflareDotTimer>0?1.5:1);
     applyDamage(target,dmg,'#ffb5e2',true,'LUMOX');
     if(player.coreResonance)echoLumox(target);
+    if(player.haloMend&&player.skillShield>0&&player.skillShieldHp<player.skillShieldMax&&!(relicState().haloCd>0)){
+      relicState().haloCd=2;
+      player.skillShieldHp=Math.min(player.skillShieldMax,player.skillShieldHp+Math.ceil(player.maxHp*.03));
+    }
+    if(player.morningStar&&!(relicState().morningCd>0)){
+      relicState().morningCd=1;
+      addEnergy(3);
+    }
     target.lumineStacks=0;
     target.lumineTimer=0;
     player.voidflares=Math.min(player.maxVoidflares||3,stored+1);
@@ -29,7 +37,8 @@ function applyLumineBuildup(target,amount=1){
           color:'#fff3dd',r:4,lightFeather:true,lumoxFeather:true,hitTargets:[]});
       }
     }
-    if(player.voidWeaponPassive==='last-light-first-dawn'){
+    if(player.voidWeaponPassive==='last-light-first-dawn'&&!(relicState().featherCd>0)){
+      relicState().featherCd=1.25;
       sfx('dawn_feathers',(target.x-player.x)/CORE_TARGET_RANGE);
       const count=[2,3,4,5,6][rank-1];
       const featherDamage=player.damage*([.75,.90,1.05,1.20,1.35][rank-1]);

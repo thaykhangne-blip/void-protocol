@@ -26,8 +26,16 @@ function updateAlliedDrones(dt){
       if(d.type==='support'){
         if(d.healTimer<=0){
           if(player.pollenArmor)relicState().pollen=true;
+          if(player.sapReturn&&player.natureDroneChargeTimer>0)player.natureDroneChargeTimer=Math.max(0,player.natureDroneChargeTimer-.6);
+          if(player.taproot){
+            const target=nearestRelicTarget(player,200);
+            if(target){
+              target.vineBound=Math.max(1,target.vineBound||0);
+              dashEffect('nature',target,24,false,d);
+            }
+          }
           d.healTimer=Math.max(.25,1.5-(player.natureSupportRateUpgrade||0)*.15-(player.natureUltBuffTimer>0?.45:0));
-          energy=Math.min(100,energy+1);
+          addEnergy(.5);
           const healAmount=(guard?1.25:1)*(player.natureOverdrive>0?5:3)*(d.empowered?1.25:1)*(player.natureUltBuffTimer>0?(player.natureUltHealMult||1):1);
           const healUnit=(unit,x,y,radius=10)=>{
             const before=unit.hp;
@@ -58,14 +66,15 @@ function updateAlliedDrones(dt){
         const target=(focus&&inRange(focus)?focus:null)||objectiveTargets.sort((a,b)=>dist(d,a)-dist(d,b))[0]||regularTargets.sort((a,b)=>dist(d,a)-dist(d,b))[0];
         if(target){
           d.attackTimer=Math.max(.22,1.05-(player.natureDpsRateUpgrade||0)*.12-(player.natureUltBuffTimer>0?.25:0))/(predator?1.2:1);
-          energy=Math.min(100,energy+1);
+          addEnergy(.5);
           const worldtreeBonus=player.natureWorldtreeProtocol?1+.20*Math.min(4,player.natureWorldtreeProtocol):1;
           bullets.push({
             x:d.x,
             y:d.y,
             vx:(target.x-d.x)/Math.max(1,dist(d,target))*420,
             vy:(target.y-d.y)/Math.max(1,dist(d,target))*420,
-            damage:player.damage*(focus===target?1.4:1)*(d.empowered?1.25:1)*(player.natureUltBuffTimer>0?1.30:1)*(player.natureOverdrive>0?1.20:.95)*(1+(player.natureDpsDamageUpgrade||0)*.16)*worldtreeBonus,
+            // The pilot's damage already includes Verdant Overdrive.
+            damage:player.damage*.38*(focus===target?1.4:1)*(d.empowered?1.25:1)*(1+(player.natureDpsDamageUpgrade||0)*.16)*worldtreeBonus,
             r:4.5,
             life:1.8,
             rangeLeft:CORE_TARGET_RANGE,
@@ -101,7 +110,7 @@ function updateAlliedDrones(dt){
       for(const drone of activeDrones){
         const target=enemies.filter(e=>e.hp>0&&withinCoreRange(player,e)&&dist(drone,e)<=CORE_TARGET_RANGE).sort((a,b)=>dist(drone,a)-dist(drone,b))[0]||(!blackHole?.inactive&&blackHole&&blackHole.hp>0&&withinCoreRange(player,blackHole)&&dist(drone,blackHole)<=CORE_TARGET_RANGE?blackHole:null);
         if(!target)continue;
-        skillMissiles.push({x:drone.x,y:drone.y,vx:0,vy:0,speed:340,damage:player.damage*([.80,1,1.20,1.40,1.60][rank-1]),life:4,targetId:target.id??null,targetCore:target===blackHole,color:'#70e58a',r:4,voidWeaponSeed:true,voidWeaponSeedSplash:activeDrones.length>=3});
+        skillMissiles.push({x:drone.x,y:drone.y,vx:0,vy:0,speed:340,damage:player.damage*([.60,.72,.84,.96,1.08][rank-1]),life:4,targetId:target.id??null,targetCore:target===blackHole,color:'#70e58a',r:4,voidWeaponSeed:true,voidWeaponSeedSplash:activeDrones.length>=3});
         skillFx.push({type:'natureMuzzle',x:drone.x,y:drone.y,life:.22,max:.22,radius:12,color:'#b5ffc0'});
       }
     }

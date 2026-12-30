@@ -5,7 +5,7 @@ export const newPerks=[
  {title:'CLOSE QUARTERS',field:'closeQuarters',glyph:'◎',color:'#ffad6d',max:2,desc:'Deal 12% more damage per rank to targets within 110 px.'},
  {title:'PHASE BATTERY',field:'phaseBattery',glyph:'ϟ',color:'#87eaff',max:2,desc:'Dashing restores 4 Ultimate Energy per rank.'},
  {title:'SECOND WIND',field:'secondWind',glyph:'✚',color:'#83ffc5',max:1,rare:true,desc:'After surviving a hit at 30% HP or lower, heal 15% of Max HP. Recharges in 45s.'},
- {title:'EMBER: BACKDRAFT',field:'emberBackdraft',glyph:'♨',color:'#ff9c65',max:1,desc:'Burning kills ignite the nearest foe within 112 px and cut 0.6s from Ring of Fire’s cooldown.'},
+ {title:'EMBER: BACKDRAFT',field:'emberBackdraft',glyph:'♨',color:'#ff9c65',max:1,desc:'Burning kills ignite the nearest foe within 112 px and cut 0.6s from Ring of Fire’s cooldown once per 0.65s.'},
  {title:'FROST: COLD SNAP',field:'frostColdSnap',glyph:'❄',color:'#8cecff',max:1,desc:'Frozen kills chill foes within 90 px for 1.5s. Already chilled foes freeze for 0.8s.'},
  {title:'FLASH: STATIC RECALL',field:'flashStaticRecall',glyph:'ϟ',color:'#ffe875',max:1,desc:'Primary crits cut 0.8s from Static Shock and arc to another foe for 55% ATK once per 0.8s.'},
  {title:'NATURE: THORN WEAVE',field:'natureThornWeave',glyph:'❧',color:'#70e58a',max:1,desc:'Bound targets take 18% more damage. Hits on them spray thorns for 50% ATK within 68 px once per second.'},
@@ -19,6 +19,13 @@ export const perkByTitle=new Map(newPerks.map(p=>[p.title,p]));
 // Core-specific ranks use the original titles and atlas slots. Keep the
 // description shared by the Codex, offers, market and active build.
 const coreRelicData=[
+ ['NATURE: TAPROOT', 'taproot', '❧', 'Support pulses bind the nearest target within 200 px for 1s.'],
+ ['NATURE: SAP RETURN', 'sapReturn', '◷', 'Each support pulse takes 0.6s off the next drone charge.'],
+ ['NATURE: SPORE BURST', 'sporeBurst', '✹', 'Every fourth drone bolt hit scatters spores for 55% ATK within 90 px.'],
+ ['AURALIS: HALO MEND', 'haloMend', '✚', 'Lumox restores 3% of Max HP to a damaged Prism Flight shield once every 2s.'],
+ ['AURALIS: MORNING STAR', 'morningStar', '✧', 'Lumox grants 3 Energy, once per second.'],
+ ['AURALIS: TAILWIND', 'auralisTailwind', '➤', 'Dash takes 1s off the remaining Prism Flight cooldown.'],
+ ['AURALIS: AFTERIMAGE', 'dawnAfterimage', '◇', 'Radiant Finale leaves a Void Burst in reserve after spending your charges.'],
  ['EMBER: KINDLED ENGINE', 'kindledEngine', '♨', 'Every fourth fireball hit on a burning enemy erupts for 50% ATK per rank in a 72 px radius.'],
  ['EMBER: SCORCHING WAKE', 'scorchingWake', '♨', 'Dash through enemies to ignite them for 3s and deal 65% ATK per rank.'],
  ['EMBER: SUNFIRE RESERVOIR', 'sunfireReservoir', '☼', 'Each Ring of Fire pulse that hits an enemy restores 1 Ultimate Energy per rank.'],
@@ -145,7 +152,9 @@ export const PERK_MAX_RANK={
  'FROST: STILLWATER FOCUS':3,'FROST: BLUE HOUR':3,'FLASH: VOLTAGE SPIKE':3,
  'FLASH: ARC FLASH':3,'NATURE: DEEP ROOTS':3,'NATURE: POLLEN ARMOR':3,
  'PRISM: SPECTRAL FOCUS':3,'PRISM: FOURFOLD RESONANCE':3,'CRIMSON: IRON OATH':3,
- 'EMBER: ASHEN APPETITE':1,'FLASH: THUNDER GOD':1,'NATURE: SEEDLING RESERVE':1
+ 'EMBER: ASHEN APPETITE':1,'FLASH: THUNDER GOD':1,'NATURE: SEEDLING RESERVE':1,
+ 'NATURE: TAPROOT':1,'NATURE: SAP RETURN':1,'NATURE: SPORE BURST':1,
+ 'AURALIS: HALO MEND':1,'AURALIS: MORNING STAR':1,'AURALIS: TAILWIND':1,'AURALIS: AFTERIMAGE':1
 };
 
 // Shared stat cards retain their own caps. Core effects can still be

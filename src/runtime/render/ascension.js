@@ -13,6 +13,15 @@ function drawAscendedField(g,f){
   g.save();
   g.translate(Math.round(f.x),Math.round(f.y));
   switch(f.type){
+    case 'afterburn':
+    case 'eclipse':{
+      const solar=f.type==='afterburn',r=solar?34+t*45:8+24*(1-t);
+      for(let i=0;i<12;i++){
+        const a=i*Math.PI/6+time*(solar?2:-3);
+        stamp(r*Math.cos(a),r*Math.sin(a),i%2?3:5,i%2?f.color:'#fff7dc');
+      }
+      break;
+    }
     case 'bladeSlash':
       g.globalAlpha=1-t;
       line(0,0,f.tx-f.x,f.ty-f.y,'#ad123f',5);

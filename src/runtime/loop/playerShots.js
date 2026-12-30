@@ -177,10 +177,11 @@ function updatePlayerShots(dt,bh){
               const impact={type:'vengeanceCrescentImpact',x:e.x,y:e.y,angle:Math.atan2(b.vy,b.vx),life:.30,max:.30,radius:Math.max(24,e.r*1.9),color:'#ff304f'};
               skillFx.push(impact);
               for(const nearby of enemies){
-                if(nearby!==e&&nearby.hp>0&&dist(e,nearby)<=76&&!(b.hitEnemies||[]).includes(nearby)){
+                if(nearby!==e&&nearby.hp>0&&dist(e,nearby)<=108&&!(b.hitEnemies||[]).includes(nearby)){
                   (b.hitEnemies||(b.hitEnemies=[])).push(nearby);
                   (impact.cleaves??=[]).push({dx:nearby.x-e.x,dy:nearby.y-e.y});
-                  applyDamage(nearby,b.damage*.62,'#ff526b',true,'CRIMSON REAVER CLEAVE');
+                  applyBladeBleed(nearby,1);
+                  applyDamage(nearby,b.damage*.85,'#ff526b',true,'CRIMSON REAVER CLEAVE');
                   burst(nearby.x,nearby.y,'#ff526b',5);
                 }
               }
@@ -266,7 +267,7 @@ function updatePlayerShots(dt,bh){
           break
         }
       }
-      if((!barrage||b.homingTarget===bh)&&!bh.inactive&&dist(b,bh)<bh.r+b.r+2){
+      if(b.life>0&&(!barrage||b.homingTarget===bh)&&!bh.inactive&&!b.hitEnemies?.includes(bh)&&dist(b,bh)<bh.r+b.r+2){
         if(core?.id==='elemental'&&b.prismElement){
           const boosted=(player.elementalEmpowerTimer||0)>0;
           applyElementalStrike(bh,b.prismElement,b.damage,boosted,'ELEMENTAL AUTO ATTACK',b);
@@ -274,6 +275,10 @@ function updatePlayerShots(dt,bh){
         }else{
           applyDamage(bh,b.damage,b.color,true,b.fromVoidWeapon?'INFERNAL BARRAGE':b.vengeanceBlade?'CRIMSON REAVER':'',!!b.forceCrit,b);
           if(b.frostEmpowered)shatterCrystalArrow(bh,b);
+          if(core.id==='ember'&&b.type==='fire'&&!b.fromVoidWeapon){
+            burningFireball(bh);
+            ignite(bh);
+          }
         }
         if(b.vengeanceBlade){
           crimsonBladeHit(bh);

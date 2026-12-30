@@ -19,6 +19,51 @@ export const dashForms={
   base:'Pull nearby ships inward and apply 1 Rend.',boost:'Apply a second Rend and slow ships for 1.5s.'}
 };
 
+// Each higher tier adds to the previous one. The UI reads these same
+// thresholds when showing the next unlock and the full Codex.
+const castForms={
+ ember:[
+  ['Firestarter','Seed 3 targets with fire and 3 Heat.','Each seed detonates its Heat immediately.'],
+  ['Afterburn','A second solar wave hits after 1s.','The wave reignites up to 5 survivors and erupts their Heat.']
+ ],
+ frost:[
+  ['Ice Lance','Freeze 3 targets for 2s.','Break their ice into piercing shards.'],
+  ['Whiteout','Chill 6 targets and seed 2 Fracture.','Freeze and shatter all 6.']
+ ],
+ flash:[
+  ['Live Current','Fully charge the next bolt.','Plant a conductor and fire a relay immediately.'],
+  ['Thunderhead','Call 3 delayed lightning strikes.','Strike 6 times and stun on impact.']
+ ],
+ nature:[
+  ['Seedbed','Bind nearby targets for 2s.','Order an immediate drone volley and healing pulse.'],
+  ['Wild Garden','Plant a thorn turret for 6s.','Plant a second turret and repair drones by 30%.']
+ ],
+ elemental:[
+  ['Twin Prism','Apply 2 marks, prioritizing missing elements.','Complete all four marks and trigger a reaction.'],
+  ['Refraction','Spread Fire and Ice to 5 targets.','Add Lightning and Nature to trigger Cataclysm.']
+ ],
+ vengeance:[
+  ['Blood Price','Slash 4 targets and apply 2 Bleed.','Cut again and bank 15 Debt.'],
+  ['Reaping Moon','Summon 2 hunting blades for 6s.','Summon 4 blades and slash nearby foes for 160% ATK plus Bleed.']
+ ],
+ remielle:[
+  ['First Rays','Send 2 Lumine to 3 targets.','Follow with two seeking feathers per target.'],
+  ['Starfall','Launch 5 seeking feathers.','Double the volley and mark 5 targets with Lumine.']
+ ],
+ nova:[
+  ['Tidal Surge','Apply 4 Rend to 4 targets.','Focus a second gravity strike on the nearest target.'],
+  ['Eclipse','Mark the nearest 6 targets with 5 Rend.','Fill their Rend and strike after 2s.']
+ ]
+};
+for(const [id,form] of Object.entries(dashForms)){
+ const [skill,ultimate]=castForms[id];
+ form.tiers=[
+  {key:'DASH',at:1,enhance:3,name:form.name,base:form.base,boost:form.boost},
+  {key:'E',at:4,enhance:7,name:skill[0],base:skill[1],boost:skill[2]},
+  {key:'Q',at:8,enhance:11,name:ultimate[0],base:ultimate[1],boost:ultimate[2]}
+ ];
+}
+
 // Pixel strokes and moving facets stay in world space. A link is stored as
 // an offset so camera panning never detaches a bolt from its point of origin.
 export function drawDashEffect(g,fx,reduced){

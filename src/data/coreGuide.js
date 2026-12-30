@@ -1,4 +1,4 @@
-import {evolutionStep} from './ascension.js';
+import {evolutionStep} from './ascension.js?v=2';
 const prismAbilities={
   normal:'Each cube randomly carries Fire, Ice, Lightning or Nature. Hits mark targets for 8s.',
   passive:'Critical hits deal 8% more damage per distinct elemental mark on the target, up to 32% with all four.',
@@ -49,7 +49,7 @@ export const coreIconInfo={
   flash:{
     a:[
       ['ϟ','NORMAL ATTACK','Lightning jumps to nearby enemies for 58% of primary-hit damage per hop.'],
-      ['✦','PASSIVE','Enemies hit by chain lightning take +25% ultimate damage for 6 seconds.'],
+      ['✦','PASSIVE','Primary bolts hit isolated bosses 45% harder. Enemies hit by chain lightning take +25% ultimate damage for 6 seconds.'],
       ['E','CORE SKILL','Stuns nearby enemies and makes them take 25% more damage. Gain 0.45s of invulnerability on hit.'],
       ['Q','ULTIMATE','Calls down lightning strikes for 10 seconds.']
     ],
@@ -67,7 +67,7 @@ export const coreIconInfo={
   nature:{
     a:[
       ['❧','NORMAL ATTACK','Vines root enemies for 2 seconds, but rooted enemies can still attack.'],
-      ['✦','PASSIVE','Each living summoned drone increases damage from all sources by +10%.'],
+      ['✦','PASSIVE','Each living summoned drone increases damage from all sources by +4%.'],
       ['E','CORE SKILL','Summon drones that orbit, attack nearby enemies, and heal you and allies.'],
       ['Q','ULTIMATE','Boosts active drones, improving healing, damage, attack buffs, and speed.']
     ],
@@ -104,7 +104,7 @@ export const coreDetails={
     element:'FROST',
     accent:'#8cecff',
     base:'ATK ×0.80 · Move Speed ×1.00 · ATK Speed ×1.00 · Max HP 82 · DEF 18 · Crit Chance 28% · 1 Ice Bolt',
-    passive:"FROST PASSIVE — Each frozen enemy adds 12% to critical damage.",
+    passive:"FROST PASSIVE — Each frozen enemy adds 12% to critical damage, up to six enemies.",
     normal:'Ice bolts apply chill. At 5 stacks, enemies freeze briefly.',
     skill:'E · CRYSTAL ASCENDANCY — Fire 65% faster for 12s. Empowered arrows shatter on impact and a frost field chills nearby enemies.',
     ultimate:'Q · SNOWSTORM — At 100 energy, Snowstorm damages all targets every second for 8s, then blasts and freezes survivors. Bosses and the Singularity take an extra opening hit.',
@@ -137,9 +137,9 @@ export const coreDetails={
     element:'NATURE',
     accent:'#70e58a',
     base:'ATK ×0.92 · Move Speed ×1.05 · ATK Speed ×1.00 · Max HP 90 · Support-and-summon specialist',
-    passive:"NATURE PASSIVE — Each living summoned drone increases damage from all sources by +10%.",
+    passive:"NATURE PASSIVE — Each living summoned drone increases damage from all sources by +4%.",
     normal:'Vines root hit enemies for 2 seconds, but they can still attack.',
-    skill:'E · SYMBIOTIC DEPLOYMENT — Summon drones that orbit, attack nearby enemies, and heal you and allies. Evolves at LV5 to command 3 DPS drones, then at LV10 to command 3 DPS drones + 1 support drone (4 total).' ,
+    skill:'E · SYMBIOTIC DEPLOYMENT — Summon drones that orbit, attack nearby enemies, and heal you and allies. Evolves at LV5 to command 2 DPS drones and a support drone, then at LV10 to command 3 DPS drones + 1 support drone (4 total).' ,
     ultimate:'Q · VERDANT OVERDRIVE — Boosts all active drones for 12 seconds, improving healing, damage, attack buffs, and speed.',
     visual:'Green vines and support and attack drones. Verdant Overdrive boosts them with a bright green glow.',
     exclusive:'Root Network improves vine bind duration; Symbiosis improves support-drone healing and attack buffs; Predator Bloom improves DPS drones; Worldtree Protocol extends and strengthens Verdant Overdrive. Rare perks can improve drone durability and damage reduction.'
@@ -148,7 +148,7 @@ export const coreDetails={
     element:'LIGHTNING',
     accent:'#ffe875',
     base:'ATK ×0.72 · Move Speed ×1.42 · ATK Speed ×1.38 · Max HP 72 · DEF 0 · Crit Chance 38% · 2 chain hops at 58% damage each',
-    passive:"FLASH PASSIVE — Enemies hit by chain lightning take +25% damage from ultimate abilities for 6 seconds.",
+    passive:"FLASH PASSIVE — Primary bolts hit isolated bosses 45% harder. Enemies hit by chain lightning take +25% damage from ultimate abilities for 6 seconds.",
     normal:'Lightning jumps to up to two nearby enemies for 58% of primary-hit damage per hop. Flash is fast with a high critical chance, but very little hull.',
     skill:'E · STATIC SHOCK — Stuns up to 3 nearby enemies and makes them take 25% more damage. Landing a hit grants 0.45s of invulnerability. Stun duration can grow through mastery and perks.',
     ultimate:'Q · THUNDERFIELD — At 100 energy, calls down lightning strikes for 10 seconds. Strike frequency and damage scale with Overdrive upgrades.',

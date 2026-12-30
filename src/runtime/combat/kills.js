@@ -33,7 +33,10 @@ function killEnemy(e){
   onRelicKill(e);
   if(e.burn>0&&player.emberAppetite)restoreHull(2);
   if(e.burn>0&&player.emberBackdraft){
-    player.skillCooldown=Math.max(0,player.skillCooldown-.6);
+    if(!(relicState().backdraftCd>0)){
+      player.skillCooldown=Math.max(0,player.skillCooldown-.6);
+      relicState().backdraftCd=.65;
+    }
     const next=nearestRelicTarget(e,112);
     if(next){igniteFromRelic(next);dashEffect('ember',next,27,false,e);}
   }

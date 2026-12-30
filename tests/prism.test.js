@@ -19,7 +19,7 @@ function arena(){
  const env={...scaling,cores,hits,core:cores.find(c=>c.id==='elemental'),state:'playing',
   player:{x:0,y:0},energy:100,ultLevel:0,W:960,H:540,elementalSummons:[],
   enemies:[{x:100,hp:50},{x:1000,hp:50}],blackHole:{x:60,hp:75},dist:(a,b)=>Math.abs(a.x-b.x),
-  playCoreSound:noop,drill:null,combatVisuals:{cast:noop},applyDamage:(target,n)=>hits.push(n),
+  playCoreSound:noop,castExclusive:noop,drill:null,combatVisuals:{cast:noop},applyDamage:(target,n)=>hits.push(n),
   burst:noop,pick:()=>({}),ELEMENTAL_CORE_ELEMENTS:[],notify:noop,updateUI:noop,
   resetRunInterface:noop,audio:{stopCharge:noop},window:{},
   movement:{clear:noop},survival:null,currentWorld:1,saveData:{},persist:noop,

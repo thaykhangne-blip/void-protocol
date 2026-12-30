@@ -1,5 +1,7 @@
 function updateSingularity(dt,bh){
   bh.age=(bh.age||0)+dt;
+  if(bh.vineBound>0)bh.vineBound=Math.max(0,bh.vineBound-dt);
+  if(bh.slow>0)bh.slow=Math.max(0,bh.slow-dt);
   tickVoidBurst(bh,dt);
   if(!bh.inactive&&bh.hp>0){
     if(bh.bleedDuration>0)tickBladeBleed(bh,dt);

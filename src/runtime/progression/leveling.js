@@ -76,11 +76,16 @@ function applyCoreEvolution(lv){
     player.maxHp+=7;
     player.hp=Math.min(player.maxHp,player.hp+7);
     growthDesc='Core growth: +0.8 ATK, +7 Max HP (restore 7 HP).';
+  }else if(id==='vengeance'){
+    player.damage+=1;
+    player.maxHp+=7;
+    player.hp=Math.min(player.maxHp,player.hp+7);
+    growthDesc='Core growth: +1 ATK, +7 Max HP (restore 7 HP).';
   }else if(id==='elemental'){
-    player.damage*=1.10;
+    player.damage*=1.055;
     player.maxHp+=8;
     restoreHull(8);
-    growthDesc='Core growth: +10% ATK, +8 Max HP (restore 8 HP).';
+    growthDesc='Core growth: +5.5% ATK, +8 Max HP (restore 8 HP).';
   }
   desc += ' ' + growthDesc;
   const evo={level:lv,name,desc,core:id,color:core?.color||'#fff',growth:growthDesc};

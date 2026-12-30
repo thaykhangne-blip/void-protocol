@@ -51,8 +51,8 @@ function weaponMissileHit(m,target){
     }
   }
   if(m.voidWeaponSeed&&m.voidWeaponSeedSplash){
-    const existing=skillFx.filter(f=>f.type==='thornTurret'&&f.life>0);
-    if(existing.length>=3)existing[0].life=0;
+    const existing=skillFx.filter(f=>f.type==='thornTurret'&&!f.garden&&f.life>0);
+    if(existing.length>=2)existing[0].life=0;
     field('thornTurret',target,4,12);
   }
 }
@@ -64,7 +64,7 @@ function trackDamage(value,tag,shot){
   const totals=player.runDamage??={};
   let key='Basic';
   if(tag.startsWith('COMPANION '))key='Companion';
-  else if(shot?.natureDroneShot||shot?.elementalSummon||/MINI-CORE|WORLDTREE|SPECTRAL BLADE/.test(tag))key='Summons';
+  else if(shot?.natureDroneShot||shot?.elementalSummon||/MINI-CORE|WILD GARDEN|WORLDTREE|SPECTRAL BLADE/.test(tag))key='Summons';
   else if(shot?.omega||shot?.fromVoidWeapon||/BARRAGE|EVENTIDE ARRAY|PREDATORY BLOOM|DAWN FEATHER|PRISMATIC DETONATION|GLACIAL SHATTER|RETURN BOLT|STILLPOINT SPEAR|SEED TURRET|OVERLOAD CIRCUIT|FORGE BLAST|KEYSTONE|OMEGA ECHO/.test(tag))key='Weapon';
   else if(/BURN|BLEED|ERUPTION|FRACTURE|REACTION|SUPERCONDUCT|THERMAL SHOCK|WILDFIRE|OVERGROWTH|^CATACLYSM|INSTABILITY|LUMOX|SUPERNOVA|SCORCHED GROUND/.test(tag)||shot?.iceShard)key='Reactions';
   else if(tag&&!/^(LIGHTNING|CHAIN LIGHTNING|VINE STRIKE|TWIN VINE|CRIMSON REAVER|AETHER TWIN BEAM|ELEMENTAL AUTO ATTACK|ELEMENTAL SPLASH)/.test(tag))key='Abilities';

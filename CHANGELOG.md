@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.8.1 — 2026-12-30 — Exclusive ability upgrades
+
+- Collect different core perks to unlock and enhance Dash at 1 and 3, E at 4 and 7, and Q at 8 and 11. Extra ranks improve the perk and keep your milestone count unchanged.
+- Nature gains Taproot, Sap Return and Spore Burst. Auralis gains Halo Mend, Morning Star, Tailwind and Afterimage. All eight cores now have eleven distinct perks.
+- Check the next upgrade when you level up. Orbital Build and the Perk Codex explain all six effects for your core.
+- Crimson gains faster blades, bleeding cleaves and evolution growth. Frost builds Fracture against chilled targets. Flash hits isolated bosses harder. Aether wells and Ember projectiles now affect campaign singularities more consistently.
+- Nature drones inherit Overdrive damage once. Prism Paradox detonates once per target every 2.5s. Ember eruptions, Aether ruptures and Auralis feathers deal less overlapping damage in packed waves.
+
 ## v0.8.0 — 2026-12-30 — Core Ascension
 
 - Awaken at level 5, choose one of two paths at 10, strengthen it at 15 and fully charge your evolved ultimate at 20. Clearing a campaign room tops up the next level if you fall behind.

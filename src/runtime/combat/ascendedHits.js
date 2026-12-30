@@ -12,8 +12,8 @@ function field(type,origin,life,radius,extra={}){
   return fx;
 }
 
-function areaStrike(center,radius,power,tag,color=core.color){
-  liveTargets(center,radius,t=>applyDamage(t,player.damage*power,color,false,tag));
+function areaStrike(center,radius,power,tag,color=core.color,splash=power){
+  liveTargets(center,radius,t=>applyDamage(t,player.damage*(t===center?power:splash),color,false,tag));
   field('ascensionWave',center,.3,radius,{color});
   burst(center.x,center.y,color,5);
 }
@@ -23,13 +23,14 @@ function ignite(t){
   t.burnDps=Math.max(t.burnDps||0,8*(player.burnMult||1));
 }
 
-function heatHit(t,heat,detonate=false){
-  if(!(player.ascension>=5)||t.inactive)return;
+function heatHit(t,heat,detonate=false,cast=false){
+  if(!(player.ascension>=5||cast)||t.inactive)return;
   const total=(t.heat||0)+heat;
   if(total<5&&!detonate){t.heat=total;return;}
   t.heat=0;
   const power=.92+(detonate?total*.22:0)+(player.voidWeaponPassive==='cinder-oath'?.3:0);
-  areaStrike(t,72,power,'ERUPTION','#ff9845');
+  // Keep the full primary hit while limiting chain damage in a tight pack.
+  areaStrike(t,72,power,'ERUPTION','#ff9845',power*.4);
   if(player.path==='Supernova'){
     if(t.hp>0)applyDamage(t,player.damage*1.2,'#ffe299',false,'SUPERNOVA');
     if(player.ascension>=15&&!(t.reignite>0))t.reignite=1;
@@ -44,8 +45,8 @@ function heatHit(t,heat,detonate=false){
   }
 }
 
-function fractureHit(t,amount,force=false){
-  if(!(player.ascension>=5))return;
+function fractureHit(t,amount,force=false,cast=false){
+  if(!(player.ascension>=5||cast))return;
   const execution=player.path==='Executioner';
   const stacks=(t.fracture||0)+amount;
   if(!force&&stacks<(execution&&player.ascension>=15?3:5)){t.fracture=stacks;return;}
@@ -55,6 +56,7 @@ function fractureHit(t,amount,force=false){
   if(player.path==='Blizzard')liveTargets(t,120,e=>{
     if(e===t)return;
     e.slow=Math.max(2,e.slow||0);
+    applyDamage(e,player.damage*.85,'#baf6ff',false,'FRACTURE SPLASH');
     if(player.ascension>=15){
       e.frostStacks=(e.frostStacks||0)+2;
       if(e.frostStacks>=5){e.frostStacks=0;e.frozen=Math.max(e.frozen||0,1.5);}
@@ -77,7 +79,7 @@ const reactionPairs=[
   ['FIRE','NATURE','WILDFIRE','#ff843a'],
   ['LIGHTNING','NATURE','OVERGROWTH','#92ff9a']
 ];
-function prismReaction(t,element){
+function prismReaction(t,element,cast=false){
   if(t.hp<=0)return;
   const marks=t.elementalEffects;
   if(player.voidWeaponPassive==='prism-paradox'&&!(player.paradoxTimer>0)){
@@ -88,11 +90,11 @@ function prismReaction(t,element){
       burst(t.x,t.y,missing.color,5);
     }
   }
-  if(!(player.ascension>=5))return;
+  if(!(player.ascension>=5||cast))return;
   const cooldown=player.path==='Harmony'?.5:1;
   if(!(t.cataclysmCd>0)&&ELEMENTAL_CORE_ELEMENTS.every(s=>marks[s.name]>0)){
     t.cataclysmCd=4*cooldown;
-    areaStrike(t,96,2.4,'CATACLYSM','#ff98fa');
+    areaStrike(t,112,2.4,'CATACLYSM','#ff98fa',2.85);
     return;
   }
   if(t.reactionCd>0)return;
@@ -143,7 +145,7 @@ function ascendedHit(t,tag,shot){
       else if(shot&&!tag)heatHit(t,1);
       break;
     case 'frost':
-      if(shot&&!shot.iceShard&&!tag&&(t.frozen>0||t===blackHole||t.isBoss||t.isMiniBoss||t.isFinalBoss))
+      if(shot&&!shot.iceShard&&!tag&&(t.frozen>0||t.slow>0||t===blackHole||t.isBoss||t.isMiniBoss||t.isFinalBoss))
         fractureHit(t,shot.frostEmpowered?2:1);
       break;
     case 'vengeance':
@@ -156,7 +158,10 @@ function ascendedHit(t,tag,shot){
       if(t.aetherRendStacks===10&&!(t.ruptureCd>0)&&/BEAM|GRAVITY|STASIS/.test(tag)){
         t.ruptureCd=2;
         if(player.path==='Devourer')gainMass();
-        areaStrike(t,60,.85,'INSTABILITY','#fff3ab');
+        // The rupture is strongest on its owner. Overlapping wells must
+        // not multiply full-strength ruptures by the size of the crowd.
+        const power=t===blackHole||t.isBoss||t.isMiniBoss?1.68:.84;
+        areaStrike(t,60,power,'INSTABILITY','#fff3ab',.12);
       }
       break;
     case 'flash':
