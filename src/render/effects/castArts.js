@@ -6,68 +6,6 @@ const turn=2*PI;
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>1-(1-clamp(x))**3;
 
-// Ice grows from six roots, sprouts side branches and breaks into loose
-// crystals. The spaces between the arms remain transparent to enemy fire.
-function snowflake(g,r,u,charge,large){
- const opening=charge?ease(2.8*u):ease(3*u);
- const gap=charge?14+4*sin(u*turn):r*clamp((u-.17)*1.4);
- const reach=Math.max(0,r-gap);
- g.save();g.rotate(-PI/2+(charge?u*.65:.65+u*.32));
- for(let i=0;i<6;i++){
-  g.rotate(PI/3);
-  const tip=gap+reach;
-  g.beginPath();g.moveTo(gap,0);g.lineTo(tip,0);
-  for(let j=0;j<(large?3:2);j++){
-   const x=gap+reach*(.32+j*.2);
-   const w=reach*(.19-j*.035)*clamp(opening*3-j*.6);
-   for(let s=-1;s<=1;s+=2){
-    g.moveTo(x,0);g.lineTo(x+w,s*w);
-    g.moveTo(x+.5*w,s*.5*w);g.lineTo(x+w,s*.5*w);
-   }
-  }
-  filament(g,'#62c7ff',large?1.45:1,'#bdfaff');
-  const l=Math.min(large?48:28,reach*.46);
-  crystal(g,tip-.35*l,0,0,l,l*.165);
-  crystal(g,gap+reach*.48,0,0,l*.65,l*.095,'#819eff');
-  shine(g,tip,0,3.5*opening,'#cfffff');
- }
- g.restore();
-}
-
-export function drawFrostStorm(g,p,v){
- const t=v.time;
- // The points follow exactly the 82 by 62 collision ellipse. The wakes
- // lengthen just before the global freeze, without implying extra hitboxes.
- const final=ease(1-p.frostStormTimer/1.2);
- g.save();
- for(let i=0;i<6;i++){
-  const a=(p.frostIcicleAngle||0)+i*PI/3;
-  const x=82*cos(a),y=62*sin(a);
-  g.beginPath();g.ellipse(0,0,82,62,0,a-.46-final*.47,a);
-  filament(g,'#76ddff',1.1,'#97efffaa');
-  const tilt=Math.atan2(62*cos(a),-82*sin(a));
-  v.glow(g,'frost',x,y,52,52,.54+.23*final);
-  crystal(g,x,y,tilt,31,5,'#538bff');
-  shine(g,x,y,2+sin(t*4+i),'#cfffff');
- }
- for(let i=0;i<22;i++){
-  const k=(i*.618+t*.62)%1,a=i*2.4+t*1.44;
-  const d=37+93*k;
-  g.globalAlpha=.68*sin(PI*k);
-  g.fillStyle=i%2?'#cffcff':'#78ccff';
-  g.fillRect(Math.round(d*cos(a)),Math.round(d*.82*sin(a)),2,2);
- }
- g.restore();
-}
-
-export function drawFreeze(g,fx,p){
- const u=clamp(1-fx.life/fx.max);
- g.save();g.translate(fx.x-p.x,fx.y-p.y);
- g.globalAlpha*=1-u;
- snowflake(g,fx.radius*ease(u*1.46),u,false,true);
- g.restore();
-}
-
 // Curves grow by revealing progressively longer parts of the same spiral.
 // Leaf positions are sampled along that curve, so they stay on the stem.
 function garden(g,r,u,charge,large){
@@ -106,7 +44,6 @@ function garden(g,r,u,charge,large){
 // The small atlas chips drift out of the growing structures. No large,
 // opaque center image covers the pilot during the charge.
 export function drawBloom(g,s,id,u,r,large,charge,v,stamp){
- const snow=id==='frost';
  const taper=charge?1-.82*ease((u-.79)/.21):1;
  const fade=charge?ease(3*u):clamp((1-u)*1.55);
  const radius=r*taper;
@@ -114,14 +51,13 @@ export function drawBloom(g,s,id,u,r,large,charge,v,stamp){
  const size=Math.min(large?300:152,extent*1.84);
  g.save();g.globalAlpha*=fade;
  v.glow(g,id,0,0,size,size,.52);
- if(snow)snowflake(g,extent,u,charge,large);
- else garden(g,radius,u,charge,large);
+ garden(g,radius,u,charge,large);
  const count=large?18:6;
  for(let i=0;i<count;i++){
   const k=charge?(u*1.35+i*.382)%1:clamp((u-.022*(i%6))*1.16);
   const d=radius*(charge?1.48-.93*k:.18+.82*ease(k));
-  const a=turn*i/count+u*(snow?.48:1.5);
-  const x=d*cos(a),y=d*sin(a)+(snow?0:-18*k);
+  const a=turn*i/count+u*1.5;
+  const x=d*cos(a),y=d*sin(a)-18*k;
   const len=(large?35:22)*(.66+.43*sin(i*9+3*u));
   const alpha=sin(PI*k);
   stamp(g,s,true,x,y,len,a+PI/2,alpha*.85);
@@ -226,11 +162,11 @@ export function drawIceBurst(g,fx,v){
   if(i)g.lineTo(cos(a)*r,sin(a)*r);
   else g.moveTo(r,0);
  }
- filament(g,'#69d9ff',1,'#c9fcff');
+ filament(g,'#8690ff',1,'#bfeeff');
  if(!pulse&&!v.reduced){
   for(let i=0;i<6;i++){
    g.rotate(PI/3);
-   crystal(g,r*.9,0,0,8+14*(1-u),3*(1-u));
+   crystal(g,r*.9,0,0,8+14*(1-u),3*(1-u),i%2?'#acafff':'#6dbdff');
    shine(g,r,0,3*(1-u),'#e2feff');
   }
  }
@@ -251,10 +187,21 @@ export function drawIceField(g,p,v){
  for(let i=0;i<6;i++){
   const a=turn*i/6+t*.29;
   g.beginPath();g.arc(0,0,r,a-.41,a+.41);
-  g.strokeStyle='#83ddff';g.lineWidth=1;g.stroke();
+  filament(g,'#7d91ff',1,'#b8eaff');
   const x=r*cos(a),y=r*sin(a);
-  crystal(g,x,y,a,8+8*pulse,2.5);
-  if(!v.reduced)shine(g,x,y,3*pulse,'#9deaff');
+  crystal(g,x,y,a,11+9*pulse,3.4,'#898bff');
+  if(v.reduced)continue;
+  g.save();g.rotate(a);
+  // A double scallop runs just inside the relic-scaled edge.
+  const h=12+4*pulse,w=.26*r;
+  g.beginPath();g.moveTo(r-h,-w);
+  g.quadraticCurveTo(r-h,h-w,r,0);
+  g.quadraticCurveTo(r-h,w-h,r-h,w);
+  g.strokeStyle='#bcb3ffcd';g.lineWidth=1;g.stroke();
+  crystal(g,r-h,-w,PI/2,7,2,'#af9dff');
+  crystal(g,r-h,w,PI/2,7,2,'#af9dff');
+  shine(g,r,0,2+4*pulse,'#e2faff');
+  g.restore();
  }
  g.restore();
 }

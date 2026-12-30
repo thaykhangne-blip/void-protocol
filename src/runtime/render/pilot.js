@@ -80,51 +80,6 @@ function drawPilot(){
       }
       ctx.restore();
     }
-    if(core.id==='frost'&&(player.skillShield||0)>0){
-      ctx.save();
-      const fieldRadius=92+(player.skillLevel||0)*10+(player.frostSkillRelic||0)*8;
-      const fieldPulse=.5+.5*Math.sin(performance.now()*.004);
-      const fieldGrad=ctx.createRadialGradient(player.x,player.y,player.r+5,player.x,player.y,fieldRadius);
-      fieldGrad.addColorStop(0,'rgba(100,220,255,0.025)');
-      fieldGrad.addColorStop(.62,'rgba(100,220,255,0.09)');
-      fieldGrad.addColorStop(1,'rgba(100,220,255,0.19)');
-      ctx.fillStyle=fieldGrad;
-      ctx.beginPath();
-      ctx.arc(player.x,player.y,fieldRadius,0,Math.PI*2);
-      ctx.fill();
-      ctx.globalAlpha=.68+fieldPulse*.2;
-      ctx.strokeStyle='#8cecff';
-      ctx.lineWidth=2.2;
-      ctx.shadowColor='#8cecff';
-      ctx.shadowBlur=14;
-      ctx.setLineDash([7,5]);
-      ctx.lineDashOffset=-performance.now()*.018;
-      ctx.beginPath();
-      ctx.arc(player.x,player.y,fieldRadius,0,Math.PI*2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.globalAlpha=.22+fieldPulse*.12;
-      ctx.lineWidth=1;
-      ctx.beginPath();
-      ctx.arc(player.x,player.y,fieldRadius*.82,0,Math.PI*2);
-      ctx.stroke();
-      ctx.restore();
-      ctx.save();
-      ctx.strokeStyle='#8cecff';
-      ctx.lineWidth=3;
-      ctx.globalAlpha=.65+.25*Math.sin(performance.now()*.015);
-      ctx.shadowColor='#8cecff';
-      ctx.shadowBlur=17;
-      ctx.beginPath();
-      ctx.arc(player.x,player.y,player.r+23+(player.skillLevel||0)*3,0,Math.PI*2);
-      ctx.stroke();
-      ctx.strokeStyle='#e1ffff';
-      ctx.lineWidth=1;
-      ctx.beginPath();
-      ctx.arc(player.x,player.y,player.r+12,0,Math.PI*2);
-      ctx.stroke();
-      ctx.restore();
-    }
   }
   for(const m of skillMissiles){
     if(signatures.projectile(ctx,player,core?.id,m,camera))continue;

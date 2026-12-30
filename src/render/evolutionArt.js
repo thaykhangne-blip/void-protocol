@@ -1,12 +1,13 @@
 import {drawAuralisCrest} from './cores/auralis/auralisCore.js?v=5';
+import {drawFrostCrest} from './cores/frostArt.js?v=2';
 import {drawEmberCrest} from './cores/ember/emberCrest.js';
 import {drawNatureCrest} from './cores/natureArt.js?v=2';
 import {facet} from './cores/gemArt.js';
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=29';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=30';
 
 const {sin,cos,PI}=Math;
 const tau=PI*2;
-const white='#fffcec',gold='#ffce64',frost='#a6fcff',sky='#368fff';
+const white='#fffcec',gold='#ffce64';
 const wine='#60082c',scarlet='#ff264e';
 
 export function evolutionTier(id,p){
@@ -33,38 +34,6 @@ function shard(g,x,y,length,width,angle,dark,body,light){
 function arc(g,r,a,b,width,color){
  g.strokeStyle=color;g.lineWidth=width;
  g.beginPath();g.arc(0,0,r,a,b);g.stroke();
-}
-
-function frostCrest(g,tier,t){
- // The twin lances split into a six-armed crystal. The third tier
- // branches at the tips, the fourth grows another interleaved star.
- if(tier===1){
-  for(let side=-1;side<=1;side+=2){
-   g.save();g.scale(side,1);g.translate(40,2*sin(t*2.4));
-   shard(g,-4,29,60,9,-1.47,'#193883',sky,frost);
-   shard(g,0,13,27,5,-.95,'#276fc1',sky,white);
-   g.restore();
-  }
-  return;
- }
- const full=tier===4;
- g.rotate(t*.32);
- for(let i=0;i<6;i++){
-  g.rotate(PI/3);
-  const pulse=sin(3*t+i),end=57+tier+2*pulse;
-  if(full){
-   facet(g,'#339aff91',28,0,47,0,47,27,24,41,13,24);
-   facet(g,frost,45,-2,48,0,48,28,24,43,22,41,46,26);
-   shard(g,31,18,30,7,PI/6,'#4159ae','#607cff',white);
-  }
-  if(tier>=3){
-   for(let s=-1;s<=1;s+=2){
-    shard(g,38,s*3,full?24:20,5,s*.73,'#1d539c',sky,frost);
-   }
-  }
-  shard(g,23,0,end-23,9,0,'#1e499e',sky,frost);
-  facet(g,white,33,0,41,-3,end,0,41,2);
- }
 }
 
 function flashCrest(g,tier,t){
@@ -170,7 +139,7 @@ export function aetherScale(tier=0){
 }
 
 const crests={
- ember:drawEmberCrest,frost:frostCrest,flash:flashCrest,nature:drawNatureCrest,
+ ember:drawEmberCrest,frost:drawFrostCrest,flash:flashCrest,nature:drawNatureCrest,
  elemental:prismCrest,vengeance:crimsonCrest,remielle:drawAuralisCrest
 };
 
@@ -187,7 +156,7 @@ export function drawCrest(g,id,tier,r,t){
 }
 
 const portraitScale={
- ember:[1,.94,.73,.73,.65],frost:[1,.82,.79,.77,.73],
+ ember:[1,.94,.73,.73,.65],frost:[1,.86,.83,.79,.73],
  flash:[1,.76,.76,.76,.76],nature:[1,.76,.76,.75,.74],
  elemental:[1,.81,.78,.76,.73],vengeance:[1,.86,.84,.79,.66],
  remielle:[1,.87,.81,.79,.72]

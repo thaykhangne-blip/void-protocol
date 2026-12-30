@@ -1,4 +1,5 @@
 import {drawCoreLight,drawDash,drawConduit} from '../src/render/effects/elementFx.js';
+import {drawFrostWard} from '../src/render/cores/frostFx.js';
 import {drawIceField,drawIceStatus,drawIceBurst,frostRadius} from '../src/render/effects/castArts.js';
 import {drawReaction} from '../src/render/effects/weaponReactions.js';
 import {drawPrismAllies} from '../src/render/cores/prism/prismFx.js';
@@ -1062,6 +1063,53 @@ test('signature orbit lights up only on contact and resets with the run',()=>{
   const still=paint();
   fx.emit(id,{x:40,y:40},32);
   assert.equal(paint(),still);
+ }
+});
+
+test('Frost keeps its crown upright at rest and its ward follows the shield holder',()=>{
+ const {g,v,ops}=combatFixture();
+ const core=cores.find(c=>c.id==='frost');
+ for(const t of [0,.4,2,31]){
+  ops.length=0;
+  v.advance(t,player,false);
+  v.drawBody(g,body,core,18,false);
+  assert.ok(Math.abs(ops.filter(([op])=>op==='rotate').at(-1)[1])<.1);
+ }
+ const ward=Object.freeze({x:0,y:0,life:4,max:8,radius:36});
+ ops.length=0;
+ drawFrostWard(g,ward,player,v);
+ assert.equal(ops.length,0);
+ const holder=Object.freeze({x:120,y:230,frostEmergencyShield:1});
+ drawFrostWard(g,ward,holder,v);
+ assert.deepEqual(ops.find(([op])=>op==='translate'),['translate',120,230]);
+ assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
+});
+
+test('Snowstorm keeps the charge over the pilot and the release and freeze at their recorded origins',()=>{
+ const sprites=buildAbilitySprites(cores,{});
+ const moved=Object.freeze({x:84,y:56});
+ const shatter=Object.freeze({type:'frostShatter',life:.62,max:.9,radius:365,x:14,y:36});
+ for(const reduced of [false,true]){
+  const {g,v,ops}=combatFixture(reduced);
+  g.globalAlpha=1;
+  const charge=timer=>{
+   ops.length=0;
+   drawAbilities(g,sprites,'frost',moved,v,{timer,duration:1.7},[],360,640);
+   assert.deepEqual(ops.find(([op])=>op==='translate'),['translate',84,56]);
+   assert.ok(ops.every(([, ...args])=>args.every(n=>typeof n!=='number'||Number.isFinite(n))));
+   return ops.filter(([op])=>op==='ellipse');
+  };
+  const early=charge(1.45),late=charge(.48);
+  if(reduced)assert.deepEqual([early,late],[[],[]]);
+  else assert.notDeepEqual(early,late);
+  ops.length=0;
+  drawAbilities(g,sprites,'frost',moved,v,null,[shatter]);
+  assert.deepEqual(ops.filter(([op])=>op==='translate')[1],['translate',-70,-20]);
+  v.cast('frost',player,true,370);
+  v.advance(.34,moved,reduced);
+  ops.length=0;
+  drawAbilities(g,sprites,'frost',moved,v);
+  assert.deepEqual(ops.filter(([op])=>op==='translate')[1],['translate',-84,-46]);
  }
 });
 
