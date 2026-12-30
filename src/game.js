@@ -16,13 +16,13 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=7';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=7';
-import {createIconSet} from './ui/icons.js?v=32';
+import {createIconSet} from './ui/icons.js?v=33';
 import { createGameAudio } from './audio/audio.js?v=3';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
 import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=38';
 import { evolutionTier, aetherScale, drawCrest, paintEvolution } from './render/evolutionArt.js?v=27';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=25';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=26';
 import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=14';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
 import {buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=4';
@@ -50,7 +50,7 @@ import { fireCinderBarrage, guideCinderFireball } from './abilities/autoAttacks/
 import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectiles.js';
 import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=8';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=4';
-import {makeArray} from './render/cores/aether/eventideArt.js';
+import {makeEventideShards} from './render/cores/aether/eventideArt.js?v=2';
 import {createRendLabels} from './render/cores/aether/rend.js';
 import {drawPortalBeam} from './render/cores/aether/aetherRifts.js';
 import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.js?v=2';
@@ -96,8 +96,7 @@ const crystalSprites=buildCrystalSprites();
 const abilitySprites=buildAbilitySprites(cores,coreMedia.casts,coreMedia.art?.get('nova')?.preview,coreMedia.art?.get('ember')?.flame);
 const drawRend=createRendLabels(document);
 const drawDamageLabels=createDamageLabels(document);
-const eventide=makeArray(coreMedia.art?.get('nova')?.preview);
-if(eventide)coreMedia.signatures.set('nova',eventide);
+coreMedia.signatures.set('nova',makeEventideShards(document));
 const signatures=new SignatureFx(coreMedia.signatures,combatVisuals);
 const fleetArt=buildFleetArt(worlds,paint=>{
  if(window.requestIdleCallback)window.requestIdleCallback(paint,{timeout:250});
@@ -142,6 +141,14 @@ let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing'
 const GAME_VERSION="0.7.3";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.7.3",
+    "date": "2026-12-30",
+    "title": "Eventide Array",
+    "changes": [
+      "Aether’s signature now appears as a slender shard of starry glass with a curved gold seam in the loadout, Codex and orbit. Its hits scatter matching splinters."
+    ]
+  },
   {
     "version": "0.7.3",
     "date": "2026-12-30",
@@ -220,14 +227,6 @@ const PATCH_NOTES = [
     "title": "Aether’s light arcs",
     "changes": [
       "The upper and lower arcs around Aether’s shadow now have matching curves and a more even glow across all four evolutions. The tilted disk still flows in front of the shadow."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-30",
-    "title": "Aether’s tilted disk",
-    "changes": [
-      "Aether’s pale yellow disk now sweeps diagonally across a black shadow. Fine strands curl around the edges, with bright highlights where the light bends. The four evolutions, gravity wells and Black Sun share the new angle and colors."
     ]
   }
 ];

@@ -467,6 +467,7 @@ test('only equipped Aether gets the Eventide satellite, with a stationary reduce
   assert.equal(draws.length,0);
   fx.orbit(g,p,'nova',icon);
   assert.deepEqual(draws,[['eventide-array',0,0,24]]);
+  assert.ok(!ops.some(([op,x,y])=>op==='arc'&&x===0&&y===0),'the old black disk must not fill the space around the shard');
   assert.equal(ops.some(([key])=>key==='ellipse'),!reduced);
   const first=ops.findLast(([key])=>key==='translate');
   assert.ok(Math.hypot(first[1],first[2])>40);

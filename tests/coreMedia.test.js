@@ -7,6 +7,7 @@ import { PERKCODEXDATA } from '../src/data/perks.js';
 import { createIconSet } from '../src/ui/icons.js';
 import { cores } from '../src/data/cores.js';
 import { paintEvolution } from '../src/render/evolutionArt.js';
+import {makeEventideShards} from '../src/render/cores/aether/eventideArt.js';
 import {spriteLost} from '../src/render/spriteCache.js';
 import { buildCore,combatStrip,coreSpriteFrame } from '../src/render/pixelSprites.js';
 import { coreCue, coreSlots, preloadCoreMedia } from '../src/render/coreMedia.js';
@@ -139,7 +140,7 @@ function setup(t){
      if(h===48)draws.bodySources.push(image);
     }
    },
-   save(){},restore(){},beginPath(){},quadraticCurveTo(){},bezierCurveTo(){},moveTo(){},lineTo(){},arc(){},translate(){},rect(){},clip(){},clearRect(){},
+   save(){},restore(){},beginPath(){},closePath(){},quadraticCurveTo(){},bezierCurveTo(){},moveTo(){},lineTo(){},arc(){},translate(){},rect(){},clip(){},clearRect(){},
    scale(x,y){
     // Allow mirrored wings and facets, but catch drawing half-resolution
     // geometry at double size inside a nominally 128px strip.
@@ -543,16 +544,23 @@ for(const id of ['flash','nature'])test(id+' keeps its full animation in selecti
  }
 });
 
-test('Eventide shares the new array between the inventory, portrait and combat thumbnail',()=>{
- const icon={width:128,toDataURL:()=>'data:image/png;base64,eventide'},thumbnail={width:32};
- const signatures=new Map([['nova',{frame:{},icon,thumbnail}]]);
+test('Eventide uses the eighth equipment shard on the stand and in flight, with a shard fallback',t=>{
+ setup(t);
+ const effect=makeEventideShards(document);
+ const signatures=new Map([['nova',effect]]);
  const weapon=voidWeapons.find(w=>w.id==='eventide-array');
- for(const equipment of [null,{naturalWidth:1280}]){
-  const items=createIconSet({equipment,signatures});
-  assert.match(items.itemIcon(weapon),/pixel-eventide.*base64,eventide/);
-  const calls=[],g={drawImage(...args){calls.push(args);}};
-  items.drawIcon(g,weapon.id,0,0,80);
-  items.drawIcon(g,weapon.id,0,0,24);
-  assert.deepEqual(calls,[[icon,0,0,128,128,-40,-40,80,80],[thumbnail,0,0,32,32,-12,-12,24,24]]);
- }
+ const small=document.createElement('canvas');
+ const equipment={naturalWidth:1280,ownerDocument:{createElement:()=>small}};
+ const calls=[],g={drawImage(...args){calls.push(args);}};
+ const items=createIconSet({equipment,signatures});
+ assert.match(items.itemIcon(weapon),/pixel-equipment.*background-position:100% 0%/);
+ assert.doesNotMatch(items.itemIcon(weapon),/data:image/);
+ items.drawIcon(g,weapon.id,0,0,80);
+ items.drawIcon(g,weapon.id,0,0,24);
+ assert.deepEqual(calls,[[equipment,1120,0,160,160,-40,-40,80,80],[small,280,0,40,40,-12,-12,24,24]]);
+ assert.deepEqual([effect.pieces.width,effect.pieces.height],[640,80]);
+ const fallback=createIconSet({signatures});
+ assert.match(fallback.itemIcon(weapon),/pixel-eventide.*data:image/);
+ fallback.drawIcon(g,weapon.id,0,0,24);
+ assert.deepEqual(calls.at(-1),[effect.icon,0,0,80,80,-12,-12,24,24]);
 });
