@@ -1,4 +1,4 @@
-import {aetherTilt} from './aetherArt.js?v=8';
+import {aetherTilt} from './aetherArt.js?v=9';
 import {dawnBurst} from './luminousFeather.js?v=4';
 import {shine,filament,plume,crystal,spectrum} from './elementFx.js?v=2';
 

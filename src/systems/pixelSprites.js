@@ -8,7 +8,7 @@ import {drawPrismFrame} from './prismArt.js?v=2';
 import {drawCrimsonFrame} from './crimsonArt.js?v=5';
 import {drawNatureFrame} from './natureArt.js?v=2';
 import {drawFlashFrame} from './flashArt.js?v=3';
-import {paintAetherStrip} from './aetherArt.js?v=8';
+import {paintAetherStrip} from './aetherArt.js?v=9';
 
 // Cache horizontal strips so combat can select frames by source rectangle.
 export const frames = 8;
@@ -121,7 +121,7 @@ export function combatStrip(art,pixelDiameter){
 export function buildCore(_image,index,evolved=false,previews=new Map()){
  const painter=[drawEmberGem,drawFrostFrame,drawFlashFrame,drawNatureFrame,drawPrismFrame,drawCrimsonFrame,drawAuralisFrame][index];
  const count=index===4||index===5?coreFrames:smoothFrames;
- const lens=index===7?paintSprite(surface(128*count,128),g=>paintAetherStrip(g,count,evolved)):null;
+ const lens=index===7?paintSprite(surface(128*count,128),g=>paintAetherStrip(g,count)):null;
  function preview(){
   if(lens)return lens;
   let sheet=previews.get(preview);

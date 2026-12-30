@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Aether’s evolution size
+
+- Aether keeps its original black hole and flowing disk at every evolution. Its diameter grows by 10% of its starting size at levels 5, 10, 15 and 20. Its hitbox and ability ranges stay the same.
+
 ## v0.7.3 — 2026-12-30 — Aether’s circular shadow
 
 - Aether’s left edge now dips below the right. The two bright bends follow the circular shadow, and only the foreground band crosses the center. The evolutions, polar jets and Black Sun share the new angle.

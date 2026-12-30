@@ -1,4 +1,4 @@
-import {aetherTilt} from './aetherArt.js?v=8';
+import {aetherTilt} from './aetherArt.js?v=9';
 import {shine,filament,plume,crystal,spectrum} from './elementFx.js';
 
 const {cos,sin,PI}=Math;

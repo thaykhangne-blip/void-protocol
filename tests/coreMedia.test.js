@@ -155,7 +155,8 @@ test('preload waits for sound, prepares portraits and filters combat strips on f
   assert.equal(body,form.get(id).body);
   assert.ok(draws.bodySources.includes(preview));
  }
- assert.equal(draws.bodySources.length,16);
+ assert.equal(draws.bodySources.length,15);
+ assert.equal(bank.evolved.get('nova'),bank.art.get('nova'),'only one Aether strip and body');
  assert.deepEqual(draws.upscaled,[]);
  assert.deepEqual(progress[15],[16,'sounds']);
  assert.equal(bank.abilities.naturalWidth,384);
@@ -419,6 +420,7 @@ test('browsing the entire roster bounds large strips without discarding combat f
  assert.notEqual(first.preview,preview);
  assert.equal(first.body,body);
  assert.equal(bank.art.get('nova').preview,lens);
+ assert.equal(bank.evolved.get('nova').preview,lens);
  assert.equal(combatStrip(first,64),first.preview);
 });
 

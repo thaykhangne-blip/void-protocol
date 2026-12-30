@@ -1,12 +1,12 @@
 import {drawDaybreakCast,drawFinaleWings} from './auralisWings.js?v=7';
 import {drawDaybreakGuard} from './daybreakFx.js?v=7';
-import {drawIceField,frostRadius,drawFrostStorm,drawFreeze,drawBloom,drawAccents} from './castArts.js?v=3';
-import {aetherTilt,aetherRadius,aetherShadowRadius} from './aetherArt.js?v=8';
+import {drawIceField,frostRadius,drawFrostStorm,drawFreeze,drawBloom,drawAccents} from './castArts.js?v=4';
+import {aetherTilt,aetherRadius,aetherShadowRadius} from './aetherArt.js?v=9';
 import {drawEmberCast} from './emberFx.js';
-import {drawPrismCast} from './prismFx.js?v=13';
+import {drawPrismCast} from './prismFx.js?v=14';
 import {drawCrimsonCast} from './crimsonFx.js?v=3';
-import {coreSpriteFrame} from './pixelSprites.js?v=28';
-import {coreSlots} from './coreMedia.js?v=37';
+import {coreSpriteFrame} from './pixelSprites.js?v=29';
+import {coreSlots} from './coreMedia.js?v=38';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.

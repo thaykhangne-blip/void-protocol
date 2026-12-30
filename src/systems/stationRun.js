@@ -185,7 +185,8 @@ function renderStation(){
   drawIcon,dockStatus);
  const tier=evolutionTier(core.id,player);
  const art=(tier>=3&&coreMedia.evolved?.get(core.id))||coreMedia.art?.get(core.id);
- const radius=Math.min(25,Math.min(W,H)*.036)+tier;
+ const baseRadius=Math.min(25,Math.min(W,H)*.036);
+ const radius=core.id==='nova'?baseRadius*aetherScale(tier):baseRadius+tier;
  const sprite=combatStrip(art,radius*2*c.width/W);
  ctx.save();ctx.translate(p.x,p.y);
  ctx.scale(1-warp*.92,1-warp*.92);

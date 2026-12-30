@@ -1,5 +1,5 @@
 import {buildPrismCrystal} from './prismCrystal.js?v=2';
-import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=28';
+import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=29';
 
 // Each set of eight sprites and the MP3 use the same row-major order,
 // with silence at each boundary so adjacent effects never bleed through.
@@ -20,14 +20,6 @@ async function loadImage(url,signal,width,height){
   throw new Error('Unexpected dimensions for '+url);
  }
  return image;
-}
-
-// All eight bodies are now drawn locally. A stalled download cannot
-// block either form or leave a missing portrait in the selector.
-async function buildCores(evolved,previews){
- // Let the loader start the remaining network requests before painting.
- await Promise.resolve();
- return new Map(coreSlots.map((id,i)=>[id,buildCore(null,i,evolved,previews)]));
 }
 
 async function loadEffects(url,signal,signature=false){
@@ -77,9 +69,19 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
   }
  }
  const previews=new Map();
+ let aether;
+ async function buildCores(evolved){
+  // Start the remaining downloads before painting the local sprites.
+  await Promise.resolve();
+  return new Map(coreSlots.map((id,i)=>{
+   // Aether's evolutions share the base strip, including Black Sun.
+   if(id==='nova')return [id,aether??=buildCore(null,i,false,previews)];
+   return [id,buildCore(null,i,evolved,previews)];
+  }));
+ }
  const [art,evolved,signatures,sounds,effects,drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons,perks,equipment]=await Promise.all([
-  prepare('graphics',()=>buildCores(false,previews)),
-  prepare('evolved',()=>buildCores(true,previews)),
+  prepare('graphics',()=>buildCores(false)),
+  prepare('evolved',()=>buildCores(true)),
   prepare('signatures',(url,signal)=>loadEffects(url,signal,true),urls.signatures),
   prepare('sounds',loadSounds,urls.sounds),
   prepare('effects',loadEffects,urls.effects),

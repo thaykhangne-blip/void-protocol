@@ -12,7 +12,7 @@ import {aetherShadowRadius} from '../src/systems/aetherArt.js';
 import { arenaCursor, CombatVisuals, maxImpacts, projectileCore } from '../src/systems/combatVisuals.js';
 
 import {voidWeapons} from '../src/data/voidWeapons.js';
-import {drawCrest,evolutionTier,paintEvolution} from '../src/systems/evolutionArt.js';
+import {aetherScale,drawCrest,evolutionTier,paintEvolution} from '../src/systems/evolutionArt.js';
 import {SignatureFx} from '../src/systems/signatureFx.js';
 import {panGroup} from '../src/systems/sector.js';
 import {combatStrip,coreSpriteFrame,frameNumber,frames,coreFrames,effectFrames} from '../src/systems/pixelSprites.js';
@@ -346,11 +346,12 @@ test('the four crests move independently of the body and Crimson grows with excl
    assert.equal(evolutionTier(id,p),n);
    for(const time of [.1,.35]){
     drawCrest(g,id,n,22,time);
-    frames.add(JSON.stringify(ops));
+    if(id==='nova')assert.deepEqual(ops,[],'Aether has no evolution overlays');
+    else frames.add(JSON.stringify(ops));
     ops.length=0;
    }
   }
-  assert.equal(frames.size,8,id);
+  assert.equal(frames.size,id==='nova'?0:8,id);
  }
  assert.equal(evolutionTier('vengeance',{vengeanceRedHarvest:3,vengeanceBloodFrenzy:true,vengeanceLastRites:3}),4);
 });
@@ -867,8 +868,9 @@ test('Aether uses the core filmstrip for stasis, moving wells, Black Sun and imp
  assert.equal(paint(),undefined);
 });
 
-test('reduced motion freezes the animation but keeps four different crests on each core',()=>{
+test('reduced motion freezes the four poses on cores with crests',()=>{
  for(const {id} of cores){
+  if(id==='nova')continue;
   const {g,ops}=combatFixture(true);
   const canvas={width:128,height:128,getContext:()=>g};
   const media={art:new Map([[id,{preview:{width:2048,height:128}}]])};
@@ -891,6 +893,37 @@ test('reduced motion freezes the animation but keeps four different crests on ea
  }
 });
 
+test('Aether only grows in size and keeps the base frame at every milestone',()=>{
+ const {g,ops}=combatFixture();
+ const portrait={width:128,height:128,getContext:()=>g,style:{}};
+ const card={width:224,height:224,getContext:()=>g};
+ const preview={width:128*32,height:128};
+ const art=new Map([['nova',{preview,portrait}]]);
+ const media={art,evolved:art};
+ for(const tier of [0,1,2,3,4,0]){
+  const scale=1+tier/10;
+  assert.equal(aetherScale(tier),scale);
+  for(const reduced of [false,true]){
+   for(const canvas of [portrait,card]){
+    ops.length=0;
+    paintEvolution(canvas,media,'nova',tier,.5,reduced);
+    assert.deepEqual(ops.map(([op])=>op),['clearRect','save','translate','drawImage','restore']);
+    const [,sheet,x,y,w,h,dx,dy,dw,dh]=ops[3];
+    assert.equal(sheet,preview);
+    assert.deepEqual([x,y,w,h],[reduced?0:12*128,0,128,128]);
+    assert.deepEqual([dx,dy,dh],[-dw/2,-dw/2,dw]);
+    if(canvas===portrait){
+     assert.equal(dw,128);
+     assert.equal(Number(canvas.style.scale),scale);
+    }else{
+     assert.ok(Math.abs(dw-160*scale)<1e-6);
+     assert.ok(dw<=card.width);
+    }
+   }
+  }
+ }
+});
+
 test('combat uses the native core strip above the small sprite size, including on dense displays',()=>{
  const art={body,preview:{height:128}};
  assert.equal(combatStrip(undefined,80),null);
@@ -908,13 +941,13 @@ test('every core filters fine details during motion and reduction at every tier'
  },{get:(obj,k)=>obj[k]??(()=>{})});
  const canvas={width:128,height:128,getContext:()=>g};
  for(const core of cores){
-  const base={preview:{height:128}},advanced={preview:{height:128}};
+  const base={preview:{height:128}},advanced=core.id==='nova'?base:{preview:{height:128}};
   const media={art:new Map([[core.id,base]]),evolved:new Map([[core.id,advanced]])};
   for(let tier=0;tier<=4;tier++){
    for(const width of [128,224]){
     canvas.width=canvas.height=width;
     paintEvolution(canvas,media,core.id,tier,1,false);
-    const smaller=width===128&&tier>0;
+    const smaller=width===128&&(core.id==='nova'?tier<4:tier>0);
     assert.deepEqual(log.pop(),[(tier>=3?advanced:base).preview,smaller]);
    }
   }

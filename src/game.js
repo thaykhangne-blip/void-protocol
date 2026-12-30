@@ -4,7 +4,7 @@ import {createStarChart} from './ui/starChart.js?v=2';
 import {positionHollowSun,advanceHollowSun} from './systems/hollowSun.js';
 import {loadSun,drawHollowSun,drawJets,drawSunCollapse} from './systems/hollowSunArt.js?v=2';
 import {drawPrismFlight} from './systems/daybreakFx.js?v=7';
-import {drawIceBurst,drawIceStatus,frostRadius} from './systems/castArts.js?v=3';
+import {drawIceBurst,drawIceStatus,frostRadius} from './systems/castArts.js?v=4';
 import {drawDash} from './systems/elementFx.js?v=2';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './systems/crimsonFx.js?v=3';
 import {drawFlashArc,drawShockCage} from './systems/flashFx.js';
@@ -12,25 +12,25 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './systems/orbitalScenery.js?v=6';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './systems/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=5';
-import {createIconSet} from './ui/icons.js?v=28';
+import {createIconSet} from './ui/icons.js?v=29';
 import { createGameAudio, audioPreferences } from './systems/audio.js?v=3';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './systems/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=37';
-import { evolutionTier, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=26';
-import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=23';
-import {drawPrismAllies} from './systems/prismFx.js?v=13';
+import { preloadCoreMedia, coreCue } from './systems/coreMedia.js?v=38';
+import { evolutionTier, aetherScale, drawCrest, paintEvolution } from './systems/evolutionArt.js?v=27';
+import { SignatureFx, drawSignatureWake } from './systems/signatureFx.js?v=24';
+import {drawPrismAllies} from './systems/prismFx.js?v=14';
 import {paintSprite,spriteLost} from './systems/spriteCache.js';
 import {buildFleetArt,flashHull,paleHull} from './systems/enemyArt.js?v=4';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './systems/titanArt.js';
 import {campaignTitan,advanceTitan} from './systems/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=1';
-import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=31';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=30';
+import { CombatVisuals, buildGlows, arenaCursor } from './systems/combatVisuals.js?v=32';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './systems/abilitySprites.js?v=31';
 import {buildNatureSummons,drawNatureSummons} from './systems/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './systems/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=28';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './systems/pixelSprites.js?v=29';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=5';
 import { worlds, tutorialWorld, terminus, restoreCampaign } from './data/worlds.js?v=5';
 import { cores, elements } from './data/cores.js?v=4';
@@ -133,6 +133,14 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-30",
+    "title": "Aether’s evolution size",
+    "changes": [
+      "Aether keeps its original black hole and flowing disk at every evolution. Its diameter grows by 10% of its starting size at levels 5, 10, 15 and 20. Its hitbox and ability ranges stay the same."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-30",
     "title": "Aether’s circular shadow",
     "changes": [
       "Aether’s left edge now dips below the right. The two bright bends follow the circular shadow, and only the foreground band crosses the center. The evolutions, polar jets and Black Sun share the new angle."
@@ -210,16 +218,6 @@ const PATCH_NOTES = [
     "changes": [
       "The Void Market now rolls fresh offers on each visit in Campaign and Survival. Use the center terminal or press Q or R to reroll for free.",
       "Purchased items stay sold for the visit. Resuming a save keeps the current selection."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-30",
-    "title": "Auralis",
-    "changes": [
-      "Auralis now carries a rose-quartz hourglass between two pairs of ivory wings. Each evolution adds a new layer of feathers or starlight.",
-      "Lumine shots, Light Crystals, Daybreak Waltz and Radiant Finale share a softer rose, lilac and white-gold palette.",
-      "Last Light, First Dawn now leaves twin trails behind its homing feathers and opens a pair of wings on impact."
     ]
   }
 ];
@@ -2906,7 +2904,8 @@ function renderStation(){
   drawIcon,dockStatus);
  const tier=evolutionTier(core.id,player);
  const art=(tier>=3&&coreMedia.evolved?.get(core.id))||coreMedia.art?.get(core.id);
- const radius=Math.min(25,Math.min(W,H)*.036)+tier;
+ const baseRadius=Math.min(25,Math.min(W,H)*.036);
+ const radius=core.id==='nova'?baseRadius*aetherScale(tier):baseRadius+tier;
  const sprite=combatStrip(art,radius*2*c.width/W);
  ctx.save();ctx.translate(p.x,p.y);
  ctx.scale(1-warp*.92,1-warp*.92);
@@ -3300,7 +3299,7 @@ function applyCoreEvolution(lv){
  desc += ' ' + growthDesc;
  const evo={level:lv,name,desc,core:id,color:core?.color||'#fff',growth:growthDesc};
  player.evolutions.push(evo);player.evoTier=player.evolutions.length;
- // Level evolutions do not scale orb size; only HP, attack damage, and DEF increase as stats.
+ // Evolution artwork can grow without changing the pilot’s collision radius.
  build.push('LV '+lv+' · '+name);
  burst(player.x,player.y,evo.color,22);
  return evo;
@@ -5559,9 +5558,9 @@ if(portals.length&&['portal','portalTransition','paused'].includes(state)){
 }
 const tier=evolutionTier(core?.id,player);
 const orbSize=(core?.id==='ember'||core?.id==='remielle'?10:core?.id==='frost'||core?.id==='nova'?6:7)+tier*1.25;
-// Enlarge the gem and its fire rings while Solar Flare gathers. This
-// changes only the artwork and bar clearance, never the collision radius.
-let bodyRadius=orbSize+(core?.id==='nova'?14:8);
+// Aether's milestones and Ember's Solar Flare change the artwork
+// and bar clearance without changing the collision radius.
+let bodyRadius=core?.id==='nova'?20*aetherScale(tier):orbSize+8;
 if(core?.id==='ember'&&!combatVisuals.reduced){
  if(ultimateCinematic){
   const charge=1-ultimateCinematic.timer/ultimateCinematic.duration;
@@ -5576,7 +5575,7 @@ const sun=aether&&skillFx.find(f=>f.type==='aetherBlackSun'&&f.life>0);
 const stasis=aether&&skillFx.some(f=>f.life>0&&f.type==='aetherStasis'&&f.phase==='stasis');
 const enlarged=aether&&(ultimateCinematic||sun||stasis);
 const visualRadius=sun?drawSunFace(ctx,abilitySprites.get('nova'),sun,combatVisuals)+22:
- aether&&ultimateCinematic?70:stasis?32:bodyRadius*CORE_ART_SCALE*(tier?1.3:1);
+ aether&&ultimateCinematic?70:stasis?32:bodyRadius*CORE_ART_SCALE*(tier&&core?.id!=='nova'?1.3:1);
 const playerArt=(tier>=3&&coreMedia.evolved?.get(core?.id))||coreMedia.art?.get(core?.id);
 const playerSprite=combatStrip(playerArt,bodyRadius*2*CORE_ART_SCALE*c.width/W);
 if(!playerSprite&&player&&core?.id==='elemental'&&state==='playing'){const t=performance.now()*.001;ctx.save();ctx.translate(player.x,player.y);ctx.scale(CORE_ART_SCALE,CORE_ART_SCALE);ctx.globalAlpha=.8;const prismColors=['#ff754f','#69eaff','#ffe66d','#70ed8b'];for(let i=0;i<4;i++){const a=t*.65+i*Math.PI/2,r=player.r+7;ctx.save();ctx.rotate(a);ctx.translate(r,0);ctx.rotate(Math.PI/4);ctx.fillStyle=prismColors[i];ctx.fillRect(-2,-2,4,4);ctx.restore();}ctx.strokeStyle='#ffb9ed';ctx.globalAlpha=.45;ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,player.r+4,0,Math.PI*2);ctx.stroke();ctx.restore();}if(player&&core){
