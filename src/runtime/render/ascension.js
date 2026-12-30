@@ -1,0 +1,127 @@
+// Render on the same low-resolution layer as the eight cores' combat art.
+function drawAscendedField(g,f){
+  const t=1-f.life/f.max;
+  const time=reducedMotion.matches?0:combatVisuals.time;
+  const stamp=(x,y,size,color)=>{
+    g.fillStyle=color;
+    g.fillRect(Math.round(x-size/2),Math.round(y-size/2),size,size);
+  };
+  const line=(x,y,u,v,color,width)=>{
+    g.beginPath();g.moveTo(x,y);g.lineTo(u,v);
+    g.strokeStyle=color;g.lineWidth=width;g.stroke();
+  };
+  g.save();
+  g.translate(Math.round(f.x),Math.round(f.y));
+  switch(f.type){
+    case 'bladeSlash':
+      g.globalAlpha=1-t;
+      line(0,0,f.tx-f.x,f.ty-f.y,'#ad123f',5);
+      line(0,0,f.tx-f.x,f.ty-f.y,'#ffdcbe',2);
+      break;
+    case 'bloodHost':
+      for(let i=0;i<f.count;i++){
+        g.save();g.rotate(time*2+i*Math.PI*2/f.count);g.translate(64,0);
+        line(0,-11,-3,9,'#9c1035',7);
+        line(0,-12,-3,7,'#ff3552',4);
+        line(0,-12,-1,2,'#ffe0bc',2);
+        line(-7,7,4,7,'#ff938a',3);
+        g.restore();
+      }
+      break;
+    case 'thornTurret':
+      for(let i=-1;i<=1;i++){
+        line(0,6,i*9,-10+5*Math.abs(i),'#09574b',6);
+        line(0,4,i*9,-10+5*Math.abs(i),'#78ef94',3);
+      }
+      stamp(0,0,5,'#fffa9f');
+      break;
+    case 'iceSpear':
+      g.rotate(f.target?Math.atan2(f.target.y-f.y,f.target.x-f.x):0);
+      line(-14,0,9,0,'#39a3ee',7);line(-10,0,14,0,'#b8ffff',4);
+      line(-5,0,16,0,'white',2);
+      break;
+    case 'conductor':
+      g.globalAlpha=(f.used?.28:.9)*Math.min(1,f.life*3);
+      for(let i=0;i<4;i++){
+        g.rotate(Math.PI/2);
+        line(-6,8,0,17,'#e59621',4);line(0,17,6,8,'#fff294',3);
+      }
+      stamp(0,0,7,'#fffbc4');
+      break;
+    case 'horizon':
+    case 'movingSun':
+    case 'emberGround':
+    case 'forgeCharge':
+    case 'implosion':
+    case 'ascensionWave':{
+      const wave=f.type==='ascensionWave',inward=f.type==='implosion'||f.type==='forgeCharge';
+      const r=f.radius*(wave?1-(1-t)**3:inward?1-t:1);
+      g.globalAlpha=wave?1-t:Math.min(.78,f.life*3);
+      if(!wave&&!inward){
+        g.fillStyle=f.type==='horizon'?'#00000059':'#ff5a1618';
+        g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();
+      }
+      for(let n=0;n<4;n++){
+        const a=n*Math.PI/2+time*(inward?-3:.75);
+        g.beginPath();g.arc(0,0,r,a,a+1.29);
+        g.lineWidth=wave?3:2;g.strokeStyle=f.color;g.stroke();
+        const d=r*(f.type==='horizon'?1-((time*.72+n/4)%1):1);
+        stamp(Math.cos(a)*d,Math.sin(a)*d,4,'#fff7c6');
+      }
+      if(f.type==='horizon'){
+        stamp(0,0,16,'#f0db82');stamp(0,0,13,'#030207');
+        line(-16,5,17,-5,'#fff4b2',2);
+      }
+      if(f.type==='movingSun'){
+        g.beginPath();g.arc(0,0,36,0,2*Math.PI);g.strokeStyle='#ffab40';g.lineWidth=6;g.stroke();
+        for(let i=0;i<16;i++){
+          g.rotate(Math.PI/8);
+          line(36,0,48+6*Math.sin(i*5+time*5),3,'#ffca55',3);
+        }
+      }
+      break;
+    }
+  }
+  g.restore();
+}
+
+function drawEvolutionSignals(g){
+  if(!player||!core)return;
+  g.save();
+  if(player.ascension>=20&&player.natureUltBuffTimer>0){
+    g.lineWidth=3;
+    g.strokeStyle='#52ef9c';
+    g.globalAlpha=.7;
+    for(const d of natureDrones){
+      g.beginPath();g.moveTo(d.x,d.y);g.lineTo(player.x,player.y);g.stroke();
+    }
+    g.beginPath();g.arc(player.x,player.y,115,0,Math.PI*2);g.stroke();
+  }
+  g.globalAlpha=1;
+  if(player.voidWeaponRefinementLevel===5){
+    const angle=reducedMotion.matches?0:combatVisuals.time*1.4;
+    for(let j=0;j<3;j++){
+      const a=angle+j*2*Math.PI/3,x=player.x+Math.cos(a)*32,y=player.y+Math.sin(a)*32;
+      g.fillStyle='#ffd371';g.fillRect(x-1,y-4,3,9);g.fillRect(x-4,y-1,9,3);
+      g.fillStyle='white';g.fillRect(x-1,y-1,3,3);
+    }
+  }
+  if(player.ascension>=5){
+    const value=core.id==='vengeance'?player.debt:core.id==='flash'?player.charge:core.id==='nova'?(player.mass||0)*100/6:0;
+    if(value){
+      g.fillStyle='#010819';g.fillRect(player.x-20,player.y+35,40,6);
+      g.fillStyle=core.color;g.fillRect(player.x-19,player.y+36,38*value/100,4);
+    }
+    if(core.id==='ember'||core.id==='frost'){
+      const draw=t=>{
+        const n=t.heat||t.fracture||0;
+        if(!n)return;
+        g.fillStyle=core.color;
+        for(let i=0;i<n;i++)g.fillRect(t.x+i*5-n*2.5,t.y+(t.r||10)+5,4,3);
+      };
+      for(const e of enemies)draw(e);
+      if(blackHole)draw(blackHole);
+    }
+  }
+  g.restore();
+}

@@ -80,6 +80,7 @@ function restoreHull(amount){
   const before=player.hp;
   player.hp=Math.min(player.maxHp,player.hp+value);
   const restored=player.hp-before;
+  excessHealing(value-restored);
   if(restored>0){
     for(let i=0;i<Math.min(7,Math.max(3,Math.ceil(restored/4)));i++){
       const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.25;
@@ -118,9 +119,18 @@ function damagePlayer(d){
     const vengeanceReduction=Math.min(.75,missingHpRatio*(.75+.05*Math.min(3,player.vengeanceLastRites||0)));
     d=incomingDamage*(1-vengeanceReduction);
   }else d=incomingDamage;
+  if(player.voidWeaponPassive==='general-event-horizon-shell'&&player.hp<player.maxHp*.5)d*=.85;
+  if(core.id==='nature'&&player.ascension>=20&&player.natureUltBuffTimer>0)d*=.8;
   const companionMultiplier=companionDamageTakenMultiplier();
   recordCombatMetric('companionDamagePrevented',Math.max(0,d*(1-companionMultiplier)));
   d*=companionMultiplier;
+  if(player.keystone>0){
+    const blocked=Math.min(d,player.keystone);
+    player.keystone-=blocked;
+    d-=blocked;
+    recordCombatMetric('damageReceived',blocked);
+    if(player.keystone<=0)areaStrike(player,148,1.8*weaponPower(),'KEYSTONE','#96fbff');
+  }
   const hasSkillShield=(core?.id==='frost'||core?.id==='remielle')&&(player.skillShield||0)>0&&(player.skillShieldHp||0)>0;
   if(hasSkillShield){
     const frostShieldHit=core?.id==='frost';

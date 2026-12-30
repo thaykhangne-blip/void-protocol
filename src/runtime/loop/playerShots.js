@@ -276,6 +276,7 @@ function updatePlayerShots(dt,bh){
           if(b.frostEmpowered)shatterCrystalArrow(bh,b);
         }
         if(b.vengeanceBlade){
+          crimsonBladeHit(bh);
           if(!b.vengeanceBonusProjectile){
             player.vengeanceAutoHitCount=(player.vengeanceAutoHitCount||0)+1;
             if(player.vengeanceAutoHitCount>=2){

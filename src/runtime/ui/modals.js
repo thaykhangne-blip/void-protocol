@@ -30,6 +30,29 @@ function dashBuildMarkup(){
  </span>`;
 }
 
+function runReport(){
+  const totals=player?.runDamage||{};
+  const labels=['Basic','Abilities','Reactions','Summons','Weapon','Companion'];
+  const total=labels.reduce((n,k)=>n+(totals[k]||0),0);
+  if(!total)return '<section class="run-report"><strong>DAMAGE · 0</strong></section>';
+  const rows=labels.map(k=>{
+    const value=totals[k]||0;
+    return '<span>'+k+'<b>'+metricFormat.format(Math.round(value))+'</b><i style="width:'+100*value/total+'%"></i></span>';
+  }).join('');
+  return '<section class="run-report"><strong>DAMAGE · '+metricFormat.format(Math.round(total))+'</strong><div>'+rows+'</div></section>';
+}
+
+function pathSummary(){
+  const spec=ascensions[core.id];
+  const path=spec.paths.find(([name])=>name===player.path);
+  const weapon=getVoidWeaponBonuses(saveData,core.id);
+  const dash=Math.min(3,equippedExclusives().size);
+  const lines=[path?path[0]:'Path at LV 10',dash===3?'Enhanced dash':'Dash '+dash+'/3'];
+  if(weapon.signaturePassive)lines.push(weapon.weapon.name+' R'+weapon.refinementLevel);
+  if(player.ascension>=20)lines.push(spec.final[0]);
+  return lines.join(' · ');
+}
+
 function showModal(eyebrow,title,desc,choices){
   dismissTooltips();
   $('overlay').classList.remove('hidden','closing');
@@ -38,6 +61,7 @@ function showModal(eyebrow,title,desc,choices){
   const numbered=upgrade&&choices.length>1;
   m.className='modal choice-modal'+(upgrade?' upgrade-modal':'');
   renderDeck(menuHeading(eyebrow,title,upgrade?'star':null),
+  (['SIGNAL LOST','ESCORT DESTROYED','WORLD CLEARED','CAMPAIGN COMPLETE'].includes(eyebrow)?runReport():'')+
   (desc?`<p class="choice-summary">${desc}</p>`:'')+
   '<div class="choices">'+choices.map((item,i)=>{
     const rare=PERK_RARITY[String(item.title||'').trim().toUpperCase()]==='rare';
@@ -49,7 +73,7 @@ function showModal(eyebrow,title,desc,choices){
     const detail=String(item.desc||'').replace(/^RARE ·\s*/,'').replace(/\bhull\b/gi,'HP').replace(/\barmor\b/gi,'DEF');
     return `<button class="choice ${rare?'rare-choice':''}" data-i="${i}" ${numbered?'aria-keyshortcuts="'+(i+1)+'"':''}>
     <span class="orb" style="color:${item.color||'#72f6ff'}">${symbol}</span>
-    <span class="choice-copy"><b>${item.title}${nextRank}${tag}${rare?'<em class="rare-tag">RARE</em>':''}</b>${detail?'<small>'+detail+'</small>':''}</span>
+    <span class="choice-copy"><b>${item.title}${nextRank}${tag}${rare?'<em class="rare-tag">RARE</em>':''}</b>${detail?'<small>'+(item.evolution?detail.replace(' LV 15 · ','<em>LV 15 · ')+'</em>':detail)+'</small>':''}</span>
     ${numbered?'<kbd>'+(i+1)+'</kbd>':''}</button>`;
   }).join('')+'</div>');
   m.querySelectorAll('[data-i]').forEach((b,i)=>b.onclick=()=>{sfx('ui');choices[i].action()});

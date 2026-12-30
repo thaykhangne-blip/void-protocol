@@ -36,6 +36,13 @@ function saveRunCheckpoint(){
           return savedHole
         })():null,
         enemies:JSON.parse(JSON.stringify(enemies||[])),
+        // Only gameplay fields need to survive a resume. Store references as
+        // indices so a charged Forge and a spear hit the actual restored enemy.
+        fields:skillFx.filter(f=>f.life>0&&(f.ascended||['aetherWell','aetherUltWell','aetherBlackSun','aetherStasis'].includes(f.type))).map(f=>({
+          ...f,target:undefined,targetIndex:f.target===blackHole&&blackHole?-2:enemies.indexOf(f.target),
+          capturedEnemies:f.capturedEnemies?[...f.capturedEnemies].map(e=>e?.id??e):undefined
+        })),
+        crystals:featherTraps.filter(f=>f.life>0&&!f.hit).map(f=>({...f,targetRef:null})),
         natureDrones:JSON.parse(JSON.stringify(natureDrones||[])),
         elementalSummons:activePrismSummons(elementalSummons,core.id,ultLevel),
         enemyShots:JSON.parse(JSON.stringify(enemyShots||[])),

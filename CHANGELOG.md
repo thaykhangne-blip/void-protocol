@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.8.0 — 2026-12-30 — Core Ascension
+
+- Awaken at level 5, choose one of two paths at 10, strengthen it at 15 and fully charge your evolved ultimate at 20. Clearing a campaign room tops up the next level if you fall behind.
+- Ember builds Heat, Frost shatters Fracture and Flash charges conductors. Nature deploys Guardian or Predator formations. Prism combines elemental marks. Crimson spends Blood Debt, Auralis converges five crystals and Aether bends incoming fire.
+- Recast Frost Q from level 5 to shatter early. Recast Aether E to launch Event Horizon or Q to collapse Black Sun.
+- Eight signatures, nine unique weapons and three general legendaries gain combat effects. Inspect the next refinement before spending a copy. Damage and DEF bonuses now apply correctly.
+- See your path, enhanced dash and damage sources in Orbital Build. Campaign and Survival results break down damage for the entire run. Later bosses and Survival waves have more HP.
+
 ## v0.7.3 — 2026-12-30 — Pixel-art combat effects
 
 - All eight cores now use a shared pixel grid for attacks, signature hits, dashes, shields and skill effects. Frost’s stars and snowflake branches have brighter pixel highlights.

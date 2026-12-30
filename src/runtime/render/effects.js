@@ -17,6 +17,7 @@ function drawNatureBeam(ctx,fx){
 
 function drawSkillEffects(ctx){
   for(const fx of skillFx){
+    if(fx.ascended){drawAscendedField(ctx,fx);continue;}
     if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches);continue;}
     if(fx.type==='lightLance'){drawPrismFlight(ctx,fx,combatVisuals);continue;}
     if(fx.type==='natureRay'||fx.type==='natureVine'){

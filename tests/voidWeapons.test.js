@@ -144,7 +144,7 @@ test('signature weapon passives expose the requested rank I-V stat progression',
       }
       const bonuses = getVoidWeaponBonuses(save, coreId);
       const rank = Math.max(1, refinement);
-      const value = values[rank - 1];
+      const value = refinement === 1 ? Number(((values[0]+values[1])/2).toFixed(4)) : values[rank - 1];
       assert.equal(bonuses.signaturePassive.rank, rank, weaponId + ' rank');
       assert.equal(bonuses.signaturePassive.statBonus, value, weaponId + ' passive');
       const total = statKey === 'hpPct' ? 0.14 + 0.02 * refinement + value : value;
@@ -210,7 +210,7 @@ test('refinement consumes one duplicate and permanently improves weapon stats', 
   assert.equal(bonuses.stats.hpPct, 0.15);
   assert.equal(Math.round(bonuses.stats.armorPct * 100), 14);
   assert.equal(bonuses.signaturePassive.rank, 1);
-  assert.equal(bonuses.stats.critChance, 0.12);
+  assert.equal(bonuses.stats.critChance, 0.13);
   const second = refineVoidWeapon(equipped.saveData, 'cinder-oath');
   const upgraded = getVoidWeaponBonuses(second.saveData, 'ember');
   assert.equal(upgraded.signaturePassive.rank, 2);
@@ -414,9 +414,9 @@ test('refinement reserves the final duplicate needed for R5 and converts the sur
 
 const atkWeapons = [
   // Expected combined card percentages for ranks 0 to 5.
-  ['ashen-vector', [14, 16, 20, 24, 28, 32]],
-  ['kinetic-lattice', [10, 12, 16, 20, 24, 28]],
-  ['paradox-battery', [22, 24, 28, 32, 36, 40]]
+  ['ashen-vector', [14, 17, 20, 24, 28, 32]],
+  ['kinetic-lattice', [10, 13, 16, 20, 24, 28]],
+  ['paradox-battery', [22, 25, 28, 32, 36, 40]]
 ];
 
 test('passive ATK matches the card and reaches the player on every core at every rank', () => {
@@ -475,7 +475,7 @@ test('loadout previews use the destination stats without moving or refining the 
   const [current, preview] = getOwnedVoidWeapons(saveData);
   const source = runtimeSource('loadout');
   const { weaponInspector, weaponStatMarkup } = runInNewContext(source+'\n({weaponInspector,weaponStatMarkup})', {
-    cores, saveData, BASE_ATK, MAX_VOID_WEAPON_REFINEMENT, getVoidWeaponBonuses,
+    cores, saveData, BASE_ATK, MAX_VOID_WEAPON_REFINEMENT, getVoidWeaponBonuses, getOwnedVoidWeapons,
     icon: () => '', itemIcon: () => '', highlightVoidWeaponNumbers: text => text
   });
   const html = weaponInspector(preview, current, 'ember', 'EMBER CORE');
@@ -488,4 +488,26 @@ test('loadout previews use the destination stats without moving or refining the 
   assert.match(html, /REFINE · USE 1 COPY/);
   assert.match(weaponInspector(current, current, 'ember', 'EMBER CORE'), /NEED AN EXTRA COPY/);
   assert.deepEqual(saveData, original);
+});
+
+test('every first duplicate improves the passive, with full DEF and multiplicative DMG',()=>{
+  for(const w of voidWeapons){
+    const base=getVoidWeapon(w.id,0),first=getVoidWeapon(w.id,1),next=getVoidWeapon(w.id,2);
+    assert.ok(base.passive.statBonus<first.passive.statBonus,w.name);
+    assert.ok(first.passive.statBonus<next.passive.statBonus,w.name);
+    assert.notEqual(first.passive.description,base.passive.description,w.name);
+  }
+  for(const id of ['iron-psalm','nullstone-heart','singularity-forge']){
+    const save={voidWeaponInventory:{[id]:1},equippedVoidWeapons:{ember:id}};
+    const bonus=getVoidWeaponBonuses(save,'ember');
+    const player={armor:100,damage:10};
+    applyVoidWeaponStats(player,bonus);
+    if(id==='singularity-forge'){
+      assert.equal(player.damage,11.3);
+      assert.equal(player.voidWeaponDamageBonus,.24);
+    }else assert.equal(player.armor,100+Math.round(100*(bonus.weapon.stats.armorPct+bonus.signaturePassive.statBonus)));
+    const restored=structuredClone(player);
+    applyVoidWeaponStats(restored,bonus,{restoring:true});
+    assert.deepEqual(restored,player);
+  }
 });

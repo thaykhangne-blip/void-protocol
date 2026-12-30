@@ -25,152 +25,27 @@ function applyCoreEvolution(lv){
   player.evolutions=player.evolutions||[];
   if(player.evolutions.some(e=>e.level===lv))return null;
   const id=core?.id||'ember';
-  let name='',desc='';
-  if(id==='ember'){
-    if(lv===5){
-      player.burnMult=(player.burnMult||1)*1.30;
-      name='CINDERHEART';
-      desc='Burn damage increased by 30%, including Ring of Fire and other burn sources.'
-    }
-    if(lv===10){
-      player.burnSplash=true;
-      name='ASHFALL';
-      desc='Burning enemies explode on defeat, damaging and igniting nearby enemies.'
-    }
-    if(lv===15){player.phoenixHeal=3;name='PHOENIX FURNACE';desc='Defeating a burning enemy restores 3 HP.'}
-    if(lv===20){player.infernoCrown=true;name='INFERNO CROWN';desc='Deal 20% more damage to burning enemies.'}
-  }else if(id==='frost'){
-    if(lv===5){player.frostSlowDuration=2.4;name='PERMAFROST';desc='Ice hits slow enemies for 50% longer.'}
-    if(lv===10){
-      player.glacialBastion=true;
-      name='GLACIAL BASTION';
-      desc='When your emergency ward activates, freeze enemies within 120 px for 2s.'
-    }
-    if(lv===15){player.shatterglass=true;name='SHATTERGLASS';desc='Deal 15% more damage to slowed enemies.'}
-    if(lv===20){player.absoluteZero=true;player.frostSlowDuration=3.2;name='ABSOLUTE ZERO';desc='Slow lasts 3.2s.'}
-  }else if(id==='nova'){
-    if(lv===5){
-      player.aetherStasisBonus=(player.aetherStasisBonus||0)+.6;
-      name='AETHER: EVENT HORIZON';
-      desc='Event Horizon stasis lasts 0.6s longer before the singularity begins moving.'
-    }
-    if(lv===10){
-      player.aetherCollapsePerCaptureBonus=(player.aetherCollapsePerCaptureBonus||0)+.12;
-      name='AETHER: SINGULARITY AMPLIFIER';
-      desc='Collapse damage gains +12% per additional enemy caught, up to +60%.'
-    }
-    if(lv===15){
-      player.aetherSlowFieldRank=1;
-      name='AETHER: GRAVITATIONAL RESONANCE';
-      desc='Enemies hit by Aether field pulses are slowed by 20% for 1.2s.'
-    }
-    if(lv===20){
-      player.aetherAftershockRank=1;
-      name='AETHER: BLACK SUN AFTERSHOCK';
-      desc='Black Sun collapse releases a secondary shockwave dealing 35% of collapse damage.'
-    }
-  }else if(id==='flash'){
-    if(lv===5){
-      player.flashChainPower=(player.flashChainPower||1)*1.10;
-      name='ARC CONDUCTOR';
-      desc='Lightning chain hits deal 10% more damage.'
-    }
-    if(lv===10){
-      player.flashStunDurationBonus=(player.flashStunDurationBonus||0)+.20;
-      name='STATIC CHARGE';
-      desc='Static Shock stuns last 20% longer.'
-    }
-    if(lv===15){
-      player.capacitorSurge=true;
-      name='CAPACITOR SURGE';
-      desc='Critical primary bolts stun each chain target for 0.5s.'
-    }
-    if(lv===20){
-      player.flashQPower=(player.flashQPower||1)*1.10;
-      player.flashQSpeed=(player.flashQSpeed||1)*1.15;
-      name='THUNDERFIELD OVERDRIVE';
-      desc='Thunderfield strikes 15% faster and deal 10% more damage.'
-    }
-  }else if(id==='remielle'){
-    if(lv===5){
-      player.luminizeMult=(player.luminizeMult||1)*1.2;
-      name='PRISMATIC SNARE';
-      desc='Lumox burst damage increased by 20%.'
-    }
-    if(lv===10){
-      player.phaseFlowBonus=(player.phaseFlowBonus||0)+1.5;
-      name='PRISM FLIGHT';
-      desc='Daybreak Waltz lasts 1.5 seconds longer, allowing more autonomous light strikes.'
-    }
-    if(lv===15){
-      player.prismatic=true;
-      name='PRISMATIC';
-      desc='Enemies carrying Lumine Buildup take 15% more damage from all your attacks.'
-    }
-    if(lv===20){
-      player.maxVoidflares=4;
-      player.luminizeMult=(player.luminizeMult||1)*1.25;
-      name='LUMINOUS ARMORY';
-      desc='Light swords reach their maximum size and quantity; store a fourth Void Burst and gain +25% Lumox damage.'
-    }
-  }else if(id==='nature'){
-    if(lv===5){
-      player.natureDroneCap=3;
-      natureDrones=natureDrones.filter(d=>d.hp>0);
-      natureDrones.forEach((d,i)=>{d.type=i===0?'support':'dps';d.maxHp=droneHull(d.type);d.hp=Math.min(d.hp,d.maxHp);});
-      while(natureDrones.length<3){
-        const i=natureDrones.length,type=i===0?'support':'dps',angle=i*Math.PI*2/3;
-        natureDrones.push({type,x:player.x+Math.cos(angle)*24,y:player.y+Math.sin(angle)*24,hp:droneHull(type),maxHp:droneHull(type),angle,attackTimer:.25,healTimer:1,life:Infinity,boost:0});
-      }
-      player.natureDrones=natureDrones;
-      name='ROOT NETWORK';
-      desc='Immediately deploys 2 DPS drones and 1 healing support drone, raising the active drone limit to 3.'
-    }
-    if(lv===10){
-      player.natureDroneCap=4;
-      natureDrones=natureDrones.filter(d=>d.hp>0);
-      natureDrones.forEach((d,i)=>{d.type=i===0?'support':'dps';d.maxHp=droneHull(d.type);d.hp=Math.min(d.hp,d.maxHp);});
-      while(natureDrones.length<4){
-        const i=natureDrones.length,type=i===0?'support':'dps',angle=i*Math.PI/2;
-        natureDrones.push({type,x:player.x+Math.cos(angle)*24,y:player.y+Math.sin(angle)*24,hp:droneHull(type),maxHp:droneHull(type),angle,attackTimer:.25,healTimer:1,life:Infinity,boost:0});
-      }
-      player.natureDrones=natureDrones;
-      name='SYMBIOSIS';
-      desc='Immediately deploys 3 DPS drones and 1 healing support drone, raising the active drone limit to 4.'
-    }
-    if(lv===15){
-      player.natureDpsDamageUpgrade=(player.natureDpsDamageUpgrade||0)+1;
-      name='PREDATOR BLOOM';
-      desc='DPS drones deal 16% more damage.'
-    }
-    if(lv===20){
-      player.natureWorldtreeProtocol=(player.natureWorldtreeProtocol||0)+1;
-      name='WORLDTREE PROTOCOL';
-      desc='DPS drone attacks deal 20% more damage.'
-    }
-  }else if(id==='elemental'){
-    if(lv===5){
-      player.elementalDamageMult=(player.elementalDamageMult||1)*1.10;
-      name='SPECTRUM CALIBRATION';
-      desc='Elemental attacks deal 10% more damage.'
-    }
-    if(lv===10){
-      player.elementalCooldownBonus=2;
-      name='CHROMATIC TEMPEST';
-      desc='Elemental Convergence cooldown reduced by 2 seconds.'
-    }
-    if(lv===15){
-      player.elementalDamageMult=(player.elementalDamageMult||1)*1.12;
-      name='CONVERGENCE';
-      desc='Elemental attack damage increased by another 12%.'
-    }
-    if(lv===20){
-      player.elementalUltMult=(player.elementalUltMult||1)*1.25;
-      name='FOURFOLD CATACLYSM';
-      desc='Prismatic Cataclysm’s initial burst deals 25% more damage.'
-    }
+  const [title,detail]=evolutionStep(id,lv,player.path);
+  let name=title.toUpperCase(),desc=detail;
+  player.ascension=lv;
+  if(lv===20)energy=100;
+  if(id==='ember'&&lv===5)player.burnMult=(player.burnMult||1)*1.30;
+  if(id==='frost'){
+    if(lv===5)player.frostSlowDuration=2.4;
+    if(lv===10)player.glacialBastion=true;
   }
-  if(!name)return null;
+  if(id==='flash'&&lv===15)player.capacitorSurge=true;
+  if(id==='remielle'&&lv===20)player.maxVoidflares=4;
+  if(id==='nature'&&lv<=10){
+    player.natureDroneCap=lv===5?3:4;
+    natureDrones=natureDrones.filter(d=>d.hp>0);
+    for(let i=0;i<player.natureDroneCap;i++){
+      const type=i?'dps':'support',maxHp=droneHull(type);
+      const drone=natureDrones[i]??={x:player.x,y:player.y,hp:maxHp,attackTimer:.25,healTimer:1,life:Infinity,boost:0};
+      Object.assign(drone,{type,maxHp,hp:Math.min(maxHp,drone.hp),angle:i*2*Math.PI/player.natureDroneCap});
+    }
+    player.natureDrones=natureDrones;
+  }
   // Every evolution grants permanent core-specific stat growth as well as its unique mechanic.
   // These are applied once because the milestone is recorded only after this block.
   let growthDesc='';
@@ -210,11 +85,21 @@ function applyCoreEvolution(lv){
   desc += ' ' + growthDesc;
   const evo={level:lv,name,desc,core:id,color:core?.color||'#fff',growth:growthDesc};
   player.evolutions.push(evo);
-  player.evoTier=player.evolutions.length;
+  player.evoTier=lv/5;
   // Evolution artwork can grow without changing the pilot’s collision radius.
   build.push('LV '+lv+' · '+name);
   burst(player.x,player.y,evo.color,22);
   return evo;
+}
+
+// Old checkpoints keep every earned bonus. Grant only the new abilities
+// and the missing choice, without applying permanent growth a second time.
+function restoreAscension(){
+  player.ascension=Math.min(20,Math.floor(level/5)*5);
+  player.evoTier=Math.max(player.evoTier||0,player.ascension/5);
+  if(player.ascension>=10&&!player.path&&!coreEvolutionQueue.some(e=>e.level===10)){
+    coreEvolutionQueue.unshift({level:10,core:core.id,color:core.color});
+  }
 }
 
 function showCoreEvolution(){
@@ -222,27 +107,36 @@ function showCoreEvolution(){
   const evo=coreEvolutionQueue[0];
   state='evolution';
   sfx('level');
-  showModal('CORE EVOLUTION · LEVEL '+evo.level,evo.name.replace(/^AETHER: /,''),evo.desc.replace(evo.growth||'','').trim(),[
-    {
-      glyph:core?.glyph||'✦',
-      color:evo.color,
-      evolution:evo,
-      title:'CONTINUE',
-      action:()=>{
-        coreEvolutionQueue.shift();
-        if(coreEvolutionQueue.length){showCoreEvolution();return;}
-        state='playing';
-        updateUI();
-        if(levelUpsPending>0){showLevelUp();return;}
-        hideModal();
-        last=performance.now();
-        if(pendingWorldComplete){pendingWorldComplete=false;completeWorld();}
-        else if(pendingPortalReveal){continueAfterRoomClear();}
-      }
+  const advance=()=>{
+    coreEvolutionQueue.shift();
+    if(coreEvolutionQueue.length){showCoreEvolution();return;}
+    state='playing';
+    updateUI();
+    if(levelUpsPending>0){showLevelUp();return;}
+    if(player.routeFork){restoreRouteFork();return;}
+    hideModal();
+    last=performance.now();
+    if(pendingWorldComplete){pendingWorldComplete=false;completeWorld();}
+    else if(pendingPortalReveal){pendingPortalReveal=false;showPortals();}
+  };
+  const choose=evo.level===10&&!player.path;
+  const choices=choose?ascensions[evo.core].paths.map(([name,effect,next],i)=>({
+    title:name.toUpperCase(),color:evo.color,desc:effect+' LV 15 · '+next,
+    evolution:{core:evo.core,level:i?20:5},
+    action:()=>{
+      player.path=name;
+      if(name==='Wildfire')player.burnSplash=true;
+      if(name==='Seraph')player.phaseFlowBonus=(player.phaseFlowBonus||0)+1.5;
+      build.push('PATH · '+name);
+      advance();
     }
-  ]);
+  })):[{title:'CONTINUE',color:evo.color,evolution:evo,action:advance}];
+  const [title,detail]=evolutionStep(evo.core,evo.level,player.path);
+  const desc=choose?'Choose one path for this run.':detail+(evo.level===20?' Q fully charged.':'');
+  showModal('CORE EVOLUTION · LEVEL '+evo.level,title.toUpperCase(),desc,choices);
   const modal=$('modal'),tier=evo.level/5;
   modal.classList.add('evolution-modal');
+  if(choose)modal.classList.add('path-modal');
   modal.style.setProperty('--evo',evo.color);
   const stage=document.createElement('div');
   stage.className='evolution-stage';

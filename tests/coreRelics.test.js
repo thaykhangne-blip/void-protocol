@@ -1,3 +1,4 @@
+import {evolutionStep,ascensions} from '../src/data/ascension.js';
 import {runtimeSource,runtimeFile} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -33,7 +34,7 @@ const engine=[
 const enemy=(x=140,y=100)=>({hp:1000,maxHp:1000,x,y,r:8,type:'drone',damage:5});
 function arena(id,upgrades={}){
  const noop=()=>{},one=()=>1;
- const a={PERK_MAX_RANK,normalizeRelicLabel,perkOwner,dashForms,lasers:[],enemyShots:[],core:{id},player:{x:100,y:100,r:8,damage:20,hp:100,maxHp:100,armor:0,skillCooldown:0,critChance:0,
+ const a={evolutionStep,ascensions,PERK_MAX_RANK,normalizeRelicLabel,perkOwner,dashForms,lasers:[],enemyShots:[],core:{id},player:{x:100,y:100,r:8,damage:20,hp:100,maxHp:100,armor:0,skillCooldown:0,critChance:0,
   dashCharges:1,inv:0,shots:1,...upgrades},enemies:[enemy()],blackHole:null,build:[],state:'playing',roomType:'horde',
   roomObjective:{kills:0,target:10},roomCombatStats:{},stageXpCap:100,stageXpEarned:0,room:1,level:1,
   W:800,H:600,roomKills:0,kills:0,xpDrops:[],energy:0,shards:0,survival:null,drill:null,element:null,
@@ -343,11 +344,11 @@ test('equipping Prism Paradox adds the displayed crit stat exactly once at every
   const id='prism-paradox';
   const bonuses=getVoidWeaponBonuses({voidWeaponInventory:{[id]:1},equippedVoidWeapons:{elemental:id},voidWeaponRefinements:{[id]:rank}},'elemental');
   applyVoidWeaponStats(a.player,bonuses);
-  const crit=1.8+[.20,.25,.30,.35,.40][rank-1];
+  const crit=1.8+[.225,.25,.30,.35,.40][rank-1];
   near(a.player.critDamage,crit);
-  near(a.applyDamage(a.enemies[0],100,'#fff',true,'PRISM',true),100*crit);
+  near(a.applyDamage(a.enemies[0],100,'#fff',true,'PRISM',true),100*(crit+(rank>=3?.05:0)));
   applyVoidWeaponStats(a.player,bonuses,{restoring:true});
-  near(a.applyDamage(a.enemies[0],100,'#fff',true,'PRISM',true),100*crit);
+  near(a.applyDamage(a.enemies[0],100,'#fff',true,'PRISM',true),100*(crit+(rank>=3?.05:0)));
  }
 });
 
@@ -642,4 +643,172 @@ test('only the primary signature impact adds an accent, including on a shielded 
   a.applyDamage(target,5,'#fff',false,tag+' SPLASH');
   assert.deepEqual(cues,[expected]);
  }
+});
+
+test('every core has four distinct milestones, two paths and a once-only Q refill',()=>{
+ for(const id of Object.keys(ascensions)){
+  const a=arena(id);
+  assert.equal(new Set(ascensions[id].paths.map(p=>p[0])).size,2);
+  for(const lv of [5,10,15,20]){
+   if(lv===15)a.player.path=ascensions[id].paths[1][0];
+   assert.equal(a.applyCoreEvolution(lv).level,lv);
+   assert.equal(a.player.ascension,lv);
+   assert.equal(a.player.evoTier,lv/5);
+  }
+  assert.equal(a.energy,100);
+  a.energy=0;
+  assert.equal(a.applyCoreEvolution(20),null);
+  assert.equal(a.energy,0);
+  if(id==='nova'){
+   assert.ok(!a.player.aetherAftershockRank);
+   assert.ok(!a.player.aetherSlowFieldRank);
+  }
+ }
+});
+
+test('Heat consumes stacks, leaves bounded ground and never feeds itself',()=>{
+ const a=arena('ember',{ascension:20,path:'Wildfire'});
+ const [t]=a.enemies;
+ for(let i=0;i<4;i++)a.hit('fire');
+ assert.equal(t.heat,4);
+ const hp=t.hp;
+ a.hit('fire');
+ assert.ok(t.hp<hp-10);
+ assert.equal(t.heat,0);
+ for(let i=0;i<5;i++)a.heatHit(t,5);
+ assert.equal(a.skillFx.filter(f=>f.type==='emberGround').length,1);
+ a.heatHit(t,2,true);
+ assert.equal(t.heat,0);
+});
+
+test('Executioner shatters an unfrozen boss and Stillpoint launches a spear',()=>{
+ const a=arena('frost',{ascension:15,path:'Executioner',voidWeaponPassive:'stillpoint'});
+ a.enemies[0].isMiniBoss=true;
+ for(let i=0;i<3;i++)a.hit('ice');
+ assert.equal(a.enemies[0].fracture,0);
+ assert.ok(a.skillFx.some(f=>f.type==='iceSpear'));
+ assert.equal(a.bullets.filter(b=>b.iceShard).length,4);
+});
+
+test('Frost can end Snowstorm without a second energy cost',()=>{
+ const a=arena('frost',{ascension:20,frostStormTimer:6,skillShield:0});
+ a.castUltimate();
+ a.updateCoreSkill(.016);
+ assert.equal(a.player.frostStormTimer,0);
+ assert.ok(a.enemies[0].frozen>0);
+ assert.ok(a.enemies[0].hp<940);
+});
+
+test('Flash discharge refunds dash and a conductor works on a lone boss',()=>{
+ const a=arena('flash',{ascension:20,path:'Stormrunner',charge:100,voidWeaponPassive:'thunderclap-protocol'});
+ a.performDash();
+ const cd=a.dashCooldown;
+ a.relayBolt(a.enemies[0]);
+ assert.equal(a.player.charge,0);
+ assert.equal(a.dashCooldown,cd-1);
+ assert.ok(a.player.runDamage.Weapon>0);
+ assert.ok(a.skillFx.find(f=>f.type==='conductor').used);
+});
+
+test('Nature deploys four allies and seed turrets are limited to three',()=>{
+ const a=arena('nature',{ascension:5});
+ a.applyCoreEvolution(10);
+ assert.deepEqual(Array.from(a.natureDrones,d=>d.type),['support','dps','dps','dps']);
+ for(let i=0;i<8;i++)a.weaponMissileHit({voidWeaponSeed:true,voidWeaponSeedSplash:true},a.enemies[0]);
+ assert.equal(a.skillFx.filter(f=>f.type==='thornTurret'&&f.life>0).length,3);
+});
+
+test('Prism pairs trigger distinct reactions and respect cooldowns',()=>{
+ for(const [first,second] of [['FIRE','FROST'],['FROST','LIGHTNING'],['FIRE','NATURE'],['NATURE','LIGHTNING']]){
+  const a=arena('elemental',{ascension:15,path:'Harmony'});
+  const [t]=a.enemies;
+  a.enemies.push(enemy(150));
+  a.addElementalEffect(t,first);
+  a.addElementalEffect(t,second);
+  a.prismReaction(t,second);
+  if(first==='FROST')assert.equal(t.exposed,3);
+  if(second==='NATURE')assert.ok(t.burn>0);
+  if(first==='NATURE')assert.ok(t.rooted>0);
+  assert.ok(a.enemies[1].elementalEffects[second]>0);
+  const hp=t.hp;
+  a.prismReaction(t,second);
+  assert.equal(t.hp,hp);
+  assert.equal(t.reactionCd,.6);
+  for(const mark of ['FIRE','FROST','NATURE','LIGHTNING'])a.addElementalEffect(t,mark);
+  a.prismReaction(t,second);
+  assert.ok(t.cataclysmCd>0&&t.hp<hp);
+ }
+});
+
+test('Crimson banks sacrifice and bleed, preserves Blood Dividend and spends Debt once',()=>{
+ const a=arena('vengeance',{ascension:20,path:'Bloodguard',voidWeaponPassive:'blood-dividend',voidWeaponRank:1});
+ a.useCoreSkill();
+ assert.equal(a.player.debt,30);
+ near(a.applyDamage(a.enemies[0],10,'#fff',false,'BLEED'),15);
+ assert.equal(a.player.debt,32);
+ a.energy=100;
+ a.resolveUltimateCast();
+ assert.equal(a.player.debt,0);
+ assert.equal(a.skillFx.find(f=>f.type==='bloodHost').count,2);
+});
+
+test('Auralis converges only the five zones from a full four-Burst cast before they home',()=>{
+ for(const n of [3,4]){
+  const a=arena('remielle',{ascension:20,voidflares:n,maxVoidflares:4});
+  a.featherTraps.push({fromUltimate:true,life:3});
+  a.energy=100;
+  a.resolveUltimateCast();
+  const finale=a.skillFx.find(f=>f.type==='dawnFinale');
+  if(n===3){assert.ok(!finale);continue;}
+  assert.ok(finale.life<3+.38);
+  const hp=a.enemies[0].hp;
+  a.updateSkillFields(3.29);
+  assert.ok(a.enemies[0].hp<hp);
+  assert.equal(a.featherTraps.filter(f=>f.hit).length,5);
+  assert.ok(!a.featherTraps[0].hit);
+ }
+});
+
+test('Aether recasts launch once, mass is spent, early collapse leaves a horizon',()=>{
+ const a=arena('nova',{ascension:20,path:'Devourer',mass:3});
+ a.roamingSector=()=>false;
+ a.useCoreSkill();
+ const cd=a.player.skillCooldown;
+ a.useCoreSkill();
+ a.updateSkillFields(.02);
+ assert.equal(a.player.skillCooldown,cd);
+ assert.equal(a.skillFx.find(f=>f.type==='aetherStasis').phase,'moving');
+ a.energy=100;
+ a.resolveUltimateCast();
+ const sun=a.skillFx.find(f=>f.type==='aetherBlackSun');
+ near(sun.massPower,1.18);
+ assert.equal(a.player.mass,0);
+ a.castUltimate();
+ a.updateSkillFields(.02);
+ assert.ok(!a.blackSunActive());
+ assert.equal(a.skillFx.filter(f=>f.type==='horizon').length,1);
+});
+
+test('damage reports exclude overkill and percentage weapons scale actual hits',()=>{
+ const a=arena('flash',{voidWeaponDamageBonus:.24});
+ a.enemies[0].hp=100;
+ near(a.applyDamage(a.enemies[0],100,'#fff',false,'LIGHTNING'),124);
+ assert.equal(a.player.runDamage.Basic,100);
+});
+
+test('Forge explosions stay out of the counter and Keystone converts only excess healing',()=>{
+ const a=arena('flash',{voidWeaponPassive:'general-singularity-forge'});
+ const [t]=a.enemies;
+ for(let i=0;i<4;i++)a.applyDamage(t,1,'#fff',false,'LIGHTNING');
+ a.updateSkillFields(.7);
+ assert.equal(t.forgeHits,0);
+ assert.ok(a.player.runDamage.Weapon>0);
+ a.player.voidWeaponPassive='general-eternal-keystone';
+ a.player.hp=90;
+ a.restoreHull(16);
+ assert.equal(a.player.keystone,6);
+ const before=t.hp;
+ a.damagePlayer(10);
+ assert.equal(a.player.keystone,0);
+ assert.ok(t.hp<before);
 });

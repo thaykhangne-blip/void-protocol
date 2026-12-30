@@ -183,6 +183,7 @@ function showPerkCodex(){
   for(const entry of PERKCODEXDATA){
     const title=entry[0].normalize('NFKC').replace(/\s+/g,' ').trim().toUpperCase();
     if(seen.has(title))continue;
+    if(title!=='AURALIS CORE · LUMINE'&&Object.values(labels).some(list=>list.includes(title)))continue;
     seen.add(title);
     const owner=perkOwner(title);
     const group=groups.find(g=>g.key===owner||labels[g.key]?.includes(title));
@@ -195,8 +196,10 @@ function showPerkCodex(){
   const jumps=cores.map(c=>`<button type="button" data-codex-jump="${c.id}">${c.name.replace(/ CORE$/,'')}</button>`).join('');
   const sections=[general,...groups].map(g=>{
     const items=g.items,form=dashForms[g.key];
+    const milestones=coreIconInfo[g.key]?.e.map((entry,i)=>
+      '<article class="codex-entry"><b>'+evolutionIcon(g.key,i,'✦')+' LV '+(i+1)*5+' · '+entry[1]+'</b><p>'+entry[2]+'</p></article>').join('')||'';
     const dash=form?`<div class="dash-codex"><strong>${form.name} · DASH</strong> 1 exclusive · ${form.base} 3 distinct exclusives · ${form.boost}</div>`:'';
-    return items.length?`<section id="codex-section-${g.key}" class="codex-section" style="--codex-accent:${g.accent}"><div class="codex-section-head"><h3>${g.title}</h3><p>${g.sub}</p><span>${items.length} ENTRIES</span></div>${dash}<div class="codex-list">${items.map(card).join('')}</div></section>`:''
+    return items.length?`<section id="codex-section-${g.key}" class="codex-section" style="--codex-accent:${g.accent}"><div class="codex-section-head"><h3>${g.title}</h3><p>${g.sub}</p><span>${items.length+(milestones?4:0)} ENTRIES</span></div>${dash}<div class="codex-list">${milestones}${items.map(card).join('')}</div></section>`:''
   }).join('');
   $('overlay').classList.remove('hidden','closing');
   $('modal').className='modal codex-modal';

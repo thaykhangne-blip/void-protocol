@@ -2,6 +2,9 @@ function updateSkillFields(dt){
   for(const fx of skillFx){
     const previousLife=fx.life;
     fx.life-=dt;
+    advanceField(fx,dt,previousLife);
+    if(fx.type==='aetherStasis'&&player.path==='Devourer'&&player.ascension>=15&&fx.phase!=='collapse')
+      consumeWells(fx);
     if(fx.type==='frostField'){fx.x=player.x;fx.y=player.y;}
     if(fx.type==='aetherStasis'&&state==='playing'){
       const elapsed=fx.max-fx.life,stasisDuration=5+(fx.stasisBonus||0),remain=Math.max(0,stasisDuration-elapsed);
@@ -67,6 +70,7 @@ function updateSkillFields(dt){
         if(fx.tickTimer<=0)fx.tickTimer=.32;
       }else if(fx.phase!=='collapse'){
         fx.phase='collapse';
+        collapseWake(fx);
         sfx('well_collapse',(fx.x-player.x)/CORE_TARGET_RANGE);
         burst(fx.x,fx.y,'#fff7cf',20);
         burst(fx.x,fx.y,'#050509',12);
@@ -103,6 +107,7 @@ function updateSkillFields(dt){
       if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&dist(fx,blackHole)<=fx.radius*(1+(player.aetherBlackSunRadiusBonus||0))+(blackHole.r||0)&&fx.tickTimer<=0)applyDamage(blackHole,fx.damage*.55,'#fff0a6',false,'BLACK SUN GRAVITY');
       if(fx.tickTimer<=0)fx.tickTimer=.32;
       if(previousLife>0&&fx.life<=0){
+        collapseWake(fx);
         const capturedCount=Math.min(20,fx.capturedEnemies.size),collapseMultiplier=Math.min(2.5,1+capturedCount*.075+Math.min(.60,capturedCount*(player.aetherCollapsePerCaptureBonus||0)));
         sfx('aether_black_sun_collapse');
         burst(fx.x,fx.y,'#fff7cf',64);
@@ -115,9 +120,9 @@ function updateSkillFields(dt){
           if(e.hp<=0||dist(e,fx)>fx.radius*(1+(player.aetherBlackSunRadiusBonus||0))*1.08)continue;
           const boss=e.isMiniBoss||e.isFinalBoss||e.role==='boss'||e.role==='miniboss'||e.role==='warden';
           const bossMultiplier=boss?2*(1+(player.aetherBossCollapseBonus||0)):1;
-          applyDamage(e,Math.min(player.damage*12,fx.collapseDamage*collapseMultiplier*bossMultiplier),'#fff7cf',true,'AETHER BLACK SUN COLLAPSE');
+          applyDamage(e,Math.min(player.damage*12,fx.collapseDamage*collapseMultiplier*bossMultiplier)*(fx.massPower||1),'#fff7cf',true,'AETHER BLACK SUN COLLAPSE');
         }
-        if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&dist(fx,blackHole)<=fx.radius*(1+(player.aetherBlackSunRadiusBonus||0))+(blackHole.r||0))applyDamage(blackHole,Math.min(player.damage*16,fx.collapseDamage*collapseMultiplier*2*(1+(player.aetherBossCollapseBonus||0))),'#fff7cf',true,'AETHER BLACK SUN COLLAPSE');
+        if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&dist(fx,blackHole)<=fx.radius*(1+(player.aetherBlackSunRadiusBonus||0))+(blackHole.r||0))applyDamage(blackHole,Math.min(player.damage*16,fx.collapseDamage*collapseMultiplier*2*(1+(player.aetherBossCollapseBonus||0)))*(fx.massPower||1),'#fff7cf',true,'AETHER BLACK SUN COLLAPSE');
         if((player.aetherAftershockRank||0)>0){
           const secondaryRatio=.35*Math.min(1,player.aetherAftershockRank);
           for(const e of enemies){
@@ -146,6 +151,7 @@ function updateSkillFields(dt){
       }
       if(fx.tickTimer<=0)fx.tickTimer=.32;
       if(previousLife>0&&fx.life<=0){
+        collapseWake(fx);
         if(!isUlt)sfx('well_collapse',(fx.x-player.x)/CORE_TARGET_RANGE);
         const trapped=enemies.filter(e=>e.hp>0&&dist(e,fx)<r*1.15).length,crowdMultiplier=isUlt?1+Math.min(6,Math.max(0,trapped-1))*.12:1;
         if(isUlt){

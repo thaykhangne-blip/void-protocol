@@ -33,7 +33,8 @@ function updateSkillMissiles(dt){
     if(d<target.r+m.r+5){
       const crit=!m.voidWeaponSeed&&!m.lightFeather&&Math.random()<(m.critChance??0.25);
       const missileDamage=m.damage*(crit?Math.max(1.8,player.critDamage||1.8):1);
-      const tag=m.elementalMissile?'ELEMENTAL NOVA':m.lightFeather?'DAWN FEATHER':m.voidWeaponSeed?'PREDATORY BLOOM':'HOMING';
+      weaponMissileHit(m,target);
+      const tag=m.lumoxFeather?'LUMOX FEATHER':m.elementalMissile?'ELEMENTAL NOVA':m.lightFeather?'DAWN FEATHER':m.voidWeaponSeed?'PREDATORY BLOOM':'HOMING';
       applyDamage(target,missileDamage,m.color||'#ffb84d',false,crit?tag+' CRIT':tag,false,m);
       burst(m.x,m.y,crit?'#fff0a8':(m.color||'#ffb84d'),crit?12:7);
       if(m.voidWeaponSeed&&m.voidWeaponSeedSplash){

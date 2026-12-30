@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.7.3-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.0-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -24,11 +24,19 @@ Void Protocol is a browser-based action roguelike built around quick combat, dis
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.7.3. This is an active work in progress, not a finished release.
+> **Current version:** Beta v0.8.0. This is an active work in progress, not a finished release.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.0 — Core Ascension
+
+- At level 5 each core gains a new mechanic. At 10, choose one of two paths for this run. Both cards preview their level 15 upgrade. At 20, your final form fully charges Q. Crimson perks can unlock its artwork early.
+- Tap Aether E or Q again to launch or collapse early. Frost can recast Q from level 5. Watch the ability labels for LAUNCH, COLLAPSE or SHATTER.
+- A campaign clear tops up one level if you are behind the next room. At level 15, minibosses and the final boss gain 8% HP. At 20, the final boss bonus reaches 15%. In Survival, extra HP after level 15 starts on wave 5, capped at 8% for the fleet and 16% for bosses.
+- Every weapon starts with its full mechanic. R1 improves the passive stat. With an active passive, R2 reduces skill recharge time by 4%, R3 adds 5 points of critical damage and R4 adds 0.2 energy per targeted attack. R5 completes the stat curve and adds a gold orbit.
+- Open **Pause → Orbital Build** for current synergies and the damage breakdown. Direct hits are attributed to their source. Passive increases stay with the attacks they amplify.
 
 ### v0.7.3 — Combat and core builds
 
@@ -232,7 +240,7 @@ The code is split into separate files rather than packed into one enormous HTML 
 
 ## Where development stands
 
-The current beta is **v0.7.3**. Combat, enemy behaviour, room objectives, core balance, visuals, progression, and story are all still being worked on. Expect rough edges. If something is broken, unfair, confusing, or unexpectedly hilarious, a clear bug report with steps to reproduce it is useful.
+The current beta is **v0.8.0**. Combat, enemy behaviour, room objectives, core balance, visuals, progression, and story are all still being worked on. Expect rough edges. If something is broken, unfair, confusing, or unexpectedly hilarious, a clear bug report with steps to reproduce it is useful.
 
 - [Report a bug or suggest a feature](https://github.com/thaykhangne-blip/void-protocol/issues)
 - [Browse the source](https://github.com/thaykhangne-blip/void-protocol)

@@ -1,9 +1,29 @@
 // Stop immediately if a projectile destroys the convoy.
 function updateHostileShots(dt,bh){
   const convoy=(roomType==='defense'||roomType==='escort')?defenseShip:null;
+  const horizon=core.id==='nova'&&player.ascension>=20&&skillFx.find(f=>f.type==='horizon'&&f.life>0);
+  const guard=player.path==='Guardian'&&player.ascension>=15;
   for(const b of enemyShots){
     if(b.life<=0)continue;
     const step=Math.min(dt,b.life);
+    if(horizon){
+      const d=dist(horizon,b);
+      if(d<22){b.life=0;burst(b.x,b.y,'#fff3a2',2);continue;}
+      if(d<horizon.radius){
+        const pull=step*1500*(1-d/horizon.radius)/d;
+        b.vx+=(horizon.x-b.x)*pull;
+        b.vy+=(horizon.y-b.y)*pull;
+      }
+    }
+    if(guard){
+      const drone=natureDrones.find(d=>d.hp>0&&!d.guardTime&&pointSegmentDistance(d.x,d.y,b.x,b.y,b.x+b.vx*step,b.y+b.vy*step)<25);
+      if(drone){
+        drone.guardTime=2;
+        b.life=0;
+        field('ascensionWave',drone,.25,28);
+        continue;
+      }
+    }
     const hit=shotContact(b,step,player,core?.id==='nature'?natureDrones:null,convoy,bh);
     b.x+=b.vx*step;
     b.y+=b.vy*step;

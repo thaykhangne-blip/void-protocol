@@ -83,7 +83,7 @@ function showCoreSelection(previewCoreId=null){
     const iconStrip=(items,ability=false)=>items.map(([glyph,title,tip,label],i)=>'<button type="button" class="core-holo-mini-icon" data-tier="'+(ability?0:i+1)+'" data-tip-title="'+safeAttr(title)+'" data-tip-desc="'+safeAttr(tip)+'" aria-label="'+safeAttr(title+': '+tip)+'">'+(ability?abilityIcon(c.id,i,glyph):evolutionIcon(c.id,i,glyph))+'<small>'+safeAttr(label||title.split(' · ')[0])+'</small></button>').join('');
     const iconInfo=coreIconInfo[c.id]||coreIconInfo.ember;
     $('coreHoloAbilities').innerHTML='<h4>ABILITIES</h4>'+iconStrip(iconInfo.a,true);
-    $('coreHoloEvolutions').innerHTML='<h4>'+(c.id==='vengeance'?'PERKS':'EVOLUTION')+'</h4>'+iconStrip(iconInfo.e);
+    $('coreHoloEvolutions').innerHTML='<h4>EVOLUTION</h4>'+iconStrip(iconInfo.e);
     $('coreHoloKicker').textContent='CORE '+String(selected+1).padStart(2,'0')+' / '+String(cores.length).padStart(2,'0')+(unlocked?'':' · LOCKED');
     $('coreHoloName').textContent=c.name.toUpperCase();
     $('coreHoloAttack').textContent=vals[0];

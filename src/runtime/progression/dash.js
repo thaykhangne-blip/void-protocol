@@ -26,5 +26,10 @@ function performDash(){
     interceptShots(ox,oy);
     castDashForm();
   }
+  if(player.voidWeaponPassive==='general-chrono-spindle'){
+    if(core.id==='nature')player.natureDroneChargeTimer=Math.max(0,(player.natureDroneChargeTimer||0)-1.5);
+    else player.skillCooldown=Math.max(0,(player.skillCooldown||0)-1.5);
+  }
+  if(core.id==='flash'&&player.ascension>=5)flashDash(ox,oy);
   onRelicDash(ox,oy);
 }

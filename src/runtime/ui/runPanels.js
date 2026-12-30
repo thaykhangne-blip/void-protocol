@@ -17,6 +17,13 @@ function showOrbitalBuild(){
   const modal=$('modal');
   modal.className='modal build-modal';
   const pane=renderDeck(menuHeading('RUN PAUSED','ORBITAL BUILD','codex','buildBack','pause menu'));
+  const spec=ascensions[core.id],path=spec.paths.find(([name])=>name===player.path);
+  const active=[];
+  if(player.ascension>=5)active.push(spec.awakening[1]);
+  if(path)active.push(path[1]);
+  if(path&&player.ascension>=15)active.push(path[2]);
+  if(player.ascension>=20)active.push(spec.final[1]);
+  pane.innerHTML='<section class="path-summary"><strong>'+pathSummary()+'</strong><p>'+active.join(' ')+'</p>'+dashBuildMarkup()+runReport()+'</section>';
   $('buildBack').onclick=()=>{returnBuildPanelHome();showPauseMenu()};
   if(buildPanelNode){
     pane.appendChild(buildPanelNode);
@@ -40,7 +47,7 @@ function showOrbitalBuild(){
       ['BASE ATK',Math.round(10*(core?.dmg??1)),'#ffe38a'],
       ['ATK BONUS',((Math.max(0,((player?.damage||0)/Math.max(1,10*(core?.dmg??1)))-1))*100).toFixed(1)+'%','#ffe38a'],
       ['CRIT CHANCE',Math.round((player?.critChance||0)*100)+'%','#ff9ed8'],
-      ['CRIT DAMAGE',Math.round((player?.critDamage||1)*100)+'%','#ff9ed8'],
+      ['CRIT DAMAGE',Math.round(((player?.critDamage||1)+(player.voidWeaponPassive&&player.voidWeaponRefinementLevel>=3?.05:0))*100)+'%','#ff9ed8'],
       ['ATK SPEED',(player?.fireRate||0).toFixed(2)+'/s','#72f6ff'],
       ['PROJECTILES / BEAMS',String(player?.shots||1),'#72f6ff'],
       ['PROJECTILE SPEED',Math.round(player?.shotSpeed||0),'#72f6ff'],
@@ -57,12 +64,11 @@ function showOrbitalBuild(){
     if(weaponBonus.weapon){
       const accent=weaponBonus.weapon.color||'#72f6ff';
       const passive=weaponBonus.signaturePassive;
-      const rank=passive?Math.max(1,Math.min(5,passive.rank||1)):0;
-      const rankLabel=['I','II','III','IV','V'][rank-1]||'—';
+      const rankLabel='R'+weaponBonus.refinementLevel;
       const panel=document.createElement('section');
       panel.id='orbitalVoidWeaponPanel';
       panel.style.cssText='grid-column:1/-1;min-width:0;position:relative;overflow:hidden;margin-top:2px;padding:13px 15px 14px;background:linear-gradient(120deg,rgba(16,27,46,.98),rgba(10,17,31,.98));border:1px solid '+accent+'55;border-left:3px solid '+accent+';border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.025)';
-      panel.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:11px"><div style="min-width:0"><div style="font-size:9px;letter-spacing:1.5px;color:#8799b7;margin-bottom:4px">VOID WEAPON · SIGNATURE SYSTEM</div><div style="font-size:15px;font-weight:800;letter-spacing:.15px;color:'+accent+'">'+weaponBonus.weapon.name+'</div></div><span style="flex-shrink:0;padding:5px 8px;border:1px solid '+accent+'55;border-radius:5px;background:'+accent+'12;color:'+accent+';font-size:9px;font-weight:800;letter-spacing:1px">'+(passive?'REFINEMENT '+rankLabel:'NON-SIGNATURE CORE')+'</span></div>'+(passive?'<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><span style="width:5px;height:5px;border-radius:50%;background:'+accent+';box-shadow:0 0 8px '+accent+';flex-shrink:0"></span><span style="font-size:10px;letter-spacing:1.1px;color:#a9b8d2">SIGNATURE PASSIVE</span><strong style="font-size:12px;color:#f1f5ff">'+passive.name+'</strong></div><p style="margin:0;color:#b9c7df;font-size:12px;line-height:1.7;overflow-wrap:anywhere">'+highlightVoidWeaponNumbers(passive.description)+'</p>':'<p style="margin:0;color:#9aaac7;font-size:12px;line-height:1.6">The signature passive activates only when this weapon is equipped to '+(weaponBonus.weapon.signatureCoreId||'its matching core').toUpperCase()+'.</p>');
+      panel.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:11px"><div style="min-width:0"><div style="font-size:9px;letter-spacing:1.5px;color:#8799b7;margin-bottom:4px">VOID WEAPON</div><div style="font-size:15px;font-weight:800;letter-spacing:.15px;color:'+accent+'">'+weaponBonus.weapon.name+'</div></div><span style="flex-shrink:0;padding:5px 8px;border:1px solid '+accent+'55;border-radius:5px;background:'+accent+'12;color:'+accent+';font-size:9px;font-weight:800;letter-spacing:1px">'+(passive?'REFINEMENT '+rankLabel:'NON-SIGNATURE CORE')+'</span></div>'+(passive?'<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><span style="width:5px;height:5px;border-radius:50%;background:'+accent+';box-shadow:0 0 8px '+accent+';flex-shrink:0"></span><span style="font-size:10px;letter-spacing:1.1px;color:#a9b8d2">'+(weaponBonus.weapon.category==='signature'?'SIGNATURE':'GENERAL')+' PASSIVE</span><strong style="font-size:12px;color:#f1f5ff">'+passive.name+'</strong></div><p style="margin:0;color:#b9c7df;font-size:12px;line-height:1.7;overflow-wrap:anywhere">'+highlightVoidWeaponNumbers(passive.description)+'</p>':'<p style="margin:0;color:#9aaac7;font-size:12px;line-height:1.6">The signature passive activates only when this weapon is equipped to '+(weaponBonus.weapon.signatureCoreId||'its matching core').toUpperCase()+'.</p>');
       statGrid.appendChild(panel);
     }
   }

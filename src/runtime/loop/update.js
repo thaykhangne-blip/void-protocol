@@ -23,7 +23,7 @@ function update(dt){
     }
     for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt;}
     compactEffectsByLife(particles);
-    for(const fx of skillFx){fx.life-=dt;}
+    for(const fx of skillFx)if(!fx.ascended&&!fx.type?.startsWith('aether'))fx.life-=dt;
     compactEffectsByLife(skillFx);
     return;
   }

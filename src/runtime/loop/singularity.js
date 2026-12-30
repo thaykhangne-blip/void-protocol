@@ -1,6 +1,10 @@
 function updateSingularity(dt,bh){
   bh.age=(bh.age||0)+dt;
   tickVoidBurst(bh,dt);
+  if(!bh.inactive&&bh.hp>0){
+    if(bh.bleedDuration>0)tickBladeBleed(bh,dt);
+    if(bh.burn>0)tickEnemyBurn(bh,dt);
+  }
   if(bh.frozen>0)bh.frozen=Math.max(0,bh.frozen-dt);
   if(bh.lumineTimer>0){bh.lumineTimer=Math.max(0,bh.lumineTimer-dt);if(bh.lumineTimer===0)bh.lumineStacks=0;}
   if(bh.hollowSun){

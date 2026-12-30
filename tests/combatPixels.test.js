@@ -113,7 +113,7 @@ test('player projectiles, signature hits and skill effects share the grid while 
    streak(){}},
   drawIceBurst:record,drawParticleBatches(){},drawDamageLabels:record
  };
- runInNewContext(runtimeFile('render/projectiles')+'\n'+runtimeFile('render/effects'),env);
+ runInNewContext(runtimeFile('render/ascension')+'\n'+runtimeFile('render/projectiles')+'\n'+runtimeFile('render/effects'),env);
  env.drawProjectiles();
  env.drawCombatEffects();
  assert.deepEqual(layers,['pixels','pixels','pixels','pixels','pixels','arena']);

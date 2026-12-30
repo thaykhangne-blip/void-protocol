@@ -69,7 +69,7 @@ export const voidWeapons = [
       effectId: 'verdant-covenant',
       statKey: 'critDamage',
       values: [0.20, 0.24, 0.28, 0.32, 0.36],
-      description: 'Crit Damage: +20% / 24% / 28% / 32% / 36%. Symbiotic Engine: Each active summoned drone increases all damage dealt by 5% / 6% / 7% / 8% / 9%, stacking up to five times. Predatory Bloom: Every 5 / 4 / 4 / 3 / 3 seconds, each active drone launches a homing seed dealing 80% / 100% / 120% / 140% / 160% ATK. With at least three drones, seeds explode on impact for 50% of their damage to nearby enemies.'
+      description: 'Crit Damage: +20% / 24% / 28% / 32% / 36%. Symbiotic Engine: Each active summoned drone increases all damage dealt by 5% / 6% / 7% / 8% / 9%, stacking up to four times. Predatory Bloom: Every 5 / 4 / 4 / 3 / 3 seconds, each active drone launches a homing seed dealing 80% / 100% / 120% / 140% / 160% ATK. With at least three drones, seeds explode on impact for 50% of their damage to nearby enemies.'
     }
   },
   {
@@ -445,6 +445,34 @@ export const voidWeapons = [
     passive: { name: 'Keystone Protocol', effectId: 'general-eternal-keystone', statKey: 'hpPct', values: [0.28, 0.32, 0.36, 0.4, 0.44], description: 'Max HP: +28% / 32% / 36% / 40% / 44%.' }
   }
 ];
+
+// Effects added to the existing stat lines. Shared by the shop and inventory.
+const interactions = {
+  'cinder-oath':'Barrage prioritizes high Heat. Fireballs add an extra Heat and empower eruptions.',
+  stillpoint:'Fracture shatters launch a seeking ice spear.',
+  'thunderclap-protocol':'A conductor can bounce a bolt back into its original target.',
+  'verdant-covenant':'Exploding seeds plant temporary thorn turrets, up to three.',
+  'prism-paradox':'A marked enemy periodically gains a missing element.',
+  'blood-dividend':'E preserves the lost health-based damage bonus for 6s.',
+  'last-light-first-dawn':'After Q, four successful feather hits restore one Void Burst, once per cast.',
+  'eventide-array':'Weapon wells add mass to Black Sun, up to 6 stacks.',
+  'parallax-crown':'Critical hits against targets above 75% HP deal 18% more damage.',
+  'chrono-spindle':'Dashing reduces the remaining skill cooldown by 1.5s.',
+  'singularity-compass':'Deal 12% more damage to bosses and singularities.',
+  'eclipse-regulator':'Deal 15% more damage while Q is ready.',
+  'paradox-battery':'Casting Q reserves 12 energy for the next cast.',
+  'starfall-mandrel':'Deal 16% more damage beyond 260 px.',
+  'event-horizon-shell':'Take 15% less damage below half HP.',
+  'axiom-engine':'For 3s after using E, deal 18% more damage.',
+  'fractured-crown':'Critical hits deal 25% more damage to targets below 40% HP.',
+  'omega-spindle':'Every sixth consecutive targeted attack repeats a basic volley. A 2s gap resets the chain.',
+  'singularity-forge':'Four direct hits on the same target arm a delayed 180% ATK blast.',
+  'eternal-keystone':'Overhealing builds a shield up to 20% Max HP. Breaking it emits a shockwave.'
+};
+for(const weapon of voidWeapons){
+  const text=interactions[weapon.id];
+  if(text)weapon.passive.description+=' '+text;
+}
 
 export const VOID_WEAPON_BY_ID = Object.freeze(
   Object.fromEntries(voidWeapons.filter(weapon => weapon && typeof weapon.id === 'string').map(weapon => [weapon.id, weapon]))

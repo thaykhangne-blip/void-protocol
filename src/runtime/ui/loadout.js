@@ -102,6 +102,10 @@ function weaponInspector(weapon,equipped,coreId,coreName){
   // Resolve the preview against the destination core without changing any assignments.
   const preview=getVoidWeaponBonuses({...saveData,equippedVoidWeapons:{[coreId]:weapon.id}},coreId);
   const active=!!preview.signaturePassive;
+  const next=maxed?null:getOwnedVoidWeapons({
+    ...saveData,voidWeaponInventory:{[weapon.id]:1},
+    voidWeaponRefinements:{[weapon.id]:rank+1}
+  })[0];
   const full=weaponStatMarkup(weapon),applied=weaponStatMarkup(preview);
   return `${current}
  <section>
@@ -114,6 +118,7 @@ function weaponInspector(weapon,equipped,coreId,coreName){
    <small class="${active?'':'inactive'}">${active?'ACTIVE':'INACTIVE'} ON ${coreName}</small>
   </div>
   <p>${highlightVoidWeaponNumbers(weapon.passive.description)}</p>
+  ${next?'<details class="refinement-next"><summary>R'+rank+' → R'+(rank+1)+' · PREVIEW</summary><div class="equipment-stats">'+weaponStatMarkup(next)+'</div><p>'+highlightVoidWeaponNumbers(next.passive.description)+'</p></details>':'<strong>✦ R5 · MASTERED</strong>'}
  </section>
  ${help}
  <div class="equipment-actions">

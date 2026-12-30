@@ -21,6 +21,14 @@ function applyLumineBuildup(target,amount=1){
     target.lumineStacks=0;
     target.lumineTimer=0;
     player.voidflares=Math.min(player.maxVoidflares||3,stored+1);
+    if(player.ascension>=5){
+      const aim=getPriorityTarget(target,320,[target])||(target.hp>0?target:null);
+      if(aim)for(let i=0;i<(player.path==='Seraph'?2:1);i++){
+        skillMissiles.push({x:target.x,y:target.y,vx:i?120:-120,vy:-155,speed:410,damage:player.damage*.55,
+          life:2,targetId:aim.id??null,targetRef:aim===blackHole?null:aim,targetCore:aim===blackHole,
+          color:'#fff3dd',r:4,lightFeather:true,lumoxFeather:true,hitTargets:[]});
+      }
+    }
     if(player.voidWeaponPassive==='last-light-first-dawn'){
       sfx('dawn_feathers',(target.x-player.x)/CORE_TARGET_RANGE);
       const count=[2,3,4,5,6][rank-1];
@@ -85,6 +93,14 @@ function firePhaseFlowAttack(tag='PRISM FLIGHT',origin=null,excludedTargetId=nul
     skillFx.push({type:'lightLance',x:source.x,y:source.y,tx:victim.x,ty:victim.y,life:.20,max:.20,radius:(victim.r||10)+8,color:'#ffd8f0'});
   };
   hit(target);
+  if(player.path==='Seraph'&&player.ascension>=15&&player.skillActive>0&&!(player.crystalSync>0)){
+    player.crystalSync=.65;
+    for(const f of featherTraps){
+      if(f.hit||f.life<=0||target.hp<=0)continue;
+      field('lightLance',f,.18,9,{tx:target.x,ty:target.y,color:'#fff1c8'});
+      applyDamage(target,player.damage*.24,'#ffd7ec',false,'CRYSTAL SYNC');
+    }
+  }
   if(enemyTarget&&coreTarget&&target!==coreTarget&&withinCoreRange(source,coreTarget)){hit(coreTarget,' · SINGULAR CORE');}
   return target
 }

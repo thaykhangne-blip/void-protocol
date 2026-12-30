@@ -18,6 +18,9 @@ function updateCollapse(dt){
     environmentHazards=[];
     hazardSpawnTimer=3.5;
     hazardHitCooldown=0;
+    // A clear guarantees the next room's level floor. Never award a
+    // second draft for the same level or interrupt a Survival encounter.
+    if(currentWorld>=0&&!survival&&room<20&&level<=room&&player)gainXP(Math.max(0,xpNext-xp));
     const defeatedFinalBoss=!!blackHole?.isFinalBoss;
     blackHole=null;
     if(levelUpsPending>0||coreEvolutionQueue.length){

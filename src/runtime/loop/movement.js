@@ -9,6 +9,8 @@ function updatePilotMovement(dt){
     blocked:roomType==='lockdown'?mazeBlocked:null,
     bounds:roaming?null:{left:12,right:W-12,top:12,bottom:H-12}
   });
+  if(core.id==='flash'&&player.ascension>=5)
+    player.charge=Math.min(100,(player.charge||0)+step*(player.path==='Stormrunner'?.5:.25));
   if(roaming){
     followCore(dt);
     // Return outpaced patrols ahead of the pilot. No kills, loot, healing or

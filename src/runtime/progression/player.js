@@ -156,6 +156,9 @@ function applyCoreDefaults(o,loadout=saveData){
   player.voidWeaponNatureTimer=5;
   player.voidWeaponBloodTimer=0;
   player.inv=1.2;
+  player.path=null;
+  player.ascension=player.charge=player.debt=player.mass=0;
+  player.runDamage={};
   player.evoTier=0;
   player.evolutions=[];
   player.pierce=o.pierce??0;

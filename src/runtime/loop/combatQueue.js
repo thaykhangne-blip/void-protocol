@@ -9,7 +9,7 @@ function updateAetherBeamQueue(dt){
   // the next emitter's hit, even if both choose the same enemy.
   for(const t of [...enemies,blackHole]){
     if(!inAetherBeam(ray,t))continue;
-    applyDamage(t,damage,'#f6edac',true,'AETHER TWIN BEAM');
+    applyDamage(t,damage,'#f6edac',true,'AETHER TWIN BEAM',false,ray.omega?ray:null);
     if(t!==blackHole&&!t.isMiniBoss&&!t.isFinalBoss&&!t.isBoss&&!['boss','miniboss','warden'].includes(t.role)){
       const knock=Math.min(38,14+damage*.025),d=Math.hypot(t.x-x,t.y-y)||1;
       t.x+=(t.x-x)/d*knock;
