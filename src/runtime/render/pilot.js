@@ -1,3 +1,57 @@
+function locatePilot(ctx){
+  ctx.translate(player.x,player.y);
+  if(state==='portalTransition'&&portalTransition){
+    const flight=Math.max(0,Math.min(1,portalTransition.elapsed/portalTransition.travelDuration)),ease=flight*flight*(3-2*flight),scale=1-.86*ease;
+    ctx.scale(scale,scale);
+  }
+}
+
+function drawPilotWard(ctx,visualRadius){
+  if((player.lightField||0)>0){
+    ctx.save();
+    const rank=player.lightField,rad=82+rank*20,t=combatVisuals.reduced?0:combatVisuals.time*1.5;
+    ctx.globalAlpha=.12+Math.sin(t*2)*.025;
+    ctx.fillStyle='#fff0a8';
+    ctx.beginPath();
+    ctx.arc(player.x,player.y,rad,0,Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha=.5;
+    ctx.strokeStyle='#fff4c2';
+    ctx.lineWidth=1.2;
+    ctx.setLineDash([3,7]);
+    ctx.lineDashOffset=-t*12;
+    ctx.beginPath();
+    ctx.arc(player.x,player.y,rad,0,Math.PI*2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    for(let i=0;i<8+rank*3;i++){
+      const a=t*(.35+(i%3)*.1)+i*Math.PI*2/(8+rank*3),rr=rad*(.72+.2*Math.sin(t+i));
+      ctx.globalAlpha=.35+.35*Math.sin(t*2+i);
+      ctx.fillStyle='#fff9df';
+      ctx.beginPath();
+      ctx.arc(player.x+Math.cos(a)*rr,player.y+Math.sin(a)*rr,1+(i%2)*.4,0,Math.PI*2);
+      ctx.fill()
+    }
+    ctx.restore();
+  }
+  locatePilot(ctx);
+  if(core?.id==='vengeance')drawBloodGuard(ctx,player,combatVisuals,visualRadius);
+  else if(currentShieldHp()>0&&core?.id!=='remielle'){
+    ctx.save();
+    ctx.globalAlpha=combatVisuals.reduced||core?.id==='nova' ? .3 : .3+.12*Math.sin(performance.now()*.009);
+    ctx.strokeStyle='#8cecff';
+    ctx.fillStyle='rgba(140,236,255,.08)';
+    ctx.shadowColor='#72dfff';
+    ctx.shadowBlur=9;
+    ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.arc(0,0,player.r+12,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
 function drawPilot(){
   const tier=evolutionTier(core?.id,player);
   const orbSize=(core?.id==='ember'||core?.id==='remielle'?10:core?.id==='frost'||core?.id==='nova'?6:7)+tier*1.25;
@@ -53,80 +107,18 @@ function drawPilot(){
       const pointer=manual?movement.cursor:null;
       if(!sun&&(!manual||pointer))drawPrimaryTargetIndicator(getPrimaryAttackTarget(pointer));
     }
-    if((player.lightField||0)>0){
-      ctx.save();
-      const rank=player.lightField,rad=82+rank*20,t=performance.now()*.0015;
-      ctx.globalAlpha=.12+Math.sin(t*2)*.025;
-      ctx.fillStyle='#fff0a8';
-      ctx.beginPath();
-      ctx.arc(player.x,player.y,rad,0,Math.PI*2);
-      ctx.fill();
-      ctx.globalAlpha=.5;
-      ctx.strokeStyle='#fff4c2';
-      ctx.lineWidth=1.2;
-      ctx.setLineDash([3,7]);
-      ctx.lineDashOffset=-t*12;
-      ctx.beginPath();
-      ctx.arc(player.x,player.y,rad,0,Math.PI*2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      for(let i=0;i<8+rank*3;i++){
-        const a=t*(.35+(i%3)*.1)+i*Math.PI*2/(8+rank*3),rr=rad*(.72+.2*Math.sin(t+i));
-        ctx.globalAlpha=.35+.35*Math.sin(t*2+i);
-        ctx.fillStyle='#fff9df';
-        ctx.beginPath();
-        ctx.arc(player.x+Math.cos(a)*rr,player.y+Math.sin(a)*rr,1+(i%2)*.4,0,Math.PI*2);
-        ctx.fill()
-      }
-      ctx.restore();
-    }
-  }
-  for(const m of skillMissiles){
-    if(signatures.projectile(ctx,player,core?.id,m,camera))continue;
-    const id=m.lightFeather?'remielle':m.autoSalvo?'nova':'nature';
-    const fade=m.coasting?Math.min(1,m.life*3):1;
-    if(combatVisuals.drawShot(ctx,id,m.x,m.y,m.vx,m.vy,38,fade))continue;
-    ctx.save();
-    ctx.globalAlpha*=fade;
-    ctx.translate(m.x,m.y);
-    ctx.rotate(Math.atan2(m.vy,m.vx));
-    ctx.fillStyle=m.color||'#ffb84d';
-    ctx.shadowColor=m.color||'#ffb84d';
-    ctx.shadowBlur=12;
-    ctx.beginPath();
-    ctx.moveTo(8,0);
-    ctx.lineTo(-5,-3);
-    ctx.lineTo(-2,0);
-    ctx.lineTo(-5,3);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
   }
   if(player){
     const target=portals.length?null:saveData.attackMode==='lmb'?movement.cursor:nearestTarget(['nature','flash','remielle','nova','elemental'].includes(core?.id)?CORE_TARGET_RANGE:Infinity);
     let aim=target?Math.atan2(target.y-player.y,target.x-player.x):Math.atan2(movement.headingY,movement.headingX),pulse=.5+.5*Math.sin(performance.now()*.009);
-    ctx.save();
-    ctx.translate(player.x,player.y);
-    if(state==='portalTransition'&&portalTransition){
-      const flight=Math.max(0,Math.min(1,portalTransition.elapsed/portalTransition.travelDuration)),ease=flight*flight*(3-2*flight),scale=1-.86*ease;
-      ctx.scale(scale,scale);
-    }
     const hpRatio=Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp))),shieldNow=currentShieldHp(),shieldRatio=Math.max(0,Math.min(1,shieldNow/Math.max(1,core?.id==='vengeance'?player.maxHp*1.5:(player.skillShieldMax||player.maxHp))));
-    if(core?.id==='vengeance')drawBloodGuard(ctx,player,combatVisuals,visualRadius);
-    else if(shieldNow>0&&core?.id!=='remielle'){
-      ctx.save();
-      ctx.globalAlpha=core?.id==='nova' ? .3 : .3+.12*Math.sin(performance.now()*.009);
-      ctx.strokeStyle='#8cecff';
-      ctx.fillStyle='rgba(140,236,255,.08)';
-      ctx.shadowColor='#72dfff';
-      ctx.shadowBlur=20;
-      ctx.lineWidth=3;
-      ctx.beginPath();
-      ctx.arc(0,0,player.r+12,0,Math.PI*2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
+    if(player.lightField>0||core?.id==='vengeance'||shieldNow>0&&core?.id!=='remielle'){
+      const extent=player.lightField>0?100+player.lightField*20:96;
+      combatPixels.include(player.x,player.y,extent);
+      combatPixels.draw(ctx,W,H,drawPilotWard,visualRadius);
     }
+    ctx.save();
+    locatePilot(ctx);
     // This transform ends before the health bars, dash charges and portal UI.
     ctx.scale(CORE_ART_SCALE,CORE_ART_SCALE);
     if(!playerSprite&&core?.id!=='nova'){

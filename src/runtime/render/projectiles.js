@@ -1,5 +1,4 @@
-function drawProjectiles(){
-  for(const h of environmentHazards)drawHazard(ctx,coreMedia.hazards,h,currentWorld,combatVisuals.time,reducedMotion.matches);
+function drawPlayerAttacks(ctx){
   for(const arc of lightningArcs){
     if(arc.kind){drawFlashArc(ctx,arc,combatVisuals);continue;}
     const fade=Math.max(0,arc.life/arc.maxLife);
@@ -18,22 +17,6 @@ function drawProjectiles(){
     }
     const first=arc.pts[0],end=arc.pts[arc.pts.length-1];
     combatVisuals.streak(ctx,'flash',first.x,first.y,end.x,end.y,fade);
-  }
-  for(const o of xpDrops){
-    const reach=o.r*1.5+1;
-    if(o.x < -reach||o.x>W+reach||o.y < -reach||o.y>H+reach)continue;
-    ctx.save();
-    ctx.globalAlpha=Math.min(1,o.life);
-    const size=o.r*3+(reducedMotion.matches?0:Math.sin(o.pulse)*1.2);
-    if(!drawIcon(ctx,'cube',o.x,o.y,size)){
-      ctx.translate(o.x,o.y);
-      ctx.rotate(o.pulse*.25);
-      ctx.fillStyle='#ff79b8';
-      ctx.fillRect(-o.r,-o.r,o.r*2,o.r*2);
-      ctx.fillStyle='#fff0fa';
-      ctx.fillRect(-1,-1,2,2);
-    }
-    ctx.restore();
   }
   for(const beam of lasers){
     const fade=Math.max(0,beam.life/beam.maxLife);
@@ -408,6 +391,91 @@ function drawProjectiles(){
   combatVisuals.drawHits(ctx);
   combatVisuals.drawSparks(ctx);
   signatures.draw(ctx);
+  for(const m of skillMissiles){
+    if(signatures.projectile(ctx,player,core?.id,m,camera))continue;
+    const id=m.lightFeather?'remielle':m.autoSalvo?'nova':'nature';
+    const fade=m.coasting?Math.min(1,m.life*3):1;
+    if(combatVisuals.drawShot(ctx,id,m.x,m.y,m.vx,m.vy,38,fade))continue;
+    ctx.save();
+    ctx.globalAlpha*=fade;
+    ctx.translate(m.x,m.y);
+    ctx.rotate(Math.atan2(m.vy,m.vx));
+    ctx.fillStyle=m.color||'#ffb84d';
+    ctx.shadowColor=m.color||'#ffb84d';
+    ctx.shadowBlur=12;
+    ctx.beginPath();
+    ctx.moveTo(8,0);
+    ctx.lineTo(-5,-3);
+    ctx.lineTo(-2,0);
+    ctx.lineTo(-5,3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  drawSkillEffects(ctx);
+}
+
+// Long arcs, homing ribbons and chain links can span the arena. Ordinary
+// hits, dash trails and short volleys only need the area they occupy.
+function includeAttackEffects(){
+  if(lightningArcs.length||lasers.length||ultFx.length||signatures.count||
+     (player?.voidWeaponPassive&&(bullets.length||skillMissiles.length))){
+    combatPixels.include(0,0,Infinity);
+    return;
+  }
+  for(const fx of skillFx){
+    switch(fx.type){
+      // Gravity fields and the last freeze are already in the cast pass.
+      case 'aetherBlackSun':case 'aetherStasis':case 'aetherCollapse':
+      case 'aetherWell':case 'aetherUltWell':case 'frostShatter':break;
+      case 'aetherTwinBeam':break;
+      case 'frostEmergencyWard':combatPixels.include(player.x,player.y,(fx.radius||40)+12);break;
+      case 'glacialDetonation':case 'frostEmpoweredBurst':case 'frostPulse':
+        combatPixels.include(fx.x,fx.y,(fx.radius||36)+24);
+        break;
+      default:combatPixels.include(0,0,Infinity);return;
+    }
+  }
+  for(const b of bullets)combatPixels.include(b.x,b.y,100+(b.r||0)*4);
+  for(const m of skillMissiles)combatPixels.include(m.x,m.y,84);
+  for(const d of dashTrails)combatPixels.include(d.x,d.y,160);
+  for(let i=0;i<combatVisuals.count;i++){
+    const hit=combatVisuals.pool[i];
+    combatPixels.include(hit.x,hit.y,hit.size);
+  }
+  for(let i=0;i<combatVisuals.sparkCount;i++){
+    const spark=combatVisuals.sparks[i];
+    combatPixels.include(spark.x,spark.y,48);
+  }
+}
+
+function drawProjectiles(){
+  for(const h of environmentHazards)drawHazard(ctx,coreMedia.hazards,h,currentWorld,combatVisuals.time,reducedMotion.matches);
+  for(const o of xpDrops){
+    const reach=o.r*1.5+1;
+    if(o.x < -reach||o.x>W+reach||o.y < -reach||o.y>H+reach)continue;
+    ctx.save();
+    ctx.globalAlpha=Math.min(1,o.life);
+    const size=o.r*3+(reducedMotion.matches?0:Math.sin(o.pulse)*1.2);
+    if(!drawIcon(ctx,'cube',o.x,o.y,size)){
+      ctx.translate(o.x,o.y);
+      ctx.rotate(o.pulse*.25);
+      ctx.fillStyle='#ff79b8';
+      ctx.fillRect(-o.r,-o.r,o.r*2,o.r*2);
+      ctx.fillStyle='#fff0fa';
+      ctx.fillRect(-1,-1,2,2);
+    }
+    ctx.restore();
+  }
+  // Batch friendly effects on one grid. Hostile shots, pickups and
+  // damage labels keep their native resolution and warning outlines.
+  includeAttackEffects();
+  combatPixels.draw(ctx,W,H,drawPlayerAttacks);
+  // Portal mouths and lances already use a nearest-sampled pixel strip.
+  // Preserve its fine bevels and avoid copying the span between distant gates.
+  for(const fx of skillFx){
+    if(fx.type==='aetherTwinBeam')drawPortalBeam(ctx,abilitySprites.get('nova')?.rifts,fx,combatVisuals.reduced);
+  }
   if(enemyShots.length){
     ctx.save();
     ctx.imageSmoothingEnabled=false;

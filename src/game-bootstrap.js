@@ -1,13 +1,14 @@
 import {SAVE_KEY, loadProfile} from './systems/profile.js?v=2';
 import {coreIconInfo, coreDetails} from './data/coreGuide.js';
+import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
 import {createStarChart} from './ui/starChart.js?v=3';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js';
 import {loadSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=2';
 import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=7';
-import {drawFrostWard} from './render/cores/frostFx.js';
-import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=6';
+import {drawFrostWard} from './render/cores/frostFx.js?v=2';
+import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=7';
 import {drawDash} from './render/effects/elementFx.js?v=2';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './render/cores/crimson/crimsonFx.js?v=3';
 import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
@@ -29,8 +30,8 @@ import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/ti
 import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=1';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=35';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=33';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=36';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=34';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=3';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=30';
@@ -90,6 +91,7 @@ const highlightVoidWeaponNumbers = value => String(value ?? '').replace(/(\d+(?:
 const c=document.getElementById('game'),ctx=c.getContext('2d');
 const $=id=>document.getElementById(id);
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const combatPixels=createCombatPixels(document);
 const combatVisuals=new CombatVisuals(coreMedia.effects,buildGlows([...cores,...companions]));
 const crystalSprites=buildCrystalSprites();
 const abilitySprites=buildAbilitySprites(cores,coreMedia.casts,coreMedia.art?.get('nova')?.preview,coreMedia.art?.get('ember')?.flame);

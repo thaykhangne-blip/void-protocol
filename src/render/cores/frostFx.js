@@ -1,21 +1,35 @@
 import {facet} from './gemArt.js';
 import {iceDrop} from './frostArt.js?v=2';
 import {clamp,ease,stamp} from '../effects/castPrimitives.js';
-import {drawIceField,frostRadius} from '../effects/castArts.js?v=6';
+import {drawIceField,frostRadius} from '../effects/castArts.js?v=7';
 import {crystal,filament,shine} from '../effects/elementFx.js';
 
 const {cos,sin,PI}=Math;
 const turn=2*PI,ice='#b4f5ff',iris='#b4adff',snow='#f8fcff';
 
 function star(g,x,y,r){
+ // Small stars need a solid center and single-cell rays even halfway
+ // through a pulse. Keep the larger stars' layered sapphire facets.
+ if(r<=8){
+  if(r<.8)return;
+  const dx=Math.floor(x/2)*2,dy=Math.floor(y/2)*2;
+  const n=2*Math.round(r/2);
+  g.fillStyle=ice;
+  g.fillRect(dx-n,dy,n*2+2,2);
+  g.fillRect(dx,dy-n-2,2,n*2+6);
+  if(r>4){
+   g.fillStyle=iris;g.fillRect(dx-2,dy-2,6,6);
+   g.fillStyle=snow;g.fillRect(dx,dy-4,2,10);
+  }
+  g.fillStyle=snow;g.fillRect(dx-2,dy,6,2);
+  return;
+ }
  facet(g,ice,x-r,y,x-r*.19,y-r*.2,x,y-r*1.65,x+r*.19,y-r*.2,
   x+r,y,x+r*.19,y+r*.2,x,y+r*1.65,x-r*.19,y+r*.2);
  facet(g,snow,x-r*.48,y,x,y-r,x+r*.48,y,x,y+r);
- if(r>8){
-  facet(g,'#5871dc',x-r*.35,y,x,y-r*.78,x+r*.35,y,x,y+r*.78);
-  facet(g,iris,x-r*.35,y,x,y-r*.78,x,y+r*.78);
-  facet(g,snow,x-r*.16,y,x,y-r*.54,x+r*.16,y,x,y+r*.54);
- }
+ facet(g,'#3e59c4',x-r*.38,y,x,y-r*.81,x+r*.38,y,x,y+r*.81);
+ facet(g,iris,x-r*.38,y,x,y-r*.81,x,y+r*.81);
+ facet(g,snow,x-r*.16,y,x,y-r*.54,x+r*.16,y,x,y+r*.54);
 }
 
 // The tapered edge and the narrow silver seam share a single curve.
@@ -26,7 +40,7 @@ function streamer(g,x,y,cx,cy,tx,ty,w){
  g.quadraticCurveTo(cx+w,cy+w*.6,x,y);
  g.fillStyle='#91bcff69';g.fill();
  g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(cx,cy,tx,ty);
- filament(g,'#5883fc',1,'#c3f5ffdd');
+ filament(g,'#5883fc',1.4,'#c3f5ffdd');
 }
 
 // Snowstorm gathers above the pilot. The back crystals hang higher than
@@ -52,7 +66,7 @@ function canopy(g,s,v,u,scale){
  for(let i=0;i<3;i++){
   const r=152-i*29,ry=r*.25;
   g.beginPath();g.ellipse(0,y-i*8,r,ry,0,0,turn);
-  filament(g,'#6683ff',i===1?1.8:1,i===1?ice:'#c0c6ff9c');
+  filament(g,'#6683ff',i===1?2.2:1.5,i===1?ice:'#c0c6ff9c');
   const a=u*turn*(i%2?-.85:.68)+i*PI/3;
   g.beginPath();g.ellipse(0,y-i*8,r,ry,0,a-1.2,a);
   filament(g,'#b4efff',2,snow);
@@ -121,7 +135,7 @@ function blossom(g,s,v,u,range,large){
   streamer(g,gap,0,gap+span*.48,-span*.31,front,0,w*2);
   if(large)streamer(g,gap,0,gap+span*.58,span*.24,front,0,-w*1.6);
   g.beginPath();g.moveTo(gap,0);g.lineTo(front,0);
-  filament(g,'#717cff',1,ice);
+  filament(g,'#717cff',1.55,ice);
   // Split the tip into a fluted ice flower.
   for(let side=-1;side<=1;side+=2){
    const root=front-l*.75;
@@ -135,7 +149,7 @@ function blossom(g,s,v,u,range,large){
   star(g,x,0,w*1.5);
   g.restore();
   g.beginPath();g.arc(0,0,front,-.39,.39);
-  filament(g,'#7d80ff',1,'#cbfaffb8');
+  filament(g,'#7d80ff',1.4,'#cbfaffb8');
   shine(g,front,0,4,ice);
   if(large){
    for(let j=1;j<10;j++){
@@ -182,7 +196,7 @@ function freeze(g,s,v,u,r){
     g.moveTo(x+.52*w,y*.52);g.lineTo(x+.52*w,y*.94);
    }
   }
-  filament(g,'#767cff',1.5,ice);
+  filament(g,'#767cff',2,ice);
   const h=Math.min(68,length*.37);
   crystal(g,front-h*.57,0,0,h,h*.16,iris);
   v.glow(g,'frost',front-h*.57,0,100,96,.58);
@@ -229,7 +243,7 @@ export function drawFrostWard(g,fx,p,v){
  for(let i=0;i<4;i++){
   const a=i*PI/2+t*.45;
   g.beginPath();g.arc(0,0,r,a-.71,a+.71);
-  filament(g,'#839aff',1.2,ice);
+  filament(g,'#839aff',1.65,ice);
   star(g,r*cos(a),r*sin(a),5);
  }
  g.restore();

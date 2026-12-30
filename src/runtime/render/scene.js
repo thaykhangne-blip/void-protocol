@@ -1,3 +1,11 @@
+function drawAbilityLayer(ctx){
+  if(player&&core&&(state==='playing'||state==='collapse')){
+    drawAbilities(ctx,abilitySprites,core.id,player,combatVisuals,ultimateCinematic,skillFx,W,H);
+    if(core.id==='remielle'&&ultimateCinematic)drawFinaleCharge(ctx,crystalSprites,player,ultimateCinematic,combatVisuals,W,H);
+  }
+  if(featherTraps.length)drawLightCrystals(ctx,crystalSprites,featherTraps,blackHole,combatVisuals,W,H);
+}
+
 function draw(){
   if(state!=='worldselect')paintChart=null;
   const overPortal=state==='portal'&&!!hoveredPortal;
@@ -57,9 +65,11 @@ function draw(){
     if(drill)drawTraining();
     if(survival||roomObjective.hazard)drawSurvivalEvent(ctx,survival?survival.event:roomObjective.hazard,player,W,H,combatVisuals);
     for(const e of enemies)if(survival&&!e.titan&&e.isMiniBoss&&e.hp>0)drawBossWarning(ctx,e,combatVisuals);
-    drawAbilities(ctx,abilitySprites,core.id,player,combatVisuals,ultimateCinematic,skillFx,W,H);
-    if(core.id==='remielle'&&ultimateCinematic)drawFinaleCharge(ctx,crystalSprites,player,ultimateCinematic,combatVisuals,W,H);
+    const extent=abilityExtent(core.id,player,combatVisuals,ultimateCinematic,skillFx);
+    if(extent)combatPixels.include(player.x,player.y,extent);
   }
+  if(featherTraps.length)combatPixels.include(0,0,Infinity);
+  combatPixels.draw(ctx,W,H,drawAbilityLayer);
   drawObjectives(wc);
   drawEnemyFleet();
   drawProjectiles();
