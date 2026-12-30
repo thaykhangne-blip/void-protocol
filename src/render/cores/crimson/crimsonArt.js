@@ -1,116 +1,176 @@
 import {facet,glint,halo,ramp} from '../gemArt.js';
+import {ink,wine,blood,red,coral,rose,pearl,eye,pinion,star} from './crimsonSigil.js';
 
-const ink='#130920',wine='#530c31',blush='#ff8791',ivory='#fff5de';
+const {sin,cos,PI}=Math;
+const tau=PI*2;
 
-// The tips flex around fixed roots. Each bevel catches the moving light
-// separately so the folds stay distinct when the wings are shrunk.
-function wing(g,t,evolved,metal){
- const lift=4*Math.sin(t),tip=-43+lift;
- const ridge=-19+2*Math.sin(t-.7);
- const red=ramp(g,15,-13,35,10,'#ff5166','#e9083a','#790a32','#370d31');
- const edge=ramp(g,17,0,57,tip,'#ff405d',ivory,blush,'#eb1746',ivory);
- if(evolved){
-  facet(g,wine,14,-12,28,-32,41,-33,54,tip-6,43,-24);
-  facet(g,metal,15,-13,29,-31,41,-32,54,tip-6,42,-26);
-  facet(g,ivory,28,-29,41,-32,33,-27);
-  facet(g,ink,14,26,33,20,25,36,9,47);
-  facet(g,metal,15,26,31,22,24,35,10,45);
-  facet(g,'#b52e42',16,30,28,26,11,44);
-  facet(g,ivory,15,27,29,23,22,28);
+// A pair of red sickles sweeps inward around a window of dark sky.
+// The second and third eyes sit on the widening outside of each horn.
+function crown(g,t,tier){
+ const tip=10-tier*1.6,top=-48-tier*2+1.4*sin(t);
+ const shell=ramp(g,27,top,20,10,coral,blood,'#420921',red,ink);
+ g.beginPath();g.moveTo(10,14);
+ g.bezierCurveTo(22,-6,16,-16,tip,top);
+ g.bezierCurveTo(22,top+14,29,-41,33,-12);
+ g.quadraticCurveTo(36,0,10,14);
+ g.fillStyle=ink;g.fill();
+ g.beginPath();g.moveTo(16,4);
+ g.bezierCurveTo(38,-23,16,-28,tip,top);
+ g.bezierCurveTo(23,top+15,32,-36,32,-13);
+ g.quadraticCurveTo(32,-3,16,4);
+ g.fillStyle=shell;g.fill();
+ g.beginPath();g.moveTo(18,4);
+ g.bezierCurveTo(33,-19,12,-31,tip,top);
+ g.bezierCurveTo(15,-32,40,-23,18,4);
+ g.fillStyle=red;g.fill();
+ facet(g,coral,tip,top,18,-38,24,-29,17,-35);
+ facet(g,pearl,tip,top,18,-38,16,-39);
+ facet(g,blood,23,-19,30,-44-tier*2,31,-24,27,-9);
+ facet(g,red,25,-21,30,-44-tier*2,29,-24);
+ facet(g,rose,30,-44-tier*2,29,-32,27,-26);
+ if(tier){
+  g.save();g.translate(23,-26);g.rotate(1.15);
+  eye(g,0,0,8.6,.93+.07*cos(t));g.restore();
+ }else star(g,23,-26,3.3,coral);
+ if(tier>=3){
+  g.save();g.translate(14,-40);g.rotate(.94);
+  eye(g,0,0,5.8);g.restore();
  }
- // Three bone spurs frame the scalloped crimson membrane.
- facet(g,ink,5,14,19,-16,36,ridge-3,51,ridge-10,62,tip-2,
-  57,tip+15,50,-9,50,0,57,13,45,7,39,10,36,27,27,21,21,25,8,40);
- facet(g,red,7,15,21,-13,37,ridge,53,ridge-10,60,tip+3,
-  50,-11,48,-1,50,4,42,3,34,10,34,20,25,16,18,20,10,32);
- facet(g,ramp(g,34,-14,43,4,'#f62d4b','#9a113b','#360c2f'),18,0,53,-20+lift,44,-6,48,2,38,2,32,11,31,18,24,13,16,21);
- facet(g,wine,21,-2,51,-18+lift,40,-6,37,2,30,3,25,10,17,19);
- facet(g,'#cd083b',16,2,52,-20+lift,31,-6,23,4);
- facet(g,red,9,12,21,-12,39,ridge,59,tip+4,42,-8,28,-4,16,12);
- // Swept leading edge and the bright hairline along each rib.
- facet(g,edge,8,11,20,-13,37,ridge,51,ridge-9,62,tip,51,ridge+1,26,-6);
- facet(g,metal,11,1,21,-15,36,ridge-1,51,ridge-10,62,tip,51,ridge-5,26,-10);
- facet(g,ivory,37,ridge-1,51,ridge-10,61,tip+1,51,ridge-8);
- facet(g,red,52,ridge-5,49,-4,55,10,45,1);
- facet(g,edge,52,ridge-5,49,-3,54,8,47,0);
- facet(g,ivory,51,ridge+2,49,-3,48,0);
- facet(g,red,36,-11,32,4,36,24,25,6);
- facet(g,metal,36,-11,32,4,34,21,29,7);
- facet(g,blush,35,-8,30,7,33,18,28,7);
- facet(g,wine,20,0,30,-6,16,20,8,33);
- facet(g,edge,12,18,29,-6,12,29);
- const x=38+14*Math.sin(t);
- glint(g,x,ridge-2-Math.max(0,x-36)*.54,2+Math.cos(t),'#ffadb1');
+ glint(g,28,-16+5*sin(t),1.7+cos(2*t),rose);
 }
 
-function crescent(g,t){
- // A tapered lunar arc behind the setting with a cool silver cutting edge.
- g.fillStyle=ramp(g,-30,-47,-13,6,'#e01640','#ff9899','#ff244d','#680c39');
- g.beginPath();
- g.moveTo(1,-55);
- g.bezierCurveTo(-44,-56,-47,5,-2,10);
- g.bezierCurveTo(-33,0,-30,-49,1,-55);
- g.fill();
- g.fillStyle=ramp(g,-24,-51,-20,4,blush,ivory,'#ffc0c9','#c62c55');
- g.beginPath();
- g.moveTo(1,-55);
- g.bezierCurveTo(-41,-56,-44,3,-2,10);
- g.bezierCurveTo(-38,2,-39,-51,1,-55);
- g.fill();
- glint(g,-25,-40,3+2*Math.cos(t),blush);
- const star=9+2*Math.sin(t);
- facet(g,blush,10,-44-star,12,-46,19,-44,12,-42,10,-44+star,8,-42,1,-44,8,-46);
- glint(g,10,-44,4,'#ffd3ac');
- glint(g,21,-49,1+Math.sin(t),blush);
-}
-
-function ruby(g,t,metal){
- // Marquise cut with a deep red pavilion, a pale central flame and
- // narrow, counter-moving reflections on the two shoulders.
- facet(g,ink,0,-38,23,-2,0,48,-23,-2);
- facet(g,metal,0,-35,21,-1,0,45,-21,-1);
- facet(g,ivory,0,-35,-17,-2,-8,-16);
- facet(g,wine,0,-30,18,0,0,41,-18,0);
- facet(g,ramp(g,-14,-17,9,27,'#f7215d','#75082b','#ff3653','#9c0c38'),0,-27,16,0,0,37,-16,0);
- facet(g,ramp(g,0,-25,-8,9,ivory,'#ff7a91','#f50a3a','#970020'),0,-26,-6,0,-16,0);
- facet(g,ramp(g,-3,-26,11,2,'#8a0037','#ff133e','#ff8694'),0,-26,15,0,6,-2);
- facet(g,ramp(g,0,-13,-8,23,'#ff8a8c','#ff173c','#b60430'),0,-26,0,34,-6,0);
- facet(g,ramp(g,6,0,12,27,'#510725','#a90033','#ff3d49'),6,-2,16,0,0,37);
- facet(g,'#ff6983',-16,0,-5,7,0,35);
- facet(g,'#c10132',-16,0,-6,0,-5,7);
- facet(g,'#ffb5af',-16,0,-6,-3,0,-26,-9,-6);
- facet(g,'#ffb8a8',16,0,6,-2,12,-1,0,-26);
- facet(g,ivory,0,-18,6,0,0,23,-6,0);
- facet(g,ramp(g,0,-13,0,17,'#ff7993','#ff1035','#ffb676'),0,-14,4,0,0,18,-4,0);
- const travel=Math.sin(t);
- glint(g,0,8*travel,3+2*Math.cos(2*t),'#ff8a72');
- glint(g,-10+3*travel,-7-6*travel,2+travel,'#ffbdc9');
- glint(g,10+3*travel,8-6*travel,2-travel,'#ff576a');
-}
-
-export function drawCrimsonFrame(g,t,evolved){
- g.save();
- g.translate(64,64);
- const metal=evolved
-  ?ramp(g,4,-39,30,38,'#ffae32','#fffade','#f19633','#a13126','#ffdf73','#fff8c4')
-  :ramp(g,4,-39,30,38,'#fab3c6','#fff8e9','#ff829d','#81426a','#ded0ff','#fff2c4');
- halo(g,0,0,53,'#df063c');
- crescent(g,t);
- for(const side of [-1,1]){
-  g.save();
-  g.scale(side,1);
-  wing(g,t,evolved,metal);
-  facet(g,ink,0,57,18,10,27,0,19,33);
-  facet(g,'#af0935',0,55,12,24,24,6,16,32);
-  facet(g,metal,0,54,19,19,17,34);
-  facet(g,ivory,0,54,14,30,9,42);
+function plumage(g,t,tier){
+ const fan=sin(t)*3;
+ // Long black pennants and their ivory lining sweep below the stone.
+ g.save();g.translate(3,11);
+ g.rotate(1.39+.06*cos(t));
+ pinion(g,42+tier*1.8,13,-12+fan);
+ g.rotate(-.23);
+ pinion(g,37+tier*1.4,9,-11+fan,true);
+ g.restore();
+ if(tier>=2){
+  g.save();g.translate(17,9);
+  g.rotate(.88+.08*sin(t-.5));
+  pinion(g,36,12,-8+fan);
+  pinion(g,27,6,-6+fan,true);
   g.restore();
  }
- ruby(g,t,metal);
- const y=50+1.5*Math.sin(t-.75);
- facet(g,ink,0,41,7,y,0,y+11,-7,y);
- facet(g,metal,0,43,6,y,0,y+10,-6,y);
- facet(g,'#ff1b43',0,44,4,y,0,y+7,-4,y);
- facet(g,ivory,0,45,0,y+4,-3,y);
+ // Each feather hinges at the shoulder. Successive tips lag the leader.
+ const count=tier>=3?5:tier?4:3;
+ for(let i=count-1;i>=0;i--){
+  const sway=sin(t-i*.53);
+  g.save();g.translate(11,6+i*1.6);
+  g.rotate(-.39+.17*i+.091*sway);
+  const length=42+tier*2-i*1.6;
+  pinion(g,length,16-i*.9,-14+3.1*sway,i===count-1);
+  if(i===0&&tier>=2){
+   g.translate(length*.59,-5);g.rotate(-.31);
+   eye(g,0,0,8+.6*tier,.86+.12*cos(t));
+  }
+  g.restore();
+ }
+ if(tier===4){
+  g.save();g.translate(19,-1);g.rotate(-.81+.06*sin(t));
+  pinion(g,54,15,-11);
+  eye(g,35,-5,7.5);
+  g.restore();
+ }
+ // Bright collar and a split seam that points to the central eye.
+ g.save();g.translate(5,9);g.rotate(.28+.04*cos(t));
+ pinion(g,32,11,-6,true);
+ pinion(g,21,7,-5);
  g.restore();
+}
+
+function aureole(g,t,tier){
+ const r=39+2*tier;
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1);
+  g.beginPath();g.arc(0,-2,r,-1.48,1.23);
+  g.strokeStyle='#f9133970';g.lineWidth=3;g.stroke();
+  g.strokeStyle=coral;g.lineWidth=1;g.stroke();
+  if(tier>=3){
+   g.beginPath();g.arc(0,-2,r+4,-1.28,.82);
+   g.strokeStyle=wine;g.lineWidth=1;g.stroke();
+  }
+  const a=-1+.45*sin(t);
+  glint(g,r*cos(a),-2+r*sin(a),3,rose);
+  g.restore();
+ }
+}
+
+function heart(g,t,tier){
+ // Silver rails lead into a long garnet keel. Its white tips frame
+ // the eye even on the smallest combat copy.
+ const enamel=ramp(g,-8,-25,7,40,rose,blood,ink,red,wine);
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1);
+  facet(g,ink,0,-29,12,-12,30,-10,19,12,0,46);
+  facet(g,enamel,0,-27,13,-10,27,-9,17,10,0,43);
+  facet(g,red,0,-25,8,-11,22,-6,0,-10);
+  facet(g,pearl,0,-24,6,-12,13,-9,5,-10);
+  facet(g,ink,0,42,0,11,18,6,9,18);
+  facet(g,pearl,0,34,10,14,24,5,15,17,8,21);
+  facet(g,rose,0,34,9,19,18,14,8,21);
+  facet(g,red,0,40,0,13,6,16);
+  facet(g,pearl,0,32,0,14,2,17);
+  g.restore();
+ }
+ const beat=sin(t*2);
+ halo(g,0,0,26,'#f70932');
+ eye(g,0,0,24+tier*.85,.96+.04*beat,true,t);
+ glint(g,-5+sin(t)*2,-6,1.5+cos(t),pearl);
+ const y=-33-tier*2+1.5*cos(t);
+ star(g,0,y,5+tier,red);
+ star(g,0,y,3+tier*.72);
+ if(tier>=3){
+  facet(g,rose,0,-59,2,-52,0,-46,-2,-52);
+  glint(g,0,-52,1.7+sin(t),red);
+ }
+ star(g,0,47+2*sin(t),4+tier*.55,red);
+ star(g,0,47+2*sin(t),2.2,pearl);
+}
+
+export function drawCrimsonFrame(g,t,evolved,tier=evolved?3:0){
+ g.save();g.translate(64,64);
+ halo(g,0,-1,57,'#af0828');
+ if(tier>=2)aureole(g,t,tier);
+ if(tier===4){
+  // The final halo opens into a fan behind the crown and lower vanes.
+  for(let side=-1;side<=1;side+=2){
+   g.save();g.scale(side,1);
+   for(let i=0;i<9;i++){
+    const a=-1.29+i*.319;
+    const reach=50+(i%2?3:9)+1.2*sin(t+i);
+    g.save();g.rotate(a);
+    facet(g,blood,37,-5,reach,0,37,5);
+    facet(g,rose,43,-1,reach,0,38,1);
+    g.restore();
+   }
+   g.restore();
+  }
+ }
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1);
+  crown(g,t,tier);
+  plumage(g,t,tier);
+  g.restore();
+ }
+ heart(g,t,tier);
+ g.restore();
+}
+
+// Loose, diamond-shaped motes drift independently of the banked body.
+export function drawCrimsonCrest(g,tier,time){
+ for(let side=-1;side<=1;side+=2){
+  g.save();g.scale(side,1);
+  for(let i=0;i<tier;i++){
+   const a=time*1.9+tau*i/tier;
+   const x=37+tier*1.4+2*cos(a),y=-30+20*i+3*sin(a);
+   const r=1.5+.75*cos(a)+tier*.27;
+   star(g,x,y,r,red);
+   star(g,x,y,r*.58);
+  }
+  g.restore();
+ }
 }

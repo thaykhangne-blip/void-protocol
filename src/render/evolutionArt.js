@@ -1,14 +1,14 @@
+import {drawCrimsonCrest} from './cores/crimson/crimsonArt.js?v=6';
 import {drawAuralisCrest} from './cores/auralis/auralisCore.js?v=5';
 import {drawFrostCrest} from './cores/frostArt.js?v=2';
 import {drawEmberCrest} from './cores/ember/emberCrest.js?v=3';
 import {drawNatureCrest} from './cores/natureArt.js?v=2';
 import {facet} from './cores/gemArt.js';
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=33';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=34';
 
 const {sin,cos,PI}=Math;
 const tau=PI*2;
 const white='#fffcec',gold='#ffce64';
-const wine='#60082c',scarlet='#ff264e';
 
 export function evolutionTier(id,p){
  if(!p)return 0;
@@ -97,41 +97,6 @@ function prismCrest(g,tier,t){
  }
 }
 
-function crimsonCrest(g,tier,t){
- // Crimson's visual stages follow the exclusive perks rather than levels.
- const ridge=tier>=3?gold:'#ff8a9a';
- for(let side=-1;side<=1;side+=2){
-  g.save();g.scale(side,1);
-  const beat=sin(3*t)*3;
-  if(tier>=3){
-   facet(g,wine,12,-9,19,-38,33,-51+beat,27,-32,28,-15);
-   facet(g,ridge,13,-9,21,-37,33,-51+beat,24,-34,26,-19);
-   shard(g,15,20,33,6,1.37,wine,scarlet,ridge);
-  }
-  if(tier===4){
-   const y=-35+beat;
-   // Membranes sag between the fingers of the wing.
-   facet(g,'#35062c',16,10,43,y,71,-19+beat,60,0,70,25,49,12,39,31,27,21,22,34);
-   facet(g,'#b90e41',18,9,44,y,70,-19+beat,59,0,68,23,46,8,39,26,32,12);
-   facet(g,wine,22,8,44,y,55,-16,43,-6,39,20,32,10);
-   facet(g,scarlet,43,y,71,-19+beat,59,-1,70,25,52,1,63,-16);
-   facet(g,ridge,22,-1,43,y,71,-19+beat,44,y+6,39,31,37,0);
-   facet(g,ridge,43,y,54,-1,70,25,53,5);
-   facet(g,wine,47,-23,62,-17,55,-4);
-  }
-  g.translate(0,beat);
-  // A pair of curved, inward-facing sickles.
-  g.fillStyle=wine;g.beginPath();g.moveTo(19,37);
-  g.quadraticCurveTo(61,22,53,-32);g.quadraticCurveTo(30,-12,19,37);g.fill();
-  g.fillStyle=scarlet;g.beginPath();g.moveTo(19,37);
-  g.quadraticCurveTo(58,20,53,-32);g.quadraticCurveTo(42,9,19,37);g.fill();
-  facet(g,ridge,19,37,43,13,53,-32,48,7,40,22);
-  if(tier>=2)shard(g,43,9,32,7,1.87,wine,scarlet,ridge);
-  g.restore();
- }
- if(tier>=2)shard(g,0,30,23+tier*2,7,PI/2,wine,scarlet,ridge);
-}
-
 // Aether keeps its original silhouette at every milestone. Scale
 // only its artwork, including the disk and the animated foreground.
 export function aetherScale(tier=0){
@@ -140,7 +105,7 @@ export function aetherScale(tier=0){
 
 const crests={
  ember:drawEmberCrest,frost:drawFrostCrest,flash:flashCrest,nature:drawNatureCrest,
- elemental:prismCrest,vengeance:crimsonCrest,remielle:drawAuralisCrest
+ elemental:prismCrest,vengeance:drawCrimsonCrest,remielle:drawAuralisCrest
 };
 
 // Draw the same live geometry in combat, story portraits and the loadout.
@@ -158,7 +123,7 @@ export function drawCrest(g,id,tier,r,t){
 const portraitScale={
  ember:[1,.96,.96,.96,.96],frost:[1,.86,.83,.79,.73],
  flash:[1,.76,.76,.76,.76],nature:[1,.76,.76,.75,.74],
- elemental:[1,.81,.78,.76,.73],vengeance:[1,.86,.84,.79,.66],
+ elemental:[1,.81,.78,.76,.73],vengeance:[1,.98,.98,.98,.98],
  remielle:[1,.87,.81,.79,.72]
 };
 

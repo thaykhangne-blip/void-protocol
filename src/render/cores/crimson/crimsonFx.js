@@ -1,8 +1,12 @@
+import {facet} from '../gemArt.js';
+import {ink,blood,red,rose,pearl as ivory,eye,star,pinion} from './crimsonSigil.js';
+import {crescent,reaver} from './crimsonShards.js';
+
 // Local-space geometry. Only the simulation supplies hits, stacks and shield HP.
-const tau=Math.PI*2;
+const {sin,cos,PI}=Math;
+const tau=PI*2;
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>1-(1-clamp(x))**3;
-const ivory='#fff4df',rose='#ffafbd',red='#ff2357';
 
 function glint(g,v,x,y,size){
  v.glow(g,'vengeance',x,y,size*12,size*8,.76);
@@ -27,29 +31,6 @@ function band(g,r,from,to,width,color){
  else{g.lineWidth=width;g.strokeStyle=color;g.stroke();}
 }
 
-// Small screen-aligned pixel silhouettes keep their details at combat scale.
-// The wing tips rise first, then the inner joints follow.
-function bat(g,x,y,t,scale){
- g.save();
- g.translate(Math.round(x),Math.round(y));
- g.scale(scale,scale);
- const lift=Math.round(2*Math.sin(t)),joint=Math.round(Math.sin(t-.8));
- for(let side=-1;side<=1;side+=2){
-  g.save();g.scale(side,1);
-  g.fillStyle='#340e30';
-  g.fillRect(0,-1,2,4);g.fillRect(1,-3,1,2);
-  for(let i=2;i<=7;i++){
-   const top=i<5?1-i+joint:-3+lift;
-   const h=i===7?2:i%2?4:5;
-   g.fillRect(i,top,1,h);g.fillStyle=i===7?ivory:rose;
-   g.fillRect(i,top,1,1);g.fillStyle='#340e30';
-  }
-  g.fillStyle=red;g.fillRect(0,-1,1,2);
-  g.restore();
- }
- g.restore();
-}
-
 function bead(g,x,y,r,angle){
  g.save();
  g.translate(Math.round(x),Math.round(y));
@@ -64,16 +45,6 @@ function bead(g,x,y,r,angle){
  g.restore();
 }
 
-// Both tips curve back from the contact point. The pale bevel stays visible
-// against red enemies and the hollow inside stays clear through a volley.
-function crescent(g,r,depth,color){
- g.beginPath();
- g.moveTo(-r*.82,-r);
- g.bezierCurveTo(r*.45,-r*.6,r*.45,r*.6,-r*.82,r);
- g.quadraticCurveTo(r*(1.08-depth),0,-r*.82,-r);
- g.fillStyle=color;g.fill();
-}
-
 export function drawCrimsonBlade(g,b,p,v,signature=false){
  const bonus=b.vengeanceBonusProjectile,empowered=p?.bloodlettingTimer>0;
  const r=bonus?10:b.fromSideCannon?11:Math.max(14,b.r*1.4);
@@ -86,7 +57,7 @@ export function drawCrimsonBlade(g,b,p,v,signature=false){
  if(!v.reduced){
   // Two tapered streams leave the cutting tips. Their phase follows the blade.
   for(let side=-1;side<=1;side+=2){
-   const y=side*r,wave=Math.sin(t*16+side*1.4);
+   const y=side*r,wave=sin(t*16+side*1.4);
    const length=(bonus?2.1:2.6)+wave*.34;
    g.beginPath();g.moveTo(0,y*.38);
    g.quadraticCurveTo(-r*.55,y*1.08,-r*length,y*(.8+.16*wave));
@@ -97,19 +68,17 @@ export function drawCrimsonBlade(g,b,p,v,signature=false){
    g.fillRect(-r*length*.74,y*(.84+.13*wave),2,1);
   }
  }
- if(empowered||bonus){
-  g.save();g.translate(-r*.5,0);
-  crescent(g,r*.82,.22,empowered?'#ffbf7f':'#ff7993');
-  g.restore();
+ // The paired quills trace the blade's path even when the icon is hidden.
+ if(signature){
+  const low=p.hp<p.maxHp*.5;
+  for(const side of [-1,1]){
+   const span=r*(low?1.3:1.64),h=side*r*.34;
+   facet(g,low?blood:ivory,0,0,-span,h,-r*.68,0);
+   facet(g,red,-r*.18,0,-span,h,-r*.38,h);
+  }
+  if(p.reprisalTime>0)star(g,-r*1.14,0,3.2);
  }
- crescent(g,r,.47,'#b316477d');
- crescent(g,r,.32,red);
- crescent(g,r,.18,signature?'#ffc965':bonus?'#ffc2cd':rose);
- crescent(g,r,.1,ivory);
- if(bonus||empowered||signature){
-  g.rotate(-Math.atan2(b.vy,b.vx));
-  bat(g,-3,0,t*16,bonus?.62:.79);
- }
+ reaver(g,r,t*12,empowered||bonus,signature);
  g.restore();
 }
 
@@ -124,9 +93,14 @@ export function drawCrimsonImpact(g,fx,v){
  if(!v.reduced)v.glow(g,'vengeance',0,0,r*3,r*1.5,.62);
  // A cut across the struck enemy.
  g.save();
- g.translate(-r*.27,0);
- crescent(g,r,.23,red);
+ g.translate(-r*.12,0);
+ crescent(g,r,.56,ink);
+ crescent(g,r,.3,red);
  crescent(g,r,.13,ivory);
+ if(!v.reduced){
+  star(g,0,0,r*.54,red);
+  star(g,0,0,r*.28);
+ }
  g.restore();
  g.restore();
  if(!fx.cleaves||v.reduced)return;
@@ -146,6 +120,7 @@ export function drawCrimsonImpact(g,fx,v){
   g.beginPath();g.moveTo(0,0);
   g.quadraticCurveTo(reach*.5,-reach*.48,reach,0);
   thread(g,ivory,.86);
+  star(g,reach,0,4);
   g.restore();
  }
  g.restore();
@@ -193,12 +168,14 @@ export function drawBloodGuard(g,p,v,radius){
   }
   if(surge){
    g.save();
-   g.rotate(.18*Math.sin(t*5));
+   g.rotate(.18*sin(t*5));
    g.translate(r-2,0);
    v.glow(g,'vengeance',0,0,21,54,.38+.27*surge);
-   glint(g,v,-2,-7*surge,1.4);
-   crescent(g,8+8*surge,.22,red);
-   crescent(g,8+8*surge,.11,ivory);
+   const h=8+8*surge;
+   crescent(g,h,.88,red);
+   crescent(g,h,.64,ink);
+   crescent(g,h,.17,ivory);
+   g.rotate(PI/2);eye(g,0,2,5+2*surge);
    g.restore();
   }
   if(rampage){
@@ -206,8 +183,10 @@ export function drawBloodGuard(g,p,v,radius){
    band(g,d,-1.06,1.06,1,'#ff879664');
    band(g,d,-1.06,-1.06+2.12*rampage,.84+beat*.38,rose);
    const a=-1.06+2.12*rampage;
-   v.glow(g,'vengeance',d*Math.cos(a),d*Math.sin(a),21,21,.8);
-   bead(g,d*Math.cos(a),d*Math.sin(a),2+beat,a);
+   v.glow(g,'vengeance',d*cos(a),d*sin(a),21,21,.8);
+   g.save();g.rotate(a);g.translate(d,0);
+   g.rotate(PI/2);eye(g,0,0,7+beat*2);
+   g.restore();
    if(beat>.02){
     g.globalAlpha*=beat;
     band(g,r+5+(1-beat)*13,-1.08,1.08,1,ivory);
@@ -218,143 +197,185 @@ export function drawBloodGuard(g,p,v,radius){
  g.restore();
 }
 
-// Moving beads peel off the cast and trace a spiral. The daggers fly
-// outward on Surge and draw inward to feed the shield during Rampage.
-function streams(g,v,u,outer,inner,count,inward){
- for(let i=0;i<count;i++){
-  const f=clamp((u-(i%3)*.056)/.86);
-  if(f<=0||f>=1)continue;
-  const spin=inward?-1:1;
-  const d=inward?inner+(outer-inner)*(1-f)**2:inner+(outer-inner)*ease(f);
-  const a=i*tau/count+spin*f*1.65;
-  const x=d*Math.cos(a),y=d*Math.sin(a);
-  const tail=d-spin*Math.min(outer*.34,f*outer);
-  const b=a-spin*Math.min(.64,f*1.6);
-  g.save();
-  g.globalAlpha*=Math.sin(f*Math.PI)**.65;
-  g.beginPath();g.moveTo(tail*Math.cos(b),tail*Math.sin(b));
-  g.quadraticCurveTo(d*Math.cos(b),d*Math.sin(b),x,y);
-  thread(g,'#ff879e8c',.7);
-  v.glow(g,'vengeance',x,y,29,27,.61);
-  if(i%3===0)bat(g,x,y,f*19+i,inward?.94:.83);
-  else bead(g,x,y,2.2,a-spin*Math.PI/2);
+// Each orbiting blade shares the angle used when its strike is emitted.
+export function drawBloodHost(g,f,reduced){
+ if(f.type==='bladeSlash'){
+  const dx=f.tx-f.x,dy=f.ty-f.y,d=Math.hypot(dx,dy);
+  g.globalAlpha*=clamp(f.life/f.max);
+  g.rotate(Math.atan2(dy,dx));
+  facet(g,blood,0,0,d*.57,-4,d,0,d*.4,3);
+  facet(g,ivory,0,0,d*.57,-1,d,0,d*.57,1);
+  if(!reduced)star(g,d,0,7);
+  return;
+ }
+ for(let i=0;i<f.count;i++){
+  g.save();g.rotate((reduced?0:f.life*2)+tau*i/f.count);g.translate(64,0);
+  facet(g,red,-6,1,0,-17,6,1,0,11);
+  facet(g,ink,-4,1,0,-13,4,1,0,9);
+  facet(g,ivory,-6,1,0,-17,-3,1);
+  eye(g,0,0,7);
   g.restore();
  }
 }
 
-// The crown's two fine wings frame the lunar disc. Their inner arches
-// fold into the shield, leaving the combat area visible through the centre.
-function eclipse(g,v,r,alpha,phase){
- g.save();
- g.globalAlpha*=clamp(alpha);
- v.glow(g,'bloodHalo',0,0,r*2.5,r*2.5,.95);
- g.beginPath();g.arc(0,0,r,0,tau);g.fillStyle='#bb123615';g.fill();
- band(g,r,0,tau,.95,'#ffb7b5');
- // A second, offset curve defines the illuminated crescent.
- g.beginPath();g.moveTo(0,-r);
- g.bezierCurveTo(-r*1.33,-r,-r*1.33,r,0,r);
- g.bezierCurveTo(-r*1.16,r*.95,-r*1.16,-r*.95,0,-r);
- g.fillStyle='#ff325b49';g.fill();
- g.beginPath();g.moveTo(0,r);
- g.bezierCurveTo(-r*1.16,r*.95,-r*1.16,-r*.95,0,-r);
- thread(g,'#ff92a2bc',.74);
- for(let i=0;i<40;i++){
-  const a=tau*i/40-phase*.1;
-  const d=r*(i%5?1.046:1.065);
-  const x=d*Math.cos(a),y=d*Math.sin(a);
-  if(i%5===0)glint(g,v,x,y,1.5+Math.sin(phase+i));
-  else{g.fillStyle='#ffb4b9ab';g.fillRect(Math.round(x),Math.round(y),1,1);}
- }
+// Surge throws open two swept wings. As they fold back into the guard,
+// the outermost eye follows the same arc as the shield it leaves behind.
+function surge(g,v,u,scale,s,stamp){
+ const fold=sin(PI*u),reach=26+scale*52*fold;
+ const alpha=clamp((1-u)*3);
+ g.save();g.globalAlpha*=alpha;
+ v.glow(g,'bloodHalo',0,0,reach*2.6,reach*2.6,.76);
  for(let side=-1;side<=1;side+=2){
   g.save();g.scale(side,1);
-  const x=r*(.79+.035*Math.sin(phase)),y=-r*(.43+.08*Math.sin(phase));
-  g.beginPath();g.moveTo(0,r*.84);
-  g.bezierCurveTo(x*.68,r*.49,x*.45,r*.04,x,y);
-  g.quadraticCurveTo(x*.58,y*.32,0,-r*.72);
-  thread(g,'#ff9caabf',.87);
-  g.beginPath();g.moveTo(x,y);
-  g.quadraticCurveTo(x*.72,y*.64,x*.8,r*.07);
-  g.quadraticCurveTo(x*.54,-r*.1,x*.48,r*.35);
-  g.quadraticCurveTo(x*.25,r*.2,0,r*.84);
-  thread(g,'#ff4e807f',.78);
-  // Each fang ends at a moving ruby suspended from the bat-wing arch.
-  const drop=r*(.12+.042*Math.cos(phase));
-  // Use points on the moving quadratic arch as the fang's two roots.
-  const root=(t)=>[x*(1-t)*(1+.16*t),y*(1-t)*(1-.36*t)-r*.72*t*t];
-  g.beginPath();g.moveTo(...root(.6));
-  g.quadraticCurveTo(x*.45,-r*.15,x*.34,drop);
-  g.lineTo(...root(.67));g.fillStyle='#ff899442';g.fill();
-  thread(g,'#ffdbca9e',.73);
-  v.glow(g,'vengeance',x*.34,drop,24,30,.69);
-  bead(g,x*.34,drop,2.2,0);
-  band(g,r*.92,-1.4,-.66,.7,'#ff6d88ab');
-  band(g,r*.92,.55,1.28,.86,'#ffd5c0ae');
-  glint(g,v,x,y,3.6);
+  const a=.64*cos(PI*u);
+  band(g,reach,a-1.3,a+.82,1.4,rose);
+  band(g,reach*.93,a-.8,a+.56,.9,red);
+  g.save();g.rotate(a-.26);
+  g.translate(13,0);
+  for(let i=0;i<3;i++){
+   g.save();g.rotate((i-1)*(.22+fold*.28));
+   pinion(g,reach*(1.07-i*.09),reach*.27,-reach*(.31-i*.13),i===2);
+   g.restore();
+  }
+  g.translate(reach*.57,-3);
+  v.glow(g,'vengeance',0,0,reach,reach*.66,.84);
+  eye(g,0,0,reach*.24,.62+.38*fold);
+  g.restore();
+  const x=reach*cos(a+.82),y=reach*sin(a+.82);
+  stamp(g,s,true,x,y,23+fold*15,a,.72);
+  glint(g,v,x,y,3);
+  for(let i=0;i<4;i++){
+   const f=(u+i*.25)%1,b=a-1.1+f*1.9;
+   const d=reach*(1.21-.79*f);
+   bead(g,d*cos(b),d*sin(b),2.6*sin(PI*f),b);
+  }
   g.restore();
  }
- glint(g,v,0,-r*.72,4);
- bat(g,0,-r*.72,phase*2,Math.max(.8,r*.012));
- v.glow(g,'vengeance',0,r*.84,43,51,.8);
- bead(g,0,r*.84,Math.max(2,r*.034),0);
+ g.restore();
+}
+
+// Sweep three eyes out along each side of the mantle. Their opening
+// is staggered from the central iris to the distant tips.
+function mantle(g,v,r,open,phase){
+ const wave=sin(phase),span=r*(1.83+.25*open);
+ for(let side=-1;side<=1;side+=2){
+  g.save();g.scale(side,1);
+  g.translate(.34*r,0);
+  for(let i=3;i>=0;i--){
+   const bend=r*(-.45+.13*sin(phase-i*.72));
+   g.save();
+   g.rotate(-.14+.19*i+(.09+.03*i)*(1-open));
+   pinion(g,span*(1-.114*i),r*(.53-i*.06),bend,i===3);
+   g.restore();
+  }
+  // A slim, forked ridge lifts away from the wing as the eye opens.
+  g.beginPath();g.moveTo(0,-r*.08);
+  g.bezierCurveTo(span*.31,-r*.64,span*.77,-r*.26,span*1.025,-r*(.69+open*.23));
+  g.bezierCurveTo(span*.67,-r*.12,span*.42,-r*.53,0,r*.06);
+  g.fillStyle=ink;g.fill();
+  thread(g,red,1.3);
+  // Two curved red filaments and long hanging points give the wing
+  // a fine silhouette against the darkened arena.
+  for(let i=0;i<2;i++){
+   g.beginPath();g.moveTo(0,r*(.05+i*.08));
+   g.bezierCurveTo(span*.44,r*(.12+i*.29),span*.72,r*.37,span,-r*(.6-i*.16-.08*wave));
+   thread(g,i?red:rose,i?1.6:.85);
+  }
+  for(let i=0;i<3;i++){
+   const x=span*(.395+.205*i),y=r*(-.012-.062*i*i+.03*sin(phase+i));
+   const reach=r*(.84-.16*i+.045*cos(phase+i));
+   const w=span*(.092-i*.013);
+   facet(g,red,x-w*.56,y,x,reach,x+w*.68,y);
+   facet(g,ink,x-w*.51,y,x,reach*.93,x+w*.62,y);
+   facet(g,blood,x,y,x,reach*.76,x+w*.41,y);
+   facet(g,rose,x-w*.48,y,x,reach*.92,x-w*.26,reach*.33);
+   star(g,x,reach,w*.17);
+   g.save();g.translate(x,y);g.rotate(-.12-.24*i);
+   v.glow(g,'vengeance',0,0,w*3.6,w*2,.68);
+   eye(g,0,0,w,.08+.92*clamp(open*1.9-i*.42));
+   g.restore();
+  }
+  g.restore();
+ }
+}
+
+function rampage(g,p,v,u,charge,scale,s,stamp){
+ const missing=1-clamp((p.hp??1)/(p.maxHp||1));
+ const size=(104+24*missing)*scale;
+ const open=charge?ease((u-.08)*1.8):1-ease(u*1.45);
+ const strength=charge?ease(u*4):clamp((1-u)*1.68);
+ const phase=tau*(charge?u:1+u);
+ const r=size*(charge?.64+.36*ease(u*2):1-.84*ease(u));
+ // Near the top edge, unfold into the arena below the pilot. Keep the
+ // release on the same side as the charge even if the pilot moves.
+ const originY=charge?p.y:(v.ultimateCast?.y??p.y);
+ const y=originY<size*1.75?1:-1;
+ g.save();g.globalAlpha*=strength;
+ v.glow(g,'bloodHalo',0,0,r*2.57,r*2.57,.8);
+ for(let side=-1;side<=1;side+=2){
+  g.save();g.scale(side,1);
+  band(g,r,-1.32,1.36,1,rose);
+  band(g,r*.91,-1.14,.38+open,.83,red);
+  for(let i=0;i<2;i++){
+   const a=(.12+i*.92)+.26*sin(phase+i),d=r*(1.08+i*.14);
+   const x=d*cos(a),h=-y*d*sin(a);
+   stamp(g,s,!!i,x,h,r*.33,a,.55);
+   glint(g,v,x,h,3.6);
+  }
+  g.restore();
+ }
+ g.translate(0,y*r*.92);
+ v.glow(g,'vengeance',0,0,r*3.6,r*1.98,.76);
+ mantle(g,v,r,open,phase);
+ // A black spindle opens along a horizontal seam. Opposing ivory
+ // highlights frame the iris even while the pupil contracts on release.
+ const w=r*.78,h=r*(.05+.40*open);
+ facet(g,ink,-w*1.35,0,-w*.45,-h*.76,0,-h*1.4,w*.45,-h*.76,w*1.35,0,0,h*1.21);
+ for(let side=-1;side<=1;side+=2){
+  g.save();g.scale(side,1);
+  g.beginPath();g.moveTo(0,-h*.67);
+  g.bezierCurveTo(.46*w,-h*1.47,.67*w,-h*.61,1.1*w,-h*1.41);
+  g.quadraticCurveTo(w*.74,-h*.35,w*.21,-h*.65);
+  g.fillStyle=blood;g.fill();thread(g,red,.92);
+  facet(g,rose,.22*w,-h*.94,.48*w,-h,.75*w,-h*.97,.52*w,-h*.93);
+  facet(g,red,w*.28,h*.26,w*.2,h*1.08,w*.11,h*.31);
+  g.restore();
+ }
+ eye(g,0,0,w,.08+.92*open,true,phase);
+ // A rotating ring of fine spines around the star echoes the pilot's iris.
+ const iris=w*.44*(.08+.92*open);
+ const cx=w*.038*sin(phase);
+ for(let i=0;i<24;i++){
+  const a=tau*i/24+phase*.18;
+  const x=cx+iris*.84*cos(a),y=iris*.84*sin(a);
+  facet(g,i%3?blood:rose,x,y,cx+iris*.65*cos(a-.04),iris*.65*sin(a-.04),
+   cx+iris*.65*cos(a+.04),iris*.65*sin(a+.04));
+ }
+ v.glow(g,'vengeance',cx,0,w*1.18,h*1.82,.23);
+ glint(g,v,cx,0,(2+open*r*.042)*(1+.1*sin(phase*3)));
+ // Each mote is on a fixed inward path. The open eye stays readable
+ // during charge and the collapsing outline feeds the pilot on release.
+ for(let i=0;i<20;i++){
+  const f=(u+i*.382)%1,a=i*2.4+f*.56,d=r*(2.38-1.62*f);
+  star(g,d*cos(a),.52*d*sin(a),sin(PI*f)*(2+i%4),i%3?red:ivory);
+ }
  g.restore();
 }
 
 export function drawCrimsonCast(g,p,v,cinematic,e,q,scale,s,stamp){
  if(v.reduced){
-  if(cinematic||q<1||e<1)stamp(g,s,!!cinematic,0,-48,42,0,.82);
+  if(cinematic||q<1||e<1){
+   const large=!!cinematic||q<1;
+   const y=p.y<84?52:-52;
+   stamp(g,s,!large,0,y,large?62:39,0,.76);
+   eye(g,0,y,large?20:13);
+  }
   return;
  }
  if(cinematic){
-  cast(g,p,v,s,stamp,scale,clamp(1-cinematic.timer/cinematic.duration),true,true);
+  rampage(g,p,v,clamp(1-cinematic.timer/cinematic.duration),true,scale,s,stamp);
   return;
  }
- if(q<1)cast(g,p,v,s,stamp,scale,q,true,false);
- if(e<1)cast(g,p,v,s,stamp,scale,e,false,false);
-}
-
-function cast(g,p,v,s,stamp,scale,u,large,charge){
- const strength=charge?ease(u*3):clamp((1-u)*2);
- const missing=1-clamp((p.hp??1)/(p.maxHp||1));
- const size=(large?104+missing*24:57)*scale;
- const r=charge?size*(1.28-.28*ease(u)):large?size*(1-.8*ease(u)):24+(size-24)*Math.sin(Math.PI*u);
- g.imageSmoothingEnabled=false;
- v.glow(g,'vengeance',0,0,r*3,r*3,strength*.35);
- if(large){
-  // The charge and release share a silhouette which closes around the player.
-  if(charge)streams(g,v,u,size*1.63,38,9,true);
-  else streams(g,v,u,size,31,6,true);
-  eclipse(g,v,r,strength,charge?u*tau:u*tau*1.5);
- }else{
-  streams(g,v,u,r+12,12,6,false);
-  // A travelling halo turns into a thin double crescent on either side.
-  v.glow(g,'bloodHalo',0,0,r*2.5,r*2.5,.66*strength);
-  g.save();g.globalAlpha*=strength;
-  for(let i=0;i<2;i++){
-   g.rotate(Math.PI);
-   const theta=.48*Math.sin(u*Math.PI);
-   band(g,r,theta-1.22,theta+.49,.92,'#ffe1d8');
-   band(g,r*.89,-theta-.34,-theta+.79,.72,'#ff7199');
-   glint(g,v,r*Math.cos(theta+.49),r*Math.sin(theta+.49),3);
-  }
-  g.restore();
- }
- const count=large?4:2;
- for(let i=0;i<count;i++){
-  const a=tau*i/count+(charge?u*3.4:large?3.4+u*2.6:u*4.2);
-  g.save();
-  g.rotate(a);
-  g.globalAlpha*=strength;
-  band(g,r*1.13,-2/count,.18,.78,rose);
-  g.translate(r*1.13,0);
-  const length=r*(large?.24:.51);
-  v.glow(g,'vengeance',0,0,length*1.32,length*3,.84);
-  crescent(g,length,.16,red);
-  crescent(g,length,.075,ivory);
-  stamp(g,s,i%2,0,0,9+r*.085,Math.PI*.5,.48);
-  // Keep a screen-aligned glint as the fine blades sweep past.
-  g.rotate(-a);
-  glint(g,v,0,0,3.5);
-  g.fillStyle=rose;g.fillRect(-6,3,2,2);g.fillRect(4,-7,1,1);
-  g.restore();
- }
+ if(q<1)rampage(g,p,v,q,false,scale,s,stamp);
+ if(e<1)surge(g,v,e,scale,s,stamp);
 }

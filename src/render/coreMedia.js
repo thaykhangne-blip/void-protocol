@@ -1,5 +1,5 @@
 import {buildPrismCrystal} from './cores/prism/prismCrystal.js?v=2';
-import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=33';
+import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=34';
 
 // Each set of eight sprites and the MP3 use the same row-major order,
 // with silence at each boundary so adjacent effects never bleed through.
@@ -97,7 +97,11 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
   prepare('perks',(url,signal)=>loadImage(url,signal,384,768),urls.perks),
   prepare('equipment',(url,signal)=>loadImage(url,signal,1280,800),urls.equipment)
  ]);
+ // These strips are painted locally and survive a missing atlas.
+ const localEffects=(ids,signature=false)=>new Map(ids.map(id=>
+  [id,buildEffects(null,coreSlots.indexOf(id),signature)]));
  return {art,evolved,sounds,equipment,
-  signatures:signatures??new Map([['remielle',buildEffects(null,6,true)]]),
-  effects:effects??new Map([['ember',buildEffects(null,0)],['frost',buildEffects(null,1)],['remielle',buildEffects(null,6)]]),drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons,perks,prismCrystal:buildPrismCrystal()};
+  signatures:signatures??localEffects(['vengeance','remielle'],true),
+  effects:effects??localEffects(['ember','frost','vengeance','remielle']),
+  drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons,perks,prismCrystal:buildPrismCrystal()};
 }

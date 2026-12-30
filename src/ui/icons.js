@@ -1,7 +1,9 @@
+import {drawCrimsonFrame} from '../render/cores/crimson/crimsonArt.js?v=6';
+import {drawCrimsonEmblem} from '../render/cores/crimson/crimsonShards.js';
 import {paintSprite,spriteLost} from '../render/spriteCache.js';
-import {paintEvolution} from '../render/evolutionArt.js?v=32';
+import {paintEvolution} from '../render/evolutionArt.js?v=33';
 import {COMPANION_BY_ID} from '../data/companions.js?v=2';
-import {coreSlots} from '../render/coreMedia.js?v=42';
+import {coreSlots} from '../render/coreMedia.js?v=43';
 import {newPerks} from '../data/perks.js?v=8';
 import {voidWeapons} from '../data/voidWeapons.js?v=5';
 
@@ -111,6 +113,10 @@ function echoIcon({image,x,y,size}){
 
 export function createIconSet(media){
  const slots=new Map();
+ function standalone(id,sheet,image){
+  const markup='<span aria-hidden="true" class="pixel-icon pixel-'+sheet+'" style="background-image:url('+image.toDataURL()+');background-size:100% 100%"></span>';
+  slots.set(id,{image,size:image.width,x:0,y:0,markup});
+ }
  function register(name,sheet,image,index,columns,color,rows=columns){
   const x=index%columns,y=Math.floor(index/columns),size=image.naturalWidth/columns;
   const step=100/(columns-1),rowStep=100/(rows-1);
@@ -129,6 +135,7 @@ export function createIconSet(media){
  }
  // All surfaces share one equipment slot, with the legacy art still
  // available if this optional sheet fails to load.
+ const dividend=media.signatures?.get('vengeance')?.icon;
  if(media.equipment){
   const full=media.equipment;
   // Filter once at load time for the 19–26 px satellites in combat.
@@ -149,20 +156,21 @@ export function createIconSet(media){
   // Preserve original generated icons and effects as offline fallbacks.
   if(slots.has('void'))slots.set('eventide-array',slots.get('void'));
   for(const {id,signatureCoreId,color} of voidWeapons){
-   if(!signatureCoreId)continue;
+   if(!signatureCoreId||(id==='blood-dividend'&&dividend))continue;
    const effect=media.signatures?.get(signatureCoreId);
    const image=id==='prism-paradox'?media.prismCrystal:effect?.icon;
    if(image){
     // Reuse standalone art for both HTML cards and the in-game orbit.
     const sheet={elemental:'prism',remielle:'feather',nova:'eventide'}[signatureCoreId]??'flame';
-    const markup='<span aria-hidden="true" class="pixel-icon pixel-'+sheet+'" style="background-image:url('+image.toDataURL()+');background-size:100% 100%"></span>';
-    slots.set(id,{image,size:image.width,x:0,y:0,markup});
+    standalone(id,sheet,image);
     continue;
    }
    const tile=effect?.emblem;
    if(tile)register(id,'signatures',tile.image,tile.index,4,color);
   }
  }
+ // Generated Blood Dividend takes precedence over the older equipment tile.
+ if(dividend)standalone('blood-dividend','dividend',dividend);
  function icon(name,fallback='✦'){
   return slots.get(name)?.markup??fallback;
  }
@@ -187,7 +195,21 @@ export function createIconSet(media){
   }
   stages.set(id,images);
  }
+ // Paint one still on demand. A Codex visit must not allocate four
+ // complete animation strips or evict the pilot's current preview.
+ const crimsonTiles=[];
  function coreTile(id,column){
+  if(id==='vengeance'&&media.art?.has(id)){
+   if(crimsonTiles[column])return crimsonTiles[column];
+   const tile=media.art.get(id).portrait?.ownerDocument?.createElement('canvas');
+   if(tile){
+    tile.width=tile.height=128;
+    const g=tile.getContext('2d');
+    if(column<4)drawCrimsonEmblem(g,column);
+    else drawCrimsonFrame(g,0,column>=6,column-3);
+    return crimsonTiles[column]='<span aria-hidden="true" class="pixel-icon pixel-abilities" style="background-image:url('+tile.toDataURL()+');background-size:100% 100%"></span>';
+   }
+  }
   const pose=id==='ember'&&column===6?furnace:stages.get(id)?.[column-4];
   if(pose){
    return '<span aria-hidden="true" class="pixel-icon pixel-abilities" style="background-image:url('+pose+');background-size:100% 100%"></span>';

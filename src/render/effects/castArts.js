@@ -76,7 +76,7 @@ export function drawAccents(g,id,p,v,cinematic,e,q,scale,fireRadius){
  const expand=charge?ease(u*3)*(1-.8*ease((u-.8)*5)):ease(u*2);
  const fade=charge?ease(u*4):Math.max(0,1-u**1.5);
  g.save();
- if(large&&!charge&&id!=='vengeance')g.translate(v.ultimateCast.x-p.x,v.ultimateCast.y-p.y);
+ if(large&&!charge)g.translate(v.ultimateCast.x-p.x,v.ultimateCast.y-p.y);
  const r=(large?138:65)*scale*expand;
  g.globalAlpha*=fade;
  switch(id){
@@ -115,19 +115,6 @@ export function drawAccents(g,id,p,v,cinematic,e,q,scale,fireRadius){
     filament(g,color,1.2,color);
     crystal(g,d,0,0,18,5,color);
     g.rotate(PI/2);
-   }
-   break;
-  case 'vengeance':
-   for(let i=0;i<8;i++){
-    g.rotate(PI/4);
-    const k=(u*1.53+i*.36)%1;
-    const d=r*(1.48-k*.63);
-    const twist=(i%2?1:-1)*.33;
-    g.beginPath();g.moveTo(d,0);
-    g.quadraticCurveTo(d*.83,twist*d,d*.61,d*twist*.9);
-    g.quadraticCurveTo(d*.82,twist*d*.62,d,0);
-    g.fillStyle=i%2?'#ff174ad2':'#ff84a19c';g.fill();
-    shine(g,d,0,3*sin(PI*k),'#ff9eaf');
    }
    break;
   case 'nova':

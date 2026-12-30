@@ -195,7 +195,7 @@ test('preload waits for sound, prepares portraits and filters combat strips on f
  for(const [index,id] of coreSlots.entries()){
   const {portrait,sprite,body,preview}=bank.art.get(id);
   assert.equal(portrait.width,128);
-  const frames=['ember','frost','flash','nature','remielle','nova'].includes(id)?32:16;
+  const frames=id==='elemental'?16:32;
   if(index<4)assert.equal(bank.art.get(id).mini.width,24*frames);
   assert.equal(sprite.width,40);
   assert.equal(body.width,48*frames);
@@ -213,11 +213,11 @@ test('preload waits for sound, prepares portraits and filters combat strips on f
   assert.equal(bank.signatures.get(id).pieces.width,80*8);
   assert.equal(bank.signatures.get(id).emblem.image.src,'signatures');
   assert.equal(bank.signatures.get(id).emblem.index,index);
-  // Auralis paints both strips and all of her signature fragments.
+  // Crimson and Auralis paint both strips and all of her signature fragments.
   // Ember and Frost still use the sheet for the signature impact.
   const cells=sheet=>sheet.filter(([sx,sy])=>sx===x&&(sy===y||sy===y+160));
-  assert.deepEqual(cells(draws.signatures),id==='remielle'?[]:['ember','frost'].includes(id)?[[x,y+160]]:[[x,y],[x,y+160]]);
-  assert.deepEqual(cells(draws.effects),['ember','frost','remielle'].includes(id)?[]:[[x,y],[x,y+160]]);
+  assert.deepEqual(cells(draws.signatures),['vengeance','remielle'].includes(id)?[]:['ember','frost'].includes(id)?[[x,y+160]]:[[x,y],[x,y+160]]);
+  assert.deepEqual(cells(draws.effects),['ember','frost','vengeance','remielle'].includes(id)?[]:[[x,y],[x,y+160]]);
  }
 });
 
@@ -226,7 +226,7 @@ test('a corrupt or stalled download only disables that asset',async t=>{
  t.mock.method(console,'warn',()=>{});
  mocks.image=async src=>{if(src==='effects')throw new Error('Bad image');};
  const corrupt=await preloadCoreMedia(urls);
- assert.deepEqual([...corrupt.effects.keys()],['ember','frost','remielle']);
+ assert.deepEqual([...corrupt.effects.keys()],['ember','frost','vengeance','remielle']);
  assert.equal(corrupt.effects.get('ember').shot.width,48*12);
  assert.equal(corrupt.art.size,8);
  assert.equal(corrupt.sounds,audio);
@@ -238,8 +238,8 @@ test('a corrupt or stalled download only disables that asset',async t=>{
  assert.equal(stalled.art.get('nova').preview.width,128*32);
  assert.equal(stalled.art.get('nova').body.width,48*32);
  assert.equal(stalled.art.get('flash').preview.width,128*32);
- assert.equal(stalled.art.get('vengeance').body.width,48*16);
- assert.equal(stalled.evolved.get('vengeance').preview.width,128*16);
+ assert.equal(stalled.art.get('vengeance').body.width,48*32);
+ assert.equal(stalled.evolved.get('vengeance').preview.width,128*32);
  assert.equal(stalled.effects.size,8);
  assert.equal(stalled.sounds,audio);
  mocks.image=async()=>{};
@@ -318,18 +318,24 @@ test('each weapon uses its own core tile in the menu and arena regardless of cat
  }
 });
 
-test('the equipment sheet gives every weapon and companion a distinct shared menu and orbit tile',async t=>{
+test('every weapon and companion has a distinct shared menu and orbit tile',async t=>{
  setup(t);
  const bank=await preloadCoreMedia(urls);
  const {itemIcon,drawIcon,icon}=createIconSet(bank);
  const slots=new Set();
  for(const [i,item] of [...voidWeapons,...companions].entries()){
   const html=itemIcon(item);
-  assert.match(html,/pixel-equipment/);
+  const dividend=item.id==='blood-dividend';
+  assert.match(html,dividend?/pixel-dividend.*base64/:/pixel-equipment/);
   assert.equal(itemIcon(item,true),icon('lock'));
   assert.ok(!slots.has(html),item.id);
   slots.add(html);
   const ctx={drawImage(image,x,y,w,h){
+   if(dividend){
+    assert.equal(image,bank.signatures.get('vengeance').icon);
+    assert.deepEqual([x,y,w,h],[0,0,128,128]);
+    return;
+   }
    assert.equal(image,bank.equipment);
    assert.deepEqual([x,y,w,h],[i%8*160,Math.floor(i/8)*160,160,160],item.id);
   }};
@@ -591,7 +597,7 @@ test('Luminous Feather keeps its icon and animated flight without signature or e
  t.mock.method(console,'warn',()=>{});
  mocks.image=async src=>{if(src==='signatures'||src==='equipment')throw Error('offline');};
  const media=await preloadCoreMedia(urls);
- assert.deepEqual([...media.signatures.keys()],['remielle']);
+ assert.deepEqual([...media.signatures.keys()],['vengeance','remielle']);
  const sig=media.signatures.get('remielle');
  assert.equal(sig.shot.width,48*12);
  assert.equal(sig.anchor,61/80);
@@ -640,4 +646,66 @@ test('Eventide uses the eighth equipment shard on the stand and in flight, with 
  assert.match(fallback.itemIcon(weapon),/pixel-eventide.*data:image/);
  fallback.drawIcon(g,weapon.id,0,0,24);
  assert.deepEqual(calls.at(-1),[effect.icon,0,0,80,80,-12,-12,24,24]);
+});
+
+test('all five Crimson forms use distinct, shared 32-frame loops without filling the portrait cache',t=>{
+ const {draws}=setup(t);
+ const cache=new Map(),id='vengeance',index=coreSlots.indexOf(id);
+ const base=buildCore(null,index,false,cache),advanced=buildCore(null,index,true,cache);
+ const media={art:new Map([[id,base]]),evolved:new Map([[id,advanced]])};
+ const bodies=new Set();
+ for(let tier=0;tier<=4;tier++){
+  const art=coreArtForTier(media,id,tier);
+  const body=combatStrip(art,40),sheet=combatStrip(art,72);
+  assert.equal(body.width,48*32);
+  assert.equal(sheet.width,128*32);
+  assert.equal(draws.bodySources.at(-1),sheet);
+  const g=document.createElement('canvas').getContext('2d');
+  const poses=[];
+  g.drawImage=(img,x)=>poses.push([img,x]);
+  for(const reduced of [false,true]){
+   paintEvolution({width:128,getContext:()=>g},media,id,tier,.5,reduced);
+  }
+  assert.deepEqual(poses,[[sheet,12*128],[sheet,0]]);
+  assert.ok(cache.size<=3);
+  bodies.add(body);
+ }
+ assert.equal(bodies.size,5);
+ for(let tier=0;tier<=4;tier++)assert.ok(bodies.has(coreArtForTier(media,id,tier).body));
+});
+
+test('Crimson paints its eight Codex icons once and keeps Blood Dividend without optional atlases',async t=>{
+ const {mocks,draws}=setup(t);
+ t.mock.method(console,'warn',()=>{});
+ mocks.image=async src=>{
+  if(['abilities','equipment','signatures','effects'].includes(src))throw Error('offline');
+ };
+ const bank=await preloadCoreMedia(urls);
+ let tiles=0;
+ bank.art.get('vengeance').portrait.ownerDocument={createElement(){
+  const tile=document.createElement('canvas');
+  tile.toDataURL=()=>'data:image/png;base64,crimson'+(++tiles);
+  return tile;
+ }};
+ const {icon,drawIcon,abilityIcon,evolutionIcon}=createIconSet(bank);
+ const symbols=new Set();
+ for(let i=0;i<4;i++){
+  for(const paint of [abilityIcon,evolutionIcon]){
+   const tile=paint('vengeance',i);
+   assert.match(tile,/base64,crimson/);
+   symbols.add(tile);
+   assert.equal(paint('vengeance',i),tile);
+  }
+ }
+ assert.equal(symbols.size,8);
+ assert.equal(tiles,8);
+ assert.equal(draws.bodySources.length,0);
+ const effect=bank.signatures.get('vengeance');
+ assert.match(icon('blood-dividend'),/pixel-dividend/);
+ const images=[];
+ drawIcon({drawImage:img=>images.push(img)},'blood-dividend',0,0,24);
+ assert.deepEqual(images,[effect.icon]);
+ assert.equal(effect.pieces.width,80*8);
+ assert.equal(bank.effects.get('vengeance').hit.width,80*12);
+ assert.notEqual(effect.shot,bank.effects.get('vengeance').shot);
 });

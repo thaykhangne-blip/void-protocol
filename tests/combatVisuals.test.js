@@ -3,7 +3,7 @@ import {drawFrostWard} from '../src/render/cores/frostFx.js';
 import {drawIceField,drawIceStatus,drawIceBurst,frostRadius} from '../src/render/effects/castArts.js';
 import {drawReaction} from '../src/render/effects/weaponReactions.js';
 import {drawPrismAllies} from '../src/render/cores/prism/prismFx.js';
-import {drawBleed,drawCrimsonImpact,drawBloodGuard} from '../src/render/cores/crimson/crimsonFx.js';
+import {drawBleed,drawCrimsonImpact,drawBloodGuard,drawBloodHost} from '../src/render/cores/crimson/crimsonFx.js';
 import {drawFlashArc,drawShockCage} from '../src/render/cores/flash/flashFx.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -1253,4 +1253,60 @@ test('Aether caches both sizes of Rend labels and reuses them across a wave',()=
  assert.equal(copies.length,100);
  assert.equal(new Set(copies.map(([,x,y])=>x+','+y)).size,20);
  assert.ok(copies.every(([image,...coords])=>image===sheet&&coords.every(Number.isFinite)));
+});
+
+test('Sanguine Rampage opens toward the arena and holds a still emblem in reduced motion',()=>{
+ const {g,v,ops}=combatFixture();
+ const sprites=buildAbilitySprites(cores,{});
+ function paint(y,timer){
+  ops.length=0;
+  const pilot=Object.freeze({x:420,y,hp:55,maxHp:100});
+  drawAbilities(g,sprites,'vengeance',pilot,v,{timer,duration:1.7},[],840,540);
+  assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
+  assert.ok(ops.flat().every(x=>typeof x!=='number'||Number.isFinite(x)));
+  return ops.slice();
+ }
+ const direction=rows=>rows.find(([op,x,y])=>op==='translate'&&x===0&&Math.abs(y)>80)[2];
+ const overhead=paint(320,.4);
+ assert.ok(direction(overhead)<0);
+ assert.ok(direction(paint(24,.4))>0);
+ assert.notDeepEqual(overhead,paint(320,1.4));
+ v.advance(.01,player,true);
+ assert.deepEqual(paint(320,.4),paint(320,1.4));
+ assert.ok(paint(24,.4).some(([op,x,y])=>op==='translate'&&x===0&&y>0));
+});
+
+test('Sanguine Host blades sit at their strike origins and keep still with reduced motion',()=>{
+ const {g,ops}=combatFixture();
+ const f=Object.freeze({type:'bloodHost',life:3.8,count:6});
+ drawBloodHost(g,f,false);
+ const angles=ops.filter(([op])=>op==='rotate').map(([,a])=>a);
+ assert.equal(angles.length,f.count);
+ for(let i=0;i<f.count;i++)assert.equal(angles[i],f.life*2+i*2*Math.PI/f.count);
+ assert.equal(ops.filter(([op,x,y])=>op==='translate'&&x===64&&y===0).length,6);
+ ops.length=0;
+ drawBloodHost(g,f,true);
+ const still=ops.slice();
+ ops.length=0;
+ drawBloodHost(g,{...f,life:2.1},true);
+ assert.deepEqual(ops,still);
+});
+
+test('Blood Dividend splits its trail on connected hits without needing the visible satellite',()=>{
+ const {g,ops,v,fx}=combatFixture();
+ const p=Object.freeze({hp:60,maxHp:100,voidWeaponPassive:'blood-dividend'});
+ const b={x:50,y:10,vx:200,vy:0,r:13,type:'crimson',vengeanceBlade:true};
+ assert.equal(fx.projectile(g,{},'vengeance',b,{x:0,y:0}),false);
+ fx.projectile(g,p,'vengeance',b,{x:0,y:0});
+ ops.length=0;v.advance(.08,player,false);b.x+=16;
+ fx.projectile(g,p,'vengeance',b,{x:0,y:0});
+ const ys=ops.filter(([op,x])=>op==='lineTo'&&x===50).map(([,x,y])=>y);
+ assert.ok(ys.some(y=>y>10)&&ys.some(y=>y<10));
+ const target=Object.freeze({x:66,y:10});
+ assert.equal(fx.hit(p,'vengeance',target,'CRIMSON REAVER'),true);
+ assert.equal(fx.hit(p,'vengeance',target,'CRIMSON REAVER'),true);
+ assert.equal(fx.count,1);
+ ops.length=0;fx.advance(.12);fx.draw(g);
+ assert.equal(ops.filter(([op])=>op==='drawImage').length,8);
+ assert.ok(ops.some(([op])=>op==='quadraticCurveTo'));
 });
