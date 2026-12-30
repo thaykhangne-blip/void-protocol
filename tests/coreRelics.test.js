@@ -608,3 +608,38 @@ test('damage labels aggregate ticks per target and separate shield loss from hul
  a.applyDamage(t,10,'#fff',true,'BURN',true);
  assert.equal(a.damageTexts.length,3);
 });
+
+test('a hull warning requires a surviving downward crossing and a shield break fires once',()=>{
+ const a=arena('ember',{hp:32});
+ const cues=[];
+ a.sfx=name=>cues.push(name);
+ a.damagePlayer(8);
+ a.player.inv=0;
+ a.damagePlayer(1);
+ assert.deepEqual(cues,['damage','hull_low','damage']);
+ cues.length=0;
+ const target=a.enemies[0];
+ target.shieldHp=9;
+ for(let i=0;i<3;i++)a.applyDamage(target,5,'#fff',false);
+ assert.deepEqual(cues,['aegis_down']);
+});
+
+test('only the primary signature impact adds an accent, including on a shielded target',()=>{
+ for(const [id,weapon,tag,expected] of [
+  ['ember','cinder-oath','INFERNAL BARRAGE','cinder_burst'],
+  ['frost','stillpoint','GLACIAL SHATTER','ice_shatter'],
+  ['nature','verdant-covenant','PREDATORY BLOOM','bloom'],
+  ['vengeance','blood-dividend','CRIMSON REAVER','blood_pulse']
+ ]){
+  const a=arena(id);
+  const cues=[];
+  a.sfx=name=>cues.push(name);
+  const target=a.enemies[0];
+  target.shieldHp=100;
+  a.applyDamage(target,5,'#fff',false,tag);
+  a.player.voidWeaponPassive=weapon;
+  a.applyDamage(target,5,'#fff',false,tag);
+  a.applyDamage(target,5,'#fff',false,tag+' SPLASH');
+  assert.deepEqual(cues,[expected]);
+ }
+});

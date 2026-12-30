@@ -91,7 +91,7 @@ test('all cores show the correct E and Q art and signal readiness once per charg
 });
 
 test('E follows cooldown reductions and dash can be used during a partial refill',()=>{
- const {game,hud,readyAt}=createHud();
+ const {game,hud,readyAt,sounds}=createHud();
  Object.assign(game.player,{extraDashChargeRank:1,cooldownReduction:2,skillLevel:2});
  game.dashCooldown=game.dashCooldownDuration()/2;
  game.player.skillCooldown=game.coreSkillCooldown()/2;
@@ -107,10 +107,21 @@ test('E follows cooldown reductions and dash can be used during a partial refill
  assert.equal(readyAt.skill,4);
  assert.equal(hud.skillStatus.textContent,'READY');
  assert.equal(ready(hud.dashHud),false);
+ assert.deepEqual(sounds,['skill_ready']);
+ game.player.dashCharges=1;
+ game.renderAbilities();
+ game.player.dashCharges=2;
+ game.renderAbilities();
+ assert.deepEqual(sounds,['skill_ready','dash_ready']);
+ game.player.dashCharges=0;
+ game.renderAbilities();
+ game.player={dashCharges:1};
+ game.renderAbilities();
+ assert.deepEqual(sounds,['skill_ready','dash_ready']);
 });
 
 test('Nature separates usable charges from recharge progress and accounts for Seedling',()=>{
- const {game,hud}=createHud();
+ const {game,hud,sounds}=createHud();
  game.core=cores.find(c=>c.id==='nature');
  Object.assign(game.player,{natureDroneCap:2,natureDroneCharges:0,natureDroneChargeTimer:6,natureSeedling:true});
  game.renderAbilities();
@@ -122,6 +133,9 @@ test('Nature separates usable charges from recharge progress and accounts for Se
  assert.ok(ready(hud.skillHud));
  assert.equal(fill(hud.skillHud),.5);
  assert.equal(hud.skillStatus.textContent,'◆◇ 5.0s');
+ game.player.natureDroneCharges=2;
+ game.renderAbilities();
+ assert.deepEqual(sounds,['skill_ready']);
 });
 
 test('training locks and an active Black Sun suppress ready lights and audio',()=>{

@@ -5,7 +5,8 @@ function dashChargeCapacity(){return 1+Math.min(1,player?.extraDashChargeRank||0
 function dashCooldownDuration(){return Math.max(1.4,3.5-Math.min(3,player?.dashPower||0)*.55)*cooldownFactor()}
 
 function performDash(){
-  if(!trainingAction('dash')||state!=='playing'||!player||(player.dashCharges||0)<=0)return;
+  if(!trainingAction('dash')||state!=='playing'||!player)return;
+  if((player.dashCharges||0)<=0){indicateUnavailable(hud.dashHud);return;}
   drill?.record('dash');
   sfx('dash');
   const ox=player.x,oy=player.y;

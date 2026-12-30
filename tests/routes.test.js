@@ -280,6 +280,7 @@ test('forge inventory still pages forward and backward without rerolling',()=>{
 test('all six services need a nearby interaction and leave the pilot free to exit',()=>{
  for(const [room,service] of [[1,'shop'],[2,'heal'],[3,'forge'],[5,'event'],[6,'exchange'],[7,'upgrade']]){
   const a=arena();
+  const cues=[];a.sfx=cue=>cues.push(cue);
   a.room=room;a.shards=100;a.player.hp=32;
   a.openRouteFork();
   const gate=a.portals[1];
@@ -306,7 +307,10 @@ test('all six services need a nearby interaction and leave the pilot free to exi
   if(service==='forge')assert.deepEqual(a.build,['PERK','Boost']);
   assert.equal(a.shards,({shop:80,forge:75,event:135})[service]??100);
   assert.equal(a.player.hp,({heal:72,shop:52})[service]??32);
+  assert.equal(cues.at(-1),({shop:'repair',heal:'repair',exchange:'reroll',forge:'forge'})[service]??'objective');
   assert.ok(a.dockStatus(dock));
+  a.interactStation(dock);
+  assert.equal(cues.at(-1),'unavailable');
   if(service==='event'){
    assert.equal(a.dockStatus(a.station.docks[1]),'CLAIMED');
    a.player=JSON.parse(a.saved);a.restoreRouteFork();

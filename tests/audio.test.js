@@ -4,6 +4,7 @@ import {audioPreferences, createGameAudio} from '../src/audio/audio.js';
 import {createSoundtrack, musicMode, playStep} from '../src/audio/soundtrack.js';
 import {executeAutoAttack} from '../src/abilities/autoAttacks/execute.js';
 import {cores} from '../src/data/cores.js';
+import {feedback} from '../src/audio/feedback.js';
 import {coreSounds} from '../src/audio/coreSounds.js';
 import {coreCue} from '../src/render/coreMedia.js';
 
@@ -129,6 +130,7 @@ test('synths and samples share the effects bus and obey mute, visibility and bur
   createDynamicsCompressor:()=>({...node(),threshold:{},knee:{},ratio:{},attack:{},release:{}}),
   createGain(){const gain={...node(),gain:param()};gains.push(gain);return gain;},
   createOscillator:source,createBufferSource:source,createBiquadFilter:source,
+  createStereoPanner:()=>({...node(),pan:{}}),
   createBuffer:()=>({getChannelData:()=>new Float32Array(20)})
  };
  globalThis.window={AudioContext:class {constructor(){return ac;}}};
@@ -188,12 +190,29 @@ test('synths and samples share the effects bus and obey mute, visibility and bur
    }
   }
  }
+ // Large bursts use the same clock as the output, including directional cues.
+ for(const [id,{gap,layers}] of Object.entries(feedback)){
+  const start=sources.length;
+  for(let i=0;i<100;i++)audio.sfx(id,-2);
+  assert.equal(sources.length-start,layers.length,id);
+  for(const voice of sources.slice(start)){
+   const level=voice.buffer?voice.output.output:voice.output;
+   assert.equal(level.output.output,fx,id);
+   assert.equal(level.output.pan.value,-.85,id);
+   assert.ok(voice.stopAt>voice.args[0]&&voice.stopAt-voice.args[0]<1,id);
+  }
+  ac.currentTime+=gap+.001;
+  audio.sfx(id);
+  assert.equal(sources.length-start,2*layers.length,id);
+  ac.currentTime+=gap+.001;
+ }
  const before=sources.length;
  prefs.sfxVolume=0;
  fallback.update();
  fallback.playCoreSound('nature','charge');
  fallback.playCoreSound('nature','ultimate');
  fallback.sfx('shoot_nature');
+ for(const id of Object.keys(feedback))fallback.sfx(id);
  assert.equal(sources.length,before);
 });
 

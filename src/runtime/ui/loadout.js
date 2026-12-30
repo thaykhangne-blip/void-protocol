@@ -194,7 +194,7 @@ function showEquipmentGallery(kind,coreId){
   const commit=result=>{
     saveData=result.saveData;
     persist();
-    sfx('ui');
+    sfx(result.refined?'forge':result.unequipped?'release':'latch');
     render(false);
   };
   function render(animate){
@@ -248,23 +248,24 @@ function showEquipmentGallery(kind,coreId){
     const id=items[selected]?.id;
     if(!weapons){
       const result=saveData.equippedCompanionId===id?unequipCompanion(saveData):equipCompanion(saveData,id);
-      if(!result.equipped&&!result.unequipped){sfx('damage');return;}
+      if(!result.equipped&&!result.unequipped){sfx('unavailable');return;}
       commit(result);
     }else if(action.id==='voidWeaponUnequip'){
       commit(unequipVoidWeapon(saveData,coreId));
     }else if(action.hasAttribute('data-equip-weapon')){
       const result=equipVoidWeapon(saveData,coreId,id);
-      if(!result.equipped){notify('COULD NOT EQUIP WEAPON');return;}
+      if(!result.equipped){sfx('unavailable');notify('COULD NOT EQUIP WEAPON');return;}
       commit(result);
     }else if(action.hasAttribute('data-refine-weapon')){
       const result=refineVoidWeapon(saveData,id);
-      if(!result.refined){notify(result.reason==='max-refinement'?'MAX RANK REACHED':'NEED AN EXTRA COPY');return;}
+      if(!result.refined){sfx('unavailable');notify(result.reason==='max-refinement'?'MAX RANK REACHED':'NEED AN EXTRA COPY');return;}
       items[selected]=getOwnedVoidWeapons(result.saveData).find(w=>w.id===id);
       commit(result);
       notify('WEAPON REFINED · RANK '+result.level);
     }
   };
   function toggleGrid(open){
+    sfx('ui');
     modal.classList.toggle('browsing',open);
     browse.setAttribute('aria-expanded',String(open));
     browse.setAttribute('aria-label',open?'Close weapon grid':'Browse all weapons');

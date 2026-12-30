@@ -233,7 +233,7 @@ function interceptShots(x,y){
   }
   if(count){
     addEnergy(4);
-    sfx('shield');
+    sfx('intercept');
   }
 }
 

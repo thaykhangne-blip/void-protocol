@@ -43,7 +43,7 @@ function updateFieldDelivery(dt){
     if(status)status.textContent=caption+' · '+title;
     saveData.pendingVoidWeaponRewards=saveData.pendingVoidWeaponRewards.filter(r=>r.claimKey!==reward.claimKey);
     persist();
-    sfx('xp');
+    sfx(item?'supply_'+item.rarity:'purchase');
   }
   if(drop.age>3.4)fieldDelivery=null;
 }

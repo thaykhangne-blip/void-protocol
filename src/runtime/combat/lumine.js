@@ -22,6 +22,7 @@ function applyLumineBuildup(target,amount=1){
     target.lumineTimer=0;
     player.voidflares=Math.min(player.maxVoidflares||3,stored+1);
     if(player.voidWeaponPassive==='last-light-first-dawn'){
+      sfx('dawn_feathers',(target.x-player.x)/CORE_TARGET_RANGE);
       const count=[2,3,4,5,6][rank-1];
       const featherDamage=player.damage*([.75,.90,1.05,1.20,1.35][rank-1]);
       const featherTargets=enemies.filter(e=>e.hp>0&&!e.inactive&&e!==target&&dist(e,target)<300).sort((a,b)=>dist(a,target)-dist(b,target));

@@ -4,10 +4,12 @@ function updateSingularity(dt,bh){
   if(bh.frozen>0)bh.frozen=Math.max(0,bh.frozen-dt);
   if(bh.lumineTimer>0){bh.lumineTimer=Math.max(0,bh.lumineTimer-dt);if(bh.lumineTimer===0)bh.lumineStacks=0;}
   if(bh.hollowSun){
+    const jet=bh.jet,windingUp=jet&&jet.age<jet.warning,shotsBefore=enemyShots.length;
     advanceHollowSun(bh,player,dt,enemyShots,aetherRendAttackMultiplier(bh),damagePlayer,message=>{
-      sfx(bh.jet?'portal':'ultimate');
+      sfx(bh.jet!==jet?'boss_aim':'boss_phase');
       notify(message);
     });
+    if(enemyShots.length>shotsBefore||(windingUp&&jet.age>=jet.warning))sfx('boss_volley');
     bh.minionTimer-=dt;
     if(bh.hp>0&&bh.minionTimer<=0&&!bh.jet&&enemies.length<3){
       spawnBossMinion('boss');
@@ -36,7 +38,6 @@ function updateSingularity(dt,bh){
             bh.shieldPulse=0;
             burst(bh.x,bh.y,'#ff79c6',42);
             skillFx.push({type:'bossShieldPulse',x:bh.x,y:bh.y,life:.9,max:.9,radius:88,color:'#ff79c6'});
-            sfx('ultimate');
             notify('FINAL BOSS · PHASE II · AEGIS SHIELD ACTIVE');
           }
           bh.breakVulnerable=0;
@@ -45,14 +46,14 @@ function updateSingularity(dt,bh){
           bh.breakHp=bh.breakMaxHp;
           bh.debuffTimer=2;
           burst(bh.x,bh.y,'#ff79c6',38);
-          sfx('ultimate');
+          sfx('boss_phase');
           notify('FINAL BOSS · PHASE II · BREAK THE CORE');
         }
         if(bh.bossPhase===2){
           if((bh.breakStun||0)>0){
             bh.breakStun=Math.max(0,bh.breakStun-dt);
             bh.stunned=bh.breakStun;
-            if(bh.breakStun===0){bh.breakHp=bh.breakMaxHp;bh.stunned=0;notify('BOSS GUARD RESTORED · BREAK BAR RECHARGED');}
+            if(bh.breakStun===0){bh.breakHp=bh.breakMaxHp;bh.stunned=0;sfx('aegis_up');notify('BOSS GUARD RESTORED · BREAK BAR RECHARGED');}
           }else{bh.breakHp=Math.max(0,bh.breakHp??bh.breakMaxHp);}
         }
         bh.debuffTimer=(bh.debuffTimer??5)-dt;
@@ -71,7 +72,10 @@ function updateSingularity(dt,bh){
       }
       if((bh.singularityShieldActive||0)>0){
         bh.singularityShieldActive=Math.max(0,bh.singularityShieldActive-dt);
-        if(bh.singularityShieldActive===0){bh.shieldHp=0;bh.shieldMax=0;notify('SINGULARITY AEGIS · SHIELD COLLAPSED');}
+        if(bh.singularityShieldActive===0){
+          if(bh.shieldHp>0)sfx('aegis_down');
+          bh.shieldHp=0;bh.shieldMax=0;notify('SINGULARITY AEGIS · SHIELD COLLAPSED');
+        }
       }else{
         bh.singularityShieldTimer=(bh.singularityShieldTimer??rand(8,12))-dt;
         if(bh.singularityShieldTimer<=0){
@@ -82,7 +86,7 @@ function updateSingularity(dt,bh){
           bh.shieldPulse=0;
           burst(bh.x,bh.y,'#ffffff',28);
           skillFx.push({type:'bossShieldPulse',x:bh.x,y:bh.y,life:.8,max:.8,radius:90,color:'#ffffff'});
-          sfx('ultimate');
+          sfx('aegis_up');
           notify('SINGULARITY AEGIS · SHIELD ACTIVE');
         }
       }
@@ -98,7 +102,7 @@ function updateSingularity(dt,bh){
         bh.shieldCooldown=rand(12,17);
         burst(bh.x,bh.y,bh.isFinalBoss?'#ff79c6':'#a8f6ff',30);
         skillFx.push({type:'bossShieldPulse',x:bh.x,y:bh.y,life:.85,max:.85,radius:bh.isFinalBoss?102:78,color:bh.isFinalBoss?'#ff79c6':'#a8f6ff'});
-        sfx('ultimate');
+        sfx('aegis_up');
         notify(bh.isFinalBoss?'FINAL BOSS AEGIS · SHIELD REACTIVATED':'SINGULARITY AEGIS · SHIELD REACTIVATED');
       }
     }
@@ -128,13 +132,14 @@ function updateSingularity(dt,bh){
       bh.shieldMax=Math.round(bh.maxHp*.50);
       bh.shieldHp=bh.shieldMax;
       burst(bh.x,bh.y,'#a8f6ff',30);
-      sfx('ultimate');
+      sfx('aegis_up');
       notify('MINIBOSS AEGIS · 50% HP SHIELD');
     }
     bh.spin+=dt;
     bh.fire-=dt;
     if(bh.fire<=0&&roomTime>1.5){
       bh.fire=bh.isFinalBoss?.95:bh.elite?1.05:1.65;
+      sfx(bh.isFinalBoss?'boss_volley':'hostile_fire',(bh.x-player.x)/CORE_TARGET_RANGE);
       let a=Math.atan2(player.y-bh.y,player.x-bh.x);
       for(let j=0;j<(bh.isFinalBoss?9:bh.elite?5:3);j++){
         let aa=a+(j-((bh.isFinalBoss?9:bh.elite?5:3)-1)/2)*(bh.isFinalBoss?.18:.22);

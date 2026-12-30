@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Combat and station audio
+
+- Hear incoming charges and aimed shots from the direction they start. Boss phase changes, shields and guard breaks now have distinct sounds.
+- All eight signatures have their own accents. Listen for E and dash recharges, intercepted shots and a warning when a hit drops your hull to 25% or below.
+- XP pickups, cargo, keys and beacons give audio feedback. Market rerolls, repairs, forging, equipment changes and Mystery Delivery reveals each have their own cues.
+
 ## v0.7.3 — 2026-12-30 — Eventide Array
 
 - Aether’s signature now appears as a slender shard of starry glass with a curved gold seam in the loadout, Codex and orbit. Its hits scatter matching splinters.
