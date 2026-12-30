@@ -1,6 +1,7 @@
 import {drawDaybreakCast,drawFinaleWings} from './cores/auralis/auralisWings.js?v=7';
 import {drawDaybreakGuard} from './cores/auralis/daybreakFx.js?v=7';
-import {drawIceField,frostRadius,drawFrostStorm,drawFreeze,drawBloom,drawAccents} from './effects/castArts.js?v=5';
+import {drawFrostCast} from './cores/frostFx.js';
+import {drawBloom,drawAccents} from './effects/castArts.js?v=6';
 import {makeRifts} from './cores/aether/aetherRifts.js';
 import {horizon,chargeSun,releaseSun,gravity} from './cores/aether/gravity.js';
 export {drawSunFace} from './cores/aether/gravity.js';
@@ -8,7 +9,7 @@ import {clamp,ease,stamp,rim,glint,sparks} from './effects/castPrimitives.js';
 import {drawEmberCast} from './cores/ember/emberFx.js';
 import {drawPrismCast} from './cores/prism/prismFx.js?v=14';
 import {drawCrimsonCast} from './cores/crimson/crimsonFx.js?v=3';
-import {coreSlots} from './coreMedia.js?v=38';
+import {coreSlots} from './coreMedia.js?v=39';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.
@@ -239,37 +240,11 @@ function thunderfield(g,s,p,v){
 }
 
 function lingering(g,s,id,p,t,reduced,fxs,v){
- if(id==='frost'){
-  if(p.frostEmpowerTimer>0)drawIceField(g,p,v);
-  for(const fx of fxs){
-   if(fx.type!=='frostShatter')continue;
-   const u=1-fx.life/fx.max;
-   const x=fx.x-p.x,y=fx.y-p.y;
-   stamp(g,s,false,x,y,reduced?100:84+48*u,reduced?0:-u,1-u);
-   if(!reduced){
-    drawFreeze(g,fx,p);
-    for(let i=0;i<12;i++){
-     const a=i*tau/12,d=ease(u)*fx.radius;
-     stamp(g,s,true,x+Math.cos(a)*d,y+Math.sin(a)*d,74,a+Math.PI/2,1-u);
-    }
-   }
-  }
- }
- if(id==='frost'&&p.frostStormTimer>0){
-  if(!reduced)drawFrostStorm(g,p,v);
-  // These are also the six collision centers used by the storm.
-  for(let i=0;i<6;i++){
-   const a=(p.frostIcicleAngle||0)+i*Math.PI/3;
-   stamp(g,s,true,Math.cos(a)*82,Math.sin(a)*62,reduced?46:28,a+Math.PI/2,reduced?1:.54);
-  }
- }
  if(id==='nova'){
   const sun=fxs.some(f=>f.type==='aetherBlackSun'&&f.life>0);
   for(const fx of fxs)gravity(g,s,p,fx,t,reduced,sun);
  }
- let count=0;
- if(id==='frost'&&p.frostEmpowerTimer>0)count=3;
- if(id==='nature'&&p.natureUltBuffTimer>0)count=4;
+ const count=id==='nature'&&p.natureUltBuffTimer>0?4:0;
  if(id==='remielle')drawDaybreakGuard(g,p,v);
  for(let i=0;i<count;i++){
   const a=i*tau/count+t*1.7;
@@ -297,8 +272,13 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
   g.restore();
  }
  g.translate(p.x,p.y);
+ if(id==='frost'){
+  drawFrostCast(g,s,p,v,cinematic,e,q,scale,fxs);
+  g.restore();
+  return;
+ }
  // Black Sun already draws its own polar jets throughout charge and release.
- if(id!=='frost'&&id!=='nature'&&id!=='remielle'&&!(id==='nova'&&(cinematic||q<1)))drawAccents(g,id,p,v,cinematic,e,q,scale,emberRadius(p));
+ if(id!=='nature'&&id!=='remielle'&&!(id==='nova'&&(cinematic||q<1)))drawAccents(g,id,p,v,cinematic,e,q,scale,emberRadius(p));
  if(id==='ember'){
   drawEmberCast(g,s.image,p,v,cinematic,e,q,scale,emberRadius(p),rim);
   g.restore();
@@ -348,7 +328,7 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
    if(id==='flash')flashPulse(g,s,v,e,74*scale,false);
    else if(id==='remielle')drawDaybreakCast(g,s,v,e,scale,stamp);
    else if(id==='nova')releaseSun(g,s,e,(142+(p.skillLevel||0)*10)*(1+(p.aetherWellRadiusBonus||0)),false,v);
-   else drawBloom(g,s,id,e,id==='frost'?frostRadius(p):105*scale,false,false,v,stamp);
+   else drawBloom(g,s,id,e,105*scale,false,false,v,stamp);
   }
   if(q<1){
    g.translate(v.ultimateCast.x-p.x,v.ultimateCast.y-p.y);

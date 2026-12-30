@@ -150,53 +150,7 @@ function drawCombatEffects(){
       }
       ctx.restore();
     }else if(fx.type==='frostEmergencyWard'){
-      ctx.save();
-      const fade=Math.max(0,fx.life/Math.max(.001,fx.max)),t=performance.now()*.001;
-      ctx.globalAlpha=.65*fade;
-      ctx.strokeStyle='#e8fdff';
-      ctx.shadowColor=ctx.strokeStyle;
-      ctx.shadowBlur=18;
-      ctx.lineWidth=2.5;
-      const pulse=1+Math.sin(t*4)*.06;
-      ctx.beginPath();
-      ctx.arc(player.x,player.y,(fx.radius||40)*pulse,0,Math.PI*2);
-      ctx.stroke();
-      for(let k=0;k<8;k++){
-        const a=t*(-.45)+k*Math.PI/4,r=(fx.radius||40)*1.35;
-        const x=player.x+Math.cos(a)*r,y=player.y+Math.sin(a)*r;
-        ctx.save();
-        ctx.translate(x,y);
-        ctx.rotate(a);
-        ctx.fillStyle='#e8fdff';
-        ctx.beginPath();
-        ctx.moveTo(0,-7);
-        ctx.lineTo(3,0);
-        ctx.lineTo(0,7);
-        ctx.lineTo(-3,0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-      ctx.restore();
-    }else if(fx.type==='frostIcicle'){
-      ctx.save();
-      ctx.translate(fx.x,fx.y);
-      ctx.rotate(fx.angle||0);
-      ctx.globalAlpha=Math.max(0,fx.life/fx.max);
-      ctx.shadowColor='#9af0ff';
-      ctx.shadowBlur=18;
-      ctx.fillStyle='#c9f8ff';
-      ctx.strokeStyle='#fff';
-      ctx.lineWidth=1.2;
-      ctx.beginPath();
-      ctx.moveTo(0,-17);
-      ctx.lineTo(6,2);
-      ctx.lineTo(0,12);
-      ctx.lineTo(-6,2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
+      drawFrostWard(ctx,fx,player,combatVisuals);
     }else if(fx.type==='glacialDetonation'||fx.type==='frostEmpoweredBurst'||fx.type==='frostPulse'){
       drawIceBurst(ctx,fx,combatVisuals);
     }else if(fx.type==='prismDetonation'){

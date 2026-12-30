@@ -2,7 +2,7 @@ import {featherGlow} from './cores/auralis/auralisLight.js?v=3';
 import {drawCoreLight,drawWake,drawConduit} from './effects/elementFx.js?v=2';
 import {drawPrismShot,drawPrismImpact} from './cores/prism/prismFx.js?v=14';
 import {drawCrimsonBlade} from './cores/crimson/crimsonFx.js?v=3';
-import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=29';
+import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=30';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal, aiming=false){
@@ -30,7 +30,7 @@ const tau = 2*Math.PI;
 function angleFor(id,t){
  switch(id){
   case 'vengeance':return .055*Math.sin(t*3.2);
-  case 'frost':return -t*.32;
+  case 'frost':return .045*Math.sin(t*2.4);
   case 'flash':return .07*Math.sin(t*6.4);
   case 'nature':return .13*Math.sin(t*2.4);
   case 'elemental':return .15*Math.sin(t*1.7);
@@ -56,6 +56,11 @@ export function buildGlows(cores){
    light.addColorStop(.28,'#ffcfdbbf');
    light.addColorStop(.53,'#e899bd59');
    light.addColorStop(1,'#b575aa00');
+  }else if(id==='frost'){
+   light.addColorStop(.11,'#dffaffeb');
+   light.addColorStop(.32,'#89d6ff99');
+   light.addColorStop(.65,'#636bff42');
+   light.addColorStop(1,'#5841d000');
   }else{
    light.addColorStop(.12,tint+'ef');
    light.addColorStop(.36,tint+'80');

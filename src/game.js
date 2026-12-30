@@ -8,7 +8,8 @@ import {createStarChart} from './ui/starChart.js?v=3';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js';
 import {loadSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=2';
 import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=7';
-import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=5';
+import {drawFrostWard} from './render/cores/frostFx.js';
+import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=6';
 import {drawDash} from './render/effects/elementFx.js?v=2';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './render/cores/crimson/crimsonFx.js?v=3';
 import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
@@ -16,12 +17,12 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=7';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=7';
-import {createIconSet} from './ui/icons.js?v=33';
+import {createIconSet} from './ui/icons.js?v=34';
 import { createGameAudio } from './audio/audio.js?v=4';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=38';
-import { evolutionTier, aetherScale, drawCrest, paintEvolution } from './render/evolutionArt.js?v=27';
+import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=39';
+import { evolutionTier, aetherScale, drawCrest, paintEvolution } from './render/evolutionArt.js?v=28';
 import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=26';
 import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=14';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
@@ -30,11 +31,11 @@ import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/ti
 import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=1';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=34';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=32';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=35';
+import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=33';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=29';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=30';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=5';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=6';
 import { cores, elements } from './data/cores.js?v=4';
@@ -144,6 +145,15 @@ const PATCH_NOTES = [
   {
     "version": "0.7.3",
     "date": "2026-12-30",
+    "title": "Frost Core",
+    "changes": [
+      "Frost now carries a silver-blue crown and a sapphire star. Four evolutions add hanging crystals, sweeping ribbons, crown spires and a halo.",
+      "Crystal Arrows and Stillpoint leave trails of icy glass. Crystal Ascendancy traces its range in starlight. Snowstorm gathers icicles overhead, then orbits the pilot before a six-point snowflake signals the final freeze."
+    ]
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-12-30",
     "title": "Combat and station audio",
     "changes": [
       "Hear incoming charges and aimed shots from the direction they start. Boss phase changes, shields and guard breaks now have distinct sounds.",
@@ -221,14 +231,6 @@ const PATCH_NOTES = [
     "title": "Aether’s evolution size",
     "changes": [
       "Aether keeps its original black hole and flowing disk at every evolution. Its diameter grows by 10% of its starting size at levels 5, 10, 15 and 20. Its hitbox and ability ranges stay the same."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-30",
-    "title": "Aether’s circular shadow",
-    "changes": [
-      "Aether’s left edge now dips below the right. The two bright bends follow the circular shadow, and only the foreground band crosses the center. The evolutions, polar jets and Black Sun share the new angle."
     ]
   }
 ];
@@ -11085,53 +11087,7 @@ function drawCombatEffects(){
       }
       ctx.restore();
     }else if(fx.type==='frostEmergencyWard'){
-      ctx.save();
-      const fade=Math.max(0,fx.life/Math.max(.001,fx.max)),t=performance.now()*.001;
-      ctx.globalAlpha=.65*fade;
-      ctx.strokeStyle='#e8fdff';
-      ctx.shadowColor=ctx.strokeStyle;
-      ctx.shadowBlur=18;
-      ctx.lineWidth=2.5;
-      const pulse=1+Math.sin(t*4)*.06;
-      ctx.beginPath();
-      ctx.arc(player.x,player.y,(fx.radius||40)*pulse,0,Math.PI*2);
-      ctx.stroke();
-      for(let k=0;k<8;k++){
-        const a=t*(-.45)+k*Math.PI/4,r=(fx.radius||40)*1.35;
-        const x=player.x+Math.cos(a)*r,y=player.y+Math.sin(a)*r;
-        ctx.save();
-        ctx.translate(x,y);
-        ctx.rotate(a);
-        ctx.fillStyle='#e8fdff';
-        ctx.beginPath();
-        ctx.moveTo(0,-7);
-        ctx.lineTo(3,0);
-        ctx.lineTo(0,7);
-        ctx.lineTo(-3,0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-      ctx.restore();
-    }else if(fx.type==='frostIcicle'){
-      ctx.save();
-      ctx.translate(fx.x,fx.y);
-      ctx.rotate(fx.angle||0);
-      ctx.globalAlpha=Math.max(0,fx.life/fx.max);
-      ctx.shadowColor='#9af0ff';
-      ctx.shadowBlur=18;
-      ctx.fillStyle='#c9f8ff';
-      ctx.strokeStyle='#fff';
-      ctx.lineWidth=1.2;
-      ctx.beginPath();
-      ctx.moveTo(0,-17);
-      ctx.lineTo(6,2);
-      ctx.lineTo(0,12);
-      ctx.lineTo(-6,2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
+      drawFrostWard(ctx,fx,player,combatVisuals);
     }else if(fx.type==='glacialDetonation'||fx.type==='frostEmpoweredBurst'||fx.type==='frostPulse'){
       drawIceBurst(ctx,fx,combatVisuals);
     }else if(fx.type==='prismDetonation'){
@@ -11305,51 +11261,6 @@ function drawPilot(){
         ctx.arc(player.x+Math.cos(a)*rr,player.y+Math.sin(a)*rr,1+(i%2)*.4,0,Math.PI*2);
         ctx.fill()
       }
-      ctx.restore();
-    }
-    if(core.id==='frost'&&(player.skillShield||0)>0){
-      ctx.save();
-      const fieldRadius=92+(player.skillLevel||0)*10+(player.frostSkillRelic||0)*8;
-      const fieldPulse=.5+.5*Math.sin(performance.now()*.004);
-      const fieldGrad=ctx.createRadialGradient(player.x,player.y,player.r+5,player.x,player.y,fieldRadius);
-      fieldGrad.addColorStop(0,'rgba(100,220,255,0.025)');
-      fieldGrad.addColorStop(.62,'rgba(100,220,255,0.09)');
-      fieldGrad.addColorStop(1,'rgba(100,220,255,0.19)');
-      ctx.fillStyle=fieldGrad;
-      ctx.beginPath();
-      ctx.arc(player.x,player.y,fieldRadius,0,Math.PI*2);
-      ctx.fill();
-      ctx.globalAlpha=.68+fieldPulse*.2;
-      ctx.strokeStyle='#8cecff';
-      ctx.lineWidth=2.2;
-      ctx.shadowColor='#8cecff';
-      ctx.shadowBlur=14;
-      ctx.setLineDash([7,5]);
-      ctx.lineDashOffset=-performance.now()*.018;
-      ctx.beginPath();
-      ctx.arc(player.x,player.y,fieldRadius,0,Math.PI*2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.globalAlpha=.22+fieldPulse*.12;
-      ctx.lineWidth=1;
-      ctx.beginPath();
-      ctx.arc(player.x,player.y,fieldRadius*.82,0,Math.PI*2);
-      ctx.stroke();
-      ctx.restore();
-      ctx.save();
-      ctx.strokeStyle='#8cecff';
-      ctx.lineWidth=3;
-      ctx.globalAlpha=.65+.25*Math.sin(performance.now()*.015);
-      ctx.shadowColor='#8cecff';
-      ctx.shadowBlur=17;
-      ctx.beginPath();
-      ctx.arc(player.x,player.y,player.r+23+(player.skillLevel||0)*3,0,Math.PI*2);
-      ctx.stroke();
-      ctx.strokeStyle='#e1ffff';
-      ctx.lineWidth=1;
-      ctx.beginPath();
-      ctx.arc(player.x,player.y,player.r+12,0,Math.PI*2);
-      ctx.stroke();
       ctx.restore();
     }
   }
