@@ -446,7 +446,6 @@ function drawEnemyFleet(){
       ctx.restore();
     }
   }
-  if(featherTraps.length)drawLightCrystals(ctx,crystalSprites,featherTraps,blackHole,combatVisuals,W,H);
   for(let e of enemies){
     const extent=e.span?e.span/2+24:96;
     if(!e.telegraph&&!e.chargeWindup&&!e.salvo&&(e.x < -extent||e.x>W+extent||e.y < -extent||e.y>H+extent))continue;

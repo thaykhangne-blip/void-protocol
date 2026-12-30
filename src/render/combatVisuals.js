@@ -280,7 +280,7 @@ export class CombatVisuals {
    const size=e.size*(this.reduced ? .64 : 1);
    ctx.save();
    ctx.translate(e.x,e.y);
-   ctx.imageSmoothingEnabled=size<e.image.height;
+   ctx.imageSmoothingEnabled=false;
    ctx.globalAlpha*=(1-u*u)*(this.reduced ? .38 : e.cast ? .79 : .96);
    const halo=size*(e.cast?1.68:1.4);
    this.glow(ctx,e.id,0,0,halo,halo,(e.id==='ember'?.39:.86)*(1-u));
@@ -342,7 +342,7 @@ export class CombatVisuals {
   ctx.save();
   ctx.translate(x,y);
   ctx.rotate(Math.atan2(dy,dx));
-  ctx.imageSmoothingEnabled=width<sprite.height;
+  ctx.imageSmoothingEnabled=false;
   ctx.shadowBlur=0;
   ctx.globalAlpha*=opacity;
   const shimmer=this.reduced ? 1 : 1+.055*Math.sin(this.time*19+x*.017);

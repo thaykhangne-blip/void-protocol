@@ -2,14 +2,15 @@
 
 import {SAVE_KEY, loadProfile} from './systems/profile.js?v=2';
 import {coreIconInfo, coreDetails} from './data/coreGuide.js';
+import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
 import {createStarChart} from './ui/starChart.js?v=3';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js';
 import {loadSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=2';
 import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=7';
-import {drawFrostWard} from './render/cores/frostFx.js';
-import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=6';
+import {drawFrostWard} from './render/cores/frostFx.js?v=2';
+import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=7';
 import {drawDash} from './render/effects/elementFx.js?v=2';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard} from './render/cores/crimson/crimsonFx.js?v=3';
 import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
@@ -31,8 +32,8 @@ import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/ti
 import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=1';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=35';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=33';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=36';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=34';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=3';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=30';
@@ -92,6 +93,7 @@ const highlightVoidWeaponNumbers = value => String(value ?? '').replace(/(\d+(?:
 const c=document.getElementById('game'),ctx=c.getContext('2d');
 const $=id=>document.getElementById(id);
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const combatPixels=createCombatPixels(document);
 const combatVisuals=new CombatVisuals(coreMedia.effects,buildGlows([...cores,...companions]));
 const crystalSprites=buildCrystalSprites();
 const abilitySprites=buildAbilitySprites(cores,coreMedia.casts,coreMedia.art?.get('nova')?.preview,coreMedia.art?.get('ember')?.flame);
@@ -142,6 +144,15 @@ let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing'
 const GAME_VERSION="0.7.3";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.7.3",
+    "date": "2026-12-30",
+    "title": "Pixel-art combat effects",
+    "changes": [
+      "All eight cores now use a shared pixel grid for attacks, signature hits, dashes, shields and skill effects. Frost’s stars and snowflake branches have brighter pixel highlights.",
+      "Enemy shots, warning markers, damage numbers and HUD text keep their original resolution."
+    ]
+  },
   {
     "version": "0.7.3",
     "date": "2026-12-30",
@@ -223,14 +234,6 @@ const PATCH_NOTES = [
       "Each piercing beam fires from a fresh portal around Aether, including the extra shots from Side Cannons. The beams still aim independently, fire 0.3 seconds apart and apply Rend.",
       "Event Horizon seals enemies inside four gates before the singularity launches. Six orbiting portals feed Black Sun as it grows, then the disk shatters on collapse.",
       "Eventide Array now frames a miniature black hole with four swept blades. The same blades close around its gravity well and break apart on detonation."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-30",
-    "title": "Aether’s evolution size",
-    "changes": [
-      "Aether keeps its original black hole and flowing disk at every evolution. Its diameter grows by 10% of its starting size at levels 5, 10, 15 and 20. Its hitbox and ability ranges stay the same."
     ]
   }
 ];
@@ -9395,6 +9398,14 @@ function drawFlightSky(wc,x,y,time){
 }
 
 
+function drawAbilityLayer(ctx){
+  if(player&&core&&(state==='playing'||state==='collapse')){
+    drawAbilities(ctx,abilitySprites,core.id,player,combatVisuals,ultimateCinematic,skillFx,W,H);
+    if(core.id==='remielle'&&ultimateCinematic)drawFinaleCharge(ctx,crystalSprites,player,ultimateCinematic,combatVisuals,W,H);
+  }
+  if(featherTraps.length)drawLightCrystals(ctx,crystalSprites,featherTraps,blackHole,combatVisuals,W,H);
+}
+
 function draw(){
   if(state!=='worldselect')paintChart=null;
   const overPortal=state==='portal'&&!!hoveredPortal;
@@ -9454,9 +9465,11 @@ function draw(){
     if(drill)drawTraining();
     if(survival||roomObjective.hazard)drawSurvivalEvent(ctx,survival?survival.event:roomObjective.hazard,player,W,H,combatVisuals);
     for(const e of enemies)if(survival&&!e.titan&&e.isMiniBoss&&e.hp>0)drawBossWarning(ctx,e,combatVisuals);
-    drawAbilities(ctx,abilitySprites,core.id,player,combatVisuals,ultimateCinematic,skillFx,W,H);
-    if(core.id==='remielle'&&ultimateCinematic)drawFinaleCharge(ctx,crystalSprites,player,ultimateCinematic,combatVisuals,W,H);
+    const extent=abilityExtent(core.id,player,combatVisuals,ultimateCinematic,skillFx);
+    if(extent)combatPixels.include(player.x,player.y,extent);
   }
+  if(featherTraps.length)combatPixels.include(0,0,Infinity);
+  combatPixels.draw(ctx,W,H,drawAbilityLayer);
   drawObjectives(wc);
   drawEnemyFleet();
   drawProjectiles();
@@ -10353,7 +10366,6 @@ function drawEnemyFleet(){
       ctx.restore();
     }
   }
-  if(featherTraps.length)drawLightCrystals(ctx,crystalSprites,featherTraps,blackHole,combatVisuals,W,H);
   for(let e of enemies){
     const extent=e.span?e.span/2+24:96;
     if(!e.telegraph&&!e.chargeWindup&&!e.salvo&&(e.x < -extent||e.x>W+extent||e.y < -extent||e.y>H+extent))continue;
@@ -10486,8 +10498,7 @@ function drawEnemyFleet(){
 }
 
 
-function drawProjectiles(){
-  for(const h of environmentHazards)drawHazard(ctx,coreMedia.hazards,h,currentWorld,combatVisuals.time,reducedMotion.matches);
+function drawPlayerAttacks(ctx){
   for(const arc of lightningArcs){
     if(arc.kind){drawFlashArc(ctx,arc,combatVisuals);continue;}
     const fade=Math.max(0,arc.life/arc.maxLife);
@@ -10506,22 +10517,6 @@ function drawProjectiles(){
     }
     const first=arc.pts[0],end=arc.pts[arc.pts.length-1];
     combatVisuals.streak(ctx,'flash',first.x,first.y,end.x,end.y,fade);
-  }
-  for(const o of xpDrops){
-    const reach=o.r*1.5+1;
-    if(o.x < -reach||o.x>W+reach||o.y < -reach||o.y>H+reach)continue;
-    ctx.save();
-    ctx.globalAlpha=Math.min(1,o.life);
-    const size=o.r*3+(reducedMotion.matches?0:Math.sin(o.pulse)*1.2);
-    if(!drawIcon(ctx,'cube',o.x,o.y,size)){
-      ctx.translate(o.x,o.y);
-      ctx.rotate(o.pulse*.25);
-      ctx.fillStyle='#ff79b8';
-      ctx.fillRect(-o.r,-o.r,o.r*2,o.r*2);
-      ctx.fillStyle='#fff0fa';
-      ctx.fillRect(-1,-1,2,2);
-    }
-    ctx.restore();
   }
   for(const beam of lasers){
     const fade=Math.max(0,beam.life/beam.maxLife);
@@ -10896,6 +10891,91 @@ function drawProjectiles(){
   combatVisuals.drawHits(ctx);
   combatVisuals.drawSparks(ctx);
   signatures.draw(ctx);
+  for(const m of skillMissiles){
+    if(signatures.projectile(ctx,player,core?.id,m,camera))continue;
+    const id=m.lightFeather?'remielle':m.autoSalvo?'nova':'nature';
+    const fade=m.coasting?Math.min(1,m.life*3):1;
+    if(combatVisuals.drawShot(ctx,id,m.x,m.y,m.vx,m.vy,38,fade))continue;
+    ctx.save();
+    ctx.globalAlpha*=fade;
+    ctx.translate(m.x,m.y);
+    ctx.rotate(Math.atan2(m.vy,m.vx));
+    ctx.fillStyle=m.color||'#ffb84d';
+    ctx.shadowColor=m.color||'#ffb84d';
+    ctx.shadowBlur=12;
+    ctx.beginPath();
+    ctx.moveTo(8,0);
+    ctx.lineTo(-5,-3);
+    ctx.lineTo(-2,0);
+    ctx.lineTo(-5,3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  drawSkillEffects(ctx);
+}
+
+// Long arcs, homing ribbons and chain links can span the arena. Ordinary
+// hits, dash trails and short volleys only need the area they occupy.
+function includeAttackEffects(){
+  if(lightningArcs.length||lasers.length||ultFx.length||signatures.count||
+     (player?.voidWeaponPassive&&(bullets.length||skillMissiles.length))){
+    combatPixels.include(0,0,Infinity);
+    return;
+  }
+  for(const fx of skillFx){
+    switch(fx.type){
+      // Gravity fields and the last freeze are already in the cast pass.
+      case 'aetherBlackSun':case 'aetherStasis':case 'aetherCollapse':
+      case 'aetherWell':case 'aetherUltWell':case 'frostShatter':break;
+      case 'aetherTwinBeam':break;
+      case 'frostEmergencyWard':combatPixels.include(player.x,player.y,(fx.radius||40)+12);break;
+      case 'glacialDetonation':case 'frostEmpoweredBurst':case 'frostPulse':
+        combatPixels.include(fx.x,fx.y,(fx.radius||36)+24);
+        break;
+      default:combatPixels.include(0,0,Infinity);return;
+    }
+  }
+  for(const b of bullets)combatPixels.include(b.x,b.y,100+(b.r||0)*4);
+  for(const m of skillMissiles)combatPixels.include(m.x,m.y,84);
+  for(const d of dashTrails)combatPixels.include(d.x,d.y,160);
+  for(let i=0;i<combatVisuals.count;i++){
+    const hit=combatVisuals.pool[i];
+    combatPixels.include(hit.x,hit.y,hit.size);
+  }
+  for(let i=0;i<combatVisuals.sparkCount;i++){
+    const spark=combatVisuals.sparks[i];
+    combatPixels.include(spark.x,spark.y,48);
+  }
+}
+
+function drawProjectiles(){
+  for(const h of environmentHazards)drawHazard(ctx,coreMedia.hazards,h,currentWorld,combatVisuals.time,reducedMotion.matches);
+  for(const o of xpDrops){
+    const reach=o.r*1.5+1;
+    if(o.x < -reach||o.x>W+reach||o.y < -reach||o.y>H+reach)continue;
+    ctx.save();
+    ctx.globalAlpha=Math.min(1,o.life);
+    const size=o.r*3+(reducedMotion.matches?0:Math.sin(o.pulse)*1.2);
+    if(!drawIcon(ctx,'cube',o.x,o.y,size)){
+      ctx.translate(o.x,o.y);
+      ctx.rotate(o.pulse*.25);
+      ctx.fillStyle='#ff79b8';
+      ctx.fillRect(-o.r,-o.r,o.r*2,o.r*2);
+      ctx.fillStyle='#fff0fa';
+      ctx.fillRect(-1,-1,2,2);
+    }
+    ctx.restore();
+  }
+  // Batch friendly effects on one grid. Hostile shots, pickups and
+  // damage labels keep their native resolution and warning outlines.
+  includeAttackEffects();
+  combatPixels.draw(ctx,W,H,drawPlayerAttacks);
+  // Portal mouths and lances already use a nearest-sampled pixel strip.
+  // Preserve its fine bevels and avoid copying the span between distant gates.
+  for(const fx of skillFx){
+    if(fx.type==='aetherTwinBeam')drawPortalBeam(ctx,abilitySprites.get('nova')?.rifts,fx,combatVisuals.reduced);
+  }
   if(enemyShots.length){
     ctx.save();
     ctx.imageSmoothingEnabled=false;
@@ -10935,9 +11015,10 @@ function drawProjectiles(){
 }
 
 
-function drawSkillBeam(fx,id,x,y,tx,ty){
+function drawNatureBeam(ctx,fx){
+  const {x,y,tx,ty}=fx;
   const fade=Math.max(0,fx.life/fx.max);
-  if(!combatVisuals.beam(ctx,id,x,y,tx,ty,fade,fx.type!=='natureVine')){
+  if(!combatVisuals.beam(ctx,'nature',x,y,tx,ty,fade,fx.type!=='natureVine')){
     ctx.save();
     ctx.strokeStyle=fx.color;
     ctx.globalAlpha=fade;
@@ -10948,16 +11029,28 @@ function drawSkillBeam(fx,id,x,y,tx,ty){
     ctx.stroke();
     ctx.restore();
   }
-  combatVisuals.streak(ctx,id,x,y,tx,ty,fade);
+  combatVisuals.streak(ctx,'nature',x,y,tx,ty,fade);
 }
 
-function drawCombatEffects(){
-  drawParticleBatches(ctx,particles,W,H);
+function drawSkillEffects(ctx){
   for(const fx of skillFx){
-    // Keep the player visible when firing from the far side of the core.
-    if(fx.type==='aetherTwinBeam'){drawPortalBeam(ctx,abilitySprites.get('nova')?.rifts,fx,combatVisuals.reduced);continue;}
     if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches);continue;}
-    if(fx.type==='natureHeal'||fx.type==='aetherShockwave'){
+    if(fx.type==='lightLance'){drawPrismFlight(ctx,fx,combatVisuals);continue;}
+    if(fx.type==='natureRay'||fx.type==='natureVine'){
+      drawNatureBeam(ctx,fx);
+    }else if(fx.type==='vineLeaf'){
+      ctx.save();
+      ctx.globalAlpha=Math.min(1,fx.life/fx.max);
+      ctx.translate(fx.x,fx.y);
+      ctx.rotate(performance.now()*.006);
+      ctx.fillStyle='#70e58a';
+      ctx.shadowColor='#70e58a';
+      ctx.shadowBlur=7;
+      ctx.beginPath();
+      ctx.ellipse(0,0,3,7,.6,0,Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }else if(fx.type==='natureHeal'||fx.type==='aetherShockwave'){
       const u=1-fx.life/fx.max;
       ctx.save();
       ctx.strokeStyle=fx.color;
@@ -11176,10 +11269,68 @@ function drawCombatEffects(){
     ctx.stroke();
     ctx.restore()
   }
+}
+
+function drawCombatEffects(){
+  drawParticleBatches(ctx,particles,W,H);
   drawDamageLabels(ctx,damageTexts,W,H,c.width/W);
   ctx.globalAlpha=1;
 }
 
+
+function locatePilot(ctx){
+  ctx.translate(player.x,player.y);
+  if(state==='portalTransition'&&portalTransition){
+    const flight=Math.max(0,Math.min(1,portalTransition.elapsed/portalTransition.travelDuration)),ease=flight*flight*(3-2*flight),scale=1-.86*ease;
+    ctx.scale(scale,scale);
+  }
+}
+
+function drawPilotWard(ctx,visualRadius){
+  if((player.lightField||0)>0){
+    ctx.save();
+    const rank=player.lightField,rad=82+rank*20,t=combatVisuals.reduced?0:combatVisuals.time*1.5;
+    ctx.globalAlpha=.12+Math.sin(t*2)*.025;
+    ctx.fillStyle='#fff0a8';
+    ctx.beginPath();
+    ctx.arc(player.x,player.y,rad,0,Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha=.5;
+    ctx.strokeStyle='#fff4c2';
+    ctx.lineWidth=1.2;
+    ctx.setLineDash([3,7]);
+    ctx.lineDashOffset=-t*12;
+    ctx.beginPath();
+    ctx.arc(player.x,player.y,rad,0,Math.PI*2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    for(let i=0;i<8+rank*3;i++){
+      const a=t*(.35+(i%3)*.1)+i*Math.PI*2/(8+rank*3),rr=rad*(.72+.2*Math.sin(t+i));
+      ctx.globalAlpha=.35+.35*Math.sin(t*2+i);
+      ctx.fillStyle='#fff9df';
+      ctx.beginPath();
+      ctx.arc(player.x+Math.cos(a)*rr,player.y+Math.sin(a)*rr,1+(i%2)*.4,0,Math.PI*2);
+      ctx.fill()
+    }
+    ctx.restore();
+  }
+  locatePilot(ctx);
+  if(core?.id==='vengeance')drawBloodGuard(ctx,player,combatVisuals,visualRadius);
+  else if(currentShieldHp()>0&&core?.id!=='remielle'){
+    ctx.save();
+    ctx.globalAlpha=combatVisuals.reduced||core?.id==='nova' ? .3 : .3+.12*Math.sin(performance.now()*.009);
+    ctx.strokeStyle='#8cecff';
+    ctx.fillStyle='rgba(140,236,255,.08)';
+    ctx.shadowColor='#72dfff';
+    ctx.shadowBlur=9;
+    ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.arc(0,0,player.r+12,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+}
 
 function drawPilot(){
   const tier=evolutionTier(core?.id,player);
@@ -11236,80 +11387,18 @@ function drawPilot(){
       const pointer=manual?movement.cursor:null;
       if(!sun&&(!manual||pointer))drawPrimaryTargetIndicator(getPrimaryAttackTarget(pointer));
     }
-    if((player.lightField||0)>0){
-      ctx.save();
-      const rank=player.lightField,rad=82+rank*20,t=performance.now()*.0015;
-      ctx.globalAlpha=.12+Math.sin(t*2)*.025;
-      ctx.fillStyle='#fff0a8';
-      ctx.beginPath();
-      ctx.arc(player.x,player.y,rad,0,Math.PI*2);
-      ctx.fill();
-      ctx.globalAlpha=.5;
-      ctx.strokeStyle='#fff4c2';
-      ctx.lineWidth=1.2;
-      ctx.setLineDash([3,7]);
-      ctx.lineDashOffset=-t*12;
-      ctx.beginPath();
-      ctx.arc(player.x,player.y,rad,0,Math.PI*2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      for(let i=0;i<8+rank*3;i++){
-        const a=t*(.35+(i%3)*.1)+i*Math.PI*2/(8+rank*3),rr=rad*(.72+.2*Math.sin(t+i));
-        ctx.globalAlpha=.35+.35*Math.sin(t*2+i);
-        ctx.fillStyle='#fff9df';
-        ctx.beginPath();
-        ctx.arc(player.x+Math.cos(a)*rr,player.y+Math.sin(a)*rr,1+(i%2)*.4,0,Math.PI*2);
-        ctx.fill()
-      }
-      ctx.restore();
-    }
-  }
-  for(const m of skillMissiles){
-    if(signatures.projectile(ctx,player,core?.id,m,camera))continue;
-    const id=m.lightFeather?'remielle':m.autoSalvo?'nova':'nature';
-    const fade=m.coasting?Math.min(1,m.life*3):1;
-    if(combatVisuals.drawShot(ctx,id,m.x,m.y,m.vx,m.vy,38,fade))continue;
-    ctx.save();
-    ctx.globalAlpha*=fade;
-    ctx.translate(m.x,m.y);
-    ctx.rotate(Math.atan2(m.vy,m.vx));
-    ctx.fillStyle=m.color||'#ffb84d';
-    ctx.shadowColor=m.color||'#ffb84d';
-    ctx.shadowBlur=12;
-    ctx.beginPath();
-    ctx.moveTo(8,0);
-    ctx.lineTo(-5,-3);
-    ctx.lineTo(-2,0);
-    ctx.lineTo(-5,3);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
   }
   if(player){
     const target=portals.length?null:saveData.attackMode==='lmb'?movement.cursor:nearestTarget(['nature','flash','remielle','nova','elemental'].includes(core?.id)?CORE_TARGET_RANGE:Infinity);
     let aim=target?Math.atan2(target.y-player.y,target.x-player.x):Math.atan2(movement.headingY,movement.headingX),pulse=.5+.5*Math.sin(performance.now()*.009);
-    ctx.save();
-    ctx.translate(player.x,player.y);
-    if(state==='portalTransition'&&portalTransition){
-      const flight=Math.max(0,Math.min(1,portalTransition.elapsed/portalTransition.travelDuration)),ease=flight*flight*(3-2*flight),scale=1-.86*ease;
-      ctx.scale(scale,scale);
-    }
     const hpRatio=Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp))),shieldNow=currentShieldHp(),shieldRatio=Math.max(0,Math.min(1,shieldNow/Math.max(1,core?.id==='vengeance'?player.maxHp*1.5:(player.skillShieldMax||player.maxHp))));
-    if(core?.id==='vengeance')drawBloodGuard(ctx,player,combatVisuals,visualRadius);
-    else if(shieldNow>0&&core?.id!=='remielle'){
-      ctx.save();
-      ctx.globalAlpha=core?.id==='nova' ? .3 : .3+.12*Math.sin(performance.now()*.009);
-      ctx.strokeStyle='#8cecff';
-      ctx.fillStyle='rgba(140,236,255,.08)';
-      ctx.shadowColor='#72dfff';
-      ctx.shadowBlur=20;
-      ctx.lineWidth=3;
-      ctx.beginPath();
-      ctx.arc(0,0,player.r+12,0,Math.PI*2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
+    if(player.lightField>0||core?.id==='vengeance'||shieldNow>0&&core?.id!=='remielle'){
+      const extent=player.lightField>0?100+player.lightField*20:96;
+      combatPixels.include(player.x,player.y,extent);
+      combatPixels.draw(ctx,W,H,drawPilotWard,visualRadius);
     }
+    ctx.save();
+    locatePilot(ctx);
     // This transform ends before the health bars, dash charges and portal UI.
     ctx.scale(CORE_ART_SCALE,CORE_ART_SCALE);
     if(!playerSprite&&core?.id!=='nova'){
@@ -11690,25 +11779,6 @@ function drawForeground(visualRadius){
     ctx.textAlign='center';
     ctx.fillText(blackHole?.isObjectiveClear?(clearFxType==='defense'?'DEFENSE COMPLETE · ROUTE STABILIZING':clearFxType==='cargo'?'CARGO DELIVERED · ROUTE STABILIZING':clearFxType==='survival'?'SURVIVAL COMPLETE · ROUTE STABILIZING':(clearFxType==='horde'||clearFxType==='ambush')?'HOSTILES ELIMINATED · ROUTE STABILIZING':'OBJECTIVE COMPLETE · ROUTE STABILIZING'):'SINGULARITY DESTROYED · STABILIZING WORMHOLES…',W/2,H-20)
   }else if(state==='portal'){/* Portal guidance is already shown in the notification box. */}
-  // Nature vine attack visuals and binding coils.
-  for(const fx of skillFx){
-    if(fx.type==='lightLance'){drawPrismFlight(ctx,fx,combatVisuals);continue;}
-    if(fx.type==='natureRay'||fx.type==='natureVine'){
-      drawSkillBeam(fx,'nature',fx.x,fx.y,fx.tx,fx.ty);
-    }else if(fx.type==='vineLeaf'){
-      ctx.save();
-      ctx.globalAlpha=Math.min(1,fx.life/fx.max);
-      ctx.translate(fx.x,fx.y);
-      ctx.rotate(performance.now()*.006);
-      ctx.fillStyle='#70e58a';
-      ctx.shadowColor='#70e58a';
-      ctx.shadowBlur=7;
-      ctx.beginPath();
-      ctx.ellipse(0,0,3,7,.6,0,Math.PI*2);
-      ctx.fill();
-      ctx.restore();
-    }
-  }
   // Side Cannons are represented visually as small companion stars matching the selected core.
   if(player&&core&&(player.sideCannons||0)>0&&['playing','paused','portal','collapse','levelup','upgrade'].includes(state)){
     ctx.save();

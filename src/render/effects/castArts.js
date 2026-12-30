@@ -162,7 +162,7 @@ export function drawIceBurst(g,fx,v){
   if(i)g.lineTo(cos(a)*r,sin(a)*r);
   else g.moveTo(r,0);
  }
- filament(g,'#8690ff',1,'#bfeeff');
+ filament(g,'#8690ff',1.55,'#bfeeff');
  if(!pulse&&!v.reduced){
   for(let i=0;i<6;i++){
    g.rotate(PI/3);
@@ -187,7 +187,7 @@ export function drawIceField(g,p,v){
  for(let i=0;i<6;i++){
   const a=turn*i/6+t*.29;
   g.beginPath();g.arc(0,0,r,a-.41,a+.41);
-  filament(g,'#7d91ff',1,'#b8eaff');
+  filament(g,'#7d91ff',1.65,'#b8eaff');
   const x=r*cos(a),y=r*sin(a);
   crystal(g,x,y,a,11+9*pulse,3.4,'#898bff');
   if(v.reduced)continue;
@@ -197,7 +197,7 @@ export function drawIceField(g,p,v){
   g.beginPath();g.moveTo(r-h,-w);
   g.quadraticCurveTo(r-h,h-w,r,0);
   g.quadraticCurveTo(r-h,w-h,r-h,w);
-  g.strokeStyle='#bcb3ffcd';g.lineWidth=1;g.stroke();
+  g.strokeStyle='#bcb3ffcd';g.lineWidth=1.4;g.stroke();
   crystal(g,r-h,-w,PI/2,7,2,'#af9dff');
   crystal(g,r-h,w,PI/2,7,2,'#af9dff');
   shine(g,r,0,2+4*pulse,'#e2faff');

@@ -1,7 +1,7 @@
 import {drawDaybreakCast,drawFinaleWings} from './cores/auralis/auralisWings.js?v=7';
 import {drawDaybreakGuard} from './cores/auralis/daybreakFx.js?v=7';
-import {drawFrostCast} from './cores/frostFx.js';
-import {drawBloom,drawAccents} from './effects/castArts.js?v=6';
+import {drawFrostCast} from './cores/frostFx.js?v=2';
+import {drawBloom,drawAccents,frostRadius} from './effects/castArts.js?v=7';
 import {makeRifts} from './cores/aether/aetherRifts.js';
 import {horizon,chargeSun,releaseSun,gravity} from './cores/aether/gravity.js';
 export {drawSunFace} from './cores/aether/gravity.js';
@@ -153,6 +153,27 @@ export function emberRadius(player){
 }
 
 const skillDuration=.74,ultimateDuration=1.24;
+
+// Local effects need only a small patch around the pilot. A cast can
+// stay at its release point or move across the arena independently.
+export function abilityExtent(id,p,v,cinematic,fxs){
+ if(cinematic||v.skillCast&&v.time-v.skillCast.start<skillDuration||
+    v.ultimateCast&&v.time-v.ultimateCast.start<ultimateDuration)return Infinity;
+ switch(id){
+  case 'ember':return p.skillActive>0?emberRadius(p)+64:0;
+  case 'frost':
+   if(fxs.some(f=>f.type==='frostShatter'))return Infinity;
+   return Math.max(p.frostEmpowerTimer>0?frostRadius(p)+16:0,p.frostStormTimer>0?120:0);
+  case 'flash':return p.flashFieldTimer>0?64:0;
+  case 'nature':return p.natureUltBuffTimer>0?64:0;
+  case 'elemental':return p.elementalEmpowerTimer>0?64:0;
+  case 'remielle':return p.skillActive>0||p.skillShield>0?80:0;
+  case 'nova':return fxs.some(f=>gravityEffects.has(f.type))?Infinity:0;
+  default:return 0;
+ }
+}
+
+const gravityEffects=new Set(['aetherBlackSun','aetherStasis','aetherCollapse','aetherWell','aetherUltWell']);
 
 // Small conductor tips follow current around an open circuit. Fold the
 // charge into the player, then unwind the release from the cast position.

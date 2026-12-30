@@ -1,6 +1,7 @@
-function drawSkillBeam(fx,id,x,y,tx,ty){
+function drawNatureBeam(ctx,fx){
+  const {x,y,tx,ty}=fx;
   const fade=Math.max(0,fx.life/fx.max);
-  if(!combatVisuals.beam(ctx,id,x,y,tx,ty,fade,fx.type!=='natureVine')){
+  if(!combatVisuals.beam(ctx,'nature',x,y,tx,ty,fade,fx.type!=='natureVine')){
     ctx.save();
     ctx.strokeStyle=fx.color;
     ctx.globalAlpha=fade;
@@ -11,16 +12,28 @@ function drawSkillBeam(fx,id,x,y,tx,ty){
     ctx.stroke();
     ctx.restore();
   }
-  combatVisuals.streak(ctx,id,x,y,tx,ty,fade);
+  combatVisuals.streak(ctx,'nature',x,y,tx,ty,fade);
 }
 
-function drawCombatEffects(){
-  drawParticleBatches(ctx,particles,W,H);
+function drawSkillEffects(ctx){
   for(const fx of skillFx){
-    // Keep the player visible when firing from the far side of the core.
-    if(fx.type==='aetherTwinBeam'){drawPortalBeam(ctx,abilitySprites.get('nova')?.rifts,fx,combatVisuals.reduced);continue;}
     if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches);continue;}
-    if(fx.type==='natureHeal'||fx.type==='aetherShockwave'){
+    if(fx.type==='lightLance'){drawPrismFlight(ctx,fx,combatVisuals);continue;}
+    if(fx.type==='natureRay'||fx.type==='natureVine'){
+      drawNatureBeam(ctx,fx);
+    }else if(fx.type==='vineLeaf'){
+      ctx.save();
+      ctx.globalAlpha=Math.min(1,fx.life/fx.max);
+      ctx.translate(fx.x,fx.y);
+      ctx.rotate(performance.now()*.006);
+      ctx.fillStyle='#70e58a';
+      ctx.shadowColor='#70e58a';
+      ctx.shadowBlur=7;
+      ctx.beginPath();
+      ctx.ellipse(0,0,3,7,.6,0,Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }else if(fx.type==='natureHeal'||fx.type==='aetherShockwave'){
       const u=1-fx.life/fx.max;
       ctx.save();
       ctx.strokeStyle=fx.color;
@@ -239,6 +252,10 @@ function drawCombatEffects(){
     ctx.stroke();
     ctx.restore()
   }
+}
+
+function drawCombatEffects(){
+  drawParticleBatches(ctx,particles,W,H);
   drawDamageLabels(ctx,damageTexts,W,H,c.width/W);
   ctx.globalAlpha=1;
 }

@@ -1,0 +1,137 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
+import {runtimeFile} from './runtimeSource.js';
+import {cores} from '../src/data/cores.js';
+import {createCombatPixels} from '../src/render/effects/combatPixels.js';
+import {abilityExtent} from '../src/render/abilitySprites.js';
+
+function fixture(){
+ const events=[],sheets=[];
+ function context(name){
+  const stack=[];
+  return {
+   name,imageSmoothingEnabled:true,shadowBlur:4,
+   save(){stack.push([this.imageSmoothingEnabled,this.shadowBlur]);},
+   restore(){[this.imageSmoothingEnabled,this.shadowBlur]=stack.pop();},
+   clearRect(...args){events.push(['clear',...args]);},
+   scale(...args){events.push(['scale',...args]);},
+   drawImage(surface,...args){
+    assert.equal(surface,sheets[0]);
+    assert.equal(this.imageSmoothingEnabled,false);
+    assert.equal(this.shadowBlur,0);
+    events.push(['blit',...args]);
+   }
+  };
+ }
+ const target=context('arena'),brush=context('pixels');
+ const layer=createCombatPixels({createElement(){
+  const canvas={getContext:()=>brush};
+  sheets.push(canvas);
+  return canvas;
+ }});
+ return {layer,events,target,brush,sheets};
+}
+
+test('combat passes share one nearest-neighbor surface and skip empty areas',()=>{
+ const {layer,events,target,brush,sheets}=fixture();
+ const paint=g=>{
+  assert.equal(g,brush);
+  assert.equal(g.imageSmoothingEnabled,false);
+  events.push(['paint']);
+ };
+ layer.draw(target,641,361,paint);
+ layer.include(-100,0,5);
+ layer.draw(target,641,361,paint);
+ assert.equal(sheets.length,0);
+ layer.include(0,0,Infinity);
+ layer.draw(target,641,361,paint);
+ assert.deepEqual(events,[
+  ['clear',0,0,321,181],['scale',.5,.5],['paint'],['blit',0,0,321,181,0,0,642,362]
+ ]);
+ assert.equal(target.imageSmoothingEnabled,true);
+ assert.equal(target.shadowBlur,4);
+ events.length=0;
+ layer.include(101.4,75,10);
+ layer.include(122,95,4);
+ layer.draw(target,641,361,paint);
+ layer.draw(target,641,361,paint);
+ assert.deepEqual(events,[
+  ['clear',45,32,18,18],['scale',.5,.5],['paint'],['blit',45,32,18,18,90,64,36,36]
+ ]);
+ layer.include(0,0,Infinity);
+ layer.draw(target,1280,720,paint);
+ assert.equal(sheets.length,1);
+ assert.deepEqual([sheets[0].width,sheets[0].height],[640,360]);
+});
+
+test('a lost combat surface falls back to live painting and resumes on recovery',()=>{
+ const {layer,events,target,brush}=fixture();
+ for(const lost of [true,false]){
+  brush.isContextLost=()=>lost;
+  layer.include(32,32,16);
+  layer.draw(target,640,360,g=>{
+   assert.equal(g,lost?target:brush);
+   g.shadowBlur=19;
+  });
+  assert.equal(target.shadowBlur,4);
+ }
+ assert.equal(events.filter(([event])=>event==='blit').length,1);
+});
+
+test('all eight cores cover the cast origin after the pilot moves and skip expired effects',()=>{
+ const p={x:310,y:410},v={time:2};
+ for(const {id} of cores){
+  assert.equal(abilityExtent(id,p,v,null,[]),0,id);
+  assert.equal(abilityExtent(id,p,v,{timer:1},[]),Infinity,id);
+  for(const name of ['skillCast','ultimateCast']){
+   const cast={...v,[name]:{x:1600,y:12,start:1.8}};
+   assert.equal(abilityExtent(id,p,cast,null,[]),Infinity,id);
+   assert.equal(abilityExtent(id,p,{...cast,time:4},null,[]),0,id);
+  }
+ }
+ const empowered={...p,skillLevel:4,frostSkillRelic:2,frostEmpowerTimer:2,frostStormTimer:6};
+ assert.ok(abilityExtent('frost',empowered,v,null,[])>=148);
+ assert.equal(abilityExtent('frost',p,v,null,[{type:'frostShatter'}]),Infinity);
+ assert.equal(abilityExtent('nova',p,v,null,[{type:'aetherTwinBeam'}]),0);
+ assert.equal(abilityExtent('nova',p,v,null,[{type:'aetherWell'}]),Infinity);
+});
+
+test('player projectiles, signature hits and skill effects share the grid while labels stay native',()=>{
+ const {layer,events,target}=fixture();
+ const layers=[];
+ const record=g=>layers.push(g.name);
+ const env={
+  ctx:target,W:960,H:540,c:{width:1920},combatPixels:layer,player:{},core:{id:'frost'},camera:{},
+  environmentHazards:[],xpDrops:[],lightningArcs:[],lasers:[],dashTrails:[],ultFx:[],
+  bullets:[{x:230,y:180,r:3}],skillMissiles:[],enemyShots:[],particles:[],damageTexts:[],
+  skillFx:[{type:'frostPulse',radius:50,x:320,y:200},{type:'natureVine',x:8,y:3,tx:10,ty:40,life:1,max:2}],
+  signatures:{projectile:()=>false,draw:record,count:0},
+  combatVisuals:{count:0,sparkCount:0,drawHits:record,drawSparks(){},
+   projectile(g){record(g);return true;},
+   beam(g,id,x,y,tx,ty,fade){record(g);assert.deepEqual([id,x,y,tx,ty,fade],['nature',8,3,10,40,.5]);return true;},
+   streak(){}},
+  drawIceBurst:record,drawParticleBatches(){},drawDamageLabels:record
+ };
+ runInNewContext(runtimeFile('render/projectiles')+'\n'+runtimeFile('render/effects'),env);
+ env.drawProjectiles();
+ env.drawCombatEffects();
+ assert.deepEqual(layers,['pixels','pixels','pixels','pixels','pixels','arena']);
+ assert.equal(events.filter(([event])=>event==='blit').length,1);
+});
+
+test('Aether portal beams use their pixel strip without clearing a second canvas',()=>{
+ const {layer,target,sheets}=fixture();
+ const strip={},beams=[];
+ const env={
+  ctx:target,W:1280,H:720,combatPixels:layer,combatVisuals:{reduced:false},
+  core:{id:'nova'},player:{},signatures:{count:0},abilitySprites:new Map([['nova',{rifts:strip}]]),
+  environmentHazards:[],xpDrops:[],lightningArcs:[],lasers:[],dashTrails:[],ultFx:[],
+  bullets:[],skillMissiles:[],enemyShots:[],skillFx:[{type:'aetherTwinBeam'}],
+  drawPortalBeam:(...args)=>beams.push(args)
+ };
+ runInNewContext(runtimeFile('render/projectiles'),env);
+ env.drawProjectiles();
+ assert.equal(sheets.length,0);
+ assert.deepEqual(beams,[[target,strip,env.skillFx[0],false]]);
+});

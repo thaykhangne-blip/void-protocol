@@ -117,25 +117,6 @@ function drawForeground(visualRadius){
     ctx.textAlign='center';
     ctx.fillText(blackHole?.isObjectiveClear?(clearFxType==='defense'?'DEFENSE COMPLETE · ROUTE STABILIZING':clearFxType==='cargo'?'CARGO DELIVERED · ROUTE STABILIZING':clearFxType==='survival'?'SURVIVAL COMPLETE · ROUTE STABILIZING':(clearFxType==='horde'||clearFxType==='ambush')?'HOSTILES ELIMINATED · ROUTE STABILIZING':'OBJECTIVE COMPLETE · ROUTE STABILIZING'):'SINGULARITY DESTROYED · STABILIZING WORMHOLES…',W/2,H-20)
   }else if(state==='portal'){/* Portal guidance is already shown in the notification box. */}
-  // Nature vine attack visuals and binding coils.
-  for(const fx of skillFx){
-    if(fx.type==='lightLance'){drawPrismFlight(ctx,fx,combatVisuals);continue;}
-    if(fx.type==='natureRay'||fx.type==='natureVine'){
-      drawSkillBeam(fx,'nature',fx.x,fx.y,fx.tx,fx.ty);
-    }else if(fx.type==='vineLeaf'){
-      ctx.save();
-      ctx.globalAlpha=Math.min(1,fx.life/fx.max);
-      ctx.translate(fx.x,fx.y);
-      ctx.rotate(performance.now()*.006);
-      ctx.fillStyle='#70e58a';
-      ctx.shadowColor='#70e58a';
-      ctx.shadowBlur=7;
-      ctx.beginPath();
-      ctx.ellipse(0,0,3,7,.6,0,Math.PI*2);
-      ctx.fill();
-      ctx.restore();
-    }
-  }
   // Side Cannons are represented visually as small companion stars matching the selected core.
   if(player&&core&&(player.sideCannons||0)>0&&['playing','paused','portal','collapse','levelup','upgrade'].includes(state)){
     ctx.save();

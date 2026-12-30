@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.3 — 2026-12-30 — Pixel-art combat effects
+
+- All eight cores now use a shared pixel grid for attacks, signature hits, dashes, shields and skill effects. Frost’s stars and snowflake branches have brighter pixel highlights.
+- Enemy shots, warning markers, damage numbers and HUD text keep their original resolution.
+
 ## v0.7.3 — 2026-12-30 — Frost Core
 
 - Frost now carries a silver-blue crown and a sapphire star. Four evolutions add hanging crystals, sweeping ribbons, crown spires and a halo.
