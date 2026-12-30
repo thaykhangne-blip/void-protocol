@@ -104,10 +104,10 @@ function lensedLight(x,y,cx,cy,radius,edge){
  return rim+flare+glint+haze+spark;
 }
 
-export function paintAetherStrip(g,frames,evolved){
+export function paintAetherStrip(g,frames){
  const sheet=g.createImageData(size*frames,size);
- const radius=aetherRadius+(evolved?2:0),unit=critical/radius;
- const inclination=evolved ? .15 : .143,outer=55*unit-1;
+ const radius=aetherRadius,unit=critical/radius;
+ const inclination=.143,outer=55*unit-1;
  const phases=Array.from({length:frames},(_,i)=>{
   const t=2*pi*i/frames;
   return [Math.cos(t),Math.sin(t),Math.cos(3*t),Math.sin(3*t)];

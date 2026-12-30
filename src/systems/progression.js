@@ -80,7 +80,7 @@ function applyCoreEvolution(lv){
  desc += ' ' + growthDesc;
  const evo={level:lv,name,desc,core:id,color:core?.color||'#fff',growth:growthDesc};
  player.evolutions.push(evo);player.evoTier=player.evolutions.length;
- // Level evolutions do not scale orb size; only HP, attack damage, and DEF increase as stats.
+ // Evolution artwork can grow without changing the pilot’s collision radius.
  build.push('LV '+lv+' · '+name);
  burst(player.x,player.y,evo.color,22);
  return evo;

@@ -1,9 +1,8 @@
 import {drawAuralisCrest} from './auralisCore.js?v=5';
-import {aetherTilt} from './aetherArt.js?v=8';
 import {drawEmberCrest} from './emberCrest.js';
 import {drawNatureCrest} from './natureArt.js?v=2';
 import {facet} from './gemArt.js';
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=28';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=29';
 
 const {sin,cos,PI}=Math;
 const tau=PI*2;
@@ -164,82 +163,15 @@ function crimsonCrest(g,tier,t){
  if(tier>=2)shard(g,0,30,23+tier*2,7,PI/2,wine,scarlet,ridge);
 }
 
-// Extend the near and far limbs as one flattened orbit. The outer
-// folds follow the same inclination and two hot spots as the strip.
-function aetherCrest(g,tier,t){
- g.rotate(aetherTilt);
- const reach=[0,55,61,61,66][tier];
- g.lineCap='round';
- for(const side of [-1,1]){
-  const bright=side<0;
-  g.save();g.scale(side,1);
-  if(tier>=2){
-   const height=tier>=3?27:25;
-   for(let i=0;i<4;i++){
-    const h=height-i*1.35;
-    g.beginPath();g.moveTo(0,-h);
-    g.bezierCurveTo(21,-h,17,-11,38,-7+i*.73);
-    g.moveTo(0,h);
-    g.bezierCurveTo(h*.48,h,h*.79,h*.73,h*.94,h*.34);
-    g.strokeStyle=bright?'#eede8aaf':'#d7c7848c';
-    g.lineWidth=i===1?1.3:.7;g.stroke();
-   }
-  }
-  // The cold outer lanes turn back on themselves, thinning at the tips.
-  for(let i=0;i<9;i++){
-   const end=reach-i*2.55,h=end*.147;
-   g.beginPath();g.moveTo(15,h-1);
-   g.bezierCurveTo(end*.68,h,end,h*.49,end,0);
-   g.bezierCurveTo(end,-h*.48,end*.68,-h+1,21,-h);
-   g.strokeStyle=bright?'#e4d78e40':'#b0a36235';
-   g.lineWidth=2;g.stroke();
-   g.strokeStyle=bright?'#fff5b643':'#ecda8033';
-   g.lineWidth=.64;g.stroke();
-  }
-  // Short filaments sweep around the same ellipse, reversing along
-  // its return leg. No radius, transparency or brightness oscillation.
-  for(let i=0;i<9;i++){
-   const a=t*side*1.21+i*tau/9;
-   const r=reach-2-i%4*2.4;
-   const x=20+(r-20)*(.5+.5*cos(a)),y=sin(a)*r*.11;
-   g.beginPath();g.moveTo(x-5*sin(a),y+cos(a)*1.7);g.lineTo(x,y);
-   g.strokeStyle=bright?'#fff5bda6':'#eee09a7a';g.lineWidth=.72;g.stroke();
-  }
-  g.restore();
- }
- if(tier<3)return;
- // A collimated jet grows at the third and fourth milestones. Only
- // ejecta move through the jet. Its length and direction stay fixed.
- const length=tier===4?65:46,width=tier===4?6:3;
- for(const side of [-1,1]){
-  g.save();g.scale(1,side);
-  for(let i=0;i<3;i++){
-   const w=width*(1-i*.36),tip=length-i*3;
-   g.beginPath();g.moveTo(-w,20);g.lineTo(w,20);
-   g.quadraticCurveTo(w*.27,35,0,tip);
-   g.quadraticCurveTo(-w*.27,35,-w,20);
-   g.fillStyle=i===0?'#c4b35d72':i===1?'#f2e79bd4':'#fffde2';g.fill();
-  }
-  if(tier===4){
-   for(const dir of [-1,1]){
-    g.beginPath();g.moveTo(dir*4,27);
-    g.bezierCurveTo(dir*2,36,dir*.9,40,dir*1.6,57);
-    g.strokeStyle='#f1e4887a';g.lineWidth=.9;g.stroke();
-   }
-  }
-  for(let i=0;i<11;i++){
-   const u=(t*.86+i*.618)%1;
-   const y=26+(length-29)*u,x=sin(7*i+u*3)*width*(.85-u*.65);
-   g.fillStyle=i%3?'#efdf8bad':'#fffde2';
-   g.fillRect(x,y,1,1+u*2);
-  }
-  g.restore();
- }
+// Aether keeps its original silhouette at every milestone. Scale
+// only its artwork, including the disk and the animated foreground.
+export function aetherScale(tier=0){
+ return 1+Math.min(4,Math.max(0,tier))*.1;
 }
 
 const crests={
  ember:drawEmberCrest,frost:frostCrest,flash:flashCrest,nature:drawNatureCrest,
- elemental:prismCrest,vengeance:crimsonCrest,remielle:drawAuralisCrest,nova:aetherCrest
+ elemental:prismCrest,vengeance:crimsonCrest,remielle:drawAuralisCrest
 };
 
 // Draw the same live geometry in combat, story portraits and the loadout.
@@ -258,14 +190,24 @@ const portraitScale={
  ember:[1,.94,.73,.73,.65],frost:[1,.82,.79,.77,.73],
  flash:[1,.76,.76,.76,.76],nature:[1,.76,.76,.75,.74],
  elemental:[1,.81,.78,.76,.73],vengeance:[1,.86,.84,.79,.66],
- remielle:[1,.87,.81,.79,.72],nova:[1,.90,.81,.81,.74]
+ remielle:[1,.87,.81,.79,.72]
 };
 
 export function paintEvolution(canvas,media,id,tier,time,reduced){
  const art=(tier>=3&&media.evolved?.get(id))||media.art?.get(id);
  if(!art)return;
  const g=canvas.getContext('2d'),half=canvas.width*.5;
- const r=half*(portraitScale[id]?.[tier]??1);
+ let r=half*(portraitScale[id]?.[tier]??1);
+ if(id==='nova'){
+  const scale=aetherScale(tier);
+  if(canvas===art.portrait){
+   // Scale the whole loadout portrait to preserve its native pixel grid.
+   if(canvas.style.scale!==String(scale))canvas.style.scale=String(scale);
+  }else{
+   // Story portraits, evolution cards and Codex tiles have fixed bounds.
+   r=half*scale/aetherScale(4);
+  }
+ }
  g.clearRect(0,0,canvas.width,canvas.height);
  g.save();
  g.translate(half,half);

@@ -800,9 +800,9 @@ if(portals.length&&['portal','portalTransition','paused'].includes(state)){
 }
 const tier=evolutionTier(core?.id,player);
 const orbSize=(core?.id==='ember'||core?.id==='remielle'?10:core?.id==='frost'||core?.id==='nova'?6:7)+tier*1.25;
-// Enlarge the gem and its fire rings while Solar Flare gathers. This
-// changes only the artwork and bar clearance, never the collision radius.
-let bodyRadius=orbSize+(core?.id==='nova'?14:8);
+// Aether's milestones and Ember's Solar Flare change the artwork
+// and bar clearance without changing the collision radius.
+let bodyRadius=core?.id==='nova'?20*aetherScale(tier):orbSize+8;
 if(core?.id==='ember'&&!combatVisuals.reduced){
  if(ultimateCinematic){
   const charge=1-ultimateCinematic.timer/ultimateCinematic.duration;
@@ -817,7 +817,7 @@ const sun=aether&&skillFx.find(f=>f.type==='aetherBlackSun'&&f.life>0);
 const stasis=aether&&skillFx.some(f=>f.life>0&&f.type==='aetherStasis'&&f.phase==='stasis');
 const enlarged=aether&&(ultimateCinematic||sun||stasis);
 const visualRadius=sun?drawSunFace(ctx,abilitySprites.get('nova'),sun,combatVisuals)+22:
- aether&&ultimateCinematic?70:stasis?32:bodyRadius*CORE_ART_SCALE*(tier?1.3:1);
+ aether&&ultimateCinematic?70:stasis?32:bodyRadius*CORE_ART_SCALE*(tier&&core?.id!=='nova'?1.3:1);
 const playerArt=(tier>=3&&coreMedia.evolved?.get(core?.id))||coreMedia.art?.get(core?.id);
 const playerSprite=combatStrip(playerArt,bodyRadius*2*CORE_ART_SCALE*c.width/W);
 if(!playerSprite&&player&&core?.id==='elemental'&&state==='playing'){const t=performance.now()*.001;ctx.save();ctx.translate(player.x,player.y);ctx.scale(CORE_ART_SCALE,CORE_ART_SCALE);ctx.globalAlpha=.8;const prismColors=['#ff754f','#69eaff','#ffe66d','#70ed8b'];for(let i=0;i<4;i++){const a=t*.65+i*Math.PI/2,r=player.r+7;ctx.save();ctx.rotate(a);ctx.translate(r,0);ctx.rotate(Math.PI/4);ctx.fillStyle=prismColors[i];ctx.fillRect(-2,-2,4,4);ctx.restore();}ctx.strokeStyle='#ffb9ed';ctx.globalAlpha=.45;ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,player.r+4,0,Math.PI*2);ctx.stroke();ctx.restore();}if(player&&core){
