@@ -19,12 +19,12 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=7';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=7';
-import {createIconSet} from './ui/icons.js?v=36';
+import {createIconSet} from './ui/icons.js?v=37';
 import { createGameAudio } from './audio/audio.js?v=4';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=40';
-import { evolutionTier, aetherScale, drawCrest, paintEvolution } from './render/evolutionArt.js?v=30';
+import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=41';
+import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=31';
 import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=26';
 import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=14';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
@@ -33,11 +33,11 @@ import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/ti
 import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=2';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=37';
-import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=35';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=38';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=36';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=3';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=31';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=32';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=5';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=6';
 import { cores, elements } from './data/cores.js?v=5';
@@ -142,9 +142,18 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.2";
+const GAME_VERSION="0.8.3";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.3",
+    "date": "2026-12-30",
+    "title": "Ember's evolving flame",
+    "changes": [
+      "Ember sheds its pointed wings, tail and metal crown. The dark glass opens around a brighter flame, with both fire rings still swirling around it.",
+      "Watch a single plume rise at level 5 and split into two at level 10. At level 15 the fire curls into a spiral. At level 20 it spreads into a white-gold crown of flame."
+    ]
+  },
   {
     "version": "0.8.2",
     "date": "2026-12-30",
@@ -231,15 +240,6 @@ const PATCH_NOTES = [
       "All eight cores have distinct WASD acceleration, cornering and stopping distances. Dashes still respond immediately.",
       "The Void Shop opens on Mystery Deliveries. Browse legendary gear and companions, check the next pull's odds and skip the reveal at any time. Permanent Upgrades has its own tab.",
       "Campaign milestone boxes open on the map and fly to your core. A short notice shows the reward or duplicate conversion. Companion access unlocks without a popup at World 1, Room 10."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-30",
-    "title": "Aether effects and perk icons",
-    "changes": [
-      "Aether reuses portal details and Rend labels during combat. Black Sun draws its spiral with fewer particles and a single set of jets.",
-      "Auralis and Aether evolution perks now use dedicated icons from the same artwork sheet as the other cores."
     ]
   }
 ];
@@ -6020,7 +6020,7 @@ function renderStation(){
   },
   drawIcon,dockStatus);
   const tier=evolutionTier(core.id,player);
-  const art=(tier>=3&&coreMedia.evolved?.get(core.id))||coreMedia.art?.get(core.id);
+  const art=coreArtForTier(coreMedia,core.id,tier);
   const baseRadius=Math.min(25,Math.min(W,H)*.036);
   const radius=core.id==='nova'?baseRadius*aetherScale(tier):baseRadius+tier;
   const sprite=combatStrip(art,radius*2*c.width/W);
@@ -12194,7 +12194,7 @@ function drawPilot(){
   const enlarged=aether&&(ultimateCinematic||sun||stasis);
   const visualRadius=sun?drawSunFace(ctx,abilitySprites.get('nova'),sun,combatVisuals)+22:
   aether&&ultimateCinematic?70:stasis?32:bodyRadius*CORE_ART_SCALE*(tier&&core?.id!=='nova'?1.3:1);
-  const playerArt=(tier>=3&&coreMedia.evolved?.get(core?.id))||coreMedia.art?.get(core?.id);
+  const playerArt=coreArtForTier(coreMedia,core?.id,tier);
   const playerSprite=combatStrip(playerArt,bodyRadius*2*CORE_ART_SCALE*c.width/W);
   if(!playerSprite&&player&&core?.id==='elemental'&&state==='playing'){
     const t=performance.now()*.001;
