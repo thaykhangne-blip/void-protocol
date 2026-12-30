@@ -1,0 +1,108 @@
+// Playing advice and training setups for the Codex. Ability descriptions,
+// evolution paths, perk thresholds and stats come from the regular game data.
+export const coreTactics={
+  ember:{
+    style:'Skirt the edge of a pack to keep several targets burning.',
+    basic:'Fire shots',passive:'Burning targets',
+    normal:'Set a target alight, then switch targets while the burn keeps ticking.',
+    trigger:'Watch the bonus appear on the first burn. This level 1 drill forces critical hits to show the payoff.',
+    skill:'Move the edge of the ring across a group. After level 5, each pulse adds twice the Heat of a shot.',
+    ultimate:'Once Cinderheart is active, build Heat with E before Q ignites it. At level 20, keep moving through fresh groups after the flash.',
+    dash:'Land close enough to ignite several ships. Dash back into a burning group to trigger the enhanced explosions.',
+    paths:['Choose this for crowded rooms where kills can start a chain.','Choose this to focus several eruptions on one durable enemy.'],
+    eRank:'Each rank adds 1.25s of ring time and raises pulse and burn damage.',
+    qRank:'The opening hit and burn grow stronger. Each rank adds 0.35s to the burn.',
+    growth:'+1 ATK · +8 Max HP · +2 DEF'
+  },
+  frost:{
+    style:'Freeze a group, then spend the critical damage bonus on its toughest member.',
+    basic:'Ice arrows',passive:'Frozen targets',
+    normal:'Keep hitting the same ship. The fifth Chill stack freezes it, giving you a moment to reposition.',
+    trigger:'The bonus counts frozen enemies across the field. This drill uses E to build Chill quickly and land guaranteed critical hits.',
+    skill:'Stay close enough for the frost field to reach the target. A shattered arrow can hit the surrounding ships.',
+    ultimate:'At level 5 you can tap Q again. The clip shows an early shatter while enemies are marked. Wait for more pulses when the group is safe to contain.',
+    dash:'Pass over chilled targets on the second dash to freeze them before they can close in.',
+    paths:['Spread Chill through dense groups to interrupt several enemies at once.','Build Fracture on a single target for faster, heavier shatters.'],
+    eRank:'Each rank adds 10 px to the chilling field radius.',
+    qRank:'Pulses and the finisher hit harder. Each rank extends the final freeze by 0.25s.',
+    growth:'+0.8 ATK · +10 Max HP · +2 DEF'
+  },
+  flash:{
+    style:'Use mobility to line up chain hits, then call down lightning while enemies are vulnerable.',
+    basic:'Chain lightning',passive:'Chain vulnerability',
+    normal:'Aim at the edge of a cluster so the bolt has two nearby targets to jump to.',
+    trigger:'Watch the chain mark secondary targets. Cast Q during the next six seconds to amplify its strikes.',
+    skill:'Use E just before a group reaches you. The brief protection on hit lets you cross their firing line.',
+    ultimate:'Chain through a pack before casting. At level 20, save dash charges for extra strikes while the field is active.',
+    dash:'Land beside the first ship in a chain. The enhanced arc briefly stuns its targets, buying time to turn.',
+    paths:['Keep moving to discharge more often and earn back dashes.','Build a network of conductors to control groups.'],
+    eRank:'Each rank adds 0.45s of stun and raises the damage of Static Shock.',
+    qRank:'Strikes hit harder throughout the ten-second field.',
+    growth:'+0.9 ATK · +7 Max HP'
+  },
+  nature:{
+    style:'Bind targets for your drones and keep the support drone alive to sustain the formation.',
+    basic:'Binding vines',passive:'Living drones',
+    normal:'Pin a fast ship, then move out of its line of fire. Bound targets can still shoot.',
+    trigger:'The first drone adds 4% damage and the second raises it to 8%. Replace lost drones to recover the bonus.',
+    skill:'Spend both starting charges for a healer and an attacker. At full capacity, another deployment boosts drone damage and healing by 25% for 12s.',
+    ultimate:'Bind enemies and deploy both drones first. Bound targets take 65% more opening damage and the squad keeps fighting during the buff.',
+    dash:'Dash beside close targets to pin them for the drones. The enhanced bind also repairs the squad.',
+    paths:['Protect the healer and intercept incoming fire in tight spaces.','Root priority targets to concentrate fire from a wide formation.'],
+    eRank:'Drone deployment uses charges. Seedling Reserve speeds up their recovery. Ranks in Core Skill Mastery leave the charge timer unchanged.',
+    qRank:'Ranks strengthen the opening hit. The twelve-second team buff keeps its base duration.',
+    growth:'Drone capacity grows at levels 5 and 10.'
+  },
+  elemental:{
+    style:'Keep striking one target to combine different marks, then spread reactions to the pack.',
+    basic:'Elemental cubes',passive:'Elemental marks',
+    normal:'The cube color signals its element. Keep firing before existing marks expire to collect different colors.',
+    trigger:'Only different elements add critical damage. A repeat refreshes that mark. Watch the bonus change as new colors appear.',
+    skill:'Use E against a group. Each empowered cube can create a different opening, from an instant freeze to a longer chain.',
+    ultimate:'This clip shows Ultimate Mastery 3 with four allies. Recast to refresh the group as the first twelve seconds expire.',
+    dash:'Use the enhanced dash to supply two different marks before your next cube lands.',
+    paths:['Trigger reactions often and spread them through the pack.','Favor stronger individual hits and a second hit on the original target.'],
+    eRank:'Ranks reduce downtime between empowered volleys and increase the speed of homing seeds.',
+    qRank:'Ranks 1–3 each add a distinct mini-core. All five improve the burst. Rank 5 also adds 50% mini-core damage.',
+    growth:'+5.5% ATK · +8 Max HP'
+  },
+  vengeance:{
+    style:'Trade hull for a shield, then use the missing HP to fight through a dangerous wave.',
+    basic:'Crimson blades',passive:'Defiance',
+    normal:'Line enemies up to pierce several with one blade. The homing follow-up helps keep Bleed on moving targets.',
+    trigger:'The drill repeats the same incoming hit. As hull drops, Defiance takes a larger share of each hit. Leave enough HP to survive a gap in shielding.',
+    skill:'Spend HP while you have room to retreat. The shield is based on Max HP, so it stays useful even when the cost falls.',
+    ultimate:'The clip starts at half HP. Cast before the E shield expires to bridge the gap. Watch the shield rise each second until it reaches its cap.',
+    dash:'Cut through a group twice. The first dash applies Bleed and the enhanced one turns nearby bleeding targets into shield.',
+    paths:['Stay below half HP and bank Debt for stronger blades.','Use E and repeated Bleed ticks to keep the shield up.'],
+    eRank:'Surge keeps its 16s base cooldown and 30% HP cost across mastery ranks. Bloodguard adds shield from the HP you spend.',
+    qRank:'Rampage shielding scales with missing HP and Last Rites. Sanguine Reservoir improves regeneration. Ultimate Mastery does not raise this shield.',
+    growth:'+1 ATK · +7 Max HP'
+  },
+  remielle:{
+    style:'Finish weaker ships to make crystals, then spend stored Void Bursts on the next wave.',
+    basic:'Lumine feathers',passive:'Light Crystals',
+    normal:'Focus on one ship until four stacks trigger Lumox. Watch the stored Void Burst counter increase.',
+    trigger:'Watch the first defeated ship leave a crystal. It waits three seconds before pursuing the next target. Cast Q during that window for the bonus.',
+    skill:'Use the shield and speed to slip past a group while repeated light strikes keep landing.',
+    ultimate:'This cast spends three stored Bursts. Keep firing at affected enemies so Lumox benefits from the eight-second window.',
+    dash:'Aim for partially marked ships. The enhanced dash adds two stacks and can finish a Lumox trigger.',
+    paths:['Stay in Prism Flight longer and add more seeking feathers.','Build a larger Finale hit with stored Bursts and nearby crystals.'],
+    eRank:'Each rank adds 1.1s of flight and makes repeated light strikes faster and stronger.',
+    qRank:'Both the initial hit and the damage over time from stored Bursts increase.',
+    growth:'+0.8 ATK · +7 Max HP'
+  },
+  nova:{
+    style:'Stack Rend on priority targets, then pull nearby ships together for a heavier collapse.',
+    basic:'Twin beams',passive:'Aether Rend',
+    normal:'Position several enemies in line. The beams aim independently and can pierce the entire row.',
+    trigger:'Watch Rend climb on the first target. Ten stacks halve its attack and increase incoming damage by 50%.',
+    skill:'Hold a pack in the field or tap E again to launch early, as shown here. Aim the moving well by positioning near the group you want it to reach.',
+    ultimate:'Pull in several different enemies. The second Q in the clip ends the transformation early, trading remaining protection for immediate damage.',
+    dash:'Use the pull to line up targets for a beam. The enhanced slow keeps them grouped longer.',
+    paths:['Feed smaller wells and Instability into a bigger final collapse.','Choose immediate collapse damage and a second nearby implosion.'],
+    eRank:'Each rank adds 10 px to the field radius and strengthens pulses and collapse damage.',
+    qRank:'Ranks increase both the sustained damage and the final explosion.',
+    growth:'+0.8 ATK · +6 Max HP'
+  }
+};
