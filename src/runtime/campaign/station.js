@@ -242,7 +242,7 @@ function renderStation(){
   },
   drawIcon,dockStatus);
   const tier=evolutionTier(core.id,player);
-  const art=(tier>=3&&coreMedia.evolved?.get(core.id))||coreMedia.art?.get(core.id);
+  const art=coreArtForTier(coreMedia,core.id,tier);
   const baseRadius=Math.min(25,Math.min(W,H)*.036);
   const radius=core.id==='nova'?baseRadius*aetherScale(tier):baseRadius+tier;
   const sprite=combatStrip(art,radius*2*c.width/W);

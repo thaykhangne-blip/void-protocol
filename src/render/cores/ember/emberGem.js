@@ -6,10 +6,10 @@ const gold='#ffe289',hot='#fff9cc';
 
 // Two pieces of volcanic glass cradle the flame. Keep a dark band between
 // the gold edges and the fire so the centre survives the 24px mini strip.
-function shell(g,side,t,evolved){
+function shell(g,side,t){
  g.save();
  g.scale(side,1);
- const h=evolved?-38:-31;
+ const h=-31;
  const bronze=ramp(g,5,33,30,-20,'#fff7ad','#f2500c','#841326','#ffaf27',hot);
  const stone=ramp(g,12,24,24,-15,'#330d24','#84142b','#240c22','#550d20');
  facet(g,'#2c0a20',-1,43,-12,20,14,1,24,-17,27,h,36,-7,33,12,22,25);
@@ -18,7 +18,7 @@ function shell(g,side,t,evolved){
  // A swept lip and a row of cut faces lit from below.
  facet(g,'#cc280e',0,30,15,11,23,-7,27,h,24,6,17,19);
  facet(g,'#ff8511',0,29,14,11,22,-6,27,h,23,-3,15,15);
- facet(g,evolved?hot:gold,7,21,17,6,23,-10,18,8);
+ facet(g,gold,7,21,17,6,23,-10,18,8);
  facet(g,'#170d24',3,32,20,16,29,-4,25,14);
  facet(g,'#f44310',9,31,25,14,32,8,20,24);
  facet(g,gold,10,30,25,14,20,24);
@@ -30,11 +30,6 @@ function shell(g,side,t,evolved){
  facet(g,hot,33,-4,35,-7,33,6,31,9);
  facet(g,side>0?'#a82210':'#ff9e14',0,27,14,25,0,42);
  facet(g,side>0?gold:hot,0,32,12,26,0,41);
- if(evolved){
-  facet(g,'#ffd459',0,29,16,19,23,9,20,17);
-  facet(g,hot,0,29,16,19,12,24);
-  facet(g,gold,21,0,15,-12,20,-8,22,-22,24,-14);
- }
  glint(g,31,-5,2+2*cos(2*t+side*1.6),gold);
  g.restore();
 }
@@ -57,7 +52,153 @@ function tongue(g,t,paint){
  g.fill();
 }
 
-function fireheart(g,t,evolved){
+// The glass opens into a shallow cup as the fire grows. Its dark inner
+// edge separates the white-hot root from the rings crossing in front.
+function bowl(g,t,tier){
+ const top=-25+4*tier;
+ for(const side of [-1,1]){
+  g.save();
+  g.scale(side,1);
+  function lip(color,x,y,h,depth){
+   g.fillStyle=color;
+   g.beginPath();
+   g.moveTo(-1,depth);
+   g.bezierCurveTo(16,depth-5,x+5,17,x,top+y);
+   g.bezierCurveTo(x-3,top+y+12,17,h,-1,h);
+   g.fill();
+  }
+  lip('#260a1c',35,0,12,41);
+  lip(ramp(g,26,top,8,37,hot,'#ff9220','#942035','#ffba23'),34,2,13,39);
+  lip('#41112b',31,5,15,33);
+  lip('#ff6412',31,4,14,21);
+  lip(gold,30,7,14,17);
+  glint(g,31,5+3*sin(2*t+side),1.6+1.3*cos(2*t+side),gold);
+  g.restore();
+ }
+}
+
+// Each layer follows the heat upwards with a slight delay. Keep the
+// control points relative to the height, even in the shortest tongue.
+function plume(g,t,w,height,bend,color){
+ const wave=sin(2*t),drift=cos(2*t);
+ const tip=bend+7*wave,h=height+3*cos(3*t);
+ g.fillStyle=color;
+ g.beginPath();
+ g.moveTo(0,0);
+ g.bezierCurveTo(-16*w,-h*.10,-24*w,-h*.25,(-17+3*drift)*w,-h*.47);
+ g.bezierCurveTo((-11+6*wave)*w,-h*.67,(tip+17)*w,-h*.76,tip*w,-h);
+ g.bezierCurveTo((tip+26)*w,-h*.85,(5+6*drift)*w,-h*.6,16*w,-h*.44);
+ g.bezierCurveTo(28*w,-h*.24,13*w,-h*.08,0,0);
+ g.fill();
+}
+
+function stream(g,t,x,width,height,bend,bright){
+ g.save();
+ g.translate(x,18);
+ const w=width/40;
+ plume(g,t,w,height,bend,ramp(g,0,-height,0,0,'#ff7410',bright?'#ff8b0c':'#f42905','#970e17','#fb5409'));
+ g.scale(.86,.94);
+ plume(g,t-.16,w,height,bend,ramp(g,0,-height,0,0,gold,bright?'#ffcb1a':'#ff7906','#ff4b03'));
+ g.scale(.74,.87);
+ plume(g,t-.32,w,height,bend,ramp(g,0,-height,0,0,bright?hot:'#ffef6b',bright?'#fffa98':'#ff9612','#fff090'));
+ g.scale(.69,.78);
+ plume(g,t-.60,w,height,bend,bright?'#fffefa':'#fff9ae');
+ g.restore();
+}
+
+// A wave breaking towards the centre runs up each side. The narrow
+// outer lick pulls away as the tip of the wave curls inward.
+function curl(g,t,side,w,h,bright){
+ const a=4*sin(2*t),b=5*cos(3*t);
+ g.save();
+ g.translate(0,17);
+ g.scale(side,1);
+ function wave(color,lag){
+  g.fillStyle=color;
+  g.beginPath();
+  g.moveTo(0,0);
+  g.bezierCurveTo(27*w,-4*h,39*w,-23*h,(32+a)*w,-37*h);
+  g.bezierCurveTo((29+a)*w,-44*h,(24+a+lag)*w,-50*h,(31+a+lag)*w,(b-57)*h);
+  g.bezierCurveTo((14+a)*w,(b-47)*h,31*w,-34*h,17*w,-24*h);
+  g.bezierCurveTo(22*w,-33*h,15*w,-37*h,10*w,-39*h);
+  g.bezierCurveTo(15*w,-24*h,-6*w,-19*h,0,0);
+  g.fill();
+ }
+ wave(ramp(g,0,-54,0,0,'#ff7e0c','#ff3000','#a30c17'),0);
+ g.scale(.92,.89);
+ wave(bright?'#ffbc0f':'#ff6d02',-1);
+ g.scale(.89,.85);
+ wave(bright?hot:gold,-2);
+ g.restore();
+}
+
+// A crescent of fuel wraps around a bright rolling pocket of gas.
+function furnace(g,t){
+ g.save();
+ g.translate(0,-6);
+ g.rotate(.20*sin(2*t));
+ const layers=['#dc2706','#ff760b','#ffc529',hot];
+ for(let i=0;i<layers.length;i++){
+  const dx=4*cos(t*2+i*.45);
+  g.fillStyle=layers[i];
+  g.beginPath();
+  g.moveTo(-8,26);
+  g.bezierCurveTo(-38,6,-26,-20,dx,-29);
+  g.bezierCurveTo(17+dx,-35,20,-43,10+dx,-52);
+  g.bezierCurveTo(38+dx,-41,17,-21,2,-14);
+  g.bezierCurveTo(-18,-6,-14,10,3,17);
+  g.fill();
+  g.scale(.84,.89);
+ }
+ g.restore();
+}
+
+// Wisps lifted from the outer folds. Each one thins as it peels away.
+function wisp(g,t,side,x,y,length,color){
+ const bend=3*cos(2*t),sway=6*sin(3*t);
+ g.save();
+ g.scale(side,1);
+ g.translate(x,y);
+ g.fillStyle=color;
+ g.beginPath();
+ g.moveTo(0,0);
+ g.bezierCurveTo(23+bend,-length*.43,5+sway,-length*.8,17+sway,-length);
+ g.bezierCurveTo(1+sway,-length*.75,19+bend,-length*.39,0,0);
+ g.fill();
+ g.restore();
+}
+
+function risingFire(g,t,tier){
+ const full=tier===4;
+ halo(g,0,-9,51,full?'#ff920c':'#ff3e03');
+ if(tier===1){
+  stream(g,t,0,48,74,-12,false);
+ }else if(tier===2){
+  stream(g,t,-10,36,69,-16,false);
+  stream(g,t+.72,8,37,74,9,false);
+ }else if(tier===3){
+  stream(g,t,-6,47,64,-10,false);
+ }else{
+  stream(g,t,0,64,74,-12,true);
+ }
+ for(const side of [-1,1]){
+  const u=t+side*.78;
+  const w=.71+tier*.11+.055*cos(2*u);
+  const h=full?1.08+.09*sin(2*u):tier===3?.86:.72;
+  curl(g,u,side,w,h,full);
+  wisp(g,u,side,w*23,5,h*46,'#ff5c0b');
+  wisp(g,u,side,w*18,4,h*33,gold);
+  if(full)wisp(g,u-.5,side,27,-4,39,gold);
+ }
+ if(tier===3)furnace(g,t);
+ const heat=tier===3?46:full?72:52;
+ stream(g,t-.65,0,19+5*tier,heat,full?-9:8,tier!==3);
+ wisp(g,t,1,0,10,heat*.78,'#fff4a4');
+ wisp(g,t+.3,-1,3,8,heat*.63,'#fff');
+ bowl(g,t,tier);
+}
+
+function fireheart(g,t){
  const wave=sin(2*t),rise=cos(3*t);
  const fire=ramp(g,0,-45,0,18,'#ff7110','#ff2806','#df1706','#ff5513');
  const amber=ramp(g,0,-40,0,14,'#ffcc32','#ff7807','#ffb919','#fff688');
@@ -85,14 +226,10 @@ function fireheart(g,t,evolved){
  facet(g,'#fff',0,13,-5,4,x,-8+rise*2,5,2);
  facet(g,hot,-15,-17+rise*4,-10,-5,-10,3,-15,-6);
  facet(g,gold,-19,-6,-14,3,0,18,-12,10);
- if(evolved){
-  halo(g,0,-4,27,'#fff36b');
-  facet(g,hot,-20,-5,-4,-9,0,-31,4,-9,20,-5,4,-2,0,13,-4,-2);
-  facet(g,'#ff7810',0,-18,6,-5,0,5,-6,-5);
-  facet(g,'#ffb400',0,-18,0,5,-6,-5);
-  facet(g,'#fffcee',0,-12,3,-5,0,0,-3,-5);
- }
- for(const side of [-1,1])shell(g,side,t,evolved);
+ for(const side of [-1,1])shell(g,side,t);
+}
+
+function cinders(g,t){
  for(let i=0;i<7;i++){
   const u=(t/tau+i*.43)%1;
   const dx=round((i%2?-1:1)*(10+i*2-6*u)+4*sin(i+t*3));
@@ -166,13 +303,15 @@ function orbit(g,t,second,front,evolved){
  g.restore();
 }
 
-export function drawEmberGem(g,t,evolved){
+export function drawEmberGem(g,t,evolved,tier=evolved?3:0){
  g.save();
  g.translate(64,64);
  halo(g,0,0,62,'#e52e0b');
  orbit(g,t,true,false,evolved);
  orbit(g,t,false,false,evolved);
- fireheart(g,t,evolved);
+ if(tier)risingFire(g,t,tier);
+ else fireheart(g,t);
+ cinders(g,t);
  orbit(g,t,true,true,evolved);
  orbit(g,t,false,true,evolved);
  for(let i=0;i<(evolved?18:10);i++){

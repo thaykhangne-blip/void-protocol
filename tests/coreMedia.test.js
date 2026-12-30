@@ -7,7 +7,7 @@ import { PERKCODEXDATA } from '../src/data/perks.js';
 import { createIconSet } from '../src/ui/icons.js';
 import { cores } from '../src/data/cores.js';
 import { drawEmberGem } from '../src/render/cores/ember/emberGem.js';
-import { paintEvolution } from '../src/render/evolutionArt.js';
+import { coreArtForTier, paintEvolution } from '../src/render/evolutionArt.js';
 import {makeEventideShards} from '../src/render/cores/aether/eventideArt.js';
 import {spriteLost} from '../src/render/spriteCache.js';
 import { buildCore,combatStrip,coreSpriteFrame } from '../src/render/pixelSprites.js';
@@ -411,7 +411,7 @@ test('Echo shares Auralis pink in its card and orbit without recoloring other ic
 test('both Ember rings pass behind and in front of the flame on every frame',t=>{
  setup(t);
  const g=document.createElement('canvas').getContext('2d');
- for(const evolved of [false,true])for(let i=0;i<32;i++){
+ for(let tier=0;tier<=4;tier++)for(let i=0;i<32;i++){
   const halves=new Set();
   let tilt,body=false;
   g.rotate=angle=>{tilt=angle;};
@@ -421,9 +421,39 @@ test('both Ember rings pass behind and in front of the flame on every frame',t=>
    assert.equal(start,body?0:Math.PI);
    halves.add((body?'front':'back')+(tilt>0?'Right':'Left'));
   };
-  drawEmberGem(g,i*Math.PI/16,evolved);
+  drawEmberGem(g,i*Math.PI/16,tier>=3,tier);
   assert.deepEqual(halves,new Set(['backLeft','backRight','frontLeft','frontRight']));
  }
+});
+
+test('Ember shares each flame between combat and portraits while bounding the preview cache',t=>{
+ const {draws}=setup(t);
+ const cache=new Map();
+ const base=buildCore(null,0,false,cache),advanced=buildCore(null,0,true,cache);
+ const media={art:new Map([['ember',base]]),evolved:new Map([['ember',advanced]])};
+ const bodies=new Set();
+ assert.equal(cache.size,0);
+ for(let tier=0;tier<=4;tier++){
+  const art=coreArtForTier(media,'ember',tier);
+  const body=combatStrip(art,40);
+  bodies.add(body);
+  assert.equal(draws.bodySources.at(-1),art.preview);
+  assert.equal(combatStrip(art,80),art.preview);
+  assert.equal(body.width,48*32);
+  assert.equal(art.preview.width,128*32);
+  // Keep portrait layout transforms separate from sprite generation.
+  const frames=[];
+  const g={drawImage:(sheet,x)=>frames.push([sheet,x]),save(){},restore(){},
+   clearRect(){},translate(){},scale(){},beginPath(){},arc(){},fill(){}};
+  const canvas={width:128,getContext:()=>g};
+  paintEvolution(canvas,media,'ember',tier,.5,false);
+  paintEvolution(canvas,media,'ember',tier,.5,true);
+  assert.deepEqual(frames,[[art.preview,12*128],[art.preview,0]]);
+  assert.ok(cache.size<=3);
+ }
+ assert.equal(bodies.size,5);
+ assert.deepEqual(draws.upscaled,[]);
+ for(let tier=0;tier<=4;tier++)assert.ok(bodies.has(coreArtForTier(media,'ember',tier).body));
 });
 
 test('Ember keeps its generated art and furnace icon without cast or equipment atlases',async t=>{

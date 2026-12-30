@@ -1,9 +1,9 @@
 import {drawAuralisCrest} from './cores/auralis/auralisCore.js?v=5';
 import {drawFrostCrest} from './cores/frostArt.js?v=2';
-import {drawEmberCrest} from './cores/ember/emberCrest.js?v=2';
+import {drawEmberCrest} from './cores/ember/emberCrest.js?v=3';
 import {drawNatureCrest} from './cores/natureArt.js?v=2';
 import {facet} from './cores/gemArt.js';
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=31';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=32';
 
 const {sin,cos,PI}=Math;
 const tau=PI*2;
@@ -156,14 +156,20 @@ export function drawCrest(g,id,tier,r,t){
 }
 
 const portraitScale={
- ember:[1,.94,.73,.73,.65],frost:[1,.86,.83,.79,.73],
+ ember:[1,.96,.96,.96,.96],frost:[1,.86,.83,.79,.73],
  flash:[1,.76,.76,.76,.76],nature:[1,.76,.76,.75,.74],
  elemental:[1,.81,.78,.76,.73],vengeance:[1,.86,.84,.79,.66],
  remielle:[1,.87,.81,.79,.72]
 };
 
-export function paintEvolution(canvas,media,id,tier,time,reduced){
+// Select the same animated body in combat, at stations and in portraits.
+export function coreArtForTier(media,id,tier){
  const art=(tier>=3&&media.evolved?.get(id))||media.art?.get(id);
+ return art?.forTier?.(tier)??art;
+}
+
+export function paintEvolution(canvas,media,id,tier,time,reduced){
+ const art=coreArtForTier(media,id,tier);
  if(!art)return;
  const g=canvas.getContext('2d'),half=canvas.width*.5;
  let r=half*(portraitScale[id]?.[tier]??1);

@@ -2,7 +2,7 @@ import {paintSprite,spriteLost} from './spriteCache.js';
 import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './cores/auralis/luminousFeather.js?v=4';
 import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './cores/auralis/auralisCore.js?v=5';
 import {drawFrostFrame,drawFrostArrow,drawFrostHit} from './cores/frostArt.js?v=2';
-import {drawEmberGem} from './cores/ember/emberGem.js?v=3';
+import {drawEmberGem} from './cores/ember/emberGem.js?v=4';
 import {drawFlameFrame,drawEmberShot,drawEmberHit} from './cores/ember/emberArt.js?v=2';
 import {drawPrismFrame} from './cores/prism/prismArt.js?v=2';
 import {drawCrimsonFrame} from './cores/crimson/crimsonArt.js?v=5';
@@ -122,14 +122,24 @@ export function buildCore(_image,index,evolved=false,previews=new Map()){
  const painter=[drawEmberGem,drawFrostFrame,drawFlashFrame,drawNatureFrame,drawPrismFrame,drawCrimsonFrame,drawAuralisFrame][index];
  const count=index===4||index===5?coreFrames:smoothFrames;
  const lens=index===7?paintSprite(surface(128*count,128),g=>paintAetherStrip(g,count)):null;
- function preview(){
-  if(lens)return lens;
-  let sheet=previews.get(preview);
-  if(sheet)return sheet;
-  sheet=strip(128,(g,i,t)=>painter(g,t,evolved),count);
-  if(previews.size>=3)previews.delete(previews.keys().next().value);
-  previews.set(preview,sheet);
-  return sheet;
+ // Each flame gets its own loop, created only on first use. All stages
+ // share the same three-strip budget as the rest of the roster.
+ function animation(tier){
+  function preview(){
+   if(lens)return lens;
+   let sheet=previews.get(preview);
+   if(sheet)return sheet;
+   sheet=strip(128,(g,i,t)=>painter(g,t,evolved,tier),count);
+   if(previews.size>=3)previews.delete(previews.keys().next().value);
+   previews.set(preview,sheet);
+   return sheet;
+  }
+  let body,mini;
+  return {
+   get preview(){return preview();},
+   get body(){return body??=minify(preview,48,count);},
+   get mini(){return !evolved&&index<4?(mini??=minify(preview,24,count)):null;}
+  };
  }
  // Paint a single pose for the roster. Building all 16 full animations
  // up front used to keep 28 MiB of high-resolution strips alive.
@@ -142,12 +152,15 @@ export function buildCore(_image,index,evolved=false,previews=new Map()){
   g.scale(.5,.5);
   drawFlameFrame(g,t);
  },coreFrames):null;
- let body,mini;
- return {sprite,portrait,flame,
-  get preview(){return preview();},
-  get body(){return body??=minify(preview,48,count);},
-  get mini(){return !evolved&&index<4?(mini??=minify(preview,24,count)):null;}
- };
+ const art=Object.assign(animation(),{sprite,portrait,flame});
+ if(index===0){
+  const forms=new Map([[evolved?3:0,art]]);
+  art.forTier=tier=>{
+   if(!forms.has(tier))forms.set(tier,animation(tier));
+   return forms.get(tier);
+  };
+ }
+ return art;
 }
 
 // Centers of the bright leading facets in the eight 80px projectile tiles.

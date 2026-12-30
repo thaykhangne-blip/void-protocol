@@ -73,7 +73,7 @@ function drawPilot(){
   const enlarged=aether&&(ultimateCinematic||sun||stasis);
   const visualRadius=sun?drawSunFace(ctx,abilitySprites.get('nova'),sun,combatVisuals)+22:
   aether&&ultimateCinematic?70:stasis?32:bodyRadius*CORE_ART_SCALE*(tier&&core?.id!=='nova'?1.3:1);
-  const playerArt=(tier>=3&&coreMedia.evolved?.get(core?.id))||coreMedia.art?.get(core?.id);
+  const playerArt=coreArtForTier(coreMedia,core?.id,tier);
   const playerSprite=combatStrip(playerArt,bodyRadius*2*CORE_ART_SCALE*c.width/W);
   if(!playerSprite&&player&&core?.id==='elemental'&&state==='playing'){
     const t=performance.now()*.001;
