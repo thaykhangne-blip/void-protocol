@@ -1,3 +1,4 @@
+import {eye,star as garnetStar} from '../cores/crimson/crimsonSigil.js';
 import {aetherTilt} from '../cores/aether/aetherArt.js?v=9';
 import {dawnBurst} from '../cores/auralis/luminousFeather.js?v=4';
 import {shine,filament,plume,crystal,spectrum} from './elementFx.js?v=2';
@@ -67,18 +68,20 @@ export function drawReaction(g,id,r,u,seed){
     crystal(g,d*.73,0,0,d*.52,d*.09,spectrum[i]);
    }
    break;
-  case 'vengeance':
+  case 'vengeance':{
+   // The seal opens at contact, then closes behind the flying shards.
+   const aperture=Math.sin(PI*Math.sqrt(u));
    for(let i=0;i<2;i++){
-    g.rotate(i?PI:open*2.6);
-    g.beginPath();g.moveTo(-d,.26*d);
-    g.quadraticCurveTo(-.1*d,-d*1.67,d,0);
-    g.quadraticCurveTo(-.15*d,-d*1.13,-d,.26*d);
-    g.fillStyle=i?'#ff1855':'#ff7191';g.fill();
-    g.beginPath();g.moveTo(-d,.26*d);g.quadraticCurveTo(-.1*d,-d*1.67,d,0);
-    filament(g,'#ff1040',1,'#fff0ec');
-    shine(g,d,0,3,'#ff92ab');
+    g.save();g.rotate(i*PI);
+    g.beginPath();g.moveTo(-d,.14*d);
+    g.quadraticCurveTo(0,-d*1.38*aperture,d,-.14*d);
+    filament(g,'#ff1040',1.55,'#ffb2c0');
+    garnetStar(g,d,-.14*d,3.8*(1-u));
+    g.restore();
    }
+   eye(g,0,0,d*.71,.16+.84*aperture,true,u*turn);
    break;
+  }
   case 'remielle':
    dawnBurst(g,d,u);
    break;

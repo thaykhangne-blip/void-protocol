@@ -1,3 +1,4 @@
+import {drawDividendIcon,drawDividendPiece,drawReaverShot,drawGarnetHit} from './cores/crimson/crimsonShards.js';
 import {paintSprite,spriteLost} from './spriteCache.js';
 import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './cores/auralis/luminousFeather.js?v=4';
 import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './cores/auralis/auralisCore.js?v=5';
@@ -5,7 +6,7 @@ import {drawFrostFrame,drawFrostArrow,drawFrostHit} from './cores/frostArt.js?v=
 import {drawEmberGem} from './cores/ember/emberGem.js?v=5';
 import {drawFlameFrame,drawEmberShot,drawEmberHit} from './cores/ember/emberArt.js?v=2';
 import {drawPrismFrame} from './cores/prism/prismArt.js?v=2';
-import {drawCrimsonFrame} from './cores/crimson/crimsonArt.js?v=5';
+import {drawCrimsonFrame} from './cores/crimson/crimsonArt.js?v=6';
 import {drawNatureFrame} from './cores/natureArt.js?v=2';
 import {drawFlashFrame} from './cores/flash/flashArt.js?v=3';
 import {paintAetherStrip} from './cores/aether/aetherArt.js?v=9';
@@ -120,9 +121,9 @@ export function combatStrip(art,pixelDiameter){
 // to Black Sun and has a more expensive projection, so keep it resident.
 export function buildCore(_image,index,evolved=false,previews=new Map()){
  const painter=[drawEmberGem,drawFrostFrame,drawFlashFrame,drawNatureFrame,drawPrismFrame,drawCrimsonFrame,drawAuralisFrame][index];
- const count=index===4||index===5?coreFrames:smoothFrames;
+ const count=index===4?coreFrames:smoothFrames;
  const lens=index===7?paintSprite(surface(128*count,128),g=>paintAetherStrip(g,count)):null;
- // Each flame gets its own loop, created only on first use. All stages
+ // Each form gets its own loop, created only on first use. All stages
  // share the same three-strip budget as the rest of the roster.
  function animation(tier){
   function preview(){
@@ -153,7 +154,7 @@ export function buildCore(_image,index,evolved=false,previews=new Map()){
   drawFlameFrame(g,t);
  },coreFrames):null;
  const art=Object.assign(animation(),{sprite,portrait,flame});
- if(index===0){
+ if(index===0||index===5){
   const forms=new Map([[evolved?3:0,art]]);
   art.forTier=tier=>{
    if(!forms.has(tier))forms.set(tier,animation(tier));
@@ -179,6 +180,12 @@ function splitImpact(impact){
 }
 
 export function buildEffects(image,index,signature=false){
+ if(index===5){
+  const shot=minify(()=>strip(80,(g,i,t)=>drawReaverShot(g,t,signature),effectFrames),48,effectFrames);
+  const anchor=heads[index]/80;
+  if(signature)return {shot,anchor,icon:paintSprite(surface(128,128),drawDividendIcon),pieces:strip(80,drawDividendPiece,8)};
+  return {shot,anchor,hit:strip(80,(g,i)=>drawGarnetHit(g,i/(effectFrames-1)),effectFrames)};
+ }
  if(index===6&&signature){
   const shot=minify(()=>strip(80,(g,i,t)=>drawFeatherShot(g,t),effectFrames),48,effectFrames);
   const icon=paintSprite(surface(80,80),drawFeatherIcon);

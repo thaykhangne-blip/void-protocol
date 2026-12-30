@@ -174,7 +174,7 @@ export const coreDetails={
     normal:'Fire piercing crimson crescents that cleave nearby enemies and stack Bleed. Every second hit fires a homing bonus blade.',
     skill:'E · CRIMSON SURGE — Cooldown 16s. Sacrifice 30% of current HP, gain a shield equal to 39% max HP for 12 seconds, and increase auto-attack damage by 25% plus 0.5% per percentage point of missing HP for 12 seconds. The shield expires when the effect ends.',
     ultimate:'Q · SANGUINE RAMPAGE — At 100 energy, gain a shield equal to 65% max HP plus 0.65% per percentage point of missing HP. For 14 seconds, generate another 6.5% max HP as shield every second. All shield from this effect expires after 14 seconds.',
-    visual:'Crimson crescent blades, red energy arcs, a crimson core avatar, and a persistent shield bar.',
+    visual:'A star burns in a ruby eye framed by obsidian wings. Crimson Surge folds the wings into a shield. Sanguine Rampage opens a great eye above the battlefield.',
     exclusive:'Crimson Momentum rewards dashing through bleeding foes. Blood Frenzy and Ruthless Pursuit strengthen Bleed and finishers. Sanguine Reservoir increases Blood Shield gain; Blood Conversion converts healing into Blood Shield; Red Harvest boosts crimson-blade damage and grants Blood Shield from damage dealt; Last Rites improves missing-HP damage reduction and Sanguine Rampage shield capacity.'
   }
 };

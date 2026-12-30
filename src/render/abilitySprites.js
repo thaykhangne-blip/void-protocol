@@ -1,15 +1,15 @@
 import {drawDaybreakCast,drawFinaleWings} from './cores/auralis/auralisWings.js?v=7';
 import {drawDaybreakGuard} from './cores/auralis/daybreakFx.js?v=7';
 import {drawFrostCast} from './cores/frostFx.js?v=2';
-import {drawBloom,drawAccents,frostRadius} from './effects/castArts.js?v=7';
+import {drawBloom,drawAccents,frostRadius} from './effects/castArts.js?v=8';
 import {makeRifts} from './cores/aether/aetherRifts.js';
 import {horizon,chargeSun,releaseSun,gravity} from './cores/aether/gravity.js';
 export {drawSunFace} from './cores/aether/gravity.js';
 import {clamp,ease,stamp,rim,glint,sparks} from './effects/castPrimitives.js';
 import {drawEmberCast} from './cores/ember/emberFx.js';
 import {drawPrismCast} from './cores/prism/prismFx.js?v=14';
-import {drawCrimsonCast} from './cores/crimson/crimsonFx.js?v=3';
-import {coreSlots} from './coreMedia.js?v=42';
+import {drawCrimsonCast} from './cores/crimson/crimsonFx.js?v=4';
+import {coreSlots} from './coreMedia.js?v=43';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.
@@ -298,6 +298,11 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
   g.restore();
   return;
  }
+ if(id==='vengeance'){
+  drawCrimsonCast(g,p,v,cinematic,e,q,scale,s,stamp);
+  g.restore();
+  return;
+ }
  // Black Sun already draws its own polar jets throughout charge and release.
  if(id!=='nature'&&id!=='remielle'&&!(id==='nova'&&(cinematic||q<1)))drawAccents(g,id,p,v,cinematic,e,q,scale,emberRadius(p));
  if(id==='ember'){
@@ -307,11 +312,6 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
  }
  if(id==='elemental'){
   drawPrismCast(g,p,v,cinematic,e,q,scale,s,stamp);
-  g.restore();
-  return;
- }
- if(id==='vengeance'){
-  drawCrimsonCast(g,p,v,cinematic,e,q,scale,s,stamp);
   g.restore();
   return;
  }

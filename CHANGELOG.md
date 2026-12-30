@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.4 — 2026-12-30 — The crimson eye
+
+- Crimson now carries a ruby eye under a crown of black glass. As you evolve, more eyes open along the crown and wings.
+- Piercing blades leave twin red trails. Crimson Surge folds a pair of wings into your shield, and Sanguine Rampage opens a giant eye that closes as the shield forms.
+- Blood Dividend now orbits as a split garnet shard when signature orbits are enabled. Its blades leave a double trail and its mark breaks into eight pieces on impact.
+
 ## v0.8.3 — 2026-12-30 — Ember's evolving flame
 
 - Ember sheds its pointed wings, tail and metal crown. The dark glass opens around a brighter flame, with both fire rings still swirling around it.

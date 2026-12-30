@@ -23,19 +23,8 @@ function drawAscendedField(g,f){
       break;
     }
     case 'bladeSlash':
-      g.globalAlpha=1-t;
-      line(0,0,f.tx-f.x,f.ty-f.y,'#ad123f',5);
-      line(0,0,f.tx-f.x,f.ty-f.y,'#ffdcbe',2);
-      break;
     case 'bloodHost':
-      for(let i=0;i<f.count;i++){
-        g.save();g.rotate(time*2+i*Math.PI*2/f.count);g.translate(64,0);
-        line(0,-11,-3,9,'#9c1035',7);
-        line(0,-12,-3,7,'#ff3552',4);
-        line(0,-12,-1,2,'#ffe0bc',2);
-        line(-7,7,4,7,'#ff938a',3);
-        g.restore();
-      }
+      drawBloodHost(g,f,reducedMotion.matches);
       break;
     case 'thornTurret':
       for(let i=-1;i<=1;i++){
