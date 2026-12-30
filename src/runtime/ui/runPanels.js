@@ -102,15 +102,15 @@ function showFlightManual(returnState='paused'){
   const modal=$('modal');
   modal.className='modal manual-modal';
   const commands=[
-    ['speed','Move','WASD','Drag to steer on touchscreens.'],
+    ['speed','Move','WASD','Drag the left joystick to steer. Push farther to fly faster. Release to stop.'],
     saveData.attackMode==='lmb'
-    ?['attack','Normal attack','LMB','Click to fire. Hold to keep firing toward the cursor.']
+    ?['attack','Normal attack','LMB','Click or touch the arena to aim and fire. Hold for continuous fire.']
     :['attack','Normal attack','Auto','Your core fires at targets in range. Switch to LMB in Settings to aim.'],
     ['rapid','Dash','Space','Surge in your last direction.'],
     ['fire','Core skill','E','Build energy with your skill. The cyan mark left of your HP bar shows when it’s ready.','skill'],
     ['sun','Ultimate','Q','Spend 100 energy when the gold mark lights up on the right.','ultimate'],
     ['shop','Stations','E','Fly near a terminal and press E or tap it to interact. Q / R rotates stock.'],
-    ['void','Portals','WASD','Fly into a gate. Click, tap or drag to steer.'],
+    ['void','Portals','WASD','Steer with the joystick or tap a gate to fly there.'],
     ['attack','Room stats','T','Check damage and healing.'],
     ['settings','Pause','Esc / P','Resume or inspect your build.']
   ];

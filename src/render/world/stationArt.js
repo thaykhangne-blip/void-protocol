@@ -1,5 +1,5 @@
 // The dock footprints are shared by navigation, touch input and artwork.
-import {orbit,portalBloom,caption,routeHit} from './routeArt.js?v=4';
+import {orbit,portalBloom,caption,routeHit} from './routeArt.js?v=5';
 
 const tau=Math.PI*2;
 const symbols={
@@ -289,12 +289,13 @@ function guidance(g,s,w,h,scale,info,near,status){
   text=active.desc||gate.benefit;
  }
  if(feedback)title=feedback.text;
- const max=Math.min(w*.94,1160);
- const y=h*.876;
- caption(g,title,w/2,y,19*scale,gate.color,max);
+ const gutter=info.touch?Math.min(w*.32,h*.31):0;
+ const max=Math.min(w*.94-gutter,1160);
+ const center=(w+gutter)/2,y=h*.876;
+ caption(g,title,center,y,19*scale,gate.color,max);
  g.font=Math.round(16*scale)+'px Signal';
  const lines=splitLine(g,text,max);
- for(const [i,line] of lines.entries())caption(g,line,w/2,y+scale*(23+17*i),16*scale,'#cddff4',max);
+ for(const [i,line] of lines.entries())caption(g,line,center,y+scale*(23+17*i),16*scale,'#cddff4',max);
 }
 
 export function drawStation(g,w,h,s,info,drawIcon,status){

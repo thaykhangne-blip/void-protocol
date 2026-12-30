@@ -1,0 +1,115 @@
+/* The flight pad and the action keys share the scaled arena. Keep the page's
+   default safe viewport and leave a gutter for system gestures. */
+.screen{
+ --pad-size:clamp(96px,min(30cqw,30cqh),132px);
+ --flight-edge:max(12px,env(safe-area-inset-bottom,0px));
+ --flight-left:max(14px,env(safe-area-inset-left,0px));
+ --flight-right:max(12px,env(safe-area-inset-right,0px));
+}
+#flightStick[hidden]{display:none}
+#flightStick{
+ position:absolute;z-index:6;left:var(--flight-left);bottom:var(--flight-edge);
+ width:var(--pad-size);aspect-ratio:1;border-radius:50%;
+ display:grid;place-items:center;isolation:isolate;
+ touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+ -webkit-tap-highlight-color:transparent;
+ color:#88ebff;opacity:.78;
+ background:radial-gradient(circle,#0c2036a8 0 46%,#26507799 47%,#08142da1 51% 63%,#132c45cb 64%);
+ box-shadow:inset 0 0 0 1px #89daff88,inset 0 0 15px #50cfff33,0 2px 7px #01092375;
+}
+#flightStick>*{pointer-events:none}
+#flightStick::before,#flightStick::after,.stick-compass{
+ position:absolute;content:"";inset:0;border-radius:50%;pointer-events:none;
+}
+#flightStick::before{
+ background:repeating-conic-gradient(from -13deg,currentColor 0 26deg,transparent 26deg 90deg);
+ mask:radial-gradient(circle closest-side,transparent 93%,black 94%);
+}
+#flightStick::after{
+ inset:12%;background:repeating-conic-gradient(currentColor 0 2deg,transparent 2deg 15deg);
+ mask:radial-gradient(circle closest-side,transparent 88%,black 89%);opacity:.6;
+}
+.stick-compass{
+ inset:16%;
+ background:currentColor;opacity:.78;
+ clip-path:polygon(50% 50%,43% 10%,50% 0,57% 10%,50% 50%,
+  90% 43%,100% 50%,90% 57%,50% 50%,57% 90%,50% 100%,43% 90%,
+  50% 50%,10% 57%,0 50%,10% 43%);
+ mask:radial-gradient(circle closest-side,transparent 80%,black 81%);
+}
+.stick-thumb{
+ width:calc(100% / 3);aspect-ratio:1;border-radius:50%;z-index:1;
+ background:radial-gradient(circle at 40% 28%,#a7f9ff 0,#3baecc 35%,#165375 66%,#051c3a 70%);
+ box-shadow:inset 0 0 0 2px #b6fcff,0 0 12px #62dfff80,0 3px 6px #040715;
+}
+#flightStick.steering{opacity:1;color:#bafff1}
+#flightStick.steering .stick-thumb{box-shadow:inset 0 0 0 2px white,0 0 16px #5fffea}
+#flightStick.navigating{--pad-size:clamp(76px,min(23cqh,24cqw),110px)}
+.screen #flightStick:not([hidden])~.ability-key{
+ --key-w:clamp(52px,8cqw,66px);--pitch:calc(var(--key-w) + 6px);
+ --inset:var(--flight-right);bottom:var(--flight-edge);height:clamp(56px,11cqh,64px);
+ touch-action:none;-webkit-touch-callout:none;user-select:none;
+}
+.screen #flightStick:not([hidden])~#statusHud{
+ left:auto;right:var(--flight-right);bottom:calc(var(--flight-edge) + 69px);
+ width:162px;transform:none;gap:3px;grid-template-rows:repeat(2,25px);
+}
+.screen #flightStick:not([hidden])~#particlePanel.particle-panel{
+ left:var(--flight-left)!important;bottom:calc(var(--flight-edge) + var(--pad-size) + 12px)!important;
+ width:min(176px,100% - var(--flight-left) - var(--flight-right) - 170px)!important;max-width:none!important;padding:5px 7px!important;
+}
+.screen #flightStick:not([hidden])~#particlePanel .stat{
+ gap:2px!important;flex-wrap:wrap;margin:2px 0!important;
+}
+.screen #flightStick:not([hidden])~#particlePanel .stat,
+.screen #flightStick:not([hidden])~#particlePanel .stat b{font:600 11px/1.2 var(--font-ui)!important}
+.screen #flightStick:not([hidden])~#particlePanel .shard-stat{padding:0;border:0}
+.screen #flightStick:not([hidden])~#particlePanel .bar{height:5px!important;margin:0!important}
+.screen #flightStick:not([hidden])~#combatStatsPanel{max-height:min(72%,100% - 156px)}
+@container arena (min-width:540px){
+ /* On a wide phone the center of the lower rail fits two rows of vitals. */
+ .screen #flightStick:not([hidden])~#particlePanel.particle-panel{
+  --vitals-layout:grid;
+  left:calc(var(--flight-left) + var(--pad-size) + 16px)!important;
+  bottom:var(--flight-edge)!important;
+  width:min(242px,100% - var(--pad-size) - var(--flight-left) - var(--flight-right) - 196px)!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;row-gap:1px;
+ }
+ #flightStick:not([hidden])~#particlePanel .stat{justify-content:center}
+ #flightStick:not([hidden])~#particlePanel .stat>span{display:none}
+ #flightStick:not([hidden])~#particlePanel .shard-stat{grid-area:1/1/3/2}
+ #flightStick:not([hidden])~#particlePanel .stat:has(#hptext){grid-area:1/2}
+ #flightStick:not([hidden])~#particlePanel #healthTrack{grid-area:2/2}
+ #flightStick:not([hidden])~#particlePanel .shield-stat{grid-area:3/2}
+ #flightStick:not([hidden])~#particlePanel #shieldTrack{grid-area:4/2}
+ #flightStick:not([hidden])~#particlePanel .stat:has(#levelText){grid-area:3/1}
+ #flightStick:not([hidden])~#particlePanel .bar:last-child{grid-area:4/1}
+}
+@container arena (max-width:539px) and (min-height:491px){
+ .screen:has(#flightStick:not([hidden])) #fieldMarket:not([hidden]){
+  bottom:calc(var(--flight-edge) + var(--pad-size) + 128px)
+ }
+}
+@container arena (max-height:490px){
+ .screen:has(#flightStick:not([hidden])) #fieldMarket:not([hidden]){
+  inset:auto var(--flight-right) calc(var(--flight-edge) + 75px) calc(var(--flight-left) + var(--pad-size) + 10px);
+  width:auto;transform:none;
+ }
+ .screen:has(#flightStick:not([hidden])) #roomHud{padding:4px 7px;max-width:min(42cqw,300px)}
+ .screen:has(#flightStick:not([hidden])) #roomHud #roomDetails,
+ .screen:has(#flightStick:not([hidden])) #roomHud #roomObjective{font-size:11px!important}
+ .screen:has(#flightStick:not([hidden])) #radar{width:52px}
+ .screen:has(#flightStick:not([hidden])) #encounterHud:has(#fieldMarket:not([hidden]))~#statusHud{
+  bottom:calc(var(--flight-edge) + 134px);right:52px
+ }
+}
+/* A checkpoint adds a Resume row. Allow a vertical swipe to reach all
+   actions even with the browser toolbar open in landscape. */
+@container arena (orientation:landscape) and (max-height:480px){
+ .screen>#overlay:has(.main-menu-modal){overflow-y:auto!important;touch-action:pan-y}
+ #overlay #modal.main-menu-modal{margin-block:auto!important;max-height:none!important;overflow:visible!important}
+}
+@media (pointer:coarse),(any-pointer:coarse){
+ #pauseBtn{width:44px;min-width:44px;min-height:44px;padding:0!important;touch-action:none}
+ #pauseBtn .pause-label{display:none}
+}

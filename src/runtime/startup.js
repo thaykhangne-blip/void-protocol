@@ -1,10 +1,10 @@
 const dismissTooltips=setupTooltipHandlers();
 setupInputHandlers();
 setupCombatHudHandlers();
-hud.ultimateHud.onclick=castUltimate;
-hud.skillHud.onclick=useCoreSkill;
-hud.dashHud.onclick=performDash;
-hud.pauseBtn.onclick=()=>{sfx('ui');pauseGame();};
+bindFlightAction(hud.ultimateHud,castUltimate);
+bindFlightAction(hud.skillHud,useCoreSkill);
+bindFlightAction(hud.dashHud,performDash);
+bindFlightAction(hud.pauseBtn,()=>{sfx('ui');pauseGame();});
 showMainMenu();
 requestAnimationFrame(frame);
 window.__voidLoaderReady?.();

@@ -1,6 +1,7 @@
 // The arena HUD lives outside the reusable modal. Its nodes survive every room.
 const hud = Object.fromEntries([
   'particlePanel',
+  'flightStick',
   'pauseBtn',
   'radar',
   'minimap',
@@ -72,7 +73,7 @@ function toggleCombatStats(){
 }
 
 function setupCombatHudHandlers(){
-  hud.dashHud.querySelector('b').innerHTML=icon('speed','')+'<span>'+(touchPrompts.matches?'DASH':'SPACE')+'</span>';
+  touchPrompts.addEventListener('change',syncTouchHud);
   hud.combatStatsToggle.addEventListener('click', toggleCombatStats);
   setCombatStatsOpen(false);
 }
@@ -274,7 +275,7 @@ function renderRoomHud(){
 }
 
 function renderDrillHud(){
-  const touch=touchPrompts.matches;
+  const touch=touchFlight();
   const complete=drill.done;
   const key=touch?'':drill.key+'  ·  ';
   const step=drill.index+1;
@@ -282,14 +283,25 @@ function renderDrillHud(){
   setHudText(hud.roomTitle,'TRAINING  '+step+' / '+drills.length);
   setHudText(hud.roomDetails,drill.title+progress);
   const hint=drill.id==='attack'&&saveData.attackMode==='lmb'
-  ?'LMB  ·  Click or hold to fire at the drones.'
+  ?(touch?'Tap or hold on the arena to fire at the drones.':'LMB  ·  Click or hold to fire at the drones.')
   :key+(touch?drill.touch:drill.hint);
   setHudText(hud.roomObjective,complete?'COMPLETE':hint);
   hud.roomHud.classList.toggle('task-done',complete);
   renderTaskMeter(drill.index+drill.count/drill.goal,drills.length);
 }
 
-const touchPrompts=matchMedia('(pointer:coarse)');
+const touchPrompts=matchMedia('(pointer:coarse), (any-pointer:coarse)');
+function touchFlight(){
+  return touchPrompts.matches||globalThis.navigator?.maxTouchPoints>0;
+}
+function syncTouchHud(){
+  const touch=touchFlight();
+  hud.dashHud.querySelector('b').innerHTML=icon('speed','')+'<span>'+(touch?'DASH':'SPACE')+'</span>';
+  const visible=touch&&c.tabIndex===0;
+  hud.flightStick.hidden=!visible;
+  hud.flightStick.classList.toggle('navigating',state==='station'||state==='portal');
+  if(!visible&&movement.stickId!=null)movement.releaseStick();
+}
 function focusDrillControls(){
   hud.roomHud.classList.toggle('training',!!drill);
   hud.roomHud.classList.remove('task-done');
@@ -456,12 +468,13 @@ function renderHud(){
     hudState = state;
     if(!playing)movement.clear();
     c.tabIndex = playing || state==='portal' || state==='station' ? 0 : -1;
+    syncTouchHud();
     hud.radar.hidden=!playing;
     hud.bossStatus.hidden=true;
     hud.bossAlert.hidden=true;
     radarTime=-Infinity;
     hud.roomHud.hidden = !playing && (state!=='portal'||!!player?.routeFork);
-    hud.particlePanel.style.display = playing?'block':'none';
+    hud.particlePanel.style.display = playing?'var(--vitals-layout,block)':'none';
     hud.combatStatsToggle.style.display = playing?'flex':'none';
     for(const button of [hud.ultimateHud,hud.skillHud,hud.dashHud]){
       button.style.display = playing?'grid':'none';

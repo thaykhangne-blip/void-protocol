@@ -115,7 +115,7 @@ function visitRouteStop(fork){
 function stationAnnouncement(){
   const {gate,docks,pageCount,bay,canReroll}=station;
   const names=docks.map(d=>d.title+(d.price?' '+d.price+' shards':'')).join(', ');
-  c.setAttribute('aria-label',gate.label+'. Fly with WASD. Press E near a dock to interact. '+
+  c.setAttribute('aria-label',gate.label+'. Fly with WASD or the joystick. Tap a nearby dock or press E to interact. '+
   (canReroll?'Q or R rerolls market stock for free. ':
   pageCount>1?'Q and R rotate stock. Bay '+(bay.page+1)+' of '+pageCount+'. ':'')+
   names+'. Fly through the top portal to enter '+gate.destination+'.');
@@ -236,7 +236,7 @@ function renderStation(){
     time,
     reduced,
     warp,
-    touch:touchPrompts.matches,
+    touch:touchFlight(),
     course:movement.course,
     claimed:player.routeFork.claimed
   },

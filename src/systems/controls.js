@@ -9,9 +9,9 @@ export function movementKey(code){
  return Object.hasOwn(directions,code);
 }
 
-export function createMovement(){
+export function createMovement(parkStick=()=>{}){
  const held=new Set();
- const input={flight:new Flight(),x:0,y:0,headingX:1,headingY:0,course:null,touch:null,fire:null,cursor:null};
+ const input={flight:new Flight(),x:0,y:0,headingX:1,headingY:0,course:null,touch:null,stickId:null,fire:null,cursor:null};
 
  function setDirection(x,y){
   const length=Math.hypot(x,y);
@@ -25,7 +25,7 @@ export function createMovement(){
 
  function key(code,down){
   if(!movementKey(code))return;
-  if(down){input.course=null;held.add(code);}
+  if(down){releaseStick();input.course=null;held.add(code);}
   else if(!held.delete(code))return;
   input.touch=null;
   let x=0,y=0;
@@ -37,7 +37,7 @@ export function createMovement(){
  }
 
  function touch(id,x,y,player){
-  if(held.size||(input.touch&&input.touch.id!==id))return;
+  if(held.size||input.stickId!==null||(input.touch&&input.touch.id!==id))return;
   input.touch={id,x,y};
   updateTouch(player);
  }
@@ -55,6 +55,33 @@ export function createMovement(){
   input.flight.stop();
   input.touch=null;
   setDirection(0,0);
+ }
+
+ // Stick coordinates are relative to the pad radius, not world pixels.
+ // Keep dash heading unit length even at low thrust or on a diagonal.
+ function stickAt(id,x,y){
+  if(held.size||(input.stickId!==null&&input.stickId!==id))return false;
+  input.stickId=id;
+  input.touch=input.course=null;
+  const distance=Math.hypot(x,y),dead=.14;
+  if(distance<=dead){
+   setDirection(0,0);
+   input.flight.stop();
+  }else{
+   setDirection(x,y);
+   const thrust=(Math.min(1,distance)-dead)/(1-dead);
+   input.x*=thrust;
+   input.y*=thrust;
+  }
+  return true;
+ }
+
+ function releaseStick(id=input.stickId){
+  if(id===null||id!==input.stickId)return;
+  input.stickId=null;
+  input.flight.stop();
+  setDirection(0,0);
+  parkStick(id);
  }
 
  // A tap during cooldown aims exactly one volley. Holding updates the
@@ -88,6 +115,7 @@ export function createMovement(){
  }
 
  function clear(resetHeading=false){
+  releaseStick();
   held.clear();
   input.flight.stop();
   input.course=null;
@@ -97,7 +125,7 @@ export function createMovement(){
   setDirection(0,0);
   if(resetHeading){input.headingX=1;input.headingY=0;}
  }
- return Object.assign(input,{key,touchAt:touch,updateTouch,releaseTouch,pressFire,aimAt,releaseFire,takeAim,clear});
+ return Object.assign(input,{key,stickAt,releaseStick,touchAt:touch,updateTouch,releaseTouch,pressFire,aimAt,releaseFire,takeAim,clear});
 }
 
 // Fly to a tapped point or steer manually. Only the luminous inner disk
@@ -118,7 +146,7 @@ export function flyToPortal(player,input,gates,width,height,dt,reduced=false,cor
   distance=Math.hypot(dx,dy);
   if(distance){dx/=distance;dy/=distance;}
  }
- if(dx||dy){input.headingX=dx;input.headingY=dy;}
+ if(target&&distance){input.headingX=dx;input.headingY=dy;}
  const pad=(player.r||8)+6;
  const travel=input.flight.move(player,dx,dy,speed,dt,{
   coreId,distance,

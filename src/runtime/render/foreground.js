@@ -5,7 +5,7 @@ function drawRouteGates(){
     drawRoutePortals(ctx,W,H,portals,portalTransition?.route||selectedPortal,player,{
       fork,
       shards,
-      touch:touchPrompts.matches,
+      touch:touchFlight(),
       reduced:reducedMotion.matches,
       threat:fork?threatNames[routeTier(fork.step)]:'',
       course:movement.course,

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.5 — 2026-12-31 — Mobile flight controls
+
+- Steer with the left joystick in portrait or landscape. Push farther to fly faster and release to stop. The joystick also works at portals and stations.
+- Tap Dash, E or Q with your other thumb. In LMB mode, touch and hold the arena to aim and fire. In Auto mode, you can still drag on the arena to move.
+- The gauges move clear of your thumbs when you rotate your phone. Rotation releases held controls and keeps your run in place.
+
 ## v0.8.4 — 2026-12-30 — The crimson eye
 
 - Crimson now carries a ruby eye under a crown of black glass. As you evolve, more eyes open along the crown and wings.

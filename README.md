@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.4-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.5-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -24,11 +24,15 @@ Void Protocol is a browser-based action roguelike built around quick combat, dis
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.4. This is an active work in progress, not a finished release.
+> **Current version:** Beta v0.8.5. This is an active work in progress, not a finished release.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.5 — Mobile flight controls
+
+In portrait or landscape, drag the joystick on the left and tap Dash, E or Q with your other thumb. Push farther to fly faster. Release to stop. The stick also steers through portals and stations.
 
 ### v0.8.4 — The crimson eye
 
@@ -197,9 +201,9 @@ Open **Settings** from the main menu or pause menu to adjust music and sound eff
 
 ## Controls
 
-Move with **WASD** or drag on a touchscreen. Each core builds speed and carries momentum around corners. With WASD, Flash reaches 95% speed in 0.30 seconds and coasts 25 pixels from full speed. Aether takes 0.50 seconds and coasts 50 pixels. The other six cores fall between them. A dash immediately follows your current or last input direction.
+Move with **WASD** or the on-screen joystick. In Auto mode, dragging on the arena also steers your core. Each core builds speed and carries momentum around corners. With WASD, Flash reaches 95% speed in 0.30 seconds and coasts 25 pixels from full speed. Aether takes 0.50 seconds and coasts 50 pixels. The other six cores fall between them. A dash immediately follows your current or last input direction.
 
-In **Settings → Controls → Normal Attack**, choose **Auto** (default) to fire automatically at targets in range, or **LMB** to aim and fire with the left mouse button. You can switch while paused. This preference is saved in your browser.
+In **Settings → Controls → Normal Attack**, choose **Auto** (default) to fire automatically at targets in range, or **LMB** to aim and fire with the left mouse button. On touchscreens in LMB mode, tap the arena to fire once or hold and drag to keep aiming while you shoot. You can switch while paused. This preference is saved in your browser.
 
 | Key | Action |
 | --- | --- |
@@ -207,7 +211,7 @@ In **Settings → Controls → Normal Attack**, choose **Auto** (default) to fir
 | E | Use the core skill |
 | Q | Cast the ultimate at 100 energy |
 | Space | Dash in the current or last movement direction |
-| WASD, click, tap or drag | Fly into an open portal after a Campaign room |
+| WASD, joystick, click, tap or drag | Fly into an open portal after a Campaign room |
 | Esc or P | Pause or resume |
 | T | Toggle combat stats |
 | 1–3 | Pick an upgrade card or buy an offer inside a Survival market |

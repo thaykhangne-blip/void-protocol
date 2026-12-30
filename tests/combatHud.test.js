@@ -30,7 +30,7 @@ function element(){
  };
 }
 
-function createHud(){
+function createHud(coarse=false){
  const sounds=[];
  function bossHost(){
   const host=element(),attrs=new Map();
@@ -41,7 +41,7 @@ function createHud(){
   return host;
  }
  const game={
-  $:id=>['bossOne','bossTwo'].includes(id)?bossHost():element(),icon:()=>'',abilityIcon:(id,index)=>id+index,matchMedia:()=>({matches:false}),
+  $:id=>['bossOne','bossTwo'].includes(id)?bossHost():element(),icon:()=>'',abilityIcon:(id,index)=>id+index,matchMedia:()=>({matches:coarse}),
   enemies:[],blackHole:null,roomType:'singularity',roomTime:0,survival:null,performance:{now:()=>1000},
   world:()=>({boss:'ASHEN SINGULARITY'}),ELEMENTAL_EFFECT_MARKS:{FIRE:{},FROST:{}},
   roomCombatStats:{},player:{dashCharges:1},state:'playing',core:cores[0],combatVisuals:{time:0},
@@ -296,4 +296,24 @@ test('timed, stacked and timestamped boss effects follow their actual combat fie
  Object.assign(boss,{frozen:0,bleedDuration:0,lumineTimer:0,elementalEffects:{}});
  game.renderBossStatus();
  assert.equal(row.debuffs.textContent,'Rend ×6');
+});
+
+
+test('touch flight follows active game states and leaves mouse-only controls alone',()=>{
+ for(const coarse of [true,false]){
+  const {game,hud}=createHud(coarse);
+  const noop=()=>{};
+  Object.assign(game,{c:{},movement:{clear:noop},renderFieldMarket:noop,
+   drawMinimap:noop,W:844,H:420,camera:{},environmentHazards:[],defenseShip:null,
+   cargoRoute:null,objectiveNodes:[],keyNodes:[],currentShieldHp:()=>0,renderVitals:noop,
+   renderRoomHud:noop,renderStatusHud:noop,flushCombatStats:noop});
+  for(const state of ['start','playing','paused','portal','portalTransition','station','settings','playing','dead']){
+   game.state=state;
+   game.renderHud();
+   const flying=['playing','station','portal'].includes(state);
+   assert.equal(hud.flightStick.hidden,!coarse||!flying,state);
+   assert.equal(hud.dashHud.style.display,state==='playing'?'grid':'none',state);
+   assert.equal(hud.flightStick.classList.contains('navigating'),state==='station'||state==='portal');
+  }
+ }
 });
