@@ -1,4 +1,4 @@
-function showUnifiedCodex(tab='perks'){
+function showUnifiedCodex(tab='cores'){
   stopCodexVideo();
   if(tab==='cores')showCoreCodex();
   else if(tab==='weapons')showVoidWeaponCodex();
@@ -27,7 +27,10 @@ function addUnifiedCodexTabs(active){
   }
   modal.querySelectorAll('[data-unified-codex-tab]').forEach(button=>{
     const key=button.dataset.unifiedCodexTab;
-    button.onclick=key===active?()=>{content.scrollTop=0;}:()=>showUnifiedCodex(key);
+    button.onclick=key===active?()=>{
+      content.scrollTop=0;
+      for(const pane of content.querySelectorAll('.guide-body,.guide-reading,.guide-milestones'))pane.scrollTop=0;
+    }:()=>showUnifiedCodex(key);
   });
   const tabsNode=modal.querySelector('.unified-codex-tabs');
   tabsNode.insertAdjacentHTML('afterbegin','<button type="button" class="unified-codex-back" aria-label="Back to main menu">←</button>');

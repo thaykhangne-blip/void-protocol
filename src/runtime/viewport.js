@@ -98,6 +98,8 @@ function fitGameScreen(){
  stars.length=target;
  const selected=document.querySelector('#modal:not(.browsing) .gallery-track .active');
  if(selected)revealSelection(selected,true);
+ const portrait=document.querySelector('#modal .guide-roster [aria-pressed=true]');
+ if(portrait)portrait.scrollIntoView({block:'nearest',inline:'center'});
 }
 fitGameScreen();
 window.addEventListener('resize',fitGameScreen);

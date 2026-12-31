@@ -92,14 +92,14 @@
  font-weight:400!important;
  text-shadow:none!important;
 }
-#overlay #modal:not(.main-menu-modal) h2{
+#overlay #modal:not(.main-menu-modal,.core-codex-modal) h2{
  color:#f3fbff!important;
  text-shadow:0 2px #254864!important;
  letter-spacing:.065em!important;
 }
 #overlay #modal .eyebrow{color:var(--ice);letter-spacing:.12em;font-size:12px}
 /* Keep menu chrome off the full-bleed demo controls. */
-#overlay #modal:not(.main-menu-modal) :is(button:not(:where(.guide-play)),.choice,.setting-row,.world-holo-readouts>div,.codex-entry,.credits-card,.companion-codex-card,.void-weapon-codex-card,.companion-inventory-card,.void-weapon-card,.build-panel,.core-upgrade-card,.void-ten-pull-card,.orb-render-stage),
+#overlay #modal:not(.main-menu-modal,.core-codex-modal) :is(button:not(:where(.guide-play)),.choice,.setting-row,.world-holo-readouts>div,.codex-entry,.credits-card,.companion-codex-card,.void-weapon-codex-card,.companion-inventory-card,.void-weapon-card,.build-panel,.core-upgrade-card,.void-ten-pull-card,.orb-render-stage),
 #pauseBtn,.screen :is(#combatStatsToggle,#combatStatsPanel,#particlePanel,#roomHud,#tutorialTip,.toast),#coreGlobalTooltip,#perkGlobalTooltip,.global-back-button{
  border-radius:0!important;
  background:var(--flight-panel)!important;
@@ -108,18 +108,18 @@
  backdrop-filter:none!important;
  text-shadow:none!important;
 }
-#overlay #modal:not(.main-menu-modal) button,.global-back-button,#pauseBtn{
+#overlay #modal:not(.main-menu-modal,.core-codex-modal) button,.global-back-button,#pauseBtn{
  font-family:var(--display)!important;
  font-weight:400!important;
  letter-spacing:.035em;
  transition:none!important;
 }
-#overlay #modal:not(.main-menu-modal) :is(button:not(:where(.guide-play)),.choice):not(:disabled):is(:hover,:focus-visible),#pauseBtn:hover,.global-back-button:hover{
+#overlay #modal:not(.main-menu-modal,.core-codex-modal) :is(button:not(:where(.guide-play)),.choice):not(:disabled):is(:hover,:focus-visible),#pauseBtn:hover,.global-back-button:hover{
  color:#fff!important;
  background:#1c415b!important;
  border-color:var(--ice)!important;
 }
-#overlay #modal:not(.main-menu-modal) :is(button.active,button[aria-current=page],button[aria-selected=true],button[aria-pressed=true],.choice:first-child:only-child,.is-equipped){
+#overlay #modal:not(.main-menu-modal,.core-codex-modal) :is(button.active,button[aria-current=page],button[aria-selected=true],button[aria-pressed=true],.choice:first-child:only-child,.is-equipped){
  background:var(--selected)!important;
  color:#98ffff!important;
  border-color:var(--ice)!important;
