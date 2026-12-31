@@ -1,6 +1,6 @@
 function drawAbilityLayer(ctx){
   if(player&&core&&(state==='playing'||state==='collapse')){
-    drawAbilities(ctx,abilitySprites,core.id,player,combatVisuals,ultimateCinematic,skillFx,W,H);
+    drawAbilities(ctx,abilitySprites,core.id,player,combatVisuals,ultimateCinematic,skillFx,W,H,featherTraps);
     if(core.id==='remielle'&&ultimateCinematic)drawFinaleCharge(ctx,crystalSprites,player,ultimateCinematic,combatVisuals,W,H);
   }
   if(featherTraps.length)drawLightCrystals(ctx,crystalSprites,featherTraps,blackHole,combatVisuals,W,H);

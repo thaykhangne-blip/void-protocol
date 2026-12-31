@@ -17,7 +17,7 @@ function reflowRoom(oldWidth,oldHeight){
  const activeMaze=roomType==='lockdown'&&!player?.routeFork?keyMaze:null;
  reflowArena(oldWidth,oldHeight,W,H,[
   [player,blackHole,roomObjective?.hazard,defenseShip,cargoRoute?.from,cargoRoute?.to,portalTransition,
-   player?.roomEntry,movement.touch,movement.fire,movement.cursor,combatVisuals.ultimateCast],
+   player?.roomEntry,movement.touch,movement.fire,movement.cursor],
   escortRoute?.points,objectiveNodes,roomObjective?.hazard?.strikes,survival?.event?.strikes,keyNodes,portals,enemies,environmentHazards,enemyShots,
   bullets,lasers,lightningArcs,skillMissiles,skillFx,signatures.pool,combatVisuals.sparks,ultFx,featherTraps,elementalSummons,natureDrones,
   companionCombatState.projectiles,particles,damageTexts,dashTrails,xpDrops,stars
@@ -78,7 +78,6 @@ function followCore(dt){
  panGroup(damageTexts,dx,dy);
  panGroup(dashTrails,dx,dy);
  panGroup(xpDrops,dx,dy);
- panPoint(combatVisuals.ultimateCast,dx,dy);
  panGroup(signatures.pool,dx,dy,signatures.count);
  panGroup(combatVisuals.pool,dx,dy,combatVisuals.count);
  panGroup(combatVisuals.sparks,dx,dy,combatVisuals.sparkCount);

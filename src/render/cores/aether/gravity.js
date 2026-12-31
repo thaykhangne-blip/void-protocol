@@ -19,10 +19,10 @@ function lensFrame(g,lens,r,t,alpha){
 
 // The near side of Black Sun passes in front of captured ships. Repaint
 // only the central shadow after hit labels, leaving the outer arena clear.
-export function drawSunFace(g,s,fx,v){
+export function drawSunFace(g,s,fx,v,player){
  const r=sunSize(fx);
  if(s.lens){
-  g.save();g.translate(fx.x,fx.y);
+  g.save();g.translate(player.x,player.y);
   // Cover the visible edge at the same scale as lensFrame, including
   // two screen pixels of overlap so beams cannot peek through the rim.
   const shadow=r*aetherShadowRadius/aetherRadius;
@@ -202,7 +202,7 @@ export function gravity(g,s,p,fx,t,reduced,transformed){
  if(fx.phase==='collapse'||fx.life<=0)return;
  const r=fx.radius*(sun?1+(p.aetherBlackSunRadiusBonus||0):1);
  g.save();
- g.translate(fx.x-p.x,fx.y-p.y);
+ if(!sun)g.translate(fx.x-p.x,fx.y-p.y);
  if(fx.type==='aetherWell'||fx.type==='aetherUltWell'||(collapse&&(fx.weaponEnhanced||fx.implosion))){
   drawWell(g,s,fx,t,r,reduced,collapse);
  }else if(collapse){

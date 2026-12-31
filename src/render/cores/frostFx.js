@@ -1,7 +1,7 @@
 import {facet} from './gemArt.js';
 import {iceDrop} from './frostArt.js?v=2';
 import {clamp,ease,stamp} from '../effects/castPrimitives.js';
-import {drawIceField,frostRadius} from '../effects/castArts.js?v=11';
+import {drawIceField,frostRadius} from '../effects/castArts.js?v=12';
 import {crystal,filament,shine} from '../effects/elementFx.js?v=5';
 
 const {cos,sin,PI}=Math;
@@ -44,7 +44,7 @@ function streamer(g,x,y,cx,cy,tx,ty,w){
 }
 
 // Snowstorm gathers above the pilot. The back crystals hang higher than
-// the front ones. The entire crown folds down into the cast origin.
+// the front ones. The entire crown folds down into the pilot.
 function canopy(g,s,v,u,scale){
  const lift=ease(u*3),fold=ease((u-.81)/.19);
  const size=scale*lift*(1-.82*fold);
@@ -272,16 +272,12 @@ export function drawFrostCast(g,s,p,v,cinematic,e,q,scale,fxs){
  if(p.frostStormTimer>0)storm(g,s,p,v);
  if(v.reduced){
   if(cinematic)stamp(g,s,false,0,-25,126,0,.55);
-  else if(q<1)stamp(g,s,false,v.ultimateCast.x-p.x,v.ultimateCast.y-p.y,126,0,.72*(1-q));
+  else if(q<1)stamp(g,s,false,0,0,126,0,.72*(1-q));
   else if(e<1)stamp(g,s,false,0,-25,90,0,.72*(1-e));
  }else if(cinematic){
   canopy(g,s,v,clamp(1-cinematic.timer/cinematic.duration),scale);
  }else{
   if(e<1)blossom(g,s,v,e,frostRadius(p),false);
-  if(q<1){
-   g.save();g.translate(v.ultimateCast.x-p.x,v.ultimateCast.y-p.y);
-   blossom(g,s,v,q,Math.min(v.ultimateCast.range,320*scale),true);
-   g.restore();
-  }
+  if(q<1)blossom(g,s,v,q,Math.min(v.ultimateCast.range,320*scale),true);
  }
 }

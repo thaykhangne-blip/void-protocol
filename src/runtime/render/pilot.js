@@ -71,7 +71,7 @@ function drawPilot(){
   const sun=aether&&skillFx.find(f=>f.type==='aetherBlackSun'&&f.life>0);
   const stasis=aether&&skillFx.some(f=>f.life>0&&f.type==='aetherStasis'&&f.phase==='stasis');
   const enlarged=aether&&(ultimateCinematic||sun||stasis);
-  const visualRadius=sun?drawSunFace(ctx,abilitySprites.get('nova'),sun,combatVisuals)+22:
+  const visualRadius=sun?drawSunFace(ctx,abilitySprites.get('nova'),sun,combatVisuals,player)+22:
   aether&&ultimateCinematic?70:stasis?32:bodyRadius*CORE_ART_SCALE*(tier&&core?.id!=='nova'?1.3:1);
   const playerArt=coreArtForTier(coreMedia,core?.id,tier);
   const playerSprite=combatStrip(playerArt,bodyRadius*2*CORE_ART_SCALE*c.width/W);

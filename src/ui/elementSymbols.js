@@ -9,11 +9,7 @@ const symbols={
   BLOOD:['#ff5369','M12 0L21 13L20 18L16 22H8L4 18L3 13Z','M7 12L9 17L14 20H9L6 17Z'],
   LUMINE:['#ff9ed8','M0 3L9 7L10 12L2 9ZM3 12L9 14L11 19L6 17ZM24 3L15 7L14 12L22 9ZM21 12L15 14L13 19L18 17Z','M12 2L14 12L12 23L10 12Z'],
   SHADOW:['#c794ff','M16 1L10 6L8 12L11 17L17 19L23 16L19 21L12 23L5 20L1 13L3 6L9 2Z','M17 3L19 8L23 10L19 11L17 16L15 11L11 10L15 8Z'],
-  AETHER:['#fff0a6','M12 0L21 12L12 24L3 12ZM12 5L7 12L12 19L17 12ZM0 10L3 12L0 14ZM24 10V14L21 12Z','M12 7L14 12L12 17L10 12Z'],
-  LIGHT:['#ffd978','M12 0L15 8L23 5L19 12L23 19L15 16L12 24L9 16L1 19L5 12L1 5L9 8Z','M12 6L14 10L18 12L14 14L12 18L10 14L6 12L10 10Z'],
-  VOID:['#a884ff','M1 10L6 3L15 1L22 7L14 5L8 8L5 15L7 21L2 17ZM23 14L18 21L9 23L6 17L12 19L18 15L19 9L23 10Z','M12 8L16 12L12 16L8 12Z'],
-  EARTH:['#f0ad58','M0 20L9 4L15 14L18 9L24 20ZM10 20H17L14 16Z','M5 14L9 4L14 13L9 10Z'],
-  SOUND:['#ff9ed8','M1 9H4V15H1ZM6 4H9V20H6ZM16 6H19V18H16ZM21 9H24V15H21Z','M11 1H14V23H11Z']
+  AETHER:['#fff0a6','M12 0L21 12L12 24L3 12ZM12 5L7 12L12 19L17 12ZM0 10L3 12L0 14ZM24 10V14L21 12Z','M12 7L14 12L12 17L10 12Z']
 };
 
 export function elementLabel(name){
@@ -22,5 +18,5 @@ export function elementLabel(name){
   const key=label==='PRISM'?'SPECTRUM':label;
   if(!Object.hasOwn(symbols,key))return 'None';
   const [color,body,facet]=symbols[key];
-  return `<span class="element-label"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" style="color:${color}"><path fill="currentColor" fill-rule="evenodd" d="${body}"/><path fill="white" d="${facet}"/></svg>${label}</span>`;
+  return `<span class="element-label"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" style="color:${color}"><path fill="currentColor" fill-rule="evenodd" d="${body}"/><path fill="white" d="${facet}"/></svg>${key}</span>`;
 }

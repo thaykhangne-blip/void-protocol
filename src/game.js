@@ -1,6 +1,6 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=10';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=11';
 import {ascensions,evolutionStep} from './data/ascension.js?v=8';
 import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=17';
 import {coreTactics} from './data/coreTactics.js?v=8';
@@ -10,37 +10,37 @@ import {drawParticleBatches} from './render/effects/particles.js?v=2';
 import {createStarChart} from './ui/starChart.js?v=4';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js';
 import {loadSun,releaseSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=3';
-import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=11';
+import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=12';
 import {drawCorvusEffect} from './render/cores/corvusFx.js?v=9';
 import {drawCorvusPose} from './render/cores/corvusArt.js?v=8';
-import {drawFrostWard} from './render/cores/frostFx.js?v=6';
-import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=12';
+import {drawFrostWard} from './render/cores/frostFx.js?v=7';
+import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=13';
 import {drawDash} from './render/effects/elementFx.js?v=6';
-import {drawCrimsonImpact,drawBleed,drawBloodGuard,drawBloodHost} from './render/cores/crimson/crimsonFx.js?v=6';
+import {drawCrimsonImpact,drawBleed,drawBloodGuard,drawBloodHost} from './render/cores/crimson/crimsonFx.js?v=7';
 import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=8';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
-import {elementLabel} from './ui/elementSymbols.js';
-import {createIconSet} from './ui/icons.js?v=52';
+import {elementLabel} from './ui/elementSymbols.js?v=2';
+import {createIconSet} from './ui/icons.js?v=53';
 import { createGameAudio } from './audio/audio.js?v=5';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=11';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
 import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=54';
 import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=44';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=39';
-import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=24';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=40';
+import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=25';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
 import {buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=5';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/titanArt.js';
 import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=6';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=51';
-import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=50';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=52';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=51';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
-import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=4';
+import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=5';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=45';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=11';
@@ -67,11 +67,11 @@ import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survi
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
 import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=12';
-import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=8';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=16';
+import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=9';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=17';
 import { voidWeapons } from './data/voidWeapons.js?v=8';
-import { companions } from './data/companions.js?v=3';
-import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, MAX_COMPANION_COPIES, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=3';
+import { companions } from './data/companions.js?v=4';
+import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, MAX_COMPANION_COPIES, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=4';
 
 window.__voidLoaderMedia?.(0);
 const coreMedia = await preloadCoreMedia({
@@ -133,9 +133,19 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.28";
+const GAME_VERSION="0.8.29";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.29",
+    "date": "2027-01-01",
+    "title": "Ultimates in motion",
+    "changes": [
+      "Q animations and cast rings follow your core through movement and dashes. Placed crystals, wells and enemy impacts keep their own positions.",
+      "Auralis keeps her wings until the last Finale crystal is spent. Crimson carries a winged eye while Sanguine Rampage restores shields.",
+      "Companions now use the same element names and symbols as cores. Ruin shares Shadow with Corvus, Solace shares Lumine with Auralis, Bastion uses Nature and Echo shares Spectrum with Prism."
+    ]
+  },
   {
     "version": "0.8.28",
     "date": "2027-01-01",
@@ -223,17 +233,6 @@ const PATCH_NOTES = [
       "Corvus has a brighter amethyst heart, a swept raven mask and wings that open behind the jewel. Each evolution adds new feathers and crest details.",
       "Follow Reaping Crescent’s cutting edge, watch Raven’s Veil count down the counter window and see the flock dive into Retribution. Nevermore and Funeral Eclipse have new effects.",
       "The roster, skill icons and six Codex demos show the updated artwork. Combat stats, ability timings and unlocks are unchanged."
-    ]
-  },
-  {
-    "version": "0.8.19",
-    "date": "2026-12-31",
-    "title": "Corvus",
-    "changes": [
-      "Clear World 4 to unlock Corvus, the Shadow core. Aether follows after World 5.",
-      "Strike with the outer edge of Reaping Crescent, siphon HP and time Raven’s Veil to counter incoming hits. Build a flock for Retribution or spend it on Nevermore.",
-      "Choose Dread Reaper or Raven Matriarch, equip Funeral Eclipse and turn Side Cannons into Phantom Scythes.",
-      "Practice Corvus in Core Training and study its attacks, evolutions and exclusive perks in the Codex."
     ]
   }
 ];
@@ -3189,7 +3188,7 @@ function resolveUltimateCast(){
     player.voidflares=player.dawnAfterimage?1:0;
     burst(player.x,player.y,'#ff9ed8',30);
     burst(player.x,player.y,'#fff0fa',16);
-    ultFx.push({x:player.x,y:player.y,r:125+lv*12,life:.45,max:.45,color:'#ff9ed8'});
+    ultFx.push({followCore:true,r:125+lv*12,life:.45,max:.45,color:'#ff9ed8'});
     const ultimateCrystalCount=5,candidates=[...enemies.filter(e=>e.hp>0&&inUltRange(e)),...(blackHole&&!blackHole.inactive&&blackHole.hp>0&&inUltRange(blackHole)?[blackHole]:[])].sort((a,b)=>dist(player,a)-dist(player,b));
     for(let i=0;i<ultimateCrystalCount;i++){
       const target=candidates.length?candidates[i%candidates.length]:null,angle=(Math.PI*2*i/ultimateCrystalCount)+rand(-.12,.12),spread=target?30:0,angleFallback=rand(0,Math.PI*2),fallbackX=Math.max(28,Math.min(W-28,player.x+Math.cos(angleFallback)*rand(90,230))),fallbackY=Math.max(28,Math.min(H-28,player.y+Math.sin(angleFallback)*rand(70,180))),shardX=target?Math.max(28,Math.min(W-28,target.x+Math.cos(angle)*spread)):fallbackX,shardY=target?Math.max(28,Math.min(H-28,target.y+Math.sin(angle)*spread)):fallbackY;
@@ -3228,7 +3227,7 @@ function resolveUltimateCast(){
       e.lumineStacks=0;
       e.lumineTimer=0;
       burst(e.x,e.y,'#ffd8f0',8);
-      skillFx.push({type:'lightLance',x:player.x,y:player.y,tx:e.x,ty:e.y,life:.18,max:.18,radius:e.r+8,color:'#ff9ed8'});
+      skillFx.push({type:'lightLance',followCore:true,x:player.x,y:player.y,tx:e.x,ty:e.y,life:.18,max:.18,radius:e.r+8,color:'#ff9ed8'});
     }
     if(blackHole&&!blackHole.inactive&&inUltRange(blackHole)){
       applyDamage(blackHole,dmg*1.05,'#ffb5e2',true,'RADIANT FINALE');
@@ -3243,7 +3242,7 @@ function resolveUltimateCast(){
     const bindBonus=1.65;
     burst(player.x,player.y,'#70e58a',44);
     burst(player.x,player.y,'#c8ffd1',22);
-    ultFx.push({x:player.x,y:player.y,r:ultRange,life:.65,max:.65,color:'#70e58a'});
+    ultFx.push({followCore:true,r:ultRange,life:.65,max:.65,color:'#70e58a'});
     for(const e of enemies){
       if(e.hp<=0||!inUltRange(e))continue;
       const bound=(e.rooted||0)>0||(e.vineBound||0)>0||(e.natureBind||0)>0;
@@ -3386,7 +3385,7 @@ function resolveUltimateCast(){
     const radius=Math.min(ultRange,115+lv*16+spent*.35),dmg=(42+lv*20)*energyPower*(1+lv*.18);
     burst(old.x,old.y,'#fff0a6',22);
     burst(player.x,player.y,'#fff7cf',36);
-    ultFx.push({x:player.x,y:player.y,r:radius,life:.42,max:.42,color:'#fff0a6'});
+    ultFx.push({followCore:true,r:radius,life:.42,max:.42,color:'#fff0a6'});
     for(const e of enemies){
       if(e.hp>0&&dist(player,e)<radius){
         applyDamage(e,dmg,'#fff0a6',true,'AETHER');
@@ -4008,7 +4007,7 @@ function drawCompanionCombat(ctx){
     drawIcon(ctx,c.id,x,y,size*breath);
     ctx.restore();
   }else if(c.id==='ruin'){
-    // Ruin: a predatory void relic, with a jagged crown, orbiting blades, and a glaring core.
+    // Ruin: a predatory shadow relic, with a jagged crown, orbiting blades, and a glaring core.
     ctx.globalAlpha=.22+pulse*.18;
     ctx.fillStyle='#7e43ff';
     ctx.shadowColor='#b68aff';
@@ -11618,7 +11617,7 @@ function drawFlightSky(wc,x,y,time){
 
 function drawAbilityLayer(ctx){
   if(player&&core&&(state==='playing'||state==='collapse')){
-    drawAbilities(ctx,abilitySprites,core.id,player,combatVisuals,ultimateCinematic,skillFx,W,H);
+    drawAbilities(ctx,abilitySprites,core.id,player,combatVisuals,ultimateCinematic,skillFx,W,H,featherTraps);
     if(core.id==='remielle'&&ultimateCinematic)drawFinaleCharge(ctx,crystalSprites,player,ultimateCinematic,combatVisuals,W,H);
   }
   if(featherTraps.length)drawLightCrystals(ctx,crystalSprites,featherTraps,blackHole,combatVisuals,W,H);
@@ -13139,7 +13138,7 @@ function drawPlayerAttacks(ctx){
     }
     ctx.restore()
   }
-  combatVisuals.drawHits(ctx);
+  combatVisuals.drawHits(ctx,player);
   combatVisuals.drawSparks(ctx);
   signatures.draw(ctx);
   for(const m of skillMissiles){
@@ -13207,7 +13206,8 @@ function includeAttackEffects(){
   for(const d of dashTrails)combatPixels.include(d.x,d.y,160);
   for(let i=0;i<combatVisuals.count;i++){
     const hit=combatVisuals.pool[i];
-    combatPixels.include(hit.x,hit.y,hit.size);
+    const center=hit.followCore&&player?player:hit;
+    combatPixels.include(center.x,center.y,hit.size);
   }
   for(let i=0;i<combatVisuals.sparkCount;i++){
     const spark=combatVisuals.sparks[i];
@@ -13303,7 +13303,7 @@ function drawSkillEffects(ctx){
     if(fx.corvus){drawCorvusEffect(ctx,fx,reducedMotion.matches);continue;}
     if(fx.ascended){drawAscendedField(ctx,fx);continue;}
     if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches);continue;}
-    if(fx.type==='lightLance'){drawPrismFlight(ctx,fx,combatVisuals);continue;}
+    if(fx.type==='lightLance'){drawPrismFlight(ctx,fx,combatVisuals,fx.followCore?player:fx);continue;}
     if(fx.type==='natureRay'||fx.type==='natureVine'){
       drawNatureBeam(ctx,fx);
     }else if(fx.type==='vineLeaf'){
@@ -13520,6 +13520,7 @@ function drawSkillEffects(ctx){
     }
   }
   for(const fx of ultFx){
+    const center=fx.followCore?player:fx;
     const k=Math.max(0,Math.min(1,1-(fx.life/Math.max(.001,fx.max)))),fade=Math.max(0,Math.min(1,fx.life/Math.max(.001,fx.max)));
     const radius=Math.max(0,Number.isFinite(fx.maxR)?fx.maxR*k:(Number.isFinite(fx.r)?fx.r*k:0));
     ctx.save();
@@ -13529,11 +13530,11 @@ function drawSkillEffects(ctx){
     ctx.shadowBlur=fx.type==='shockwave'?18:0;
     ctx.lineWidth=fx.type==='shockwave'?Math.max(1,5*(1-k)):4;
     ctx.beginPath();
-    ctx.arc(fx.x,fx.y,radius,0,Math.PI*2);
+    ctx.arc(center.x,center.y,radius,0,Math.PI*2);
     ctx.stroke();
     ctx.lineWidth=fx.type==='shockwave'?1.5:1;
     ctx.beginPath();
-    ctx.arc(fx.x,fx.y,Math.max(0,radius*.72),0,Math.PI*2);
+    ctx.arc(center.x,center.y,Math.max(0,radius*.72),0,Math.PI*2);
     ctx.stroke();
     ctx.restore()
   }
@@ -13619,7 +13620,7 @@ function drawPilot(){
   const sun=aether&&skillFx.find(f=>f.type==='aetherBlackSun'&&f.life>0);
   const stasis=aether&&skillFx.some(f=>f.life>0&&f.type==='aetherStasis'&&f.phase==='stasis');
   const enlarged=aether&&(ultimateCinematic||sun||stasis);
-  const visualRadius=sun?drawSunFace(ctx,abilitySprites.get('nova'),sun,combatVisuals)+22:
+  const visualRadius=sun?drawSunFace(ctx,abilitySprites.get('nova'),sun,combatVisuals,player)+22:
   aether&&ultimateCinematic?70:stasis?32:bodyRadius*CORE_ART_SCALE*(tier&&core?.id!=='nova'?1.3:1);
   const playerArt=coreArtForTier(coreMedia,core?.id,tier);
   const playerSprite=combatStrip(playerArt,bodyRadius*2*CORE_ART_SCALE*c.width/W);
@@ -16675,7 +16676,7 @@ function reflowRoom(oldWidth,oldHeight){
  const activeMaze=roomType==='lockdown'&&!player?.routeFork?keyMaze:null;
  reflowArena(oldWidth,oldHeight,W,H,[
   [player,blackHole,roomObjective?.hazard,defenseShip,cargoRoute?.from,cargoRoute?.to,portalTransition,
-   player?.roomEntry,movement.touch,movement.fire,movement.cursor,combatVisuals.ultimateCast],
+   player?.roomEntry,movement.touch,movement.fire,movement.cursor],
   escortRoute?.points,objectiveNodes,roomObjective?.hazard?.strikes,survival?.event?.strikes,keyNodes,portals,enemies,environmentHazards,enemyShots,
   bullets,lasers,lightningArcs,skillMissiles,skillFx,signatures.pool,combatVisuals.sparks,ultFx,featherTraps,elementalSummons,natureDrones,
   companionCombatState.projectiles,particles,damageTexts,dashTrails,xpDrops,stars
@@ -16736,7 +16737,6 @@ function followCore(dt){
  panGroup(damageTexts,dx,dy);
  panGroup(dashTrails,dx,dy);
  panGroup(xpDrops,dx,dy);
- panPoint(combatVisuals.ultimateCast,dx,dy);
  panGroup(signatures.pool,dx,dy,signatures.count);
  panGroup(combatVisuals.pool,dx,dy,combatVisuals.count);
  panGroup(combatVisuals.sparks,dx,dy,combatVisuals.sparkCount);

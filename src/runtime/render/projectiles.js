@@ -388,7 +388,7 @@ function drawPlayerAttacks(ctx){
     }
     ctx.restore()
   }
-  combatVisuals.drawHits(ctx);
+  combatVisuals.drawHits(ctx,player);
   combatVisuals.drawSparks(ctx);
   signatures.draw(ctx);
   for(const m of skillMissiles){
@@ -456,7 +456,8 @@ function includeAttackEffects(){
   for(const d of dashTrails)combatPixels.include(d.x,d.y,160);
   for(let i=0;i<combatVisuals.count;i++){
     const hit=combatVisuals.pool[i];
-    combatPixels.include(hit.x,hit.y,hit.size);
+    const center=hit.followCore&&player?player:hit;
+    combatPixels.include(center.x,center.y,hit.size);
   }
   for(let i=0;i<combatVisuals.sparkCount;i++){
     const spark=combatVisuals.sparks[i];

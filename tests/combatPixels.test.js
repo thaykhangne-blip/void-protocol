@@ -79,13 +79,13 @@ test('a lost combat surface falls back to live painting and resumes on recovery'
  assert.equal(events.filter(([event])=>event==='blit').length,1);
 });
 
-test('all playable cores cover the cast origin after the pilot moves and skip expired effects',()=>{
+test('all playable cores cover full casts and skip expired effects',()=>{
  const p={x:310,y:410},v={time:2};
  for(const {id} of cores){
   assert.equal(abilityExtent(id,p,v,null,[]),0,id);
   assert.equal(abilityExtent(id,p,v,{timer:1},[]),Infinity,id);
   for(const name of ['skillCast','ultimateCast']){
-   const cast={...v,[name]:{x:1600,y:12,start:1.8}};
+   const cast={...v,[name]:{start:1.8}};
    assert.equal(abilityExtent(id,p,cast,null,[]),Infinity,id);
    assert.equal(abilityExtent(id,p,{...cast,time:4},null,[]),0,id);
   }
@@ -94,6 +94,7 @@ test('all playable cores cover the cast origin after the pilot moves and skip ex
  assert.ok(abilityExtent('corvus',{...p,skillActive:1,veilWindow:0},v,null,[])>=64);
  assert.ok(abilityExtent('corvus',{...p,crows:7},v,null,[])>=72);
  assert.ok(abilityExtent('corvus',{...p,sovereign:1},v,null,[])>=270);
+ assert.ok(abilityExtent('vengeance',{...p,vengeanceUltTimer:1},v,null,[])>=84);
  const empowered={...p,skillLevel:4,frostSkillRelic:2,frostEmpowerTimer:2,frostStormTimer:6};
  assert.ok(abilityExtent('frost',empowered,v,null,[])>=148);
  assert.equal(abilityExtent('frost',p,v,null,[{type:'frostShatter'}]),Infinity);
@@ -122,6 +123,22 @@ test('player projectiles, signature hits and skill effects share the grid while 
  env.drawCombatEffects();
  assert.deepEqual(layers,['pixels','pixels','pixels','pixels','pixels','arena']);
  assert.equal(events.filter(([event])=>event==='blit').length,1);
+});
+
+test('Q rings and lance origins follow the pilot independently of world impacts',()=>{
+ const arcs=[],beams=[];
+ const ctx=new Proxy({arc(x,y){arcs.push([x,y]);}},{get:(o,k)=>o[k]??(()=>{})});
+ const lance={type:'lightLance',x:55,y:60,tx:410,ty:290};
+ const ring={x:55,y:60,r:52,life:.4,max:.6};
+ const env={player:{x:314,y:175},combatVisuals:{},
+  skillFx:[lance,{...lance,followCore:true}],
+  ultFx:[{...ring,type:'shockwave'},{...ring,followCore:true}],
+  drawPrismFlight(g,fx,v,origin){beams.push([origin.x,origin.y,fx.tx,fx.ty]);}
+ };
+ runInNewContext(runtimeFile('render/effects'),env);
+ env.drawSkillEffects(ctx);
+ assert.deepEqual(arcs,[[55,60],[55,60],[314,175],[314,175]]);
+ assert.deepEqual(beams,[[55,60,410,290],[314,175,410,290]]);
 });
 
 test('Aether portal beams use their pixel strip without clearing a second canvas',()=>{
