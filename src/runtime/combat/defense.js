@@ -109,13 +109,13 @@ function hasAetherEventideSingularity(){
   return !!((skillFx||[]).some(fx=>(fx.type==='aetherWell'&&fx.weaponEnhanced||fx.type==='aetherCollapse'&&fx.weaponEnhanced)&&fx.life>0));
 }
 
-function damagePlayer(d,enemyHit=true){
+function damagePlayer(d,enemyHit=true,sourceId){
   if(drill||(survival&&state!=='playing'))return;
   if(blackSunActive())return;
   if(player.inv>0)return;
   const incomingDamage=relicProtection(Math.max(0,Number(d)||0));
   if(incomingDamage<=0)return;
-  if(core.id==='corvus'&&enemyHit&&player.veilWindow>0){perfectCounter();return;}
+  if(core.id==='corvus'&&enemyHit&&player.veilWindow>0){perfectCounter(sourceId);return;}
   const healthBefore=player.hp;
   beginCompanionIncomingDamage(incomingDamage);
   if(core?.id==='nova'&&player?.voidWeaponPassive==='eventide-array'&&hasAetherEventideSingularity()){

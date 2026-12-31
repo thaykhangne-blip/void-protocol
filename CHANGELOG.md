@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.22 — 2026-12-31 — Corvus counters and Funeral Eclipse
+
+- The marks under your target show the next swing. They turn white at the scythe’s edge. Nevermore extends the bonus zone from 208–260 px to 208–364 px.
+- Raven’s Veil counters the attacker up to 440 px away. Retribution redirects its crows and finisher if the marked enemy falls.
+- Dread Reaper’s bonus healing applies to the first three edge hits per main swing.
+- Funeral Eclipse now appears as a split violet shard in the loadout, Codex and combat orbit.
+
 ## v0.8.21 — 2026-12-31 — Corvus combat demos
 
 - All six Corvus demos and their covers now show World 4’s ships and the layered Event Horizon backdrop.

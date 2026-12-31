@@ -102,6 +102,7 @@ function updateEnemyFleet(dt){
     }
     const moveFactor=enemyMoveFactor(e,dt);
     if(e.frozen<=0&&(e.stunned||0)<=0){
+      const firstShot=enemyShots.length;
       if((survival||e.titan)&&e.isMiniBoss){
         // Hold position while aiming so the marked lines stay reliable.
         if(!e.salvo){
@@ -216,6 +217,8 @@ function updateEnemyFleet(dt){
         e.x+=((ex/el)*e.speed*moveFactor-(ey/el)*flank*.45)*dt;
         e.y+=((ey/el)*e.speed*moveFactor+(ex/el)*flank*.45)*dt;
       }
+      // Store IDs, not enemy objects, so volleys still counter correctly after resume.
+      if(core.id==='corvus')for(let i=firstShot;i<enemyShots.length;i++)enemyShots[i].sourceId=e.id;
       if(['defense','escort'].includes(roomType)&&defenseShip&&dist(e,defenseShip)<e.r+defenseShip.r){
         defenseShip.hp=Math.max(0,defenseShip.hp-(e.damage||18)*.42*dt*(challengeModifier?.enemyDamage||1));
         if(defenseShip.hp<=0){failDefense();return true;}

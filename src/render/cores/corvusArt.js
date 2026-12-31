@@ -111,8 +111,52 @@ export function scythe(g,x,y,angle,size,double=false,skull=false,time=0){
 }
 
 export function drawFuneralIcon(g){
- halo(g,64,55,63,violet);
- scythe(g,63,66,.63,118,false,true);
+ // A split obsidian crystal. Both vanes meet at the bright crescent seam.
+ g.save();g.translate(64,64);g.rotate(.64);
+ const face=ramp(g,-16,-18,17,18,'#b4a1ff','#6723bd',ink,'#8545e9');
+ cut(g,lilac,2,-69,14,-28,12,-18,18,-7,11,19,6,23,-3,69,-15,28,-12,14,-19,3,-12,-28);
+ cut(g,face,2,-66,13,-28,11,-18,17,-7,10,18,5,23,-3,66,-14,28,-11,14,-18,3,-11,-28);
+ // Leave distinct dark and light planes when scaled down to the satellite.
+ cut(g,ramp(g,0,-52,0,3,ink,'#2d145d',black,'#6f28a7'),2,-65,4,-21,-10,3,-12,-25);
+ cut(g,'#542391',2,-64,-4,-32,-11,-27);
+ cut(g,blue,-11,-27,-4,-32,-6,-16,-12,-9);
+ cut(g,plum,2,-65,13,-28,4,-21);
+ cut(g,'#a46aff',2,-65,8,-36,13,-28);
+ cut(g,violet,4,-21,11,-18,17,-7,9,-10,-10,3);
+ cut(g,ramp(g,-5,1,13,11,'#7823cb',ink,black,'#432c93'),-10,3,9,-10,16,-6,10,16,1,23);
+ cut(g,'#392278',9,-10,16,-6,10,16,8,6);
+ cut(g,'#a067ff',16,-6,10,18,5,23,8,9);
+ cut(g,ramp(g,-10,9,-1,59,'#3c0c7d','#8932ed',plum,black),-10,3,1,23,-3,65,-14,28);
+ cut(g,'#9053ff',-10,3,-6,25,-14,28);
+ cut(g,ramp(g,-14,28,-3,65,ice,blue,plum),-14,28,-6,25,-3,65);
+ cut(g,ink,1,23,5,23,-3,65);
+ cut(g,ice,-19,3,-12,-28,-15,-3,-10,3,-14,9);
+ cut(g,ice,2,-69,4,-23,2,-19,1,-29);
+ cut(g,mist,4,-21,13,-28,6,-19);
+ cut(g,mist,17,-7,11,19,9,17);
+ cut(g,ice,-3,69,-6,25,-4,32);
+ // Reflections along the fracture and the two separated splinters.
+ halo(g,-6,2,22,violet);
+ cut(g,lilac,5,-25,-6,3,2,26,-12,3);
+ cut(g,ice,4,-21,-8,3,1,23,-11,3);
+ cut(g,ice,-9,3,9,-10,2,-3);
+ cut(g,'#dfc9ffa6',-14,28,-5,24,1,23,-7,26);
+ cut(g,'#cfbcffb0',-11,-27,-4,-32,3,-21,-4,-31);
+ cut(g,'#b4afffb5',-4,-30,-4,-13,-6,-10);
+ cut(g,'#b4afffb5',1,23,7,5,8,4);
+ cut(g,ice,-3,69,6,23,3,32);
+ for(const [x,y] of [[-2,-24],[-8,-8],[6,-5],[4,9],[-9,18],[-4,37]]){
+  g.fillStyle=mist;g.fillRect(x,y,1.3,1.3);
+ }
+ glint(g,-9,3,6,ice);glint(g,8,-37,3,mist);
+ for(const s of [-1,1]){
+  g.save();g.scale(s,s);g.translate(24,9);
+  cut(g,lilac,2,-14,4,-3,-3,11,-2,0);
+  cut(g,violet,2,-14,1,-2,-3,11,4,-3);
+  cut(g,ice,2,-14,-2,0,0,1);
+  g.restore();
+ }
+ g.restore();
 }
 
 function heart(g,tier,t){

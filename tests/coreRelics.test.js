@@ -9,6 +9,7 @@ import {dashForms,drawDashEffect} from '../src/systems/dashForms.js';
 import {PERK_MAX_RANK,normalizeRelicLabel} from '../src/data/perks.js';
 import {perkOwner} from '../src/systems/perkRules.js';
 import {pointSegmentDistance} from '../src/utils/geometry.js';
+import {shotContact} from '../src/systems/impact.js';
 import {emberRadius} from '../src/render/abilitySprites.js';
 import {createRicochetSystem} from '../src/systems/ricochet.js';
 import {tickPerkTimers,secondWindHeal} from '../src/systems/perkRules.js';
@@ -1212,4 +1213,91 @@ test('Corvus dash must cross a target, awards at most one crow and leaves damagi
  assert.equal(a.player.crows,1);
  a.advance(1.3);
  for(const t of a.enemies)assert.equal(t.hp,987);
+});
+
+test('Corvus can counter a distant shot after a checkpoint without striking unrelated distant ships',()=>{
+ const a=corvusArena();
+ Object.assign(a,{shotContact,hardModeActive:()=>false,challengeModifier:null});
+ runInNewContext([runtimeFile('loop/enemies'),runtimeFile('loop/hostileShots')].join('\n'),a);
+ const shooter={...enemy(415),id:'shooter',role:'shooter',cd:0,speed:0,frozen:0};
+ a.enemies=[shooter,enemy(160),enemy(390)];
+ a.updateEnemyFleet(.01);
+ assert.equal(a.enemyShots.length,1);
+ // Campaign checkpoints restore the ships and their shots separately.
+ a.enemyShots=JSON.parse(JSON.stringify(a.enemyShots));
+ a.enemies=JSON.parse(JSON.stringify(a.enemies));
+ a.updateHostileShots(2.45,null);
+ assert.equal(a.player.hp,100);
+ a.useCoreSkill();
+ a.updateHostileShots(.3,null);
+ assert.equal(a.enemyShots.length,0);
+ assert.equal(a.player.hp,100);
+ assert.equal(a.player.crows,2);
+ assert.deepEqual(a.enemies.map(t=>t.hp),[960,960,1000]);
+ assert.equal(a.skillFx.filter(f=>f.type==='hunterCut').length,1);
+});
+
+test('Perfect Reversal reaches a boss at 440 px, respects the local hit and skips invalid sources',()=>{
+ for(const [distance,damage] of [[150,80],[280,80],[440,80],[441,0]]){
+  const a=corvusArena({},7);
+  a.blackHole={...enemy(100+distance),r:24};
+  a.useCoreSkill();
+  a.damagePlayer(30,true,'singularity');
+  assert.equal(a.blackHole.hp,1000-damage);
+  assert.equal(a.enemies[0].hp,920);
+  assert.equal(a.player.crows,3);
+ }
+ for(const sourceId of ['gone','inactive',undefined]){
+  const a=corvusArena();
+  a.enemies=[{...enemy(415),id:'inactive',inactive:true},enemy(420)];
+  a.useCoreSkill();
+  a.damagePlayer(30,true,sourceId);
+  assert.equal(a.player.crows,2);
+  assert.deepEqual(a.enemies.map(t=>t.hp),[1000,1000]);
+ }
+});
+
+test('Retribution moves the flock, slow and execution when the triggering swing kills the mark',()=>{
+ const a=corvusArena({ascension:5,crows:5,voidWeaponPassive:'funeral-eclipse'});
+ const weak={...enemy(),hp:1},other=enemy(405);
+ a.enemies=[weak,other];
+ a.fire();
+ assert.ok(weak.hp<=0);
+ a.enemies.shift();
+ a.advance(.04);
+ const flock=a.skillFx.filter(f=>f.type==='crowDive'||f.type==='retribution');
+ assert.equal(flock.length,6);
+ assert.ok(flock.every(f=>f.target===other));
+ other.x+=30;
+ a.advance(.7);
+ closeValue(other.hp,1000-104-36);
+ assert.equal(a.enemyMoveFactor(other,0),.7);
+ assert.equal(a.player.crows,0);
+});
+
+test('Nevermore keeps the 208 px edge, including during a full sweep, then restores the normal limit',()=>{
+ const a=corvusArena({swingCount:2});
+ const inner=enemy(307),oldEdge=enemy(308),newEdge=enemy(464),far=enemy(465);
+ a.enemies=[inner,oldEdge,newEdge,far];
+ a.energy=100;
+ a.resolveUltimateCast();
+ const before=a.enemies.map(t=>t.hp);
+ a.fire();
+ assert.deepEqual(a.enemies.map((t,i)=>before[i]-t.hp),[33,41.25,41.25,0]);
+ assert.equal(a.skillFx.find(f=>f.type==='reapingArc').edge,208);
+ assert.equal(a.skillFx.filter(f=>f.type==='crowDive').length,1);
+ a.advance(8.1);
+ const hp=newEdge.hp;
+ a.fire();
+ assert.equal(newEdge.hp,hp);
+ assert.equal(a.scytheReach(),260);
+});
+
+test('Dread Reaper caps bonus healing at three enemies without capping area damage',()=>{
+ const a=corvusArena({path:'Dread Reaper',hp:30,swingCount:2});
+ a.enemies=Array.from({length:12},(_,i)=>enemy(310+3*i));
+ a.fire();
+ closeValue(a.player.hp,30+3+3);
+ for(const t of a.enemies)closeValue(t.hp,1000-20*(1.65*1.25+.45));
+ assert.equal(a.player.crows,1);
 });

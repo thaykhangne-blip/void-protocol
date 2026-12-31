@@ -11,10 +11,11 @@ function updateSingularity(dt,bh){
   if(bh.lumineTimer>0){bh.lumineTimer=Math.max(0,bh.lumineTimer-dt);if(bh.lumineTimer===0)bh.lumineStacks=0;}
   if(bh.hollowSun){
     const jet=bh.jet,windingUp=jet&&jet.age<jet.warning,shotsBefore=enemyShots.length;
-    advanceHollowSun(bh,player,dt,enemyShots,aetherRendAttackMultiplier(bh),damagePlayer,message=>{
+    advanceHollowSun(bh,player,dt,enemyShots,aetherRendAttackMultiplier(bh),d=>damagePlayer(d,true,'singularity'),message=>{
       sfx(bh.jet!==jet?'boss_aim':'boss_phase');
       notify(message);
     });
+    for(let i=shotsBefore;i<enemyShots.length;i++)enemyShots[i].sourceId='singularity';
     if(enemyShots.length>shotsBefore||(windingUp&&jet.age>=jet.warning))sfx('boss_volley');
     bh.minionTimer-=dt;
     if(bh.hp>0&&bh.minionTimer<=0&&!bh.jet&&enemies.length<3){
@@ -150,6 +151,7 @@ function updateSingularity(dt,bh){
       for(let j=0;j<(bh.isFinalBoss?9:bh.elite?5:3);j++){
         let aa=a+(j-((bh.isFinalBoss?9:bh.elite?5:3)-1)/2)*(bh.isFinalBoss?.18:.22);
         enemyShots.push({
+          sourceId:'singularity',
           x:bh.x+Math.cos(aa)*bh.r,
           y:bh.y+Math.sin(aa)*bh.r,
           vx:Math.cos(aa)*(bh.isFinalBoss?205:bh.elite?190:150),

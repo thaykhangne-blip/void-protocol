@@ -122,6 +122,19 @@ function drawPrimaryTargetIndicator(target){
   ctx.beginPath();
   ctx.arc(0,0,prism?2.2:1.8,0,Math.PI*2);
   ctx.fill();
+  if(core?.id==='corvus'){
+    // The next swing is readable even when movement carries the target
+    // across the edge between attacks. All three pips mark the full sweep.
+    const next=player.swingCount%3+1;
+    const edge=dist(player,target)>=scytheEdge();
+    for(let i=0;i<3;i++){
+      const x=(i-1)*8;
+      ctx.fillStyle='#0d071b';
+      ctx.fillRect(x-4,radius+3,8,6);
+      ctx.fillStyle=i>=next?'#503569':edge?'#f2e5ff':accent;
+      ctx.fillRect(x-3,radius+4,6,4);
+    }
+  }
   ctx.restore();
 }
 

@@ -147,7 +147,7 @@ function applyWorldBossDebuff(bh){
     const angle=Math.atan2(player.y-bh.y,player.x-bh.x);
     for(let i=0;i<3;i++){
       const a=angle+(i-1)*.32;
-      enemyShots.push({x:bh.x+Math.cos(a)*bh.r,y:bh.y+Math.sin(a)*bh.r,vx:Math.cos(a)*235,vy:Math.sin(a)*235,r:6,life:4,color:'#d6a0ff',homing:true,turnRate:2.2,damage:18+currentWorld*4});
+      enemyShots.push({sourceId:'singularity',x:bh.x+Math.cos(a)*bh.r,y:bh.y+Math.sin(a)*bh.r,vx:Math.cos(a)*235,vy:Math.sin(a)*235,r:6,life:4,color:'#d6a0ff',homing:true,turnRate:2.2,damage:18+currentWorld*4});
     }
     burst(bh.x,bh.y,'#d6a0ff',12);
     notify('BOSS CURSE · HOMING MISSILES');

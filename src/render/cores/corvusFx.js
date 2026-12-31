@@ -1,4 +1,4 @@
-import {crow,quill,scythe} from './corvusArt.js?v=2';
+import {crow,quill,scythe} from './corvusArt.js?v=3';
 import {stamp,clamp,ease,goldenAngle} from '../effects/castPrimitives.js';
 import {shine} from '../effects/elementFx.js?v=3';
 import {facet as cut} from './gemArt.js';
@@ -156,8 +156,9 @@ function reap(g,f,u,reduced){
  g.globalAlpha*=f.kind==='phantom'?.4:ghost?.6:.98;
  crescent(g,r,tail,end,r*(ghost?.095:.135),ghost);
  if(!ghost){
-  arc(g,r*.8,tail,end,'#b78cffb0',1.6);
-  ribbon(g,r,tail,end,r*.2,'#a451ef1e');
+  const edge=f.edge??r*.8;
+  arc(g,edge,tail,end,'#b78cffb0',1.6);
+  ribbon(g,r,tail,end,r-edge,'#a451ef1e');
  }
  g.save();g.rotate(end);g.scale(1,f.sign);
  scythe(g,r*.8,0,1.14,r*(ghost?.32:.41),false,false,u*4);
