@@ -48,6 +48,18 @@ test('damage labels reuse paint as they move and fade, and refresh on value, sty
  assert.equal(blits.length,7);
 });
 
+test('simplified HUD keeps incoming damage, healing and critical hits while filtering regular hits',()=>{
+ const {painted,ctx,doc}=surfaces();
+ const draw=createDamageLabels(doc);
+ const d={x:100,y:70,life:1,max:1,color:'#fff'};
+ const labels=[{...d,target:{},text:'20'},{...d,tag:'BURN',text:'5'},
+  {...d,crit:true,target:{},text:'CRIT 42'},{...d,tag:'-',text:'−8'},{...d,tag:'HEAL',text:'3'}];
+ draw(ctx,labels,600,400,1,true);
+ assert.deepEqual(painted.map(([text])=>text),['CRIT 42','−8','3']);
+ draw(ctx,labels,600,400,1,false);
+ assert.equal(painted.length,5);
+});
+
 test('long fights reuse a bounded number of damage label canvases',()=>{
  const {sheets,painted,ctx,doc}=surfaces();
  const draw=createDamageLabels(doc);

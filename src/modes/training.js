@@ -4,8 +4,8 @@ export const drills=[
  {id:'move',title:'Reach the beacon',key:'WASD',hint:'Move into the gold ring.',touch:'Use the joystick to enter the gold ring.'},
  {id:'dash',title:'Dash once',key:'SPACE',hint:'Dash in your current or last direction.',touch:'Steer and tap Dash.'},
  {id:'attack',title:'Destroy 2 drones',key:'WASD',hint:'Move close. Your core fires automatically.',touch:'Steer closer. Your core fires automatically.'},
- {id:'skill',title:'Cast Ring of Fire',key:'E',hint:'Burn nearby drones and charge Q.',touch:'Tap E to burn nearby drones and charge Q.',portrait:'Tap Skill to burn drones and charge Ultimate.'},
- {id:'ultimate',title:'Cast Solar Flare',key:'Q',hint:'Use 100 energy to blast nearby drones.',touch:'Tap Q to blast nearby drones for 100 energy.',portrait:'Tap Ultimate to blast drones for 100 energy.'},
+ {id:'skill',title:'Cast Ring of Fire',key:'E',hint:'Burn nearby drones and charge Q.',touch:'Tap Skill to burn drones and charge Ultimate.'},
+ {id:'ultimate',title:'Cast Solar Flare',key:'Q',hint:'Use 100 energy to blast nearby drones.',touch:'Tap Ultimate to blast drones for 100 energy.'},
  {id:'portal',title:'Enter a portal',key:'WASD',hint:'Fly into either portal.',touch:'Use the joystick or tap a portal to fly there.'}
 ];
 

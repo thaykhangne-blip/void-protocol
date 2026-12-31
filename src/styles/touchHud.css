@@ -1,0 +1,142 @@
+/* A two-thumb layout for the active arena. Portal and station navigation
+  still use the smaller steering pad. All distances follow the UI zoom. */
+.screen.touch-combat{
+ --edge-x:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));
+ --edge-y:max(9px,env(safe-area-inset-bottom));
+ --rail:max(clamp(52px,7.5cqh,60px),var(--tools));
+ --controls:calc(var(--edge-y) + var(--rail) + 12px);
+ --action:clamp(68px,min(19.5cqw,11cqh),90px);
+ --pad-size:calc(clamp(98px,min(30cqw,17cqh),148px) * var(--stick-scale));
+ --radar:max(var(--tools),calc(clamp(58px,17cqw,84px) * var(--radar-scale)));
+ --tools:max(50px,calc(44px / var(--ui-scale)));
+}
+.touch-combat button{-webkit-tap-highlight-color:transparent}
+.touch-combat #roomHud #roomTitle::before{width:7px;margin-right:5px}
+.touch-combat #fieldMarket kbd{display:none}
+.touch-combat #fieldMarket button{min-height:46px}
+.touch-combat #radarToggle::after{
+ content:"";position:absolute;right:0;bottom:0;width:17px;height:17px;
+ border:1px solid #5889a8;border-radius:50%;
+ background:linear-gradient(#adf6ff 0 0) center/9px 1px no-repeat,
+  linear-gradient(#adf6ff 0 0) center/1px 9px no-repeat,#102941;
+}
+.touch-combat #radar.expanded #radarToggle::after{background-size:9px 1px,0 0;bottom:5px;right:5px}
+.wrap:has(.touch-combat) .bottom{
+ top:max(8px,env(safe-area-inset-top))!important;right:max(10px,env(safe-area-inset-right))!important;
+}
+.wrap:has(.touch-combat) #pauseBtn{
+ width:max(50px,calc(44px / var(--ui-scale)));height:max(50px,calc(44px / var(--ui-scale)));padding:0!important;
+}
+.wrap:has(.touch-combat) #pauseBtn .pause-label{display:none}
+
+.touch-combat #combatStatsToggle>span{display:none}
+/* A thumb arc. The ring fills toward the next charge even if a
+   second dash or drone is available now. */
+
+.touch-combat #flightStick{
+ --stick-offset:calc(var(--edge-x) + 4px);
+ left:var(--stick-offset);bottom:var(--controls);
+}
+.left-handed #flightStick{left:auto;right:var(--stick-offset,var(--flight-right))}
+.screen.touch-combat #dashHud{--signal:#90daff}
+.screen.touch-combat [data-slot="0"]{
+ --diameter:calc(var(--action) * 1.15);--reach:var(--edge-x);
+}
+.screen.touch-combat [data-slot="1"]{
+ --reach:calc(var(--edge-x) + var(--action) * 1.15 + 9px);
+ bottom:calc(var(--controls) + var(--action) * .20);
+}
+.screen.touch-combat [data-slot="2"]{
+ bottom:calc(var(--controls) + var(--action) * 1.15 + 8px);
+ --reach:calc(var(--edge-x) + var(--action) * .34);
+}
+.screen.touch-combat :is(#dashHud,#skillHud,#ultimateHud){right:var(--reach)}
+.screen.touch-combat.left-handed :is(#dashHud,#skillHud,#ultimateHud){left:var(--reach);right:auto}
+.screen.touch-combat.left-handed #statusHud{left:auto;right:var(--edge-x)}
+.screen.touch-combat .ability-key b :is(kbd,span:not(.pixel-icon)){display:none}
+.screen.touch-combat #statusHud{
+ left:var(--edge-x);right:auto;bottom:calc(var(--controls) + var(--pad-size) + 9px);
+ grid-template-columns:repeat(3,1fr);grid-template-rows:auto;grid-auto-rows:24px;gap:3px;
+ width:min(53%,204px);transform:none;
+}
+.touch-combat #statusHud .status-chip{height:24px}
+
+/* The gap between the thumbs can hold vitals on a wide phone.
+   At high zoom keep the portrait rail underneath both hands. */
+@media (orientation:landscape){
+ .screen.touch-combat{
+  --edge-x:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));
+  --edge-y:max(10px,env(safe-area-inset-bottom));
+  --radar:max(var(--tools),calc(clamp(56px,min(10cqw,18cqh),88px) * var(--radar-scale)));
+  --tools:max(44px,calc(44px / var(--ui-scale)));
+  --action:clamp(58px,min(9.5cqw,18.5cqh),86px);
+  --rail:clamp(48px,9cqh,62px);
+  --pad-size:calc(clamp(92px,29cqh,146px) * var(--stick-scale));
+ }
+ .wrap:has(.touch-combat) .bottom{right:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))!important}
+ .wrap:has(.touch-combat) #pauseBtn{width:max(44px,calc(44px / var(--ui-scale)));height:max(44px,calc(44px / var(--ui-scale)))}
+ .screen.touch-combat #encounterHud #roomHud{max-width:310px;gap:2px;padding:6px 8px}
+ .screen.touch-combat #encounterHud #roomTitle{font-size:clamp(11px,1.5cqw,14px)!important}
+ .screen.touch-combat #encounterHud #roomHud #roomObjective{font-size:clamp(12px,1.8cqw,17px)!important}
+ .screen.touch-combat #encounterHud #roomHud #roomDetails{font-size:clamp(10px,1.4cqw,13px)!important}
+ .screen.touch-combat #particlePanel.particle-panel .stat b{font-size:clamp(11px,1.45cqw,14px)!important}
+ .screen.touch-combat #combatStatsPanel{
+  --drawer-top:calc(max(8px,env(safe-area-inset-top)) + var(--radar) + 6px);
+  max-height:calc(100% - var(--drawer-top) - var(--controls) - 2.15 * var(--action) - 14px);
+ }
+ .screen.touch-combat .ability-key>span{gap:1px}
+ .screen.touch-combat .ability-key .hud-label{font-size:clamp(9px,1.48cqw,13px)}
+ .screen.touch-combat #encounterHud #radar.expanded{width:min(320px,100%);justify-self:end;z-index:7}
+ .screen.touch-combat #encounterHud:has(#radar.expanded) #roomHud{display:none}
+ .screen.touch-combat #encounterHud #fieldMarket:not([hidden]){grid-area:2/1/3/-1;justify-self:center;max-width:540px}
+ .screen.touch-combat #encounterHud #bossStatus:not([hidden])~#fieldMarket:not([hidden]){grid-area:3/1/4/-1}
+ @container arena (min-width:540px){
+  .screen.touch-combat :is(#flightStick,.ability-key,#combatStatsPanel){--controls:var(--edge-y)}
+  .screen.touch-combat #encounterHud,.screen.touch-combat #encounterHud:has(#bossStatus:not([hidden])){
+   grid-template-columns:minmax(0,1fr) var(--radar) calc(2 * var(--tools) + 6px);
+  }
+  .screen.touch-combat #combatStatsToggle{
+   top:max(8px,env(safe-area-inset-top))!important;bottom:auto;height:var(--tools)!important;
+   right:calc(var(--edge-x) + var(--tools) + 6px)!important;
+  }
+  .screen.touch-combat #combatStatsToggle .hud-label{gap:3px;font-size:10px}
+  .screen.touch-combat #combatStatsToggle strong::before{width:17px;height:13px}
+  .screen.touch-combat :is(#particlePanel,#statusHud){
+   --stick-room:calc(var(--edge-x) + var(--pad-size) + 15px);
+   --action-room:calc(var(--edge-x) + 2.15 * var(--action) + 20px);
+   --mid:min(388px,100% - var(--stick-room) - var(--action-room));
+   --mid-left:clamp(var(--stick-room),50% - var(--mid)/2,100% - var(--action-room) - var(--mid));
+  }
+  .screen.touch-combat #particlePanel.particle-panel,.screen.touch-combat #statusHud{
+   left:var(--mid-left)!important;right:auto!important;width:var(--mid)!important;
+  }
+  .screen.touch-combat.left-handed #particlePanel.particle-panel,.screen.touch-combat.left-handed #statusHud{
+   left:auto!important;right:var(--mid-left)!important;
+  }
+  .screen.touch-combat #statusHud{
+   bottom:calc(var(--edge-y) + var(--rail) + 6px);grid-template-columns:repeat(auto-fill,minmax(58px,1fr));
+  }
+ }
+ @container arena (min-width:800px){
+  .screen.touch-combat #encounterHud,.screen.touch-combat #encounterHud:has(#bossStatus:not([hidden])){
+   grid-template-columns:minmax(0,1fr) min(43cqw,570px) var(--radar) calc(2 * var(--tools) + 6px);
+  }
+  .screen.touch-combat #encounterHud #radar{grid-area:1/3}
+  .screen.touch-combat #encounterHud #bossStatus,.screen.touch-combat #encounterHud #fieldMarket:not([hidden]){grid-area:1/2}
+  .screen.touch-combat #encounterHud #bossStatus:not([hidden])~#fieldMarket:not([hidden]){grid-area:2/2}
+  /* Keep the expanded map under the same thumb. Give active offers or
+     boss bars the space normally used by the objective. */
+  .screen.touch-combat #encounterHud:has(#radar.expanded){
+   grid-template-columns:minmax(0,1fr) min(34cqw,320px) calc(2 * var(--tools) + 6px);
+  }
+  .screen.touch-combat #encounterHud #radar.expanded{grid-area:1/2;width:100%}
+  .screen.touch-combat #encounterHud:has(#radar.expanded) :is(#bossStatus,#fieldMarket:not([hidden])){grid-area:1/1}
+  .screen.touch-combat #encounterHud:has(#radar.expanded) #bossStatus:not([hidden])~#fieldMarket:not([hidden]){grid-area:2/1}
+  .screen.touch-combat #encounterHud:has(#radar.expanded):has(#bossStatus[hidden]):has(#fieldMarket[hidden]) #roomHud{display:flex}
+ }
+ @container arena (max-width:539px){
+  .screen.touch-combat #combatStatsPanel{
+   --drawer-top:8px;right:calc(var(--edge-x) + var(--tools) + 8px);width:min(320px,100% - 2 * var(--edge-x) - var(--tools) - 8px);
+  }
+ }
+}

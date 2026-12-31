@@ -71,17 +71,11 @@
  .screen #fieldMarket:not([hidden]){bottom:132px;gap:3px}
  #fieldMarket button{font-size:11px;padding:5px;grid-template-columns:15px 1fr;column-gap:2px;--icon-size:15px}
 }
-/* A short arena has room for the market between the status panel and
-   the compact shortcuts. Move status chips up while it is open. */
+/* Compact the offers without moving the status chips or touch controls. */
 @container arena (max-height:490px) and (max-width:1029px){
- .screen #fieldMarket:not([hidden]){inset:auto 180px 8px min(34cqw,240px);width:auto;transform:none}
- .screen #encounterHud:has(#fieldMarket:not([hidden]))~#statusHud{bottom:68px;right:8px;left:auto;transform:none;width:156px}
  #fieldMarket button{font-size:10px;padding:4px;grid-template-columns:1fr;min-height:42px}
  #fieldMarket button :is(kbd,.pixel-icon){display:none}
  #fieldMarket button span:not(.pixel-icon),#fieldMarket button b{grid-area:auto}
-}
-@container arena (max-height:490px) and (max-width:650px){
- .screen #fieldMarket:not([hidden]){inset:90px 15px auto;width:auto}
 }
 @container arena (max-height:760px){
  #modal.main-menu-modal .launch-actions{gap:6px;margin-block:12px}

@@ -349,6 +349,63 @@ function paintStunStar(g,scale){
   g.stroke();
 }
 
+// Use the same locked heading as the shot, even if the gun moves after
+// targeting. The amber countdown closes around the aim point.
+function drawArtilleryAim(g,e){
+  const dx=e.aimX-e.x,dy=e.aimY-e.y;
+  const distance=Math.hypot(dx,dy);
+  if(!Number.isFinite(distance))return;
+  const progress=1-Math.min(1,e.telegraph/.9);
+  const ink=progress>.75?'#ff745d':'#ffbe63';
+  g.save();
+  g.translate(e.x,e.y);
+  g.rotate(e.aimAngle??Math.atan2(dy,dx));
+  g.strokeStyle='#180c1a';
+  g.lineWidth=3;
+  g.globalAlpha=.8;
+  g.beginPath();g.moveTo(0,0);g.lineTo(distance,0);g.stroke();
+  g.lineWidth=1.5;
+  g.strokeStyle=ink;
+  g.setLineDash([7,5]);
+  g.stroke();
+  g.setLineDash([]);
+  g.translate(distance,0);
+  g.globalAlpha=1;
+  g.lineWidth=2.5;
+  g.beginPath();g.arc(0,0,14,-Math.PI/2,(progress*2-.5)*Math.PI);g.stroke();
+  g.fillStyle='#fff0c2';
+  for(let i=0;i<4;i++){
+    g.fillRect(7,-1,5,2);
+    g.rotate(Math.PI/2);
+  }
+  g.restore();
+}
+
+// The rammer can pass its original target. Mark the remaining travel
+// distance with arrowheads, and fill the middle stripe during windup.
+function drawRushLane(g,e){
+  const speed=Math.hypot(e.chargeVx,e.chargeVy);
+  if(!(speed>0))return;
+  const distance=speed*(e.chargeWindup>0?.48:e.chargeTime);
+  const progress=1-Math.min(1,Math.max(0,e.chargeWindup)/.58);
+  g.save();
+  g.translate(e.x,e.y);
+  g.rotate(Math.atan2(e.chargeVy,e.chargeVx));
+  g.fillStyle='#ff436d';
+  g.globalAlpha=.16+.16*progress;
+  g.fillRect(0,-8,distance,16);
+  g.globalAlpha=.85;
+  g.fillRect(0,-9,distance,1.5);g.fillRect(0,7.5,distance,1.5);
+  g.fillRect(0,-1.5,distance*progress,3);
+  g.strokeStyle='#ffe1de';g.lineWidth=2;
+  g.beginPath();
+  for(let x=distance;x>8;x-=32){
+    g.moveTo(x-5,-5);g.lineTo(x,0);g.lineTo(x-5,5);
+  }
+  g.stroke();
+  g.restore();
+}
+
 function drawEnemyFleet(){
   let star,spin;
   for(const e of enemies){
@@ -410,40 +467,9 @@ function drawEnemyFleet(){
       ctx.stroke();
       ctx.restore();
     }
-    if(e.role==='artillery'&&e.telegraph>0){
-      ctx.save();
-      ctx.globalAlpha=.25+.45*(1-e.telegraph/.9);
-      ctx.strokeStyle=e.color||'#ffcf8a';
-      ctx.lineWidth=2;
-      ctx.setLineDash([7,5]);
-      ctx.beginPath();
-      ctx.moveTo(e.x,e.y);
-      ctx.lineTo(e.aimX??player.x,e.aimY??player.y);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.beginPath();
-      ctx.arc(e.aimX??player.x,e.aimY??player.y,12+Math.sin(performance.now()*.02)*3,0,Math.PI*2);
-      ctx.stroke();
-      ctx.restore();
-    }
-    if(e.role==='rammer'&&(e.chargeWindup>0||e.chargeTime>0)){
-      ctx.save();
-      ctx.globalAlpha=e.chargeWindup>0?.48:.7;
-      ctx.strokeStyle='#ff6f8d';
-      ctx.lineWidth=9;
-      ctx.beginPath();
-      ctx.moveTo(e.x,e.y);
-      ctx.lineTo(e.chargeX,e.chargeY);
-      ctx.stroke();
-      ctx.globalAlpha=.95;
-      ctx.strokeStyle='#ffd4df';
-      ctx.lineWidth=1.5;
-      ctx.setLineDash([5,4]);
-      ctx.beginPath();
-      ctx.moveTo(e.x,e.y);
-      ctx.lineTo(e.chargeX,e.chargeY);
-      ctx.stroke();
-      ctx.restore();
+    if(e.hp>0){
+      if(e.role==='artillery'&&e.telegraph>0)drawArtilleryAim(ctx,e);
+      if(e.role==='rammer'&&(e.chargeWindup>0||e.chargeTime>0))drawRushLane(ctx,e);
     }
   }
   for(let e of enemies){

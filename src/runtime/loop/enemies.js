@@ -143,7 +143,7 @@ function updateEnemyFleet(dt){
           e.telegraph-=dt;
           if(e.telegraph<=0){
             sfx('hostile_fire',(e.x-player.x)/CORE_TARGET_RANGE);
-            const aa=e.aimAngle||Math.atan2(targetY-e.y,targetX-e.x);
+            const aa=e.aimAngle??Math.atan2(targetY-e.y,targetX-e.x);
             enemyShots.push({x:e.x,y:e.y,vx:Math.cos(aa)*145*shotSpeed,vy:Math.sin(aa)*145*shotSpeed,r:5,life:4,color:e.color,damage:e.damage*1.15});
             e.cd=2.8;
           }
