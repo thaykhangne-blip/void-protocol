@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.15 — 2026-12-31 — Core Codex
+
+- The Codex opens on Cores. Pick any of the eight portraits to check playstyle, unlock requirements and base stats.
+- Preview forms from base through level 20. Open Evolutions to compare specialization paths and their upgrades.
+- Select the signature weapon on Overview to open its combat demo. Switch cores to compare the same ability or form.
+- On mobile, swipe the portrait row to browse. On PC, use the arrow keys within a row or the page menu.
+
 ## v0.8.14 — 2026-12-31 — Custom combat HUD
 
 - Landscape touch controls now use circular ability meters with separate charge indicators. Tap the radar to expand it or Stats for the live report.

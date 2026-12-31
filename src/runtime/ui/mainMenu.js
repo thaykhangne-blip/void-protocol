@@ -107,7 +107,7 @@ function showMainMenu(){
   if(checkpoint)$('resumeCampaign').onclick=resumeCampaign;
   $('openCoreUpgrade').onclick=()=>showCoreUpgradeSystem(showMainMenu);
   const codex=$('openUnifiedCodex');
-  codex.onclick=()=>showUnifiedCodex('perks');
+  codex.onclick=()=>showUnifiedCodex();
   $('openPatchNotes').onclick=showPatchNotes;
   $('openCredits').onclick=showCredits;
   $('openSettings').onclick=()=>showSettings('start');

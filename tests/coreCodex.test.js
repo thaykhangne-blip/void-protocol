@@ -15,7 +15,7 @@ import {BASE_ATK,getVoidWeapon,getOwnedVoidWeapons,MAX_VOID_WEAPON_REFINEMENT} f
 
 function guide(){
   const a={cores,voidWeapons,getVoidWeapon,ascensions,coreTactics,coreDetails,coreIconInfo,BASE_ATK,PERKCODEXDATA,PERK_MAX_RANK,perkOwner,dashForms,
-    perkIcon:()=>'',saveData:{coreUpgrades:{atk:2}},reducedMotion:{matches:false}};
+    developerMode:true,perkIcon:()=>'',saveData:{coreUpgrades:{atk:2}},reducedMotion:{matches:false}};
   runInNewContext([runtimeFile('progression/upgrades'),runtimeFile('ui/coreCodex'),
     'Object.assign(globalThis,{codexClips,coreUpgradeDefs})'].join('\n'),a);
   return a;
@@ -142,18 +142,29 @@ test('stop, replay, retry and switching demos cancel loading images and release 
   assert.equal(timers.size,0);
 });
 
+test('opening the Codex defaults to the core showcase and preserves direct links',()=>{
+  const visited=[];
+  const a={stopCodexVideo(){}};
+  for(const section of ['Core','Perk','VoidWeapon','Companion'])a['show'+section+'Codex']=()=>visited.push(section);
+  a.showStoryArchive=()=>visited.push('Story');
+  const source=runtimeFile('ui/codex');
+  runInNewContext(source.slice(0,source.indexOf('function addUnifiedCodexTabs')),a);
+  a.showUnifiedCodex();
+  for(const tab of ['perks','weapons','companions','story','cores'])a.showUnifiedCodex(tab);
+  assert.deepEqual(visited,['Core','Perk','VoidWeapon','Companion','Story','Core']);
+});
+
 test('entering Cores and browsing forms never builds animation strips or starts a GIF',()=>{
   const a=guide(),{button,images}=mockDemo(a);
-  const node=(dataset={})=>({dataset,style:{setProperty(){}},classList:{remove(){}},
+  const node=(dataset={})=>({dataset,parentElement:{scrollWidth:0,clientWidth:0},style:{setProperty(){}},classList:{remove(){}},
     setAttribute(k,v){this[k]=String(v);}});
   const roster=cores.map(c=>node({guideCore:c.id}));
-  const pages=['Abilities','Evolutions','Upgrades'].map(guidePage=>node({guidePage}));
+  const pages=['Overview','Abilities','Evolutions','Upgrades'].map(guidePage=>node({guidePage}));
   const clips=a.codexClips.map(guideClip=>node({guideClip}));
-  const heading=node();
   let play;
   const panel={querySelector(){return play=button(this.innerHTML.match(/data-demo="([^"]+)"/)[1]);}};
   const body={querySelector:()=>panel,querySelectorAll:()=>clips};
-  const root={...node(),querySelector:s=>s==='.guide-heading'?heading:body,
+  const root={...node(),querySelector:()=>body,
     querySelectorAll:s=>s==='[data-guide-core]'?roster:pages};
   const modal={querySelector:()=>root};
   let section;
@@ -162,12 +173,19 @@ test('entering Cores and browsing forms never builds animation strips or starts 
     abilityIcon:()=>'',itemIcon:()=>'',icon:()=>''});
   a.showCoreCodex();
   assert.equal(section,'cores');
-  assert.match(heading.innerHTML,/LOCKED/);
+  assert.equal(pages[0]['aria-pressed'],'true');
+  assert.match(body.innerHTML,/LOCKED/);
+  assert.match(body.innerHTML,/EMBER CORE/);
+  assert.match(body.innerHTML,/data-signature/);
+  assert.match(body.innerHTML,/Base stats/);
+  assert.doesNotMatch(body.innerHTML,/<canvas|\.gif|data-demo/);
   assert.equal((modal.innerHTML.match(/class="guide-portrait"/g)||[]).length,8);
   assert.doesNotMatch(modal.innerHTML,/<canvas|\.gif/);
   assert.ok(asset('roster.webp').length<100000);
+  const selectClip=i=>body.onclick({target:{closest:()=>clips[i]}});
+  pages[1].onclick();
   assert.match(panel.innerHTML,/ember-normal.webp/);
-  clips[3].onclick();
+  selectClip(3);
   assert.equal(images.length,0);
   play.onclick();
   assert.equal(images[0].src,'assets/codex/ember-ultimate.gif');
@@ -176,13 +194,13 @@ test('entering Cores and browsing forms never builds animation strips or starts 
   assert.equal(clips[3]['aria-pressed'],'true');
   play.onclick();
   assert.equal(images[1].src,'assets/codex/nova-ultimate.gif');
-  clips[5].onclick();
+  selectClip(5);
   assert.ok(images[1].removed);
   roster[2].onclick();
   assert.equal(clips[5]['aria-pressed'],'true');
   play.onclick();
   assert.equal(images[2].src,'assets/codex/thunderclap-protocol.gif');
-  pages[1].onclick();
+  pages[2].onclick();
   assert.ok(images[2].removed);
   for(const [i,c] of cores.entries()){
     roster[i].onclick();
@@ -191,7 +209,7 @@ test('entering Cores and browsing forms never builds animation strips or starts 
     assert.equal(asset(c.id+'-forms.webp').toString('ascii',8,12),'WEBP');
   }
   assert.equal(images.length,3);
-  pages[2].onclick();
+  pages[3].onclick();
   assert.ok(body.innerHTML.includes(dashForms.nova.name));
 });
 

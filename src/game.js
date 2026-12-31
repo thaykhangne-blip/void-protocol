@@ -130,9 +130,20 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.14";
+const GAME_VERSION="0.8.15";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.15",
+    "date": "2026-12-31",
+    "title": "Core Codex",
+    "changes": [
+      "The Codex opens on Cores. Pick any of the eight portraits to check playstyle, unlock requirements and base stats.",
+      "Preview forms from base through level 20. Open Evolutions to compare specialization paths and their upgrades.",
+      "Select the signature weapon on Overview to open its combat demo. Switch cores to compare the same ability or form.",
+      "On mobile, swipe the portrait row to browse. On PC, use the arrow keys within a row or the page menu."
+    ]
+  },
   {
     "version": "0.8.14",
     "date": "2026-12-31",
@@ -226,16 +237,6 @@ const PATCH_NOTES = [
       "Open Codex → Cores to study any of the eight cores before unlocking it. Switch cores to compare the same ability.",
       "Play 40 short combat demos covering basic attacks, passives, E, Q and dash effects. Each video loads when you press Play.",
       "Compare both level 10 paths and their level 15 upgrades. See how each final form, mastery rank and exclusive perk changes your build."
-    ]
-  },
-  {
-    "version": "0.8.5",
-    "date": "2026-12-31",
-    "title": "Mobile flight controls",
-    "changes": [
-      "Steer with the left joystick in portrait or landscape. Push farther to fly faster and release to stop. The joystick also works at portals and stations.",
-      "Tap Dash, E or Q with your other thumb. In LMB mode, touch and hold the arena to aim and fire. In Auto mode, you can still drag on the arena to move.",
-      "The gauges move clear of your thumbs when you rotate your phone. Rotation releases held controls and keeps your run in place."
     ]
   }
 ];
@@ -8148,7 +8149,7 @@ function showMainMenu(){
   if(checkpoint)$('resumeCampaign').onclick=resumeCampaign;
   $('openCoreUpgrade').onclick=()=>showCoreUpgradeSystem(showMainMenu);
   const codex=$('openUnifiedCodex');
-  codex.onclick=()=>showUnifiedCodex('perks');
+  codex.onclick=()=>showUnifiedCodex();
   $('openPatchNotes').onclick=showPatchNotes;
   $('openCredits').onclick=showCredits;
   $('openSettings').onclick=()=>showSettings('start');
@@ -8403,7 +8404,7 @@ function showPatchNotes(){
 }
 
 
-function showUnifiedCodex(tab='perks'){
+function showUnifiedCodex(tab='cores'){
   stopCodexVideo();
   if(tab==='cores')showCoreCodex();
   else if(tab==='weapons')showVoidWeaponCodex();
@@ -8432,7 +8433,10 @@ function addUnifiedCodexTabs(active){
   }
   modal.querySelectorAll('[data-unified-codex-tab]').forEach(button=>{
     const key=button.dataset.unifiedCodexTab;
-    button.onclick=key===active?()=>{content.scrollTop=0;}:()=>showUnifiedCodex(key);
+    button.onclick=key===active?()=>{
+      content.scrollTop=0;
+      for(const pane of content.querySelectorAll('.guide-body,.guide-reading,.guide-milestones'))pane.scrollTop=0;
+    }:()=>showUnifiedCodex(key);
   });
   const tabsNode=modal.querySelector('.unified-codex-tabs');
   tabsNode.insertAdjacentHTML('afterbegin','<button type="button" class="unified-codex-back" aria-label="Back to main menu">←</button>');
@@ -8634,7 +8638,7 @@ function showPerkCodex(){
 
 
 const codexClips=['normal','passive','skill','ultimate','dash','weapon'];
-const clipLabels=['Basic','Passive','E','Q','Dash','Void Weapon'];
+const clipLabels=['Basic','Passive','Skill','Ultimate','Dash','Weapon'];
 function coreSignature(id){
   return voidWeapons.find(weapon=>weapon.signatureCoreId===id);
 }
@@ -8741,61 +8745,137 @@ function coreLesson(id,key){
   return {name:titles[key],effect,tip:key==='passive'?tips.trigger:tips[key],file:id+'-'+key};
 }
 
-function codexFilm(c,key){
+// Line icons are part of the console. The portraits and ability tiles use
+// the game's own sprite sheets and only the selected demo decodes a GIF.
+function guideSymbol(name){
+  const paths={
+    Overview:'M12 2 3 8v9l9 5 9-5V8ZM3 8l9 5 9-5m-9 5v9M8 5l9 5',
+    Abilities:'M13 2 4 14h7l-1 8 10-13h-8Z',
+    Evolutions:'M12 3v6m0 6v6M3 12h6m6 0h6M12 8l4 4-4 4-4-4ZM6 5l2 2m8 10 2 2m0-14-2 2M8 17l-2 2',
+    Upgrades:'M4 11l8-7 8 7M4 18l8-7 8 7m-10 1 2-2 2 2',
+    hp:'M12 21 3 12C-2 4 8 1 12 7c4-6 14-3 9 5ZM6 12h4l2-3 2 6 2-3h2',
+    attack:'M8 14 17 4l4-1-1 5-10 9M5 13l7 7M3 21l5-5',
+    armor:'M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM12 7v9',
+    crit:'M2 12h6m8 0h6M12 2v6m0 8v6M4 12a8 8 0 1 1 16 0 8 8 0 0 1-16 0M11 12h2',
+    speed:'M2 6h11M2 12h6m-4 6h4M17 4l-6 10h5l-2 7 8-12h-6Z',
+    rate:'M4 4l7 8-7 8m9-16 7 8-7 8',
+    next:'M8 4l8 8-8 8',
+    lock:'M7 10V7a5 5 0 1 1 10 0v3M5 10h14v11H5Zm7 4v3'
+  };
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65"><path d="${paths[name]}"/></svg>`;
+}
+
+function guideIdentity(c){
+  const available=isCoreUnlocked(c.id);
+  return `<div class="guide-heading">
+    <div class="guide-element"><i></i> ${coreDetails[c.id].element}</div>
+    <h2 id="menuHeading">${c.name}</h2>
+    <div class="guide-access">${available?'<i></i> Available':guideSymbol('lock')+coreUnlockMessage(c.id)}</div>
+  </div>`;
+}
+
+function codexFilm(c,key,heading=''){
   const column=codexClips.indexOf(key);
   const {name,effect,tip,file}=coreLesson(c.id,key);
   const header=['Basic Attack','Passive','Core Skill · E','Ultimate · Q · 100 energy','Dash · Space','Signature Void Weapon · R0'][column];
-  return `<div class="guide-film">
-    <div class="guide-media">${codexDemo(file,c.name+' · '+name,key==='weapon')}
-      <div class="guide-caption">Values are shown before mastery and other bonuses. Demos may use faster attacks or guaranteed critical hits.</div>
-      ${key==='weapon'?'<div class="guide-tip">Only '+c.name+' gets this passive. Other cores keep the stat bonuses.</div>':''}
-    </div>
-    <div class="guide-copy" aria-live="polite">
+  return `<div class="guide-media">${codexDemo(file,c.name+' · '+name,key==='weapon')}</div>
+    <div class="guide-reading" tabindex="0" aria-label="Ability details">${heading}<div class="guide-copy" aria-live="polite">
       <small>${header}</small>
       <h3>${name}</h3><p id="guideEffect">${highlightEffectNumbers(effect)}</p>
       <div class="guide-tip"><small>In combat</small><p id="guideTip">${tip}</p></div>
+      ${key==='weapon'?'<p>Only '+c.name+' gets this passive. Other cores keep the stat bonuses.</p>':''}
+      <div class="guide-caption">Values are shown before mastery and other bonuses. Demos may use faster attacks or guaranteed critical hits.</div>
+    </div></div>`;
+}
+
+// Five poses share one still. Using paintEvolution here would build an
+// entire animation strip for each visited form.
+function guideStage(id,tier){
+  const spec=ascensions[id];
+  const names=['Base form',spec.awakening[0],'Specialization','Path upgrade',spec.final[0]];
+  const levels=['Base','Lv 5','Lv 10','Lv 15','Lv 20'];
+  return `<div class="guide-stage">
+    <div class="guide-sky">
+      <div class="guide-sphere" aria-hidden="true">
+        <div class="guide-dial"><i></i><i></i></div>
+        <div class="guide-orbit"></div>
+        <div class="guide-art" style="background-image:url('assets/codex/${id}-forms.webp');background-position:${tier*25}% center"></div>
+      </div>
+      <div class="guide-floor" aria-hidden="true"></div>
+      <button type="button" data-step="-1" aria-label="Previous core">${guideSymbol('next')}</button>
+      <button type="button" data-step="1" aria-label="Next core">${guideSymbol('next')}</button>
+    </div>
+    <div class="guide-forms" role="group" aria-label="Preview evolution">
+      <b aria-live="polite">${names[tier]}</b>
+      ${levels.map((label,i)=>`<button type="button" data-form="${i}" data-form-name="${names[i]}" aria-label="${label} · ${names[i]}" aria-pressed="${i===tier}"><i></i>${label}</button>`).join('')}
     </div>
   </div>`;
 }
 
-// These stills are cropped from the same first poses as the in-game portraits.
-// paintEvolution would generate a whole animation strip per uncached form.
-function codexEvolution(id){
-  const spec=ascensions[id],tips=coreTactics[id];
-  const portraits=['Base','Lv 5','Lv 10','Lv 15','Lv 20'].map((label,tier)=>
-    `<div><span class="guide-portrait" data-form="${tier}" aria-hidden="true" style="background-image:url('assets/codex/${id}-forms.webp');background-position:${tier*25}% 0"></span><small>${label}</small></div>`).join('');
-  const step=(label,[title,detail])=>`<article><small>${label}</small><h3>${title}</h3><p>${detail}</p></article>`;
-  const paths=spec.paths.map(([name,first,next],i)=>`<article>
-    <small>Lv 10 · Path ${i+1}</small><h3>${name}</h3><p>${first}</p>
-    <small>Lv 15 · Path upgrade</small><p>${next}</p>
-    <p class="guide-tip">${tips.paths[i]}</p>
-  </article>`).join('');
-  return `<div class="guide-forms">${portraits}</div>
-    <p>${id==='nature'?tips.growth:'Per evolution · '+tips.growth+'.'} Level 20 refills your energy.</p>
-    ${step('Lv 5 · Awakening',spec.awakening)}
-    <h3>Choose a path at level 10</h3><div class="guide-pair">${paths}</div>
-    ${step('Lv 20 · Final form',spec.final)}`;
+function guideOverview(c,tier){
+  const weapon=coreSignature(c.id);
+  const stats=[
+    ['hp','Max HP',c.maxHp],['attack','ATK',(BASE_ATK*c.dmg).toFixed(1)],
+    ['armor','DEF',(c.armor??0)+(c.id==='vengeance'?30:0)],
+    ['crit','Crit chance',Math.round((c.critChance??.12)*100)+'%'],
+    ['rate','Attack speed',c.fireRate.toFixed(2)+'/s'],['speed','Move speed','×'+c.speed.toFixed(2)]
+  ];
+  return guideStage(c.id,tier)+`<div class="guide-reading" tabindex="0" aria-label="Core profile">
+    ${guideIdentity(c)}
+    <p class="guide-style">${coreTactics[c.id].style}</p>
+    <h3 class="guide-rule">Base stats</h3>
+    <dl class="guide-stats">${stats.map(([glyph,label,value])=>`<div><dt>${guideSymbol(glyph)}${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
+    <button type="button" class="guide-weapon" data-signature>${itemIcon(weapon)}
+      <span><small>Signature Void Weapon</small><strong>${weapon.name}</strong></span>${guideSymbol('next')}
+    </button>
+  </div>`;
+}
+
+function codexEvolution(id,tier=1){
+  const spec=ascensions[id],tips=coreTactics[id],core=cores.find(c=>c.id===id);
+  const level=(label,[title,description])=>`<small>${label}</small><h3>${title}</h3><p>${description}</p>`;
+  const paths=stage=>spec.paths.map((path,i)=>`<article><h3>${path[0]}</h3>
+    <p>${path[stage]}</p>${stage===1?`<p class="guide-advice">${tips.paths[i]}</p>`:''}</article>`).join('');
+  const entries=[
+    level('Starting form',[core.name,core.perk]),
+    level('Lv 5 · Awakening',spec.awakening),
+    '<small>Lv 10 · Choose a path</small>'+paths(1),
+    '<small>Lv 15 · Path upgrade</small>'+paths(2),
+    level('Lv 20 · Final form',spec.final)+'<p>Level 20 refills your energy.</p>'
+  ];
+  return guideStage(id,tier)+`<div class="guide-reading" tabindex="0" aria-label="Evolution details">
+    ${guideIdentity(core)}
+    <section class="guide-growth" aria-live="polite">${entries.map((entry,i)=>`<div data-stage="${i}" ${i===tier?'':'hidden'}>${entry}</div>`).join('')}</section>
+    <div class="guide-tip"><small>${id==='nature'?'Growth':'Per evolution'}</small><p>${tips.growth}</p></div>
+  </div>`;
 }
 
 function codexUpgrades(id){
   const tips=coreTactics[id];
-  const milestones=dashForms[id].tiers.map(t=>`<article><small>${t.key} · ${t.name}</small>
-    <p><b>${t.at} distinct</b> &nbsp;${t.base}</p><p><b>${t.enhance} distinct</b> &nbsp;${t.boost}</p></article>`).join('');
+  const milestones=dashForms[id].tiers.map(t=>`<article>
+    <h3><small>${t.key}</small>${t.name}</h3>
+    <p><b>${t.at} distinct</b> ${t.base}</p><p><b>${t.enhance} distinct</b> ${t.boost}</p></article>`).join('');
   const perks=PERKCODEXDATA.filter(([title])=>perkOwner(title)===id&&PERK_MAX_RANK[title]);
   const list=perks.map(([title,glyph,text])=>`<article><strong>${perkIcon(glyph,title)} ${title.split(': ').at(-1)}</strong>
     <p>${text}</p><small>Max rank ${PERK_MAX_RANK[title]}</small></article>`).join('');
   const ranks=coreUpgradeDefs.map(d=>`<article><strong>${d.name}</strong><p>${d.desc}</p>
     <small>Owned ${coreUpgradeRank(id,d.id)} / ${d.max}</small></article>`).join('');
-  return `<h3>Exclusive perks</h3>
+  return `<section class="guide-milestones" tabindex="0" aria-label="Exclusive milestones">
+    <h3 class="guide-rule">Exclusive milestones</h3>
     <p>Each different exclusive perk counts once toward these bonuses. Trade away its last rank and you lose that point.</p>
-    <div class="guide-trio">${milestones}</div>
-    <details><summary tabindex="0">${perks.length} exclusive perks</summary><div class="guide-pair">${list}</div></details>
-    <h3>Mastery during a run</h3>
-    <div class="guide-pair"><article><small>E · Core Skill Mastery · ${PERK_MAX_RANK['CORE SKILL MASTERY']} ranks</small>
-      <p>${tips.eRank}</p></article>
-      <article><small>Q · Ultimate Mastery · ${PERK_MAX_RANK['ULTIMATE MASTERY']} ranks</small><p>${tips.qRank}</p></article></div>
-    <h3>Permanent upgrades</h3><p>Spend Nexus Fragments in the Void Shop. Upgrades apply to all cores on future runs.</p>
-    <div class="guide-trio">${ranks}</div>`;
+    ${milestones}
+  </section>
+  <div class="guide-reading" tabindex="0" aria-label="Upgrade details">
+    ${guideIdentity(cores.find(c=>c.id===id))}
+    <details><summary>${perks.length} exclusive perks</summary>${list}</details>
+    <details open><summary>Mastery during a run</summary>
+      <article><small>E · Core Skill Mastery · ${PERK_MAX_RANK['CORE SKILL MASTERY']} ranks</small><p>${tips.eRank}</p></article>
+      <article><small>Q · Ultimate Mastery · ${PERK_MAX_RANK['ULTIMATE MASTERY']} ranks</small><p>${tips.qRank}</p></article>
+    </details>
+    <details><summary>Permanent upgrades</summary>
+      <p>Spend Nexus Fragments in the Void Shop. Upgrades apply to all cores on future runs.</p>${ranks}
+    </details>
+  </div>`;
 }
 
 function showCoreCodex(){
@@ -8803,59 +8883,111 @@ function showCoreCodex(){
   const modal=$('modal');
   $('overlay').classList.remove('hidden','closing');
   modal.className='modal core-codex-modal';
-  let selected=cores[0],page='Abilities',key='normal';
+  let index=0,page='Overview',key='normal',tier=0;
+  const pages=['Overview','Abilities','Evolutions','Upgrades'];
   modal.innerHTML=`<div class="core-guide">
     <div class="guide-roster" role="group" aria-label="Choose a core">${cores.map((c,i)=>
-      `<button type="button" data-guide-core="${c.id}" style="--tint:${c.color}">
-        <span class="guide-portrait" aria-hidden="true" style="background-position:${i*100/(cores.length-1)}% 0"></span>${c.name.replace(/ CORE$/,'')}</button>`).join('')}</div>
-    <div class="guide-heading"></div>
-    <div class="guide-pages" role="group" aria-label="Core guide">${['Abilities','Evolutions','Upgrades'].map(label=>
-      `<button type="button" data-guide-page="${label}">${label}</button>`).join('')}</div>
+      `<button type="button" data-guide-core="${c.id}" style="--ink:${c.color}" aria-label="${c.name}${isCoreUnlocked(c.id)?'':', locked'}">
+       <span class="guide-portrait" aria-hidden="true" style="background-position:${i*100/(cores.length-1)}% 0"></span>
+       <span>${c.name.replace(/ CORE$/,'')}</span>${isCoreUnlocked(c.id)?'':guideSymbol('lock')}</button>`).join('')}</div>
+    <div class="guide-pages" role="group" aria-label="Core guide">
+      ${pages.map(label=>`<button type="button" data-guide-page="${label}">${guideSymbol(label)}<span>${label}</span></button>`).join('')}
+    </div>
     <div class="guide-body"></div>
   </div>`;
   addUnifiedCodexTabs('cores');
   const guide=modal.querySelector('.core-guide'),body=guide.querySelector('.guide-body');
-  const roster=guide.querySelectorAll('[data-guide-core]'),pages=guide.querySelectorAll('[data-guide-page]');
-  function renderFilm(){
-    for(const b of body.querySelectorAll('[data-guide-clip]'))b.setAttribute('aria-pressed',b.dataset.guideClip===key);
-    const panel=body.querySelector('.guide-lesson');
-    panel.innerHTML=codexFilm(selected,key);
-    bindCodexDemo(panel.querySelector('.guide-play'));
-  }
+  const roster=guide.querySelectorAll('[data-guide-core]'),tabs=guide.querySelectorAll('[data-guide-page]');
   function clipIcon(id,clip,i){
     if(clip==='weapon')return itemIcon(coreSignature(id));
     if(clip==='dash')return icon('speed','➤');
     return abilityIcon(id,i,coreIconInfo[id].a[i][0]);
   }
+  function renderFilm(){
+    stopCodexVideo();
+    for(const b of body.querySelectorAll('[data-guide-clip]'))b.setAttribute('aria-pressed',b.dataset.guideClip===key);
+    const panel=body.querySelector('.guide-lesson');
+    const selected=cores[index];
+    panel.innerHTML=codexFilm(selected,key,guideIdentity(selected));
+    bindCodexDemo(panel.querySelector('.guide-play'));
+  }
+  function selectForm(button){
+    tier=Number(button.dataset.form);
+    const art=body.querySelector('.guide-art');
+    art.style.backgroundPosition=tier*25+'% center';
+    body.querySelector('.guide-forms b').textContent=button.dataset.formName;
+    for(const b of body.querySelectorAll('[data-form]'))b.setAttribute('aria-pressed',b===button);
+    for(const entry of body.querySelectorAll('[data-stage]'))entry.hidden=Number(entry.dataset.stage)!==tier;
+    body.querySelector('.guide-reading').scrollTop=0;
+  }
   function renderPage(){
     stopCodexVideo();
-    for(const b of pages)b.setAttribute('aria-pressed',b.dataset.guidePage===page);
-    const {id}=selected;
+    for(const b of tabs)b.setAttribute('aria-pressed',b.dataset.guidePage===page);
+    const c=cores[index],id=c.id;
+    guide.dataset.page=page;
     if(page==='Abilities'){
-      body.innerHTML=`<div class="guide-clips" role="group" aria-label="Choose an ability">${codexClips.map((clip,i)=>
-        `<button type="button" data-guide-clip="${clip}">${clipIcon(id,clip,i)}${clipLabels[i]}</button>`).join('')}</div>
-        <div class="guide-lesson"></div>`;
-      for(const b of body.querySelectorAll('[data-guide-clip]'))b.onclick=()=>{stopCodexVideo();key=b.dataset.guideClip;renderFilm();};
+      body.innerHTML=`<div class="guide-lesson"></div>
+        <div class="guide-clips" role="group" aria-label="Choose an ability">${codexClips.map((clip,i)=>
+          `<button type="button" data-guide-clip="${clip}" aria-label="${clipLabels[i]} · ${coreLesson(id,clip).name}">${clipIcon(id,clip,i)}<span>${clipLabels[i]}</span></button>`).join('')}</div>`;
       renderFilm();
-    }else if(page==='Evolutions'){
-      body.innerHTML=codexEvolution(id);
-    }else body.innerHTML=codexUpgrades(id);
+    }else if(page==='Evolutions')body.innerHTML=codexEvolution(id,tier);
+    else if(page==='Upgrades')body.innerHTML=codexUpgrades(id);
+    else body.innerHTML=guideOverview(c,tier);
+    body.scrollTop=0;
   }
-  function select(c){
-    selected=c;
+  function select(next){
+    index=(next+cores.length)%cores.length;
+    const c=cores[index];
     guide.style.setProperty('--tint',c.color);
     for(const b of roster)b.setAttribute('aria-pressed',b.dataset.guideCore===c.id);
-    guide.querySelector('.guide-heading').innerHTML=`<div><h2>${c.name}</h2>
-      <small>${isCoreUnlocked(c.id)?'Available':coreUnlockMessage(c.id)}</small></div>
-      <p>${coreTactics[c.id].style}</p>
-      <div class="guide-stats" aria-label="Base stats"><span>ATK <b>${(BASE_ATK*c.dmg).toFixed(1)}</b></span>
-        <span>HP <b>${c.maxHp}</b></span><span>Crit chance <b>${Math.round((c.critChance??.12)*100)}%</b></span>
-        <span>Move speed <b>×${c.speed.toFixed(2)}</b></span></div>`;
+    const active=roster[index];
+    if(active.parentElement.scrollWidth>active.parentElement.clientWidth){
+      active.scrollIntoView({block:'nearest',inline:'center'});
+    }
     renderPage();
   }
-  roster.forEach((b,i)=>{b.onclick=()=>select(cores[i]);});
-  for(const b of pages)b.onclick=()=>{page=b.dataset.guidePage;renderPage();};
-  select(selected);
+  roster.forEach((b,i)=>{b.onclick=()=>select(i);});
+  for(const b of tabs)b.onclick=()=>{
+    if(b.dataset.guidePage==='Evolutions'&&page!=='Evolutions'&&!tier)tier=1;
+    page=b.dataset.guidePage;
+    renderPage();
+  };
+  body.onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    if(b.dataset.step){
+      const step=b.dataset.step;
+      select(index+Number(step));
+      body.querySelector('[data-step="'+step+'"]').focus({preventScroll:true});
+    }else if(b.dataset.form!==undefined)selectForm(b);
+    else if(b.dataset.guideClip){
+      key=b.dataset.guideClip;
+      renderFilm();
+      body.scrollTop=0;
+    }else if(b.hasAttribute('data-signature')){
+      key='weapon';
+      page='Abilities';
+      renderPage();
+      body.querySelector('[data-guide-clip="weapon"]').focus({preventScroll:true});
+    }
+  };
+  guide.onkeydown=e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    const group=e.target.closest('[role="group"]');
+    if(!group)return;
+    const vertical=group.classList.contains('guide-pages');
+    const prev=e.key==='ArrowLeft'||(vertical&&e.key==='ArrowUp');
+    const next=e.key==='ArrowRight'||(vertical&&e.key==='ArrowDown');
+    if(!prev&&!next)return;
+    const buttons=[...group.querySelectorAll('button')];
+    const at=buttons.indexOf(e.target);
+    if(at<0)return;
+    e.preventDefault();
+    const button=buttons[(at+(next?1:-1)+buttons.length)%buttons.length];
+    button.focus({preventScroll:true});
+    button.click();
+  };
+  select(0);
 }
 
 
@@ -15821,6 +15953,8 @@ function fitGameScreen(){
  stars.length=target;
  const selected=document.querySelector('#modal:not(.browsing) .gallery-track .active');
  if(selected)revealSelection(selected,true);
+ const portrait=document.querySelector('#modal .guide-roster [aria-pressed=true]');
+ if(portrait)portrait.scrollIntoView({block:'nearest',inline:'center'});
 }
 fitGameScreen();
 window.addEventListener('resize',fitGameScreen);
