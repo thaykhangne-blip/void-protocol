@@ -1,16 +1,16 @@
 import {drawDaybreakCast,drawFinaleWings} from './cores/auralis/auralisWings.js?v=8';
 import {drawDaybreakGuard} from './cores/auralis/daybreakFx.js?v=8';
-import {drawCorvusCast} from './cores/corvusFx.js?v=5';
+import {drawCorvusCast} from './cores/corvusFx.js?v=6';
 import {drawFrostCast} from './cores/frostFx.js?v=3';
 import {drawBloom,drawAccents,frostRadius} from './effects/castArts.js?v=9';
 import {makeRifts} from './cores/aether/aetherRifts.js';
-import {horizon,chargeSun,releaseSun,gravity} from './cores/aether/gravity.js?v=6';
-export {drawSunFace} from './cores/aether/gravity.js?v=6';
+import {horizon,chargeSun,releaseSun,gravity} from './cores/aether/gravity.js?v=7';
+export {drawSunFace} from './cores/aether/gravity.js?v=7';
 import {clamp,ease,stamp,rim,glint,sparks} from './effects/castPrimitives.js';
 import {drawEmberCast} from './cores/ember/emberFx.js';
-import {drawPrismCast} from './cores/prism/prismFx.js?v=20';
+import {drawPrismCast} from './cores/prism/prismFx.js?v=21';
 import {drawCrimsonCast} from './cores/crimson/crimsonFx.js?v=6';
-import {coreSlots} from './coreMedia.js?v=50';
+import {coreSlots} from './coreMedia.js?v=51';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.
@@ -173,7 +173,7 @@ export function abilityExtent(id,p,v,cinematic,fxs){
  if(cinematic||v.skillCast&&v.time-v.skillCast.start<skillDuration||
     v.ultimateCast&&v.time-v.ultimateCast.start<ultimateDuration)return Infinity;
  switch(id){
-  case 'corvus':return p.sovereign>0?350:p.crows||p.sideCannons||p.skillActive>0?100:0;
+  case 'corvus':return p.sovereign>0?350:p.crows||p.sideCannons||p.skillActive>0?100:p.siphonTime>0?54:0;
   case 'ember':return p.skillActive>0?emberRadius(p)+64:0;
   case 'frost':
    if(fxs.some(f=>f.type==='frostShatter'))return Infinity;

@@ -1,4 +1,4 @@
-import {drawCorvusFrame,drawFuneralIcon,crow,quill,drawCorvusImpact} from './cores/corvusArt.js?v=4';
+import {drawCorvusFrame,drawFuneralIcon,crow,quill,drawCorvusImpact} from './cores/corvusArt.js?v=5';
 import {drawDividendIcon,drawDividendPiece,drawReaverShot,drawGarnetHit} from './cores/crimson/crimsonShards.js?v=2';
 import {paintSprite,spriteLost} from './spriteCache.js';
 import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './cores/auralis/luminousFeather.js?v=5';

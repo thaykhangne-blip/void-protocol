@@ -64,14 +64,17 @@ function perfectCounter(sourceId){
   if(player.nightWatch)player.skillCooldown=Math.max(0,player.skillCooldown-3);
   const radius=scytheReach(),power=player.reversal?4:2;
   liveTargets(player,radius,t=>scytheHit(t,power,'PERFECT COUNTER'));
-  corvusField('counterCut',player,.3,radius);
+  const cut=corvusField('counterCut',player,.3,radius);
   // A ranged counter follows the shooter alone. The local sweep already
   // covers any hull touching it, including a large boss at the boundary.
   if(sourceId){
     const shooter=sourceId==='singularity'?blackHole:enemies.find(e=>e.id===sourceId);
-    if(shooter?.hp>0&&!shooter.inactive){
-      const distance=dist(player,shooter);
-      if(distance>radius+(shooter.r||0)&&distance<=CORE_TARGET_RANGE){
+    const distance=shooter?dist(player,shooter):Infinity;
+    if(shooter&&!shooter.inactive&&distance<=CORE_TARGET_RANGE){
+      // Keep the counter aligned with the incoming shot after contact.
+      cut.angle=Math.atan2(shooter.y-player.y,shooter.x-player.x);
+      cut.distance=distance;
+      if(shooter.hp>0&&distance>radius+(shooter.r||0)){
         scytheHit(shooter,power,'PERFECT COUNTER');
         corvusField('hunterCut',shooter,.25,56,{side:shooter.x<player.x?-1:1});
       }

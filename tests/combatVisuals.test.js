@@ -11,7 +11,7 @@ import {drawBleed,drawCrimsonImpact,drawBloodGuard,drawBloodHost} from '../src/r
 import {drawFlashArc,drawShockCage} from '../src/render/cores/flash/flashFx.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildAbilitySprites as buildSprites, drawAbilities, drawSunFace, emberRadius } from '../src/render/abilitySprites.js';
+import { buildAbilitySprites as buildSprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from '../src/render/abilitySprites.js';
 import { cores } from '../src/data/cores.js';
 import {createRendLabels} from '../src/render/cores/aether/rend.js';
 import {drawPortalBeam} from '../src/render/cores/aether/aetherRifts.js';
@@ -1381,5 +1381,58 @@ test('Corvus fields preserve their draw state and render finite geometry in both
   assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length,type);
   assert.ok(ops.some(([op])=>op==='fill'||op==='stroke'||op==='fillRect'),type);
   for(const [op,...args] of ops)assert.ok(args.every(x=>typeof x==='boolean'||Number.isFinite(x)),type+' '+op);
+ }
+});
+
+test('Corvus draws the siphon buff even with an empty flock and no other cast',()=>{
+ const sprites=buildAbilitySprites(cores,{}),p={x:120,y:100,crows:0,siphonTime:4.5};
+ for(const reduced of [true,false]){
+  const {g,ops,v}=combatFixture(reduced);
+  g.globalAlpha=1;
+  assert.ok(abilityExtent('corvus',p,v)>44);
+  drawAbilities(g,sprites,'corvus',p,v);
+  assert.equal(ops.filter(([op])=>op==='arc').length,2);
+  assert.equal(abilityExtent('corvus',{...p,siphonTime:0},v),0);
+ }
+});
+
+test('Corvus keeps the perfect counter clock outside a full flock and stills decorative motion',()=>{
+ const sprites=buildAbilitySprites(cores,{});
+ const p={x:230,y:180,crows:7,path:'Raven Matriarch',orbitTime:1.4,skillActive:1.2,veilWindow:.32};
+ const trace=(time,reduced)=>{
+  const {g,ops,v}=combatFixture(reduced);
+  g.globalAlpha=1;
+  v.time=time;
+  drawAbilities(g,sprites,'corvus',{...p,orbitTime:time},v);
+  assert.ok(ops.some(([op,x,y,r])=>op==='arc'&&r>56));
+  assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
+  return ops;
+ };
+ assert.deepEqual(trace(.1,true),trace(.6,true));
+ assert.notDeepEqual(trace(.1,false),trace(.6,false));
+});
+
+test('the Funeral Eclipse seam follows both legs and the turnaround of the damaging crescent',()=>{
+ for(const reduced of [true,false])for(const radius of [260,340])for(const u of [.1,.33,.5,.67,.9]){
+  const {g,ops}=combatFixture(reduced);
+  g.globalAlpha=1;
+  drawCorvusEffect(g,{type:'shadowCrescent',x:151,y:87,angle:.32,radius,max:1,life:1-u},reduced);
+  const positions=ops.filter(([op])=>op==='translate');
+  assert.ok(Math.abs(positions[1][1]-radius*2*Math.min(u,1-u))<1e-6);
+  assert.equal(positions[2][1]+positions[3][1],0);
+  assert.equal(ops.some(([op,x])=>op==='scale'&&x===-1),u>.5);
+ }
+});
+
+test('the counter arc crosses the shooter bearing at contact range and accepts older effects',()=>{
+ for(const distance of [85,200,330,undefined]){
+  const {g,ops}=combatFixture();
+  const angle=1.65;
+  g.globalAlpha=1;
+  drawCorvusEffect(g,{type:'counterCut',x:100,y:50,angle,distance,radius:200,max:1,life:.6},false);
+  const heading=ops.find(([op])=>op==='rotate')[1];
+  const bend=ops.find(([op])=>op==='arc')[3];
+  if(!distance)assert.ok(Number.isFinite(heading));
+  else assert.ok(Math.abs(2*bend*Math.sin(angle-heading)-Math.min(distance,200))<1e-6);
  }
 });

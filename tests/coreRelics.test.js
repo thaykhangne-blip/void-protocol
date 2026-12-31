@@ -1244,6 +1244,9 @@ test('Corvus can counter a distant shot after a checkpoint without striking unre
  assert.equal(a.player.crows,2);
  assert.deepEqual(a.enemies.map(t=>t.hp),[960,960,1000]);
  assert.equal(a.skillFx.filter(f=>f.type==='hunterCut').length,1);
+ const cut=a.skillFx.find(f=>f.type==='counterCut');
+ closeValue(cut.angle,Math.atan2(shooter.y-a.player.y,shooter.x-a.player.x));
+ closeValue(cut.distance,a.dist(a.player,a.enemies[0]));
 });
 
 test('Perfect Reversal reaches a boss at 440 px, respects the local hit and skips invalid sources',()=>{
