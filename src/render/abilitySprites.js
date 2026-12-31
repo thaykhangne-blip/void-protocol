@@ -1,16 +1,16 @@
-import {drawDaybreakCast,drawFinaleWings} from './cores/auralis/auralisWings.js?v=9';
-import {drawDaybreakGuard} from './cores/auralis/daybreakFx.js?v=9';
-import {drawCorvusCast} from './cores/corvusFx.js?v=7';
-import {drawFrostCast} from './cores/frostFx.js?v=4';
-import {drawBloom,drawAccents,frostRadius} from './effects/castArts.js?v=10';
+import {drawDaybreakCast,drawFinaleWings} from './cores/auralis/auralisWings.js?v=10';
+import {drawDaybreakGuard} from './cores/auralis/daybreakFx.js?v=10';
+import {drawCorvusCast} from './cores/corvusFx.js?v=8';
+import {drawFrostCast} from './cores/frostFx.js?v=5';
+import {drawBloom,drawAccents,frostRadius} from './effects/castArts.js?v=11';
 import {makeRifts} from './cores/aether/aetherRifts.js';
-import {horizon,chargeSun,releaseSun,gravity} from './cores/aether/gravity.js?v=8';
-export {drawSunFace} from './cores/aether/gravity.js?v=8';
+import {horizon,chargeSun,releaseSun,gravity} from './cores/aether/gravity.js?v=9';
+export {drawSunFace} from './cores/aether/gravity.js?v=9';
 import {clamp,ease,stamp,rim,glint,sparks} from './effects/castPrimitives.js';
 import {drawEmberCast} from './cores/ember/emberFx.js';
-import {drawPrismCast} from './cores/prism/prismFx.js?v=22';
+import {drawPrismCast} from './cores/prism/prismFx.js?v=23';
 import {drawCrimsonCast} from './cores/crimson/crimsonFx.js?v=6';
-import {coreSlots} from './coreMedia.js?v=52';
+import {coreSlots} from './coreMedia.js?v=53';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.

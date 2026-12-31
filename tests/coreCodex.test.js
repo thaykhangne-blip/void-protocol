@@ -60,7 +60,7 @@ test('each move and signature pairs a still with an on-demand GIF and matching c
       assert.equal(copy.replace(/<[^>]+>/g,''),effect);
       assert.ok(html.includes(tip)&&html.includes(name));
       assert.doesNotMatch(html,/undefined|NaN|<video|\.mp4|\.gif|posters\.webp/);
-      const revision=id==='corvus'?'?v=8':file==='blood-dividend'?'?v=2':'';
+      const revision=id==='corvus'?'?v=9':file==='blood-dividend'?'?v=2':'';
       assert.ok(html.includes('src="assets/codex/'+file+'.webp'+revision+'"'));
       assert.ok(html.includes('data-demo="'+file+'"'));
       checkDemo(file);
@@ -120,10 +120,10 @@ test('Corvus plays the World 4 revision of every demo while retaining its evolut
     const play=button(file);
     a.bindCodexDemo(play);
     play.onclick();
-    assert.equal(images.at(-1).src,'assets/codex/'+file+'.gif?v=8');
+    assert.equal(images.at(-1).src,'assets/codex/'+file+'.gif?v=9');
   }
   a.stopCodexVideo();
-  assert.ok(a.codexEvolution('corvus').includes('assets/codex/corvus-forms.webp?v=3'));
+  assert.ok(a.codexEvolution('corvus').includes('assets/codex/corvus-forms.webp?v=4'));
 });
 
 test('stop, replay, retry and switching demos cancel loading images and release their timers',()=>{
@@ -284,7 +284,7 @@ test('registry demos respect discovery and a filter change releases the previous
   for(const [i,w] of voidWeapons.entries()){
     checkDemo(w.id);
     cards[i].play.onclick();
-    const revision=w.id==='funeral-eclipse'?'?v=8':w.id==='blood-dividend'?'?v=2':'';
+    const revision=w.id==='funeral-eclipse'?'?v=9':w.id==='blood-dividend'?'?v=2':'';
     assert.equal(images[i].src,'assets/codex/'+w.id+'.gif'+revision);
     if(i>0)assert.ok(images[i-1].removed);
   }

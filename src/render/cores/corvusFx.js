@@ -1,7 +1,7 @@
-import {crow,quill} from './corvusArt.js?v=6';
+import {crow,quill} from './corvusArt.js?v=7';
 import {facet} from './gemArt.js';
 import {stamp,clamp,ease,goldenAngle} from '../effects/castPrimitives.js';
-import {shine} from '../effects/elementFx.js?v=4';
+import {shine} from '../effects/elementFx.js?v=5';
 
 const {sin,cos,PI}=Math;
 const tau=2*PI,ink='#10091c',plum='#391665',violet='#8741e9',lilac='#c794ff',white='#f2e5ff';
@@ -381,7 +381,12 @@ function featherstep(g,f,u,reduced){
  // The damaging path stays anchored to both endpoints after the
  // pilot moves on. Show the narrow seam for its entire lifetime.
  const ripple=reduced?0:sin(PI*u);
- const h=2*Math.min(f.radius,len*.22);
+ // The rift owns the first few pixels while open. Let the feather trail
+ // reach all the way back to the origin as the rift closes.
+ const gap=reduced?0:Math.min(len*.18,14)*clamp((.6-u)/.3);
+ g.translate(gap,0);
+ g.scale(len>0?(len-gap)/len:1,1);
+ const h=2*Math.min(f.radius,len*.22)*(.65+.35*ripple);
  facet(g,'#211046bf',0,-3,len*.48,-h*.4,len,0,len*.48,h*.4,0,3);
  facet(g,'#c998ffd9',0,-1,len*.48,-2,len,0,len*.48,2,0,1);
  for(const side of [-1,1]){
@@ -389,12 +394,12 @@ function featherstep(g,f,u,reduced){
   g.beginPath();g.moveTo(0,0);
   g.quadraticCurveTo(.5*len,h,len,0);
   g.quadraticCurveTo(.5*len,h*.38,0,0);
-  g.fillStyle='#6634ca94';g.fill();
+  g.fillStyle='#5222b176';g.fill();
   g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(.5*len,h,len,0);
-  g.strokeStyle='#d8bbffed';g.lineWidth=1.7;g.stroke();
+  g.strokeStyle='#da9bffcb';g.lineWidth=1.4;g.stroke();
   for(let i=0;i<3;i++){
    const x=len*(.27+i*.28),y=h*(i===1?.5:.33);
-   quill(g,x,y,1.06+.12*i-ripple*.43,Math.min(len*.23,19+i*2),3.9,i===1);
+   quill(g,x,y,1.04+.12*i-ripple*.43,Math.min(len*.17,14+i*2),3.2,i===1);
    if(!reduced)shine(g,x,y,1.5+1.1*cos(u*tau+i),white);
   }
   g.restore();
