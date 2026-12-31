@@ -182,11 +182,11 @@ function showEquipmentGallery(kind,coreId){
    </button>`:''}
    <div class="gallery-sector"><span>LOADOUT</span><b>${coreName}</b></div>
   </div>
+  ${items.length?galleryRoster('equipment','Choose '+kind,kind,tiles):''}
   <div class="gallery-body">
    ${galleryHero('equipment','<div id="equipmentMeta"></div>')}
    <div class="gallery-inspector" id="equipmentDetails"></div>
   </div>
-  ${items.length?galleryRoster('equipment','Choose '+kind,kind,tiles):''}
  </div>`;
   const buttons=[...modal.querySelectorAll('[data-equipment-index]')];
   const aura=document.createElement('canvas');

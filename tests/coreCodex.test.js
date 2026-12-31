@@ -10,6 +10,10 @@ import {coreDetails,coreIconInfo} from '../src/data/coreGuide.js';
 import {PERKCODEXDATA,PERK_MAX_RANK} from '../src/data/perks.js';
 import {perkOwner} from '../src/systems/perkRules.js';
 import {dashForms} from '../src/systems/dashForms.js';
+import {companions} from '../src/data/companions.js';
+import {normalizeCompanionSave,getOwnedCompanions} from '../src/systems/companions.js';
+import {allStoryScenes,corporateMemos,withEvidence} from '../src/data/story.js';
+import {worlds} from '../src/data/worlds.js';
 import {voidWeapons} from '../src/data/voidWeapons.js';
 import {BASE_ATK,getVoidWeapon,getOwnedVoidWeapons,MAX_VOID_WEAPON_REFINEMENT} from '../src/systems/voidWeapons.js';
 
@@ -218,8 +222,9 @@ test('registry demos respect discovery and a filter change releases the previous
   const modal={classList:{remove(){}},querySelectorAll:()=>[],querySelector:()=>grid};
   const source=runtimeFile('ui/codex');
   Object.assign(a,{state:'start',$:()=>modal,sfx(){},itemIcon:()=>'',weaponStatMarkup:()=>'',
-    getOwnedVoidWeapons,MAX_VOID_WEAPON_REFINEMENT,addUnifiedCodexTabs(){}});
-  runInNewContext(source.slice(source.indexOf('function showVoidWeaponCodex'),source.indexOf('function showCompanionCodex')),a);
+    getOwnedVoidWeapons,MAX_VOID_WEAPON_REFINEMENT});
+  runInNewContext(source,a);
+  a.addUnifiedCodexTabs=()=>{};
   let grid;
   function render(){
     a.showVoidWeaponCodex();
@@ -248,6 +253,8 @@ test('registry demos respect discovery and a filter change releases the previous
     return cards;
   }
   assert.equal(render().length,0);
+  for(const w of voidWeapons)assert.ok(!modal.innerHTML.includes(w.name));
+  assert.equal((modal.innerHTML.match(/data-record=/g)||[]).length,voidWeapons.length);
   a.saveData.voidWeaponInventory=Object.fromEntries(voidWeapons.map(w=>[w.id,1]));
   const cards=render();
   assert.equal(images.length,0);
@@ -262,6 +269,46 @@ test('registry demos respect discovery and a filter change releases the previous
   const [remaining]=render();
   assert.ok(images.at(-1).removed);
   assert.equal(remaining.play.dataset.demo,'pale-orbit');
+});
+
+test('companion records hide unrecruited kits and identify the equipped companion without changing the save',()=>{
+  const a=guide(),modal={classList:{remove(){}}};
+  Object.assign(a,{state:'start',$:()=>modal,sfx(){},companions,normalizeCompanionSave,getOwnedCompanions,
+    itemIcon:(item,hidden)=>hidden?'lock':item.name});
+  runInNewContext(runtimeFile('ui/codex'),a);
+  a.addUnifiedCodexTabs=()=>{};
+  a.showCompanionCodex();
+  assert.match(modal.innerHTML,/Clear Sector 1, Room 10/);
+  for(const c of companions)assert.ok(!modal.innerHTML.includes(c.name));
+  const c=companions[1];
+  a.saveData={companionInventory:{[c.id]:2},equippedCompanionId:c.id,companionSystemUnlocked:true};
+  const original=structuredClone(a.saveData);
+  a.showCompanionCodex();
+  assert.equal((modal.innerHTML.match(/is-discovered/g)||[]).length,1);
+  for(const text of [c.name,c.epithet,c.visual,c.basicAttack.name,c.passive.name,c.signature.name,'Owned ×2','Currently equipped']){
+    assert.ok(modal.innerHTML.includes(text),text);
+  }
+  assert.deepEqual(a.saveData,original);
+});
+
+test('Story only lists recovered documents and returns to Transmissions after a replay',()=>{
+  const a=guide(),scene=allStoryScenes[0],memo=corporateMemos[0];
+  const replay={dataset:{replayScene:scene.id},focus(){this.focused=true;}};
+  const modal={classList:{remove(){}},querySelectorAll:s=>s==='[data-replay-scene]'?[replay]:[]};
+  const storyProgress={seenScenes:[scene.id],recoveredFiles:[memo.id]};
+  Object.assign(a,{state:'start',$:()=>modal,allStoryScenes,corporateMemos,worlds,withEvidence,
+    saveData:{storyProgress},narrative:{replay(s,done){assert.equal(s.id,scene.id);done();}}});
+  runInNewContext(runtimeFile('ui/codex'),a);
+  a.addUnifiedCodexTabs=()=>{};
+  a.showStoryArchive();
+  assert.equal((modal.innerHTML.match(/class="report"/g)||[]).length,worlds.length);
+  assert.equal((modal.innerHTML.match(/data-replay-scene=/g)||[]).length,1);
+  assert.equal((modal.innerHTML.match(/class="memo"/g)||[]).length,1);
+  assert.ok(modal.innerHTML.includes(memo.code));
+  assert.ok(!modal.innerHTML.includes(corporateMemos[1].code));
+  replay.onclick();
+  assert.ok(replay.focused);
+  assert.match(modal.innerHTML,/data-folder="transmissions" aria-pressed="true"/);
 });
 
 test('Core Loadout and Codex give the same effects, names and energy cost for every core',()=>{

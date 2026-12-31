@@ -1880,297 +1880,19 @@ button.global-back-button { transition: opacity .18s ease; }
 }
 
 /* src/styles/codex.css */
-/* Unified Codex shell: identical frame, spacing, scrolling and tab transitions
-   regardless of which archive is active. */
+/* One frame and a pinned navigation row for every Codex section. */
 #modal.unified-codex-modal{
-  box-sizing:border-box!important;
-  display:block!important;
-  width:min(900px,calc(100vw - 32px))!important;
-  max-width:900px!important;
-  height:min( min(82dvh,900px), calc(100dvh - 36px))!important;
-  max-height:calc(100dvh - 36px)!important;
-  min-height:0!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  overscroll-behavior:contain;
-  scrollbar-width:thin;
-  scrollbar-color:#405779 #0a1120;
-  padding:clamp(18px,3vw,28px)!important;
-  text-align:left;
-  background:
-    radial-gradient(ellipse at 50% 0,rgba(33,55,88,.96),rgba(10,17,32,.99) 66%),
-    #0a1120!important;
-  border:1px solid #385271!important;
-  border-radius:8px!important;
-  box-shadow:0 24px 90px rgba(0,0,0,.48),inset 0 1px 0 rgba(180,220,255,.09)!important;
-  color:#edf5ff;
-  scroll-behavior:auto;
-  transition:opacity .14s ease,transform .14s ease;
-}
-#modal.unified-codex-modal>.eyebrow{margin-top:2px;color:#b3a0ff;letter-spacing:3px}
-#modal.unified-codex-modal>h2{
-  margin:8px 0 10px!important;
-  text-align:center;
-  font-size:clamp(22px,3vw,30px)!important;
-  line-height:1.2;
-  letter-spacing:1.7px;
-}
-#modal.unified-codex-modal>p{
-  max-width:760px;
-  margin:0 auto 16px!important;
-  text-align:center;
-  color:#9fb4d0;
-  font-size:11px;
-  line-height:1.7;
-}
-#modal.unified-codex-modal .unified-codex-tabs{
-  position:sticky;
-  top:calc(-1 * clamp(18px,3vw,28px));
-  z-index:30;
-  margin:0 calc(-1 * clamp(18px,3vw,28px)) 20px!important;
-  padding:12px clamp(18px,3vw,28px) 13px!important;
-  background:linear-gradient(180deg,#101b2d 82%,rgba(16,27,45,.94));
-  border-bottom:1px solid rgba(114,246,255,.2);
-  -webkit-backdrop-filter:blur(14px);
-  backdrop-filter:blur(14px);
-}
-#modal.unified-codex-modal .unified-codex-tabs button{
-  min-height:40px;
-  border-radius:5px;
-  font-size:10px;
-  transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease;
-}
-#modal.unified-codex-modal .codex-section,
-#modal.unified-codex-modal .void-weapon-codex-card,
-#modal.unified-codex-modal .story-memo,
-#modal.unified-codex-modal .story-archive-scene{
-  border-radius:6px;
-}
-#modal.unified-codex-modal .menu-actions{margin-top:22px;padding-top:12px;border-top:1px solid rgba(114,246,255,.14)}
-#modal.unified-codex-modal .story-archive-section{margin-top:18px}
-#modal.unified-codex-modal .void-weapon-codex-summary{margin:14px 0}
-@media(max-width:600px){
-  #modal.unified-codex-modal{width:calc(100vw - 20px)!important;height:calc(100dvh - 20px)!important;max-height:calc(100dvh - 20px)!important;padding:16px!important}
-  #modal.unified-codex-modal .unified-codex-tabs{top:-16px;margin:0 -16px 16px!important;padding:10px 16px 11px!important}
-  #modal.unified-codex-modal .unified-codex-tabs button{font-size:8px;letter-spacing:.3px;min-height:38px}
-}
-@media(prefers-reduced-motion:reduce){#modal.unified-codex-modal{animation:none;transition:none}}
-
-
-/* Codex scrolling fix: keep the tab bar in normal flow at the top of the
-   scroll container; don't use negative sticky offsets that drag the whole
-   modal contents under the header. Keep the back control above the tab row. */
-#modal.unified-codex-modal{
-  height: min(82dvh, 900px)!important;
-  max-height: calc(100dvh - 36px)!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  overscroll-behavior-y:contain!important;
-  scroll-padding-top:72px;
-}
-#modal.unified-codex-modal .unified-codex-tabs{
-  position:sticky!important;
-  top:0!important;
-  z-index:40!important;
-  margin-top:0!important;
-}
-#modal.unified-codex-modal>.world-holo-back{
-  position:sticky!important;
-  top:8px!important;
-  z-index:60!important;
-  display:flex!important;
-  visibility:visible!important;
-  opacity:1!important;
-  margin:0 0 4px!important;
-  transform:none!important;
-}
-#modal.unified-codex-modal .codex-sections,
-#modal.unified-codex-modal .void-weapon-codex-grid,
-#modal.unified-codex-modal .story-archive-section{
-  scroll-margin-top:72px;
-}
-@media(max-width:600px){
-  #modal.unified-codex-modal{height:calc(100dvh - 20px)!important;max-height:calc(100dvh - 20px)!important}
-  #modal.unified-codex-modal .unified-codex-tabs{top:0!important}
-}
-
-
-/* Final Codex structure: fixed tab row, independently scrolling page body,
-   and a back control positioned outside the modal frame. */
-#modal.unified-codex-modal{
-  display:flex!important;
-  flex-direction:column!important;
-  overflow:hidden!important;
-  height:min(82dvh,900px)!important;
-  max-height:calc(100dvh - 36px)!important;
-  padding:0!important;
+  display:flex!important;flex-direction:column;min-height:0!important;max-width:none!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
 }
 #modal.unified-codex-modal>.unified-codex-tabs{
-  flex:0 0 auto!important;
-  position:relative!important;
-  inset:auto!important;
-  z-index:5!important;
-  margin:0!important;
-  padding:12px clamp(18px,3vw,28px)!important;
-  background:#101b2d!important;
-  border-bottom:1px solid rgba(114,246,255,.2)!important;
+  flex:none;position:relative!important;inset:auto!important;z-index:5;
+  margin:0!important;backdrop-filter:none!important;
 }
 #modal.unified-codex-modal>.unified-codex-content{
-  flex:1 1 auto!important;
-  min-height:0!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  overscroll-behavior:contain!important;
-  -webkit-overflow-scrolling:touch;
-  scrollbar-width:thin;
-  scrollbar-color:#405779 #0a1120;
-  padding:clamp(18px,3vw,28px)!important;
-  scroll-behavior:auto;
+  flex:1 1 auto;min-height:0;overscroll-behavior:contain;
 }
-.unified-codex-back{
-   position:absolute!important;
-   left:max(12px,calc((100vw - 900px)/2 - 64px))!important;
-   top:clamp(24px,8vh,76px)!important;
-   z-index:10020!important;
-   display:grid!important;
-   place-items:center!important;
-   width:44px!important;
-   height:44px!important;
-   padding:0!important;
-   border:1px solid #3d5c7c!important;
-   border-radius:5px!important;
-   background:linear-gradient(145deg,#25344b,#111d33)!important;
-   color:var(--cyan,#72f6ff)!important;
-   font:inherit!important;
-   font-size:22px!important;
-   line-height:1!important;
-   cursor:pointer!important;
-   box-shadow:0 5px 16px #0004!important;
-   transition:background .12s,border-color .12s,transform .12s,box-shadow .12s!important;
- }
-.unified-codex-back:hover{background:#1b3450!important;border-color:#72f6ff!important;transform:translateY(-1px)!important;box-shadow:0 5px 16px #0004!important}
-@media(max-width:600px){
- #modal.unified-codex-modal{height:calc(100dvh - 20px)!important;max-height:calc(100dvh - 20px)!important}
- #modal.unified-codex-modal>.unified-codex-tabs{padding:10px 12px!important}
- #modal.unified-codex-modal>.unified-codex-content{padding:16px!important}
- .unified-codex-back{left:10px!important;top:10px!important;width:40px!important;height:40px!important}
-}
-
-
-/* Align the external Codex back button with the modal's top edge. */
-.unified-codex-back{
-  top:clamp(24px,8vh,76px)!important;
-  transform:translateY(0)!important;
-  margin:0!important;
-}
-/* The Codex shell clips its own rounded corners so its background cannot
-   bleed beyond the upper-left and upper-right edges. */
-#modal.unified-codex-modal{
-  position:relative!important;
-  isolation:isolate;
-  overflow:hidden!important;
-  clip-path:inset(0 round 8px);
-  border-radius:8px!important;
-  background-clip:padding-box!important;
-}
-#modal.unified-codex-modal>.unified-codex-tabs{
-  box-sizing:border-box!important;
-  width:100%!important;
-  flex-shrink:0!important;
-  border-radius:7px 7px 0 0!important;
-  margin:0!important;
-}
-@media(max-width:600px){
- .unified-codex-back{top:10px!important}
-}
-
-
-/* Keep headings and text searchable. Only lay out nearby groups, retaining
-   the measured height after the first visit. Phones use one card per row. */
-#modal.unified-codex-modal .codex-section:not(#codex-section-general){
-  content-visibility:auto;
-  contain-intrinsic-block-size:auto 965px;
-}
-@media(max-width:760px){
-  #modal.unified-codex-modal .codex-section:not(#codex-section-general){
-    contain-intrinsic-block-size:auto 1710px;
-  }
-}
-#modal.unified-codex-modal .void-weapon-codex-card{
-  content-visibility:auto;
-  contain-intrinsic-block-size:auto 120px;
-}
-#modal.unified-codex-modal .void-weapon-codex-card.is-discovered{
-  contain-intrinsic-block-size:auto 560px;
-}
-
-/* The Perk Codex sections should be transparent containers; retain the
-   borders and backgrounds on the individual perk entries themselves. */
-#modal.unified-codex-modal .codex-sections>.codex-section{
-  background:transparent!important;
-  box-shadow:none!important;
-}
-
-
-/* Remove the large panel fill from the Perk Codex sections wrapper itself. */
-#modal.unified-codex-modal .codex-sections{
-  background:transparent!important;
-  background-color:transparent!important;
-  box-shadow:none!important;
-}
-
-
-/* Prevent Perk Codex section panels from bleeding past the right edge. */
-#modal.unified-codex-modal .codex-sections,
-#modal.unified-codex-modal .codex-sections>.codex-section{
-  box-sizing:border-box!important;
-  max-width:100%!important;
-  min-width:0!important;
-}
-#modal.unified-codex-modal .codex-sections{
-  width:100%!important;
-  overflow-x:clip!important;
-}
-#modal.unified-codex-modal .codex-sections>.codex-section{
-  width:100%!important;
-}
-
-
-/* Keep the Perk Codex section background clipped to its rounded border. */
-#modal.unified-codex-modal .codex-sections>.codex-section{
-  overflow:hidden!important;
-  border-radius:8px!important;
-  clip-path:inset(0 round 8px);
-  background-clip:padding-box!important;
-}
-#modal.unified-codex-modal .codex-sections>.codex-section::before,
-#modal.unified-codex-modal .codex-sections>.codex-section::after{
-  max-width:100%!important;
-}
-
-
-/* The Codex uses a still sky and opaque cards. Avoid blurring the same
-   background at the overlay, list, section and card levels. */
-#overlay:has(> #modal.unified-codex-modal),
-#modal.unified-codex-modal>.unified-codex-tabs,
-#overlay #modal.unified-codex-modal :is(.codex-sections,.codex-section,.codex-entry,.codex-feature-key){
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-}
-
-
-/* Compact Codex back control, aligned with the modal's top edge. */
-.unified-codex-back{
-  top:5vh!important;
-  width:44px!important;
-  height:44px!important;
-  border-radius:5px!important;
-  font-size:22px!important;
-}
-@media(max-width:600px){
-  .unified-codex-back{top:10px!important;width:40px!important;height:40px!important}
-}
-
+#overlay:has(>#modal.unified-codex-modal){backdrop-filter:none!important}
 
 /* Signature weapon visual language: restrained orbiting marks and clear equipment badges. */
 .core-holo-node{position:relative}
@@ -2799,14 +2521,14 @@ button.global-back-button { transition: opacity .18s ease; }
  font-weight:400!important;
  text-shadow:none!important;
 }
-#overlay #modal:not(.main-menu-modal,.core-codex-modal) h2{
+#overlay #modal:not(.main-menu-modal,.unified-codex-modal) h2{
  color:#f3fbff!important;
  text-shadow:0 2px #254864!important;
  letter-spacing:.065em!important;
 }
 #overlay #modal .eyebrow{color:var(--ice);letter-spacing:.12em;font-size:12px}
 /* Keep menu chrome off the full-bleed demo controls. */
-#overlay #modal:not(.main-menu-modal,.core-codex-modal) :is(button:not(:where(.guide-play)),.choice,.setting-row,.world-holo-readouts>div,.codex-entry,.credits-card,.companion-codex-card,.void-weapon-codex-card,.companion-inventory-card,.void-weapon-card,.build-panel,.core-upgrade-card,.void-ten-pull-card,.orb-render-stage),
+#overlay #modal:not(.main-menu-modal,.unified-codex-modal) :is(button:not(:where(.guide-play)),.choice,.setting-row,.world-holo-readouts>div,.codex-entry,.credits-card,.companion-codex-card,.void-weapon-codex-card,.companion-inventory-card,.void-weapon-card,.build-panel,.core-upgrade-card,.void-ten-pull-card,.orb-render-stage),
 #pauseBtn,.screen :is(#combatStatsToggle,#combatStatsPanel,#particlePanel,#roomHud,#tutorialTip,.toast),#coreGlobalTooltip,#perkGlobalTooltip,.global-back-button{
  border-radius:0!important;
  background:var(--flight-panel)!important;
@@ -2815,18 +2537,18 @@ button.global-back-button { transition: opacity .18s ease; }
  backdrop-filter:none!important;
  text-shadow:none!important;
 }
-#overlay #modal:not(.main-menu-modal,.core-codex-modal) button,.global-back-button,#pauseBtn{
+#overlay #modal:not(.main-menu-modal,.unified-codex-modal) button,.global-back-button,#pauseBtn{
  font-family:var(--display)!important;
  font-weight:400!important;
  letter-spacing:.035em;
  transition:none!important;
 }
-#overlay #modal:not(.main-menu-modal,.core-codex-modal) :is(button:not(:where(.guide-play)),.choice):not(:disabled):is(:hover,:focus-visible),#pauseBtn:hover,.global-back-button:hover{
+#overlay #modal:not(.main-menu-modal,.unified-codex-modal) :is(button:not(:where(.guide-play)),.choice):not(:disabled):is(:hover,:focus-visible),#pauseBtn:hover,.global-back-button:hover{
  color:#fff!important;
  background:#1c415b!important;
  border-color:var(--ice)!important;
 }
-#overlay #modal:not(.main-menu-modal,.core-codex-modal) :is(button.active,button[aria-current=page],button[aria-selected=true],button[aria-pressed=true],.choice:first-child:only-child,.is-equipped){
+#overlay #modal:not(.main-menu-modal,.unified-codex-modal) :is(button.active,button[aria-current=page],button[aria-selected=true],button[aria-pressed=true],.choice:first-child:only-child,.is-equipped){
  background:var(--selected)!important;
  color:#98ffff!important;
  border-color:var(--ice)!important;
@@ -5107,17 +4829,6 @@ button.global-back-button { transition: opacity .18s ease; }
 }
 
 /* src/styles/coreCodex.css */
-/* The five section names need separate rows at narrow UI scales. */
-@container arena (max-width:600px){
- #overlay #modal.unified-codex-modal>.unified-codex-tabs{
-  display:grid;grid-template-columns:36px repeat(6,minmax(0,1fr));gap:4px;padding:7px 8px!important;
- }
- #overlay #modal .unified-codex-tabs button[data-unified-codex-tab]{
-  grid-column:span 2;letter-spacing:0;font-size:11px!important;min-height:34px;padding:5px 2px!important;
- }
- #overlay #modal .unified-codex-tabs button[data-unified-codex-tab]:nth-last-child(-n+2){grid-column:span 3}
- #overlay #modal .unified-codex-tabs button.unified-codex-back{grid-row:span 2;height:100%!important}
-}
 .guide-screen{
  aspect-ratio:16/9;display:grid;place-items:center;min-width:0;width:100%;overflow:hidden;
  border-radius:6px;outline:1px solid var(--line);background:#030814;position:relative;
@@ -5131,7 +4842,6 @@ button.global-back-button { transition: opacity .18s ease; }
  display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;
 }
 #modal .guide-screen .guide-play:focus-visible{outline:2px solid white}
-#modal .void-weapon-codex-card .guide-screen{--tint:var(--weapon-accent);margin:12px 0;outline-color:#314762}
 #modal .guide-play span{
  position:relative;z-index:1;
  display:block;margin:12px;padding:9px 13px;border-radius:4px;background:#071325ec;
@@ -5141,7 +4851,7 @@ button.global-back-button { transition: opacity .18s ease; }
 .guide-caption{font:13px/1.4 var(--font-ui);color:#a3bad4;margin-top:9px}
 
 /* Separate status, duration and refinement lines in all descriptions. */
-#overlay #modal :is(#guideEffect,#coreHoloDescription,.equipment-passive p,.void-weapon-codex-passive p,#orbitalVoidWeaponPanel p),
+#overlay #modal :is(#guideEffect,#coreHoloDescription,.equipment-passive p,#orbitalVoidWeaponPanel p),
 #coreGlobalTooltip p,.core-hover-tip p{
  white-space:pre-line;
  overflow-wrap:anywhere;
@@ -5159,24 +4869,24 @@ button.global-back-button { transition: opacity .18s ease; }
 
 /* Core archive. The shell keeps the roster and navigation outside the
    reading pane so a player can compare the same page across all cores. */
-.screen>#overlay:has(>#modal.core-codex-modal){padding:0!important}
-.screen>#overlay>#modal.modal.core-codex-modal{
+.screen>#overlay:has(>#modal.unified-codex-modal){padding:0!important}
+.screen>#overlay>#modal.modal.unified-codex-modal{
  --gold:#f4d596;--fog:#b4c5db;--line:#bbd6f52e;
  width:100%!important;height:100%!important;max-height:none!important;
  border:0!important;clip-path:none!important;border-radius:0!important;
  background:#070e1f!important;box-shadow:none!important;
 }
-#overlay #modal.core-codex-modal>.unified-codex-content{
+#overlay #modal.unified-codex-modal>.unified-codex-content{
  padding:0!important;overflow:hidden!important;display:block;min-width:0;width:100%;
 }
-#overlay #modal.core-codex-modal>.unified-codex-tabs{
+#overlay #modal.unified-codex-modal>.unified-codex-tabs{
  display:flex;justify-content:center;align-items:center;gap:clamp(10px,3.4cqw,70px);
  padding:0 max(18px,3cqw)!important;
  background:linear-gradient(110deg,#14253b,#0d192c 53%,#0a1122)!important;
  border-bottom:1px solid var(--line)!important;box-shadow:none;
 }
-#overlay #modal.core-codex-modal>.unified-codex-tabs::before{display:none}
-#overlay #modal.core-codex-modal .unified-codex-tabs button,
+#overlay #modal.unified-codex-modal>.unified-codex-tabs::before{display:none}
+#overlay #modal.unified-codex-modal .unified-codex-tabs button,
 #overlay #modal.core-codex-modal .core-guide button{
  display:flex;align-items:center;justify-content:center;position:relative;min-width:0;
  backdrop-filter:none!important;text-shadow:none!important;
@@ -5184,28 +4894,28 @@ button.global-back-button { transition: opacity .18s ease; }
  letter-spacing:0;color:var(--fog)!important;font:15px/1.1 var(--display)!important;
  text-align:center;margin:0;padding:0;cursor:pointer;touch-action:manipulation;
 }
-#overlay #modal.core-codex-modal .unified-codex-tabs button{
+#overlay #modal.unified-codex-modal .unified-codex-tabs button{
  flex:0 0 auto!important;width:auto!important;white-space:nowrap;
  min-height:clamp(50px,7.6cqh,70px);padding:0 4px!important;font-size:clamp(13px,1.15cqw,18px)!important;
  letter-spacing:.055em;color:#a8bbd2!important;
 }
-#overlay #modal.core-codex-modal .unified-codex-tabs .unified-codex-back{
+#overlay #modal.unified-codex-modal .unified-codex-tabs .unified-codex-back{
  position:absolute!important;left:2.5cqw!important;top:50%!important;transform:translateY(-50%)!important;
  width:44px!important;min-height:44px;font-size:25px!important;border:1px solid var(--line)!important;
 }
-#modal.core-codex-modal .unified-codex-back::after{
+#modal.unified-codex-modal .unified-codex-back::after{
  content:"Codex";width:max-content;white-space:nowrap;font:19px var(--display);letter-spacing:.08em;position:absolute;left:calc(100% + 15px);
  text-transform:uppercase;color:#faf2df;pointer-events:none;
 }
-#overlay #modal.core-codex-modal .unified-codex-tabs button[aria-current]{
+#overlay #modal.unified-codex-modal .unified-codex-tabs button[aria-current]{
  color:var(--gold)!important;background:linear-gradient(0deg,#ffe3a316,transparent 72%)!important;
 }
-#modal.core-codex-modal [aria-current]::after{
+#modal.unified-codex-modal [aria-current]::after{
  content:"";position:absolute;inset:auto -6px 0;height:3px;background:var(--gold);
  box-shadow:0 0 14px #ffd88766;
 }
-#overlay #modal.core-codex-modal button:is(:hover,:focus-visible){color:white!important}
-#overlay #modal.core-codex-modal :is(button,summary,[tabindex]):focus-visible{outline:2px solid #fff;outline-offset:-2px}
+#overlay #modal.unified-codex-modal button:is(:hover,:focus-visible){color:white!important}
+#overlay #modal.unified-codex-modal :is(button,summary,[tabindex]):focus-visible{outline:2px solid #fff;outline-offset:-2px}
 
 .core-guide{
  --shine:color-mix(in srgb,var(--tint) 65%,white);
@@ -5459,13 +5169,13 @@ button.global-back-button { transition: opacity .18s ease; }
  .guide-body{padding:1cqh var(--gutter) 1.8cqh}
  #overlay #modal.core-codex-modal .core-guide .guide-roster button{--size:clamp(50px,min(7cqw,9cqh),72px);gap:5px}
  .guide-roster{padding-block:10px}
- #modal.core-codex-modal .unified-codex-back::after{display:none}
+ #modal.unified-codex-modal .unified-codex-back::after{display:none}
 }
 @container arena (max-width:760px) or (max-height:600px){
- #overlay #modal.core-codex-modal>.unified-codex-tabs{gap:1.4cqw;padding:0 10px!important}
- #overlay #modal.core-codex-modal .unified-codex-tabs button{min-height:44px;padding-inline:2px!important;font-size:12px!important}
- #overlay #modal.core-codex-modal .unified-codex-tabs .unified-codex-back{top:auto!important;left:auto!important;position:relative!important;transform:none!important}
- #modal.core-codex-modal .unified-codex-back::after{display:none}
+ #overlay #modal.unified-codex-modal>.unified-codex-tabs{gap:1.4cqw;padding:0 10px!important}
+ #overlay #modal.unified-codex-modal .unified-codex-tabs button{min-height:44px;padding-inline:2px!important;font-size:12px!important}
+ #overlay #modal.unified-codex-modal .unified-codex-tabs .unified-codex-back{top:auto!important;left:auto!important;position:relative!important;transform:none!important}
+ #modal.unified-codex-modal .unified-codex-back::after{display:none}
  #overlay #modal.core-codex-modal .core-guide .guide-roster button{--size:46px;gap:5px;font-size:10px!important}
  .guide-roster{gap:12px;justify-content:safe center;padding-inline:12px}
  #overlay #modal.core-codex-modal .core-guide .guide-reading h2{font-size:25px!important}
@@ -5524,13 +5234,479 @@ button.global-back-button { transition: opacity .18s ease; }
  .guide-forms button:not(:last-child)::before{top:calc(50% - 11px)}
 }
 @container arena (max-width:500px){
- #overlay #modal.core-codex-modal>.unified-codex-tabs{justify-content:safe center;padding:0 5px!important;gap:1.5cqw;overflow-x:auto;scrollbar-width:none}
- #overlay #modal.core-codex-modal .unified-codex-tabs button{flex:none;font-size:clamp(10px,3cqw,14px)!important;letter-spacing:0}
- #overlay #modal.core-codex-modal .unified-codex-tabs button.unified-codex-back{flex:0 0 34px!important;min-height:38px;height:38px!important}
- #overlay #modal.core-codex-modal .unified-codex-tabs button[data-unified-codex-tab]{flex:1 0 auto!important}
+ #overlay #modal.unified-codex-modal>.unified-codex-tabs{justify-content:safe center;padding:0 5px!important;gap:1.5cqw;overflow-x:auto;scrollbar-width:none}
+ #overlay #modal.unified-codex-modal .unified-codex-tabs button{flex:none;font-size:clamp(10px,3cqw,14px)!important;letter-spacing:0}
+ #overlay #modal.unified-codex-modal .unified-codex-tabs button.unified-codex-back{flex:0 0 34px!important;min-height:38px;height:38px!important}
+ #overlay #modal.unified-codex-modal .unified-codex-tabs button[data-unified-codex-tab]{flex:1 0 auto!important}
  #modal .guide-pages button svg{display:none}
  .guide-roster{gap:14px}
  #overlay #modal.core-codex-modal .core-guide .guide-roster button{--size:48px}
  #modal .guide-stats svg{display:none}
  .guide-stats div{font-size:clamp(11px,3.2cqw,14px)}
 }
+
+/* src/styles/archivesTheme.css */
+/* Shared Codex library. The same top navigation and star chart persist
+   across sections. Only the active collection is mounted. */
+#overlay #modal .archive {
+ --space:clamp(16px,3.2cqw,72px);--title:#fff4db;--ink:#f0d793;
+ --body:clamp(15px,1.14cqw,19px);--label:clamp(12px,1cqw,16px);
+ --wash:linear-gradient(100deg,#90b7f015,#7f98c205);
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100%;min-width:0;text-align:left;
+ font:var(--body)/1.45 var(--font-ui);color:#d4e1f4;overflow-wrap:anywhere;
+ background:linear-gradient(90deg,#071022f5,#081126a6 49%,#081022f0),
+  linear-gradient(180deg,#0b1730be,transparent 64%,#060d1eed),
+  url('../assets/pixel/star-chart.webp') center/cover,#050b1a;
+}
+#modal .archive [hidden]{display:none!important}
+#modal .archive :is(button,summary){cursor:pointer;touch-action:manipulation}
+#modal .archive button{
+ display:flex;align-items:center;justify-content:center;gap:8px;
+ color:var(--fog);padding:0;margin:0;letter-spacing:.02em;background:none;
+ backdrop-filter:none!important;box-shadow:none!important;border:0;border-radius:0;
+ font:var(--label)/1.24 var(--display);text-transform:uppercase;
+}
+#overlay #modal .archive button:disabled{opacity:.42;cursor:default}
+#overlay #modal .archive p{
+ color:#cfdef1!important;font:inherit!important;text-align:left;
+ margin:6px 0!important;max-width:none!important;
+}
+#overlay #modal .archive :is(h2,h3,h4){
+ margin:0!important;letter-spacing:.045em;text-align:left;color:var(--title)!important;
+ text-transform:uppercase;font:clamp(18px,1.6cqw,28px)/1.2 var(--display)!important;
+}
+#overlay #modal .archive h2{font-size:clamp(23px,2.05cqw,36px)!important}
+#modal .archive small,#overlay #modal .archive h4{
+ font:var(--label)/1.35 var(--display)!important;color:var(--ink)!important;
+ letter-spacing:.055em;text-transform:uppercase;
+}
+#modal .archive-bar,#modal .archive-title,.archive-totals,.perk-controls{
+ display:flex;align-items:center;gap:clamp(10px,1.9cqw,40px);
+}
+#modal .archive-bar{
+ padding:clamp(12px,2.65cqh,32px) var(--space);border-bottom:1px solid var(--line);
+ background:linear-gradient(105deg,#15253c70,transparent);justify-content:space-between;
+}
+#modal .archive-bar h2{display:flex;align-items:center;gap:15px}
+#modal .archive-bar h2::before{
+ content:"";width:.38em;height:.38em;background:var(--gold);transform:rotate(45deg);flex:none;
+ box-shadow:0 0 0 3px #131e33,0 0 0 4px #d5bb86,0 0 14px #edc9726b;
+}
+#modal .archive-title{margin:0 0 9px;justify-content:space-between}
+#modal .archive-title::before{content:"";order:1;flex:1;height:1px;background:linear-gradient(90deg,var(--ink),transparent);opacity:.48}
+#modal .archive-title small{order:2;flex:none}
+#modal .archive-split{display:grid;grid-template-columns:clamp(184px,18cqw,312px) minmax(0,1fr);min-height:0}
+#modal .archive-nav,#modal .archive-scroll,#modal .registry-choices,#modal .record-copy,#modal .registry-details{
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8098b977 transparent;
+ min-height:0;min-width:0;scroll-padding-block:10px;
+}
+#modal .archive-nav{
+ display:flex;flex-direction:column;padding-block:2cqh;gap:clamp(4px,.9cqh,12px);
+ border-right:1px solid var(--line);background:#07102377;
+}
+#overlay #modal .archive-nav button{
+ position:relative;flex:none;gap:14px;min-height:clamp(44px,7cqh,76px);
+ padding:6px 10px 6px var(--space);justify-content:start;
+ font-size:clamp(14px,1.2cqw,19px);text-align:left;
+}
+#modal .archive-nav button::before{
+ content:"";width:.5em;height:.5em;background:#12213a;border:1px solid #839aba;transform:rotate(45deg);flex:none;
+}
+#modal .archive-nav button[aria-pressed=true]::before{
+ background:#fff1c5;box-shadow:0 0 0 3px #0c1526,0 0 0 4px var(--gold),0 0 15px #ffcc65;
+}
+#modal .archive-nav button[data-codex-jump]::before{
+ width:clamp(32px,4.8cqh,58px);height:auto;aspect-ratio:1;transform:none;border-radius:50%;
+ background:url('../assets/codex/roster.webp') var(--portrait) 0/800% 100% no-repeat,#162139;
+ border-color:#8facce69;
+}
+#modal .archive-nav button[data-shared]::before{margin:0 calc(clamp(16px,2.4cqh,29px) - .25em)}
+#overlay #modal .archive button[aria-pressed=true]{
+ color:var(--gold)!important;background:linear-gradient(90deg,transparent,#e1c28525 35%,transparent);
+}
+#modal .archive-nav button:hover{background:var(--wash)}
+#modal .archive-scroll{padding:clamp(16px,3.4cqh,50px) var(--space) 5cqh}
+#modal .perk-controls input{
+ width:clamp(212px,24cqw,440px);color:white;border:1px solid #92add054;
+ font:16px var(--font-ui);background:#080f21b5;padding:0 14px;min-height:42px;border-radius:3px;
+}
+#modal .perk-controls input::placeholder{color:#b4c5d9}
+#modal .perk-controls input:focus-visible{outline:1px solid var(--gold)}
+#modal .perk-controls button{min-height:42px;border:1px solid #a795f274;padding:0 14px;color:#cabdff}
+#modal .perk-controls button[aria-pressed=true]{border-color:var(--gold)}
+.perk-chapter{scroll-margin-top:12px;padding-bottom:36px}
+.perk-list,.perk-thresholds,.log-entries,.record-stats{display:grid;gap:10px}
+.perk-chapter:not(:has(~.perk-chapter:not([hidden]))){min-height:100%}
+.perk-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,324px),1fr));margin-top:18px}
+.perk-thresholds{grid-template-columns:repeat(auto-fit,minmax(min(100%,246px),1fr));margin-top:18px}
+.perk-item,.perk-thresholds>div,.memo,#overlay #modal .transmission,.report{
+ min-width:0;background:linear-gradient(105deg,#142540e8,#0d192dda);
+ border:1px solid #9abadd26;padding:clamp(12px,1.25cqw,22px);
+}
+.perk-item{display:flex;flex-direction:column;gap:3px}
+.perk-item>div,.perk-thresholds strong{
+ display:flex;align-items:center;gap:11px;color:var(--title);font:clamp(14px,1.15cqw,19px)/1.25 var(--display)
+}
+#modal .perk-item .pixel-icon{--icon-size:31px;flex:none}
+#modal .perk-item b{font-weight:400}
+#modal .perk-item small{margin-top:auto;color:var(--fog)!important;font-size:12px!important}
+#modal .perk-item.rare{border-top-color:#b099fa88;background:linear-gradient(110deg,#241f43eb,#0e1a2fe0)}
+#modal .perk-item.rare small{color:#c7baff!important}
+.perk-thresholds>div,.perk-item.evolution{border-top:2px solid var(--ink)}
+.perk-thresholds b{color:var(--ink)}
+/* Flight log */
+#overlay #modal .logbook .archive-nav button{align-items:start;flex-direction:column;padding:14px 5px 14px calc(var(--space) + 14px);gap:8px}
+#modal .logbook .archive-nav button::before{position:absolute;left:calc(var(--space) - 12px);top:1.28em}
+#modal .logbook .archive-nav button b{font-size:13px;font-weight:400;opacity:.85}
+.log-entries{margin-top:18px}
+.report{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2cqw}
+.report i{
+ width:clamp(64px,6.6cqw,125px);aspect-ratio:1;background:url('../assets/pixel/worlds.webp') 0 0/200% 200% no-repeat;
+ filter:drop-shadow(0 0 11px color-mix(in srgb,var(--ink) 26%,transparent));
+}
+.report:last-child i{background:url('../assets/pixel/hollow-sun.webp') center/contain no-repeat}
+.report-progress{font:var(--label) var(--display);color:var(--title);text-transform:uppercase}
+.report-progress>div{display:flex;gap:3px;margin-top:10px}
+.report-progress b{height:5px;flex:1;background:#334462}
+.report-progress b.found{background:var(--ink);box-shadow:0 0 10px color-mix(in srgb,var(--ink) 35%,transparent)}
+#modal .report h3,#modal .memo h3{margin-top:6px!important}
+#overlay #modal .transmission{
+ display:grid;grid-template-columns:1fr auto;text-align:left;gap:6px 15px;border-left:2px solid var(--ink);
+}
+#modal .transmission b{font:clamp(15px,1.36cqw,22px)/1.3 var(--display);color:var(--title)}
+#modal .transmission span{grid-column:2;grid-row:1/3;color:var(--gold)}
+#overlay #modal .transmission:is(:hover,:focus-visible){background:#1e3047;border-color:var(--gold)}
+.memo summary{color:var(--gold);padding:12px 0 4px;text-transform:uppercase;font:var(--label) var(--display)}
+#overlay #modal .memo details p{max-width:76ch!important;white-space:pre-line;line-height:1.65!important}
+/* Weapons and companions. Keep a stable index while changing records. */
+.archive-totals{color:var(--fog);font:var(--label)/1.35 var(--display);text-transform:uppercase}
+.archive-totals b{display:inline-block;color:var(--title);font-weight:400;margin-left:5px}
+.registry-layout{display:grid;grid-template-columns:clamp(244px,28cqw,510px) 1fr;min-height:0}
+.registry-index{display:flex;flex-direction:column;padding:2cqh 1.2cqw;gap:15px;min-height:0;min-width:0;background:#060f209e;border-right:1px solid var(--line)}
+.archive-switch{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+#overlay #modal .archive-switch button{
+ flex:1;min-height:44px;gap:4px;font-size:clamp(11px,.91cqw,16px);
+}
+#modal .archive-switch button b{font-weight:400;color:var(--gold)}
+#modal .archive-switch button[aria-pressed=true]{border-bottom:2px solid var(--gold)}
+.registry-choices{
+ display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fit,minmax(min(29%,103px),1fr));align-content:start;
+ gap:12px 7px;padding:6px;
+}
+#modal .registry-choices button{min-height:0;flex-direction:column;justify-content:start;gap:9px;position:relative;padding:5px 1px}
+#modal .registry-choices b{font:clamp(11px,.89cqw,15px)/1.25 var(--display)}
+#modal .registry-choices button>span{
+ display:grid;place-items:center;width:min(85%,10cqh);aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(ellipse at 50% 80%,color-mix(in srgb,var(--ink) 25%,#091428),#071025);
+ border:1px solid color-mix(in srgb,var(--ink) 46%,#283044);
+}
+#modal .registry-choices button>span>.pixel-icon{--icon-size:73%}
+#overlay #modal .registry-choices button[aria-pressed=true]{background:none}
+#modal .registry-choices button:is(:hover,[aria-pressed=true])>span{
+ outline:1px solid #fff1b8;outline-offset:3px;box-shadow:0 0 16px color-mix(in srgb,var(--ink) 40%,transparent)
+}
+#modal .registry-choices button[aria-pressed=true]::after{
+ content:"";position:absolute;top:-1px;width:7px;height:7px;transform:rotate(45deg);background:var(--gold);
+}
+#modal .registry-details{display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.registry-lead{padding:2cqh 2cqw 1cqh;color:var(--fog);text-align:center}
+.registry-pages{min-width:0;min-height:0}
+.record{
+ --shine:color-mix(in srgb,var(--tint) 60%,white);
+ display:grid;grid-template-columns:minmax(0,1fr) 49%;height:100%;min-height:0;
+ padding:1cqh 2.4cqw 3cqh 1cqw;gap:1.5cqw;
+ background:radial-gradient(ellipse at 25% 43%,color-mix(in srgb,var(--tint) 18%,transparent),transparent 52%);
+}
+.record-display{
+ display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4cqh;
+ padding:2cqh 0;min-width:0;overflow:hidden;
+}
+.record-art{
+ position:relative;display:grid;place-items:center;width:min(70%,46cqh);aspect-ratio:1;flex:none;
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--tint) 26%,transparent),transparent);
+}
+.record-art .guide-orbit{width:128%}
+#modal .record-art>.pixel-icon{--icon-size:73%;position:absolute;filter:drop-shadow(0 0 16px color-mix(in srgb,var(--tint) 35%,transparent))}
+#modal .is-undiscovered .record-art>.pixel-icon{--icon-size:42%}
+.record-title{text-align:center}
+#overlay #modal .archive .record-title h3{font-size:clamp(22px,2.35cqw,44px)!important;text-align:center;margin-top:10px!important}
+#modal .record-copy{
+ align-self:safe center;max-height:100%;padding:12px 14px;display:flex;flex-direction:column;
+ background:linear-gradient(90deg,transparent,#0c172c99,transparent);
+}
+#modal .record-copy>*{flex:none}
+#modal .record-copy strong{font:clamp(19px,1.6cqw,27px) var(--display);color:var(--title)}
+#overlay #modal .archive .record-copy h4{margin-top:1.5cqh!important;letter-spacing:.025em}
+.record-rank,.record-footer,.record-lock{display:flex;justify-content:space-between;align-items:center;
+ gap:6px 16px;color:var(--gold);text-transform:uppercase;font:var(--label)/1.4 var(--display);padding:12px 0;border-block:1px solid var(--line)}
+.record-rank b{font-size:19px}
+.record-stats{grid-template-columns:repeat(3,1fr);padding:14px 9px;background:var(--wash)}
+.record-stats span{color:var(--fog);font:var(--label) var(--display)}
+.record-stats b{display:block;color:white;margin-top:6px;font-size:1.2em}
+.record-effect{white-space:pre-line}
+#modal .record-copy .guide-screen{margin-top:2cqh;--tint:var(--gold)}
+.record-footer{margin-top:2cqh;flex-wrap:wrap}
+.record-lock{justify-content:center;color:var(--fog);text-align:center}
+@media(prefers-reduced-motion:no-preference){
+ .record-art>.pixel-icon{animation:guideDrift 4s ease-in-out infinite alternate}
+ .record-copy,.logbook section{animation:guideEnter .2s ease-out}
+}
+@container arena (max-width:970px) or (max-height:540px){
+ #overlay #modal .archive{--space:18px;--label:12px;--body:14px}
+ #modal .archive-bar{padding-block:10px}
+ #overlay #modal .archive h2{font-size:19px!important}
+ .archive-totals{gap:12px}
+ .archive-totals b{display:block;margin-left:0}
+ .registry-layout{display:flex;flex-direction:column;min-width:0}
+ .registry-index{flex:none;padding:0;border-right:0;border-bottom:1px solid var(--line);gap:0}
+ .archive-switch{justify-content:center}
+ #overlay #modal .archive-switch button{min-height:38px;max-width:160px}
+ .registry-choices{display:flex;overflow-x:auto;scrollbar-width:none;justify-content:safe center;padding:6px 10px;gap:10px}
+ #modal .registry-choices button{flex:none;width:86px;gap:7px}
+ #modal .registry-choices button>span{width:48px}
+ #modal .registry-details{flex:1}
+ #modal .record{padding:0 10px 10px}
+ .registry-lead{padding:8px 15px}
+ #modal .record-copy{padding:5px 12px}
+}
+@container arena (max-width:740px) or (max-height:540px){
+ #modal .archive-split{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
+ #modal .archive-nav{flex-direction:row;padding:0;gap:0;border-right:0;border-bottom:1px solid var(--line);scrollbar-width:none}
+ #overlay #modal .archive-nav button{align-items:center;padding:6px 10px;min-height:44px;gap:5px;font-size:12px}
+ #overlay #modal .archive-nav button[aria-pressed=true]{box-shadow:inset 0 -2px var(--gold)!important}
+ #modal .archive-nav button[data-shared]::before{margin:0 5px 0 0}
+ #modal .archive-nav button[data-codex-jump]::before{width:28px}
+ #overlay #modal .logbook .archive-nav button{flex:1;align-items:center;padding:6px 3px;text-align:center;font-size:clamp(10px,2.9cqw,13px)}
+ #modal .logbook .archive-nav button::before{display:none}
+ .report{grid-template-columns:auto 1fr;gap:6px 12px}
+ .report-progress{grid-column:2}
+ #modal .archive-bar{flex-wrap:wrap}
+ #modal .archive-bar>small{font-size:11px!important}
+ #overlay #modal .transmission{grid-template-columns:1fr}
+ #modal .transmission span{grid-area:auto;margin-top:6px}
+}
+@container arena (max-width:620px) or (max-height:540px){
+ #overlay #modal .archive h2{font-size:17px!important}
+ #modal .archive-bar{gap:10px;padding:11px 15px}
+ #modal .archive-bar h2{gap:10px}
+ #modal .perk-controls{flex:1;gap:7px}
+ #modal .perk-controls input{width:100%;min-width:143px;height:40px;min-height:40px;font-size:14px}
+ #modal .perk-controls button{flex:none;min-height:40px;font-size:11px;padding:0 8px}
+ .archive-totals{font-size:11px;justify-content:space-between;flex:auto}
+ .archive-totals b{color:var(--gold)}
+ #modal .registry-details{display:block;overflow:auto}
+ #modal .registry-choices button{width:70px}
+ .registry-lead{text-align:left;padding:10px 18px}
+ #modal .record{display:block;height:auto}
+ .record-display{flex-direction:row;gap:6cqw;padding:12px 4cqw;justify-content:start}
+ .record-art{width:min(25cqw,115px)}
+ .record-title{text-align:left;min-width:0}
+ #overlay #modal .archive .record-title h3{font-size:20px!important;text-align:left}
+ #modal .record-copy{overflow:visible;max-height:none;padding:8px 9px 18px}
+ .perk-list,.perk-thresholds{grid-template-columns:1fr}
+ #modal .archive-title small{font-size:11px!important}
+ #overlay #modal .archive p{line-height:1.45!important}
+}
+@container arena (max-height:540px){
+ #modal .registry-choices button{width:52px}
+ #modal .registry-choices button>span{width:38px}
+ #modal .registry-choices b,.logbook .archive-nav button b{display:none}
+ .record-display{padding:4px 0;gap:32px}
+ .record-art{width:68px}
+ #modal .registry-index{flex-direction:row}
+ #modal .archive-switch{flex:none}
+ #overlay #modal .archive-switch button{flex:none;padding:0 7px;flex-direction:column;white-space:nowrap}
+ #modal .record-copy .guide-screen{max-width:385px}
+ #modal .perk-book h2{flex:none}
+ #modal .perk-controls{max-width:50%}
+}
+@container arena (max-width:500px){
+ .archive-totals{width:100%}
+ #modal .perk-controls input{font-size:16px}
+ #modal .archive-bar{display:grid;grid-template-columns:1fr}
+ #modal .perk-controls{max-width:100%}
+ #modal .archive-nav button[data-codex-jump]{flex-direction:column}
+ #modal .archive-nav button[data-shared]{flex-direction:column;gap:13px}
+ #modal .registry-choices button>span{width:44px}
+ #modal .registry-choices b{font-size:10px}
+ .registry-lead{font-size:13px}
+}
+
+/* src/styles/selectionTheme.css */
+/* The campaign and loadout share the Codex's navigation bar and gold
+   focus indicators. Keep the world canvas and loadout animation intact. */
+#modal:is(.core-gallery,.star-chart) {
+ --route-gold:#f4d596;--route-edge:#bbd6f52e;
+ --route-bar:linear-gradient(110deg,#14253bf5,#0d192cf5 53%,#0a1122f5);
+}
+#modal:is(.core-gallery,.star-chart) :is(.gallery-header,.chart-bar,.supply-header){
+ background:var(--route-bar);border-bottom:1px solid var(--route-edge);
+}
+#modal.core-gallery .gallery-header,#modal.star-chart .chart-bar{
+ min-height:clamp(56px,7.6cqh,70px);padding:5px 2.5cqw;
+}
+#overlay #modal.core-gallery .gallery-back{--stroke:1px solid var(--route-edge);--surface:#0b152721}
+#modal.core-gallery .gallery-body{grid-row:3}
+#modal.core-gallery:not(.browsing) .gallery-roster{
+ border:0;border-bottom:1px solid var(--route-edge);background:linear-gradient(#091327ce,#07122542);
+}
+#overlay #modal.core-gallery:not(.browsing) .gallery-track{scroll-padding:8px;align-items:center}
+#overlay #modal.core-gallery:not(.browsing) .gallery-tile{
+ --surface:transparent;--ink-color:#bbcbe1;touch-action:pan-x;
+}
+#overlay #modal.core-gallery:not(.browsing) .gallery-tile:is(.active,:hover,:focus-visible){
+ --ink-color:var(--route-gold);--surface:linear-gradient(0deg,#f4d5960c,transparent 54%);
+}
+#modal.core-gallery:not(.browsing) .gallery-tile>span:first-child{
+ border-radius:50%;border:1px solid color-mix(in srgb,var(--tint) 48%,#162443);
+ background-color:#0e1d33;box-shadow:inset 0 -.65em 1em color-mix(in srgb,var(--tint) 16%,transparent);
+}
+#modal.core-gallery:not(.browsing) .gallery-tile.active>span:first-child{
+ outline:1px solid #ffebba;outline-offset:3px;box-shadow:0 0 14px var(--glow);
+}
+#modal.core-gallery:not(.browsing) .gallery-tile.active>b::after{
+ background:var(--route-gold);width:7px;height:7px;left:calc(50% - 3.5px);bottom:auto;
+ top:calc((100% - clamp(35px,7cqh,93px) - 1.25em - 6px) / 2 - 6px);transform:rotate(45deg);
+ box-shadow:0 0 7px #ffecbf80;
+}
+#modal.core-gallery.equipment-gallery .gallery-tile.active>b::after{display:none}
+#modal.equipment-gallery .gallery-tile>span:first-child>.pixel-icon{--icon-size:84%}
+#modal.core-gallery .gallery-tile.locked .roster-still{filter:saturate(.75);opacity:.78}
+#modal.core-gallery .gallery-tile>.pixel-icon{
+ --icon-size:16px;top:calc(50% - 1px);right:auto;left:calc(50% + clamp(10px,2cqh,28px));
+}
+#overlay #modal.core-gallery .gallery-roster>button{--ink-color:var(--route-gold)}
+#modal.core-gallery .gallery-orbits{color:#ffeac2}
+#overlay #modal.core-gallery .gallery-inspector h4{color:var(--route-gold)}
+#modal.core-gallery .gallery-inspector h4::after{background:linear-gradient(90deg,#efd39f63,transparent)}
+#modal.core-gallery .gallery-stats dl{
+ padding:clamp(6px,1.2cqh,15px) 10px;
+ background:linear-gradient(90deg,#aacdf111,#b2d2ff05);
+}
+#overlay #modal.core-gallery .gallery-gear button{
+ --surface:linear-gradient(108deg,color-mix(in srgb,var(--gear) 12%,#0b1527),#0a1425b5);
+ --stroke:1px solid #a4bce43b;
+}
+#overlay #modal.core-gallery .gallery-gear button:enabled:hover{--stroke:1px solid var(--route-gold)}
+#overlay #modal.core-gallery :is(#coreHoloDeploy,.equipment-primary):enabled{
+ --surface:linear-gradient(110deg,#fff4d8,#f0cf8e);--ink-color:#101927;
+}
+#overlay #modal.core-gallery .gallery-strip button{--surface:linear-gradient(transparent,#a6c6f30f)}
+#modal.supply-screen{--ice:var(--route-gold)}
+#overlay #modal.supply-screen nav button[aria-current]{--ink-color:var(--route-gold);box-shadow:inset 0 -2px #f4d596!important}
+#modal.star-chart .chart-bar{position:relative}
+.chart-route{
+ position:absolute;left:50%;transform:translateX(-50%);
+ display:flex;align-items:center;justify-content:center;gap:clamp(28px,4cqw,88px);
+}
+.chart-route span{
+ position:relative;display:flex;align-items:center;justify-content:center;gap:8px;
+ color:#96a9c4;font:clamp(13px,1.15cqw,18px) var(--display);
+}
+.chart-route span::before{
+ content:"";width:8px;aspect-ratio:1;border:1px solid currentColor;
+ transform:rotate(45deg);background:#112039;
+}
+.chart-route span+span::after{
+ content:"";height:1px;background:#abc6e848;position:absolute;right:calc(100% + 10px);
+ width:calc(clamp(28px,4cqw,88px) - 20px);
+}
+.chart-route span.cleared::before{background:#8fddda}
+.chart-route span.here{color:var(--route-gold)}
+.chart-route span.here::before{
+ background:#ffedb6;box-shadow:0 0 0 3px #101c32,0 0 0 4px #f4d596,0 0 14px #f7d280;
+}
+.chart-progress{
+ margin:5px 0 9px;height:5px;background:linear-gradient(to right,var(--route-gold) var(--cleared),#344860 var(--cleared));
+ mask:repeating-linear-gradient(to right,black 0 calc(100% / var(--rooms) - 2px),transparent calc(100% / var(--rooms) - 2px) calc(100% / var(--rooms)));
+}
+@container (max-width:1080px){
+ .chart-route{left:55%;gap:20px}
+ .chart-route span+span::after{width:10px;right:calc(100% + 5px)}
+}
+@container (max-width:760px){
+ .chart-route{display:none}
+ #modal.core-gallery .gallery-stats dl{padding:5px 7px}
+ #modal.core-gallery .gallery-header,#modal.star-chart .chart-bar{min-height:48px;padding-inline:3.5cqw}
+}
+@container (max-height:670px) or (max-width:789px){
+ #modal.core-gallery:not(.browsing) .gallery-tile.active>b::after{display:none}
+ #modal.core-gallery:not(.browsing) .gallery-tile.active>span:first-child{outline-offset:2px}
+ #modal.core-gallery .gallery-tile>.pixel-icon{--icon-size:13px;left:calc(50% + 9px);top:calc(50% - 5px)}
+}
+@container (max-height:509px){
+ #modal.core-gallery .gallery-header,#modal.star-chart .chart-bar{min-height:42px;padding-block:4px}
+ #modal.core-gallery .gallery-stats dl{padding:3px}
+ .chart-progress{margin:2px 0 3px;height:3px}
+}
+
+/* Auxiliary pages keep their own controls. Share the title, section
+   markers and surfaces, with a bounded reading width on wide monitors. */
+#overlay #modal:has(>.deck-heading){
+ --flight-panel:linear-gradient(108deg,#162945e6,#0b172bf2);
+ --cap:none;--edge:#a1bcdd38;
+}
+#overlay #modal:has(>.deck-heading) .deck-heading{
+ background:linear-gradient(110deg,#14253b,#0d192c 53%,#0a1122);
+ border-color:#bcd7fe2b;box-shadow:none;
+}
+#overlay #modal:has(>.deck-heading) .deck-heading::before{display:none}
+#overlay #modal:has(>.deck-heading) .deck-label .eyebrow::before{
+ width:7px;height:7px;background:currentColor;transform:rotate(45deg);margin:0 2px;
+ box-shadow:0 0 10px currentColor;
+}
+#overlay #modal:has(>.deck-heading) .deck-label h2{color:#fff5dc!important;letter-spacing:.045em!important}
+#overlay #modal:has(>.deck-heading) button.deck-back{
+ border:1px solid #bbd6f52e!important;background:#0b152721!important;color:#d6e4f8!important;
+}
+#overlay #modal:has(>.deck-heading) button.deck-back:hover{color:#ffeab7!important;border-color:#f4d596!important}
+.screen>#overlay:has(>#modal:is(.settings-modal,.credits-modal,.hud-settings,.patch-notes-modal,.manual-modal,.survival-board,.build-modal)){
+ padding:0!important;
+}
+.screen>#overlay>#modal.modal:is(.settings-modal,.credits-modal,.hud-settings,.patch-notes-modal,.manual-modal,.survival-board,.build-modal){
+ --deck-light:#f4d596;--ice:#f4d596;
+ width:100%!important;height:100%!important;border:0!important;clip-path:none!important;box-shadow:none!important;
+}
+#overlay #modal.modal:is(.settings-modal,.credits-modal,.hud-settings,.patch-notes-modal,.manual-modal,.survival-board,.build-modal)>.deck-scroll{
+ padding:clamp(16px,4cqh,52px) max(var(--deck-pad),(100% - 1120px)/2);
+ background:linear-gradient(90deg,#071022e8,#081126a6 49%,#081022e8),
+  linear-gradient(180deg,#0b1730ce,transparent 64%,#060d1eed),
+  url('../assets/pixel/star-chart.webp') center/cover,#050b1a;
+ scrollbar-color:#8098b977 transparent;
+}
+#overlay #modal.modal:is(.settings-modal,.credits-modal,.hud-settings,.patch-notes-modal,.manual-modal,.survival-board,.build-modal) .deck-heading{
+ padding:clamp(9px,1.7cqh,18px) max(2.5cqw,14px)
+}
+#overlay #modal.settings-modal :is(.settings-grid h3,.setting-row b),
+#overlay #modal.credits-modal .credits-card h3,
+#overlay #modal.manual-modal .manual-map h3{color:#f5dcac!important}
+#overlay #modal.settings-modal .settings-grid h3{display:flex;align-items:center;gap:12px}
+#modal .settings-grid h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e7c58f88,transparent)}
+#overlay #modal.settings-modal .settings-grid .setting-row,#overlay #modal.credits-modal .credits-card{
+ border:1px solid #adc9ec29!important;background:var(--flight-panel)!important;
+}
+#overlay #modal.modal.settings-modal .settings-grid .setting-row button[aria-pressed=true]{
+ background:linear-gradient(105deg,#584a38,#392f2b)!important;color:#ffe9bf!important;border-color:#c8ad7d!important;
+}
+#modal .patch-entry[open]{background:linear-gradient(115deg,#192946ee,#0b1629de);border-color:#acbedc36;border-left-color:#f4d596}
+#overlay #modal.survival-board .endless-actions button.endless-play:enabled{
+ background:linear-gradient(110deg,#fff4d8,#f0cf8e)!important;color:#101927!important;
+ border:0!important;box-shadow:none!important;
+}
+#modal.survival-board .endless-records>div,#modal.survival-board .endless-results>div{background:var(--flight-panel);border-color:var(--edge)}
+@container arena (min-height:650px){
+ #modal.survival-board .endless-records>div{padding:clamp(18px,4cqh,40px)}
+ #modal.survival-board .endless-rules{margin-block:clamp(24px,5cqh,56px)}
+ #overlay #modal.survival-board .endless-rules p{font-size:clamp(16px,1.35cqw,21px)!important;line-height:1.55!important}
+}
+/* Leave the title scene legible through the menu. */
+#overlay #modal.main-menu-modal .launch-actions button:not(.launch-primary){
+ border-color:#a4b9dc5c;color:#f1f4fb;background:linear-gradient(115deg,#172942e8,#081425e8);
+}
+#overlay #modal.main-menu-modal .launch-actions button:not(.launch-primary):is(:hover,:focus-visible){
+ color:#fff1c8;border-color:#f4d596;background:linear-gradient(110deg,#443d37ed,#0d1c30f2)
+}
+#overlay #modal.main-menu-modal .launch-actions button.launch-primary{
+ background:linear-gradient(110deg,#fff4d8,#f0cf8e);color:#101927;
+}
+#modal.main-menu-modal .launch-sectors i.open{background:#f4d596;box-shadow:0 0 9px #ffdca867}

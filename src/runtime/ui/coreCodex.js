@@ -75,19 +75,19 @@ function bindCodexDemo(button){
 // The registry rebuilds its cards on every filter change. Add the demo
 // only to named, discovered cards after the reusable modal mounts its grid.
 function mountWeaponDemos(modal){
-  const grid=modal.querySelector('.void-weapon-codex-grid');
+  const grid=modal.querySelector('.registry-pages');
   if(!grid||grid.dataset.demos)return;
   grid.dataset.demos='ready';
   stopCodexVideo();
   const cards=grid.querySelectorAll('.is-discovered');
   if(!cards.length)return;
-  grid.insertAdjacentHTML('beforebegin','<p class="guide-caption">Rank 0 demos may use faster attacks or guaranteed critical hits.</p>');
+
   const byName=new Map(voidWeapons.map(w=>[w.name,w]));
   for(const card of cards){
     const weapon=byName.get(card.querySelector('h3').textContent);
     if(!weapon)continue;
-    const footer=card.querySelector('.void-weapon-codex-footer');
-    footer.insertAdjacentHTML('beforebegin',codexDemo(weapon.id,weapon.name+' · R0',true));
+    const footer=card.querySelector('.record-footer');
+    footer.insertAdjacentHTML('beforebegin',codexDemo(weapon.id,weapon.name+' · R0',true)+'<div class="guide-caption">Rank 0 demos may use faster attacks or guaranteed critical hits.</div>');
     bindCodexDemo(card.querySelector('[data-demo]'));
   }
 }

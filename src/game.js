@@ -130,9 +130,22 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.15";
+const GAME_VERSION="0.8.16";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.16",
+    "date": "2026-12-31",
+    "title": "Collections and loadouts",
+    "changes": [
+      "Perks, Void Weapons, Companions and Story share the Core Codex layout and navigation.",
+      "Search for a perk or effect, filter for rare perks, and jump to a core to see its milestones and rank limits.",
+      "Pick a weapon or companion portrait to inspect its stats and abilities. Weapon demos play on request.",
+      "Browse sector reports, replay transmissions and read recovered memos in separate Story folders.",
+      "The campaign map shows room progress for the selected sector. Core and equipment portraits now sit above their previews.",
+      "Updated the main menu, Void Shop, Survival, Settings, Flight Manual, Credits and Patch Notes to match."
+    ]
+  },
   {
     "version": "0.8.15",
     "date": "2026-12-31",
@@ -227,16 +240,6 @@ const PATCH_NOTES = [
       "Opening Cores and browsing evolutions now uses still portraits so the game can skip building full animations for every ship.",
       "Play any of 40 ability GIFs on demand. Stop or replay a demo, or switch tabs to close it.",
       "Choose Void Weapon in a core’s ability list to see its signature in action. Open Codex → Weapons for Rank 0 demos of all 33 weapons as you discover them."
-    ]
-  },
-  {
-    "version": "0.8.6",
-    "date": "2026-12-31",
-    "title": "Core Codex",
-    "changes": [
-      "Open Codex → Cores to study any of the eight cores before unlocking it. Switch cores to compare the same ability.",
-      "Play 40 short combat demos covering basic attacks, passives, E, Q and dash effects. Each video loads when you press Play.",
-      "Compare both level 10 paths and their level 15 upgrades. See how each final form, mastery rank and exclusive perk changes your build."
     ]
   }
 ];
@@ -6256,11 +6259,11 @@ function showEquipmentGallery(kind,coreId){
    </button>`:''}
    <div class="gallery-sector"><span>LOADOUT</span><b>${coreName}</b></div>
   </div>
+  ${items.length?galleryRoster('equipment','Choose '+kind,kind,tiles):''}
   <div class="gallery-body">
    ${galleryHero('equipment','<div id="equipmentMeta"></div>')}
    <div class="gallery-inspector" id="equipmentDetails"></div>
   </div>
-  ${items.length?galleryRoster('equipment','Choose '+kind,kind,tiles):''}
  </div>`;
   const buttons=[...modal.querySelectorAll('[data-equipment-index]')];
   const aura=document.createElement('canvas');
@@ -7750,6 +7753,9 @@ function showCoreSelection(previewCoreId=null){
    <h2>CORE LOADOUT</h2>
    <div class="gallery-sector">${!survival&&currentWorld>=0?'<span>SECTOR '+String(currentWorld+1).padStart(2,'0')+'</span>':''}<b>${location}</b></div>
   </div>
+  ${galleryRoster('coreHolo','Choose core','core',cores.map((c,i)=>`<button type="button" class="gallery-tile" data-holo-core="${i}" style="--tint:${c.color}" aria-label="${c.name}${isCoreUnlocked(c.id)?'':', locked'}">
+    <span class="roster-still" aria-hidden="true" style="background-image:url('assets/codex/${c.id}-forms.webp')"></span><b>${c.name.replace(/\s+CORE$/i,'')}</b>${isCoreUnlocked(c.id)?'':icon('lock','⌁')}
+   </button>`).join(''))}
   <div class="gallery-body">
    ${galleryHero('coreHolo')}
    <div class="gallery-inspector">
@@ -7772,9 +7778,6 @@ function showCoreSelection(previewCoreId=null){
     <button type="button" id="coreHoloDeploy"></button>
    </div>
   </div>
-  ${galleryRoster('coreHolo','Choose core','core',cores.map((c,i)=>`<button type="button" class="gallery-tile" data-holo-core="${i}" style="--tint:${c.color}" aria-label="${c.name}${isCoreUnlocked(c.id)?'':', locked'}">
-    <span class="roster-still" aria-hidden="true" style="background-image:url('assets/codex/${c.id}-forms.webp')"></span><b>${c.name.replace(/\s+CORE$/i,'')}</b>${isCoreUnlocked(c.id)?'':icon('lock','⌁')}
-   </button>`).join(''))}
  </div>`;
   const desc=$('coreHoloDescription');
   const statsFor=c=>{
@@ -8435,9 +8438,22 @@ function addUnifiedCodexTabs(active){
     const key=button.dataset.unifiedCodexTab;
     button.onclick=key===active?()=>{
       content.scrollTop=0;
-      for(const pane of content.querySelectorAll('.guide-body,.guide-reading,.guide-milestones'))pane.scrollTop=0;
+      for(const pane of content.querySelectorAll('.guide-body,.guide-reading,.guide-milestones,.archive-scroll,.registry-details,.record-copy'))pane.scrollTop=0;
     }:()=>showUnifiedCodex(key);
   });
+  const archiveNav=content.querySelector('.archive-nav');
+  if(archiveNav)archiveNav.onkeydown=e=>{
+    if(e.altKey||e.metaKey||e.ctrlKey)return;
+    const enabled=[...archiveNav.querySelectorAll('button:enabled')];
+    const delta={ArrowRight:1,ArrowLeft:-1,ArrowUp:-1,ArrowDown:1}[e.key];
+    if(!delta||!enabled.includes(e.target))return;
+    e.preventDefault();
+    const next=enabled[(enabled.indexOf(e.target)+delta+enabled.length)%enabled.length];
+    next.focus({preventScroll:true});
+    next.click();
+  };
+  if(active==='perks')bindPerkBook(content);
+  if(active==='weapons'||active==='companions')bindRegistry(content);
   const tabsNode=modal.querySelector('.unified-codex-tabs');
   tabsNode.insertAdjacentHTML('afterbegin','<button type="button" class="unified-codex-back" aria-label="Back to main menu">←</button>');
   tabsNode.querySelector('.unified-codex-back').onclick=()=>{stopCodexVideo();showMainMenu();};
@@ -8477,107 +8493,197 @@ function showCredits(){
   $('creditsBack').onclick=()=>{sfx('ui');showMainMenu()}
 }
 
-function showStoryArchive(){
+function showStoryArchive(open='reports'){
   state='storyarchive';
-  const progress=saveData.storyProgress||{seenScenes:[],recoveredFiles:[]};
+  const progress=saveData.storyProgress||{};
   const seen=new Set(progress.seenScenes||[]),files=new Set(progress.recoveredFiles||[]);
   const scenes=allStoryScenes.filter(scene=>seen.has(scene.id));
   const memos=corporateMemos.filter(memo=>files.has(memo.id));
-  const worldsWithProgress=worlds.map((w,index)=>({index,name:w.name||('SECTOR '+(index+1)),recovered:memos.filter(memo=>memo.worldIndex===index).length,total:corporateMemos.filter(memo=>memo.worldIndex===index).length}));
   const esc=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const reports=worlds.map((w,index)=>{
+    const total=corporateMemos.filter(m=>m.worldIndex===index).length;
+    const count=memos.filter(m=>m.worldIndex===index).length;
+    return `<article class="report" style="--ink:${w.accent}">
+      <i aria-hidden="true" style="background-position:${index%2*100}% ${index>1?100:0}%"></i>
+      <div><small>Sector ${String(index+1).padStart(2,'0')}</small><h3>${esc(w.name)}</h3>
+      <p>${count===total?'Investigation complete.':'Reach Room 10 for evidence. Clear the sector for the remaining reports.'}</p></div>
+      <div class="report-progress">${count} / ${total} records recovered
+        <div aria-hidden="true">${Array.from({length:total},(_,i)=>'<b class="'+(i<count?'found':'')+'"></b>').join('')}</div>
+      </div></article>`;
+  }).join('');
+  const transmissions=scenes.map(s=>`<button type="button" class="transmission" data-replay-scene="${esc(s.id)}" style="--ink:${esc(s.accent||'#72f6ff')}">
+    <small>${esc(s.chapter)}</small><b>${esc(s.title)}</b><span>▶ Replay transmission</span></button>`).join('');
+  const documents=memos.map(m=>`<article class="memo">
+    <small>${esc(m.code)} · Internal</small><h3>${esc(m.title)}</h3><p>${esc(m.summary)}</p>
+    <details><summary>Open document</summary><p>${esc(m.body)}</p></details></article>`).join('');
+  const folders=[
+    ['reports','Sector reports',worlds.length,reports],
+    ['transmissions','Transmissions',scenes.length+' / '+allStoryScenes.length,transmissions||'<p>Start a Campaign run to unlock your first briefing.</p>'],
+    ['memos','Internal memos',memos.length+' / '+corporateMemos.length,documents||'<p>Reach Room 10 for your first report. Clear the sector for the rest.</p>']
+  ];
   $('overlay').classList.remove('hidden','closing');
   const modal=$('modal');
   modal.className='modal story-archive-modal';
-  const sceneCards=scenes.length?scenes.map(scene=>'<button type="button" class="story-archive-scene" data-replay-scene="'+esc(scene.id)+'" style="--story-accent:'+esc(scene.accent||'#72f6ff')+'"><small>'+esc(scene.chapter)+'</small><b>'+esc(scene.title)+'</b><span>REPLAY TRANSMISSION ↗</span></button>').join(''):'<p class="story-archive-empty">Start a Campaign run to unlock your first briefing.</p>';
-  const memoCards=memos.length?memos.map(memo=>'<article class="story-memo"><div class="story-memo-code">'+esc(memo.code)+' · INTERNAL</div><h3>'+esc(memo.title)+'</h3><p class="story-memo-summary">'+esc(memo.summary)+'</p><details><summary>OPEN DOCUMENT</summary><p>'+esc(memo.body)+'</p></details></article>').join(''):'<p class="story-archive-empty">Reach Room 10 for your first report. Clear the sector for the rest.</p>';
-  modal.innerHTML='<div class="eyebrow">RECOVERED RECORDS · ACCESS RESTRICTED</div><h2>V CORP STORY ARCHIVE</h2><section class="story-archive-section"><div class="story-archive-heading"><h3>SECTOR REPORTS</h3><span>PROGRESS</span></div><div class="story-archive-grid">'+worldsWithProgress.map(world=>'<article class="story-memo"><div class="story-memo-code">SECTOR '+(world.index+1)+'</div><h3>'+esc(world.name)+'</h3><p class="story-memo-summary">'+world.recovered+' / '+world.total+' records recovered</p><p class="story-memo-summary">'+(world.recovered===world.total?'Investigation complete.':'Reach Room 10 for evidence. Clear the sector for the remaining reports.')+'</p></article>').join('')+'</div></section><section class="story-archive-section"><div class="story-archive-heading"><h3>TRANSMISSIONS</h3><span>'+scenes.length+' / '+allStoryScenes.length+' RECOVERED</span></div><div class="story-archive-grid">'+sceneCards+'</div></section><section class="story-archive-section"><div class="story-archive-heading"><h3>INTERNAL MEMOS</h3><span>'+memos.length+' / '+corporateMemos.length+' RECOVERED</span></div><div class="story-memo-list">'+memoCards+'</div></section>';
-  modal.querySelectorAll('[data-replay-scene]').forEach(button=>button.onclick=()=>{
-    const scene=allStoryScenes.find(item=>item.id===button.dataset.replayScene);
-    if(scene)narrative.replay(withEvidence(scene,progress.recoveredFiles),showStoryArchive)
-  });
-
+  modal.innerHTML=`<div class="archive logbook">
+    <div class="archive-bar"><h2>V Corp story archive</h2><small>Recovered records · Access restricted</small></div>
+    <div class="archive-split"><div class="archive-nav" role="group" aria-label="Story folders">
+      ${folders.map(([key,label,count])=>`<button type="button" data-folder="${key}" aria-pressed="${open===key}">${label} <b>${count}</b></button>`).join('')}
+    </div><div class="archive-scroll" tabindex="0" aria-label="Recovered records">
+      ${folders.map(([key,label,count,contents])=>`<section data-archive="${key}" ${open===key?'':'hidden'}>
+        <div class="archive-title"><h3>${label}</h3><small>${count} ${key==='reports'?'sectors':'recovered'}</small></div>
+        <div class="log-entries">${contents}</div></section>`).join('')}
+    </div></div></div>`;
   addUnifiedCodexTabs('story');
+  const foldersNav=modal.querySelectorAll('[data-folder]');
+  for(const b of foldersNav)b.onclick=()=>{
+    for(const button of foldersNav)button.setAttribute('aria-pressed',button===b);
+    for(const section of modal.querySelectorAll('[data-archive]'))section.hidden=section.dataset.archive!==b.dataset.folder;
+    modal.querySelector('.archive-scroll').scrollTop=0;
+  };
+  modal.querySelectorAll('[data-replay-scene]').forEach(button=>button.onclick=()=>{
+    const scene=scenes.find(item=>item.id===button.dataset.replayScene);
+    if(scene)narrative.replay(withEvidence(scene,progress.recoveredFiles),()=>{
+      showStoryArchive('transmissions');
+      const replay=[...modal.querySelectorAll('[data-replay-scene]')].find(b=>b.dataset.replayScene===scene.id);
+      replay?.focus();
+    });
+  });
+}
+
+// Keep discovery, ranks and active bonuses tied to the saved collection.
+// Unknown entries contribute a numbered lock only, including in accessibility labels.
+function registryMarkup(title,items,owned,summary,intro,filters,describe){
+  const first=Math.max(0,items.findIndex(item=>owned[item.id]));
+  const choices=items.map((item,i)=>{
+    const entry=owned[item.id];
+    return `<button type="button" data-record="${i}" aria-pressed="${i===first}" style="--ink:${entry?item.color:'#889ab5'}"
+      aria-label="${entry?item.name:'Undiscovered '+(i+1)}">
+      <span>${itemIcon(item,!entry)}</span><b>${entry?item.name:'No. '+String(i+1).padStart(2,'0')}</b>
+    </button>`;
+  }).join('');
+  const cards=items.map((item,i)=>{
+    const entry=owned[item.id];
+    const [tag,info]=describe(item,entry);
+    return `<article class="record ${entry?'is-discovered':'is-undiscovered'}" style="--tint:${entry?item.color:'#91a6c4'}" ${i===first?'':'hidden'}>
+      <div class="record-display">
+        <div class="record-art" aria-hidden="true"><div class="guide-dial"><i></i><i></i></div>
+          <div class="guide-orbit"></div>${itemIcon(item,!entry)}</div>
+        <div class="record-title"><small>${tag}</small><h3>${entry?item.name:'Undiscovered'}</h3></div>
+      </div>
+      <div class="record-copy" tabindex="0">${info}</div>
+    </article>`;
+  }).join('');
+  return `<div class="archive registry">
+    <div class="archive-bar"><h2>${title}</h2><div class="archive-totals">${summary.map(([key,value])=>`<span>${key} <b>${value}</b></span>`).join('')}</div></div>
+    <div class="registry-layout">
+      <div class="registry-index">${filters}
+        <div class="registry-choices" role="group" aria-label="Choose from ${title}">${choices}</div>
+      </div>
+      <div class="registry-details"><div class="registry-lead">${intro}</div>
+        <div class="registry-pages" aria-live="polite">${cards||'<p>No matching entries.</p>'}</div>
+      </div>
+    </div></div>`;
+}
+
+function bindRegistry(content){
+  const list=content.querySelector('.registry-choices');
+  const cards=content.querySelectorAll('.record');
+  const buttons=list.querySelectorAll('[data-record]');
+  const reveal=b=>b.scrollIntoView({block:'nearest',inline:'nearest'});
+  for(const [i,b] of buttons.entries()){
+    if(b.getAttribute('aria-pressed')==='true')reveal(b);
+    b.onclick=()=>{
+      if(b.getAttribute('aria-pressed')==='true')return;
+      stopCodexVideo();
+      buttons.forEach((button,j)=>{
+        button.setAttribute('aria-pressed',i===j);
+        cards[j].hidden=i!==j;
+      });
+      cards[i].querySelector('.record-copy').scrollTop=0;
+      content.querySelector('.registry-details').scrollTop=0;
+      reveal(b);
+    };
+    b.onkeydown=e=>{
+      if(e.altKey||e.metaKey||e.ctrlKey)return;
+      if(!e.key.startsWith('Arrow'))return;
+      const cols=Math.max(1,[...buttons].filter(el=>el.offsetTop===buttons[0].offsetTop).length);
+      const delta={ArrowRight:1,ArrowLeft:-1,ArrowUp:-cols,ArrowDown:cols}[e.key];
+      if(!delta)return;
+      e.preventDefault();
+      const next=buttons[(i+delta+buttons.length)%buttons.length];
+      next.focus({preventScroll:true});
+      next.click();
+    };
+  }
 }
 
 function showVoidWeaponCodex(){
   state='voidweapon-codex';
   let category='all';
   const modal=$('modal');
-  const render=()=>{
-    const ownedMap=Object.fromEntries(getOwnedVoidWeapons(saveData).map(weapon=>[weapon.id,weapon]));
-    const ownedCount=voidWeapons.filter(weapon=>ownedMap[weapon.id]).length;
-    const refinedCount=voidWeapons.filter(weapon=>(saveData.voidWeaponRefinements?.[weapon.id]||0)>0).length;
-    const categoryWeapons=voidWeapons.filter(weapon=>category==='all'||(weapon.category||'signature')===category);
-    const categoryOwnedCount=categoryWeapons.filter(weapon=>ownedMap[weapon.id]).length;
-    const equippedEntries=Object.entries(saveData.equippedVoidWeapons||{});
-    const entries=categoryWeapons;
-    const cards=entries.map(weapon=>{
-      const owned=ownedMap[weapon.id],rank=owned?.refinementLevel||0;
-      const equippedCores=equippedEntries.filter(([,id])=>id===weapon.id).map(([id])=>cores.find(c=>c.id===id)?.name||id.toUpperCase());
-      const hidden=!owned;
-      return '<article class="void-weapon-codex-card '+(hidden?'is-undiscovered':'is-discovered')+'" style="--weapon-accent:'+(hidden?'#60718a':weapon.color)+'">'+
-      '<div class="void-weapon-codex-card-head"><span class="void-weapon-codex-glyph">'+itemIcon(weapon,hidden)+'</span><div><small>'+(hidden?'VOID WEAPON':(weapon.rarity||'legendary').toUpperCase()+' · '+(weapon.category==='general'?'GENERAL':'SIGNATURE')+' · '+(weapon.rarity==='legendary'?'★★★★★':weapon.rarity==='unique'?'★★★★':'★★★'))+'</small><h3>'+(hidden?'UNDISCOVERED':weapon.name)+'</h3></div><span class="void-weapon-codex-rank">'+(hidden?'LOCKED':'R'+rank+'/'+MAX_VOID_WEAPON_REFINEMENT)+'</span></div>'+
-      (hidden?'<div class="void-weapon-codex-lock">Find in Void Shop → Mystery Deliveries</div>':
-      '<p class="void-weapon-codex-description">'+weapon.description+'</p>'+
-      '<div class="void-weapon-codex-stats">'+weaponStatMarkup(owned)+'</div>'+
-      '<div class="void-weapon-codex-passive"><small>'+weapon.passive.name+'</small><p>'+highlightEffectNumbers(owned.passive.description)+'</p></div>'+
-      '<div class="void-weapon-codex-footer"><span>OWNED ×'+owned.copies+'</span><span>'+(rank>=MAX_VOID_WEAPON_REFINEMENT?'MAX RANK':'RANK '+rank+' · '+(MAX_VOID_WEAPON_REFINEMENT-rank)+' TO MAX')+'</span></div>'+
-      '<div class="void-weapon-codex-equipment">'+(equippedCores.length?'EQUIPPED · '+equippedCores.join(', '):'UNEQUIPPED')+'</div>')+
-      '</article>';
-    }).join('');
+  const owned=Object.fromEntries(getOwnedVoidWeapons(saveData).map(weapon=>[weapon.id,weapon]));
+  const ranks=Object.values(saveData.voidWeaponRefinements||{});
+  const summary=[['Discovered',Object.keys(owned).length+' / '+voidWeapons.length],
+    ['Refined',ranks.filter(r=>r>0).length],['Max rank',ranks.filter(r=>r>=MAX_VOID_WEAPON_REFINEMENT).length]];
+  const intro='Use spare copies to refine weapons up to rank 5. Each rank improves stats and passives.';
+  function describe(weapon,entry){
+    if(!entry)return ['Void weapon · Locked','<div class="record-lock">Find in Void Shop → Mystery Deliveries</div>'];
+    const rank=entry.refinementLevel||0;
+    const equipped=Object.entries(saveData.equippedVoidWeapons||{}).filter(([,id])=>id===weapon.id)
+      .map(([id])=>cores.find(c=>c.id===id)?.name||id.toUpperCase());
+    const rarity=weapon.rarity||'legendary';
+    const stars=rarity==='legendary'?5:rarity==='unique'?4:3;
+    return [rarity+' · '+(weapon.category||'signature')+' · '+'★'.repeat(stars),`
+      <div class="record-rank"><b>R${rank}/${MAX_VOID_WEAPON_REFINEMENT}</b>
+        <span>${rank>=MAX_VOID_WEAPON_REFINEMENT?'Max rank':(MAX_VOID_WEAPON_REFINEMENT-rank)+' to max'}</span></div>
+      <p>${weapon.description}</p>
+      <div class="record-stats">${weaponStatMarkup(entry)}</div>
+      <h4>${weapon.passive.name}</h4><p class="record-effect">${highlightEffectNumbers(entry.passive.description)}</p>
+      <div class="record-footer"><span>Owned ×${entry.copies}</span><span>${equipped.length?'Equipped · '+equipped.join(', '):'Unequipped'}</span></div>`];
+  }
+  const matches=(w,key)=>key==='all'||(w.category||'signature')===key;
+  function render(){
+    const entries=voidWeapons.filter(w=>matches(w,category));
+    const filters=`<div class="archive-switch" role="group" aria-label="Weapon category">${['all','general','signature'].map(key=>
+      `<button type="button" data-weapon-category="${key}" aria-pressed="${key===category}">${key} <b>${voidWeapons.filter(w=>matches(w,key)).length}</b></button>`).join('')}</div>`;
     modal.className='modal void-weapon-codex-modal';
-    modal.innerHTML=
-    '<div class="eyebrow">CODEX</div><h2>VOID WEAPONS</h2>'+
-    '<p>Use spare copies to refine weapons up to rank 5. Each rank improves stats and passives.</p>'+
-    '<div class="void-weapon-codex-summary"><div><b>'+ownedCount+' / '+voidWeapons.length+'</b><small>WEAPONS DISCOVERED</small></div><div><b>'+refinedCount+'</b><small>WEAPONS REFINED</small></div><div><b>'+Object.keys(saveData.voidWeaponRefinements||{}).filter(id=>(saveData.voidWeaponRefinements[id]||0)>=MAX_VOID_WEAPON_REFINEMENT).length+'</b><small>MAX RANK</small></div></div>'+
-    '<div class="void-weapon-codex-filters"><button type="button" data-weapon-category="all" class="'+(category==='all'?'active':'')+'">ALL CATEGORIES</button><button type="button" data-weapon-category="general" class="'+(category==='general'?'active':'')+'">GENERAL · '+voidWeapons.filter(w=>w.category==='general').length+'</button><button type="button" data-weapon-category="signature" class="'+(category==='signature'?'active':'')+'">SIGNATURE · '+voidWeapons.filter(w=>w.category!=='general').length+'</button></div>'+
-    '<div class="void-weapon-codex-grid">'+(cards||'<div class="void-weapon-empty">NO MATCHING WEAPONS</div>')+'</div>'+
-    '';
-
-
+    modal.innerHTML=registryMarkup('Void weapons',entries,owned,summary,intro,filters,describe);
     modal.querySelectorAll('[data-weapon-category]').forEach(button=>button.onclick=()=>{
-      const next=button.dataset.weaponCategory;
-      if(next===category)return;
-      category=next;
+      if(button.dataset.weaponCategory===category)return;
+      category=button.dataset.weaponCategory;
       render();
+      modal.querySelector('[data-weapon-category="'+category+'"]').focus({preventScroll:true});
     });
     addUnifiedCodexTabs('weapons');
-  };
+  }
   $('overlay').classList.remove('hidden','closing');
   sfx('portal');
   render();
 }
 
-
-
 function showCompanionCodex(){
   state='companion-codex';
   const modal=$('modal');
-  const render=()=>{
-    const safe=normalizeCompanionSave(saveData);
-    const ownedMap=Object.fromEntries(getOwnedCompanions(safe).map(companion=>[companion.id,companion]));
-    const roster=companions.map(companion=>{
-      const owned=ownedMap[companion.id],equipped=safe.equippedCompanionId===companion.id;
-      const hidden=!owned;
-      const detail=hidden?'':
-      '<p class="companion-codex-description">'+companion.visual+'</p>'+
-      '<div class="companion-codex-kit"><small>BASIC ATTACK · '+companion.basicAttack.name+'</small><p>'+companion.basicAttack.description+'</p><small>PASSIVE · '+companion.passive.name+'</small><p>'+companion.passive.description+'</p><small>SIGNATURE · '+companion.signature.name+'</small><p>'+companion.signature.description+'</p></div>'+
-      '<div class="companion-codex-footer"><span>OWNED ×'+safe.companionInventory[companion.id]+'</span><span>'+(equipped?'CURRENTLY EQUIPPED':'AVAILABLE')+'</span></div>';
-      return '<article class="companion-codex-card '+(hidden?'is-undiscovered':'is-discovered')+(equipped?' is-equipped':'')+'" style="--companion-accent:'+(hidden?'#60718a':companion.color)+'">'+
-      '<div class="companion-codex-card-head"><span class="companion-codex-glyph">'+itemIcon(companion,hidden)+'</span><div><small>'+(hidden?'COMPANION':companion.rarity.toUpperCase()+' · '+('★'.repeat(companion.stars))+' · '+companion.role.map(role=>role.replace(/-/g,' ')).join(' / '))+'</small><h3>'+(hidden?'UNDISCOVERED':companion.name)+'</h3><p>'+(hidden?'':companion.epithet)+'</p></div></div>'+
-      (hidden?'<div class="companion-codex-lock">Not recruited</div>':detail)+
-      '</article>';
-    }).join('');
-    modal.className='modal companion-codex-modal';
-    modal.innerHTML='<div class="eyebrow">CODEX</div><h2>COMPANIONS</h2><p>Recruit companions through Mystery Deliveries. Equip one in Core Loadout.</p>'+
-    '<div class="companion-codex-summary"><div><b>'+Object.keys(ownedMap).length+' / '+companions.length+'</b><small>RECRUITED</small></div><div><b>'+(safe.equippedCompanionId?ownedMap[safe.equippedCompanionId]?.name||'NONE':'NONE')+'</b><small>EQUIPPED COMPANION</small></div><div><b>'+(safe.companionSystemUnlocked?'UNLOCKED':'LOCKED')+'</b><small>ACCESS STATUS</small></div></div>'+
-    (!safe.companionSystemUnlocked?'<div class="companion-codex-unlock">Clear Sector 1, Room 10 to equip a companion.</div>':'')+
-    '<div class="companion-codex-grid">'+roster+'</div>';
-    addUnifiedCodexTabs('companions');
-  };
+  const safe=normalizeCompanionSave(saveData);
+  const owned=Object.fromEntries(getOwnedCompanions(safe).map(companion=>[companion.id,companion]));
+  const summary=[['Recruited',Object.keys(owned).length+' / '+companions.length],
+    ['Equipped',owned[safe.equippedCompanionId]?.name||'None'],['Access',safe.companionSystemUnlocked?'Unlocked':'Locked']];
+  const intro='Recruit companions through Mystery Deliveries. Equip one in Core Loadout.'+
+    (safe.companionSystemUnlocked?'':' Clear Sector 1, Room 10 to equip a companion.');
+  function describe(c,entry){
+    if(!entry)return ['Companion · Locked','<div class="record-lock">Not recruited</div>'];
+    const roles=c.role.map(role=>role.replace(/-/g,' ')).join(' / ');
+    const moves=[['Basic attack',c.basicAttack],['Passive',c.passive],['Signature',c.signature]];
+    return [c.rarity+' · '+'★'.repeat(c.stars)+' · '+roles,`
+      <strong>${c.epithet}</strong><p>${c.visual}</p>
+      ${moves.map(([label,move])=>`<h4>${label} · ${move.name}</h4><p>${highlightEffectNumbers(move.description)}</p>`).join('')}
+      <div class="record-footer"><span>Owned ×${safe.companionInventory[c.id]}</span><span>${safe.equippedCompanionId===c.id?'Currently equipped':'Available'}</span></div>`];
+  }
   $('overlay').classList.remove('hidden','closing');
   sfx('portal');
-  render();
+  modal.className='modal companion-codex-modal';
+  modal.innerHTML=registryMarkup('Companions',companions,owned,summary,intro,'',describe);
+  addUnifiedCodexTabs('companions');
 }
 
 // Build the Perks page only for the visit. The modal is its sole owner.
@@ -8605,24 +8711,81 @@ function preparePerkCodex(){
     const group=groups.find(g=>g.key===owner);
     (group||general).items.push(entry);
   }
-  const card=(p)=>{
-    const rare=PERK_RARITY[String(p[0]||'').trim().toUpperCase()]==='rare';
-    return `<article class="codex-entry ${rare?'codex-featured':''}"><b>${perkIcon(p[1],p[0])} ${p[0]}${rare?'<span class="codex-rarity">RARE</span>':''}</b><small>${String(p[2]||'').replace(/^RARE ·\s*/i,'')}</small></article>`;
+  const card=([title,glyph,text])=>{
+    const rare=PERK_RARITY[title.trim().toUpperCase()]==='rare';
+    return `<article class="perk-item${rare?' rare':''}"><div>${perkIcon(glyph,title)}<b>${title}</b></div>
+      <p>${String(text||'').replace(/^RARE ·\s*/i,'')}</p>
+      <small>${rare?'✦ Rare · ':''}Max rank ${PERK_MAX_RANK[title]}</small></article>`;
   };
-  const jumps=cores.map(c=>`<button type="button" data-codex-jump="${c.id}">${c.name.replace(/ CORE$/,'')}</button>`).join('');
+  const jumps=cores.map((c,i)=>`<button type="button" style="--portrait:${i*100/(cores.length-1)}%" data-codex-jump="${c.id}">${c.name.replace(/ CORE$/,'')}</button>`).join('');
   const sections=[general,...groups].map(g=>{
-    const items=g.items,form=dashForms[g.key];
+    const form=dashForms[g.key];
     const milestones=coreIconInfo[g.key]?.e.map((entry,i)=>
-      '<article class="codex-entry"><b>'+evolutionIcon(g.key,i,'✦')+' LV '+(i+1)*5+' · '+entry[1]+'</b><p>'+entry[2]+'</p></article>').join('')||'';
-    const dash=form?form.tiers.map(t=>`<div class="dash-codex"><strong>${t.name} · ${t.key}</strong> ${t.at} ${t.at===1?'perk':'perks'} · ${t.base} ${t.enhance} different perks · ${t.boost}</div>`).join(''):'';
-    return items.length?`<section id="codex-section-${g.key}" class="codex-section" style="--codex-accent:${g.accent}"><div class="codex-section-head"><h3>${g.title}</h3><p>${g.sub}</p><span>${items.length+(milestones?4:0)} ENTRIES</span></div>${dash}<div class="codex-list">${milestones}${items.map(card).join('')}</div></section>`:''
+      `<article class="perk-item evolution"><div>${evolutionIcon(g.key,i,'✦')}<b>LV ${(i+1)*5} · ${entry[1]}</b></div><p>${entry[2]}</p></article>`).join('')||'';
+    const dash=form?`<div class="perk-thresholds">${form.tiers.map(t=>`<div>
+      <strong>${t.name} · ${t.key}</strong><p><b>${t.at} ${t.at===1?'perk':'perks'}</b> ${t.base}</p>
+      <p><b>${t.enhance} different perks</b> ${t.boost}</p></div>`).join('')}</div>`:'';
+    return `<section id="codex-section-${g.key}" class="perk-chapter" style="--ink:${g.accent}">
+      <div class="archive-title"><h3>${g.title}</h3><small>${g.items.length+(milestones?4:0)} entries</small></div>
+      <p>${g.sub}</p>${dash}<div class="perk-list">${milestones}${g.items.map(card).join('')}</div></section>`;
   }).join('');
-  content.innerHTML=`<div class="eyebrow">UPGRADES</div><h2>PERK CODEX</h2><div class="codex-feature-key"><span>✦ RARE PERKS</span><span class="codex-jump-links">${jumps}</span></div><div class="codex-sections">${sections}</div>`;
+  content.innerHTML=`<div class="archive perk-book">
+    <div class="archive-bar"><h2>Perk Codex</h2>
+      <div class="perk-controls"><input type="search" placeholder="Find a perk or effect" aria-label="Search perks and evolutions">
+        <button type="button" aria-pressed="false">✦ Rare perks</button></div>
+    </div>
+    <div class="archive-split"><div class="archive-nav" role="group" aria-label="Jump to perk group">
+      <button type="button" data-shared aria-pressed="true">Shared</button>${jumps}
+    </div><div class="archive-scroll" tabindex="0" aria-label="Perks">
+      ${sections}<p class="no-perks" hidden>No matches. Try another search or turn off the rare filter.</p>
+    </div></div></div>`;
   content.querySelectorAll('[data-codex-jump]').forEach(btn=>btn.onclick=()=>{
     const target=$('codex-section-'+btn.dataset.codexJump);
     if(target)target.scrollIntoView({behavior:'instant',block:'start'});
   });
   return content;
+}
+
+// Filtering never reconstructs icons or changes a saved build.
+function bindPerkBook(content){
+  const search=content.querySelector('input'),rare=content.querySelector('.perk-controls button');
+  const list=content.querySelector('.archive-scroll');
+  const links=[...content.querySelectorAll('.archive-nav button')];
+  const chapters=[...list.querySelectorAll('.perk-chapter')];
+  const entries=chapters.map(chapter=>[...chapter.querySelectorAll('.perk-item,.perk-thresholds>div')].map(node=>({
+    node,text:node.textContent.toLowerCase(),rare:node.classList.contains('rare')
+  })));
+  const mark=()=>{
+    // Measure in the same scaled coordinates as the scrollport.
+    const bounds=list.getBoundingClientRect();
+    const active=chapters.findIndex(c=>!c.hidden&&c.getBoundingClientRect().bottom>bounds.top+32*bounds.height/list.clientHeight);
+    if(active===-1){links.forEach(b=>b.setAttribute('aria-pressed','false'));return;}
+    if(links[active].getAttribute('aria-pressed')==='true')return;
+    links.forEach((b,i)=>b.setAttribute('aria-pressed',i===active));
+    links[active].scrollIntoView({block:'nearest',inline:'nearest'});
+  };
+  links[0].onclick=()=>{list.scrollTop=0;};
+  const update=()=>{
+    const term=search.value.trim().toLowerCase();
+    const rareOnly=rare.getAttribute('aria-pressed')==='true';
+    chapters.forEach((chapter,i)=>{
+      const matchesGroup=chapter.querySelector('h3').textContent.toLowerCase().includes(term);
+      const cards=entries[i];
+      for(const item of cards)item.node.hidden=(rareOnly&&!item.rare)||(!matchesGroup&&!item.text.includes(term));
+      const tiers=chapter.querySelector('.perk-thresholds');
+      if(tiers)tiers.hidden=![...tiers.children].some(el=>!el.hidden);
+      chapter.hidden=links[i].disabled=cards.every(item=>item.node.hidden);
+    });
+    list.querySelector('.no-perks').hidden=chapters.some(c=>!c.hidden);
+    list.scrollTop=0;
+    mark();
+  };
+  search.oninput=update;
+  rare.onclick=()=>{
+    rare.setAttribute('aria-pressed',rare.getAttribute('aria-pressed')!=='true');
+    update();
+  };
+  list.onscroll=mark;
 }
 
 function showPerkCodex(){
@@ -8714,19 +8877,19 @@ function bindCodexDemo(button){
 // The registry rebuilds its cards on every filter change. Add the demo
 // only to named, discovered cards after the reusable modal mounts its grid.
 function mountWeaponDemos(modal){
-  const grid=modal.querySelector('.void-weapon-codex-grid');
+  const grid=modal.querySelector('.registry-pages');
   if(!grid||grid.dataset.demos)return;
   grid.dataset.demos='ready';
   stopCodexVideo();
   const cards=grid.querySelectorAll('.is-discovered');
   if(!cards.length)return;
-  grid.insertAdjacentHTML('beforebegin','<p class="guide-caption">Rank 0 demos may use faster attacks or guaranteed critical hits.</p>');
+
   const byName=new Map(voidWeapons.map(w=>[w.name,w]));
   for(const card of cards){
     const weapon=byName.get(card.querySelector('h3').textContent);
     if(!weapon)continue;
-    const footer=card.querySelector('.void-weapon-codex-footer');
-    footer.insertAdjacentHTML('beforebegin',codexDemo(weapon.id,weapon.name+' · R0',true));
+    const footer=card.querySelector('.record-footer');
+    footer.insertAdjacentHTML('beforebegin',codexDemo(weapon.id,weapon.name+' · R0',true)+'<div class="guide-caption">Rank 0 demos may use faster attacks or guaranteed critical hits.</div>');
     bindCodexDemo(card.querySelector('[data-demo]'));
   }
 }
@@ -9051,6 +9214,8 @@ function showWorldSelect(){
   <div class="chart-bar">
    <button type="button" id="worldHoloBack" aria-label="Back to main menu">←</button>
    <h2>CAMPAIGN MAP</h2>
+   <div class="chart-route" aria-hidden="true">${worlds.map((w,i)=>
+     `<span class="${saveData.bestRooms[i]>=w.rooms?'cleared':''}">${String(i+1).padStart(2,'0')}</span>`).join('')}</div>
    <button type="button" id="worldTraining">${icon('target','⌖')} TRAINING</button>
   </div>
   <div class="chart-field" id="worldHoloTrack" role="group" aria-label="Campaign destinations">
@@ -9070,6 +9235,7 @@ function showWorldSelect(){
    <div class="chart-status">
     <div class="chart-stats"><span>ROOMS CLEARED <b id="worldHoloBest"></b></span>
     <button type="button" id="worldDifficultyToggle" aria-pressed="false" disabled><i></i><span class="difficulty-toggle-label">NORMAL</span></button></div>
+    <div class="chart-progress" aria-hidden="true"></div>
     <button type="button" id="worldHoloDeploy"></button>
    </div>
   </div>
@@ -9092,6 +9258,10 @@ function showWorldSelect(){
     difficultyToggle.title=hardUnlocked?'Switch between Normal and Hard difficulty':'Clear all five sectors to unlock Hard difficulty';
     difficultyToggle.querySelector('span').textContent=hard?'HARD':'NORMAL';
     $('worldHoloBest').textContent=(saveData.bestRooms[selected]||0)+' / '+w.rooms;
+    modal.querySelectorAll('.chart-route span').forEach((point,i)=>point.classList.toggle('here',selected===i));
+    const meter=modal.querySelector('.chart-progress');
+    meter.style.setProperty('--rooms',w.rooms);
+    meter.style.setProperty('--cleared',Math.min(100,100*(saveData.bestRooms[selected]||0)/w.rooms)+'%');
     const launch=$('worldHoloDeploy');
     launch.disabled=!unlocked;
     launch.innerHTML=unlocked?'ENTER SECTOR <span>→</span>':icon('lock','⌁')+' CLEAR '+worlds[selected-1].name;
@@ -13482,7 +13652,7 @@ function handleGameKey(e){
 function keepMenuFocus(e){
   if($('overlay').matches('.hidden,.closing')||$('storyDialog').open)return false;
   const modal=$('modal');
-  const controls=Array.from(modal.querySelectorAll('button:enabled,input:enabled,video[controls],[tabindex="0"],a[href]'))
+  const controls=Array.from(modal.querySelectorAll('button:enabled,input:enabled,summary,video[controls],[tabindex="0"],a[href]'))
   .filter(node=>node.getClientRects().length);
   if(!controls.length)return false;
   const first=controls[0],last=controls[controls.length-1];
@@ -15953,7 +16123,7 @@ function fitGameScreen(){
  stars.length=target;
  const selected=document.querySelector('#modal:not(.browsing) .gallery-track .active');
  if(selected)revealSelection(selected,true);
- const portrait=document.querySelector('#modal .guide-roster [aria-pressed=true]');
+ const portrait=document.querySelector('#modal :is(.guide-roster,.registry-choices,.archive-nav) [aria-pressed=true]');
  if(portrait)portrait.scrollIntoView({block:'nearest',inline:'center'});
 }
 fitGameScreen();

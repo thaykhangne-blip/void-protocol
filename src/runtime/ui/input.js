@@ -161,7 +161,7 @@ function handleGameKey(e){
 function keepMenuFocus(e){
   if($('overlay').matches('.hidden,.closing')||$('storyDialog').open)return false;
   const modal=$('modal');
-  const controls=Array.from(modal.querySelectorAll('button:enabled,input:enabled,video[controls],[tabindex="0"],a[href]'))
+  const controls=Array.from(modal.querySelectorAll('button:enabled,input:enabled,summary,video[controls],[tabindex="0"],a[href]'))
   .filter(node=>node.getClientRects().length);
   if(!controls.length)return false;
   const first=controls[0],last=controls[controls.length-1];

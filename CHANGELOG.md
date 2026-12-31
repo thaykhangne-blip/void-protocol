@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.8.16 — 2026-12-31 — Collections and loadouts
+
+- Perks, Void Weapons, Companions and Story share the Core Codex layout and navigation.
+- Search for a perk or effect, filter for rare perks, and jump to a core to see its milestones and rank limits.
+- Pick a weapon or companion portrait to inspect its stats and abilities. Weapon demos play on request.
+- Browse sector reports, replay transmissions and read recovered memos in separate Story folders.
+- The campaign map shows room progress for the selected sector. Core and equipment portraits now sit above their previews.
+- Updated the main menu, Void Shop, Survival, Settings, Flight Manual, Credits and Patch Notes to match.
+
 ## v0.8.15 — 2026-12-31 — Core Codex
 
 - The Codex opens on Cores. Pick any of the eight portraits to check playstyle, unlock requirements and base stats.
