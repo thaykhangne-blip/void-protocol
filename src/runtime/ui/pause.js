@@ -58,15 +58,15 @@ function showPauseMenu(){
   returnBuildPanelHome();
   showModal('RUN PAUSED',world().name,'',[
     {glyph:menuIcon('play'),color:'#72f6ff',title:'RESUME RUN',action:resumeGame},
-    {glyph:'◈',color:'#ff9ed8',title:'ORBITAL BUILD',desc:pathSummary(),action:showOrbitalBuild},
+    {glyph:'◈',color:'#ff9ed8',title:'CURRENT BUILD',desc:pathSummary(),action:showOrbitalBuild},
     {glyph:menuIcon('settings'),color:'#c29aff',title:'SETTINGS',action:()=>showSettings('paused')},
     {
       glyph:'↻',
       color:'#ffe38a',
       title:'RESTART RUN',
-      desc:'Delete checkpoint',
+      desc:'Start over at Room 1',
       action:()=>{
-        confirmInGame('RESTART THIS RUN?','Your checkpoint and build will be lost. Restart from Room 1?','RESTART RUN',()=>{returnBuildPanelHome();saveData.campaignCheckpoint=null;persist();run++;start()},showPauseMenu,'CANCEL')
+        confirmInGame('RESTART THIS RUN?','Restarting at Room 1 deletes your checkpoint and current build.','RESTART RUN',()=>{returnBuildPanelHome();saveData.campaignCheckpoint=null;persist();run++;start()},showPauseMenu,'CANCEL')
       }
     },
     {
@@ -75,7 +75,7 @@ function showPauseMenu(){
       title:'CAMPAIGN MAP',
       desc:'Save and leave',
       action:()=>{
-        confirmInGame('LEAVE THIS RUN?',"Save your checkpoint and return to the campaign map?",'SAVE & LEAVE',()=>{saveRunCheckpoint();returnBuildPanelHome();showWorldSelect()},showPauseMenu,'STAY IN RUN')
+        confirmInGame('LEAVE THIS RUN?',"Save your progress and return to the Campaign Map?",'SAVE & LEAVE',()=>{saveRunCheckpoint();returnBuildPanelHome();showWorldSelect()},showPauseMenu,'STAY IN RUN')
       }
     }
   ]);

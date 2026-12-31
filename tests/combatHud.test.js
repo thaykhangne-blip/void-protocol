@@ -2,6 +2,7 @@ import {runtimeSource} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
+import {coreDetails} from '../src/data/coreGuide.js';
 import {cores} from '../src/data/cores.js';
 
 const source=runtimeSource;
@@ -40,7 +41,7 @@ function createHud(coarse=false){
   });
   return host;
  }
- const game={
+ const game={coreDetails,
   $:id=>['bossOne','bossTwo'].includes(id)?bossHost():element(),icon:()=>'',abilityIcon:(id,index)=>id+index,matchMedia:()=>({matches:coarse}),
   enemies:[],blackHole:null,roomType:'singularity',roomTime:0,survival:null,performance:{now:()=>1000},
   world:()=>({boss:'ASHEN SINGULARITY'}),ELEMENTAL_EFFECT_MARKS:{FIRE:{},FROST:{}},
@@ -60,6 +61,8 @@ test('all cores show the correct E and Q art and signal readiness once per charg
   game.player.natureDroneCharges=2;
   game.energy=99.9;
   game.renderAbilities();
+  assert.ok(hud.skillHud.title.includes(coreDetails[core.id].skillName));
+  assert.ok(hud.ultimateHud.title.includes(coreDetails[core.id].ultimateName));
   assert.equal(hud.skillHud.querySelector('b').innerHTML,core.id+'2<kbd>E</kbd>');
   assert.equal(hud.ultimateHud.querySelector('b').innerHTML,core.id+'3<kbd>Q</kbd>');
   assert.ok(ready(hud.skillHud));
@@ -288,7 +291,7 @@ test('timed, stacked and timestamped boss effects follow their actual combat fie
  game.enemies=[boss];
  game.renderBossStatus();
  assert.equal(row.buffs.textContent,'Rage');
- for(const label of ['Frozen 1s','Bleed ×2 1s','Rend ×6','Lumine ×3 2s','Echo 1s','Ult exposed 2s','Marks FIRE']){
+ for(const label of ['Frozen 1s','Bleed ×2 1s','Rend ×6','Lumine ×3 2s','Echo 1s','Ultimate vulnerability 2s','Marks FIRE']){
   assert.ok(row.debuffs.textContent.includes(label),label);
  }
  assert.doesNotMatch(row.debuffs.textContent,/FROST|Death mark/);

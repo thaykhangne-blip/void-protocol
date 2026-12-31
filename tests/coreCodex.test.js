@@ -14,12 +14,10 @@ import {voidWeapons} from '../src/data/voidWeapons.js';
 import {BASE_ATK,getVoidWeapon,getOwnedVoidWeapons,MAX_VOID_WEAPON_REFINEMENT} from '../src/systems/voidWeapons.js';
 
 function guide(){
-  const hud=runtimeFile('ui/combatHud');
   const a={cores,voidWeapons,getVoidWeapon,ascensions,coreTactics,coreDetails,coreIconInfo,BASE_ATK,PERKCODEXDATA,PERK_MAX_RANK,perkOwner,dashForms,
     perkIcon:()=>'',saveData:{coreUpgrades:{atk:2}},reducedMotion:{matches:false}};
-  runInNewContext([hud.slice(hud.indexOf('const skillNames'),hud.indexOf('const unavailableTimers')),
-    runtimeFile('progression/upgrades'),runtimeFile('ui/coreCodex'),
-    'Object.assign(globalThis,{codexClips,skillNames,ultimateNames,coreUpgradeDefs})'].join('\n'),a);
+  runInNewContext([runtimeFile('progression/upgrades'),runtimeFile('ui/coreCodex'),
+    'Object.assign(globalThis,{codexClips,coreUpgradeDefs})'].join('\n'),a);
   return a;
 }
 
@@ -43,8 +41,8 @@ test('each move and signature pairs a still with an on-demand GIF and matching c
     for(const key of a.codexClips){
       const {name,effect,tip,file}=a.coreLesson(id,key);
       assert.ok(name&&effect.length>20&&tip.length>20,id+' '+key);
-      if(key==='skill')assert.equal(name,a.skillNames[id]);
-      if(key==='ultimate')assert.equal(name,a.ultimateNames[id]);
+      if(key==='skill')assert.equal(name,coreDetails[id].skillName);
+      if(key==='ultimate')assert.equal(name,coreDetails[id].ultimateName);
       if(key==='weapon'){
         const w=voidWeapons.find(w=>w.signatureCoreId===id);
         assert.equal(file,w.id);
@@ -243,4 +241,20 @@ test('registry demos respect discovery and a filter change releases the previous
   const [remaining]=render();
   assert.ok(images.at(-1).removed);
   assert.equal(remaining.play.dataset.demo,'pale-orbit');
+});
+
+test('Core Loadout and Codex give the same effects, names and energy cost for every core',()=>{
+  const a=guide();
+  for(const {id} of cores){
+    const rows=coreIconInfo[id].a;
+    assert.equal(rows.length,4);
+    assert.equal(rows[0][1],'BASIC ATTACK');
+    for(const [index,key] of ['normal','passive','skill','ultimate'].entries()){
+      const [,label,copy]=rows[index];
+      const lesson=a.coreLesson(id,key);
+      assert.equal(copy,(key==='ultimate'?'100 energy · ':'')+lesson.effect,id+' '+key);
+      if(index>=2)assert.ok(label.endsWith(lesson.name.toUpperCase()),id+' '+label);
+      assert.doesNotMatch(copy+' '+lesson.tip,/normal attack|auto.attack|this (clip|drill)|as shown here|undefined/i);
+    }
+  }
 });

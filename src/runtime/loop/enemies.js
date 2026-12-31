@@ -26,7 +26,7 @@ function updateEnemyFleet(dt){
           burst(e.x,e.y,e.color||'#a8f6ff',12);
           skillFx.push({type:'bossSummonPulse',x:e.x,y:e.y,life:.55,max:.55,radius:42,color:e.color||'#a8f6ff'});
           sfx('portal');
-          notify('MINI-BOSS · CORE WARDENS SUMMONED');
+          notify('MINIBOSS · CORE WARDENS SUMMONED');
         }
       }
       if(!e.shieldTriggered&&e.hp<=e.maxHp*.55){
@@ -37,7 +37,7 @@ function updateEnemyFleet(dt){
         burst(e.x,e.y,'#a8f6ff',32);
         skillFx.push({type:'bossShieldPulse',x:e.x,y:e.y,life:.8,max:.8,radius:62,color:e.color||'#a8f6ff'});
         sfx('aegis_up');
-        notify('MINI-BOSS AEGIS · 40% SHIELD ACTIVE');
+        notify('MINIBOSS AEGIS · 40% SHIELD ACTIVE');
       }
       if(e.shieldTriggered&&(e.shieldHp||0)<=0&&e.hp>0){
         e.shieldCooldown=(e.shieldCooldown??rand(8,12))-dt;
@@ -50,7 +50,7 @@ function updateEnemyFleet(dt){
           burst(e.x,e.y,e.color||'#a8f6ff',24);
           skillFx.push({type:'bossShieldPulse',x:e.x,y:e.y,life:.75,max:.75,radius:68,color:e.color||'#a8f6ff'});
           sfx('aegis_up');
-          notify(`MINI-BOSS AEGIS · ${Math.round(e.shieldMax/e.maxHp*100)}% SHIELD REACTIVATED`);
+          notify(`MINIBOSS AEGIS · ${Math.round(e.shieldMax/e.maxHp*100)}% SHIELD REACTIVATED`);
         }
       }
       if((e.shieldHp||0)>0)e.shieldPulse=(e.shieldPulse||0)+dt*5;

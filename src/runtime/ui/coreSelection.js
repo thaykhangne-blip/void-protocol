@@ -13,7 +13,7 @@ function showCoreSelection(previewCoreId=null){
   <div class="gallery-header">
    <button type="button" id="coreHoloBack" class="gallery-back" aria-label="Back to ${survival?'Survival':'campaign map'}">←</button>
    <h2>CORE LOADOUT</h2>
-   <div class="gallery-sector">${!survival&&currentWorld>=0?'<span>CAMPAIGN &nbsp; / &nbsp; '+String(currentWorld+1).padStart(2,'0')+'</span>':''}<b>${location}</b></div>
+   <div class="gallery-sector">${!survival&&currentWorld>=0?'<span>SECTOR '+String(currentWorld+1).padStart(2,'0')+'</span>':''}<b>${location}</b></div>
   </div>
   <div class="gallery-body">
    ${galleryHero('coreHolo')}
@@ -21,7 +21,7 @@ function showCoreSelection(previewCoreId=null){
     <section class="gallery-stats">
      <h4>BASE STATS</h4>
      <dl>
-      <div><dt>ATTACK</dt><dd id="coreHoloAttack"></dd></div>
+      <div><dt>ATK</dt><dd id="coreHoloAttack"></dd></div>
       <div><dt>MAX HP</dt><dd id="coreHoloSpeed"></dd></div>
       <div><dt>DEF</dt><dd id="coreHoloHull"></dd></div>
       <div><dt>ELEMENT</dt><dd id="coreHoloElement"></dd></div>
@@ -83,7 +83,7 @@ function showCoreSelection(previewCoreId=null){
     const iconStrip=(items,ability=false)=>items.map(([glyph,title,tip,label],i)=>'<button type="button" class="core-holo-mini-icon" data-tier="'+(ability?0:i+1)+'" data-tip-title="'+safeAttr(title)+'" data-tip-desc="'+safeAttr(tip)+'" aria-label="'+safeAttr(title+': '+tip)+'">'+(ability?abilityIcon(c.id,i,glyph):evolutionIcon(c.id,i,glyph))+'<small>'+safeAttr(label||title.split(' · ')[0])+'</small></button>').join('');
     const iconInfo=coreIconInfo[c.id]||coreIconInfo.ember;
     $('coreHoloAbilities').innerHTML='<h4>ABILITIES</h4>'+iconStrip(iconInfo.a,true);
-    $('coreHoloEvolutions').innerHTML='<h4>EVOLUTION</h4>'+iconStrip(iconInfo.e);
+    $('coreHoloEvolutions').innerHTML='<h4>EVOLUTIONS</h4>'+iconStrip(iconInfo.e);
     $('coreHoloKicker').textContent='CORE '+String(selected+1).padStart(2,'0')+' / '+String(cores.length).padStart(2,'0')+(unlocked?'':' · LOCKED');
     $('coreHoloName').textContent=c.name.toUpperCase();
     $('coreHoloAttack').textContent=vals[0];
@@ -106,13 +106,13 @@ function showCoreSelection(previewCoreId=null){
     $('manageCoreWeapon').onclick=()=>showVoidWeaponInventory(c.id);
     const companion=getCompanion(saveData.equippedCompanionId),available=!!saveData.companionSystemUnlocked;
     $('coreCompanionSlot').innerHTML=gear('manageCoreCompanion',companion?itemIcon(companion):icon(available?'star':'lock','◇'),
-    companion?'COMPANION EQUIPPED':'COMPANION SYSTEM',companion?.name||(available?'NO COMPANION':'COMPANION LOCKED'),
-    companion?'✦ COMBAT SUPPORT ACTIVE':available?'Equip 1 companion for support.':'Clear World 1, Room 10 to unlock.',
+    companion?'COMPANION EQUIPPED':'COMPANION SLOT',companion?.name||(available?'NO COMPANION':'COMPANION LOCKED'),
+    companion?'Joins you in combat.':available?'Choose a companion.':'Clear Sector 1, Room 10 to unlock.',
     companion?'MANAGE →':available?'ROSTER →':'LOCKED',companion?.color||'#a7dfff',!available);
     if(available)$('manageCoreCompanion').onclick=()=>showCompanionInventory(c.id);
     const deploy=$('coreHoloDeploy');
     deploy.disabled=!unlocked;
-    deploy.innerHTML=unlocked?'SELECT CORE <span>→</span>':'CORE LOCKED <span>⌁</span>';
+    deploy.innerHTML=unlocked?'DEPLOY <span>→</span>':'CORE LOCKED <span>⌁</span>';
     $('coreHoloPrev').disabled=selected===0;
     $('coreHoloNext').disabled=selected===cores.length-1;
     const nodes=modal.querySelectorAll('[data-holo-core]');
@@ -132,7 +132,7 @@ function showCoreSelection(previewCoreId=null){
     playCoreSound(c.id,'deploy');
     applyCoreDefaults(c);
     saveRunCheckpoint();
-    notify(c.name+' selected · '+player.shots+' projectile'+(player.shots===1?'':'s'));
+    notify(c.name+' DEPLOYED');
     const enterRun=()=>{hideModal();state='playing';last=performance.now();updateUI()};
     const intro=!survival&&currentWorld>=0?worldIntroScenes[currentWorld]:null;
     if(intro)narrative.play(intro,{force:true,markSeen:true,onComplete:enterRun});else enterRun();

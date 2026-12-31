@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
 import {dashForms} from '../src/systems/dashForms.js';
+import {coreTactics} from '../src/data/coreTactics.js';
 import {coreIconInfo} from '../src/data/coreGuide.js';
 import {cores} from '../src/data/cores.js';
 import * as perks from '../src/data/perks.js';
@@ -20,7 +21,7 @@ const offers=fragment('coreRelics','equippedExclusives','dashEffect')+
  fragment('progression','perkRank','showLevelUp')+
  fragment('menus','buildCount','marketRank')+fragment('menus','roomPerks','chooseUpgrade');
 function arena(core){
- const env={...perks,...rules,core,build:[],survival:null,ultLevel:0,updateUI(){},restoreHull(){},
+ const env={...perks,...rules,coreTactics,core,build:[],survival:null,ultLevel:0,updateUI(){},restoreHull(){},
   player:{critChance:.1,armor:0,critDamage:1.8,fireRate:1,maxHp:90,hp:70,speed:190,damage:10},
   getUltimateMasteryRank:r=>Math.min(5,r),grantVengeanceShield(){}};
  runInNewContext(offers,env);
@@ -261,10 +262,12 @@ test('Codex jump links and sections match the selection roster and point to uniq
  const ids=[...modal.innerHTML.matchAll(/id="codex-section-([^"]+)"/g)].map(m=>m[1]);
  assert.deepEqual(ids,['general',...cores.map(c=>c.id)]);
  const articles=modal.innerHTML.match(/<article /g);
- // Sixteen previous evolution tooltips are replaced by all 32 milestones.
- assert.equal(articles.length,perks.PERKCODEXDATA.length-2-16+32);
+ const ranked=perks.PERKCODEXDATA.filter(([title])=>perks.PERK_MAX_RANK[title]);
+ assert.equal(articles.length,ranked.length+4*cores.length);
+ for(const title of ['DENSE PHOTONS','REINFORCED SHELL','RAPID PULSAR'])assert.ok(modal.innerHTML.includes(title));
+ for(const title of ['PRISM: CHROMATIC TEMPEST','NATURE: SYMBIOSIS','AURALIS CORE · LUMINE'])assert.ok(!modal.innerHTML.includes(title));
  for(const c of cores)assert.ok(modal.innerHTML.includes('LV 20 · '+ascensions[c.id].final[0]));
- for(const [title] of perks.PERKCODEXDATA){
+ for(const [title] of ranked){
   const owner=rules.perkOwner(title);
   if(!owner)continue;
   const section=modal.innerHTML.split('id="codex-section-'+owner+'"')[1].split('</section>')[0];
@@ -319,4 +322,15 @@ test('every core reaches all six milestones through 11 different actual draft ch
   }
  }
  assert.equal(names.size,24);
+});
+
+test('level and room rewards use the selected core’s mastery effects from the Codex',()=>{
+ for(const core of cores){
+  const game=arena(core);
+  for(const pool of [game.levelPerks(),game.roomPerks()]){
+   for(const [title,key] of [['CORE SKILL MASTERY','eRank'],['ULTIMATE MASTERY','qRank']]){
+    assert.equal(pool.find(p=>p.title===title)?.desc,coreTactics[core.id][key],core.name+' '+title);
+   }
+  }
+ }
 });

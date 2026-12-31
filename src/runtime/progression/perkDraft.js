@@ -9,7 +9,7 @@ function createGeneralPerks(){
       cost:70,
       maxRank:1,
       rank:()=>player?.homingProjectiles||0,
-      desc:'Primary auto-attack and side-cannon projectiles steer toward a living target.',
+      desc:'Basic attacks and side cannon shots home in on enemies.',
       action:()=>{player.homingProjectiles=1;build.push('Homing Guidance')}
     },
     {
@@ -20,7 +20,7 @@ function createGeneralPerks(){
       cost:65,
       maxRank:1,
       rank:()=>player?.extraDashChargeRank||0,
-      desc:'Gain one extra dash charge. Charges recharge one at a time.',
+      desc:'Gain 1 extra dash charge. Recover charges one at a time.',
       action:()=>{
         player.extraDashChargeRank=1;
         player.dashCharges=Math.min(2,(player.dashCharges||0)+1);
@@ -35,7 +35,7 @@ function createGeneralPerks(){
       cost:60,
       maxRank:3,
       rank:()=>player?.afterglowCapacitor||0,
-      desc:'Your ultimate refunds 8 energy per rank after use.',
+      desc:'Recover 8 energy per rank after casting Q.',
       action:()=>{
         player.afterglowCapacitor=Math.min(3,(player.afterglowCapacitor||0)+1);
         build.push('Afterglow Capacitor '+player.afterglowCapacitor)
@@ -63,7 +63,7 @@ function createGeneralPerks(){
       cost:55,
       maxRank:2,
       rank:()=>player?.lastStand||0,
-      desc:'Deal 15% more damage per rank while at or below 35% HP.',
+      desc:'Deal 15% more damage per rank at 35% HP or less.',
       action:()=>{player.lastStand=Math.min(2,(player.lastStand||0)+1);build.push('Last Stand '+player.lastStand)}
     },
     {
@@ -102,7 +102,7 @@ function createGeneralPerks(){
       cost:55,
       maxRank:3,
       rank:()=>player?.criticalBattery||0,
-      desc:'Critical hits grant 2 Ultimate Energy per rank, at most once every 0.4s.',
+      desc:'Critical hits grant 2 energy per rank, at most once every 0.4s.',
       action:()=>{
         player.criticalBattery=Math.min(3,(player.criticalBattery||0)+1);
         build.push('Critical Battery '+player.criticalBattery)
@@ -130,7 +130,7 @@ function createGeneralPerks(){
       cost:55,
       maxRank:3,
       rank:()=>player?.aegisCircuit||0,
-      desc:'Reduce incoming damage by 8% per rank, after DEF.',
+      desc:'Take 8% less damage per rank after DEF.',
       action:()=>{
         player.aegisCircuit=Math.min(3,(player.aegisCircuit||0)+1);
         build.push('Aegis Circuit '+player.aegisCircuit)
@@ -144,7 +144,7 @@ function createGeneralPerks(){
       cost:60,
       maxRank:2,
       rank:()=>player?.overclockRelay||0,
-      desc:'Gain up to 8% ATK Speed per rank as Ultimate Energy fills.',
+      desc:'Gain up to 8% attack speed per rank as you build energy.',
       action:()=>{
         player.overclockRelay=Math.min(2,(player.overclockRelay||0)+1);
         build.push('Overclock Relay '+player.overclockRelay)
@@ -162,20 +162,20 @@ function levelPerks(){
       title:'PREDICTIVE TARGETING',
       glyph:'◎',
       color:'#72f6ff',
-      desc:`Crit Chance +5% (rank ${perkRank('PREDICTIVE TARGETING')}/10 → ${Math.min(10,perkRank('PREDICTIVE TARGETING')+1)}/10).`,
+      desc:'Critical chance +5%, up to 75%.',
       action:()=>{
         player.predictiveTargetingRank=Math.min(10,(player.predictiveTargetingRank||0)+1);
         player.critChance=perkStat(player.critChance||0,.05,.75)
       }
     },
     {title:'REACTIVE PLATING',glyph:'⬡',color:'#83ffc5',desc:'+18 Max HP and restore 18 HP.',action:()=>{player.maxHp+=18;restoreHull(18)}},
-    {title:'ACCELERATED CYCLE',glyph:'»',color:'#c29aff',desc:'ATK Speed +15%.',action:()=>boostAttackRate(player,1.15)},
-    {title:'KINETIC DRIVE',glyph:'➤',color:'#ff8fcb',desc:'Movement Speed +10%; ATK Speed +8%.',action:()=>{player.speed*=1.1;boostAttackRate(player,1.08)}},
+    {title:'ACCELERATED CYCLE',glyph:'»',color:'#c29aff',desc:'Attack speed +15%.',action:()=>boostAttackRate(player,1.15)},
+    {title:'KINETIC DRIVE',glyph:'➤',color:'#ff8fcb',desc:'Movement speed +10% and attack speed +8%.',action:()=>{player.speed*=1.1;boostAttackRate(player,1.08)}},
     {
       title:'ULTIMATE MASTERY',
       glyph:'✹',
       color:core?.color||'#c29aff',
-      desc:`Rank ${ultLevel}/5 → ${Math.min(5,ultLevel+1)}/5 · Ultimate damage +18% per rank.`,
+      desc:coreTactics[core.id].qRank,
       action:()=>{ultLevel=getUltimateMasteryRank(ultLevel+1);build.push('Ultimate Mastery '+ultLevel)}
     },
     {title:'PIERCING PHOTONS',glyph:'↠',color:'#72f6ff',desc:'Shots pierce one additional enemy.',action:()=>player.pierce=Math.min(4,(player.pierce||0)+1)},
@@ -184,7 +184,7 @@ function levelPerks(){
       title:'SIDE CANNONS',
       glyph:'⊣',
       color:core?.id==='nova'?'#fff0a6':'#72f6ff',
-      desc:core?.id==='nova'?`TWIN CANNON RANK ${(player.sideCannons||0)+1}/2 · Aether fires +1 extra beam per rank (2 → 3 → 4 beams).`:`RANK ${(player.sideCannons||0)+1}/2 · Adds two small, glowing companion stars per rank, matching your core color; rank 2 gives four stars.`,
+      desc:core.id==='nova'?'Add 1 piercing beam per rank, up to 4 beams.':core.id==='remielle'?'Add 2 light lances per rank.':'Add 2 side cannons per rank. They fire with your basic attack.',
       action:()=>player.sideCannons=Math.min(2,(player.sideCannons||0)+1)
     },
     {
@@ -199,15 +199,15 @@ function levelPerks(){
     } ,
     {title:'RICOCHET CIRCUIT',glyph:'↗',color:'#72f6ff',desc:'Attacks bounce to nearby enemies for 65% damage. Each rank adds a bounce (max 3).',action:()=>player.ricochet=Math.min(3,(player.ricochet||0)+1)},
     {title:'CHAIN LIGHTNING',glyph:'ϟ',color:'#ffe875',desc:'Hits chain to nearby enemies for 55% damage. Each rank adds a target (max 3).',action:()=>player.chainLightning=Math.min(3,(player.chainLightning||0)+1)},
-    {title:'CRITICAL PAYLOAD',glyph:'✹',color:'#ffe38a',desc:'Crit Damage multiplier +25%.',action:()=>player.critDamage=perkStat(player.critDamage,.25,3.5)},
-    {title:'SALVAGE PROTOCOL',glyph:'⬡',color:'#ffe38a',desc:'Gain +1 Void Shard per enemy kill.',action:()=>player.shardBonus=(player.shardBonus||0)+1},
+    {title:'CRITICAL PAYLOAD',glyph:'✹',color:'#ffe38a',desc:'Critical damage +25%.',action:()=>player.critDamage=perkStat(player.critDamage,.25,3.5)},
+    {title:'SALVAGE PROTOCOL',glyph:'⬡',color:'#ffe38a',desc:'Gain 1 extra Void Shard per kill.',action:()=>player.shardBonus=(player.shardBonus||0)+1},
     {title:'CAPACITOR KILLCHAIN',glyph:'ϟ',color:'#c29aff',desc:survival?'Kills give 2 extra energy. The kill energy reserve refills 1 point faster per second.':'Kills give 2 extra energy.',action:()=>player.energyOnKill=(player.energyOnKill||0)+2},
-    {title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',desc:'Collect XP shards from 45 pixels farther away.',action:()=>player.magnet=(player.magnet||55)+45},
+    {title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',desc:'XP pickup range +45 px.',action:()=>player.magnet=(player.magnet||55)+45},
     {
       title:'PULSE REACTOR',
       glyph:'✺',
       color:'#72f6ff',
-      desc:'Every 2.25s, release a damaging pulse (90px radius, 38% attack damage). Higher ranks increase range and damage.',
+      desc:'Every 2.25s, hit enemies within 90 px for 38% ATK. Each rank increases range and damage.',
       action:()=>{
         player.pulseAura=Math.min(170,(player.pulseAura||0)+24);
         player.pulseTimer=Math.min(player.pulseTimer||2.25,1)
@@ -217,7 +217,7 @@ function levelPerks(){
       title:'LIGHT FIELD',
       glyph:'☼',
       color:'#fff0a8',
-      desc:'Create a light field that damages nearby enemies every 0.3s. Higher ranks increase its size and damage (max 3).',
+      desc:'Damage nearby enemies every 0.3s. Each rank increases range and damage.',
       action:()=>{
         player.lightField=Math.min(3,(player.lightField||0)+1);
         player.lightFieldTimer=0;
@@ -228,7 +228,7 @@ function levelPerks(){
       title:'TEMPORAL COMPRESSION',
       glyph:'◷',
       color:'#9deaff',
-      desc:`Ability cooldowns -10% per rank (rank ${player.cooldownReduction||0} → ${Math.min(3,(player.cooldownReduction||0)+1)}), affecting E skill, dash, and Missile Salvo.`,
+      desc:'Reduce core skill, dash and Missile Salvo cooldowns by 10% per rank.',
       action:()=>{
         player.cooldownReduction=Math.min(3,(player.cooldownReduction||0)+1);
         build.push('Temporal Compression '+player.cooldownReduction)
@@ -238,7 +238,7 @@ function levelPerks(){
       title:'CORE SKILL MASTERY',
       glyph:core?.id==='ember'?'♨':core?.id==='frost'?'❄':'➤',
       color:core?.color||'#72f6ff',
-      desc:`Upgrade ${core?.id==='ember'?'Ring of Fire':core?.id==='frost'?'Crystal Ascendancy':core?.id==='remielle'?'Daybreak Waltz · Prism Flight':core?.id==='flash'?'Static Shock · Thunderfield':core?.id==='nature'?'Symbiotic Deployment · Verdant Overdrive · 2 charges':core?.id==='vengeance'?'Crimson Surge':core?.id==='nova'?'Event Horizon':'Core Skill'} (rank ${player.skillLevel||0} → ${Math.min(3,(player.skillLevel||0)+1)}): major boost to damage, duration or protection, plus shorter cooldown.`,
+      desc:coreTactics[core.id].eRank,
       action:()=>{
         player.skillLevel=Math.min(3,(player.skillLevel||0)+1);
         player.skillCooldown=Math.min(player.skillCooldown||0,1);
@@ -357,7 +357,7 @@ function levelPerks(){
       title:'FLASH: CAPACITOR CASCADE',
       glyph:'ϟ',
       color:'#ffe875',
-      desc:'A critical primary hit makes its chain deal 15% more damage and jump one extra time per rank.',
+      desc:'When the first bolt lands a critical hit, each rank adds 15% chain damage and 1 jump.',
       action:()=>{
         player.flashCritChainBonus=Math.min(.30,(player.flashCritChainBonus||0)+.15);
         player.flashCritChainTargets=Math.min(2,(player.flashCritChainTargets||0)+1);
@@ -392,7 +392,7 @@ function levelPerks(){
       glyph:'♨',
       color:'#ff9c65',
       rarity:'rare',
-      desc:`RARE · Burn potency +15% per rank (rank ${player.pyreCascade||0} → ${Math.min(3,(player.pyreCascade||0)+1)}).`,
+      desc:`RARE · Burn damage +15% per rank.`,
       action:()=>{
         player.pyreCascade=Math.min(3,(player.pyreCascade||0)+1);
         player.burnMult=(player.burnMult||1)*1.15;
@@ -403,7 +403,7 @@ function levelPerks(){
       title:'PRISM: CUBIC OVERLOAD',
       glyph:'⬢',
       color:'#ff71cd',
-      desc:`Cube damage +10% and cube size +6% per rank (rank ${player.elementalCubeOverload||0} → ${Math.min(3,(player.elementalCubeOverload||0)+1)}).`,
+      desc:`Cube damage +10% and cube size +6% per rank.`,
       action:()=>{
         player.elementalCubeOverload=Math.min(3,(player.elementalCubeOverload||0)+1);
         player.elementalDamageMult=(player.elementalDamageMult||1)*1.10;
@@ -415,7 +415,7 @@ function levelPerks(){
       title:'PRISM: CHAIN REACTION',
       glyph:'ϟ',
       color:'#ffe66d',
-      desc:`Lightning chains hit +1 additional enemy and deal +15% chain damage per rank (rank ${player.elementalChainReaction||0} → ${Math.min(2,(player.elementalChainReaction||0)+1)}).`,
+      desc:`Each rank adds 1 lightning jump and 15% chain damage.`,
       action:()=>{
         player.elementalChainReaction=Math.min(2,(player.elementalChainReaction||0)+1);
         player.elementalChainBonus=player.elementalChainReaction;
@@ -427,7 +427,7 @@ function levelPerks(){
       title:'PRISM: FROST LATTICE',
       glyph:'❄',
       color:'#52dcff',
-      desc:`Frost hits add +1 chill stack and need one fewer stack to freeze per rank (rank ${player.elementalFrostLattice||0} → ${Math.min(2,(player.elementalFrostLattice||0)+1)}).`,
+      desc:`Each rank adds 1 Chill stack per Ice hit and lowers the freeze threshold by 1.`,
       action:()=>{
         player.elementalFrostLattice=Math.min(2,(player.elementalFrostLattice||0)+1);
         player.elementalFrostBonus=player.elementalFrostLattice;
@@ -439,7 +439,7 @@ function levelPerks(){
       glyph:'❧',
       color:'#70e58a',
       rarity:'rare',
-      desc:`RARE · During Elemental Convergence, every Nature cube launches a salvo of 3 homing seed missiles; Verdant Swarm adds +1 missile and +5% missile damage per rank (rank ${player.elementalVerdantSwarm||0} → ${Math.min(2,(player.elementalVerdantSwarm||0)+1)}). Missiles retain 40% crit chance.`,
+      desc:'RARE · During E, Nature cubes fire 3 homing seeds. Each rank adds 1 seed and 5% seed damage. Seeds have 40% critical chance.',
       action:()=>{
         player.elementalVerdantSwarm=Math.min(2,(player.elementalVerdantSwarm||0)+1);
         player.elementalMissileBonus=player.elementalVerdantSwarm;
@@ -452,7 +452,7 @@ function levelPerks(){
       glyph:'♨',
       color:'#ff4358',
       rarity:'rare',
-      desc:`RARE · Fire burn damage +20% per rank (rank ${player.elementalBurningConstellation||0} → ${Math.min(2,(player.elementalBurningConstellation||0)+1)}).`,
+      desc:`RARE · Burn damage +20% per rank.`,
       action:()=>{
         player.elementalBurningConstellation=Math.min(2,(player.elementalBurningConstellation||0)+1);
         player.elementalBurnPower=(player.elementalBurnPower||1)*1.20;
@@ -461,13 +461,13 @@ function levelPerks(){
     }
   };
   const vengeanceExclusivePerks=[
-    {title:'CRIMSON: SANGUINE RESERVOIR',glyph:'⬡',color:'#ff8fa3',desc:'Blood Shield gained from damage and Sanguine Rampage is increased by 20%.',action:()=>{player.vengeanceSanguineReservoir=true;build.push('Crimson: Sanguine Reservoir');}},
+    {title:'CRIMSON: SANGUINE RESERVOIR',glyph:'⬡',color:'#ff8fa3',desc:'Gain 20% more Blood Shield from damage and Sanguine Rampage.',action:()=>{player.vengeanceSanguineReservoir=true;build.push('Crimson: Sanguine Reservoir');}},
     {
       title:'CRIMSON: BLOOD CONVERSION',
       glyph:'♥',
       color:'#ff304f',
       rarity:'rare',
-      desc:'RARE · All healing you receive becomes Blood Shield instead of restoring HP. Shield can exceed missing HP and absorbs incoming damage.',
+      desc:'RARE · All healing becomes Blood Shield. It can exceed your missing HP.',
       action:()=>{
         player.vengeanceBloodConversion=true;
         const current=player.hp;
@@ -521,7 +521,7 @@ function levelPerks(){
       title:'EMBER: INFERNAL CONFLUX',
       glyph:'♨',
       color:'#ff9c65',
-      desc:`RARE · Ring of Fire deals +22% damage and burn DPS +4 per rank; radius +8 (rank ${player.emberSkillRelic||0} → ${Math.min(3,(player.emberSkillRelic||0)+1)}).`,
+      desc:'RARE · Each rank adds 22% ring damage, 4 Burn damage per second and 8 px of radius.',
       action:()=>{
         player.emberSkillRelic=Math.min(3,(player.emberSkillRelic||0)+1);
         build.push('Ember: Infernal Conflux '+player.emberSkillRelic)
@@ -531,7 +531,7 @@ function levelPerks(){
       title:'FROST: ABSOLUTE AEGIS',
       glyph:'❄',
       color:'#8cecff',
-      desc:`RARE · Crystal Ascendancy lasts 0.7s longer and its frost field reaches 8 px farther per rank (rank ${player.frostSkillRelic||0} → ${Math.min(3,(player.frostSkillRelic||0)+1)}).`,
+      desc:`RARE · Crystal Ascendancy lasts 0.7s longer and its frost field reaches 8 px farther per rank.`,
       action:()=>{
         player.frostSkillRelic=Math.min(3,(player.frostSkillRelic||0)+1);
         build.push('Frost: Absolute Aegis '+player.frostSkillRelic)
@@ -542,7 +542,7 @@ function levelPerks(){
       glyph:'◉',
       color:'#fff7cf',
       rarity:'rare',
-      desc:`RARE · Black Sun lasts +0.4s per rank and gains +8% periodic damage per rank (rank ${player.novaSkillRelic||0} → ${Math.min(3,(player.novaSkillRelic||0)+1)}).`,
+      desc:`RARE · Black Sun lasts 0.4s longer and deals 8% more periodic damage per rank.`,
       action:()=>{
         player.novaSkillRelic=Math.min(3,(player.novaSkillRelic||0)+1);
         player.aetherBlackSunDurationBonus=(player.aetherBlackSunDurationBonus||0)+.4;
@@ -554,7 +554,7 @@ function levelPerks(){
       title:'AURALIS: DAYBREAK CHORUS',
       glyph:'✧',
       color:'#ff9ed8',
-      desc:`RARE · Prism Flight strikes deal +22% damage and Daybreak Waltz lasts +0.7s per rank (rank ${player.remielleSkillRelic||0} → ${Math.min(3,(player.remielleSkillRelic||0)+1)}).`,
+      desc:`RARE · Each rank adds 22% Prism Flight damage and 0.7s of flight.`,
       action:()=>{
         player.remielleSkillRelic=Math.min(3,(player.remielleSkillRelic||0)+1);
         build.push('Auralis: Daybreak Chorus '+player.remielleSkillRelic)
@@ -583,7 +583,7 @@ function levelPerks(){
       glyph:'✧',
       rarity:'rare',
       color:'#ff9ed8',
-      desc:`Prism Flight strikes 12% faster per rank (rank ${player.phaseFlowCadence||0} → ${(player.phaseFlowCadence||0)+1}).`,
+      desc:`Prism Flight strikes 12% faster per rank.`,
       action:()=>{
         player.phaseFlowCadence=Math.min(3,(player.phaseFlowCadence||0)+1);
         build.push('Prism Flight: Swift Current '+player.phaseFlowCadence)
@@ -593,7 +593,7 @@ function levelPerks(){
       glyph:'✧',
       rarity:'rare',
       color:'#ffe3f4',
-      desc:`Daybreak Waltz lasts 0.8 seconds longer per rank (rank ${player.phaseFlowDuration||0} → ${(player.phaseFlowDuration||0)+1}).`,
+      desc:`Daybreak Waltz lasts 0.8s longer per rank.`,
       action:()=>{
         player.phaseFlowDuration=Math.min(3,(player.phaseFlowDuration||0)+1);
         build.push('Prism Flight: Lasting Radiance '+player.phaseFlowDuration)
@@ -603,7 +603,7 @@ function levelPerks(){
       glyph:'✧',
       rarity:'rare',
       color:'#ffd8f0',
-      desc:`Prism Flight strikes and automatic third-attack procs deal 18% more damage per rank (rank ${player.phaseFlowPower||0} → ${(player.phaseFlowPower||0)+1}).`,
+      desc:`Prism Flight strikes and every third basic attack deal 18% more damage per rank.`,
       action:()=>{
         player.phaseFlowPower=Math.min(3,(player.phaseFlowPower||0)+1);
         build.push('Prism Flight: Prism Echo '+player.phaseFlowPower)
@@ -613,7 +613,7 @@ function levelPerks(){
       glyph:'✧',
       color:'#ffb7e7',
       rarity:'rare',
-      desc:`RARE · Each Prism Flight pulse launches one additional strike per rank (rank ${player.phaseFlowExtraStrikes||0} → ${Math.min(3,(player.phaseFlowExtraStrikes||0)+1)}), up to 4 strikes per pulse.`,
+      desc:`RARE · Each Prism Flight pulse launches one additional strike per rank, up to 4 strikes per pulse.`,
       action:()=>{
         player.phaseFlowExtraStrikes=Math.min(3,(player.phaseFlowExtraStrikes||0)+1);
         build.push('Prism Flight: Multiplicity '+player.phaseFlowExtraStrikes)
@@ -640,7 +640,7 @@ function showLevelUp(){
     }
     return
   }
-  showModal('LEVEL '+level,'CHOOSE AN UPGRADE',exclusiveBuildMarkup(),picks.map(o=>({
+  showModal('LEVEL '+level,'CHOOSE A PERK',exclusiveBuildMarkup(),picks.map(o=>({
     title:o.title,
     glyph:o.glyph,
     color:o.color,

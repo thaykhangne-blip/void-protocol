@@ -37,7 +37,7 @@ test('the reunion leads to Pale Terminus and only its clear plays the new ending
  saveData.campaignCheckpoint={world:3,room:20};
  env.completeWorld();
  assert.equal(saveData.campaignCheckpoint,null);
- assert.equal(results[0].title,'WORLD CLEARED');
+ assert.equal(results[0].title,'SECTOR CLEARED');
  assert.equal(saveData.unlockedWorlds,5);
  assert.ok(!saveData.hardModeUnlocked);
  results[0].buttons[0].action();

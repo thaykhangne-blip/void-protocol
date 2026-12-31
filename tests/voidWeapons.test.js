@@ -245,26 +245,26 @@ test('normalization safely clamps refinement ranks and drops unknown weapon keys
 
 test('Void Weapon descriptions show only values for the current rank', () => {
   const cinder = getVoidWeapon('cinder-oath');
-  assert.match(cinder.passive.description, /Crit Chance: \+12%\./);
+  assert.match(cinder.passive.description, /Critical chance \+12%\./);
   assert.match(cinder.passive.description, /Burning enemies take 25% more damage/);
-  assert.match(cinder.passive.description, /spawn 1 additional smaller homing fireball/);
+  assert.match(cinder.passive.description, /basic attack fires 1 homing fireball\./);
   assert.doesNotMatch(cinder.passive.description, /12% \/ 14%|25% \/ 30%|1 \/ 2 \/ 3/);
 
   const rankThree = getVoidWeapon('cinder-oath', 3);
-  assert.match(rankThree.passive.description, /Crit Chance: \+16%\./);
+  assert.match(rankThree.passive.description, /Critical chance \+16%\./);
   assert.match(rankThree.passive.description, /Burning enemies take 35% more damage/);
-  assert.match(rankThree.passive.description, /spawn 2 additional smaller homing fireballs/);
+  assert.match(rankThree.passive.description, /basic attack fires 2 homing fireballs\./);
 
   const owned = {
     ...baseSave(),
     voidWeaponInventory: { 'cinder-oath': 2 },
     voidWeaponRefinements: { 'cinder-oath': 2 }
   };
-  assert.match(getOwnedVoidWeapons(owned)[0].passive.description, /Crit Chance: \+14%\./);
+  assert.match(getOwnedVoidWeapons(owned)[0].passive.description, /Critical chance \+14%\./);
   assert.match(getVoidWeaponBonuses(
     equipVoidWeapon(owned, 'ember', 'cinder-oath').saveData,
     'ember'
-  ).signaturePassive.description, /Crit Chance: \+14%\./);
+  ).signaturePassive.description, /Critical chance \+14%\./);
 
   assert.equal(
     getRankedVoidWeaponDescription('Test 1 / 2 / 3 / 4 / 5 and 10% / 20% / 30% / 40% / 50%', 5),
@@ -509,5 +509,16 @@ test('every first duplicate improves the passive, with full DEF and multiplicati
     const restored=structuredClone(player);
     applyVoidWeaponStats(restored,bonus,{restoring:true});
     assert.deepEqual(restored,player);
+  }
+});
+
+test('each weapon shows the applied passive at every rank without unresolved ranges or singular plurals',()=>{
+  for(const {id} of voidWeapons){
+    for(let rank=0;rank<=MAX_VOID_WEAPON_REFINEMENT;rank++){
+      const {description,statBonus}=getVoidWeapon(id,rank).passive;
+      const label=id+' R'+rank;
+      assert.equal(Number(description.match(/\+([\d.]+)%/)?.[1]),Number((statBonus*100).toFixed(3)),label);
+      assert.doesNotMatch(description,/\d%?\s*\/\s*\d|\b1 (homing fireballs|extra targets)\b|normal attack|auto-attack|undefined|NaN/i,label);
+    }
   }
 });

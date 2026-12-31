@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.8 — 2026-12-31 — Clearer controls and ability descriptions
+
+- Choose Auto or Manual under Settings → Basic Attack. In Manual, left-click or tap to aim and fire. Hold to keep shooting.
+- Core Loadout and the Codex now share ability descriptions. Check Current Build in the pause menu for perk ranks and Void Weapon effects.
+- Perk cards explain what E and Q mastery change for your core. The Perk Codex shows the current evolutions and how rewards differ at the Void Market.
+- Campaign objectives, unlocks and save prompts now use the same sector and room names.
+
 ## v0.8.7 — 2026-12-31 — Faster Core Codex and weapon demos
 
 - Opening Cores and browsing evolutions now uses still portraits so the game can skip building full animations for every ship.

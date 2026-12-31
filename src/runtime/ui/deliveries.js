@@ -54,14 +54,14 @@ function deliveryPanel(){
       <button type="button" class="supply-arrow" id="supplyNext" aria-label="Next reward preview">›</button>
     </section>
     <section class="supply-panel">
-      <div class="supply-eyebrow">STANDARD POOL</div>
+      <div class="supply-eyebrow">VOID WEAPONS &amp; COMPANIONS</div>
       <h3>Mystery Delivery</h3>
       <div class="supply-guarantee">
         <div><span>${guaranteed} within <strong>${remaining}</strong> ${remaining===1?'pull':'pulls'}</span>
           <span>${pity} / ${pityLimit}</span></div>
-        <progress aria-label="Legendary guarantee" value="${pity}" max="${pityLimit}"></progress>
+        <progress aria-label="Pulls toward the next guaranteed reward" value="${pity}" max="${pityLimit}"></progress>
       </div>
-      <div class="supply-rates"><div class="supply-caption">NEXT PULL ODDS</div><dl>${rates}</dl></div>
+      <div class="supply-rates"><div class="supply-caption">ODDS FOR NEXT PULL</div><dl>${rates}</dl></div>
       <div class="supply-actions">${pullButton(1)}${pullButton(10)}</div>
     </section>
   </div>`;
@@ -113,7 +113,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
         <nav aria-label="Void Shop">${button('boxes','Mystery Deliveries')}${button('upgrades','Permanent Upgrades')}</nav>
         ${shopBalance()}
       </div>
-      <div class="supply-content">${tab==='boxes'?deliveryPanel():'<section class="supply-upgrades">'+shopUpgradeCards()+'</section>'}</div>
+      <div class="supply-content">${tab==='boxes'?deliveryPanel():'<section class="supply-upgrades" aria-label="Permanent upgrades for all cores on future runs">'+shopUpgradeCards()+'</section>'}</div>
     </div>`;
     $('coreUpgradeBack').onclick=back;
     for(const element of modal.querySelectorAll('[data-shop-tab]')){
@@ -168,7 +168,7 @@ function deliveryCard(reward,index){
     <div class="supply-item">${item?itemIcon(item):icon('fragments','✦')}</div>
     <div class="supply-stars">${item?'★'.repeat(stars):'◆'}</div>
     <strong>${name}</strong><span>${detail}</span>
-    ${reward.convertedFragments?'<em>Converted to '+reward.convertedFragments+' fragments</em>':''}
+    ${reward.convertedFragments?'<em>Converted to '+reward.convertedFragments+' Nexus Fragments</em>':''}
   </article>`;
 }
 

@@ -1,8 +1,8 @@
 /* Persistent Void Weapon inventory helpers. No DOM or game-loop dependencies. */
-import {worlds} from '../data/worlds.js?v=6';
-import { voidWeapons, VOID_WEAPON_BY_ID } from '../data/voidWeapons.js?v=5';
-import { companions, COMPANION_BY_ID } from '../data/companions.js?v=2';
-import { grantCompanion, normalizeCompanionSave } from './companions.js?v=2';
+import {worlds} from '../data/worlds.js?v=7';
+import { voidWeapons, VOID_WEAPON_BY_ID } from '../data/voidWeapons.js?v=6';
+import { companions, COMPANION_BY_ID } from '../data/companions.js?v=3';
+import { grantCompanion, normalizeCompanionSave } from './companions.js?v=3';
 
 export const MAX_VOID_WEAPON_REFINEMENT = 5;
 export const BASE_ATK = 10;
@@ -103,12 +103,13 @@ function withPassiveRank(weapon, rank, refinement) {
   // stat between R0 and R2. This preserves every previously attained rank.
   const values = weapon.passive.values;
   const statBonus = refinement === 1 ? Number(((values[0]+values[1])/2).toFixed(5)) : values[rank-1];
-  let description = getRankedVoidWeaponDescription(weapon.passive.description,rank);
+  let description = getRankedVoidWeaponDescription(weapon.passive.description,rank)
+    .replace(/\b1 (homing fireball|extra target)s\b/g,'1 $1');
   if (refinement === 1) description = description.replace(/[\d.]+%/,parseFloat((statBonus*100).toFixed(3))+'%');
-  if (refinement >= 2) description += ' E recharges in 4% less time.';
-  if (refinement >= 3) description += ' Critical hits gain 5 percentage points of critical damage.';
-  if (refinement >= 4) description += ' Targeted basic attacks restore 0.2 extra energy.';
-  if (refinement >= 5) description += ' Mastered · Gold orbit.';
+  if (refinement >= 2) description += '  4% shorter E cooldown.';
+  if (refinement >= 3) description += ' Critical damage +5%.';
+  if (refinement >= 4) description += ' Basic attacks on a target restore 0.2 extra energy.';
+  if (refinement >= 5) description += ' Gold orbit unlocked.';
   return {
     ...weapon,
     passive: weapon.passive ? {

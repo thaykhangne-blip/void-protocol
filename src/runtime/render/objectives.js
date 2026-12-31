@@ -248,17 +248,17 @@ function drawObjectives(wc){
         ctx.fillStyle='#ffffff';
         ctx.font='bold 10px monospace';
         ctx.textAlign='center';
-        ctx.fillText('CORE BROKEN · '+b.breakStun.toFixed(1)+'s',b.x,b.y-b.r-47);
+        ctx.fillText('GUARD BROKEN · '+b.breakStun.toFixed(1)+'s',b.x,b.y-b.r-47);
         ctx.restore();
       }
     }
     ctx.fillStyle=wc===terminus?'#fff3ac':'#b9a8d9';
     ctx.font='11px Relay,monospace';
     ctx.textAlign='center';
-    ctx.fillText(b.isFinalBoss?'FINAL BOSS · '+world().boss:b.elite?world().name+' ELITE WELL':world().name+' WELL',b.x,b.y-b.r-34);
+    ctx.fillText(b.isFinalBoss?'FINAL BOSS · '+world().boss:b.elite?'ELITE SINGULARITY':'SINGULARITY',b.x,b.y-b.r-34);
     ctx.fillStyle=wc===terminus?'#e2d17c':b.elite?'#ff9acb':'#c7adff';
     ctx.font='10px Relay,monospace';
-    ctx.fillText(b.hollowSun?'PHASE '+b.bossPhase+' · '+(b.jet?'TWIN JETS':'GRAVITY WELL'):b.isFinalBoss?'FINAL ENCOUNTER · DEFEAT TO ADVANCE':'EXPANDING · '+Math.round(b.dangerRadius||172)+' DANGER',b.x,b.y-b.r-48)
+    ctx.fillText(b.hollowSun?'PHASE '+b.bossPhase+' · '+(b.jet?'TWIN JETS':'GRAVITY WELL'):b.isFinalBoss?'DEFEAT THE FINAL BOSS':'DANGER RADIUS · '+Math.round(b.dangerRadius||172)+' px',b.x,b.y-b.r-48)
   }
   if(state==='playing'&&['defense','escort'].includes(roomType)&&defenseShip){
     const sh=defenseShip;
@@ -354,7 +354,7 @@ function drawObjectives(wc){
     ctx.fillStyle='#ffe38a';
     ctx.textAlign='center';
     ctx.font='bold 10px monospace';
-    ctx.fillText('KEY MAZE · FIND ALL 3 ACCESS KEYS',W/2,24);
+    ctx.fillText('KEY HUNT · FIND 3 KEYS',W/2,24);
     for(const key of keyNodes){
       if(key.collected)continue;
       const pulse=.5+.5*Math.sin(performance.now()*.006+key.index);
@@ -380,7 +380,7 @@ function drawObjectives(wc){
     ctx.fillStyle='#ff9b79';
     ctx.textAlign='center';
     ctx.font='bold 11px monospace';
-    ctx.fillText(`HIGH-RISK CONTRACT · ${challengeModifier.name} · +${challengeModifier.bonusShards} SHARDS`,W/2,H-40);
+    ctx.fillText(`ELITE CONTRACT · ${challengeModifier.name} · +${challengeModifier.bonusShards} VOID SHARDS`,W/2,H-40);
   }
   if(state==='playing'&&roomType==='cargo'&&cargoRoute){
     const drawDock=(pt,label,color)=>{

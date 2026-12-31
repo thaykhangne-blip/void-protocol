@@ -1,9 +1,9 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile} from './systems/profile.js?v=3';
-import {ascensions,evolutionStep} from './data/ascension.js?v=2';
-import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=11';
-import {coreTactics} from './data/coreTactics.js?v=2';
+import {SAVE_KEY, loadProfile} from './systems/profile.js?v=4';
+import {ascensions,evolutionStep} from './data/ascension.js?v=3';
+import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=12';
+import {coreTactics} from './data/coreTactics.js?v=3';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
@@ -20,13 +20,13 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=7';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=8';
-import {createIconSet} from './ui/icons.js?v=40';
+import {createIconSet} from './ui/icons.js?v=41';
 import { createGameAudio } from './audio/audio.js?v=4';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
 import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=44';
 import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=34';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=28';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=29';
 import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=14';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
 import {buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=4';
@@ -37,16 +37,16 @@ import {dashForms,drawDashEffect} from './systems/dashForms.js?v=2';
 import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=41';
 import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=39';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
-import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=3';
+import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=4';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=35';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=5';
-import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=6';
-import { cores, elements } from './data/cores.js?v=5';
-import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=8';
+import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=7';
+import { cores, elements } from './data/cores.js?v=6';
+import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=9';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=4';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence } from './data/story.js?v=5';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence } from './data/story.js?v=6';
 import { createNarrativeSystem } from './systems/narrative.js?v=7';
 import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltimateMasteryRank } from './abilities/ultimateScaling.js?v=2';
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=2';
@@ -57,18 +57,18 @@ import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=5';
 import {makeEventideShards} from './render/cores/aether/eventideArt.js?v=2';
 import {createRendLabels} from './render/cores/aether/rend.js';
 import {drawPortalBeam} from './render/cores/aether/aetherRifts.js';
-import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.js?v=2';
-import {layoutStation,drawStation,stationDockAt,nearDock} from './render/world/stationArt.js?v=4';
-import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js?v=5';
+import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.js?v=3';
+import {layoutStation,drawStation,stationDockAt,nearDock} from './render/world/stationArt.js?v=5';
+import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js?v=6';
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
-import {createDrill,drills} from './modes/training.js?v=3';
-import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=2';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=10';
-import { voidWeapons } from './data/voidWeapons.js?v=5';
-import { companions } from './data/companions.js?v=2';
-import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, grantCompanion, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=2';
+import {createDrill,drills} from './modes/training.js?v=4';
+import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=3';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=11';
+import { voidWeapons } from './data/voidWeapons.js?v=6';
+import { companions } from './data/companions.js?v=3';
+import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, grantCompanion, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=3';
 
 window.__voidLoaderMedia?.(0);
 const coreMedia = await preloadCoreMedia({
@@ -143,9 +143,20 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.7";
+const GAME_VERSION="0.8.8";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.8",
+    "date": "2026-12-31",
+    "title": "Clearer controls and ability descriptions",
+    "changes": [
+      "Choose Auto or Manual under Settings → Basic Attack. In Manual, left-click or tap to aim and fire. Hold to keep shooting.",
+      "Core Loadout and the Codex now share ability descriptions. Check Current Build in the pause menu for perk ranks and Void Weapon effects.",
+      "Perk cards explain what E and Q mastery change for your core. The Perk Codex shows the current evolutions and how rewards differ at the Void Market.",
+      "Campaign objectives, unlocks and save prompts now use the same sector and room names."
+    ]
+  },
   {
     "version": "0.8.7",
     "date": "2026-12-31",
@@ -236,15 +247,6 @@ const PATCH_NOTES = [
     "changes": [
       "All eight cores now use a shared pixel grid for attacks, signature hits, dashes, shields and skill effects. Frost’s stars and snowflake branches have brighter pixel highlights.",
       "Enemy shots, warning markers, damage numbers and HUD text keep their original resolution."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-30",
-    "title": "Frost Core",
-    "changes": [
-      "Frost now carries a silver-blue crown and a sapphire star. Four evolutions add hanging crystals, sweeping ribbons, crown spires and a halo.",
-      "Crystal Arrows and Stillpoint leave trails of icy glass. Crystal Ascendancy traces its range in starlight. Snowstorm gathers icicles overhead, then orbits the pilot before a six-point snowflake signals the final freeze."
     ]
   }
 ];
@@ -2121,7 +2123,7 @@ function coreSkillCooldown(){
 
 function useCoreSkill(){
   if(!trainingAction("skill")||(drill&&state!=="playing"))return;
-  if(state==='paused'&&pausedFrom==='playing'&&player&&core){pendingCoreSkill=true;notify('E SKILL QUEUED · ACTIVATES ON RESUME');return;}
+  if(state==='paused'&&pausedFrom==='playing'&&player&&core){pendingCoreSkill=true;notify('CORE SKILL QUEUED FOR RESUME');return;}
   if(state!=='playing'||!player||!core)return;
   if(core.id==='nova'&&recastAbility(false))return;
   if(core.id==='nature'){
@@ -2159,7 +2161,7 @@ function useCoreSkill(){
   player.skillRingTick=0;
   const skillEnergy=15;
   addEnergy(skillEnergy);
-  notify(`E SKILL · +${skillEnergy} ULTIMATE ENERGY`);
+  notify(`CORE SKILL · +${skillEnergy} ENERGY`);
   drill?.record("skill");
   if(player.voidWeaponPassive==='general-axiom-engine')player.axiomTime=3;
   combatVisuals.cast(core.id,player);
@@ -2183,7 +2185,7 @@ function useCoreSkill(){
     player.vengeanceShieldDuration=Math.max(player.vengeanceShieldDuration||0,12);
     burst(player.x,player.y,'#ff304f',28);
     burst(player.x,player.y,'#ff9baf',14);
-    notify(`CRIMSON SURGE · -${bloodCost} HP · +${shieldGain} SHIELD · AUTO ATTACK +${Math.round(25+50*(1-player.hp/player.maxHp))}% · 12s`);
+    notify(`CRIMSON SURGE · -${spent} HP · +${shieldGain} SHIELD · BASIC ATTACK +${Math.round(25+50*(1-player.hp/player.maxHp))}% · 12s`);
     updateUI();
   }
   else if(core.id==='elemental'){
@@ -2194,7 +2196,7 @@ function useCoreSkill(){
       const prism=ELEMENTAL_CORE_ELEMENTS[i],angle=i*Math.PI*2/ELEMENTAL_CORE_ELEMENTS.length;
       burst(player.x+Math.cos(angle)*16,player.y+Math.sin(angle)*16,prism.color,10);
     }
-    notify('ELEMENTAL CONVERGENCE ACTIVE · 10s · ELEMENTAL ATTACKS EMPOWERED');
+    notify('ELEMENTAL CONVERGENCE · 10s');
   }
   else if(core.id==='ember'){notify(`RING OF FIRE · ${player.skillActive.toFixed(1)}s`);}
   else if(core.id==='frost'){
@@ -2203,7 +2205,7 @@ function useCoreSkill(){
     player.frostBaseFireRate??=player.fireRate;
     player.fireRate=player.frostBaseFireRate*1.65;
     burst(player.x,player.y,'#e8fdff',24);
-    notify(`CRYSTAL ASCENDANCY · +65% ATK SPEED · EMPOWERED CRYSTAL ARROWS · ${player.skillActive.toFixed(1)}s`);
+    notify(`CRYSTAL ASCENDANCY · +65% ATK SPEED · ${player.skillActive.toFixed(1)}s`);
   }
   else if(core.id==='nature'){
     const droneCap=player.natureDroneCap||2;
@@ -2214,7 +2216,7 @@ function useCoreSkill(){
     natureDrones.push({type,x:player.x+(type==='support'?-20:20),y:player.y-16,hp:droneHull(type),maxHp:droneHull(type),angle:rand(0,6.28),attackTimer:.25,healTimer:1,life:Infinity,boost:0});
     player.natureDrones=natureDrones;
     burst(player.x,player.y,'#70e58a',14);
-    notify(type==='support'?'SUPPORT DRONE DEPLOYED':'DPS DRONE DEPLOYED');
+    notify(type==='support'?'SUPPORT DRONE DEPLOYED':'ATTACK DRONE DEPLOYED');
   }else if(core.id==='flash'){
     const stunDuration=(2.8+lv*.45)*(1+(player.flashStunDurationBonus||0));
     const targets=enemies.filter(e=>e.hp>0&&!e.inactive).sort((a,b)=>dist(player,a)-dist(player,b));
@@ -2236,7 +2238,7 @@ function useCoreSkill(){
       applyDamage(e,player.damage*(e===blackHole?2.4:.9)*(1+lv*.18),'#ffe875',true,'STATIC SHOCK');
       burst(e.x,e.y,'#fff8c2',12);
     }
-    notify(`STATIC SHOCK · ${targets.length} ENEMIES STUNNED · +25% DAMAGE TAKEN`);
+    notify(`STATIC SHOCK · STUNNED TARGETS TAKE 25% MORE DAMAGE`);
   }
   else if(core.id==='remielle'){
     player.phaseFlowTick=.12;
@@ -2250,7 +2252,7 @@ function useCoreSkill(){
     player.skillShieldMax=Math.round(player.maxHp*.25);
     player.skillShieldHp=player.skillShieldMax;
     burst(player.x,player.y,'#ff9ed8',22);
-    notify(`AURALIS · DAYBREAK WALTZ · ATTACK, PROJECTILE AND MOVE SPEED +25% · SHIELD ${player.skillShieldMax}`,2);
+    notify(`PRISM FLIGHT · +25% SPEED · SHIELD ${player.skillShieldMax}`,2);
   }
   else if(core.id==='nova'){
     const x=player.x,y=player.y;
@@ -2278,7 +2280,7 @@ function useCoreSkill(){
     });
     burst(x,y,'#fff0a6',24);
     burst(x,y,'#08070a',12);
-    notify('AETHER · EVENT HORIZON · 5s STASIS → 4s MOVING SINGULARITY → COLLAPSE',2);
+    notify('EVENT HORIZON · RECAST E TO LAUNCH',2);
   }
   castExclusive('E');
   updateUI();
@@ -2802,7 +2804,7 @@ function resolveUltimateCast(){
       e.burnPending=0;
     }
     if(blackHole&&!blackHole.inactive&&inUltRange(blackHole)){applyDamage(blackHole,dmg,'#ff9c65',true,'FLARE');}
-    notify(`SOLAR FLARE · ${spent} ENERGY CONSUMED`);
+    notify(`SOLAR FLARE · ENEMIES IGNITED`);
   }else if(core.id==='frost'){
     player.frostStormTimer=8;
     player.frostStormTick=0;
@@ -2819,7 +2821,7 @@ function resolveUltimateCast(){
       }
     }
     if(blackHole&&!blackHole.inactive&&blackHole.hp>0)applyDamage(blackHole,tickDmg,'#dffbff',true,'SNOWSTORM IMPACT');
-    notify(`SNOWSTORM · 8s DAMAGE OVER TIME · THEN GLOBAL FREEZE · ${spent} ENERGY CONSUMED`);
+    notify(`SNOWSTORM · FREEZE IN 8s`);
   }else if(core.id==='remielle'){
     // Snapshot the field before the five new zones exist. The signature boosts
     // stored Void Bursts only, and its fifth crystal is independent of the core cap.
@@ -2882,7 +2884,7 @@ function resolveUltimateCast(){
       blackHole.voidflareDotTick=0;
       blackHole.voidflareDotTick=0;
     }
-    notify(`AURALIS · RADIANT FINALE · ${flares} VOID BURST · 8s DOT · +50% LUMOX DAMAGE`,2);
+    notify(`RADIANT FINALE · VOID BURSTS ×${flares} · +50% LUMOX DAMAGE`,2);
   }else if(core.id==='nature'){
     const dmg=player.damage*(.72+lv*.16)*energyPower*(1+lv*.10);
     const bindBonus=1.65;
@@ -2907,7 +2909,7 @@ function resolveUltimateCast(){
     player.natureUltHealMult=1.75;
     player.damage*=player.natureUltDamageMult;
     player.fireRate*=player.natureUltRateMult;
-    notify(`VERDANT OVERDRIVE · GLOBAL DAMAGE ·  +30% ATK · +25% ATK Speed · +75% HEALING · 12s`);
+    notify(`VERDANT OVERDRIVE · +30% ATK · +25% ATK SPEED · +75% HEALING · 12s`);
   }else if(core.id==='vengeance'){
     const missing=1-Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp)));
     const rites=Math.min(3,player.vengeanceLastRites||0);
@@ -2928,7 +2930,7 @@ function resolveUltimateCast(){
     player.flashFieldPower=energyPower;
     player.inv=Math.max(player.inv,.35);
     burst(player.x,player.y,'#fff6a8',34);
-    notify(`THUNDERFIELD · PERIODIC LIGHTNING STRIKES · 10s · ${spent} ENERGY CONSUMED`);
+    notify(`THUNDERFIELD · 10s`);
   }else if(core.id==='elemental'){
     castExclusive('Q');
     // Every cast deals the direct elemental burst. Mini-cores are limited by mastery rank.
@@ -2972,7 +2974,7 @@ function resolveUltimateCast(){
     }
     if(lv>=5)for(const summon of elementalSummons)summon.damageMult=Math.max(summon.damageMult||1,1.5);
     const summonMessage=chosen.length?('+'+chosen.length+' MINI-CORE'+(chosen.length===1?'':'S')):'MINI-CORES REFRESHED';
-    notify('PRISMATIC CATACLYSM · '+hitCount+' TARGETS HIT · '+summonMessage+' · '+elementalSummons.length+'/'+summonCap+' ACTIVE · '+(lv>=5?'+50% MINI-CORE DAMAGE · ':'')+'+65% MINI-CORE ATK SPEED · 12s');
+    notify('PRISMATIC CATACLYSM · '+hitCount+' HIT · '+summonMessage+' · '+elementalSummons.length+'/'+summonCap+' ACTIVE · 12s');
   }else if(core.id==='nova'){
     const duration=10+Math.min(1.2,player.aetherBlackSunDurationBonus||0);
     const radius=Math.min(Math.max(W,H)*.72,Math.max(360,Math.min(W,H)*.62))*(1+(player.aetherWellRadiusBonus||0));
@@ -3020,7 +3022,7 @@ function resolveUltimateCast(){
     burst(player.x,player.y,'#fff0a6',38);
     burst(player.x,player.y,'#050509',28);
     burst(player.x,player.y,'#fff7cf',16);
-    notify('AETHER · BLACK SUN · 10s TRANSFORMATION · CONSUME ENEMIES TO AMPLIFY COLLAPSE',2);
+    notify('BLACK SUN · RECAST Q TO COLLAPSE',2);
   }else{
     const {headingX:ax,headingY:ay}=movement;
     const old={x:player.x,y:player.y};
@@ -3089,7 +3091,7 @@ function tickCrimsonShields(dt){
     if(!player.vengeanceShieldDuration){
       player.vengeanceShieldHp=0;
       player.vengeanceShieldCap=0;
-      notify('VENGEANCE SHIELD EXPIRED');
+      notify('BLOOD SHIELD EXPIRED');
       updateUI();
     }
   }
@@ -3269,7 +3271,7 @@ function damagePlayer(d){
     persist();
     state='dead';
     sfx('defeat');
-    showModal('SIGNAL LOST',`YOU REACHED ROOM ${room}`,'',[{glyph:'↻',title:'NEW RUN',desc:'Start a new run with a fresh core.',action:()=>{run++;start()}}]);
+    showModal('SIGNAL LOST',`YOU REACHED ROOM ${room}`,'',[{glyph:'↻',title:'NEW RUN',desc:'Choose a core and start over.',action:()=>{run++;start()}}]);
   }
   updateUI()
 }
@@ -3299,7 +3301,7 @@ function killEnemy(e){
     const bonusShards=55+room*2;
     addShards(bonusShards);
     gainXP(70+room*7);
-    notify(`${survival?e.type:'MINI-BOSS'} DEFEATED · +${bonusShards} SHARDS · BONUS XP`);
+    notify(`${survival?e.type:'MINIBOSS'} DEFEATED · +${bonusShards} VOID SHARDS · BONUS XP`);
     supernovaBurst(e.x,e.y,e.r||22,e.color||'#fff',true);
   }
   if(player.lifeSiphon&&!(player.siphonCd>0)&&
@@ -4236,7 +4238,7 @@ function openEncounter(){
  if(kind==='shop'){
   const picks=randomPerks(levelPerks(),2);
   event.stock=picks.map((perk,i)=>({title:perk.title,cost:25+10*i+3*(survival.wave-1),sold:false}));
-  event.stock.push({repair:true,title:'HULL REPAIR',cost:15,sold:false});
+  event.stock.push({repair:true,title:'HP REPAIR',cost:15,sold:false});
  }
  survival.event=event;
  survival.notice=null;
@@ -4417,9 +4419,9 @@ function showSurvivalMenu(error=''){
    <div>${icon('clock','◷')}<span>LONGEST RUN<b>${clockText(longest)}</b></span></div>
   </div>
   <div class="endless-rules">
-   <p>${icon('attack','⚔')}<span><b>Hold out against the horde.</b> Waves intensify every 30s. The first boss arrives at 45s. Dodge the marked firing lanes.</span></p>
-   <p>${icon('star','✦')}<span>Earn 10 points per second. Chain kills within 4 seconds for up to 2× points. Earn Nexus Fragments for each wave cleared (+1), objective secured (+2) and boss defeated (+5).</span></p>
-   <p>${icon('shop','▣')}<span>Combat continues between waves. Enter the gold market ring to buy perks or repairs. Tap an offer or press 1–3. R rerolls unsold perks for free.</span></p>
+   <p>${icon('attack','⚔')}<span><b>Survive as long as you can.</b> Waves get harder every 30s. The first boss arrives at 45s. Dodge the marked firing lanes.</span></p>
+   <p>${icon('star','✦')}<span>Earn 10 points per second. Chain kills within 4s for up to 2× points. Earn 1 Nexus Fragment per wave, 2 per objective and 5 per boss.</span></p>
+   <p>${icon('shop','▣')}<span>Combat continues in the gold market ring. Spend Void Shards on perks or repairs. Tap an offer or press 1–3. Press R to reroll for free.</span></p>
   </div>
   ${error?'<p role="alert">'+error+'</p>':''}
   <div class="endless-actions">
@@ -4432,7 +4434,7 @@ function showSurvivalMenu(error=''){
  if(resume)$('resumeSurvival').onclick=()=>startSurvival(true);
  $('newSurvival').onclick=()=>{
   if(!check)return startSurvival();
-  confirmInGame('NEW SURVIVAL RUN?','Deploying a new core replaces only your Survival checkpoint.','CHOOSE CORE',()=>startSurvival(),()=>showSurvivalMenu());
+  confirmInGame('NEW SURVIVAL RUN?','Deploying a core replaces your Survival checkpoint. Your Campaign run stays saved.','CHOOSE CORE',()=>startSurvival(),()=>showSurvivalMenu());
  };
 }
 
@@ -4441,14 +4443,14 @@ function pauseSurvival(){
  const summary='WAVE '+survival.wave+' · '+clockText(roomTime)+' · '+metricFormat.format(survivalScore(survival,roomTime))+' PTS · '+survivalFragments(survival)+' NEXUS FRAGMENTS';
  showModal('SURVIVAL PAUSED',summary,'',[
   {glyph:menuIcon('play'),title:'RESUME RUN',action:resumeGame},
-  {glyph:'◈',title:'ORBITAL BUILD',desc:pathSummary(),action:showOrbitalBuild},
+  {glyph:'◈',title:'CURRENT BUILD',desc:pathSummary(),action:showOrbitalBuild},
   {glyph:menuIcon('settings'),title:'SETTINGS',action:()=>showSettings('paused')},
-  {glyph:'↻',title:'RESTART SURVIVAL',action:()=>confirmInGame('RESTART SURVIVAL?','Deploy a new core to replace this run.','CHOOSE CORE',()=>{
+  {glyph:'↻',title:'RESTART SURVIVAL',action:()=>confirmInGame('RESTART SURVIVAL?','Deploying a core replaces this Survival run.','CHOOSE CORE',()=>{
    saveSurvival();startSurvival();
   },()=>pauseSurvival())},
   {glyph:'⌂',title:'SAVE & LEAVE',action:()=>{
    if(saveSurvival())leaveSurvival();
-   else confirmInGame('SAVE FAILED','Browser storage unavailable. Leaving may lose this run.','LEAVE ANYWAY',leaveSurvival,()=>pauseSurvival(),'STAY IN RUN');
+   else confirmInGame('SAVE FAILED','Your browser couldn’t save. Leaving may erase this run.','LEAVE ANYWAY',leaveSurvival,()=>pauseSurvival(),'STAY IN RUN');
   }}
  ]);
  $('modal').classList.add('pause-menu');
@@ -4707,7 +4709,7 @@ function startFieldDelivery(){
 }
 
 function showRegistryNotice(){
-  const notice={title:'Companion registry unlocked',caption:'Equip from core selection',id:'solace',color:deliveryTints.companion};
+  const notice={title:'Companion slot unlocked',caption:'Equip one in Core Loadout',id:'solace',color:deliveryTints.companion};
   fieldDelivery={pilot:player,age:.55,notice};
   const status=$('deliveryStatus');
   if(status)status.textContent=notice.title+' · '+notice.caption;
@@ -4730,8 +4732,8 @@ function updateFieldDelivery(dt){
     const item=deliveryItem(reward);
     const extra=reward.convertedFragments;
     const title=item ? item.name : '+'+reward.amount+' Nexus Fragments';
-    const caption=extra ? 'Converted to '+extra+' fragments' :
-      item ? item.rarity+' '+(reward.type==='companion'?'companion':'weapon') : 'Mystery delivery';
+    const caption=extra ? 'Converted to '+extra+' Nexus Fragments' :
+      item ? item.rarity+' '+(reward.type==='companion'?'companion':'weapon') : 'Mystery Delivery';
     drop.notice={title,caption,id:item?.id||'fragments',color:deliveryColor(reward)};
     const status=$('deliveryStatus');
     if(status)status.textContent=caption+' · '+title;
@@ -4979,7 +4981,7 @@ function start(resumeSavedRun=false){
     updateUI();
     last=performance.now();
     if(coreEvolutionQueue.length)showCoreEvolution();
-    notify(saved.worldState?'RUN RESTORED · ROOM STATE RECOVERED':'RUN RESTORED · CORE, STATS AND BUILD RECOVERED');
+    notify('RUN RESUMED');
   }
   else showCoreSelection();
 }
@@ -5018,7 +5020,7 @@ function clearAuralisRoomEffects(){
 function roomTypeName(){
   return ({
     singularity:'SINGULARITY HUNT',
-    miniboss:'MINI-BOSS ENCOUNTER',
+    miniboss:'MINIBOSS',
     finalboss:'FINAL BOSS',
     horde:'HOSTILE SWARM',
     defense:'SHIP DEFENSE',
@@ -5051,7 +5053,7 @@ function completeObjectiveRoom(){
   if(state!=='playing'||objectiveClearing)return;
   if(roomType==='challenge'&&challengeModifier){
     addShards(challengeModifier.bonusShards);
-    notify(`CONTRACT CLEARED · +${challengeModifier.bonusShards} BONUS SHARDS`);
+    notify(`CONTRACT CLEARED · +${challengeModifier.bonusShards} BONUS VOID SHARDS`);
   }
   objectiveClearing=true;
   clearFxType=roomType;
@@ -5079,7 +5081,7 @@ function failDefense(){
   sfx('defeat');
   saveData.bestRooms[currentWorld]=Math.max(saveData.bestRooms[currentWorld]||0,cleared);
   persist();
-  showModal('ESCORT DESTROYED','SHIP LOST','Protect the ship until the timer runs out.',[{glyph:'↻',title:'NEW RUN',desc:'Start a new run with a fresh core and build.',action:()=>{run++;start()}}])
+  showModal('ESCORT DESTROYED','SHIP LOST',roomType==='escort'?'Protect the ship until it reaches the last waypoint.':'Protect the ship until time runs out.',[{glyph:'↻',title:'NEW RUN',desc:'Choose a core and start over.',action:()=>{run++;start()}}])
 }
 
 function clearRoomProjectiles(){
@@ -5289,7 +5291,18 @@ function enterRoom(){
   player.inv=1.5;
   if(miniBossRoom)spawnMiniBoss();
   if(miniBossRoom||finalBossRoom)sfx('boss_incoming');
-  if(finalBossRoom)notify(`${world().name} · FINAL BOSS: ${world().boss}`);else if(miniBossRoom)notify(`${world().name} · MINI-BOSS DETECTED`);else if(roomType==='singularity')notify(`${world().name} · GRAVITY WELL DETECTED`);else if(roomType==='horde')notify(`CLEAR THE SWARM · ELIMINATE ${roomObjective.target} HOSTILES`);else if(roomType==='defense')notify('SHIP DEFENSE · HOLD FOR '+roomObjective.duration+' SECONDS');else if(roomType==='cargo')notify('CARGO RUN · COMPLETE '+cargoRoute.total+' DELIVERIES');else if(roomObjective.hazard)notify(roomTypeName()+' · '+roomObjective.duration+' SECONDS');else if(roomType==='survival')notify(`LAST STAND · SURVIVE FOR ${roomObjective.duration} SECONDS`);else if(roomType==='ambush')notify(`AMBUSH · ELIMINATE ${roomObjective.target} HOSTILES`);else if(roomType==='escort')notify(`SHIP ESCORT · REACH ALL ${escortRoute.points.length} WAYPOINTS`);else if(roomType==='multiObjective')notify('BEACON CONTROL · CAPTURE ALL 3 BEACONS');else if(roomType==='lockdown')notify('KEY HUNT · FIND ALL 3 ACCESS KEYS');else if(roomType==='challenge')notify(`HIGH-RISK CONTRACT · ${challengeModifier.name} · ELIMINATE ${roomObjective.target} HOSTILES · BONUS ${challengeModifier.bonusShards} SHARDS`);
+  if(finalBossRoom)notify(`FINAL BOSS · ${world().boss}`);
+  else if(miniBossRoom)notify('DEFEAT THE MINIBOSS AND DESTROY THE SINGULARITY');
+  else if(roomType==='singularity')notify('DESTROY THE SINGULARITY');
+  else if(roomType==='horde'||roomType==='ambush')notify(`${roomTypeName()} · DEFEAT ${roomObjective.target} ENEMIES`);
+  else if(roomType==='defense')notify(`DEFEND THE SHIP FOR ${roomObjective.duration}s`);
+  else if(roomType==='cargo')notify(`DELIVER ${cargoRoute.total} SHIPMENTS`);
+  else if(roomObjective.hazard)notify(roomTypeName()+' · '+roomObjective.duration+'s');
+  else if(roomType==='survival')notify(`SURVIVE FOR ${roomObjective.duration}s`);
+  else if(roomType==='escort')notify(`ESCORT THE SHIP TO ALL ${escortRoute.points.length} WAYPOINTS`);
+  else if(roomType==='multiObjective')notify('CAPTURE 3 BEACONS');
+  else if(roomType==='lockdown')notify('FIND 3 KEYS');
+  else if(roomType==='challenge')notify(`ELITE CONTRACT · ${challengeModifier.name} · DEFEAT ${roomObjective.target} ENEMIES · +${challengeModifier.bonusShards} VOID SHARDS`);
   $('phase').textContent=`S${currentWorld+1} · RUN ${String(run).padStart(2,'0')} · ${String(room).padStart(2,'0')}/${world().rooms}`;
 }
 
@@ -5714,7 +5727,7 @@ function restoreRouteFork(){
   layoutRoutes(portals,W,H,fork.side);
   blackHole=null;
   selectedPortal=hoveredPortal=null;
-  c.setAttribute('aria-label','Use WASD or the joystick to fly into a portal, or tap a gate. '+portals.map((g,i)=>
+  c.setAttribute('aria-label','Fly into a portal with WASD or the joystick, or tap a portal. '+portals.map((g,i)=>
   (i+1)+' from left. '+g.label+'. '+g.benefit+'. '+(g.service?g.destination+'. ':'')+g.desc).join('. '));
   hideModal();
   updateUI();
@@ -5829,14 +5842,14 @@ function stationInventory(fork,service){
   case 'event':
   return [
     {title:'VOID SHARDS',icon:'shards',desc:'Collect 35 Void Shards.',verb:'COLLECT',use:()=>addShards(35)},
-    {title:'ULTIMATE ENERGY',icon:'lightning',desc:'Gain 55 ultimate energy.',verb:'CHARGE',use:()=>addEnergy(55)}
+    {title:'ENERGY',icon:'lightning',desc:'Gain 55 energy.',verb:'CHARGE',use:()=>addEnergy(55)}
   ];
   case 'heal':
   return [
     {
       title:'REPAIR ARRAY',
       icon:'repair',
-      desc:'Restore 40% of maximum hull.',
+      desc:'Restore 40% of Max HP.',
       verb:'REPAIR',
       use:()=>restoreHull(Math.ceil(player.maxHp*.4))
     }
@@ -5897,10 +5910,10 @@ function visitRouteStop(fork){
 
 function stationAnnouncement(){
   const {gate,docks,pageCount,bay,canReroll}=station;
-  const names=docks.map(d=>d.title+(d.price?' '+d.price+' shards':'')).join(', ');
-  c.setAttribute('aria-label',gate.label+'. Fly with WASD or the joystick. Tap a nearby dock or press E to interact. '+
+  const names=docks.map(d=>d.title+(d.price?' '+d.price+' Void Shards':'')).join(', ');
+  c.setAttribute('aria-label',gate.label+'. Use WASD or the joystick. Tap a nearby terminal or press E. '+
   (canReroll?'Q or R rerolls market stock for free. ':
-  pageCount>1?'Q and R rotate stock. Bay '+(bay.page+1)+' of '+pageCount+'. ':'')+
+  pageCount>1?'Q or R switches pages. Page'+(bay.page+1)+' of '+pageCount+'. ':'')+
   names+'. Fly through the top portal to enter '+gate.destination+'.');
 }
 
@@ -5923,9 +5936,9 @@ function dockStatus(dock){
   if(player.routeFork.claimed)return 'CLAIMED';
   if(dock.used)return dock.verb==='BUY'?'SOLD':'UPGRADED';
   if(dock.maxed)return 'MAX RANK';
-  if((dock.id==='repair'||dock.verb==='REPAIR')&&!canBuyRepair())return 'FULL HULL';
+  if((dock.id==='repair'||dock.verb==='REPAIR')&&!canBuyRepair())return 'FULL HP';
   if(dock.verb==='CHARGE'&&energy>=100)return 'FULL ENERGY';
-  if(dock.price>shards)return 'NEED '+(dock.price-shards)+' MORE SHARDS';
+  if(dock.price>shards)return 'NEED '+(dock.price-shards)+' MORE VOID SHARDS';
   return '';
 }
 
@@ -6140,11 +6153,11 @@ function weaponInspector(weapon,equipped,coreId,coreName){
   <span style="color:${equipped?.color||'inherit'}">${equipped?itemIcon(equipped):icon('attack','＋')}</span>
   <div><small>${equipped?'CURRENTLY EQUIPPED':'CURRENT LOADOUT'}</small>
    <strong>${equipped?.name||'EMPTY SLOT'}</strong>
-   <em>${equipped?weaponStatus(equipped,coreId):'Equip one weapon to this core.'}</em>
+   <em>${equipped?weaponStatus(equipped,coreId):'Choose a Void Weapon.'}</em>
   </div>
   ${equipped?'<button type="button" class="equipment-secondary" id="voidWeaponUnequip">UNEQUIP</button>':''}
  </section>`;
-  const help=`<p class="equipment-note">${coreName} can equip any weapon. Signature passives need a matching core.</p>`;
+  const help=`<p class="equipment-note">${coreName} can equip any weapon. Only a matching core gains the signature passive.</p>`;
   if(!weapon)return current+help;
   const isEquipped=weapon===equipped,rank=weapon.refinementLevel;
   const maxed=rank>=MAX_VOID_WEAPON_REFINEMENT,canRefine=weapon.copies>1&&!maxed;
@@ -6169,12 +6182,12 @@ function weaponInspector(weapon,equipped,coreId,coreName){
    <small class="${active?'':'inactive'}">${active?'ACTIVE':'INACTIVE'} ON ${coreName}</small>
   </div>
   <p>${highlightVoidWeaponNumbers(weapon.passive.description)}</p>
-  ${next?'<details class="refinement-next"><summary>R'+rank+' → R'+(rank+1)+' · PREVIEW</summary><div class="equipment-stats">'+weaponStatMarkup(next)+'</div><p>'+highlightVoidWeaponNumbers(next.passive.description)+'</p></details>':'<strong>✦ R5 · MASTERED</strong>'}
+  ${next?'<details class="refinement-next"><summary>R'+rank+' → R'+(rank+1)+' · PREVIEW</summary><div class="equipment-stats">'+weaponStatMarkup(next)+'</div><p>'+highlightVoidWeaponNumbers(next.passive.description)+'</p></details>':'<strong>✦ R5 · MAX RANK</strong>'}
  </section>
  ${help}
  <div class="equipment-actions">
   ${source?'<p class="equipment-move">Equipping moves this weapon from '+source.name+'.</p>':''}
-  <button type="button" data-refine-weapon="${weapon.id}" class="equipment-secondary" ${canRefine?'':'disabled'}>${maxed?'MAX REFINEMENT':canRefine?'REFINE · USE 1 COPY':'NEED AN EXTRA COPY'}</button>
+  <button type="button" data-refine-weapon="${weapon.id}" class="equipment-secondary" ${canRefine?'':'disabled'}>${maxed?'MAX RANK':canRefine?'REFINE · USE 1 COPY':'NEED AN EXTRA COPY'}</button>
   <button type="button" data-equip-weapon="${weapon.id}" class="equipment-primary" ${isEquipped?'disabled':''}>${isEquipped?'CURRENTLY EQUIPPED':'EQUIP TO '+coreName}</button>
  </div>`;
 }
@@ -6189,9 +6202,9 @@ function companionInspector(item,safe,owned,equipped){
   return `<section class="gallery-stats"><dl>
   <div><dt>RECRUITED</dt><dd>${owned.length} / ${companions.length}</dd></div>
   <div><dt>EQUIPPED</dt><dd>${equipped?.name||'NONE'}</dd></div>
-  <div><dt>SYSTEM STATUS</dt><dd>${unlocked?'ONLINE':'LOCKED'}</dd></div>
+  <div><dt>COMPANION SLOT</dt><dd>${unlocked?'ONLINE':'LOCKED'}</dd></div>
  </dl></section>
- ${unlocked?'':'<p class="equipment-move">Clear World 1, Room 10 to equip a companion.</p>'}
+ ${unlocked?'':'<p class="equipment-move">Clear Sector 1, Room 10 to equip a companion.</p>'}
  ${item?skill('BASIC ATTACK',item.basicAttack,icon('attack','⚔'))+
   skill('PASSIVE',item.passive,icon('star','✧'))+
   skill('SIGNATURE',item.signature,icon('sun','✦')):''}
@@ -6269,8 +6282,8 @@ function showEquipmentGallery(kind,coreId){
     $('equipmentKicker').textContent=item?item.rarity.toUpperCase()+' · '+(wearing?'EQUIPPED':'OWNED'):weapons?'VOID WEAPON':'COMPANION';
     $('equipmentName').textContent=item?.name||(weapons?'NO WEAPONS YET':'UNDISCOVERED');
     $('equipmentDescription').textContent=weapons?
-    item?.description||'Clear milestone rooms to earn mystery deliveries. Most contain Nexus Fragments, but some hold a Void Weapon.':
-    item?.visual||'Find in Mystery Deliveries';
+    item?.description||'First clears of Rooms 5, 10, 15 and 20 earn Mystery Deliveries. You can also spend Nexus Fragments in the Void Shop.':
+    item?.visual||'Find in Void Shop → Mystery Deliveries';
     const meta=$('equipmentMeta');
     if(!item)meta.replaceChildren();
     else if(weapons){
@@ -6364,7 +6377,7 @@ function addEnergy(amount){
   if(core?.id==='nova'&&amount>0&&blackSunActive())return 0;
   const before=energy;
   energy=Math.max(0,Math.min(100,energy+amount));
-  if(energy-before<amount&&amount>0)notify('ULTIMATE ENERGY AT CAP · 100');
+  if(energy-before<amount&&amount>0)notify('ENERGY FULL');
   updateUI();
   return energy-before;
 }
@@ -6412,38 +6425,38 @@ function applyCoreEvolution(lv){
     player.maxHp+=8;
     restoreHull(8);
     player.armor=(player.armor||0)+2;
-    growthDesc='Core growth: +1 ATK, +8 Max HP (restore 8 HP), +2 DEF.';
+    growthDesc='Growth · +1 ATK, +8 Max HP (restore 8 HP), +2 DEF.';
   }else if(id==='frost'){
     player.damage+=.8;
     player.maxHp+=10;
     player.hp=Math.min(player.maxHp,player.hp+10);
     player.armor=(player.armor||0)+2;
-    growthDesc='Core growth: +0.8 ATK, +10 Max HP (restore 10 HP), +2 DEF.';
+    growthDesc='Growth · +0.8 ATK, +10 Max HP (restore 10 HP), +2 DEF.';
   }else if(id==='nova'){
     player.damage+=.8;
     player.maxHp+=6;
     player.hp=Math.min(player.maxHp,player.hp+6);
-    growthDesc='Core growth: +0.8 ATK, +6 Max HP (restore 6 HP).';
+    growthDesc='Growth · +0.8 ATK, +6 Max HP (restore 6 HP).';
   }else if(id==='flash'){
     player.damage+=.9;
     player.maxHp+=7;
     restoreHull(7);
-    growthDesc='Core growth: +0.9 ATK, +7 Max HP (restore 7 HP).';
+    growthDesc='Growth · +0.9 ATK, +7 Max HP (restore 7 HP).';
   }else if(id==='remielle'){
     player.damage+=.8;
     player.maxHp+=7;
     player.hp=Math.min(player.maxHp,player.hp+7);
-    growthDesc='Core growth: +0.8 ATK, +7 Max HP (restore 7 HP).';
+    growthDesc='Growth · +0.8 ATK, +7 Max HP (restore 7 HP).';
   }else if(id==='vengeance'){
     player.damage+=1;
     player.maxHp+=7;
     player.hp=Math.min(player.maxHp,player.hp+7);
-    growthDesc='Core growth: +1 ATK, +7 Max HP (restore 7 HP).';
+    growthDesc='Growth · +1 ATK, +7 Max HP (restore 7 HP).';
   }else if(id==='elemental'){
     player.damage*=1.055;
     player.maxHp+=8;
     restoreHull(8);
-    growthDesc='Core growth: +5.5% ATK, +8 Max HP (restore 8 HP).';
+    growthDesc='Growth · +5.5% ATK, +8 Max HP (restore 8 HP).';
   }
   desc += ' ' + growthDesc;
   const evo={level:lv,name,desc,core:id,color:core?.color||'#fff',growth:growthDesc};
@@ -6495,7 +6508,7 @@ function showCoreEvolution(){
     }
   })):[{title:'CONTINUE',color:evo.color,evolution:evo,action:advance}];
   const [title,detail]=evolutionStep(evo.core,evo.level,player.path);
-  const desc=choose?'Choose one path for this run.':detail+(evo.level===20?' Q fully charged.':'');
+  const desc=choose?'Choose one path for this run.':detail+(evo.level===20?' Energy refilled.':'');
   showModal('CORE EVOLUTION · LEVEL '+evo.level,title.toUpperCase(),desc,choices);
   const modal=$('modal'),tier=evo.level/5;
   modal.classList.add('evolution-modal');
@@ -6519,7 +6532,7 @@ function showCoreEvolution(){
   if(!evo.growth||!modal.querySelector('.choice-summary'))return;
   const growth=document.createElement('span');
   growth.className='evolution-growth';
-  growth.textContent=evo.growth.replace(/^Core growth: /,'');
+  growth.textContent=evo.growth.replace(/^Growth · /,'');
   modal.querySelector('.choice-summary').append(growth);
 }
 
@@ -6551,7 +6564,7 @@ function gainXP(amount){
       restoreHull(8);
       const evo=applyCoreEvolution(level);
       if(evo)coreEvolutionQueue.push(evo);
-    }else notify('ORB LEVEL UP · LV '+level);
+    }else notify('CORE LEVEL '+level);
   }
   updateUI();
   if((coreEvolutionQueue.length||levelUpsPending>0)&&state==='playing'){
@@ -6694,7 +6707,7 @@ function createGeneralPerks(){
       cost:70,
       maxRank:1,
       rank:()=>player?.homingProjectiles||0,
-      desc:'Primary auto-attack and side-cannon projectiles steer toward a living target.',
+      desc:'Basic attacks and side cannon shots home in on enemies.',
       action:()=>{player.homingProjectiles=1;build.push('Homing Guidance')}
     },
     {
@@ -6705,7 +6718,7 @@ function createGeneralPerks(){
       cost:65,
       maxRank:1,
       rank:()=>player?.extraDashChargeRank||0,
-      desc:'Gain one extra dash charge. Charges recharge one at a time.',
+      desc:'Gain 1 extra dash charge. Recover charges one at a time.',
       action:()=>{
         player.extraDashChargeRank=1;
         player.dashCharges=Math.min(2,(player.dashCharges||0)+1);
@@ -6720,7 +6733,7 @@ function createGeneralPerks(){
       cost:60,
       maxRank:3,
       rank:()=>player?.afterglowCapacitor||0,
-      desc:'Your ultimate refunds 8 energy per rank after use.',
+      desc:'Recover 8 energy per rank after casting Q.',
       action:()=>{
         player.afterglowCapacitor=Math.min(3,(player.afterglowCapacitor||0)+1);
         build.push('Afterglow Capacitor '+player.afterglowCapacitor)
@@ -6748,7 +6761,7 @@ function createGeneralPerks(){
       cost:55,
       maxRank:2,
       rank:()=>player?.lastStand||0,
-      desc:'Deal 15% more damage per rank while at or below 35% HP.',
+      desc:'Deal 15% more damage per rank at 35% HP or less.',
       action:()=>{player.lastStand=Math.min(2,(player.lastStand||0)+1);build.push('Last Stand '+player.lastStand)}
     },
     {
@@ -6787,7 +6800,7 @@ function createGeneralPerks(){
       cost:55,
       maxRank:3,
       rank:()=>player?.criticalBattery||0,
-      desc:'Critical hits grant 2 Ultimate Energy per rank, at most once every 0.4s.',
+      desc:'Critical hits grant 2 energy per rank, at most once every 0.4s.',
       action:()=>{
         player.criticalBattery=Math.min(3,(player.criticalBattery||0)+1);
         build.push('Critical Battery '+player.criticalBattery)
@@ -6815,7 +6828,7 @@ function createGeneralPerks(){
       cost:55,
       maxRank:3,
       rank:()=>player?.aegisCircuit||0,
-      desc:'Reduce incoming damage by 8% per rank, after DEF.',
+      desc:'Take 8% less damage per rank after DEF.',
       action:()=>{
         player.aegisCircuit=Math.min(3,(player.aegisCircuit||0)+1);
         build.push('Aegis Circuit '+player.aegisCircuit)
@@ -6829,7 +6842,7 @@ function createGeneralPerks(){
       cost:60,
       maxRank:2,
       rank:()=>player?.overclockRelay||0,
-      desc:'Gain up to 8% ATK Speed per rank as Ultimate Energy fills.',
+      desc:'Gain up to 8% attack speed per rank as you build energy.',
       action:()=>{
         player.overclockRelay=Math.min(2,(player.overclockRelay||0)+1);
         build.push('Overclock Relay '+player.overclockRelay)
@@ -6847,20 +6860,20 @@ function levelPerks(){
       title:'PREDICTIVE TARGETING',
       glyph:'◎',
       color:'#72f6ff',
-      desc:`Crit Chance +5% (rank ${perkRank('PREDICTIVE TARGETING')}/10 → ${Math.min(10,perkRank('PREDICTIVE TARGETING')+1)}/10).`,
+      desc:'Critical chance +5%, up to 75%.',
       action:()=>{
         player.predictiveTargetingRank=Math.min(10,(player.predictiveTargetingRank||0)+1);
         player.critChance=perkStat(player.critChance||0,.05,.75)
       }
     },
     {title:'REACTIVE PLATING',glyph:'⬡',color:'#83ffc5',desc:'+18 Max HP and restore 18 HP.',action:()=>{player.maxHp+=18;restoreHull(18)}},
-    {title:'ACCELERATED CYCLE',glyph:'»',color:'#c29aff',desc:'ATK Speed +15%.',action:()=>boostAttackRate(player,1.15)},
-    {title:'KINETIC DRIVE',glyph:'➤',color:'#ff8fcb',desc:'Movement Speed +10%; ATK Speed +8%.',action:()=>{player.speed*=1.1;boostAttackRate(player,1.08)}},
+    {title:'ACCELERATED CYCLE',glyph:'»',color:'#c29aff',desc:'Attack speed +15%.',action:()=>boostAttackRate(player,1.15)},
+    {title:'KINETIC DRIVE',glyph:'➤',color:'#ff8fcb',desc:'Movement speed +10% and attack speed +8%.',action:()=>{player.speed*=1.1;boostAttackRate(player,1.08)}},
     {
       title:'ULTIMATE MASTERY',
       glyph:'✹',
       color:core?.color||'#c29aff',
-      desc:`Rank ${ultLevel}/5 → ${Math.min(5,ultLevel+1)}/5 · Ultimate damage +18% per rank.`,
+      desc:coreTactics[core.id].qRank,
       action:()=>{ultLevel=getUltimateMasteryRank(ultLevel+1);build.push('Ultimate Mastery '+ultLevel)}
     },
     {title:'PIERCING PHOTONS',glyph:'↠',color:'#72f6ff',desc:'Shots pierce one additional enemy.',action:()=>player.pierce=Math.min(4,(player.pierce||0)+1)},
@@ -6869,7 +6882,7 @@ function levelPerks(){
       title:'SIDE CANNONS',
       glyph:'⊣',
       color:core?.id==='nova'?'#fff0a6':'#72f6ff',
-      desc:core?.id==='nova'?`TWIN CANNON RANK ${(player.sideCannons||0)+1}/2 · Aether fires +1 extra beam per rank (2 → 3 → 4 beams).`:`RANK ${(player.sideCannons||0)+1}/2 · Adds two small, glowing companion stars per rank, matching your core color; rank 2 gives four stars.`,
+      desc:core.id==='nova'?'Add 1 piercing beam per rank, up to 4 beams.':core.id==='remielle'?'Add 2 light lances per rank.':'Add 2 side cannons per rank. They fire with your basic attack.',
       action:()=>player.sideCannons=Math.min(2,(player.sideCannons||0)+1)
     },
     {
@@ -6884,15 +6897,15 @@ function levelPerks(){
     } ,
     {title:'RICOCHET CIRCUIT',glyph:'↗',color:'#72f6ff',desc:'Attacks bounce to nearby enemies for 65% damage. Each rank adds a bounce (max 3).',action:()=>player.ricochet=Math.min(3,(player.ricochet||0)+1)},
     {title:'CHAIN LIGHTNING',glyph:'ϟ',color:'#ffe875',desc:'Hits chain to nearby enemies for 55% damage. Each rank adds a target (max 3).',action:()=>player.chainLightning=Math.min(3,(player.chainLightning||0)+1)},
-    {title:'CRITICAL PAYLOAD',glyph:'✹',color:'#ffe38a',desc:'Crit Damage multiplier +25%.',action:()=>player.critDamage=perkStat(player.critDamage,.25,3.5)},
-    {title:'SALVAGE PROTOCOL',glyph:'⬡',color:'#ffe38a',desc:'Gain +1 Void Shard per enemy kill.',action:()=>player.shardBonus=(player.shardBonus||0)+1},
+    {title:'CRITICAL PAYLOAD',glyph:'✹',color:'#ffe38a',desc:'Critical damage +25%.',action:()=>player.critDamage=perkStat(player.critDamage,.25,3.5)},
+    {title:'SALVAGE PROTOCOL',glyph:'⬡',color:'#ffe38a',desc:'Gain 1 extra Void Shard per kill.',action:()=>player.shardBonus=(player.shardBonus||0)+1},
     {title:'CAPACITOR KILLCHAIN',glyph:'ϟ',color:'#c29aff',desc:survival?'Kills give 2 extra energy. The kill energy reserve refills 1 point faster per second.':'Kills give 2 extra energy.',action:()=>player.energyOnKill=(player.energyOnKill||0)+2},
-    {title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',desc:'Collect XP shards from 45 pixels farther away.',action:()=>player.magnet=(player.magnet||55)+45},
+    {title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',desc:'XP pickup range +45 px.',action:()=>player.magnet=(player.magnet||55)+45},
     {
       title:'PULSE REACTOR',
       glyph:'✺',
       color:'#72f6ff',
-      desc:'Every 2.25s, release a damaging pulse (90px radius, 38% attack damage). Higher ranks increase range and damage.',
+      desc:'Every 2.25s, hit enemies within 90 px for 38% ATK. Each rank increases range and damage.',
       action:()=>{
         player.pulseAura=Math.min(170,(player.pulseAura||0)+24);
         player.pulseTimer=Math.min(player.pulseTimer||2.25,1)
@@ -6902,7 +6915,7 @@ function levelPerks(){
       title:'LIGHT FIELD',
       glyph:'☼',
       color:'#fff0a8',
-      desc:'Create a light field that damages nearby enemies every 0.3s. Higher ranks increase its size and damage (max 3).',
+      desc:'Damage nearby enemies every 0.3s. Each rank increases range and damage.',
       action:()=>{
         player.lightField=Math.min(3,(player.lightField||0)+1);
         player.lightFieldTimer=0;
@@ -6913,7 +6926,7 @@ function levelPerks(){
       title:'TEMPORAL COMPRESSION',
       glyph:'◷',
       color:'#9deaff',
-      desc:`Ability cooldowns -10% per rank (rank ${player.cooldownReduction||0} → ${Math.min(3,(player.cooldownReduction||0)+1)}), affecting E skill, dash, and Missile Salvo.`,
+      desc:'Reduce core skill, dash and Missile Salvo cooldowns by 10% per rank.',
       action:()=>{
         player.cooldownReduction=Math.min(3,(player.cooldownReduction||0)+1);
         build.push('Temporal Compression '+player.cooldownReduction)
@@ -6923,7 +6936,7 @@ function levelPerks(){
       title:'CORE SKILL MASTERY',
       glyph:core?.id==='ember'?'♨':core?.id==='frost'?'❄':'➤',
       color:core?.color||'#72f6ff',
-      desc:`Upgrade ${core?.id==='ember'?'Ring of Fire':core?.id==='frost'?'Crystal Ascendancy':core?.id==='remielle'?'Daybreak Waltz · Prism Flight':core?.id==='flash'?'Static Shock · Thunderfield':core?.id==='nature'?'Symbiotic Deployment · Verdant Overdrive · 2 charges':core?.id==='vengeance'?'Crimson Surge':core?.id==='nova'?'Event Horizon':'Core Skill'} (rank ${player.skillLevel||0} → ${Math.min(3,(player.skillLevel||0)+1)}): major boost to damage, duration or protection, plus shorter cooldown.`,
+      desc:coreTactics[core.id].eRank,
       action:()=>{
         player.skillLevel=Math.min(3,(player.skillLevel||0)+1);
         player.skillCooldown=Math.min(player.skillCooldown||0,1);
@@ -7042,7 +7055,7 @@ function levelPerks(){
       title:'FLASH: CAPACITOR CASCADE',
       glyph:'ϟ',
       color:'#ffe875',
-      desc:'A critical primary hit makes its chain deal 15% more damage and jump one extra time per rank.',
+      desc:'When the first bolt lands a critical hit, each rank adds 15% chain damage and 1 jump.',
       action:()=>{
         player.flashCritChainBonus=Math.min(.30,(player.flashCritChainBonus||0)+.15);
         player.flashCritChainTargets=Math.min(2,(player.flashCritChainTargets||0)+1);
@@ -7077,7 +7090,7 @@ function levelPerks(){
       glyph:'♨',
       color:'#ff9c65',
       rarity:'rare',
-      desc:`RARE · Burn potency +15% per rank (rank ${player.pyreCascade||0} → ${Math.min(3,(player.pyreCascade||0)+1)}).`,
+      desc:`RARE · Burn damage +15% per rank.`,
       action:()=>{
         player.pyreCascade=Math.min(3,(player.pyreCascade||0)+1);
         player.burnMult=(player.burnMult||1)*1.15;
@@ -7088,7 +7101,7 @@ function levelPerks(){
       title:'PRISM: CUBIC OVERLOAD',
       glyph:'⬢',
       color:'#ff71cd',
-      desc:`Cube damage +10% and cube size +6% per rank (rank ${player.elementalCubeOverload||0} → ${Math.min(3,(player.elementalCubeOverload||0)+1)}).`,
+      desc:`Cube damage +10% and cube size +6% per rank.`,
       action:()=>{
         player.elementalCubeOverload=Math.min(3,(player.elementalCubeOverload||0)+1);
         player.elementalDamageMult=(player.elementalDamageMult||1)*1.10;
@@ -7100,7 +7113,7 @@ function levelPerks(){
       title:'PRISM: CHAIN REACTION',
       glyph:'ϟ',
       color:'#ffe66d',
-      desc:`Lightning chains hit +1 additional enemy and deal +15% chain damage per rank (rank ${player.elementalChainReaction||0} → ${Math.min(2,(player.elementalChainReaction||0)+1)}).`,
+      desc:`Each rank adds 1 lightning jump and 15% chain damage.`,
       action:()=>{
         player.elementalChainReaction=Math.min(2,(player.elementalChainReaction||0)+1);
         player.elementalChainBonus=player.elementalChainReaction;
@@ -7112,7 +7125,7 @@ function levelPerks(){
       title:'PRISM: FROST LATTICE',
       glyph:'❄',
       color:'#52dcff',
-      desc:`Frost hits add +1 chill stack and need one fewer stack to freeze per rank (rank ${player.elementalFrostLattice||0} → ${Math.min(2,(player.elementalFrostLattice||0)+1)}).`,
+      desc:`Each rank adds 1 Chill stack per Ice hit and lowers the freeze threshold by 1.`,
       action:()=>{
         player.elementalFrostLattice=Math.min(2,(player.elementalFrostLattice||0)+1);
         player.elementalFrostBonus=player.elementalFrostLattice;
@@ -7124,7 +7137,7 @@ function levelPerks(){
       glyph:'❧',
       color:'#70e58a',
       rarity:'rare',
-      desc:`RARE · During Elemental Convergence, every Nature cube launches a salvo of 3 homing seed missiles; Verdant Swarm adds +1 missile and +5% missile damage per rank (rank ${player.elementalVerdantSwarm||0} → ${Math.min(2,(player.elementalVerdantSwarm||0)+1)}). Missiles retain 40% crit chance.`,
+      desc:'RARE · During E, Nature cubes fire 3 homing seeds. Each rank adds 1 seed and 5% seed damage. Seeds have 40% critical chance.',
       action:()=>{
         player.elementalVerdantSwarm=Math.min(2,(player.elementalVerdantSwarm||0)+1);
         player.elementalMissileBonus=player.elementalVerdantSwarm;
@@ -7137,7 +7150,7 @@ function levelPerks(){
       glyph:'♨',
       color:'#ff4358',
       rarity:'rare',
-      desc:`RARE · Fire burn damage +20% per rank (rank ${player.elementalBurningConstellation||0} → ${Math.min(2,(player.elementalBurningConstellation||0)+1)}).`,
+      desc:`RARE · Burn damage +20% per rank.`,
       action:()=>{
         player.elementalBurningConstellation=Math.min(2,(player.elementalBurningConstellation||0)+1);
         player.elementalBurnPower=(player.elementalBurnPower||1)*1.20;
@@ -7146,13 +7159,13 @@ function levelPerks(){
     }
   };
   const vengeanceExclusivePerks=[
-    {title:'CRIMSON: SANGUINE RESERVOIR',glyph:'⬡',color:'#ff8fa3',desc:'Blood Shield gained from damage and Sanguine Rampage is increased by 20%.',action:()=>{player.vengeanceSanguineReservoir=true;build.push('Crimson: Sanguine Reservoir');}},
+    {title:'CRIMSON: SANGUINE RESERVOIR',glyph:'⬡',color:'#ff8fa3',desc:'Gain 20% more Blood Shield from damage and Sanguine Rampage.',action:()=>{player.vengeanceSanguineReservoir=true;build.push('Crimson: Sanguine Reservoir');}},
     {
       title:'CRIMSON: BLOOD CONVERSION',
       glyph:'♥',
       color:'#ff304f',
       rarity:'rare',
-      desc:'RARE · All healing you receive becomes Blood Shield instead of restoring HP. Shield can exceed missing HP and absorbs incoming damage.',
+      desc:'RARE · All healing becomes Blood Shield. It can exceed your missing HP.',
       action:()=>{
         player.vengeanceBloodConversion=true;
         const current=player.hp;
@@ -7206,7 +7219,7 @@ function levelPerks(){
       title:'EMBER: INFERNAL CONFLUX',
       glyph:'♨',
       color:'#ff9c65',
-      desc:`RARE · Ring of Fire deals +22% damage and burn DPS +4 per rank; radius +8 (rank ${player.emberSkillRelic||0} → ${Math.min(3,(player.emberSkillRelic||0)+1)}).`,
+      desc:'RARE · Each rank adds 22% ring damage, 4 Burn damage per second and 8 px of radius.',
       action:()=>{
         player.emberSkillRelic=Math.min(3,(player.emberSkillRelic||0)+1);
         build.push('Ember: Infernal Conflux '+player.emberSkillRelic)
@@ -7216,7 +7229,7 @@ function levelPerks(){
       title:'FROST: ABSOLUTE AEGIS',
       glyph:'❄',
       color:'#8cecff',
-      desc:`RARE · Crystal Ascendancy lasts 0.7s longer and its frost field reaches 8 px farther per rank (rank ${player.frostSkillRelic||0} → ${Math.min(3,(player.frostSkillRelic||0)+1)}).`,
+      desc:`RARE · Crystal Ascendancy lasts 0.7s longer and its frost field reaches 8 px farther per rank.`,
       action:()=>{
         player.frostSkillRelic=Math.min(3,(player.frostSkillRelic||0)+1);
         build.push('Frost: Absolute Aegis '+player.frostSkillRelic)
@@ -7227,7 +7240,7 @@ function levelPerks(){
       glyph:'◉',
       color:'#fff7cf',
       rarity:'rare',
-      desc:`RARE · Black Sun lasts +0.4s per rank and gains +8% periodic damage per rank (rank ${player.novaSkillRelic||0} → ${Math.min(3,(player.novaSkillRelic||0)+1)}).`,
+      desc:`RARE · Black Sun lasts 0.4s longer and deals 8% more periodic damage per rank.`,
       action:()=>{
         player.novaSkillRelic=Math.min(3,(player.novaSkillRelic||0)+1);
         player.aetherBlackSunDurationBonus=(player.aetherBlackSunDurationBonus||0)+.4;
@@ -7239,7 +7252,7 @@ function levelPerks(){
       title:'AURALIS: DAYBREAK CHORUS',
       glyph:'✧',
       color:'#ff9ed8',
-      desc:`RARE · Prism Flight strikes deal +22% damage and Daybreak Waltz lasts +0.7s per rank (rank ${player.remielleSkillRelic||0} → ${Math.min(3,(player.remielleSkillRelic||0)+1)}).`,
+      desc:`RARE · Each rank adds 22% Prism Flight damage and 0.7s of flight.`,
       action:()=>{
         player.remielleSkillRelic=Math.min(3,(player.remielleSkillRelic||0)+1);
         build.push('Auralis: Daybreak Chorus '+player.remielleSkillRelic)
@@ -7268,7 +7281,7 @@ function levelPerks(){
       glyph:'✧',
       rarity:'rare',
       color:'#ff9ed8',
-      desc:`Prism Flight strikes 12% faster per rank (rank ${player.phaseFlowCadence||0} → ${(player.phaseFlowCadence||0)+1}).`,
+      desc:`Prism Flight strikes 12% faster per rank.`,
       action:()=>{
         player.phaseFlowCadence=Math.min(3,(player.phaseFlowCadence||0)+1);
         build.push('Prism Flight: Swift Current '+player.phaseFlowCadence)
@@ -7278,7 +7291,7 @@ function levelPerks(){
       glyph:'✧',
       rarity:'rare',
       color:'#ffe3f4',
-      desc:`Daybreak Waltz lasts 0.8 seconds longer per rank (rank ${player.phaseFlowDuration||0} → ${(player.phaseFlowDuration||0)+1}).`,
+      desc:`Daybreak Waltz lasts 0.8s longer per rank.`,
       action:()=>{
         player.phaseFlowDuration=Math.min(3,(player.phaseFlowDuration||0)+1);
         build.push('Prism Flight: Lasting Radiance '+player.phaseFlowDuration)
@@ -7288,7 +7301,7 @@ function levelPerks(){
       glyph:'✧',
       rarity:'rare',
       color:'#ffd8f0',
-      desc:`Prism Flight strikes and automatic third-attack procs deal 18% more damage per rank (rank ${player.phaseFlowPower||0} → ${(player.phaseFlowPower||0)+1}).`,
+      desc:`Prism Flight strikes and every third basic attack deal 18% more damage per rank.`,
       action:()=>{
         player.phaseFlowPower=Math.min(3,(player.phaseFlowPower||0)+1);
         build.push('Prism Flight: Prism Echo '+player.phaseFlowPower)
@@ -7298,7 +7311,7 @@ function levelPerks(){
       glyph:'✧',
       color:'#ffb7e7',
       rarity:'rare',
-      desc:`RARE · Each Prism Flight pulse launches one additional strike per rank (rank ${player.phaseFlowExtraStrikes||0} → ${Math.min(3,(player.phaseFlowExtraStrikes||0)+1)}), up to 4 strikes per pulse.`,
+      desc:`RARE · Each Prism Flight pulse launches one additional strike per rank, up to 4 strikes per pulse.`,
       action:()=>{
         player.phaseFlowExtraStrikes=Math.min(3,(player.phaseFlowExtraStrikes||0)+1);
         build.push('Prism Flight: Multiplicity '+player.phaseFlowExtraStrikes)
@@ -7325,7 +7338,7 @@ function showLevelUp(){
     }
     return
   }
-  showModal('LEVEL '+level,'CHOOSE AN UPGRADE',exclusiveBuildMarkup(),picks.map(o=>({
+  showModal('LEVEL '+level,'CHOOSE A PERK',exclusiveBuildMarkup(),picks.map(o=>({
     title:o.title,
     glyph:o.glyph,
     color:o.color,
@@ -7668,8 +7681,8 @@ function applyCoreDefaults(o,loadout=saveData){
 
 const coreUpgradeDefs=[
   {id:'atk',name:'ATTACK MATRIX',glyph:'⚔',desc:'+0.5 ATK per rank.',base:40,max:20},
-  {id:'crit',name:'CRITICAL LENS',glyph:'✹',desc:'+2 % critical chance per rank.',base:55,max:15},
-  {id:'rate',name:'ATK SPEED CONTROL',glyph:'ϟ',desc:'+4% ATK Speed per rank.',base:50,max:20},
+  {id:'crit',name:'CRITICAL LENS',glyph:'✹',desc:'+2% critical chance per rank.',base:55,max:15},
+  {id:'rate',name:'ATK SPEED CONTROL',glyph:'ϟ',desc:'+4% attack speed per rank.',base:50,max:20},
   {id:'hull',name:'MAX HP REINFORCEMENT',glyph:'⬡',desc:'+5 Max HP per rank.',base:35,max:20},
   {id:'armor',name:'DEF LATTICE',glyph:'▦',desc:'+2 DEF per rank.',base:45,max:15},
   {id:'speed',name:'PHASE DRIVE',glyph:'➤',desc:'+3% movement speed per rank.',base:45,max:15}
@@ -7704,7 +7717,7 @@ function isCoreUnlocked(id){
 
 function coreUnlockMessage(id){
   const req=coreUnlockRequirement(id);
-  return req?`LOCKED · COMPLETE ${req.label} TO UNLOCK`:'CORE LOCKED';
+  return req?`Clear Sector ${req.worldIndex+1} to unlock.`:'CORE LOCKED';
 }
 
 
@@ -7723,7 +7736,7 @@ function showCoreSelection(previewCoreId=null){
   <div class="gallery-header">
    <button type="button" id="coreHoloBack" class="gallery-back" aria-label="Back to ${survival?'Survival':'campaign map'}">←</button>
    <h2>CORE LOADOUT</h2>
-   <div class="gallery-sector">${!survival&&currentWorld>=0?'<span>CAMPAIGN &nbsp; / &nbsp; '+String(currentWorld+1).padStart(2,'0')+'</span>':''}<b>${location}</b></div>
+   <div class="gallery-sector">${!survival&&currentWorld>=0?'<span>SECTOR '+String(currentWorld+1).padStart(2,'0')+'</span>':''}<b>${location}</b></div>
   </div>
   <div class="gallery-body">
    ${galleryHero('coreHolo')}
@@ -7731,7 +7744,7 @@ function showCoreSelection(previewCoreId=null){
     <section class="gallery-stats">
      <h4>BASE STATS</h4>
      <dl>
-      <div><dt>ATTACK</dt><dd id="coreHoloAttack"></dd></div>
+      <div><dt>ATK</dt><dd id="coreHoloAttack"></dd></div>
       <div><dt>MAX HP</dt><dd id="coreHoloSpeed"></dd></div>
       <div><dt>DEF</dt><dd id="coreHoloHull"></dd></div>
       <div><dt>ELEMENT</dt><dd id="coreHoloElement"></dd></div>
@@ -7793,7 +7806,7 @@ function showCoreSelection(previewCoreId=null){
     const iconStrip=(items,ability=false)=>items.map(([glyph,title,tip,label],i)=>'<button type="button" class="core-holo-mini-icon" data-tier="'+(ability?0:i+1)+'" data-tip-title="'+safeAttr(title)+'" data-tip-desc="'+safeAttr(tip)+'" aria-label="'+safeAttr(title+': '+tip)+'">'+(ability?abilityIcon(c.id,i,glyph):evolutionIcon(c.id,i,glyph))+'<small>'+safeAttr(label||title.split(' · ')[0])+'</small></button>').join('');
     const iconInfo=coreIconInfo[c.id]||coreIconInfo.ember;
     $('coreHoloAbilities').innerHTML='<h4>ABILITIES</h4>'+iconStrip(iconInfo.a,true);
-    $('coreHoloEvolutions').innerHTML='<h4>EVOLUTION</h4>'+iconStrip(iconInfo.e);
+    $('coreHoloEvolutions').innerHTML='<h4>EVOLUTIONS</h4>'+iconStrip(iconInfo.e);
     $('coreHoloKicker').textContent='CORE '+String(selected+1).padStart(2,'0')+' / '+String(cores.length).padStart(2,'0')+(unlocked?'':' · LOCKED');
     $('coreHoloName').textContent=c.name.toUpperCase();
     $('coreHoloAttack').textContent=vals[0];
@@ -7816,13 +7829,13 @@ function showCoreSelection(previewCoreId=null){
     $('manageCoreWeapon').onclick=()=>showVoidWeaponInventory(c.id);
     const companion=getCompanion(saveData.equippedCompanionId),available=!!saveData.companionSystemUnlocked;
     $('coreCompanionSlot').innerHTML=gear('manageCoreCompanion',companion?itemIcon(companion):icon(available?'star':'lock','◇'),
-    companion?'COMPANION EQUIPPED':'COMPANION SYSTEM',companion?.name||(available?'NO COMPANION':'COMPANION LOCKED'),
-    companion?'✦ COMBAT SUPPORT ACTIVE':available?'Equip 1 companion for support.':'Clear World 1, Room 10 to unlock.',
+    companion?'COMPANION EQUIPPED':'COMPANION SLOT',companion?.name||(available?'NO COMPANION':'COMPANION LOCKED'),
+    companion?'Joins you in combat.':available?'Choose a companion.':'Clear Sector 1, Room 10 to unlock.',
     companion?'MANAGE →':available?'ROSTER →':'LOCKED',companion?.color||'#a7dfff',!available);
     if(available)$('manageCoreCompanion').onclick=()=>showCompanionInventory(c.id);
     const deploy=$('coreHoloDeploy');
     deploy.disabled=!unlocked;
-    deploy.innerHTML=unlocked?'SELECT CORE <span>→</span>':'CORE LOCKED <span>⌁</span>';
+    deploy.innerHTML=unlocked?'DEPLOY <span>→</span>':'CORE LOCKED <span>⌁</span>';
     $('coreHoloPrev').disabled=selected===0;
     $('coreHoloNext').disabled=selected===cores.length-1;
     const nodes=modal.querySelectorAll('[data-holo-core]');
@@ -7842,7 +7855,7 @@ function showCoreSelection(previewCoreId=null){
     playCoreSound(c.id,'deploy');
     applyCoreDefaults(c);
     saveRunCheckpoint();
-    notify(c.name+' selected · '+player.shots+' projectile'+(player.shots===1?'':'s'));
+    notify(c.name+' DEPLOYED');
     const enterRun=()=>{hideModal();state='playing';last=performance.now();updateUI()};
     const intro=!survival&&currentWorld>=0?worldIntroScenes[currentWorld]:null;
     if(intro)narrative.play(intro,{force:true,markSeen:true,onComplete:enterRun});else enterRun();
@@ -7863,20 +7876,16 @@ function showCoreDetails(id){
   $('overlay').classList.remove('hidden','closing');
   const modal=$('modal');
   modal.className='modal core-details-modal';
-  const name=cores.find(c=>c.id===id).name;
-  const statRows={
-    ember:[['ATK','×1.35'],['ATK SPEED','×0.96'],['MOVE SPD','×0.96'],['MAX HP','100'],['ELEMENT','FIRE']],
-    frost:[['ATK','×0.80'],['ATK SPEED','×1.00'],['MOVE SPD','×1.00'],['MAX HP','82'],['DEF','18'],['CRIT','28%'],['ELEMENT','FROST']],
-    nova:[['ATK','×0.90'],['ATK SPEED','×1.00'],['MOVE SPD','×1.28'],['MAX HP','78'],['WEAPON','TWIN BEAMS']],
-    remielle:[['ATK','×0.96'],['ATK SPEED','×1.12'],['MOVE SPD','×1.12'],['MAX HP','88'],['CRIT','15%'],['VOID BURST','3 (4 evolved)'],['ELEMENT','LUMINE']],
-    nature:[['ATK','×0.92'],['ATK SPEED','×1.00'],['MOVE SPD','×1.05'],['MAX HP','90'],['ELEMENT','NATURE']],
-    flash:[['ATK','×0.72'],['ATK SPEED','×1.38'],['MOVE SPD','×1.42'],['MAX HP','72'],['DEF','0'],['CRIT','38%'],['ELEMENT','LIGHTNING']] ,
-    'elemental':[['ATK','×1.04'],['ATK SPEED','×1.05'],['MOVE SPD','×1.08'],['MAX HP','86'],['CRIT','18%'],['ELEMENT','SPECTRUM']],
-    vengeance:[['ATK','×0.94'],['ATK SPEED','×0.87'],['MOVE SPD','×1.02'],['MAX HP','96'],['CRIT','14%'],['WEAPON','CRIMSON STAR'],['ELEMENT','BLOOD']]
-  }[id]||[];
+  const c=cores.find(c=>c.id===id),name=c.name;
+  const statRows=[
+    ['ATK',(BASE_ATK*c.dmg).toFixed(1)],['ATK SPEED',c.fireRate.toFixed(2)+'/s'],
+    ['MOVE SPEED','×'+c.speed.toFixed(2)],['MAX HP',c.maxHp],
+    ['DEF',(c.armor??0)+(id==='vengeance'?30:0)],['CRIT CHANCE',Math.round((c.critChance??.12)*100)+'%'],
+    ['ELEMENT',data.element]
+  ];
   const statMarkup=statRows.map(([k,v])=>`<div class="core-stat"><span>${k}</span><b>${v}</b></div>`).join('');
-  const abilities=[{key:'⚔',name:'NORMAL ATTACK',desc:data.normal},{key:'✦',name:'PASSIVE',desc:data.passive},{key:'E',name:'CORE SKILL',desc:data.skill},{key:'Q',name:'ULTIMATE',desc:data.ultimate}];
-  const abilityMarkup=abilities.map((a,i)=>`<div class="core-ability-icon" tabindex="0" data-tip-title="${a.name.replace(/"/g,'&quot;')}" data-tip-desc="${a.desc.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" aria-label="${a.name}: ${a.desc.replace(/"/g,'&quot;')}"><span>${abilityIcon(id,i,a.key)}</span><small>${a.name}</small></div>`).join('');
+  const abilities=coreIconInfo[id].a.map(([key,name,desc,label])=>({key,name,desc,label:label||name.split(' · ')[0]}));
+  const abilityMarkup=abilities.map((a,i)=>`<div class="core-ability-icon" tabindex="0" data-tip-title="${a.name.replace(/"/g,'&quot;')}" data-tip-desc="${a.desc.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" aria-label="${a.name}: ${a.desc.replace(/"/g,'&quot;')}"><span>${abilityIcon(id,i,a.key)}</span><small>${a.label}</small></div>`).join('');
   const evoGrowth=coreTactics[id].growth;
   const evoNames=coreIconInfo[id].e;
   const evoMarkup=evoNames.map((e,i)=>{
@@ -7900,8 +7909,8 @@ function showCoreDetails(id){
     nature:'<i class="motif-leaf"></i><i class="motif-leaf m2"></i><i class="motif-leaf m3"></i>',
     vengeance:'<i class="motif-crimson"></i><i class="motif-crimson m2"></i><i class="motif-crimson m3"></i>'
   }[id];
-  renderDeck(menuHeading(data.element+' CORE',name,null,'coreDetailsBack','core selection'),
-  `<div class="core-detail-scroll core-visual-layout"><section class="core-detail-block core-stats-block"><h3>CORE STATS</h3><div class="core-stat-grid">${statMarkup}</div></section><section class="core-detail-block core-visual-block"><h3>CORE PREVIEW</h3><div class="core-visual-stage orb-render-stage ${id}" aria-label="${name} orb render"><div class="orb-render ${id}"><i class="orb-aura"></i><i class="orb-wing wing-left"></i><i class="orb-wing wing-right"></i><i class="orb-core"></i><i class="orb-orbit orbit-one"></i><i class="orb-orbit orbit-two"></i><i class="orb-spark spark-one"></i><i class="orb-spark spark-two"></i></div></div></section><section class="core-detail-block core-abilities-block"><h3>ABILITIES</h3><div class="core-ability-grid">${abilityMarkup}</div></section><section class="core-detail-block core-evolutions-block"><h3>EVOLUTIONS</h3><div class="core-evo-grid">${evoMarkup}</div></section><section class="core-detail-block core-exclusive-block"><h3>EXCLUSIVE CORE PERKS</h3><div class="core-exclusive-icons">${exclusiveItems.map((u,i)=>`<span tabindex="0" role="button" data-tip-title="${u.name.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" data-tip-desc="${u.desc.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" aria-label="${u.name}: ${u.desc.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">${perkIcon(u.glyph,u.name,id)}<small>${u.name}</small></span>`).join('')}</div></section></div>`);
+  renderDeck(menuHeading(data.element+' · BASE STATS',name,null,'coreDetailsBack','core selection'),
+  `<div class="core-detail-scroll core-visual-layout"><section class="core-detail-block core-stats-block"><h3>CORE STATS</h3><div class="core-stat-grid">${statMarkup}</div></section><section class="core-detail-block core-visual-block"><h3>CORE PREVIEW</h3><div class="core-visual-stage orb-render-stage ${id}" aria-label="${name} orb render"><div class="orb-render ${id}"><i class="orb-aura"></i><i class="orb-wing wing-left"></i><i class="orb-wing wing-right"></i><i class="orb-core"></i><i class="orb-orbit orbit-one"></i><i class="orb-orbit orbit-two"></i><i class="orb-spark spark-one"></i><i class="orb-spark spark-two"></i></div></div></section><section class="core-detail-block core-abilities-block"><h3>ABILITIES</h3><div class="core-ability-grid">${abilityMarkup}</div></section><section class="core-detail-block core-evolutions-block"><h3>EVOLUTIONS</h3><div class="core-evo-grid">${evoMarkup}</div></section><section class="core-detail-block core-exclusive-block"><h3>EXCLUSIVE PERKS</h3><div class="core-exclusive-icons">${exclusiveItems.map((u,i)=>`<span tabindex="0" role="button" data-tip-title="${u.name.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" data-tip-desc="${u.desc.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" aria-label="${u.name}: ${u.desc.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">${perkIcon(u.glyph,u.name,id)}<small>${u.name}</small></span>`).join('')}</div></section></div>`);
   const portrait=coreMedia.art?.get(id)?.portrait;
   if(portrait)modal.querySelector('.orb-render-stage').replaceChildren(portrait);
   $('coreDetailsBack').onclick=()=>showCoreSelection(id);
@@ -7943,7 +7952,7 @@ function exclusiveBuildMarkup(){
   }).join('');
   const goal=next?'NEXT · '+next.key+' AT '+(count<next.at?next.at:next.enhance):'ALL ENHANCED';
   return `<span class="exclusive-build" style="--dash-ink:${form.color}">
-    <span class="exclusive-progress"><b>${count}/11 DISTINCT EXCLUSIVES</b>
+    <span class="exclusive-progress"><b>${count}/11 EXCLUSIVE PERKS</b>
     <span aria-hidden="true">${Array.from({length:11},(_,i)=>'<i class="'+(i<count?'lit':'')+'"></i>').join('')}</span>
     <b>${goal}</b></span>${stages}</span>`;
 }
@@ -7955,7 +7964,7 @@ function runReport(){
   if(!total)return '<section class="run-report"><strong>DAMAGE · 0</strong></section>';
   const rows=labels.map(k=>{
     const value=totals[k]||0;
-    return '<span>'+k+'<b>'+metricFormat.format(Math.round(value))+'</b><i style="width:'+100*value/total+'%"></i></span>';
+    return '<span>'+(k==='Basic'?'Basic Attack':k==='Weapon'?'Void Weapon':k)+'<b>'+metricFormat.format(Math.round(value))+'</b><i style="width:'+100*value/total+'%"></i></span>';
   }).join('');
   return '<section class="run-report"><strong>DAMAGE · '+metricFormat.format(Math.round(total))+'</strong><div>'+rows+'</div></section>';
 }
@@ -7964,7 +7973,7 @@ function pathSummary(){
   const spec=ascensions[core.id];
   const path=spec.paths.find(([name])=>name===player.path);
   const weapon=getVoidWeaponBonuses(saveData,core.id);
-  const lines=[path?path[0]:'Path at LV 10',equippedExclusives().size+'/11 exclusives'];
+  const lines=[path?path[0]:'Path at LV 10',equippedExclusives().size+'/11 exclusive perks'];
   if(weapon.signaturePassive)lines.push(weapon.weapon.name+' R'+weapon.refinementLevel);
   if(player.ascension>=20)lines.push(spec.final[0]);
   return lines.join(' · ');
@@ -7974,14 +7983,14 @@ function showModal(eyebrow,title,desc,choices){
   dismissTooltips();
   $('overlay').classList.remove('hidden','closing');
   const m=$('modal');
-  const upgrade=/CHOOSE AN UPGRADE|EVOLUTION/i.test(title+' '+eyebrow);
+  const upgrade=/CHOOSE A PERK|EVOLUTION/i.test(title+' '+eyebrow);
   const numbered=upgrade&&choices.length>1;
   const nextCount=numbered&&core?equippedExclusives().size+1:0;
   const unlock=nextCount&&dashForms[core.id]?.tiers.find(t=>t.at===nextCount||t.enhance===nextCount);
   const reward=unlock?(unlock.at===nextCount?'UNLOCK ':'ENHANCE ')+unlock.key:'EXCLUSIVE';
   m.className='modal choice-modal'+(upgrade?' upgrade-modal':'');
   renderDeck(menuHeading(eyebrow,title,upgrade?'star':null),
-  (['SIGNAL LOST','ESCORT DESTROYED','WORLD CLEARED','CAMPAIGN COMPLETE'].includes(eyebrow)?runReport():'')+
+  (['SIGNAL LOST','ESCORT DESTROYED','SECTOR CLEARED','CAMPAIGN COMPLETE'].includes(eyebrow)?runReport():'')+
   (desc?`<p class="choice-summary">${desc}</p>`:'')+
   '<div class="choices">'+choices.map((item,i)=>{
     const rare=PERK_RARITY[String(item.title||'').trim().toUpperCase()]==='rare';
@@ -8098,7 +8107,7 @@ function showMainMenu(){
    </div>
    <nav class="launch-actions" aria-label="Main menu">
     ${checkpoint?`<button class="launch-primary" id="resumeCampaign">${menuIcon('play')}<span>RESUME RUN<small>SECTOR ${Number(checkpoint.world)+1} · ROOM ${Number(checkpoint.room)}</small></span>${menuIcon('arrow')}</button>`:''}
-    <button class="${checkpoint?'launch-new':'launch-primary'}" id="startCampaign">${menuIcon('play')}${checkpoint?'NEW CAMPAIGN':'START CAMPAIGN'}${menuIcon('arrow')}</button>
+    <button class="${checkpoint?'launch-new':'launch-primary'}" id="startCampaign">${menuIcon('play')}${checkpoint?'CAMPAIGN MAP':'START CAMPAIGN'}${menuIcon('arrow')}</button>
     <button id="startSurvival" class="launch-endless">${icon('skull','☠')}<span>SURVIVAL</span><small>${survivalData.checkpoint?'RESUME · '+clockText(survivalData.checkpoint.time):'ENDLESS'}</small>${menuIcon('arrow')}</button>
     <button id="startTraining" title="${saveData.trainingComplete?'Replay training':'Practice with Ember'}">${icon("target","⌖")}TRAINING</button>
     <button id="openCoreUpgrade">${menuIcon('shop')}VOID SHOP</button>
@@ -8180,14 +8189,14 @@ function deliveryPanel(){
       <button type="button" class="supply-arrow" id="supplyNext" aria-label="Next reward preview">›</button>
     </section>
     <section class="supply-panel">
-      <div class="supply-eyebrow">STANDARD POOL</div>
+      <div class="supply-eyebrow">VOID WEAPONS &amp; COMPANIONS</div>
       <h3>Mystery Delivery</h3>
       <div class="supply-guarantee">
         <div><span>${guaranteed} within <strong>${remaining}</strong> ${remaining===1?'pull':'pulls'}</span>
           <span>${pity} / ${pityLimit}</span></div>
-        <progress aria-label="Legendary guarantee" value="${pity}" max="${pityLimit}"></progress>
+        <progress aria-label="Pulls toward the next guaranteed reward" value="${pity}" max="${pityLimit}"></progress>
       </div>
-      <div class="supply-rates"><div class="supply-caption">NEXT PULL ODDS</div><dl>${rates}</dl></div>
+      <div class="supply-rates"><div class="supply-caption">ODDS FOR NEXT PULL</div><dl>${rates}</dl></div>
       <div class="supply-actions">${pullButton(1)}${pullButton(10)}</div>
     </section>
   </div>`;
@@ -8239,7 +8248,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
         <nav aria-label="Void Shop">${button('boxes','Mystery Deliveries')}${button('upgrades','Permanent Upgrades')}</nav>
         ${shopBalance()}
       </div>
-      <div class="supply-content">${tab==='boxes'?deliveryPanel():'<section class="supply-upgrades">'+shopUpgradeCards()+'</section>'}</div>
+      <div class="supply-content">${tab==='boxes'?deliveryPanel():'<section class="supply-upgrades" aria-label="Permanent upgrades for all cores on future runs">'+shopUpgradeCards()+'</section>'}</div>
     </div>`;
     $('coreUpgradeBack').onclick=back;
     for(const element of modal.querySelectorAll('[data-shop-tab]')){
@@ -8294,7 +8303,7 @@ function deliveryCard(reward,index){
     <div class="supply-item">${item?itemIcon(item):icon('fragments','✦')}</div>
     <div class="supply-stars">${item?'★'.repeat(stars):'◆'}</div>
     <strong>${name}</strong><span>${detail}</span>
-    ${reward.convertedFragments?'<em>Converted to '+reward.convertedFragments+' fragments</em>':''}
+    ${reward.convertedFragments?'<em>Converted to '+reward.convertedFragments+' Nexus Fragments</em>':''}
   </article>`;
 }
 
@@ -8424,7 +8433,7 @@ function showCredits(){
       const popup=document.createElement('div');
       popup.className='credits-easter-egg-backdrop';
       popup.style.cssText='position:fixed!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:16px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:auto!important;z-index:2147483647!important;transform:none!important';
-      popup.innerHTML=`<section class="credits-easter-egg" role="dialog" aria-modal="true" aria-labelledby="vcorpRoastTitle"><div class="credits-easter-egg-tag">UNAUTHORIZED TRANSMISSION · V CORP</div><h3 id="vcorpRoastTitle">A MESSAGE FOR THE “V” COMPANY</h3><p>Dear V: GET YOUR SHIT TOGETHER. You cannot keep cutting staff and shrinking teams, then act baffled when those left behind inherit three people's workloads. A smaller headcount is not a strategy if the work stays the same.</p><p>Stop slashing budgets and calling it “efficiency.” Stop dumping abandoned tasks, spreadsheets, emergencies, and pointless processes on managers. If they spend more time feeding corporate machinery than supporting their teams, the machinery is the problem. Fix it.</p><p>Retire the busywork, performative meetings, and shiny initiatives that solve nothing. Staff are not an infinite resource. Burnout is not an operating model, and “do more with less” is no miracle spell. It is how you lose good people and exhaust everyone who remains.</p><p>Stop prescribing three deep breaths as if inhaling could fix the workplace. “Stop and breathe” does not make impossible workloads reasonable, reverse budget cuts, or remove the causes of stress. Breathing may help in the moment; presenting it as the solution to an organizational problem does not.</p><p>And those “Mindful Green” trips: sending exhausted employees trekking is not automatically wellbeing. For people already drained, hiking until their legs give out is another obligation with nicer scenery. It can look like a cheaper substitute for a genuinely restful hotel retreat, with comfortable accommodation and time to recover. Nature is not the problem; confusing exertion with restoration is.</p><p>Real wellbeing means sustainable workloads, adequate staffing and budgets, supportive managers, and time to recover. Offer breathing exercises if you must, but do not use them to teach employees to tolerate conditions leadership should fix. People do not need cheerful reminders to regulate themselves while more work piles up. They need the workplace to stop making them this stressed.</p><p>Set priorities. Fund what matters. Cut bureaucracy before cutting the people doing the work. Give teams realistic workloads, let managers manage, and own the consequences of your decisions. A green dashboard does not mean a healthy company if everyone behind it is on fire.</p><p>Get your shit together, V. Stop confusing cost-cutting with leadership, exhaustion with commitment, and survival mode with strategy. Your employees should not have to hold the operation together with duct tape while executives congratulate themselves on the budget.</p><p class="credits-easter-egg-signoff">TRANSMISSION ENDS · NO EXECUTIVE SUMMARY PROVIDED</p><button type="button" class="btn" data-dismiss-vcorp>ACKNOWLEDGE THE ROAST</button></section>`;
+      popup.innerHTML=`<section class="credits-easter-egg" role="dialog" aria-modal="true" aria-labelledby="vcorpRoastTitle"><div class="credits-easter-egg-tag">UNAUTHORIZED TRANSMISSION · V CORP</div><h3 id="vcorpRoastTitle">TO V CORP MANAGEMENT</h3><p>You cut the night shift. The black hole kept its hours.</p><p>We asked for two engineers and a new coolant pump. You sent a wellness survey and a pizza.</p><p>The pump took the survey. It’s still leaking.</p><p class="credits-easter-egg-signoff">TRANSMISSION ENDS · NO EXECUTIVE SUMMARY PROVIDED</p><button type="button" class="btn" data-dismiss-vcorp>CLOSE CHANNEL</button></section>`;
       document.body.appendChild(popup);
       const close=()=>{popup.remove();document.removeEventListener('keydown',onKey);sfx('ui')};
       popup.querySelector('[data-dismiss-vcorp]').onclick=close;
@@ -8450,9 +8459,9 @@ function showStoryArchive(){
   $('overlay').classList.remove('hidden','closing');
   const modal=$('modal');
   modal.className='modal story-archive-modal';
-  const sceneCards=scenes.length?scenes.map(scene=>'<button type="button" class="story-archive-scene" data-replay-scene="'+esc(scene.id)+'" style="--story-accent:'+esc(scene.accent||'#72f6ff')+'"><small>'+esc(scene.chapter)+'</small><b>'+esc(scene.title)+'</b><span>REPLAY TRANSMISSION ↗</span></button>').join(''):'<p class="story-archive-empty">No briefings recovered yet. Start a campaign assignment to begin building the archive.</p>';
-  const memoCards=memos.length?memos.map(memo=>'<article class="story-memo"><div class="story-memo-code">'+esc(memo.code)+' · INTERNAL</div><h3>'+esc(memo.title)+'</h3><p class="story-memo-summary">'+esc(memo.summary)+'</p><details><summary>OPEN DOCUMENT</summary><p>'+esc(memo.body)+'</p></details></article>').join(''):'<p class="story-archive-empty">Incident reports unlock after a sector is cleared. V Corp assures you the missing paperwork is a feature.</p>';
-  modal.innerHTML='<div class="eyebrow">RECOVERED RECORDS · ACCESS RESTRICTED</div><h2>V CORP STORY ARCHIVE</h2><section class="story-archive-section"><div class="story-archive-heading"><h3>SECTOR REPORTS</h3><span>PROGRESS</span></div><div class="story-archive-grid">'+worldsWithProgress.map(world=>'<article class="story-memo"><div class="story-memo-code">SECTOR '+(world.index+1)+'</div><h3>'+esc(world.name)+'</h3><p class="story-memo-summary">'+world.recovered+' / '+world.total+' records recovered</p><p class="story-memo-summary">'+(world.recovered===world.total?'Investigation complete.':'Reach Room 10 for classified evidence; clear the world to recover remaining reports.')+'</p></article>').join('')+'</div></section><section class="story-archive-section"><div class="story-archive-heading"><h3>TRANSMISSIONS</h3><span>'+scenes.length+' / '+allStoryScenes.length+' RECOVERED</span></div><div class="story-archive-grid">'+sceneCards+'</div></section><section class="story-archive-section"><div class="story-archive-heading"><h3>INTERNAL MEMOS</h3><span>'+memos.length+' / '+corporateMemos.length+' RECOVERED</span></div><div class="story-memo-list">'+memoCards+'</div></section>';
+  const sceneCards=scenes.length?scenes.map(scene=>'<button type="button" class="story-archive-scene" data-replay-scene="'+esc(scene.id)+'" style="--story-accent:'+esc(scene.accent||'#72f6ff')+'"><small>'+esc(scene.chapter)+'</small><b>'+esc(scene.title)+'</b><span>REPLAY TRANSMISSION ↗</span></button>').join(''):'<p class="story-archive-empty">Start a Campaign run to unlock your first briefing.</p>';
+  const memoCards=memos.length?memos.map(memo=>'<article class="story-memo"><div class="story-memo-code">'+esc(memo.code)+' · INTERNAL</div><h3>'+esc(memo.title)+'</h3><p class="story-memo-summary">'+esc(memo.summary)+'</p><details><summary>OPEN DOCUMENT</summary><p>'+esc(memo.body)+'</p></details></article>').join(''):'<p class="story-archive-empty">Reach Room 10 for your first report. Clear the sector for the rest.</p>';
+  modal.innerHTML='<div class="eyebrow">RECOVERED RECORDS · ACCESS RESTRICTED</div><h2>V CORP STORY ARCHIVE</h2><section class="story-archive-section"><div class="story-archive-heading"><h3>SECTOR REPORTS</h3><span>PROGRESS</span></div><div class="story-archive-grid">'+worldsWithProgress.map(world=>'<article class="story-memo"><div class="story-memo-code">SECTOR '+(world.index+1)+'</div><h3>'+esc(world.name)+'</h3><p class="story-memo-summary">'+world.recovered+' / '+world.total+' records recovered</p><p class="story-memo-summary">'+(world.recovered===world.total?'Investigation complete.':'Reach Room 10 for evidence. Clear the sector for the remaining reports.')+'</p></article>').join('')+'</div></section><section class="story-archive-section"><div class="story-archive-heading"><h3>TRANSMISSIONS</h3><span>'+scenes.length+' / '+allStoryScenes.length+' RECOVERED</span></div><div class="story-archive-grid">'+sceneCards+'</div></section><section class="story-archive-section"><div class="story-archive-heading"><h3>INTERNAL MEMOS</h3><span>'+memos.length+' / '+corporateMemos.length+' RECOVERED</span></div><div class="story-memo-list">'+memoCards+'</div></section>';
   modal.querySelectorAll('[data-replay-scene]').forEach(button=>button.onclick=()=>{
     const scene=allStoryScenes.find(item=>item.id===button.dataset.replayScene);
     if(scene)narrative.replay(withEvidence(scene,progress.recoveredFiles),showStoryArchive)
@@ -8479,7 +8488,7 @@ function showVoidWeaponCodex(){
       const hidden=!owned;
       return '<article class="void-weapon-codex-card '+(hidden?'is-undiscovered':'is-discovered')+'" style="--weapon-accent:'+(hidden?'#60718a':weapon.color)+'">'+
       '<div class="void-weapon-codex-card-head"><span class="void-weapon-codex-glyph">'+itemIcon(weapon,hidden)+'</span><div><small>'+(hidden?'VOID WEAPON':(weapon.rarity||'legendary').toUpperCase()+' · '+(weapon.category==='general'?'GENERAL':'SIGNATURE')+' · '+(weapon.rarity==='legendary'?'★★★★★':weapon.rarity==='unique'?'★★★★':'★★★'))+'</small><h3>'+(hidden?'UNDISCOVERED':weapon.name)+'</h3></div><span class="void-weapon-codex-rank">'+(hidden?'LOCKED':'R'+rank+'/'+MAX_VOID_WEAPON_REFINEMENT)+'</span></div>'+
-      (hidden?'<div class="void-weapon-codex-lock">Find in Mystery Deliveries</div>':
+      (hidden?'<div class="void-weapon-codex-lock">Find in Void Shop → Mystery Deliveries</div>':
       '<p class="void-weapon-codex-description">'+weapon.description+'</p>'+
       '<div class="void-weapon-codex-stats">'+weaponStatMarkup(owned)+'</div>'+
       '<div class="void-weapon-codex-passive"><small>'+weapon.passive.name+'</small><p>'+highlightVoidWeaponNumbers(owned.passive.description)+'</p></div>'+
@@ -8489,11 +8498,11 @@ function showVoidWeaponCodex(){
     }).join('');
     modal.className='modal void-weapon-codex-modal';
     modal.innerHTML=
-    '<div class="eyebrow">ARCHIVE / WEAPON REGISTRY</div><h2>VOID WEAPON CODEX</h2>'+
-    '<p>Refine weapons up to Rank V to improve their stats and passives.</p>'+
+    '<div class="eyebrow">CODEX</div><h2>VOID WEAPONS</h2>'+
+    '<p>Use spare copies to refine weapons up to rank 5. Each rank improves stats and passives.</p>'+
     '<div class="void-weapon-codex-summary"><div><b>'+ownedCount+' / '+voidWeapons.length+'</b><small>WEAPONS DISCOVERED</small></div><div><b>'+refinedCount+'</b><small>WEAPONS REFINED</small></div><div><b>'+Object.keys(saveData.voidWeaponRefinements||{}).filter(id=>(saveData.voidWeaponRefinements[id]||0)>=MAX_VOID_WEAPON_REFINEMENT).length+'</b><small>MAX RANK</small></div></div>'+
     '<div class="void-weapon-codex-filters"><button type="button" data-weapon-category="all" class="'+(category==='all'?'active':'')+'">ALL CATEGORIES</button><button type="button" data-weapon-category="general" class="'+(category==='general'?'active':'')+'">GENERAL · '+voidWeapons.filter(w=>w.category==='general').length+'</button><button type="button" data-weapon-category="signature" class="'+(category==='signature'?'active':'')+'">SIGNATURE · '+voidWeapons.filter(w=>w.category!=='general').length+'</button></div>'+
-    '<div class="void-weapon-codex-grid">'+(cards||'<div class="void-weapon-empty">NO ENTRIES IN THIS FILTER.</div>')+'</div>'+
+    '<div class="void-weapon-codex-grid">'+(cards||'<div class="void-weapon-empty">NO MATCHING WEAPONS</div>')+'</div>'+
     '';
 
 
@@ -8526,9 +8535,9 @@ function showCompanionCodex(){
       '</article>';
     }).join('');
     modal.className='modal companion-codex-modal';
-    modal.innerHTML='<div class="eyebrow">ARCHIVE / COMPANION REGISTRY</div><h2>COMPANION COLLECTION</h2><p>Recruit companions through Mystery Deliveries. Equip one from core selection.</p>'+
+    modal.innerHTML='<div class="eyebrow">CODEX</div><h2>COMPANIONS</h2><p>Recruit companions through Mystery Deliveries. Equip one in Core Loadout.</p>'+
     '<div class="companion-codex-summary"><div><b>'+Object.keys(ownedMap).length+' / '+companions.length+'</b><small>RECRUITED</small></div><div><b>'+(safe.equippedCompanionId?ownedMap[safe.equippedCompanionId]?.name||'NONE':'NONE')+'</b><small>EQUIPPED COMPANION</small></div><div><b>'+(safe.companionSystemUnlocked?'UNLOCKED':'LOCKED')+'</b><small>ACCESS STATUS</small></div></div>'+
-    (!safe.companionSystemUnlocked?'<div class="companion-codex-unlock">Clear World 1, Room 10 to equip a companion.</div>':'')+
+    (!safe.companionSystemUnlocked?'<div class="companion-codex-unlock">Clear Sector 1, Room 10 to equip a companion.</div>':'')+
     '<div class="companion-codex-grid">'+roster+'</div>';
     addUnifiedCodexTabs('companions');
   };
@@ -8539,45 +8548,37 @@ function showCompanionCodex(){
 
 function showPerkCodex(){
   state='codex';
-  // Most cards have a core prefix. Evolutions and the Lumine tutorial predate it.
-  const labels={
-    ember:['CINDERHEART','ASHFALL','PHOENIX FURNACE','INFERNO CROWN'],
-    frost:['PERMAFROST','GLACIAL BASTION','SHATTERGLASS','ABSOLUTE ZERO'],
-    flash:['ARC CONDUCTOR','STATIC CHARGE','CAPACITOR SURGE','THUNDERFIELD OVERDRIVE'],
-    remielle:['AURALIS CORE · LUMINE','PRISMATIC SNARE','PRISM FLIGHT','PRISMATIC','LUMINOUS WINGS']
-  };
+  // Earlier saves still use legacy evolution titles. Show only ranked perks
+  // here, with current evolutions drawn separately from the core guide.
   const subtitles={
     ember:'Ignitions, fireball combos and Ring of Fire pulses.',
     frost:'Chill stacks, ice arrows, shatters and emergency wards.',
     flash:'Chained bolts, critical strikes and Static Shock.',
-    nature:'Vine bindings, support pulses and drone repairs.',
+    nature:'Roots, healing and attack drones.',
     elemental:'Elemental marks, cube attacks and four-element combos.',
     vengeance:'Blood Shield, crimson blades and Bleed.',
     remielle:'Lumine stacks, Lumox echoes and Prism Flight.',
     nova:'Rend, Event Horizon and Black Sun.'
   };
-  const general={key:'general',title:'CORE SYSTEMS & UNIVERSAL PERKS',sub:'Shared upgrades appear on compatible cores.',accent:'#72f6ff',items:[]};
-  const groups=cores.map(c=>({key:c.id,title:c.name.replace(/ CORE$/,'')+' EXCLUSIVE',accent:c.color,sub:subtitles[c.id],items:[]}));
-  const seen=new Set(['RAPID PULSAR','ULTIMATE AMPLIFIER','CORE RESONANCE']);
+  const general={key:'general',title:'SHARED PERKS',sub:'Perks last for the current run.',accent:'#72f6ff',items:[]};
+  const groups=cores.map(c=>({key:c.id,title:c.name.replace(/ CORE$/,'')+' EXCLUSIVE PERKS',accent:c.color,sub:subtitles[c.id],items:[]}));
   for(const entry of PERKCODEXDATA){
-    const title=entry[0].normalize('NFKC').replace(/\s+/g,' ').trim().toUpperCase();
-    if(seen.has(title))continue;
-    if(title!=='AURALIS CORE · LUMINE'&&Object.values(labels).some(list=>list.includes(title)))continue;
-    seen.add(title);
+    const title=entry[0];
+    if(!PERK_MAX_RANK[title])continue;
     const owner=perkOwner(title);
-    const group=groups.find(g=>g.key===owner||labels[g.key]?.includes(title));
+    const group=groups.find(g=>g.key===owner);
     (group||general).items.push(entry);
   }
   const card=(p)=>{
     const rare=PERK_RARITY[String(p[0]||'').trim().toUpperCase()]==='rare';
-    return `<article class="codex-entry ${rare?'codex-featured':''}"><b>${perkIcon(p[1],p[0])} ${p[0]}${rare?'<span class="codex-rarity">RARE</span>':''}</b><small>${String(p[2]||'').replace(/^RARE ·\s*/,'')}</small></article>`;
+    return `<article class="codex-entry ${rare?'codex-featured':''}"><b>${perkIcon(p[1],p[0])} ${p[0]}${rare?'<span class="codex-rarity">RARE</span>':''}</b><small>${String(p[2]||'').replace(/^RARE ·\s*/i,'')}</small></article>`;
   };
   const jumps=cores.map(c=>`<button type="button" data-codex-jump="${c.id}">${c.name.replace(/ CORE$/,'')}</button>`).join('');
   const sections=[general,...groups].map(g=>{
     const items=g.items,form=dashForms[g.key];
     const milestones=coreIconInfo[g.key]?.e.map((entry,i)=>
       '<article class="codex-entry"><b>'+evolutionIcon(g.key,i,'✦')+' LV '+(i+1)*5+' · '+entry[1]+'</b><p>'+entry[2]+'</p></article>').join('')||'';
-    const dash=form?form.tiers.map(t=>`<div class="dash-codex"><strong>${t.name} · ${t.key}</strong> ${t.at} distinct · ${t.base} ${t.enhance} distinct · ${t.boost}</div>`).join(''):'';
+    const dash=form?form.tiers.map(t=>`<div class="dash-codex"><strong>${t.name} · ${t.key}</strong> ${t.at} ${t.at===1?'perk':'perks'} · ${t.base} ${t.enhance} different perks · ${t.boost}</div>`).join(''):'';
     return items.length?`<section id="codex-section-${g.key}" class="codex-section" style="--codex-accent:${g.accent}"><div class="codex-section-head"><h3>${g.title}</h3><p>${g.sub}</p><span>${items.length+(milestones?4:0)} ENTRIES</span></div>${dash}<div class="codex-list">${milestones}${items.map(card).join('')}</div></section>`:''
   }).join('');
   $('overlay').classList.remove('hidden','closing');
@@ -8664,7 +8665,7 @@ function mountWeaponDemos(modal){
   stopCodexVideo();
   const cards=grid.querySelectorAll('.is-discovered');
   if(!cards.length)return;
-  grid.insertAdjacentHTML('beforebegin','<p class="guide-caption">Training demos show Rank 0. Some drills boost attack speed or guarantee critical hits.</p>');
+  grid.insertAdjacentHTML('beforebegin','<p class="guide-caption">Rank 0 demos may use faster attacks or guaranteed critical hits.</p>');
   const byName=new Map(voidWeapons.map(w=>[w.name,w]));
   for(const card of cards){
     const weapon=byName.get(card.querySelector('h3').textContent);
@@ -8681,21 +8682,21 @@ function coreLesson(id,key){
     const weapon=getVoidWeapon(coreSignature(id).id,0);
     return {name:weapon.name,effect:weapon.passive.description,tip:tips.weapon,file:weapon.id};
   }
-  const titles={normal:tips.basic,passive:tips.passive,skill:skillNames[id],ultimate:ultimateNames[id],dash:form.name};
+  const titles={normal:tips.basic,passive:guide.passiveName||tips.passive,skill:guide.skillName,ultimate:guide.ultimateName,dash:form.name};
   const effect=key==='dash'?
-    `Dash in your current or last direction. At ${form.at} exclusive perk, ${form.base[0].toLowerCase()+form.base.slice(1)} At ${form.enhance} different perks, ${form.boost[0].toLowerCase()+form.boost.slice(1)}`:
-    guide[key].replace(/^.*? — /,'').replace(/^E · /,'');
+    `Dash in your current or last direction. With ${form.at} exclusive perk, ${form.base[0].toLowerCase()+form.base.slice(1)} With ${form.enhance} different exclusive perks, ${form.boost[0].toLowerCase()+form.boost.slice(1)}`:
+    guide[key];
   return {name:titles[key],effect,tip:key==='passive'?tips.trigger:tips[key],file:id+'-'+key};
 }
 
 function codexFilm(c,key){
   const column=codexClips.indexOf(key);
   const {name,effect,tip,file}=coreLesson(c.id,key);
-  const header=['Basic attack','Passive','Core skill · E','Ultimate · Q · 100 Energy','Dash · Space','Signature Void Weapon · R0'][column];
+  const header=['Basic Attack','Passive','Core Skill · E','Ultimate · Q · 100 energy','Dash · Space','Signature Void Weapon · R0'][column];
   return `<div class="guide-film">
     <div class="guide-media">${codexDemo(file,c.name+' · '+name,key==='weapon')}
-      <div class="guide-caption">Training demo · Some drills boost attack speed or guarantee critical hits.</div>
-      ${key==='weapon'?'<div class="guide-tip">Equip on '+c.name+' to activate this passive. Other cores receive only the base stats.</div>':''}
+      <div class="guide-caption">Demos may use faster attacks or guaranteed critical hits.</div>
+      ${key==='weapon'?'<div class="guide-tip">Only '+c.name+' gets this passive. Other cores keep the stat bonuses.</div>':''}
     </div>
     <div class="guide-copy" aria-live="polite">
       <small>${header}</small>
@@ -8718,9 +8719,9 @@ function codexEvolution(id){
     <p class="guide-tip">${tips.paths[i]}</p>
   </article>`).join('');
   return `<div class="guide-forms">${portraits}</div>
-    <p>${id==='nature'?tips.growth:'Each evolution grants '+tips.growth+' for this run.'} At level 20, Q fully recharges.</p>
+    <p>${id==='nature'?tips.growth:'Per evolution · '+tips.growth+'.'} Level 20 refills your energy.</p>
     ${step('Lv 5 · Awakening',spec.awakening)}
-    <h3>Choose one path for this run</h3><div class="guide-pair">${paths}</div>
+    <h3>Choose a path at level 10</h3><div class="guide-pair">${paths}</div>
     ${step('Lv 20 · Final form',spec.final)}`;
 }
 
@@ -8734,14 +8735,14 @@ function codexUpgrades(id){
   const ranks=coreUpgradeDefs.map(d=>`<article><strong>${d.name}</strong><p>${d.desc}</p>
     <small>Owned ${coreUpgradeRank(id,d.id)} / ${d.max}</small></article>`).join('');
   return `<h3>Exclusive perks</h3>
-    <p>Collect different perks for this core in Campaign or Survival. Extra ranks strengthen a perk but count only once. Trading away its last rank removes its contribution.</p>
+    <p>Each different exclusive perk counts once toward these bonuses. Trade away its last rank and you lose that point.</p>
     <div class="guide-trio">${milestones}</div>
-    <details><summary tabindex="0">All ${perks.length} exclusive perks and rank limits</summary><div class="guide-pair">${list}</div></details>
+    <details><summary tabindex="0">${perks.length} exclusive perks</summary><div class="guide-pair">${list}</div></details>
     <h3>Mastery during a run</h3>
     <div class="guide-pair"><article><small>E · Core Skill Mastery · ${PERK_MAX_RANK['CORE SKILL MASTERY']} ranks</small>
-      <p>${tips.eRank}${['nature','vengeance'].includes(id)?'':' Each rank cuts 1.5s from the base cooldown.'}</p></article>
+      <p>${tips.eRank}</p></article>
       <article><small>Q · Ultimate Mastery · ${PERK_MAX_RANK['ULTIMATE MASTERY']} ranks</small><p>${tips.qRank}</p></article></div>
-    <h3>Permanent upgrades</h3><p>Spend Nexus Fragments in the Void Shop. These ranks apply to every core on new runs.</p>
+    <h3>Permanent upgrades</h3><p>Spend Nexus Fragments in the Void Shop. Upgrades apply to all cores on future runs.</p>
     <div class="guide-trio">${ranks}</div>`;
 }
 
@@ -8796,8 +8797,8 @@ function showCoreCodex(){
       <small>${isCoreUnlocked(c.id)?'Available':coreUnlockMessage(c.id)}</small></div>
       <p>${coreTactics[c.id].style}</p>
       <div class="guide-stats" aria-label="Base stats"><span>ATK <b>${(BASE_ATK*c.dmg).toFixed(1)}</b></span>
-        <span>HP <b>${c.maxHp}</b></span><span>CRIT <b>${Math.round((c.critChance??.12)*100)}%</b></span>
-        <span>Speed <b>×${c.speed.toFixed(2)}</b></span></div>`;
+        <span>HP <b>${c.maxHp}</b></span><span>Crit chance <b>${Math.round((c.critChance??.12)*100)}%</b></span>
+        <span>Move speed <b>×${c.speed.toFixed(2)}</b></span></div>`;
     renderPage();
   }
   roster.forEach((b,i)=>{b.onclick=()=>select(cores[i]);});
@@ -8822,7 +8823,7 @@ function beginSelectedWorld(idx){
     if(state!=='worldloading'||currentWorld!==idx)return;
     $('overlay').classList.remove('hidden','closing');
     panel.className='modal';
-    panel.innerHTML=`<div class="world-loading"><div class="eyebrow">SECTOR INITIALIZATION</div><h2>${world().name}</h2><p>Loading sector…</p><div class="world-loading-track"><span></span></div></div>`;
+    panel.innerHTML=`<div class="world-loading"><div class="eyebrow">CAMPAIGN</div><h2>${world().name}</h2><p>Loading sector…</p><div class="world-loading-track"><span></span></div></div>`;
   },100);
   let entered=false;
   function enter(){
@@ -8871,7 +8872,7 @@ function showWorldSelect(){
     <p id="worldHoloDescription"></p>
    </div>
    <div class="chart-status">
-    <div class="chart-stats"><span>BEST CLEAR <b id="worldHoloBest"></b></span>
+    <div class="chart-stats"><span>ROOMS CLEARED <b id="worldHoloBest"></b></span>
     <button type="button" id="worldDifficultyToggle" aria-pressed="false" disabled><i></i><span class="difficulty-toggle-label">NORMAL</span></button></div>
     <button type="button" id="worldHoloDeploy"></button>
    </div>
@@ -8909,7 +8910,7 @@ function showWorldSelect(){
     if(selected>=saveData.unlockedWorlds)return;
     const idx=selected;
     if(saveData.campaignCheckpoint){
-      confirmInGame('DELETE THE SAVED RUN?','Starting a new run permanently deletes your checkpoint and build.','DELETE & START NEW RUN',()=>{saveData.campaignCheckpoint=null;beginSelectedWorld(idx)},showWorldSelect,'KEEP SAVE');
+      confirmInGame('REPLACE CAMPAIGN RUN?','Starting over deletes your Campaign checkpoint and current build.','DELETE & START OVER',()=>{saveData.campaignCheckpoint=null;beginSelectedWorld(idx)},showWorldSelect,'KEEP SAVE');
       return
     }
     saveData.campaignCheckpoint=null;
@@ -8947,13 +8948,13 @@ function completeWorld(){
     if(!lastWorld){
       const next=worlds[completedIndex+1];
       state='worldcomplete';
-      showModal('WORLD CLEARED',w.name+' CONQUERED','All '+w.rooms+' rooms cleared. '+next.name+' unlocked. Your build resets when you enter the next sector.',[
-        {glyph:next.symbol,color:next.accent,title:'ENTER '+next.name,desc:'Start '+next.name+' · '+next.rooms+' rooms.',action:()=>{beginSelectedWorld(completedIndex+1)}},
-        {glyph:'⌂',color:'#72f6ff',title:'CAMPAIGN MAP',desc:'Return to sector selection.',action:showWorldSelect}
+      showModal('SECTOR CLEARED',w.name+' CONQUERED',next.name+' unlocked. Entering a new sector resets your build.',[
+        {glyph:next.symbol,color:next.accent,title:'ENTER '+next.name,desc:next.rooms+' rooms · New build',action:()=>{beginSelectedWorld(completedIndex+1)}},
+        {glyph:'⌂',color:'#72f6ff',title:'CAMPAIGN MAP',desc:'Choose a sector.',action:showWorldSelect}
       ]);
     }else{
       state='worldcomplete';
-      showModal('CAMPAIGN COMPLETE','THE VOID IS QUIET','The Hollow Sun is gone. The inhabited belt has seen its first sunrise in six months. The crew’s last transmission is in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a sector and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
+      showModal('CAMPAIGN COMPLETE','THE VOID IS QUIET','The Hollow Sun is gone. The inhabited belt has seen its first sunrise in six months. Replay the crew’s last transmission in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a sector and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
     }
   };
   const outro=worldOutroScenes[completedIndex];
@@ -8971,7 +8972,7 @@ function completeWorld(){
 
 const buildPanelNode=document.querySelector('.build-panel');
 const buildPanelHome=buildPanelNode?.parentNode;
-const buildPanelMarker=document.createComment('Orbital Build returns to its home outside the arena');
+const buildPanelMarker=document.createComment('Current Build returns to its home outside the arena');
 if(buildPanelNode&&buildPanelHome)buildPanelHome.insertBefore(buildPanelMarker,buildPanelNode);
 
 function returnBuildPanelHome(){
@@ -8987,7 +8988,7 @@ function showOrbitalBuild(){
   if(state!=='paused')return;
   const modal=$('modal');
   modal.className='modal build-modal';
-  const pane=renderDeck(menuHeading('RUN PAUSED','ORBITAL BUILD','codex','buildBack','pause menu'));
+  const pane=renderDeck(menuHeading('RUN PAUSED','CURRENT BUILD','codex','buildBack','pause menu'));
   const spec=ascensions[core.id],path=spec.paths.find(([name])=>name===player.path);
   const active=[];
   if(player.ascension>=5)active.push(spec.awakening[1]);
@@ -9008,23 +9009,23 @@ function showOrbitalBuild(){
     currentStats.id='orbitalCurrentStats';
     currentStats.className='panel orbital-current-stats';
     currentStats.style.cssText='display:block!important;visibility:visible!important;position:relative;width:100%;margin-top:12px;text-align:left;background:#0b1020;border:1px solid #293754;border-radius:7px;padding:12px;flex:0 0 auto';
-    currentStats.innerHTML='<h3 style="margin:0 0 10px;color:#9aaac7;font-size:11px;letter-spacing:1.5px">CURRENT COMBAT STATS</h3><div id="orbitalCurrentStatsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px"></div>';
+    currentStats.innerHTML='<h3 style="margin:0 0 10px;color:#9aaac7;font-size:11px;letter-spacing:1.5px">COMBAT STATS</h3><div id="orbitalCurrentStatsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px"></div>';
   }
   const statGrid=currentStats.querySelector('#orbitalCurrentStatsGrid');
   if(statGrid){
     const rows=[
       ['CORE',core?.name||'Unbound',core?.color||'#72f6ff'],
       ['ELEMENT',element?.name||'None',element?.color||'#72f6ff'],
-      ['BASE ATK',Math.round(10*(core?.dmg??1)),'#ffe38a'],
-      ['ATK BONUS',((Math.max(0,((player?.damage||0)/Math.max(1,10*(core?.dmg??1)))-1))*100).toFixed(1)+'%','#ffe38a'],
+      ['BASE ATK',(BASE_ATK*(core?.dmg??1)).toFixed(1),'#ffe38a'],
+      ['ATK BONUS',((Math.max(0,((player?.damage||0)/Math.max(1,BASE_ATK*(core?.dmg??1)))-1))*100).toFixed(1)+'%','#ffe38a'],
       ['CRIT CHANCE',Math.round((player?.critChance||0)*100)+'%','#ff9ed8'],
       ['CRIT DAMAGE',Math.round(((player?.critDamage||1)+(player.voidWeaponPassive&&player.voidWeaponRefinementLevel>=3?.05:0))*100)+'%','#ff9ed8'],
       ['ATK SPEED',(player?.fireRate||0).toFixed(2)+'/s','#72f6ff'],
-      ['PROJECTILES / BEAMS',String(player?.shots||1),'#72f6ff'],
+      [core?.id==='nova'?'BEAMS':'PROJECTILES',String(core?.id==='nova'?2+Math.min(2,player.sideCannons||0):player?.shots||1),'#72f6ff'],
       ['PROJECTILE SPEED',Math.round(player?.shotSpeed||0),'#72f6ff'],
       ['MOVEMENT SPEED',Math.round(player?.speed||0),'#72f6ff'],
-      ['BASE DEF',Math.round(core?.id==='frost'?18:0),'#8cecff'],
-      ['DEF BONUS',Math.round(Math.min(.7,(player?.armor||0)/100)*100)+'%','#8cecff'],
+      ['BASE DEF',(core?.armor??0)+(core?.id==='vengeance'?30:0),'#8cecff'],
+      ['DAMAGE REDUCTION (DEF)',Math.round(Math.min(.7,((player?.armor||0)+companionDefenseBonus())/100)*100)+'%','#8cecff'],
       ['HP',Math.ceil(player?.hp||0)+' / '+Math.ceil(player?.maxHp||0),'#ff789d'],
       ['ULTIMATE MASTERY',(ultLevel||0)+' / 5','#c29aff']
     ];
@@ -9039,7 +9040,7 @@ function showOrbitalBuild(){
       const panel=document.createElement('section');
       panel.id='orbitalVoidWeaponPanel';
       panel.style.cssText='grid-column:1/-1;min-width:0;position:relative;overflow:hidden;margin-top:2px;padding:13px 15px 14px;background:linear-gradient(120deg,rgba(16,27,46,.98),rgba(10,17,31,.98));border:1px solid '+accent+'55;border-left:3px solid '+accent+';border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.025)';
-      panel.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:11px"><div style="min-width:0"><div style="font-size:9px;letter-spacing:1.5px;color:#8799b7;margin-bottom:4px">VOID WEAPON</div><div style="font-size:15px;font-weight:800;letter-spacing:.15px;color:'+accent+'">'+weaponBonus.weapon.name+'</div></div><span style="flex-shrink:0;padding:5px 8px;border:1px solid '+accent+'55;border-radius:5px;background:'+accent+'12;color:'+accent+';font-size:9px;font-weight:800;letter-spacing:1px">'+(passive?'REFINEMENT '+rankLabel:'NON-SIGNATURE CORE')+'</span></div>'+(passive?'<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><span style="width:5px;height:5px;border-radius:50%;background:'+accent+';box-shadow:0 0 8px '+accent+';flex-shrink:0"></span><span style="font-size:10px;letter-spacing:1.1px;color:#a9b8d2">'+(weaponBonus.weapon.category==='signature'?'SIGNATURE':'GENERAL')+' PASSIVE</span><strong style="font-size:12px;color:#f1f5ff">'+passive.name+'</strong></div><p style="margin:0;color:#b9c7df;font-size:12px;line-height:1.7;overflow-wrap:anywhere">'+highlightVoidWeaponNumbers(passive.description)+'</p>':'<p style="margin:0;color:#9aaac7;font-size:12px;line-height:1.6">The signature passive activates only when this weapon is equipped to '+(weaponBonus.weapon.signatureCoreId||'its matching core').toUpperCase()+'.</p>');
+      panel.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:11px"><div style="min-width:0"><div style="font-size:9px;letter-spacing:1.5px;color:#8799b7;margin-bottom:4px">VOID WEAPON</div><div style="font-size:15px;font-weight:800;letter-spacing:.15px;color:'+accent+'">'+weaponBonus.weapon.name+'</div></div><span style="flex-shrink:0;padding:5px 8px;border:1px solid '+accent+'55;border-radius:5px;background:'+accent+'12;color:'+accent+';font-size:9px;font-weight:800;letter-spacing:1px">'+(passive?rankLabel:'STATS ONLY')+'</span></div>'+(passive?'<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><span style="width:5px;height:5px;border-radius:50%;background:'+accent+';box-shadow:0 0 8px '+accent+';flex-shrink:0"></span><span style="font-size:10px;letter-spacing:1.1px;color:#a9b8d2">'+(weaponBonus.weapon.category==='signature'?'SIGNATURE':'GENERAL')+' PASSIVE</span><strong style="font-size:12px;color:#f1f5ff">'+passive.name+'</strong></div><p style="margin:0;color:#b9c7df;font-size:12px;line-height:1.7;overflow-wrap:anywhere">'+highlightVoidWeaponNumbers(passive.description)+'</p>':'<p style="margin:0;color:#9aaac7;font-size:12px;line-height:1.6">Equip this weapon on '+(cores.find(c=>c.id===weaponBonus.weapon.signatureCoreId)?.name||'its matching core')+' to activate its passive.</p>');
       statGrid.appendChild(panel);
     }
   }
@@ -9050,7 +9051,7 @@ function showOrbitalBuild(){
     earned.id='orbitalEarnedPerks';
     earned.className='panel orbital-earned-perks';
     earned.style.cssText='display:block!important;visibility:visible!important;position:relative;width:100%;margin-top:12px;text-align:left;max-height:34vh;overflow:auto;background:#0b1020;border:1px solid #293754;border-radius:7px;padding:12px;flex:0 0 auto';
-    earned.innerHTML='<h3 style="margin:0 0 4px;color:#9aaac7;font-size:11px;letter-spacing:1.5px">PERKS ACQUIRED THIS RUN</h3><div style="font-size:11px;color:#72819e;margin-bottom:6px">Hover over or focus an icon to view its description and rank.</div><div id="orbitalEarnedPerksList"></div>';
+    earned.innerHTML='<h3 style="margin:0 0 4px;color:#9aaac7;font-size:11px;letter-spacing:1.5px">PERKS THIS RUN</h3><div style="font-size:11px;color:#72819e;margin-bottom:6px">Tap, hover or focus a perk to see its effect and rank.</div><div id="orbitalEarnedPerksList"></div>';
   }
   const list=earned.querySelector('#orbitalEarnedPerksList');
   if(list){
@@ -9061,7 +9062,7 @@ function showOrbitalBuild(){
       grid.style.gap='9px';
       grid.style.padding='8px 2px 12px';
     }
-    earned.querySelector('h3').textContent='PERKS ACQUIRED THIS RUN';
+    earned.querySelector('h3').textContent='PERKS THIS RUN';
   }
   if(!earned.isConnected)pane.appendChild(earned);
 }
@@ -9073,22 +9074,22 @@ function showFlightManual(returnState='paused'){
   const modal=$('modal');
   modal.className='modal manual-modal';
   const commands=[
-    ['speed','Move','WASD','Drag the left joystick to steer. Push farther to fly faster. Release to stop.'],
+    ['speed','Move','WASD','Use WASD or the left joystick. Push farther to fly faster.'],
     saveData.attackMode==='lmb'
-    ?['attack','Normal attack','LMB','Click or touch the arena to aim and fire. Hold for continuous fire.']
-    :['attack','Normal attack','Auto','Your core fires at targets in range. Switch to LMB in Settings to aim.'],
-    ['rapid','Dash','Space','Surge in your last direction.'],
-    ['fire','Core skill','E','Build energy with your skill. The cyan mark left of your HP bar shows when it’s ready.','skill'],
-    ['sun','Ultimate','Q','Spend 100 energy when the gold mark lights up on the right.','ultimate'],
-    ['shop','Stations','E','Fly near a terminal and press E or tap it to interact. Q / R rotates stock.'],
-    ['void','Portals','WASD','Steer with the joystick or tap a gate to fly there.'],
-    ['attack','Room stats','T','Check damage and healing.'],
-    ['settings','Pause','Esc / P','Resume or inspect your build.']
+    ?['attack','Basic Attack','Manual','Left-click or tap to aim and fire. Hold to keep shooting.']
+    :['attack','Basic Attack','Auto','Fire at enemies in range. Choose Manual in Settings to aim.'],
+    ['rapid','Dash','Space','Dash in your current or last direction. Clear shots to gain 4 energy once per dash.'],
+    ['fire','Core Skill','E','Press E or tap the skill button when it lights up to build energy.','skill'],
+    ['sun','Ultimate','Q','At 100 energy, press Q or tap the ultimate button.','ultimate'],
+    ['shop','Stations','E','Press E or tap a nearby terminal. Q or R rerolls market offers or switches pages.'],
+    ['void','Portals','WASD','Fly into a portal or tap it to steer there.'],
+    ['attack','Room Stats','T','See damage dealt, damage taken and healing.'],
+    ['settings','Pause','Esc / P','Resume, check Current Build or change settings.']
   ];
   renderDeck(menuHeading('SETTINGS','FLIGHT MANUAL','codex','manualBack','settings'),
   '<div class="manual-keys">'+commands.map(([art,label,key,hint,action])=>
   `<article${action?' data-action="'+action+'"':''}>${icon(art,"✦")}<div><b>${label}</b><p>${hint}</p></div><kbd>${key}</kbd></article>`
-  ).join('')+'</div><section class="manual-map"><h3>SECTOR MAP</h3><div><b>▲ You</b><b>● Hostile</b><b>● Hazard</b><b>◆ Objective</b></div><p>Follow the gold arrows. Stay outside black hole rings.</p></section>');
+  ).join('')+'</div><section class="manual-map"><h3>RADAR</h3><div><b>▲ You</b><b>● Hostile</b><b>● Hazard</b><b>◆ Objective</b></div><p>Follow the gold arrows. Stay outside the Singularity’s rings.</p></section><section class="manual-map"><h3>CURRENCY</h3><p>Spend Void Shards during this run at the Void Market or Void Forge. Keep Nexus Fragments between runs for permanent upgrades and Mystery Deliveries in the Void Shop.</p></section>');
   $('manualBack').onclick=()=>showSettings(returnState);
 }
 
@@ -9153,15 +9154,15 @@ function showPauseMenu(){
   returnBuildPanelHome();
   showModal('RUN PAUSED',world().name,'',[
     {glyph:menuIcon('play'),color:'#72f6ff',title:'RESUME RUN',action:resumeGame},
-    {glyph:'◈',color:'#ff9ed8',title:'ORBITAL BUILD',desc:pathSummary(),action:showOrbitalBuild},
+    {glyph:'◈',color:'#ff9ed8',title:'CURRENT BUILD',desc:pathSummary(),action:showOrbitalBuild},
     {glyph:menuIcon('settings'),color:'#c29aff',title:'SETTINGS',action:()=>showSettings('paused')},
     {
       glyph:'↻',
       color:'#ffe38a',
       title:'RESTART RUN',
-      desc:'Delete checkpoint',
+      desc:'Start over at Room 1',
       action:()=>{
-        confirmInGame('RESTART THIS RUN?','Your checkpoint and build will be lost. Restart from Room 1?','RESTART RUN',()=>{returnBuildPanelHome();saveData.campaignCheckpoint=null;persist();run++;start()},showPauseMenu,'CANCEL')
+        confirmInGame('RESTART THIS RUN?','Restarting at Room 1 deletes your checkpoint and current build.','RESTART RUN',()=>{returnBuildPanelHome();saveData.campaignCheckpoint=null;persist();run++;start()},showPauseMenu,'CANCEL')
       }
     },
     {
@@ -9170,7 +9171,7 @@ function showPauseMenu(){
       title:'CAMPAIGN MAP',
       desc:'Save and leave',
       action:()=>{
-        confirmInGame('LEAVE THIS RUN?',"Save your checkpoint and return to the campaign map?",'SAVE & LEAVE',()=>{saveRunCheckpoint();returnBuildPanelHome();showWorldSelect()},showPauseMenu,'STAY IN RUN')
+        confirmInGame('LEAVE THIS RUN?',"Save your progress and return to the Campaign Map?",'SAVE & LEAVE',()=>{saveRunCheckpoint();returnBuildPanelHome();showWorldSelect()},showPauseMenu,'STAY IN RUN')
       }
     }
   ]);
@@ -9193,24 +9194,24 @@ function showSettings(returnState='paused'){
   renderDeck(menuHeading('VOID PROTOCOL','SETTINGS','settings','settingsBack',returnState==='paused'?'pause menu':'main menu'),`
  <div class="settings-grid"><section><h3>DISPLAY &amp; AUDIO</h3>
  <div class="setting-row ui-scale-row"><div style="flex:1;min-width:0"><b>UI SIZE</b><input id="uiScale" aria-label="UI size" type="range" min="80" max="150" step="10" value="${Math.round(saveData.uiScale*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="uiScaleValue">${Math.round(saveData.uiScale*100)}%</b></div>
- <div class="setting-row"><div><b>SIGNATURE SHARD</b><br><span>Show the equipped shard orbiting your core</span></div><button class="btn" id="shardToggle" aria-label="Show orbiting signature shard" aria-pressed="${saveData.showSignatureOrbit===true}">${saveData.showSignatureOrbit===true?'ON':'OFF'}</button></div>
+ <div class="setting-row"><div><b>SIGNATURE VOID WEAPON</b><br><span>Show the matching weapon in flight. Stats stay the same.</span></div><button class="btn" id="shardToggle" aria-label="Show orbiting signature Void Weapon" aria-pressed="${saveData.showSignatureOrbit===true}">${saveData.showSignatureOrbit===true?'ON':'OFF'}</button></div>
  <div class="setting-row"><div><b>BACKGROUND MUSIC</b></div><button class="btn" id="musicToggle" aria-label="Background music" aria-pressed="${musicEnabled}">${musicEnabled?'ON':'OFF'}</button></div>
  <div class="setting-row"><div style="flex:1"><b>MUSIC VOLUME</b><input id="musicVolume" aria-label="Music volume" type="range" min="0" max="100" value="${Math.round(musicVolume*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="musicVolumeValue">${Math.round(musicVolume*100)}%</b></div>
  <div class="setting-row"><div><b>SOUND EFFECTS</b></div><button class="btn" id="sfxToggle" aria-label="Sound effects" aria-pressed="${sfxEnabled}">${sfxEnabled?'ON':'OFF'}</button></div>
  <div class="setting-row"><div style="flex:1"><b>SFX VOLUME</b><input id="sfxVolume" aria-label="Sound effects volume" type="range" min="0" max="100" value="${Math.round(sfxVolume*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="sfxVolumeValue">${Math.round(sfxVolume*100)}%</b></div>
  </section><section><h3>CONTROLS</h3>
  <div class="setting-row attack-setting">
-  <b id="attackModeLabel">NORMAL ATTACK</b>
+  <b id="attackModeLabel">BASIC ATTACK</b>
   <div class="attack-modes" role="group" aria-labelledby="attackModeLabel" aria-describedby="attackModeHint">
    <button type="button" class="btn" id="attackAuto" aria-pressed="${saveData.attackMode!=='lmb'}">AUTO</button>
-   <button type="button" class="btn" id="attackLmb" aria-pressed="${saveData.attackMode==='lmb'}">LMB</button>
+   <button type="button" class="btn" id="attackLmb" aria-pressed="${saveData.attackMode==='lmb'}">MANUAL</button>
   </div>
   <span id="attackModeHint" aria-live="polite"></span>
  </div>
- <div class="setting-row"><div><b>FLIGHT MANUAL</b><br><span>Keyboard, touch and radar</span></div><button class="btn" id="manualOpen">OPEN</button></div>
+ <div class="setting-row"><div><b>FLIGHT MANUAL</b><br><span>Controls and radar</span></div><button class="btn" id="manualOpen">OPEN</button></div>
  <h3>ADVANCED</h3>
  <div class="setting-row"><div><b>DEVELOPER MODE</b><br><span>${developerMode?'All cores and companions unlocked until reload.':'Password required. Resets on reload.'}</span></div><button class="btn" id="developerModeToggle">${developerMode?'ON · DISABLE':'OFF · ENABLE'}</button></div>
- ${developerMode?'<div class="setting-row"><div><b>VOID WEAPON TEST LOADOUT</b><br><span>Permanently unlock all weapons at Rank I.</span></div><button class="btn" id="grantDeveloperVoidWeapons">GRANT ALL · R1</button></div>':''}
+ ${developerMode?'<div class="setting-row"><div><b>VOID WEAPON TEST LOADOUT</b><br><span>Permanently unlock all weapons at rank 1.</span></div><button class="btn" id="grantDeveloperVoidWeapons">GRANT ALL · R1</button></div>':''}
  <div class="setting-row" id="developerPasswordPanel" style="display:none;flex-direction:column;align-items:stretch;gap:8px">
   <label for="developerPassword" style="font-size:11px;color:var(--muted)">DEVELOPER PASSWORD</label>
   <input id="developerPassword" type="password" autocomplete="off" spellcheck="false" placeholder="Enter password" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #3d5c7c;border-radius:4px;background:#080e1b;color:var(--text);font:inherit">
@@ -9221,7 +9222,7 @@ function showSettings(returnState='paused'){
     const manual=saveData.attackMode==='lmb';
     $('attackAuto').setAttribute('aria-pressed',String(!manual));
     $('attackLmb').setAttribute('aria-pressed',String(manual));
-    $('attackModeHint').textContent=manual?'Click or touch the arena to fire. Hold to keep shooting as you aim.':'Fire automatically at targets in range.';
+    $('attackModeHint').textContent=manual?'Left-click or tap to aim and fire. Hold to keep shooting.':'Your core fires at enemies in range.';
   }
   for(const [button,mode] of [['attackAuto','auto'],['attackLmb','lmb']]){
     $(button).onclick=()=>{
@@ -9289,13 +9290,13 @@ function showSettings(returnState='paused'){
     saveData=normalizeVoidWeaponSave(saveData);
     persist();
     sfx('ui');
-    notify('ALL VOID WEAPONS UNLOCKED · REFINEMENT I');
+    notify('ALL VOID WEAPONS UNLOCKED · RANK 1');
     showSettings(returnState);
   };
   const submitDeveloperPassword=async()=>{
     const input=$('developerPassword'),error=$('developerPasswordError');
     if(!input||!error)return;
-    if(!window.crypto?.subtle){error.textContent='Secure hashing is unavailable in this browser.';return;}
+    if(!window.crypto?.subtle){error.textContent='This browser can’t verify the password.';return;}
     try{
       const bytes=new TextEncoder().encode(input.value);
       const digest=await window.crypto.subtle.digest('SHA-256',bytes);
@@ -9332,17 +9333,17 @@ function forgeOptions(){
   }
   const count=n=>buildCount(n.toUpperCase());
   add('overcharged','OVERCHARGED PHOTONS','✦','#ffe38a',perkRank('OVERCHARGED PHOTONS'),5,35,'ATK +2.2.',()=>{player.damage+=2.2;build.push('Overcharged Photons')});
-  add('predictive','PREDICTIVE TARGETING','◎','#d2a0ff',perkRank('PREDICTIVE TARGETING'),10,30,'Crit Chance +5 % per rank.',()=>{
+  add('predictive','PREDICTIVE TARGETING','◎','#d2a0ff',perkRank('PREDICTIVE TARGETING'),10,30,'Critical chance +5% per rank.',()=>{
     player.predictiveTargetingRank=Math.min(10,(player.predictiveTargetingRank||0)+1);
     player.critChance=perkStat(player.critChance||0,.05,.75);
     build.push('Predictive Targeting')
   });
   add('plating','REACTIVE PLATING','⬡','#83ffc5',perkRank('REACTIVE PLATING'),5,35,'Max HP +18 and restore 18 HP.',()=>{player.maxHp+=18;restoreHull(18);build.push('Reactive Plating')});
-  add('cycle','ACCELERATED CYCLE','»','#72f6ff',perkRank('ACCELERATED CYCLE'),5,35,'ATK Speed +15%.',()=>{boostAttackRate(player,1.15);build.push('Accelerated Cycle')});
-  add('ultimate','ULTIMATE MASTERY','✹','#c29aff',ultLevel,5,40,'Ultimate damage +18% per rank.',()=>{ultLevel=getUltimateMasteryRank(ultLevel+1);build.push('Ultimate Mastery '+ultLevel)});
+  add('cycle','ACCELERATED CYCLE','»','#72f6ff',perkRank('ACCELERATED CYCLE'),5,35,'Attack speed +15%.',()=>{boostAttackRate(player,1.15);build.push('Accelerated Cycle')});
+  add('ultimate','ULTIMATE MASTERY','✹','#c29aff',ultLevel,5,40,coreTactics[core.id].qRank,()=>{ultLevel=getUltimateMasteryRank(ultLevel+1);build.push('Ultimate Mastery '+ultLevel)});
   add('piercing','PIERCING PHOTONS','↠','#9deaff',player.pierce||0,4,35,'Shots pierce one additional enemy per rank.',()=>{player.pierce=Math.min(4,(player.pierce||0)+1);build.push('Piercing Photons')});
   add('siphon','VOID SIPHON','♥','#ff79b8',Math.floor((player.lifeSiphon||0)/2),5,35,'Kills restore 2 HP per rank, at most once every 0.5s.',()=>{player.lifeSiphon=(player.lifeSiphon||0)+2;build.push('Void Siphon')});
-  add('sidecannons','SIDE CANNONS','⊣','#72f6ff',player.sideCannons||0,2,50,'Add two small, glowing companion stars per rank, matching the selected core color.',()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')});
+  add('sidecannons','SIDE CANNONS','⊣','#72f6ff',player.sideCannons||0,2,50,'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.',()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')});
   add('missiles','MISSILE SALVO','➤','#d2a0ff',player.autoMissiles||0,3,55,'Launch homing missiles more frequently.',()=>{
     player.autoMissiles=Math.min(3,(player.autoMissiles||0)+1);
     player.autoMissileTimer=Math.min(player.autoMissileTimer||4,1);
@@ -9350,7 +9351,7 @@ function forgeOptions(){
   });
   add('ricochet','RICOCHET CIRCUIT','↗','#ff9ed8',player.ricochet||0,3,50,'Attacks bounce to additional nearby enemies.',()=>{player.ricochet=Math.min(3,(player.ricochet||0)+1);build.push('Ricochet Circuit')});
   add('chain','CHAIN LIGHTNING','ϟ','#ffe875',player.chainLightning||0,3,50,'Chain attacks jump to additional enemies.',()=>{player.chainLightning=Math.min(3,(player.chainLightning||0)+1);build.push('Chain Lightning')});
-  add('critical','CRITICAL PAYLOAD','✹','#ffe875',perkRank('CRITICAL PAYLOAD'),7,35,'Crit Damage multiplier +25%.',()=>{player.critDamage=(player.critDamage||1.8)+.25;build.push('Critical Payload')});
+  add('critical','CRITICAL PAYLOAD','✹','#ffe875',perkRank('CRITICAL PAYLOAD'),7,35,'Critical damage +25%.',()=>{player.critDamage=(player.critDamage||1.8)+.25;build.push('Critical Payload')});
   add('salvage','SALVAGE PROTOCOL','⬡','#ffe38a',player.shardBonus||0,5,30,'Gain additional Void Shards from enemy kills.',()=>{player.shardBonus=(player.shardBonus||0)+1;build.push('Salvage Protocol')});
   return owned;
 }
@@ -9387,52 +9388,52 @@ function perkRankMarkup(showMilestones=true){
   const rows=[
     ...newPerks.map(p=>[p.title,player[p.field]||0,p.glyph,p.desc]),
     ['Overcharged Photons',buildCount('OVERCHARGED PHOTONS'),'✦','ATK +2.2 per rank.'],
-    ['Homing Guidance',perkRank('HOMING GUIDANCE'),'◎','Primary auto-attack and side-cannon projectiles steer toward a living target.'],
-    ['Predictive Targeting',perkRank('PREDICTIVE TARGETING'),'◎','Crit Chance +5 % per rank.'],
+    ['Homing Guidance',perkRank('HOMING GUIDANCE'),'◎','Basic attacks and side cannon shots home in on enemies.'],
+    ['Predictive Targeting',perkRank('PREDICTIVE TARGETING'),'◎','Critical chance +5% per rank.'],
     ['Reactive Plating',buildCount('REACTIVE PLATING'),'⬡','Max HP +18 and restore 18 HP per rank.'],
-    ['Reinforced Shell',buildCount('REINFORCED SHELL'),'⬢','Room grants 10 Max HP and restores 35 HP. Market grants 20 of each.'],
-    ['Dense Photons',buildCount('DENSE PHOTONS'),'✦','Gain 3 ATK as a room reward or 2 ATK from the market.'],
-    ['Accelerated Cycle',buildCount('ACCELERATED CYCLE'),'»','ATK Speed +15% per rank.'],
-    ['Rapid Pulsar',buildCount('RAPID PULSAR'),'ϟ','ATK Speed +25% as a room reward or +18% from the market.'],
-    ['Kinetic Drive',buildCount('KINETIC DRIVE'),'➤','Movement Speed +10% and ATK Speed +8% per rank.'],
-    ['Ultimate Mastery',ultLevel,'✹','Ultimate damage +18% per mastery rank.'],
+    ['Reinforced Shell',buildCount('REINFORCED SHELL'),'⬢','Room reward · +10 Max HP and restore 35 HP. Market · +20 Max HP and restore 20 HP.'],
+    ['Dense Photons',buildCount('DENSE PHOTONS'),'✦','Gain 3 ATK as a room reward or 2 ATK at the Void Market.'],
+    ['Accelerated Cycle',buildCount('ACCELERATED CYCLE'),'»','Attack speed +15% per rank.'],
+    ['Rapid Pulsar',buildCount('RAPID PULSAR'),'ϟ','Attack speed +25% as a room reward or +18% at the Void Market.'],
+    ['Kinetic Drive',buildCount('KINETIC DRIVE'),'➤','Movement speed +10% and attack speed +8% per rank.'],
+    ['Ultimate Mastery',ultLevel,'✹',coreTactics[core.id].qRank],
     ['Piercing Photons',core?.id==='nova'?0:player.pierce||0,'↠','Shots pierce additional enemies.'],
     ['Void Siphon',Math.floor((player.lifeSiphon||0)/2),'♥','Kills restore 2 HP per rank, at most once every 0.5s.'],
-    ['Side Cannons',player.sideCannons||0,'⊣','Adds two small, glowing companion stars per rank, matching the selected core color.'],
-    ['Missile Salvo',player.autoMissiles||0,'➤','Automatically launches homing missiles; ranks shorten the interval.'],
-    ['Ricochet Circuit',player.ricochet||0,'↗','Attacks bounce to nearby hostiles for reduced damage.'],
-    ['Chain Lightning',player.chainLightning||0,'ϟ','Hits arc to nearby enemies; ranks add chain targets.'],
-    ['Critical Payload',perkRank('CRITICAL PAYLOAD'),'✹','Crit Damage multiplier +25% per rank.'],
-    ['Salvage Protocol',player.shardBonus||0,'⬡','Gain additional Void Shards per enemy kill.'],
-    ['Capacitor Killchain',Math.floor((player.energyOnKill||0)/2),'ϟ','Gain extra ultimate energy when defeating enemies.'],
-    ['Magnetar Field',Math.max(0,Math.round(((player.magnet||55)-55)/45)),'◎','Collect XP shards from farther away.'],
-    ['Pulse Reactor',perkRank('PULSE REACTOR'),'✺','Every 2.25s, pulse nearby enemies for 38% attack damage. Range and damage scale with rank.'],
-    ['Phase Reserve',perkRank('PHASE RESERVE'),'◇','Gain one extra dash charge. Charges recharge one at a time.'],
-    ['Afterglow Capacitor',perkRank('AFTERGLOW CAPACITOR'),'✹','Your ultimate refunds 8 energy per rank after use.'],
+    ['Side Cannons',player.sideCannons||0,'⊣','Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.'],
+    ['Missile Salvo',player.autoMissiles||0,'➤','Fire homing missiles every 5s, 3.8s or 2.8s by rank.'],
+    ['Ricochet Circuit',player.ricochet||0,'↗','Attacks bounce for 65% damage. Each rank adds a bounce.'],
+    ['Chain Lightning',player.chainLightning||0,'ϟ','Hits chain for 55% damage. Each rank adds a target.'],
+    ['Critical Payload',perkRank('CRITICAL PAYLOAD'),'✹','Critical damage +25% per rank.'],
+    ['Salvage Protocol',player.shardBonus||0,'⬡','Gain 1 extra Void Shard per kill per rank.'],
+    ['Capacitor Killchain',Math.floor((player.energyOnKill||0)/2),'ϟ','Gain 2 extra energy per kill per rank.'],
+    ['Magnetar Field',Math.max(0,Math.round(((player.magnet||55)-55)/45)),'◎','XP pickup range +45 px per rank.'],
+    ['Pulse Reactor',perkRank('PULSE REACTOR'),'✺','Every 2.25s, hit nearby enemies for 38% ATK. Each rank increases range and damage.'],
+    ['Phase Reserve',perkRank('PHASE RESERVE'),'◇','Gain 1 extra dash charge. Recover charges one at a time.'],
+    ['Afterglow Capacitor',perkRank('AFTERGLOW CAPACITOR'),'✹','Recover 8 energy per rank after casting Q.'],
     ['Salvage Dividend',perkRank('SALVAGE DIVIDEND'),'⬡','Collect 10% more Void Shards per rank.'],
-    ['Last Stand',perkRank('LAST STAND'),'♥','Deal 15% more damage per rank at 35% hull or lower.'],
+    ['Last Stand',perkRank('LAST STAND'),'♥','Deal 15% more damage per rank at 35% HP or less.'],
     ['Phase Momentum',perkRank('PHASE MOMENTUM'),'➤','After dashing, deal 10% more damage per rank for 2.5s.'],
     ['Repair Matrix',perkRank('REPAIR MATRIX'),'✚','Restore 8 HP per rank after each room or Survival wave.'],
-    ['Critical Battery',perkRank('CRITICAL BATTERY'),'ϟ','Critical hits grant 2 Ultimate Energy per rank, at most once every 0.4s.'],
+    ['Critical Battery',perkRank('CRITICAL BATTERY'),'ϟ','Critical hits grant 2 energy per rank, at most once every 0.4s.'],
     ['Singularity Hunter',perkRank('SINGULARITY HUNTER'),'◉','Deal 12% more damage per rank to singularities and bosses.'],
-    ['Aegis Circuit',perkRank('AEGIS CIRCUIT'),'⬢','Reduce incoming damage by 8% per rank, after DEF.'],
-    ['Overclock Relay',perkRank('OVERCLOCK RELAY'),'»','Gain up to 8% ATK Speed per rank as ultimate energy fills.'],
-    ['Light Field',player.lightField||0,'☼','Nearby enemies take recurring elementless damage; ranks increase radius and damage.'],
+    ['Aegis Circuit',perkRank('AEGIS CIRCUIT'),'⬢','Take 8% less damage per rank after DEF.'],
+    ['Overclock Relay',perkRank('OVERCLOCK RELAY'),'»','Gain up to 8% attack speed per rank as you build energy.'],
+    ['Light Field',player.lightField||0,'☼','Damage nearby enemies every 0.3s. Each rank increases range and damage.'],
     ['Prism Flight: Swift Current',player.phaseFlowCadence||0,'✧','Prism Flight strikes occur 12% faster per rank.'],
-    ['Prism Flight: Lasting Radiance',player.phaseFlowDuration||0,'✧','Daybreak Waltz / Prism Flight lasts longer per rank.'],
-    ['Prism Flight: Prism Echo',player.phaseFlowPower||0,'✧','Prism Flight strikes deal increased damage per rank.'],
-    ['Prism Flight: Multiplicity',player.phaseFlowExtraStrikes||0,'✧','Adds additional strikes per Prism Flight pulse per rank.'],
-    ['Core Skill Mastery',player.skillLevel||0,'✦','Improves your core skill and reduces its cooldown.'],
-    ['Infernal Conflux',player.emberSkillRelic||0,'♨','Ember skill: Ring of Fire damage, burn and radius increased per rank.'],
+    ['Prism Flight: Lasting Radiance',player.phaseFlowDuration||0,'✧','Prism Flight lasts 0.8s longer per rank.'],
+    ['Prism Flight: Prism Echo',player.phaseFlowPower||0,'✧','Prism Flight strikes and every third basic attack deal 18% more damage per rank.'],
+    ['Prism Flight: Multiplicity',player.phaseFlowExtraStrikes||0,'✧','Each Prism Flight pulse fires 1 extra strike per rank.'],
+    ['Core Skill Mastery',player.skillLevel||0,'✦',coreTactics[core.id].eRank],
+    ['Infernal Conflux',player.emberSkillRelic||0,'♨','Each rank adds 22% ring damage, 4 Burn damage per second and 8 px of radius.'],
     ['Absolute Aegis',player.frostSkillRelic||0,'❄','Crystal Ascendancy gains 0.7s duration and 8 px frost field range per rank.'],
     ['Black Sun Catalyst',player.novaSkillRelic||0,'◉','Black Sun lasts 0.4s longer and deals 8% more periodic damage per rank.'],
-    ['Daybreak Chorus',player.remielleSkillRelic||0,'✧','Auralis skill: Prism Flight damage and duration increased per rank.'],
+    ['Daybreak Chorus',player.remielleSkillRelic||0,'✧','Each rank adds 22% Prism Flight damage and 0.7s of flight.'],
     ['Worldtree Protocol',perkRank('NATURE: WORLDTREE PROTOCOL'),'❧','Verdant Overdrive lasts 3s longer and attack drones deal 20% more damage per rank.'],
-    ['Evergreen Covenant',player.natureEvergreenCovenant?1:0,'✧','Nature rare perk: living drones increase damage and reduce incoming damage.'],
-    ['Temporal Compression',player.cooldownReduction||0,'◷','Ability, dash and Missile Salvo cooldowns reduced per rank.'],
+    ['Evergreen Covenant',player.natureEvergreenCovenant?1:0,'✧','Each active drone adds 6% damage and 4% damage reduction.'],
+    ['Temporal Compression',player.cooldownReduction||0,'◷','Reduce core skill, dash and Missile Salvo cooldowns by 10% per rank.'],
     ['Glass Cannon',buildCount('GLASS CANNON'),'⚔','ATK +35%, but Max HP -12 per rank.'],
     ...coreRelics.map(p=>[p.title,player[p.field]||0,p.glyph,p.desc]),
-    ['Pyre Cascade',player.pyreCascade||0,'♨','Ember exclusive: burn potency +15% per rank.'],
+    ['Pyre Cascade',player.pyreCascade||0,'♨','Burn damage +15% per rank.'],
     ['Gravitational Lens',perkRank('AETHER: GRAVITATIONAL LENS'),'◉','Singularity fields pull ordinary enemies 18% harder per rank.']
   ];
   const active=rows.filter(([,rank])=>Number(rank)>0);
@@ -9480,8 +9481,8 @@ function marketItems(sold=[]){
   const items=[
     {id:'repair',title:'HP REPAIR',glyph:'✚',color:'#83ffc5',cost:20,desc:'Restore 35 HP.',buy:()=>{restoreHull(35)}},
     {id:'damage',title:'DENSE PHOTONS',glyph:'✦',color:'#ffe38a',cost:35,rank:()=>marketRank('damage'),maxRank:5,desc:'ATK +2.',buy:()=>{player.damage+=2;build.push('Market: Dense photons')}},
-    {id:'rate',title:'RAPID PULSAR',glyph:'»',color:'#72f6ff',cost:30,rank:()=>marketRank('rate'),maxRank:5,desc:'ATK Speed +18%.',buy:()=>{boostAttackRate(player,1.18);build.push('Market: Rapid pulsar')}},
-    {id:'hull',title:'REINFORCED SHELL',glyph:'⬡',color:'#83ffc5',cost:30,rank:()=>marketRank('hull'),maxRank:5,desc:'Max HP +20 and heal 20.',buy:()=>{player.maxHp+=20;restoreHull(20);build.push('Market: Reinforced shell')}},
+    {id:'rate',title:'RAPID PULSAR',glyph:'»',color:'#72f6ff',cost:30,rank:()=>marketRank('rate'),maxRank:5,desc:'Attack speed +18%.',buy:()=>{boostAttackRate(player,1.18);build.push('Market: Rapid pulsar')}},
+    {id:'hull',title:'REINFORCED SHELL',glyph:'⬡',color:'#83ffc5',cost:30,rank:()=>marketRank('hull'),maxRank:5,desc:'Gain 20 Max HP and restore 20 HP.',buy:()=>{player.maxHp+=20;restoreHull(20);build.push('Market: Reinforced shell')}},
     {
       id:'resonance',
       title:'AURALIS: CORE RESONANCE',
@@ -9501,7 +9502,7 @@ function marketItems(sold=[]){
       cost:65,
       rank:()=>marketRank('sidecannons'),
       maxRank:2,
-      desc:`RANK ${Math.min(2,(player.sideCannons||0)+1)}/2 · Adds two small, glowing companion stars per rank, matching your core color; rank 2 gives four stars.`,
+      desc:'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.',
       buy:()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')}
     },
     {
@@ -9512,7 +9513,7 @@ function marketItems(sold=[]){
       cost:70,
       rank:()=>marketRank('missilesalvo'),
       maxRank:3,
-      desc:'Automatically launch homing missiles every few seconds. Each rank increases frequency.',
+      desc:'Fire homing missiles every 5s, 3.8s or 2.8s by rank.',
       buy:()=>{
         player.autoMissiles=Math.min(3,(player.autoMissiles||0)+1);
         player.autoMissileTimer=Math.min(player.autoMissileTimer||4,1);
@@ -9527,7 +9528,7 @@ function marketItems(sold=[]){
       cost:55,
       rank:()=>ultLevel,
       maxRank:5,
-      desc:`Rank ${ultLevel}/5 · Ultimate damage +18% per rank.`,
+      desc:coreTactics[core.id].qRank,
       buy:()=>{ultLevel=getUltimateMasteryRank(ultLevel+1);build.push('Ultimate Mastery '+ultLevel)}
     },
     {id:'pierce',title:'PIERCING PHOTONS',glyph:'↠',color:'#72f6ff',cost:45,rank:()=>marketRank('pierce'),maxRank:4,desc:'Shots pierce one additional enemy.',buy:()=>{player.pierce=Math.min(4,(player.pierce||0)+1);build.push('Piercing Photons')}},
@@ -9572,10 +9573,10 @@ function marketItems(sold=[]){
       cost:55,
       rank:()=>marketRank('critpayload'),
       maxRank:7,
-      desc:'Crit Damage multiplier +25%.',
+      desc:'Critical damage +25%.',
       buy:()=>{player.critDamage=perkStat(player.critDamage,.25,3.5);build.push('Critical Payload')}
     },
-    {id:'salvage',title:'SALVAGE PROTOCOL',glyph:'⬡',color:'#ffe38a',cost:50,rank:()=>marketRank('salvage'),maxRank:5,desc:'Gain +1 Void Shard per enemy kill.',buy:()=>{player.shardBonus=(player.shardBonus||0)+1;build.push('Salvage Protocol')}},
+    {id:'salvage',title:'SALVAGE PROTOCOL',glyph:'⬡',color:'#ffe38a',cost:50,rank:()=>marketRank('salvage'),maxRank:5,desc:'Gain 1 extra Void Shard per kill.',buy:()=>{player.shardBonus=(player.shardBonus||0)+1;build.push('Salvage Protocol')}},
     {
       id:'capacitor',
       title:'CAPACITOR KILLCHAIN',
@@ -9584,10 +9585,10 @@ function marketItems(sold=[]){
       cost:55,
       rank:()=>marketRank('capacitor'),
       maxRank:5,
-      desc:'Gain +2 extra energy per enemy kill.',
+      desc:'Gain 2 extra energy per kill.',
       buy:()=>{player.energyOnKill=(player.energyOnKill||0)+2;build.push('Capacitor Killchain')}
     },
-    {id:'magnetar',title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',cost:45,rank:()=>marketRank('magnetar'),maxRank:5,desc:'XP pickup range +45.',buy:()=>{player.magnet=(player.magnet||55)+45;build.push('Magnetar Field')}},
+    {id:'magnetar',title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',cost:45,rank:()=>marketRank('magnetar'),maxRank:5,desc:'XP pickup range +45 px.',buy:()=>{player.magnet=(player.magnet||55)+45;build.push('Magnetar Field')}},
     {
       id:'pulse',
       title:'PULSE REACTOR',
@@ -9596,7 +9597,7 @@ function marketItems(sold=[]){
       cost:70,
       rank:()=>marketRank('pulse'),
       maxRank:8,
-      desc:'Every 2.25s, release a damaging pulse (90px radius, 38% attack damage). Higher ranks increase range and damage.',
+      desc:'Every 2.25s, hit enemies within 90 px for 38% ATK. Each rank increases range and damage.',
       buy:()=>{
         player.pulseAura=Math.min(170,(player.pulseAura||0)+24);
         player.pulseTimer=Math.min(player.pulseTimer||2.25,1);
@@ -9611,7 +9612,7 @@ function marketItems(sold=[]){
       cost:65,
       rank:()=>player.lightField||0,
       maxRank:3,
-      desc:'A luminous aura deals strong elementless damage every 0.30 seconds to nearby enemies. Higher ranks increase radius and damage.',
+      desc:'Damage nearby enemies every 0.3s. Each rank increases range and damage.',
       buy:()=>{
         player.lightField=Math.min(3,(player.lightField||0)+1);
         player.lightFieldTimer=0;
@@ -9626,7 +9627,7 @@ function marketItems(sold=[]){
       cost:55,
       rank:()=>marketRank('cooldown'),
       maxRank:3,
-      desc:'Reduce core-skill, dash, and homing-missile cooldowns by 10% per rank.',
+      desc:'Reduce core skill, dash and Missile Salvo cooldowns by 10% per rank.',
       buy:()=>{
         player.cooldownReduction=Math.min(3,(player.cooldownReduction||0)+1);
         build.push('Temporal Compression '+player.cooldownReduction)
@@ -9660,7 +9661,7 @@ function roomPerks(){
   const options=levelPerks().filter(o=>!variants.has(o.title));
   options.push(
   {title:'DENSE PHOTONS',glyph:'✦',color:'#ffe38a',desc:'ATK +3.',action:()=>player.damage+=3},
-  {title:'RAPID PULSAR',glyph:'»',color:'#72f6ff',desc:'ATK Speed +25%.',action:()=>boostAttackRate(player,1.25)},
+  {title:'RAPID PULSAR',glyph:'»',color:'#72f6ff',desc:'Attack speed +25%.',action:()=>boostAttackRate(player,1.25)},
   {title:'REINFORCED SHELL',glyph:'⬡',color:'#83ffc5',desc:'Restore 35 HP and gain 10 Max HP.',action:()=>{player.maxHp+=10;restoreHull(35)}},
   {title:'ARMOR MATRIX',glyph:'▦',color:'#83ffc5',desc:'Gain 8 DEF, up to 70.',action:()=>player.armor=perkStat(player.armor,8,70)},
   {
@@ -10776,17 +10777,17 @@ function drawObjectives(wc){
         ctx.fillStyle='#ffffff';
         ctx.font='bold 10px monospace';
         ctx.textAlign='center';
-        ctx.fillText('CORE BROKEN · '+b.breakStun.toFixed(1)+'s',b.x,b.y-b.r-47);
+        ctx.fillText('GUARD BROKEN · '+b.breakStun.toFixed(1)+'s',b.x,b.y-b.r-47);
         ctx.restore();
       }
     }
     ctx.fillStyle=wc===terminus?'#fff3ac':'#b9a8d9';
     ctx.font='11px Relay,monospace';
     ctx.textAlign='center';
-    ctx.fillText(b.isFinalBoss?'FINAL BOSS · '+world().boss:b.elite?world().name+' ELITE WELL':world().name+' WELL',b.x,b.y-b.r-34);
+    ctx.fillText(b.isFinalBoss?'FINAL BOSS · '+world().boss:b.elite?'ELITE SINGULARITY':'SINGULARITY',b.x,b.y-b.r-34);
     ctx.fillStyle=wc===terminus?'#e2d17c':b.elite?'#ff9acb':'#c7adff';
     ctx.font='10px Relay,monospace';
-    ctx.fillText(b.hollowSun?'PHASE '+b.bossPhase+' · '+(b.jet?'TWIN JETS':'GRAVITY WELL'):b.isFinalBoss?'FINAL ENCOUNTER · DEFEAT TO ADVANCE':'EXPANDING · '+Math.round(b.dangerRadius||172)+' DANGER',b.x,b.y-b.r-48)
+    ctx.fillText(b.hollowSun?'PHASE '+b.bossPhase+' · '+(b.jet?'TWIN JETS':'GRAVITY WELL'):b.isFinalBoss?'DEFEAT THE FINAL BOSS':'DANGER RADIUS · '+Math.round(b.dangerRadius||172)+' px',b.x,b.y-b.r-48)
   }
   if(state==='playing'&&['defense','escort'].includes(roomType)&&defenseShip){
     const sh=defenseShip;
@@ -10882,7 +10883,7 @@ function drawObjectives(wc){
     ctx.fillStyle='#ffe38a';
     ctx.textAlign='center';
     ctx.font='bold 10px monospace';
-    ctx.fillText('KEY MAZE · FIND ALL 3 ACCESS KEYS',W/2,24);
+    ctx.fillText('KEY HUNT · FIND 3 KEYS',W/2,24);
     for(const key of keyNodes){
       if(key.collected)continue;
       const pulse=.5+.5*Math.sin(performance.now()*.006+key.index);
@@ -10908,7 +10909,7 @@ function drawObjectives(wc){
     ctx.fillStyle='#ff9b79';
     ctx.textAlign='center';
     ctx.font='bold 11px monospace';
-    ctx.fillText(`HIGH-RISK CONTRACT · ${challengeModifier.name} · +${challengeModifier.bonusShards} SHARDS`,W/2,H-40);
+    ctx.fillText(`ELITE CONTRACT · ${challengeModifier.name} · +${challengeModifier.bonusShards} VOID SHARDS`,W/2,H-40);
   }
   if(state==='playing'&&roomType==='cargo'&&cargoRoute){
     const drawDock=(pt,label,color)=>{
@@ -13444,13 +13445,13 @@ function roomObjectiveText(){
   case 'escort': return `Escort  ${escortRoute?.index||0}/${escortRoute?.points?.length||0}  ·  ${Math.ceil(defenseShip?.hp||0)} HP`;
   case 'multiObjective': return `Capture beacons  ${objectiveNodes.filter(n=>n.captured).length}/3`;
   case 'lockdown': return `Collect keys  ${keyNodes.filter(k=>k.collected).length}/3`;
-  case 'challenge': return `Defeat enemies  ${roomObjective.kills||0}/${roomObjective.target||0}  ·  +${challengeModifier?.bonusShards||0} shards`;
+  case 'challenge': return `Defeat enemies  ${roomObjective.kills||0}/${roomObjective.target||0}  ·  +${challengeModifier?.bonusShards||0} Void Shards`;
   case 'cargo': return cargoRoute ? `${cargoRoute.picked?'Deliver to '+cargoRoute.toLabel:'Pick up at '+cargoRoute.fromLabel}  ·  ${cargoRoute.delivered}/${cargoRoute.total}` : 'CARGO TRANSFER';
-  case 'miniboss': return blackHole?.hp>0?(enemies.some(e=>e.isMiniBoss&&e.hp>0)?'Destroy both targets':'Destroy the singularity'):'Defeat the miniboss';
+  case 'miniboss': return blackHole?.hp>0?(enemies.some(e=>e.isMiniBoss&&e.hp>0)?'Destroy both targets':'Destroy the Singularity'):'Defeat the miniboss';
   case 'finalboss':
   if(blackHole?.hollowSun)return blackHole.jet?'Dodge the twin jets':'Destroy the Hollow Sun · Phase '+blackHole.bossPhase;
   return 'Defeat the final boss';
-  default: return 'Destroy the singularity';
+  default: return 'Destroy the Singularity';
   }
 }
 
@@ -13523,7 +13524,7 @@ function renderBossEffects(row,boss,guarded,broken,now){
   timed('Crystal wave',boss.lightCrystalWaveDotTimer);
   timed('Vulnerable',boss.novaVuln);
   timed('Linked',boss.flashLinkedUntil);
-  timed('Ult exposed',(boss.flashUltVulnerabilityUntil-now)/1000);
+  timed('Ultimate vulnerability',(boss.flashUltVulnerabilityUntil-now)/1000);
   timed('Death mark',(boss.companionDeathMarkUntil-now)/1000);
   timed('Echo',(boss.echoMarkUntil-now)/1000);
   if(boss.elementalEffects){
@@ -13620,7 +13621,7 @@ function renderDrillHud(){
   setHudText(hud.roomTitle,'TRAINING  '+step+' / '+drills.length);
   setHudText(hud.roomDetails,drill.title+progress);
   const hint=drill.id==='attack'&&saveData.attackMode==='lmb'
-  ?(touch?'Tap or hold on the arena to fire at the drones.':'LMB  ·  Click or hold to fire at the drones.')
+  ?(touch?'Tap a drone to fire. Hold to keep shooting.':'Left-click a drone to fire. Hold to keep shooting.')
   :key+(touch?drill.touch:drill.hint);
   setHudText(hud.roomObjective,complete?'COMPLETE':hint);
   hud.roomHud.classList.toggle('task-done',complete);
@@ -13683,27 +13684,6 @@ function renderVitals(shieldHp=currentShieldHp()){
   setHudWidth(hud.xpbar, xp/xpNext*100);
 }
 
-const skillNames = {
-  ember:'Ring of Fire',
-  frost:'Crystal Ascendancy',
-  remielle:'Daybreak Waltz',
-  elemental:'Elemental Convergence',
-  flash:'Static Shock',
-  nature:'Symbiotic Deployment',
-  vengeance:'Crimson Surge',
-  nova:'Event Horizon'
-};
-const ultimateNames = {
-  ember:'Solar Flare',
-  frost:'Snowstorm',
-  remielle:'Radiant Finale',
-  elemental:'Prismatic Cataclysm',
-  flash:'Thunderfield',
-  nature:'Verdant Overdrive',
-  vengeance:'Sanguine Rampage',
-  nova:'Black Sun'
-};
-
 // Failed casts highlight the existing energy or cooldown readout.
 const unavailableTimers=new WeakMap();
 function indicateUnavailable(button){
@@ -13750,7 +13730,7 @@ function renderUltimateMeter(){
   const status=casting?'CASTING':active?'ACTIVE':ready?'READY':Math.floor(energy)+'%';
   setHudText(hud.ultimatePct,recast||status);
   if(recast){setHudTitle(hud.ultimateHud,'Q · '+recast+' EARLY');return;}
-  setHudTitle(hud.ultimateHud,`${ultimateNames[core?.id]||'Ultimate'} · ${Math.floor(energy)}/100 energy · Q to cast · consumes all energy${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);
+  setHudTitle(hud.ultimateHud,`${coreDetails[core?.id]?.ultimateName||'Ultimate'} · ${Math.floor(energy)}/100 energy · Q to cast${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);
 }
 
 function renderAbilities(){
@@ -13771,7 +13751,7 @@ function renderAbilities(){
   const cooldown=dashCooldown>0?Math.max(.1,dashCooldown).toFixed(1)+'s':'';
   const dashReady=setAbilityMeter(hud.dashHud,'dash',charges>0,charges>=cap?1:1-dashCooldown/dashCooldownDuration());
   setHudText(hud.dashStatus,!trainingAction('dash')?'—':(cap>1?pips+' ':'')+(dashReady&&charges>=cap?'READY':cooldown||'WAIT'));
-  setHudTitle(hud.dashHud,`Dash through hostile shots to clear them and gain 4 Energy once per dash · SPACE · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
+  setHudTitle(hud.dashHud,`Space · Dash through shots to clear them and gain 4 energy once per dash · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
 
   const recast=recastField(false);
   hud.skillHud.classList.toggle('can-recast',!!recast);
@@ -13782,14 +13762,14 @@ function renderAbilities(){
     const pips='◆'.repeat(count)+'◇'.repeat(Math.max(0,max-count));
     setAbilityMeter(hud.skillHud,'skill',count>0,count>=max?1:1-timer/12);
     setHudText(hud.skillStatus,pips+' '+(count<max?time:'READY'));
-    setHudTitle(hud.skillHud,`Symbiotic Deployment · E · ${count}/${max} charges · ${count<max?time+' until next charge':'Fully charged'} · ${natureDrones.filter(d=>d.hp>0).length}/${player.natureDroneCap||2} drones`);
+    setHudTitle(hud.skillHud,`${coreDetails.nature.skillName} · E · ${count}/${max} charges · ${count<max?time+' until next charge':'Fully charged'} · ${natureDrones.filter(d=>d.hp>0).length}/${player.natureDroneCap||2} drones`);
   }else{
     const cd=Math.max(0,player.skillCooldown||0);
     const duration=core?.id==='vengeance'?16*cooldownFactor()*(player.voidWeaponPassive&&player.voidWeaponRefinementLevel>=2?.96:1):coreSkillCooldown();
     const ready=setAbilityMeter(hud.skillHud,'skill',cd<=0,1-cd/duration);
     const status=!trainingAction('skill')?'—':ready?'READY':Math.max(.1,cd).toFixed(1)+'s';
     setHudText(hud.skillStatus,recast||status);
-    setHudTitle(hud.skillHud,recast?'E · LAUNCH EARLY':`${skillNames[core?.id]||'Core skill'} · E · ${cd>0?status+' cooldown':'Ready'} · Rank ${player.skillLevel||0}`);
+    setHudTitle(hud.skillHud,recast?'E · LAUNCH EARLY':`${coreDetails[core?.id]?.skillName||'Core skill'} · E · ${cd>0?status+' cooldown':'Ready'} · Rank ${player.skillLevel||0}`);
   }
 }
 
@@ -15077,7 +15057,7 @@ function updateEnemyFleet(dt){
           burst(e.x,e.y,e.color||'#a8f6ff',12);
           skillFx.push({type:'bossSummonPulse',x:e.x,y:e.y,life:.55,max:.55,radius:42,color:e.color||'#a8f6ff'});
           sfx('portal');
-          notify('MINI-BOSS · CORE WARDENS SUMMONED');
+          notify('MINIBOSS · CORE WARDENS SUMMONED');
         }
       }
       if(!e.shieldTriggered&&e.hp<=e.maxHp*.55){
@@ -15088,7 +15068,7 @@ function updateEnemyFleet(dt){
         burst(e.x,e.y,'#a8f6ff',32);
         skillFx.push({type:'bossShieldPulse',x:e.x,y:e.y,life:.8,max:.8,radius:62,color:e.color||'#a8f6ff'});
         sfx('aegis_up');
-        notify('MINI-BOSS AEGIS · 40% SHIELD ACTIVE');
+        notify('MINIBOSS AEGIS · 40% SHIELD ACTIVE');
       }
       if(e.shieldTriggered&&(e.shieldHp||0)<=0&&e.hp>0){
         e.shieldCooldown=(e.shieldCooldown??rand(8,12))-dt;
@@ -15101,7 +15081,7 @@ function updateEnemyFleet(dt){
           burst(e.x,e.y,e.color||'#a8f6ff',24);
           skillFx.push({type:'bossShieldPulse',x:e.x,y:e.y,life:.75,max:.75,radius:68,color:e.color||'#a8f6ff'});
           sfx('aegis_up');
-          notify(`MINI-BOSS AEGIS · ${Math.round(e.shieldMax/e.maxHp*100)}% SHIELD REACTIVATED`);
+          notify(`MINIBOSS AEGIS · ${Math.round(e.shieldMax/e.maxHp*100)}% SHIELD REACTIVATED`);
         }
       }
       if((e.shieldHp||0)>0)e.shieldPulse=(e.shieldPulse||0)+dt*5;

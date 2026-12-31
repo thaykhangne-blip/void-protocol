@@ -22,7 +22,7 @@ function killEnemy(e){
     const bonusShards=55+room*2;
     addShards(bonusShards);
     gainXP(70+room*7);
-    notify(`${survival?e.type:'MINI-BOSS'} DEFEATED · +${bonusShards} SHARDS · BONUS XP`);
+    notify(`${survival?e.type:'MINIBOSS'} DEFEATED · +${bonusShards} VOID SHARDS · BONUS XP`);
     supernovaBurst(e.x,e.y,e.r||22,e.color||'#fff',true);
   }
   if(player.lifeSiphon&&!(player.siphonCd>0)&&

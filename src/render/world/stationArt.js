@@ -1,5 +1,5 @@
 // The dock footprints are shared by navigation, touch input and artwork.
-import {orbit,portalBloom,caption,routeHit} from './routeArt.js?v=5';
+import {orbit,portalBloom,caption,routeHit} from './routeArt.js?v=6';
 
 const tau=Math.PI*2;
 const symbols={
@@ -41,8 +41,8 @@ export function layoutStation(s,w,h){
  }
  if(center){
   s.docks.push({cycle:true,x:w/2,y:h*.435,r:r*1.14,
-   icon:'exchange',title:s.canReroll?'REROLL STOCK':'ROTATE STOCK',
-   desc:s.canReroll?'Roll new offers for free. Purchased items stay sold.':'Switch to the next set of terminals.'});
+   icon:'exchange',title:s.canReroll?'REROLL STOCK':'NEXT PAGE',
+   desc:s.canReroll?'Reroll unsold offers for free.':'Show the next set of offers.'});
  }
 }
 
@@ -254,7 +254,7 @@ function terminal(g,d,s,focused,blocked,scale,t,drawIcon){
  g.restore();
  const label=d.title.toUpperCase().replace(/^MARKET: /,'');
  const cycleLabel=s.canReroll?'FREE':'BAY '+(s.bay.page+1)+' / '+s.pageCount;
- const price=(blocked.startsWith('NEED ')?'':blocked)||(d.cycle?cycleLabel:d.price?d.price+' SHARDS':d.verb);
+ const price=(blocked.startsWith('NEED ')?'':blocked)||(d.cycle?cycleLabel:d.price?d.price+' VOID SHARDS':d.verb);
  const max=Math.min(s.span*.286,280);
  const ly=y+r*1.26+scale*8;
  caption(g,label,x,ly,16*scale,focused?ink:'#eef7ff',max);
@@ -274,16 +274,16 @@ function guidance(g,s,w,h,scale,info,near,status){
  const active=near||s.hover;
  const key=info.touch?'TAP':'E';
  let title=info.claimed?'SERVICE COMPLETE':info.touch?'TAP A TERMINAL TO FLY THERE':'FLY NEAR A TERMINAL';
- let text=info.claimed?'Fly through the exit to continue.':
-  (info.touch?'Tap it again when close to interact.':'Press E to interact. Fly through the exit to continue.');
- if(s.pageCount>1&&!info.claimed)text=info.touch?'Tap again when close. Use the center to rotate stock.':'E  Interact     Q / R  Rotate stock     Fly through the exit to leave';
- if(s.canReroll)text=info.touch?'Tap again when close. Use the center to reroll for free.':'E  Interact     Q / R  Reroll for free     Fly through the exit to leave';
- if(!s.items.length&&!info.claimed){title='NO OFFERS AVAILABLE';text='Fly through the exit to continue.';}
+ let text=info.claimed?'Fly through the exit portal.':
+  (info.touch?'Tap a nearby terminal to use it.':'Press E to interact. Fly through the exit portal.');
+ if(s.pageCount>1&&!info.claimed)text=info.touch?'Tap a nearby terminal. Tap the center to switch pages.':'E  Interact     Q / R  Switch pages     Exit through the portal';
+ if(s.canReroll)text=info.touch?'Tap a nearby terminal. Tap the center to reroll for free.':'E  Interact     Q / R  Reroll for free     Exit through the portal';
+ if(!s.items.length&&!info.claimed){title='NO OFFERS AVAILABLE';text='Fly through the exit portal.';}
  if(active?.exit){title='EXIT    /    '+gate.destination;text=gate.desc;}
  else if(active&&!info.claimed){
   const rank=Number.isFinite(active.rank)&&Number.isFinite(active.maxRank)?'   ·   RANK '+active.rank+' / '+active.maxRank:'';
-  const action=active===s.confirm?'CONFIRM TRADE':active.cycle?(s.canReroll?'REROLL':'ROTATE'):active.verb;
-  const cost=active.price?'  '+active.price+' SHARDS':'';
+  const action=active===s.confirm?'CONFIRM TRADE':active.cycle?(s.canReroll?'REROLL':'NEXT PAGE'):active.verb;
+  const cost=active.price?'  '+active.price+' VOID SHARDS':'';
   const label=active.cycle&&s.canReroll&&near?'VOID MARKET':active.title;
   title=(status(active)||(near?key+'  '+action+cost:'APPROACH'))+'    /    '+label+rank;
   text=active.desc||gate.benefit;
@@ -319,10 +319,10 @@ export function drawStation(g,w,h,s,info,drawIcon,status){
  caption(g,'EXIT  /  '+s.gate.destination,e.x,e.y+e.r*1.47+8*scale,15*scale,e.color,s.span*.285);g.restore();
  g.textAlign='left';
  caption(g,s.gate.label,w*.045,h*.041,21*scale,ink,w*.36,'Relay');
- caption(g,info.shards+' SHARDS',w*.045,h*.081,17*scale,'#ffd788',w*.32);
+ caption(g,info.shards+' VOID SHARDS',w*.045,h*.081,17*scale,'#ffd788',w*.32);
  g.textAlign='right';
  caption(g,info.hp+' / '+info.maxHp+' HP',w*.85,h*.041,17*scale,'#95ffca',w*.205);
- caption(g,info.energy+' EN',w*.85,h*.081,16*scale,'#9dd8ff',w*.205);
+ caption(g,info.energy+' ENERGY',w*.85,h*.081,16*scale,'#9dd8ff',w*.205);
  g.textAlign='center';
  guidance(g,s,w,h,scale,info,near,status);
  g.restore();

@@ -13,7 +13,7 @@ function startFieldDelivery(){
 }
 
 function showRegistryNotice(){
-  const notice={title:'Companion registry unlocked',caption:'Equip from core selection',id:'solace',color:deliveryTints.companion};
+  const notice={title:'Companion slot unlocked',caption:'Equip one in Core Loadout',id:'solace',color:deliveryTints.companion};
   fieldDelivery={pilot:player,age:.55,notice};
   const status=$('deliveryStatus');
   if(status)status.textContent=notice.title+' · '+notice.caption;
@@ -36,8 +36,8 @@ function updateFieldDelivery(dt){
     const item=deliveryItem(reward);
     const extra=reward.convertedFragments;
     const title=item ? item.name : '+'+reward.amount+' Nexus Fragments';
-    const caption=extra ? 'Converted to '+extra+' fragments' :
-      item ? item.rarity+' '+(reward.type==='companion'?'companion':'weapon') : 'Mystery delivery';
+    const caption=extra ? 'Converted to '+extra+' Nexus Fragments' :
+      item ? item.rarity+' '+(reward.type==='companion'?'companion':'weapon') : 'Mystery Delivery';
     drop.notice={title,caption,id:item?.id||'fragments',color:deliveryColor(reward)};
     const status=$('deliveryStatus');
     if(status)status.textContent=caption+' · '+title;

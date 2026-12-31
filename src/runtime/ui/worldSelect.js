@@ -14,7 +14,7 @@ function beginSelectedWorld(idx){
     if(state!=='worldloading'||currentWorld!==idx)return;
     $('overlay').classList.remove('hidden','closing');
     panel.className='modal';
-    panel.innerHTML=`<div class="world-loading"><div class="eyebrow">SECTOR INITIALIZATION</div><h2>${world().name}</h2><p>Loading sector…</p><div class="world-loading-track"><span></span></div></div>`;
+    panel.innerHTML=`<div class="world-loading"><div class="eyebrow">CAMPAIGN</div><h2>${world().name}</h2><p>Loading sector…</p><div class="world-loading-track"><span></span></div></div>`;
   },100);
   let entered=false;
   function enter(){
@@ -63,7 +63,7 @@ function showWorldSelect(){
     <p id="worldHoloDescription"></p>
    </div>
    <div class="chart-status">
-    <div class="chart-stats"><span>BEST CLEAR <b id="worldHoloBest"></b></span>
+    <div class="chart-stats"><span>ROOMS CLEARED <b id="worldHoloBest"></b></span>
     <button type="button" id="worldDifficultyToggle" aria-pressed="false" disabled><i></i><span class="difficulty-toggle-label">NORMAL</span></button></div>
     <button type="button" id="worldHoloDeploy"></button>
    </div>
@@ -101,7 +101,7 @@ function showWorldSelect(){
     if(selected>=saveData.unlockedWorlds)return;
     const idx=selected;
     if(saveData.campaignCheckpoint){
-      confirmInGame('DELETE THE SAVED RUN?','Starting a new run permanently deletes your checkpoint and build.','DELETE & START NEW RUN',()=>{saveData.campaignCheckpoint=null;beginSelectedWorld(idx)},showWorldSelect,'KEEP SAVE');
+      confirmInGame('REPLACE CAMPAIGN RUN?','Starting over deletes your Campaign checkpoint and current build.','DELETE & START OVER',()=>{saveData.campaignCheckpoint=null;beginSelectedWorld(idx)},showWorldSelect,'KEEP SAVE');
       return
     }
     saveData.campaignCheckpoint=null;
@@ -139,13 +139,13 @@ function completeWorld(){
     if(!lastWorld){
       const next=worlds[completedIndex+1];
       state='worldcomplete';
-      showModal('WORLD CLEARED',w.name+' CONQUERED','All '+w.rooms+' rooms cleared. '+next.name+' unlocked. Your build resets when you enter the next sector.',[
-        {glyph:next.symbol,color:next.accent,title:'ENTER '+next.name,desc:'Start '+next.name+' · '+next.rooms+' rooms.',action:()=>{beginSelectedWorld(completedIndex+1)}},
-        {glyph:'⌂',color:'#72f6ff',title:'CAMPAIGN MAP',desc:'Return to sector selection.',action:showWorldSelect}
+      showModal('SECTOR CLEARED',w.name+' CONQUERED',next.name+' unlocked. Entering a new sector resets your build.',[
+        {glyph:next.symbol,color:next.accent,title:'ENTER '+next.name,desc:next.rooms+' rooms · New build',action:()=>{beginSelectedWorld(completedIndex+1)}},
+        {glyph:'⌂',color:'#72f6ff',title:'CAMPAIGN MAP',desc:'Choose a sector.',action:showWorldSelect}
       ]);
     }else{
       state='worldcomplete';
-      showModal('CAMPAIGN COMPLETE','THE VOID IS QUIET','The Hollow Sun is gone. The inhabited belt has seen its first sunrise in six months. The crew’s last transmission is in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a sector and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
+      showModal('CAMPAIGN COMPLETE','THE VOID IS QUIET','The Hollow Sun is gone. The inhabited belt has seen its first sunrise in six months. Replay the crew’s last transmission in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a sector and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
     }
   };
   const outro=worldOutroScenes[completedIndex];
