@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { arenaSize, canvasSize, mazeCellSize, reflowArena, shouldSimulate, shouldPaint, uiZoom } from '../src/systems/framePolicy.js';
+import {runInNewContext} from 'node:vm';
+import {runtimeFile} from './runtimeSource.js';
+import { isCodexState, arenaSize, canvasSize, mazeCellSize, reflowArena, shouldSimulate, shouldPaint, uiZoom } from '../src/systems/framePolicy.js';
 
 test('standard displays use native pixels and small HiDPI displays get up to 2x', () => {
  assert.deepEqual(canvasSize(1280, 720, 1), { width: 1280, height: 720 });
@@ -82,4 +84,24 @@ test('shrinking a maze preserves collected keys and keeps the largest core clear
  assert.ok(pilot.x-wall.x-wall.w>pilot.r+1);
  assert.equal(wall.w,wall.h);
  assert.equal(maze.cell,32);
+});
+
+test('all Codex pages paint a still menu without loading a sector or resuming combat',()=>{
+ const calls=[],horizon={};
+ const env={isCodexState,coreMedia:{horizon},saveData:{},c:{style:{}},arenaCursor:()=>'default',
+  innerWidth:1366,innerHeight:768,W:1366,H:768,paintChart:null,
+  ctx:{fillRect(){calls.push('fill')},drawImage(img){calls.push(img)}},
+  scenery:{draw(){assert.fail('Codex should not load sector scenery')}}};
+ runInNewContext(runtimeFile('render/title')+'\n'+runtimeFile('render/scene'),env);
+ for(const state of ['codex','voidweapon-codex','companion-codex','storyarchive']){
+  env.state=state;
+  assert.equal(shouldSimulate(state,{phase:'in'},{timer:1}),false);
+  assert.equal(shouldPaint(state,1000,false,false,false),false);
+  env.draw();
+  assert.deepEqual(calls.splice(0),['fill',horizon]);
+ }
+ env.coreMedia.horizon=null;
+ env.draw();
+ assert.deepEqual(calls,['fill']);
+ assert.equal(isCodexState('cutscene'),false);
 });

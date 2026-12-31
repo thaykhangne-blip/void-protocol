@@ -195,11 +195,11 @@ export function createIconSet(media){
   }
   stages.set(id,images);
  }
- // Paint one still on demand. A Codex visit must not allocate four
- // complete animation strips or evict the pilot's current preview.
+ // The Crimson row is baked from the in-game painters. Keep the canvas
+ // fallback for installations running without the optional icon sheets.
  const crimsonTiles=[];
  function coreTile(id,column){
-  if(id==='vengeance'&&media.art?.has(id)){
+  if(id==='vengeance'&&!media.abilities&&media.art?.has(id)){
    if(crimsonTiles[column])return crimsonTiles[column];
    const tile=media.art.get(id).portrait?.ownerDocument?.createElement('canvas');
    if(tile){
@@ -216,7 +216,8 @@ export function createIconSet(media){
   }
   const row=coreSlots.indexOf(id);
   if(!media.abilities||row<0||!Number.isInteger(column)||column<0||column>=8)return null;
-  return '<span aria-hidden="true" class="pixel-icon pixel-abilities" style="background-position:'+column*100/7+'% '+row*100/7+'%"></span>';
+  const sheet=id==='vengeance'?'pixel-abilities pixel-crimson':'pixel-abilities';
+  return '<span aria-hidden="true" class="pixel-icon '+sheet+'" style="background-position:'+column*100/7+'% '+row*100/7+'%"></span>';
  }
  function perkIcon(glyph,title='',coreId){
   // Exchange and saved builds include market/level prefixes and rank suffixes.

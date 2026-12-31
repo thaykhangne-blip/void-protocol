@@ -58,16 +58,18 @@ function drawMenuSingularity(g,width,height){
   g.globalAlpha=1;
 }
 
-function drawMenuCinematicBackground(){
+function drawMenuCinematicBackground(still=false){
   const portrait=innerWidth<=1100&&innerHeight>=innerWidth;
-  if(coreMedia.horizon){
+  if(coreMedia.horizon||still){
+    ctx.fillStyle='#040522';
+    ctx.fillRect(0,0,W,H);
+    if(!coreMedia.horizon)return;
     const w=portrait?Math.max(W,Math.min(H*.85,W*1.74)):Math.max(W,H*1.6);
     const h=Math.round(w*9/16);
     const x=Math.round(portrait?Math.max(W-w,W*.5-w*.72):(W-w)*.67);
     const y=portrait?0:Math.floor((H-h)*.45);
-    ctx.fillStyle='#040522';
-    ctx.fillRect(0,0,W,H);
     ctx.drawImage(coreMedia.horizon,x,y,Math.round(w),h);
+    if(still)return;
     if(!reducedMotion.matches){
       if(!titleRings)titleRings=skyLayer('horizon',640,360);
       const frame=Math.floor(performance.now()*.03);

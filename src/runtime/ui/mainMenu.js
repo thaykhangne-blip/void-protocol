@@ -105,7 +105,9 @@ function showMainMenu(){
   if(savedCore)$('resumeCampaign').firstElementChild.replaceWith(savedCore.sprite);
   if(checkpoint)$('resumeCampaign').onclick=resumeCampaign;
   $('openCoreUpgrade').onclick=()=>showCoreUpgradeSystem(showMainMenu);
-  $('openUnifiedCodex').onclick=()=>showUnifiedCodex('perks');
+  const codex=$('openUnifiedCodex');
+  codex.onpointerenter=codex.onfocus=()=>schedulePerkCodex();
+  codex.onclick=()=>showUnifiedCodex('perks');
   $('openPatchNotes').onclick=showPatchNotes;
   $('openCredits').onclick=showCredits;
   $('openSettings').onclick=()=>showSettings('start');

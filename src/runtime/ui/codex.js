@@ -25,7 +25,10 @@ function addUnifiedCodexTabs(active){
     children.forEach(child=>content.appendChild(child));
     modal.appendChild(content);
   }
-  modal.querySelectorAll('[data-unified-codex-tab]').forEach(button=>button.onclick=()=>showUnifiedCodex(button.dataset.unifiedCodexTab));
+  modal.querySelectorAll('[data-unified-codex-tab]').forEach(button=>{
+    const key=button.dataset.unifiedCodexTab;
+    button.onclick=key===active?()=>{content.scrollTop=0;}:()=>showUnifiedCodex(key);
+  });
   const tabsNode=modal.querySelector('.unified-codex-tabs');
   tabsNode.insertAdjacentHTML('afterbegin','<button type="button" class="unified-codex-back" aria-label="Back to main menu">←</button>');
   tabsNode.querySelector('.unified-codex-back').onclick=()=>{stopCodexVideo();showMainMenu();};
@@ -123,7 +126,12 @@ function showVoidWeaponCodex(){
     '';
 
 
-    modal.querySelectorAll('[data-weapon-category]').forEach(button=>button.onclick=()=>{category=button.dataset.weaponCategory;render();});
+    modal.querySelectorAll('[data-weapon-category]').forEach(button=>button.onclick=()=>{
+      const next=button.dataset.weaponCategory;
+      if(next===category)return;
+      category=next;
+      render();
+    });
     addUnifiedCodexTabs('weapons');
   };
   $('overlay').classList.remove('hidden','closing');
@@ -163,8 +171,20 @@ function showCompanionCodex(){
   render();
 }
 
-function showPerkCodex(){
-  state='codex';
+// Perks are static. Never retain the inventory, story progress or demo players.
+let perkCodexContent=null,perkWarmupPending=false;
+function schedulePerkCodex(){
+  if(perkCodexContent||perkWarmupPending||typeof requestIdleCallback!=='function')return;
+  perkWarmupPending=true;
+  requestIdleCallback(deadline=>{
+    perkWarmupPending=false;
+    if(state==='start'&&!perkCodexContent&&deadline.timeRemaining()>=8)preparePerkCodex();
+  });
+}
+
+function preparePerkCodex(){
+  const content=document.createElement('div');
+  content.className='unified-codex-content';
   // Earlier saves still use legacy evolution titles. Show only ranked perks
   // here, with current evolutions drawn separately from the core guide.
   const subtitles={
@@ -198,12 +218,21 @@ function showPerkCodex(){
     const dash=form?form.tiers.map(t=>`<div class="dash-codex"><strong>${t.name} · ${t.key}</strong> ${t.at} ${t.at===1?'perk':'perks'} · ${t.base} ${t.enhance} different perks · ${t.boost}</div>`).join(''):'';
     return items.length?`<section id="codex-section-${g.key}" class="codex-section" style="--codex-accent:${g.accent}"><div class="codex-section-head"><h3>${g.title}</h3><p>${g.sub}</p><span>${items.length+(milestones?4:0)} ENTRIES</span></div>${dash}<div class="codex-list">${milestones}${items.map(card).join('')}</div></section>`:''
   }).join('');
-  $('overlay').classList.remove('hidden','closing');
-  $('modal').className='modal codex-modal';
-  $('modal').innerHTML=`<div class="eyebrow">UPGRADES</div><h2>PERK CODEX</h2><div class="codex-feature-key"><span>✦ RARE PERKS</span><span class="codex-jump-links">${jumps}</span></div><div class="codex-sections">${sections}</div>`;
-  $('modal').querySelectorAll('[data-codex-jump]').forEach(btn=>btn.onclick=()=>{
+  content.innerHTML=`<div class="eyebrow">UPGRADES</div><h2>PERK CODEX</h2><div class="codex-feature-key"><span>✦ RARE PERKS</span><span class="codex-jump-links">${jumps}</span></div><div class="codex-sections">${sections}</div>`;
+  content.querySelectorAll('[data-codex-jump]').forEach(btn=>btn.onclick=()=>{
     const target=$('codex-section-'+btn.dataset.codexJump);
-    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+    if(target)target.scrollIntoView({behavior:'instant',block:'start'});
   });
+  perkCodexContent=content;
+}
+
+function showPerkCodex(){
+  state='codex';
+  if(!perkCodexContent)preparePerkCodex();
+  $('overlay').classList.remove('hidden','closing');
+  const modal=$('modal');
+  modal.className='modal codex-modal';
+  modal.replaceChildren(perkCodexContent);
   addUnifiedCodexTabs('perks');
+  perkCodexContent.scrollTop=0;
 }

@@ -22,7 +22,7 @@
   border-radius:8px!important;
   box-shadow:0 24px 90px rgba(0,0,0,.48),inset 0 1px 0 rgba(180,220,255,.09)!important;
   color:#edf5ff;
-  scroll-behavior:smooth;
+  scroll-behavior:auto;
   transition:opacity .14s ease,transform .14s ease;
 }
 #modal.unified-codex-modal>.eyebrow{margin-top:2px;color:#b3a0ff;letter-spacing:3px}
@@ -58,9 +58,6 @@
   font-size:10px;
   transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease;
 }
-#modal.unified-codex-modal .codex-sections,
-#modal.unified-codex-modal .void-weapon-codex-grid,
-#modal.unified-codex-modal .story-archive-section{animation:unifiedCodexContentIn .18s ease both}
 #modal.unified-codex-modal .codex-section,
 #modal.unified-codex-modal .void-weapon-codex-card,
 #modal.unified-codex-modal .story-memo,
@@ -70,13 +67,12 @@
 #modal.unified-codex-modal .menu-actions{margin-top:22px;padding-top:12px;border-top:1px solid rgba(114,246,255,.14)}
 #modal.unified-codex-modal .story-archive-section{margin-top:18px}
 #modal.unified-codex-modal .void-weapon-codex-summary{margin:14px 0}
-@keyframes unifiedCodexContentIn{from{opacity:.7;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){
   #modal.unified-codex-modal{width:calc(100vw - 20px)!important;height:calc(100dvh - 20px)!important;max-height:calc(100dvh - 20px)!important;padding:16px!important}
   #modal.unified-codex-modal .unified-codex-tabs{top:-16px;margin:0 -16px 16px!important;padding:10px 16px 11px!important}
   #modal.unified-codex-modal .unified-codex-tabs button{font-size:8px;letter-spacing:.3px;min-height:38px}
 }
-@media(prefers-reduced-motion:reduce){#modal.unified-codex-modal,#modal.unified-codex-modal .codex-sections,#modal.unified-codex-modal .void-weapon-codex-grid,#modal.unified-codex-modal .story-archive-section{animation:none;transition:none}}
+@media(prefers-reduced-motion:reduce){#modal.unified-codex-modal{animation:none;transition:none}}
 
 
 /* Codex scrolling fix: keep the tab bar in normal flow at the top of the
@@ -147,7 +143,7 @@
   scrollbar-width:thin;
   scrollbar-color:#405779 #0a1120;
   padding:clamp(18px,3vw,28px)!important;
-  scroll-behavior:smooth;
+  scroll-behavior:auto;
 }
 .unified-codex-back{
    position:absolute!important;
@@ -207,6 +203,25 @@
 }
 
 
+/* Keep headings and text searchable. Only lay out nearby groups, retaining
+   the measured height after the first visit. Phones use one card per row. */
+#modal.unified-codex-modal .codex-section:not(#codex-section-general){
+  content-visibility:auto;
+  contain-intrinsic-block-size:auto 965px;
+}
+@media(max-width:760px){
+  #modal.unified-codex-modal .codex-section:not(#codex-section-general){
+    contain-intrinsic-block-size:auto 1710px;
+  }
+}
+#modal.unified-codex-modal .void-weapon-codex-card{
+  content-visibility:auto;
+  contain-intrinsic-block-size:auto 120px;
+}
+#modal.unified-codex-modal .void-weapon-codex-card.is-discovered{
+  contain-intrinsic-block-size:auto 560px;
+}
+
 /* The Perk Codex sections should be transparent containers; retain the
    borders and backgrounds on the individual perk entries themselves. */
 #modal.unified-codex-modal .codex-sections>.codex-section{
@@ -252,8 +267,11 @@
 }
 
 
-/* Disable the backdrop blur on the Codex tab bar. */
-#modal.unified-codex-modal>.unified-codex-tabs{
+/* The Codex uses a still sky and opaque cards. Avoid blurring the same
+   background at the overlay, list, section and card levels. */
+#overlay:has(> #modal.unified-codex-modal),
+#modal.unified-codex-modal>.unified-codex-tabs,
+#overlay #modal.unified-codex-modal :is(.codex-sections,.codex-section,.codex-entry,.codex-feature-key){
   -webkit-backdrop-filter:none!important;
   backdrop-filter:none!important;
 }

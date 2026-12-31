@@ -79,8 +79,12 @@ const activeStates = new Set([
  'playing', 'portal', 'station', 'portalDepart', 'portalTransition', 'roomTransition', 'collapse', 'levelupIntro'
 ]);
 
+export function isCodexState(state) {
+ return state === 'codex' || state === 'voidweapon-codex' || state === 'companion-codex' || state === 'storyarchive';
+}
+
 export function shouldSimulate(state, roomTransition, cinematic) {
- if (state === 'paused' || state === 'settings') return false;
+ if (state === 'paused' || state === 'settings' || isCodexState(state)) return false;
  // The destination can open a menu before a room's fade-in finishes.
  return activeStates.has(state) || !!roomTransition || !!cinematic;
 }

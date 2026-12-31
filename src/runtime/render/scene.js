@@ -11,6 +11,8 @@ function draw(){
   const overPortal=state==='portal'&&!!hoveredPortal;
   const cursor=state==='station'?(station.hover?'pointer':'crosshair'):arenaCursor(state,overPortal,saveData.attackMode==='lmb');
   if(c.style.cursor!==cursor)c.style.cursor=cursor;
+  // A menu change must not load sector scenery or draw a previous run.
+  if(isCodexState(state)){drawMenuCinematicBackground(true);return;}
   if(state==='worldselect')ctx.clearRect(0,0,W,H);
   if(state==='start'||state==='patchNotes'||state==='survivalMenu'||(state==='worldselect'&&hoveredWorldPreview===null)){drawMenuCinematicBackground();return;}
   if(state==='worldloading'){

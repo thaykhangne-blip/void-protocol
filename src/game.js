@@ -20,7 +20,7 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=7';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=8';
-import {createIconSet} from './ui/icons.js?v=41';
+import {createIconSet} from './ui/icons.js?v=42';
 import { createGameAudio } from './audio/audio.js?v=4';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
@@ -39,7 +39,7 @@ import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRa
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=4';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=35';
-import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=5';
+import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=6';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=7';
 import { cores, elements } from './data/cores.js?v=6';
 import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=9';
@@ -143,9 +143,19 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.8";
+const GAME_VERSION="0.8.9";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.9",
+    "date": "2026-12-31",
+    "title": "Faster Codex navigation",
+    "changes": [
+      "The Codex now opens over a still menu background and reuses the Perks page when you return.",
+      "Choose a core to jump straight to its perks. Press Perks again to return to the top.",
+      "Crimson’s ability and evolution icons now load together so the game can skip drawing them when you open the Codex."
+    ]
+  },
   {
     "version": "0.8.8",
     "date": "2026-12-31",
@@ -238,15 +248,6 @@ const PATCH_NOTES = [
       "Recast Frost Q from level 5 to shatter early. Recast Aether E to launch Event Horizon or Q to collapse Black Sun.",
       "Eight signatures, nine unique weapons and three general legendaries gain combat effects. Inspect the next refinement before spending a copy. Damage and DEF bonuses now apply correctly.",
       "See your path, enhanced dash and damage sources in Orbital Build. Campaign and Survival results break down damage for the entire run. Later bosses and Survival waves have more HP."
-    ]
-  },
-  {
-    "version": "0.7.3",
-    "date": "2026-12-30",
-    "title": "Pixel-art combat effects",
-    "changes": [
-      "All eight cores now use a shared pixel grid for attacks, signature hits, dashes, shields and skill effects. Frost’s stars and snowflake branches have brighter pixel highlights.",
-      "Enemy shots, warning markers, damage numbers and HUD text keep their original resolution."
     ]
   }
 ];
@@ -8126,7 +8127,9 @@ function showMainMenu(){
   if(savedCore)$('resumeCampaign').firstElementChild.replaceWith(savedCore.sprite);
   if(checkpoint)$('resumeCampaign').onclick=resumeCampaign;
   $('openCoreUpgrade').onclick=()=>showCoreUpgradeSystem(showMainMenu);
-  $('openUnifiedCodex').onclick=()=>showUnifiedCodex('perks');
+  const codex=$('openUnifiedCodex');
+  codex.onpointerenter=codex.onfocus=()=>schedulePerkCodex();
+  codex.onclick=()=>showUnifiedCodex('perks');
   $('openPatchNotes').onclick=showPatchNotes;
   $('openCredits').onclick=showCredits;
   $('openSettings').onclick=()=>showSettings('start');
@@ -8408,7 +8411,10 @@ function addUnifiedCodexTabs(active){
     children.forEach(child=>content.appendChild(child));
     modal.appendChild(content);
   }
-  modal.querySelectorAll('[data-unified-codex-tab]').forEach(button=>button.onclick=()=>showUnifiedCodex(button.dataset.unifiedCodexTab));
+  modal.querySelectorAll('[data-unified-codex-tab]').forEach(button=>{
+    const key=button.dataset.unifiedCodexTab;
+    button.onclick=key===active?()=>{content.scrollTop=0;}:()=>showUnifiedCodex(key);
+  });
   const tabsNode=modal.querySelector('.unified-codex-tabs');
   tabsNode.insertAdjacentHTML('afterbegin','<button type="button" class="unified-codex-back" aria-label="Back to main menu">←</button>');
   tabsNode.querySelector('.unified-codex-back').onclick=()=>{stopCodexVideo();showMainMenu();};
@@ -8506,7 +8512,12 @@ function showVoidWeaponCodex(){
     '';
 
 
-    modal.querySelectorAll('[data-weapon-category]').forEach(button=>button.onclick=()=>{category=button.dataset.weaponCategory;render();});
+    modal.querySelectorAll('[data-weapon-category]').forEach(button=>button.onclick=()=>{
+      const next=button.dataset.weaponCategory;
+      if(next===category)return;
+      category=next;
+      render();
+    });
     addUnifiedCodexTabs('weapons');
   };
   $('overlay').classList.remove('hidden','closing');
@@ -8546,8 +8557,20 @@ function showCompanionCodex(){
   render();
 }
 
-function showPerkCodex(){
-  state='codex';
+// Perks are static. Never retain the inventory, story progress or demo players.
+let perkCodexContent=null,perkWarmupPending=false;
+function schedulePerkCodex(){
+  if(perkCodexContent||perkWarmupPending||typeof requestIdleCallback!=='function')return;
+  perkWarmupPending=true;
+  requestIdleCallback(deadline=>{
+    perkWarmupPending=false;
+    if(state==='start'&&!perkCodexContent&&deadline.timeRemaining()>=8)preparePerkCodex();
+  });
+}
+
+function preparePerkCodex(){
+  const content=document.createElement('div');
+  content.className='unified-codex-content';
   // Earlier saves still use legacy evolution titles. Show only ranked perks
   // here, with current evolutions drawn separately from the core guide.
   const subtitles={
@@ -8581,14 +8604,23 @@ function showPerkCodex(){
     const dash=form?form.tiers.map(t=>`<div class="dash-codex"><strong>${t.name} · ${t.key}</strong> ${t.at} ${t.at===1?'perk':'perks'} · ${t.base} ${t.enhance} different perks · ${t.boost}</div>`).join(''):'';
     return items.length?`<section id="codex-section-${g.key}" class="codex-section" style="--codex-accent:${g.accent}"><div class="codex-section-head"><h3>${g.title}</h3><p>${g.sub}</p><span>${items.length+(milestones?4:0)} ENTRIES</span></div>${dash}<div class="codex-list">${milestones}${items.map(card).join('')}</div></section>`:''
   }).join('');
-  $('overlay').classList.remove('hidden','closing');
-  $('modal').className='modal codex-modal';
-  $('modal').innerHTML=`<div class="eyebrow">UPGRADES</div><h2>PERK CODEX</h2><div class="codex-feature-key"><span>✦ RARE PERKS</span><span class="codex-jump-links">${jumps}</span></div><div class="codex-sections">${sections}</div>`;
-  $('modal').querySelectorAll('[data-codex-jump]').forEach(btn=>btn.onclick=()=>{
+  content.innerHTML=`<div class="eyebrow">UPGRADES</div><h2>PERK CODEX</h2><div class="codex-feature-key"><span>✦ RARE PERKS</span><span class="codex-jump-links">${jumps}</span></div><div class="codex-sections">${sections}</div>`;
+  content.querySelectorAll('[data-codex-jump]').forEach(btn=>btn.onclick=()=>{
     const target=$('codex-section-'+btn.dataset.codexJump);
-    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+    if(target)target.scrollIntoView({behavior:'instant',block:'start'});
   });
+  perkCodexContent=content;
+}
+
+function showPerkCodex(){
+  state='codex';
+  if(!perkCodexContent)preparePerkCodex();
+  $('overlay').classList.remove('hidden','closing');
+  const modal=$('modal');
+  modal.className='modal codex-modal';
+  modal.replaceChildren(perkCodexContent);
   addUnifiedCodexTabs('perks');
+  perkCodexContent.scrollTop=0;
 }
 
 
@@ -10360,16 +10392,18 @@ function drawMenuSingularity(g,width,height){
   g.globalAlpha=1;
 }
 
-function drawMenuCinematicBackground(){
+function drawMenuCinematicBackground(still=false){
   const portrait=innerWidth<=1100&&innerHeight>=innerWidth;
-  if(coreMedia.horizon){
+  if(coreMedia.horizon||still){
+    ctx.fillStyle='#040522';
+    ctx.fillRect(0,0,W,H);
+    if(!coreMedia.horizon)return;
     const w=portrait?Math.max(W,Math.min(H*.85,W*1.74)):Math.max(W,H*1.6);
     const h=Math.round(w*9/16);
     const x=Math.round(portrait?Math.max(W-w,W*.5-w*.72):(W-w)*.67);
     const y=portrait?0:Math.floor((H-h)*.45);
-    ctx.fillStyle='#040522';
-    ctx.fillRect(0,0,W,H);
     ctx.drawImage(coreMedia.horizon,x,y,Math.round(w),h);
+    if(still)return;
     if(!reducedMotion.matches){
       if(!titleRings)titleRings=skyLayer('horizon',640,360);
       const frame=Math.floor(performance.now()*.03);
@@ -10457,6 +10491,8 @@ function draw(){
   const overPortal=state==='portal'&&!!hoveredPortal;
   const cursor=state==='station'?(station.hover?'pointer':'crosshair'):arenaCursor(state,overPortal,saveData.attackMode==='lmb');
   if(c.style.cursor!==cursor)c.style.cursor=cursor;
+  // A menu change must not load sector scenery or draw a previous run.
+  if(isCodexState(state)){drawMenuCinematicBackground(true);return;}
   if(state==='worldselect')ctx.clearRect(0,0,W,H);
   if(state==='start'||state==='patchNotes'||state==='survivalMenu'||(state==='worldselect'&&hoveredWorldPreview===null)){drawMenuCinematicBackground();return;}
   if(state==='worldloading'){
