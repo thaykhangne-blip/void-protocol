@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.24 — 2026-12-31 — Corvus slashes and element symbols
+
+- Reaping Crescent alternates sweeping violet slashes. A second trail follows the third swing. Every enemy in range takes damage immediately. Watch the new cuts and finishers in the Codex.
+- Each core and companion element has a distinct symbol. Look for it in your loadout, the Codex, Flight School and combat stats.
+- Developer mode unlocks all worlds, Hard Mode, cores, companions, weapons and story records. Upgrades and deliveries are free. Max All sets weapons and core upgrades to their highest ranks. Exit or reload to restore your regular save.
+
 ## v0.8.23 — 2026-12-31 — Corvus at close range
 
 - Every Corvus swing hits all enemies within 200 px, including those behind you. The edge bonus starts at 160 px and Nevermore extends your reach to 280 px. Raven’s Veil can still counter a shooter up to 440 px away.

@@ -1,9 +1,9 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=9';
-import {ascensions,evolutionStep} from './data/ascension.js?v=7';
-import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=16';
-import {coreTactics} from './data/coreTactics.js?v=6';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=10';
+import {ascensions,evolutionStep} from './data/ascension.js?v=8';
+import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=17';
+import {coreTactics} from './data/coreTactics.js?v=7';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js?v=2';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
@@ -11,7 +11,7 @@ import {createStarChart} from './ui/starChart.js?v=4';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js';
 import {loadSun,releaseSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=3';
 import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=8';
-import {drawCorvusEffect} from './render/cores/corvusFx.js?v=4';
+import {drawCorvusEffect} from './render/cores/corvusFx.js?v=5';
 import {drawCorvusPose} from './render/cores/corvusArt.js?v=4';
 import {drawFrostWard} from './render/cores/frostFx.js?v=3';
 import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=9';
@@ -22,6 +22,7 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=8';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
+import {elementLabel} from './ui/elementSymbols.js';
 import {createIconSet} from './ui/icons.js?v=48';
 import { createGameAudio } from './audio/audio.js?v=5';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=8';
@@ -37,18 +38,18 @@ import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=4';
 import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=47';
-import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=45';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=46';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=4';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=41';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
-import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=10';
+import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=11';
 import { cores, elements } from './data/cores.js?v=9';
 import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=10';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=5';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence } from './data/story.js?v=9';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence } from './data/story.js?v=10';
 import { createNarrativeSystem } from './systems/narrative.js?v=7';
 import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltimateMasteryRank } from './abilities/ultimateScaling.js?v=2';
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=4';
@@ -65,12 +66,12 @@ import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
-import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=11';
-import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=7';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=15';
+import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=12';
+import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=8';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=16';
 import { voidWeapons } from './data/voidWeapons.js?v=8';
 import { companions } from './data/companions.js?v=3';
-import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, grantCompanion, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=3';
+import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, MAX_COMPANION_COPIES, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=3';
 
 window.__voidLoaderMedia?.(0);
 const coreMedia = await preloadCoreMedia({
@@ -132,9 +133,19 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.23";
+const GAME_VERSION="0.8.24";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.24",
+    "date": "2026-12-31",
+    "title": "Corvus slashes and element symbols",
+    "changes": [
+      "Reaping Crescent alternates sweeping violet slashes. A second trail follows the third swing. Every enemy in range takes damage immediately. Watch the new cuts and finishers in the Codex.",
+      "Each core and companion element has a distinct symbol. Look for it in your loadout, the Codex, Flight School and combat stats.",
+      "Developer mode unlocks all worlds, Hard Mode, cores, companions, weapons and story records. Upgrades and deliveries are free. Max All sets weapons and core upgrades to their highest ranks. Exit or reload to restore your regular save."
+    ]
+  },
   {
     "version": "0.8.23",
     "date": "2026-12-31",
@@ -228,18 +239,6 @@ const PATCH_NOTES = [
       "Preview forms from base through level 20. Open Evolutions to compare specialization paths and their upgrades.",
       "Select the signature weapon on Overview to open its combat demo. Switch cores to compare the same ability or form.",
       "On mobile, swipe the portrait row to browse. On PC, use the arrow keys within a row or the page menu."
-    ]
-  },
-  {
-    "version": "0.8.14",
-    "date": "2026-12-31",
-    "title": "Custom combat HUD",
-    "changes": [
-      "Landscape touch controls now use circular ability meters with separate charge indicators. Tap the radar to expand it or Stats for the live report.",
-      "Open Settings → Combat HUD to adjust radar size and control opacity. Touch players can resize the joystick, mirror the controls or tap two actions to swap them. Select Apply to save.",
-      "Simplified HUD hides secondary room text and regular outgoing damage numbers. Critical hits, incoming damage, healing and objective warnings stay visible.",
-      "Artillery sights count down along the locked firing direction. Arrows show the remaining path of a charging rammer. Nearby hits use separate rows when space allows.",
-      "The Flight Manual follows your input device, attack mode and joystick side."
     ]
   }
 ];
@@ -1708,7 +1707,7 @@ function perfectCounter(sourceId){
   if(player.nightWatch)player.skillCooldown=Math.max(0,player.skillCooldown-3);
   const radius=scytheReach(),power=player.reversal?4:2;
   liveTargets(player,radius,t=>scytheHit(t,power,'PERFECT COUNTER'));
-  corvusField('counterCut',player,.2,radius);
+  corvusField('counterCut',player,.3,radius);
   // A ranged counter follows the shooter alone. The local sweep already
   // covers any hull touching it, including a large boss at the boundary.
   if(sourceId){
@@ -1717,7 +1716,7 @@ function perfectCounter(sourceId){
       const distance=dist(player,shooter);
       if(distance>radius+(shooter.r||0)&&distance<=CORE_TARGET_RANGE){
         scytheHit(shooter,power,'PERFECT COUNTER');
-        corvusField('hunterCut',shooter,.18,56,{side:shooter.x<player.x?-1:1});
+        corvusField('hunterCut',shooter,.25,56,{side:shooter.x<player.x?-1:1});
       }
     }
   }
@@ -1778,7 +1777,7 @@ function slashArc(origin,swing,kind,hit=applyDamage){
       t.y+=(t.y-origin.y)*pull/d;
     }
   });
-  corvusField('reapingArc',origin,phantom?.14:.2,radius,{angle,half,sign,kind,third,edge:scytheEdge()});
+  corvusField('reapingArc',origin,phantom?.21:third?.38:.32,radius,{angle,half,sign,kind,third,edge:scytheEdge()});
   if(primary||phantom)siphonStrike(player.swingHeals.find(b=>b.id===swing.budget),damage,phantom);
   if(primary&&edges){
     if(player.path==='Dread Reaper')restoreHull(player.maxHp*.01*Math.min(3,edges));
@@ -1836,7 +1835,7 @@ function castNevermore(){
 function endNevermore(radius){
   player.sovereign=0;
   liveTargets(player,radius,t=>scytheHit(t,3*player.royalPower,'NEVERMORE FINISH'));
-  corvusField('greatScythe',player,.24,radius);
+  corvusField('greatScythe',player,.38,radius);
   if(player.lastOmen)corvusField('lastOmen',player,.28,radius);
   if(player.requiem)gainCrow(2);
   sfx('guard_break');
@@ -1882,7 +1881,7 @@ function tickCorvus(dt){
       prior=target;
       player.huntTimers[i]=1.2;
       scytheHit(target,1,'SOVEREIGN SCYTHE');
-      corvusField('hunterCut',target,.18,54,{side:i?1:-1});
+      corvusField('hunterCut',target,.25,54,{side:i?1:-1});
     }
   }
   player.sovereign-=dt;
@@ -1945,13 +1944,13 @@ function stepCorvusField(f,dt,previousLife){
     }
     case 'retribution':
       liveTargets(f,f.radius,t=>scytheHit(t,player.paleMoon?3:2.2,'RETRIBUTION'));
-      corvusField('greatScythe',f,.24,f.radius);
+      corvusField('greatScythe',f,.38,f.radius);
       if(player.ascension>=5)corvusField('shadowField',f,3,f.radius);
       if(player.voidWeaponPassive==='funeral-eclipse')corvusField('execution',f,.16,f.radius);
       break;
     case 'execution':
       liveTargets(f,f.radius,t=>scytheHit(t,t.hp<t.maxHp*.25?3.6:1.8,'EXECUTION SCYTHE'));
-      corvusField('hunterCut',f,.18,f.radius,{side:-1});
+      corvusField('hunterCut',f,.25,f.radius,{side:-1});
       break;
     case 'lastOmen':
       diveCrows(nearestTarget(CORE_TARGET_RANGE),5,1);
@@ -3736,13 +3735,34 @@ function killEnemy(e){
 }
 
 
+let developerMode=false;
 let saveData = loadProfile();
 persist();
 
 const DEV_MODE_PASSWORD_SHA256='4a1c5ba9bab4ffbd545fc0e59e31ffa673a1c7dd06e6bccccc432245d922ba14';
-let developerMode=false;
 const CORE_UNLOCK_REQUIREMENTS={remielle:{worldIndex:2,label:'WORLD 3'},nature:{worldIndex:0,label:'WORLD 1'},elemental:{worldIndex:1,label:'WORLD 2'},vengeance:{worldIndex:2,label:'WORLD 3'},corvus:{worldIndex:3,label:'WORLD 4'},nova:{worldIndex:4,label:'WORLD 5'}};
 let currentWorld=Math.max(0,Math.min(worlds.length-1,saveData.lastWorld||0)),settingsReturn='paused',pausedPageNodes=null,pausedOverlayVisible=false,pausedModalClassName='';
+
+// The regular saves remain the source of truth on disk. Keep both copies
+// in memory so a dev run can still pause, resume and use the normal menus.
+function enableDeveloperMode(){
+  if(developerMode)return;
+  const profile=normalizeVoidWeaponSave(structuredClone(saveData));
+  profile.unlockedWorlds=worlds.length;
+  profile.hardModeUnlocked=true;
+  profile.companionSystemUnlocked=true;
+  for(const {id} of companions)profile.companionInventory[id]=MAX_COMPANION_COPIES;
+  for(const {id} of voidWeapons){
+    const rank=profile.voidWeaponRefinements[id]||1;
+    profile.voidWeaponRefinements[id]=rank;
+    profile.voidWeaponInventory[id]=Math.max(profile.voidWeaponInventory[id]||0,1+MAX_VOID_WEAPON_REFINEMENT-rank);
+  }
+  profile.storyProgress.seenScenes=allStoryScenes.map(scene=>scene.id);
+  profile.storyProgress.recoveredFiles=corporateMemos.map(memo=>memo.id);
+  survivalData=structuredClone(survivalData);
+  saveData=profile;
+  developerMode=true;
+}
 
 
 // COMPANION COMBAT RUNTIME. Concatenated by scripts/build.js.
@@ -4547,6 +4567,7 @@ catch{survivalData=readSurvival(null);survivalSaved=false;}
 
 function storeSurvival(data){
  survivalData=data;
+ if(developerMode)return true;
  try{
   localStorage.setItem(survivalKey,JSON.stringify(data));
   survivalSaved=true;
@@ -6813,7 +6834,7 @@ function showEquipmentGallery(kind,coreId){
     else if(weapons){
       const rank=item.refinementLevel;
       meta.innerHTML=`COPIES ${item.copies} <span aria-hidden="true">${Array.from({length:MAX_VOID_WEAPON_REFINEMENT},(_,i)=>'<i class="'+(i<rank?'filled':'')+'"></i>').join('')}</span> RANK ${rank}/${MAX_VOID_WEAPON_REFINEMENT}`;
-    }else meta.innerHTML=`<strong>${item.epithet}</strong> ${item.role.map(role=>role.replace(/-/g,' ')).join(' / ')} · ×${safe.companionInventory[item.id]}`;
+    }else meta.innerHTML=`<strong>${item.epithet}</strong> · ${elementLabel(item.element)} · ${item.role.map(role=>role.replace(/-/g,' ')).join(' / ')} · ×${safe.companionInventory[item.id]}`;
     const focus=document.activeElement;
     const restoreFocus=details.contains(focus)&&focus.matches(':focus-visible');
     details.innerHTML=weapons?weaponInspector(item,equipped,coreId,coreName):companionInspector(item,safe,owned,equipped);
@@ -8318,18 +8339,8 @@ function showCoreSelection(previewCoreId=null){
  </div>`;
   const desc=$('coreHoloDescription');
   const statsFor=c=>{
-    const id=c.id,map={
-      ember:['FIRE','Large'],
-      frost:['FROST','Small'],
-      corvus:['SHADOW','Medium'],
-      nova:['AETHER','Medium'],
-      flash:['LIGHTNING','Small'],
-      remielle:['LUMINE','Small'],
-      nature:['NATURE','Medium'],
-      elemental:['SPECTRUM','Medium'],
-      vengeance:['BLOOD','Large']
-    };
-    const [element,size]=map[id];
+    const id=c.id,element=coreDetails[id].element;
+    const size=({ember:'Large',vengeance:'Large',frost:'Small',flash:'Small',remielle:'Small'})[id]||'Medium';
     return [(BASE_ATK*c.dmg).toFixed(1),c.maxHp,c.armor??(id==='vengeance'?30:0),element,c.fireRate.toFixed(2)+'/s',size];
   };
 
@@ -8359,7 +8370,7 @@ function showCoreSelection(previewCoreId=null){
     $('coreHoloAttack').textContent=vals[0];
     $('coreHoloSpeed').textContent=vals[1];
     $('coreHoloHull').textContent=vals[2];
-    $('coreHoloElement').textContent=vals[3];
+    $('coreHoloElement').innerHTML=elementLabel(vals[3]);
     $('coreHoloFireRate').textContent=vals[4];
     $('coreHoloSize').textContent=vals[5];
     // Each slot keeps the equipment name, active bonus and the inventory action together.
@@ -8431,7 +8442,7 @@ function showCoreDetails(id){
     ['ATK',(BASE_ATK*c.dmg).toFixed(1)],['ATK SPEED',c.fireRate.toFixed(2)+'/s'],
     ['MOVE SPEED','×'+c.speed.toFixed(2)],['MAX HP',c.maxHp],
     ['DEF',(c.armor??0)+(id==='vengeance'?30:0)],['CRIT CHANCE',Math.round((c.critChance??.12)*100)+'%'],
-    ['ELEMENT',data.element]
+    ['ELEMENT',elementLabel(data.element)]
   ];
   const statMarkup=statRows.map(([k,v])=>`<div class="core-stat"><span>${k}</span><b>${v}</b></div>`).join('');
   const abilities=coreIconInfo[id].a.map(([key,name,desc,label])=>({key,name,desc,label:label||name.split(' · ')[0]}));
@@ -8651,7 +8662,7 @@ function showMainMenu(){
   modal.className='modal main-menu-modal';
   modal.innerHTML=`
   <div class="launch-menu">
-   <div class="launch-kicker">A COSMIC ROGUELIKE</div>
+   <div class="launch-kicker">${developerMode?'DEV MODE · TEMPORARY SAVE':'A COSMIC ROGUELIKE'}</div>
    <h2 aria-label="Void Protocol">${titleMark}</h2>
    <div class="launch-progress">
     <span><b>${saveData.unlockedWorlds} / ${worlds.length}</b> SECTORS</span>
@@ -8708,14 +8719,14 @@ function shopBalance(){
 
 function shopUpgradeCards(){
   return coreUpgradeDefs.map(d=>{
-    const rank=coreUpgradeRank(null,d.id),cost=coreUpgradeCost(d,rank),max=rank>=d.max;
+    const rank=coreUpgradeRank(null,d.id),cost=developerMode?0:coreUpgradeCost(d,rank),max=rank>=d.max;
     return `<article class="supply-upgrade">
       <div>${perkIcon(d.glyph,d.name)}<strong>${d.name}</strong></div>
       <span>${d.desc}</span><label>RANK ${rank} / ${d.max}
         <progress aria-label="${d.name} rank" value="${rank}" max="${d.max}"></progress>
       </label>
       <button type="button" data-upgrade="${d.id}" class="supply-action"
-        ${max||saveData.coreCurrency<cost?'disabled':''}>${max?'MAX RANK':'UPGRADE · '+cost+' '+icon('fragments','✦')}</button>
+        ${max||saveData.coreCurrency<cost?'disabled':''}>${max?'MAX RANK':developerMode?'UPGRADE · FREE':'UPGRADE · '+cost+' '+icon('fragments','✦')}</button>
     </article>`;
   }).join('');
 }
@@ -8815,7 +8826,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
       for(const b of modal.querySelectorAll('[data-upgrade]')){
         b.onclick=()=>{
           const d=coreUpgradeDefs.find(def=>def.id===b.dataset.upgrade);
-          const rank=coreUpgradeRank(null,d.id),cost=coreUpgradeCost(d,rank);
+          const rank=coreUpgradeRank(null,d.id),cost=developerMode?0:coreUpgradeCost(d,rank);
           if(rank>=d.max || saveData.coreCurrency<cost)return;
           const scroll=modal.querySelector('.supply-content').scrollTop;
           saveData.coreCurrency-=cost;
@@ -9201,7 +9212,7 @@ function showCompanionCodex(){
     const roles=c.role.map(role=>role.replace(/-/g,' ')).join(' / ');
     const moves=[['Basic attack',c.basicAttack],['Passive',c.passive],['Signature',c.signature]];
     return [c.rarity+' · '+'★'.repeat(c.stars)+' · '+roles,`
-      <strong>${c.epithet}</strong><p>${c.visual}</p>
+      <strong>${c.epithet}</strong> · ${elementLabel(c.element)}<p>${c.visual}</p>
       ${moves.map(([label,move])=>`<h4>${label} · ${move.name}</h4><p>${highlightEffectNumbers(move.description)}</p>`).join('')}
       <div class="record-footer"><span>Owned ×${safe.companionInventory[c.id]}</span><span>${safe.equippedCompanionId===c.id?'Currently equipped':'Available'}</span></div>`];
   }
@@ -9342,7 +9353,7 @@ function highlightEffectNumbers(value){
 function codexDemoUrl(file,extension){
   const url='assets/codex/'+file+'.'+extension;
   if(file==='blood-dividend'||file==='corvus-forms')return url+'?v=2';
-  if(file==='funeral-eclipse'||file.startsWith('corvus-'))return url+'?v=5';
+  if(file==='funeral-eclipse'||file.startsWith('corvus-'))return url+'?v=6';
   return url;
 }
 
@@ -9461,7 +9472,7 @@ function guideSymbol(name){
 function guideIdentity(c){
   const available=isCoreUnlocked(c.id);
   return `<div class="guide-heading">
-    <div class="guide-element"><i></i> ${coreDetails[c.id].element}</div>
+    <div class="guide-element">${elementLabel(coreDetails[c.id].element)}</div>
     <h2 id="menuHeading">${c.name}</h2>
     <div class="guide-access">${available?'<i></i> Available':guideSymbol('lock')+coreUnlockMessage(c.id)}</div>
   </div>`;
@@ -9918,7 +9929,7 @@ function showOrbitalBuild(){
   if(statGrid){
     const rows=[
       ['CORE',core?.name||'Unbound',core?.color||'#72f6ff'],
-      ['ELEMENT',element?.name||'None',element?.color||'#72f6ff'],
+      ['ELEMENT',elementLabel(element?.name),element?.color||'#72f6ff'],
       ['BASE ATK',(BASE_ATK*(core?.dmg??1)).toFixed(1),'#ffe38a'],
       ['ATK BONUS',((Math.max(0,((player?.damage||0)/Math.max(1,BASE_ATK*(core?.dmg??1)))-1))*100).toFixed(1)+'%','#ffe38a'],
       ['CRIT CHANCE',Math.round((player?.critChance||0)*100)+'%','#ff9ed8'],
@@ -10128,8 +10139,8 @@ function showSettings(returnState='paused'){
  <div class="setting-row"><div><b>COMBAT HUD</b><br><span>Layout and visibility</span></div><button class="btn" id="hudOpen">EDIT</button></div>
  <div class="setting-row"><div><b>FLIGHT MANUAL</b><br><span>Controls and radar</span></div><button class="btn" id="manualOpen">OPEN</button></div>
  <h3>ADVANCED</h3>
- <div class="setting-row"><div><b>DEVELOPER MODE</b><br><span>${developerMode?'All cores and companions unlocked until reload.':'Password required. Resets on reload.'}</span></div><button class="btn" id="developerModeToggle">${developerMode?'ON · DISABLE':'OFF · ENABLE'}</button></div>
- ${developerMode?'<div class="setting-row"><div><b>VOID WEAPON TEST LOADOUT</b><br><span>Permanently unlock all weapons at rank 1.</span></div><button class="btn" id="grantDeveloperVoidWeapons">GRANT ALL · R1</button></div>':''}
+ <div class="setting-row"><div><b>DEVELOPER MODE</b><br><span>${developerMode?'Everything unlocked. Progress is temporary. Exit to return to the title and restore your save.':'Password required. Play with all content unlocked until reload.'}</span></div><button class="btn" id="developerModeToggle">${developerMode?'ON · EXIT':'OFF · ENABLE'}</button></div>
+ ${developerMode?'<div class="setting-row"><div><b>MAX RANKS</b><br><span>Max out Void Weapons and core upgrades for this session.</span></div><button class="btn" id="maxDeveloperRanks">MAX ALL</button></div>':''}
  <div class="setting-row" id="developerPasswordPanel" style="display:none;flex-direction:column;align-items:stretch;gap:8px">
   <label for="developerPassword" style="font-size:11px;color:var(--muted)">DEVELOPER PASSWORD</label>
   <input id="developerPassword" type="password" autocomplete="off" spellcheck="false" placeholder="Enter password" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #3d5c7c;border-radius:4px;background:#080e1b;color:var(--text);font:inherit">
@@ -10192,7 +10203,8 @@ function showSettings(returnState='paused'){
   $('hudOpen').onclick=()=>showHudSettings(returnState);
   $('manualOpen').onclick=()=>showFlightManual(returnState);
   $('developerModeToggle').onclick=()=>{
-    if(developerMode){developerMode=false;showSettings(returnState);return;}
+    // Keep the write guards active through the Survival pagehide handler.
+    if(developerMode){window.location.reload();return;}
     const panel=$('developerPasswordPanel');
     if(panel)panel.style.display='flex';
     const input=$('developerPassword');
@@ -10200,17 +10212,11 @@ function showSettings(returnState='paused'){
     if(error)error.textContent='';
     if(input){input.value='';input.focus();}
   };
-  const grantDeveloperVoidWeapons=$('grantDeveloperVoidWeapons');
-  if(grantDeveloperVoidWeapons)grantDeveloperVoidWeapons.onclick=()=>{
-    for(const weapon of voidWeapons){
-      saveData.voidWeaponInventory[weapon.id]=Math.max(1,Number(saveData.voidWeaponInventory[weapon.id])||0);
-      saveData.voidWeaponRefinements[weapon.id]=1;
-    }
-    saveData=normalizeVoidWeaponSave(saveData);
-    persist();
+  if(developerMode)$('maxDeveloperRanks').onclick=()=>{
+    for(const {id} of voidWeapons)saveData.voidWeaponRefinements[id]=MAX_VOID_WEAPON_REFINEMENT;
+    for(const {id,max} of coreUpgradeDefs)saveData.coreUpgrades[id]=max;
     sfx('ui');
-    notify('ALL VOID WEAPONS UNLOCKED · RANK 1');
-    showSettings(returnState);
+    notify('ALL WEAPONS AND CORE UPGRADES AT MAX RANK');
   };
   const submitDeveloperPassword=async()=>{
     const input=$('developerPassword'),error=$('developerPasswordError');
@@ -10220,16 +10226,11 @@ function showSettings(returnState='paused'){
       const bytes=new TextEncoder().encode(input.value);
       const digest=await window.crypto.subtle.digest('SHA-256',bytes);
       const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+      if(developerMode||state!=='settings'||$('developerPassword')!==input)return;
       if(hash===DEV_MODE_PASSWORD_SHA256){
-        developerMode=true;
-        saveData=normalizeCompanionSave(saveData);
-        saveData.companionSystemUnlocked=true;
-        for(const companion of companions){
-          if(!(saveData.companionInventory[companion.id]>0)){saveData=grantCompanion(saveData,companion.id,1).saveData;}
-        }
-        persist();
+        enableDeveloperMode();
         showSettings(returnState);
-        notify('ALL CORES AND COMPANIONS UNLOCKED · DEV MODE');
+        notify('ALL CONTENT UNLOCKED · DEV SESSION');
       }else{input.value='';error.textContent='Incorrect password.';input.focus();}
     }catch(err){error.textContent='Could not verify password in this browser.';}
   };
@@ -16601,6 +16602,7 @@ function frame(t){
 
 
 function persist(){
+ if(developerMode)return true;
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(saveData));return true;}
  catch{return false;}
 }

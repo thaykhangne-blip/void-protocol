@@ -1,4 +1,4 @@
-import {evolutionStep} from './ascension.js?v=7';
+import {evolutionStep} from './ascension.js?v=8';
 
 // The gallery, details panel, HUD and Codex share ability names and effects.
 export const coreDetails={
@@ -15,7 +15,7 @@ export const coreDetails={
     element:'SHADOW',icons:['☾','✦'],
     normal:'Each Reaping Crescent swing hits every enemy within 200 px for 95%, 105% and 165% ATK in sequence. Hits at 160–200 px deal 25% more damage. Catch a target there on swing three to gain 1 crow.\nSiphon: Restore 6% of damage dealt, up to 3% Max HP per swing. Phantom Scythes from Side Cannons share this cap.',
     passiveName:'A Murder of Crows',
-    passive:'Gain 1 crow per 5% Max HP lost to enemies. Healing preserves Grudge. At 5 crows, your next basic attack triggers Retribution. Restore 5% Max HP. Each crow dives for 60% ATK, then a flash hits the area for 220% ATK. If the target falls, the flock and finisher seek another enemy within 440 px.',
+    passive:'Gain 1 crow per 5% Max HP lost to enemies. Healing preserves Grudge. At 5 crows, your next basic attack triggers Retribution. Restore 5% Max HP. Each crow dives for 60% ATK, then a crossing slash hits the area for 220% ATK. If the target falls, the flock and finisher seek another enemy within 440 px.',
     skillName:'Raven’s Veil',
     skill:'Reduce damage by 70% for 1.5s. Grudge counts damage before this reduction. For 5s afterward, siphon 15% of damage, up to 5% Max HP per swing.\nPerfect Counter blocks the first enemy hit within 0.5s and grants 2 crows. Deal 200% ATK to enemies in swing range and to the attacker up to 440 px away, once each.\nCooldown: 12s.',
     ultimateName:'Nevermore',

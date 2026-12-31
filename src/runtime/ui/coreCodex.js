@@ -13,7 +13,7 @@ function highlightEffectNumbers(value){
 function codexDemoUrl(file,extension){
   const url='assets/codex/'+file+'.'+extension;
   if(file==='blood-dividend'||file==='corvus-forms')return url+'?v=2';
-  if(file==='funeral-eclipse'||file.startsWith('corvus-'))return url+'?v=5';
+  if(file==='funeral-eclipse'||file.startsWith('corvus-'))return url+'?v=6';
   return url;
 }
 
@@ -132,7 +132,7 @@ function guideSymbol(name){
 function guideIdentity(c){
   const available=isCoreUnlocked(c.id);
   return `<div class="guide-heading">
-    <div class="guide-element"><i></i> ${coreDetails[c.id].element}</div>
+    <div class="guide-element">${elementLabel(coreDetails[c.id].element)}</div>
     <h2 id="menuHeading">${c.name}</h2>
     <div class="guide-access">${available?'<i></i> Available':guideSymbol('lock')+coreUnlockMessage(c.id)}</div>
   </div>`;

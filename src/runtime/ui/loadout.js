@@ -226,7 +226,7 @@ function showEquipmentGallery(kind,coreId){
     else if(weapons){
       const rank=item.refinementLevel;
       meta.innerHTML=`COPIES ${item.copies} <span aria-hidden="true">${Array.from({length:MAX_VOID_WEAPON_REFINEMENT},(_,i)=>'<i class="'+(i<rank?'filled':'')+'"></i>').join('')}</span> RANK ${rank}/${MAX_VOID_WEAPON_REFINEMENT}`;
-    }else meta.innerHTML=`<strong>${item.epithet}</strong> ${item.role.map(role=>role.replace(/-/g,' ')).join(' / ')} · ×${safe.companionInventory[item.id]}`;
+    }else meta.innerHTML=`<strong>${item.epithet}</strong> · ${elementLabel(item.element)} · ${item.role.map(role=>role.replace(/-/g,' ')).join(' / ')} · ×${safe.companionInventory[item.id]}`;
     const focus=document.activeElement;
     const restoreFocus=details.contains(focus)&&focus.matches(':focus-visible');
     details.innerHTML=weapons?weaponInspector(item,equipped,coreId,coreName):companionInspector(item,safe,owned,equipped);

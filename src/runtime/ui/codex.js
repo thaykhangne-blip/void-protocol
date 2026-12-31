@@ -266,7 +266,7 @@ function showCompanionCodex(){
     const roles=c.role.map(role=>role.replace(/-/g,' ')).join(' / ');
     const moves=[['Basic attack',c.basicAttack],['Passive',c.passive],['Signature',c.signature]];
     return [c.rarity+' · '+'★'.repeat(c.stars)+' · '+roles,`
-      <strong>${c.epithet}</strong><p>${c.visual}</p>
+      <strong>${c.epithet}</strong> · ${elementLabel(c.element)}<p>${c.visual}</p>
       ${moves.map(([label,move])=>`<h4>${label} · ${move.name}</h4><p>${highlightEffectNumbers(move.description)}</p>`).join('')}
       <div class="record-footer"><span>Owned ×${safe.companionInventory[c.id]}</span><span>${safe.equippedCompanionId===c.id?'Currently equipped':'Available'}</span></div>`];
   }

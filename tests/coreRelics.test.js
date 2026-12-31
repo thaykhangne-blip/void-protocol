@@ -1043,9 +1043,9 @@ test('Every Corvus swing hits the whole circle once, with one crow for multiple 
  assert.equal(edge.hp,outer.hp);
  assert.equal(side.hp,edge.hp);
  assert.equal(far.hp,1000);
- const flashes=a.skillFx.filter(f=>f.type==='reapingArc');
- assert.equal(flashes.length,3);
- assert.ok(flashes.every(f=>f.half===Math.PI&&f.radius===200&&f.max<=.2));
+ const slashes=a.skillFx.filter(f=>f.type==='reapingArc');
+ assert.deepEqual(Array.from(slashes,f=>f.sign),[1,-1,1]);
+ assert.ok(slashes.every(f=>f.half===Math.PI&&f.radius===200&&f.max>=.3&&f.max<=.4));
  assert.equal(a.player.crows,1);
 });
 

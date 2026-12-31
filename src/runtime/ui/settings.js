@@ -25,8 +25,8 @@ function showSettings(returnState='paused'){
  <div class="setting-row"><div><b>COMBAT HUD</b><br><span>Layout and visibility</span></div><button class="btn" id="hudOpen">EDIT</button></div>
  <div class="setting-row"><div><b>FLIGHT MANUAL</b><br><span>Controls and radar</span></div><button class="btn" id="manualOpen">OPEN</button></div>
  <h3>ADVANCED</h3>
- <div class="setting-row"><div><b>DEVELOPER MODE</b><br><span>${developerMode?'All cores and companions unlocked until reload.':'Password required. Resets on reload.'}</span></div><button class="btn" id="developerModeToggle">${developerMode?'ON · DISABLE':'OFF · ENABLE'}</button></div>
- ${developerMode?'<div class="setting-row"><div><b>VOID WEAPON TEST LOADOUT</b><br><span>Permanently unlock all weapons at rank 1.</span></div><button class="btn" id="grantDeveloperVoidWeapons">GRANT ALL · R1</button></div>':''}
+ <div class="setting-row"><div><b>DEVELOPER MODE</b><br><span>${developerMode?'Everything unlocked. Progress is temporary. Exit to return to the title and restore your save.':'Password required. Play with all content unlocked until reload.'}</span></div><button class="btn" id="developerModeToggle">${developerMode?'ON · EXIT':'OFF · ENABLE'}</button></div>
+ ${developerMode?'<div class="setting-row"><div><b>MAX RANKS</b><br><span>Max out Void Weapons and core upgrades for this session.</span></div><button class="btn" id="maxDeveloperRanks">MAX ALL</button></div>':''}
  <div class="setting-row" id="developerPasswordPanel" style="display:none;flex-direction:column;align-items:stretch;gap:8px">
   <label for="developerPassword" style="font-size:11px;color:var(--muted)">DEVELOPER PASSWORD</label>
   <input id="developerPassword" type="password" autocomplete="off" spellcheck="false" placeholder="Enter password" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #3d5c7c;border-radius:4px;background:#080e1b;color:var(--text);font:inherit">
@@ -89,7 +89,8 @@ function showSettings(returnState='paused'){
   $('hudOpen').onclick=()=>showHudSettings(returnState);
   $('manualOpen').onclick=()=>showFlightManual(returnState);
   $('developerModeToggle').onclick=()=>{
-    if(developerMode){developerMode=false;showSettings(returnState);return;}
+    // Keep the write guards active through the Survival pagehide handler.
+    if(developerMode){window.location.reload();return;}
     const panel=$('developerPasswordPanel');
     if(panel)panel.style.display='flex';
     const input=$('developerPassword');
@@ -97,17 +98,11 @@ function showSettings(returnState='paused'){
     if(error)error.textContent='';
     if(input){input.value='';input.focus();}
   };
-  const grantDeveloperVoidWeapons=$('grantDeveloperVoidWeapons');
-  if(grantDeveloperVoidWeapons)grantDeveloperVoidWeapons.onclick=()=>{
-    for(const weapon of voidWeapons){
-      saveData.voidWeaponInventory[weapon.id]=Math.max(1,Number(saveData.voidWeaponInventory[weapon.id])||0);
-      saveData.voidWeaponRefinements[weapon.id]=1;
-    }
-    saveData=normalizeVoidWeaponSave(saveData);
-    persist();
+  if(developerMode)$('maxDeveloperRanks').onclick=()=>{
+    for(const {id} of voidWeapons)saveData.voidWeaponRefinements[id]=MAX_VOID_WEAPON_REFINEMENT;
+    for(const {id,max} of coreUpgradeDefs)saveData.coreUpgrades[id]=max;
     sfx('ui');
-    notify('ALL VOID WEAPONS UNLOCKED · RANK 1');
-    showSettings(returnState);
+    notify('ALL WEAPONS AND CORE UPGRADES AT MAX RANK');
   };
   const submitDeveloperPassword=async()=>{
     const input=$('developerPassword'),error=$('developerPasswordError');
@@ -117,16 +112,11 @@ function showSettings(returnState='paused'){
       const bytes=new TextEncoder().encode(input.value);
       const digest=await window.crypto.subtle.digest('SHA-256',bytes);
       const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+      if(developerMode||state!=='settings'||$('developerPassword')!==input)return;
       if(hash===DEV_MODE_PASSWORD_SHA256){
-        developerMode=true;
-        saveData=normalizeCompanionSave(saveData);
-        saveData.companionSystemUnlocked=true;
-        for(const companion of companions){
-          if(!(saveData.companionInventory[companion.id]>0)){saveData=grantCompanion(saveData,companion.id,1).saveData;}
-        }
-        persist();
+        enableDeveloperMode();
         showSettings(returnState);
-        notify('ALL CORES AND COMPANIONS UNLOCKED · DEV MODE');
+        notify('ALL CONTENT UNLOCKED · DEV SESSION');
       }else{input.value='';error.textContent='Incorrect password.';input.focus();}
     }catch(err){error.textContent='Could not verify password in this browser.';}
   };

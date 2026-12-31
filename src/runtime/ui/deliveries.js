@@ -21,14 +21,14 @@ function shopBalance(){
 
 function shopUpgradeCards(){
   return coreUpgradeDefs.map(d=>{
-    const rank=coreUpgradeRank(null,d.id),cost=coreUpgradeCost(d,rank),max=rank>=d.max;
+    const rank=coreUpgradeRank(null,d.id),cost=developerMode?0:coreUpgradeCost(d,rank),max=rank>=d.max;
     return `<article class="supply-upgrade">
       <div>${perkIcon(d.glyph,d.name)}<strong>${d.name}</strong></div>
       <span>${d.desc}</span><label>RANK ${rank} / ${d.max}
         <progress aria-label="${d.name} rank" value="${rank}" max="${d.max}"></progress>
       </label>
       <button type="button" data-upgrade="${d.id}" class="supply-action"
-        ${max||saveData.coreCurrency<cost?'disabled':''}>${max?'MAX RANK':'UPGRADE · '+cost+' '+icon('fragments','✦')}</button>
+        ${max||saveData.coreCurrency<cost?'disabled':''}>${max?'MAX RANK':developerMode?'UPGRADE · FREE':'UPGRADE · '+cost+' '+icon('fragments','✦')}</button>
     </article>`;
   }).join('');
 }
@@ -128,7 +128,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
       for(const b of modal.querySelectorAll('[data-upgrade]')){
         b.onclick=()=>{
           const d=coreUpgradeDefs.find(def=>def.id===b.dataset.upgrade);
-          const rank=coreUpgradeRank(null,d.id),cost=coreUpgradeCost(d,rank);
+          const rank=coreUpgradeRank(null,d.id),cost=developerMode?0:coreUpgradeCost(d,rank);
           if(rank>=d.max || saveData.coreCurrency<cost)return;
           const scroll=modal.querySelector('.supply-content').scrollTop;
           saveData.coreCurrency-=cost;

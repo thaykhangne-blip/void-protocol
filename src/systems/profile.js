@@ -1,6 +1,6 @@
-import {worlds, restoreCampaign} from '../data/worlds.js?v=10';
+import {worlds, restoreCampaign} from '../data/worlds.js?v=11';
 import {audioPreferences} from '../audio/audio.js?v=4';
-import {normalizeVoidWeaponSave} from './voidWeapons.js?v=15';
+import {normalizeVoidWeaponSave} from './voidWeapons.js?v=16';
 
 export const SAVE_KEY = 'void_orb_save_v1';
 

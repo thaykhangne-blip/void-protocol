@@ -1,4 +1,4 @@
-import {coreDetails} from '../data/coreGuide.js?v=16';
+import {coreDetails} from '../data/coreGuide.js?v=17';
 
 const courses={
  ember:{
@@ -7,7 +7,7 @@ const courses={
  },
  corvus:{
   count:2,hp:32,pattern:'arc',attack:'Reaping Crescent',aim:'Every swing hits all around you. Land the third hit with three white marks to earn a crow.',
-  skill:'Close your wings to counter a practice strike.',ultimate:'Spend the flock and watch for the final flash.',ultTime:8.8
+  skill:'Close your wings to counter a practice strike.',ultimate:'Spend the flock and watch for the final slash.',ultTime:8.8
  },
  frost:{
   count:1,hp:88,pattern:'arc',attack:'Stack Chill',aim:'Land five hits to freeze the drone.',
