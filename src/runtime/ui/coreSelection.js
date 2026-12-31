@@ -1,5 +1,4 @@
-// Share the lazy portrait with Flight School and the Codex. Aether's
-// lens can finish decoding after a different portrait has been selected.
+// Aether's lens may finish decoding after the loadout selection changes.
 function mountCorePortrait(host,c){
   const art=coreMedia.art?.get(c.id);
   host.dataset.core=c.id;

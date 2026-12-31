@@ -106,7 +106,7 @@
 }
 .core-guide svg{width:1.35em;height:1.35em;flex:none}
 .guide-roster{
- grid-column:1/-1;display:flex;align-items:center;justify-content:center;
+ grid-column:1/-1;display:flex;align-items:center;justify-content:safe center;
  gap:clamp(8px,1.45cqw,30px);padding:clamp(12px,2.4cqh,26px) 10px;
  overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
 }
@@ -117,7 +117,7 @@
 }
 #modal .guide-portrait{
  width:100%;aspect-ratio:1;position:relative;isolation:isolate;pointer-events:none;
- background:url('../assets/codex/roster.webp?v=3') no-repeat;background-size:900% 100%;
+ background:url('../assets/codex/roster.webp?v=4') no-repeat;background-size:900% 100%;
 }
 
 #modal .guide-roster button::before{
@@ -175,13 +175,11 @@
 .guide-art{
  position:absolute;width:76%;aspect-ratio:1;image-rendering:pixelated;
  background-size:500% 100%;background-repeat:no-repeat;
- filter:drop-shadow(0 12px 15px #030313b0) drop-shadow(0 0 20px color-mix(in srgb,var(--tint) 22%,transparent));
+ contain:layout paint;
 }
-#guidePortrait:has(canvas){background-image:none!important}
-#guidePortrait[data-core="nova"] canvas{width:71.43%!important;height:71.43%!important}
-#guidePortrait canvas{
- display:block;position:static!important;transform:none!important;width:100%!important;height:100%!important;
- image-rendering:pixelated!important;pointer-events:none;
+#guidePortrait:has(>img){background-image:none!important}
+#guidePortrait>img{
+ display:block;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;
 }
 #guidePortrait{display:grid;place-items:center}
 .guide-dial,.guide-dial::before,.guide-dial::after,.guide-orbit,.guide-orbit::before,.guide-orbit::after{
@@ -322,13 +320,15 @@
 .core-guide details{margin-top:9px}
 .core-guide article strong{display:flex;align-items:center;gap:8px;font:17px var(--display)}
 .core-guide article .pixel-icon{--icon-size:25px}
-@media(prefers-reduced-motion:no-preference){
- .guide-dial{animation:guideTurn 100s linear infinite}
- .guide-reading,.guide-media,.guide-milestones{animation:guideEnter .22s ease-out}
+/* Keep the entire menu surface stable in both directions. The gameplay
+   modal entrance clips, skews and recolors every pixel of the screen. */
+.screen>#overlay:has(>#modal:is(.main-menu-modal,.unified-codex-modal)),
+.screen>#overlay>#modal:is(.main-menu-modal,.unified-codex-modal){
+ animation:none!important;transition:none!important;filter:none!important;opacity:1!important;
 }
-@keyframes guideEnter{from{opacity:.12;transform:translateY(5px)}}
-@keyframes guideDrift{from{transform:translateY(-1.7%)}to{transform:translateY(1.7%)}}
-@keyframes guideTurn{to{transform:rotate(360deg)}}
+.screen>#overlay:has(>#modal:is(.main-menu-modal,.unified-codex-modal))::after{
+ content:none!important;animation:none!important;
+}
 
 /* On tablets navigation becomes a single row. The profile and art
    still sit side by side whenever they have room. */

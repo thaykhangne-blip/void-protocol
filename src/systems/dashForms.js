@@ -100,7 +100,12 @@ export function drawDashEffect(g,fx,reduced){
   const a=tau*i/n;
   g.save();g.rotate(a);
   if(id==='corvus'){
-   line(r-10,4,r+3,-4,color);
+   // Small notched feathers rotate away from the landing point.
+   g.rotate(.33*t);
+   const len=boost?18:14;
+   line(r-len,6,r+3,-4,color);
+   line(r-len*.7,4,r-4,3,'#7730d8');
+   line(r-10,1,r,-1,'#dfc9ff');
    dot(r,0,3,3,'#f2e5ff');
   }else if(id==='ember'){
    const len=6+(i%3)*4;

@@ -1,4 +1,4 @@
-import {shine} from '../../effects/elementFx.js?v=3';
+import {shine} from '../../effects/elementFx.js?v=4';
 
 // Auralis's white gold has a warm reflection, a near-white face and a
 // rose-tinted shadow. Keep these values local to the Lumine effects.

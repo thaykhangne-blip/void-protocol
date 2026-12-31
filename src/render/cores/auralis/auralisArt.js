@@ -1,5 +1,5 @@
 import {paintSprite,spriteLost} from '../../spriteCache.js';
-import {pearl,gold,rim,pink,rose,silk,shade,amber,mauve} from './auralisLight.js?v=4';
+import {pearl,gold,rim,pink,rose,silk,shade,amber,mauve} from './auralisLight.js?v=5';
 
 // Presentation only. All phases use the live trap or cast clock so they
 // freeze on pause and stay aligned with the damage zone and moving waves.

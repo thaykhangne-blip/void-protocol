@@ -87,7 +87,7 @@ test('shrinking a maze preserves collected keys and keeps the largest core clear
  assert.equal(maze.cell,32);
 });
 
-test('all Codex pages paint a still menu without loading a sector or resuming combat',()=>{
+test('the opaque Codex never repaints the hidden horizon or resumes combat',()=>{
  const calls=[],horizon={};
  const env={isCodexState,coreMedia:{horizon},saveData:{},c:{style:{}},arenaCursor:()=>'default',
   innerWidth:1366,innerHeight:768,W:1366,H:768,paintChart:null,
@@ -99,8 +99,11 @@ test('all Codex pages paint a still menu without loading a sector or resuming co
   assert.equal(shouldSimulate(state,{phase:'in'},{timer:1}),false);
   assert.equal(shouldPaint(state,1000,false,false,false),false);
   env.draw();
-  assert.deepEqual(calls.splice(0),['fill',horizon]);
+  assert.deepEqual(calls,[]);
  }
+ env.state='training-menu';
+ env.draw();
+ assert.deepEqual(calls.splice(0),['fill',horizon]);
  env.coreMedia.horizon=null;
  env.draw();
  assert.deepEqual(calls,['fill']);

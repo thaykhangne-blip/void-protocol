@@ -22,16 +22,11 @@ function frame(t){
       paintEquipmentAura($('equipmentAura'),t*.001,reducedMotion.matches);
       portraitFrame=tick;
     }
-  }else if((guidePortrait||state==='coreselect'||state==='evolution'||state==='cutscene')&&coreMedia.art){
+  }else if((state==='coreselect'||state==='evolution'||state==='cutscene')&&coreMedia.art){
     const tick=reducedMotion.matches?0:Math.floor(t*.03);
     if(portraitFrame!==tick||canvasDirty){
       if(state==='cutscene'){
         narrative.paintPortrait(t*.001);
-      }else if(guidePortrait){
-        const canvas=guidePortrait.querySelector('canvas');
-        if(canvas&&!guidePortrait.offscreen){
-          paintEvolution(canvas,coreMedia,guidePortrait.dataset.core,Number(guidePortrait.dataset.tier),t*.001,reducedMotion.matches);
-        }
       }else{
         const choosing=state==='coreselect';
         const id=choosing?cores[$('modal').dataset.selectedCore]?.id:core?.id;

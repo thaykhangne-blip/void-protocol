@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.26 — 2027-01-01 — Corvus in flight
+
+- Removed the full-screen glitch when entering and leaving the Codex. Only the visible portrait animates. A still stays in place during loading and with reduced motion enabled.
+- Corvus now has a floating lunar crown, layered wings and a brighter amethyst heart across all five forms. Watch the feathers fold as you dash.
+- Follow the silver seam of Featherstep, the sparks along each slash and the rays of Nevermore’s eclipse. All six Codex demos show the new effects.
+
 ## v0.8.25 — 2026-12-31 — The wings of Corvus
 
 - Silver-edged violet slashes shed small crystal splinters. Three diamond marks under the target track your combo. White marks indicate the outer damage zone.
