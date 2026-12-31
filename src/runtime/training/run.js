@@ -2,9 +2,9 @@
 // chapter, and saved campaign. Only chapter completion is persisted.
 let drill=null;
 function beginDrill(index){
- const id=trainingSession.id;
  trainingSession.index=index;
- drill=createDrill(index,id);
+ drill=createDrill(index,trainingSession.id);
+ const id=drill.coreId;
  player=newPlayer();
  applyCoreDefaults(cores.find(c=>c.id===id),{});
  energy=0;
@@ -21,20 +21,18 @@ function beginDrill(index){
  stageXpCap=0;
  // The first run through E demonstrates the normal 15-energy gain.
  if(drill.id==='skill')energy=85;
- if(drill.id==='ultimate')energy=100;
+ if(drill.id==='ultimate'||drill.id==='combo')energy=100;
  if(drill.id==='move'){
   objectiveNodes=[{x:W*.5+Math.min(W*.24,200),y:player.y,r:32}];
- }else if(drill.id==='attack'||drill.id==='skill'||drill.id==='ultimate'){
+ }else if(drill.pattern){
   const attack=drill.id==='attack';
-  const skill=drill.id==='skill';
+  const skill=drill.id==='skill'||drill.id==='combo';
   const radius=skill&&id==='ember'?66:skill&&id==='nova'?116:155;
   const range=Math.min(W*.32,H*.32,attack?208:radius);
   if(skill&&id==='nature')player.hp-=20;
-  if(drill.id==='ultimate'){
-   if(id==='vengeance')player.hp=Math.ceil(player.maxHp/2);
-   if(id==='remielle')player.voidflares=3;
-  }
-  const hp=attack?drill.hp:skill?80:140;
+  if(drill.id==='ultimate'&&id==='vengeance')player.hp=Math.ceil(player.maxHp/2);
+  if(id==='remielle'&&(drill.id==='ultimate'||drill.id==='combo'))player.voidflares=3;
+  const hp=drill.id==='combo'?240:attack?drill.hp:skill?80:140;
   for(const [i,offset] of trainingTargets(drill).entries()){
    enemies.push({id:'drone-'+i,x:player.x+offset.x*range,y:player.y+offset.y*range,
     ...tutorialWorld.enemies[0],hideLabel:true,r:13,hp,maxHp:hp,speed:attack?22:10,cd:0,slow:0,burn:0,frozen:0,
@@ -49,17 +47,22 @@ function beginDrill(index){
   layoutRoutes(portals,W,H,1);
   selectedPortal=hoveredPortal=null;
  }
- $('phase').textContent='TRAINING · '+room+' / '+drills.length;
+ $('phase').textContent=trainingTitle();
  updateUI();
+}
+
+function trainingTitle(){
+ const title=drill.courseId==='basic'?'BASIC TRAINING':core.name;
+ return title+' · '+(drill.index+1)+' / '+drill.total;
 }
 
 function trainingAction(id){
  if(!drill)return true;
- if(!drill.done)return drill.id===id;
- if(drill.id!=='skill'&&drill.id!=='ultimate')return false;
+ if(!drill.done)return drill.action===id;
+ if(drill.action!=='skill'&&drill.action!=='ultimate')return false;
  // Let players use the empowered shots and Aether's second casts.
  if(id==='attack')return true;
- return drill.coreId==='nova'&&id===drill.id&&!!recastField(id==='ultimate');
+ return drill.coreId==='nova'&&id===drill.action&&!!recastField(id==='ultimate');
 }
 
 function tickTraining(dt){
@@ -73,7 +76,7 @@ function tickTraining(dt){
  }
  if(drill.done&&!drill.acknowledged){
   drill.acknowledged=true;
-  if(completeChapter(saveData,drill.coreId,drill.id))persist();
+  if(completeChapter(saveData,drill.courseId,drill.id))persist();
   burst(player.x,player.y,'#71ffca',15);
   sfx('ui');
  }
@@ -82,7 +85,7 @@ function tickTraining(dt){
   ((drill.id==='skill'&&!recastField(false))||(drill.id==='ultimate'&&!recastField(true)));
  if(released)drill.releaseTime=(drill.releaseTime||0)+dt;
  if(drill.advance(dt)||drill.releaseTime>=1.5){
-  if(trainingSession.full)beginDrill(drill.index+1);
+  if(trainingSession.full&&drill.index+1<drill.total)beginDrill(drill.index+1);
   else finishTraining();
  }
 }
@@ -111,7 +114,9 @@ function finishTraining(){
  if(drill.done&&completeChapter(saveData,id,drill.id))persist();
  const next=index+1;
  const choices=[];
- if(!full&&next<drills.length)choices.push({glyph:menuIcon('play'),title:'NEXT CHAPTER',
+ if(id==='basic'&&next===drill.total)choices.push({glyph:menuIcon('target'),title:'CORE TRAINING',
+  action:()=>leaveTraining(()=>showTrainingMenu('ember',back))});
+ if(!full&&next<drill.total)choices.push({glyph:menuIcon('play'),title:'NEXT CHAPTER',
   action:()=>leaveTraining(()=>launchTraining(id,next,false,back))});
  choices.push(
   {glyph:'↻',title:full?'TRAIN AGAIN':'RETRY CHAPTER',action:()=>leaveTraining(()=>launchTraining(id,full?0:index,full,back))},
@@ -120,12 +125,12 @@ function finishTraining(){
    action:()=>leaveTraining(saveData.campaignCheckpoint?resumeCampaign:showWorldSelect)},
   {glyph:'⌂',title:'MAIN MENU',action:()=>leaveTraining(showMainMenu)}
  );
- showModal(core.name+'  ·  '+next+' / '+drills.length,full?'TRAINING COMPLETE':'CHAPTER COMPLETE',drill.title,choices);
+ showModal(trainingTitle(),full?'TRAINING COMPLETE':'CHAPTER COMPLETE',drill.title,choices);
  $('modal').classList.add('training-results');
 }
 
 function pauseTraining(){
- showModal('TRAINING  ·  '+room+' / '+drills.length,'PAUSED',drill.title,[
+ showModal(trainingTitle(),'PAUSED',drill.title,[
   {glyph:menuIcon('play'),title:'RESUME',action:resumeGame},
   {glyph:'↻',title:'RETRY TASK',action:()=>{
    endUltimateCinematic();beginDrill(drill.index);hideModal();last=performance.now();
