@@ -27,6 +27,7 @@ function beginDrill(index){
  }else if(drill.pattern){
   const attack=drill.id==='attack';
   const skill=drill.id==='skill'||drill.id==='combo';
+  if(id==='corvus'&&drill.id==='ultimate')player.crows=5;
   const radius=skill&&id==='ember'?66:skill&&id==='nova'?116:155;
   const range=Math.min(W*.32,H*.32,attack?208:radius);
   if(skill&&id==='nature')player.hp-=20;

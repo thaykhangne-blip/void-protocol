@@ -1,5 +1,5 @@
 function coreSkillCooldown(){
-  return Math.max(5,(core?.id==='vengeance'?16:core?.id==='ember'?14:core?.id==='frost'?16:core?.id==='remielle'?13:core?.id==='elemental'?Math.max(7,16-(player?.elementalCooldownBonus||0)):core?.id==='nova'?13:11)-(player?.skillLevel||0)*1.5)*cooldownFactor()*(player?.voidWeaponPassive&&player.voidWeaponRefinementLevel>=2?.96:1)
+  return Math.max(5,(core?.id==='corvus'?12:core?.id==='vengeance'?16:core?.id==='ember'?14:core?.id==='frost'?16:core?.id==='remielle'?13:core?.id==='elemental'?Math.max(7,16-(player?.elementalCooldownBonus||0)):core?.id==='nova'?13:11)-(player?.skillLevel||0)*1.5)*cooldownFactor()*(player?.voidWeaponPassive&&player.voidWeaponRefinementLevel>=2?.96:1)
 }
 
 function useCoreSkill(){
@@ -47,7 +47,8 @@ function useCoreSkill(){
   if(player.voidWeaponPassive==='general-axiom-engine')player.axiomTime=3;
   combatVisuals.cast(core.id,player);
   playCoreSound(core.id,'skill');
-  if(core.id==='vengeance'){
+  if(core.id==='corvus')castRavenVeil();
+  else if(core.id==='vengeance'){
     const bloodCost=Math.round(player.hp*.30);
     if(player.voidWeaponPassive==='blood-dividend'){
       const rank=player.voidWeaponRank||1;
@@ -208,6 +209,7 @@ function enemyMoveFactor(e,dt){
   if(e.aetherFieldSlowTimer>0)e.aetherFieldSlowTimer=Math.max(0,e.aetherFieldSlowTimer-dt);
   if(e.frozen>0||e.stunned>0||e.vineBound>0)return 0;
   if(e.slow>0)return .55;
+  if(core?.id==='corvus'&&skillFx.some(f=>f.type==='shadowField'&&f.life>0&&dist(e,f)<=f.radius+(e.r||0)))return .7;
   if(e.aetherFieldSlowTimer>0)return .8;
   return survival?.event?.haste??(survival?.event?.kind==='rush'?1.2:1);
 }

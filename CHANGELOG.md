@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.19 — 2026-12-31 — Corvus
+
+- Clear World 4 to unlock Corvus, the Shadow core. Aether follows after World 5.
+- Strike with the outer edge of Reaping Crescent, siphon HP and time Raven’s Veil to counter incoming hits. Build a flock for Retribution or spend it on Nevermore.
+- Choose Dread Reaper or Raven Matriarch, equip Funeral Eclipse and turn Side Cannons into Phantom Scythes.
+- Practice Corvus in Core Training and study its attacks, evolutions and exclusive perks in the Codex.
+
 ## v0.8.18 — 2026-12-31 — Basic and Core Training
 
 - Basic Training covers movement, dash, attacks, skills, ultimates and portals once with Ember.

@@ -51,7 +51,7 @@ function getPriorityTarget(origin,maxRange=Infinity,excluded=[]){
     if(!e||e.hp<=0||e.inactive||excluded.includes(e))continue;
     const d=dist(origin,e);
     if(d>maxRange)continue;
-    if(e.isMiniBoss||e.isFinalBoss||e.isBoss||e.role==='miniboss'||e.role==='boss'){if(d<objectiveDistance){objectiveDistance=d;objective=e;}}else if(d<best){best=d;target=e;}
+    if(e.isMiniBoss||e.isFinalBoss||e.isBoss||e.role==='miniboss'||e.role==='boss'){if(d<objectiveDistance){objectiveDistance=d;objective=e;}}else if(d<=best){best=d;target=e;}
   }
   return objective||target;
 }

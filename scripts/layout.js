@@ -10,6 +10,7 @@ export const runtime = {
     'combat/armory',
     'combat/lumine',
     'combat/elements',
+    'combat/corvus',
     'combat/attacks',
     'combat/feedback',
     'combat/damage',

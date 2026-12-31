@@ -79,7 +79,7 @@ test('a lost combat surface falls back to live painting and resumes on recovery'
  assert.equal(events.filter(([event])=>event==='blit').length,1);
 });
 
-test('all eight cores cover the cast origin after the pilot moves and skip expired effects',()=>{
+test('all playable cores cover the cast origin after the pilot moves and skip expired effects',()=>{
  const p={x:310,y:410},v={time:2};
  for(const {id} of cores){
   assert.equal(abilityExtent(id,p,v,null,[]),0,id);

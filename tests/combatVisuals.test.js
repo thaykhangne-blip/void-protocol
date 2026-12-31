@@ -1,3 +1,6 @@
+// The crow cast stencil is generated separately from the eight legacy cells.
+const buildAbilitySprites=(cores,atlas,lens,flame)=>buildSprites(cores,atlas,lens,flame,
+  {createElement:()=>({getContext:()=>({fillRect(){}})})});
 import {drawCoreLight,drawDash,drawConduit} from '../src/render/effects/elementFx.js';
 import {drawFrostWard} from '../src/render/cores/frostFx.js';
 import {drawIceField,drawIceStatus,drawIceBurst,frostRadius} from '../src/render/effects/castArts.js';
@@ -7,7 +10,7 @@ import {drawBleed,drawCrimsonImpact,drawBloodGuard,drawBloodHost} from '../src/r
 import {drawFlashArc,drawShockCage} from '../src/render/cores/flash/flashFx.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildAbilitySprites, drawAbilities, drawSunFace, emberRadius } from '../src/render/abilitySprites.js';
+import { buildAbilitySprites as buildSprites, drawAbilities, drawSunFace, emberRadius } from '../src/render/abilitySprites.js';
 import { cores } from '../src/data/cores.js';
 import {createRendLabels} from '../src/render/cores/aether/rend.js';
 import {drawPortalBeam} from '../src/render/cores/aether/aetherRifts.js';
@@ -125,12 +128,12 @@ test('shots cycle through a strip and impact frames advance once then expire',()
  assert.equal(v.count,0);
 });
 
-test('all eight cores show E, Q charge and Q release even without the hit atlas',t=>{
+test('all playable cores show E, Q charge and Q release even without the hit atlas',t=>{
  const original=globalThis.document;
  t.after(()=>{if(original)globalThis.document=original;else delete globalThis.document;});
  globalThis.document={createElement:()=>({getContext:()=>({fillRect(){}})})};
  const sprites=buildAbilitySprites(cores,null,null,{width:2048,height:128});
- assert.equal(sprites.size,8);
+ assert.equal(sprites.size,cores.length);
  const draws=[],rings=[];
  const g={save(){},restore(){},translate(){},rotate(){},ellipse(){},scale(){},fill(){},bezierCurveTo(){},quadraticCurveTo(){},beginPath(){},stroke(){},moveTo(){},lineTo(){},fillRect(){},
   drawImage(image){draws.push(image);},arc(x,y,r){rings.push(r);}};
@@ -284,7 +287,7 @@ test('each core lights its own shots and casts, with Ember on its flame strip in
    assert.equal(stack.length,0);
    assert.equal(ctx.globalCompositeOperation,'source-over');
    if(id==='ember')assert.ok(!calls.some(([image])=>image===atlas));
-   return calls.filter(([image])=>image===(id==='ember'?flame:atlas));
+   return calls.filter(([image])=>image===(id==='ember'?flame:id==='corvus'?sprites.get(id).image:atlas));
   }
   check(()=>v.drawShot(ctx,id,10,20,1,0,40));
   check(()=>v.beam(ctx,id,10,20,180,20,.6));
@@ -304,7 +307,7 @@ test('each core lights its own shots and casts, with Ember on its flame strip in
   calls.length=0;
   paint();
   assert.equal(calls.length,1);
-  assert.equal(calls[0][0],id==='ember'?lights.get(id):atlas);
+  assert.equal(calls[0][0],id==='ember'?lights.get(id):id==='corvus'?sprites.get(id).image:atlas);
  }
  assert.equal(tiles.size,14);
  assert.ok(!tiles.has('0,0')&&!tiles.has('0,128'));
@@ -1043,7 +1046,7 @@ test('the Ember fire rings cycle smoothly at every scale and freeze with reduced
  }
 });
 
-test('core lights and weapon reactions have eight distinct time-driven silhouettes',()=>{
+test('core lights and weapon reactions have distinct time-driven silhouettes',()=>{
  for(const draw of [
   (g,id,t)=>drawCoreLight(g,id,17,t,.6,.38),
   (g,id,t)=>drawReaction(g,id,32,t,3)

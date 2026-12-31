@@ -5,6 +5,7 @@ const turn=2*PI;
 const ivory='#fffdeb';
 export const spectrum=['#ff8a48','#ffe655','#7fffa2','#84f5ff'];
 const tints={
+ corvus:'#c794ff',
  ember:'#ff892e',frost:'#92edff',flash:'#ffe258',nature:'#6cff97',
  elemental:'#ffa7f9',vengeance:'#ff2955',remielle:'#efb1ce',nova:'#ffe996'
 };
@@ -66,6 +67,8 @@ export function drawWake(g,id,t,length,power=1){
   const y=side*(2+(3+6*u)*wave)*span;
   g.globalAlpha=light*wave;
   switch(id){
+   case 'corvus':
+    plume(g,x,y,.45*side,10,2.4,color);break;
    case 'ember':
     g.fillStyle=i%3?'#ff8a38':'#ffefaa';
     g.fillRect(x,y-11*u*u,2+3*wave,1+wave);break;
@@ -199,6 +202,9 @@ export function drawCoreLight(g,id,r,t,speed,energy){
   const x=distance*cos(a),y=distance*sin(a);
   g.globalAlpha=opacity*(.42+.58*pulse);
   switch(id){
+   case 'corvus':
+    plume(g,x,y,a+.3,6+5*active,2,color);
+    break;
    case 'ember':
     g.fillStyle=i===1?ivory:color;
     g.fillRect(x,y-5*pulse,1.45,1+2.4*pulse);

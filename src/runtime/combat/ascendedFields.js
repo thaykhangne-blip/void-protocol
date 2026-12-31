@@ -137,6 +137,7 @@ function tickReaction(t,dt){
 // Uses the shared room-local effect list so fields follow camera shifts,
 // freeze in menus and expire on room changes.
 function advanceField(f,dt,previousLife){
+  if(f.corvus)return stepCorvusField(f,dt,previousLife);
   const ends=previousLife>0&&f.life<=0;
   switch(f.type){
     case 'afterburn':

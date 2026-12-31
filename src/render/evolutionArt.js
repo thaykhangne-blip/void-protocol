@@ -1,10 +1,11 @@
 import {drawCrimsonCrest} from './cores/crimson/crimsonArt.js?v=7';
-import {drawAuralisCrest} from './cores/auralis/auralisCore.js?v=5';
+import {drawAuralisCrest} from './cores/auralis/auralisCore.js?v=6';
+import {drawCorvusCrest} from './cores/corvusArt.js';
 import {drawFrostCrest} from './cores/frostArt.js?v=2';
 import {drawEmberCrest} from './cores/ember/emberCrest.js?v=3';
 import {drawNatureCrest} from './cores/natureArt.js?v=2';
 import {facet} from './cores/gemArt.js';
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=37';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=38';
 
 const {sin,cos,PI}=Math;
 const tau=PI*2;
@@ -104,7 +105,7 @@ export function aetherScale(tier=0){
 }
 
 const crests={
- ember:drawEmberCrest,frost:drawFrostCrest,flash:flashCrest,nature:drawNatureCrest,
+ ember:drawEmberCrest,corvus:drawCorvusCrest,frost:drawFrostCrest,flash:flashCrest,nature:drawNatureCrest,
  elemental:prismCrest,vengeance:drawCrimsonCrest,remielle:drawAuralisCrest
 };
 
@@ -121,6 +122,7 @@ export function drawCrest(g,id,tier,r,t){
 }
 
 const portraitScale={
+ corvus:[1,.97,.94,.92,.9],
  ember:[1,.96,.96,.96,.96],frost:[1,.86,.83,.79,.73],
  flash:[1,.76,.76,.76,.76],nature:[1,.76,.76,.75,.74],
  elemental:[1,.81,.78,.76,.73],vengeance:[1,.98,.98,.98,.98],

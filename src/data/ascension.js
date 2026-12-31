@@ -9,6 +9,14 @@ export const ascensions = {
     ],
     final: ['Inferno Crown','For 6s after Q, deal 58% ATK and apply Burn and 2 Heat to nearby targets every 0.5s.']
   },
+  corvus: {
+    awakening: ['Black Plumage','Retribution leaves a shadow field for 3s. Enemies inside move 30% slower.'],
+    paths: [
+      ['Dread Reaper','Outer-edge hits deal an additional 45% ATK and restore 1% Max HP per target.','Every third swing repeats after 0.32s for 80% of its damage.'],
+      ['Raven Matriarch','Store up to 7 crows. Each stored crow reduces incoming damage by 2%. Retribution triggers at 7.','Keep 2 crows after Retribution. Diving crows explode for 30% ATK in a 52 px radius.']
+    ],
+    final: ['Sovereign of Nevermore','During Q, two spectral scythes hunt nearby targets independently. Each deals 100% ATK every 1.2s.']
+  },
   frost: {
     awakening: ['Permafrost','Chill lasts 2.4s. Hits on slowed or frozen enemies add 1 Fracture, or 2 during E. At 5 stacks, deal 45% ATK plus 16% ATK per stack and fire 4 shards for 42% ATK each. Press Q again to shatter early.'],
     paths: [

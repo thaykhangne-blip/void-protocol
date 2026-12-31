@@ -1,9 +1,10 @@
 import {buildPrismCrystal} from './cores/prism/prismCrystal.js?v=2';
-import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=37';
+import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=38';
 
 // Each set of eight sprites and the MP3 use the same row-major order,
 // with silence at each boundary so adjacent effects never bleed through.
 export const coreSlots = ['ember','frost','flash','nature','elemental','vengeance','remielle','nova'];
+const bodySlots=[...coreSlots,'corvus'];
 const slotSeconds = 1.2;
 
 export function coreCue(id){
@@ -85,7 +86,7 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
  async function buildCores(evolved){
   // Start the remaining downloads before painting the local sprites.
   await Promise.resolve();
-  return new Map(coreSlots.map((id,i)=>{
+  return new Map(bodySlots.map((id,i)=>{
    // Aether's evolutions share the base strip, including Black Sun.
    if(id==='nova')return [id,aether??=buildCore(null,i,false,previews)];
    return [id,buildCore(null,i,evolved,previews)];
@@ -111,6 +112,8 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
  ]);
  const effects=effectLibrary(effectAtlas,['ember','frost','vengeance','remielle']);
  const signatures=effectLibrary(signatureAtlas,['vengeance','remielle'],true);
+ effects.register('corvus',()=>buildEffects(null,8));
+ signatures.register('corvus',()=>buildEffects(null,8,true));
  let drones,bosses,prismCrystal;
  const bodies=new Set([...(art?.values()||[]),...(evolved?.values()||[])]);
  function releaseArt(){

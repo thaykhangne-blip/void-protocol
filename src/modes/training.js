@@ -1,9 +1,13 @@
-import {coreDetails} from '../data/coreGuide.js?v=13';
+import {coreDetails} from '../data/coreGuide.js?v=14';
 
 const courses={
  ember:{
   count:2,hp:24,pattern:'pair',attack:'Burn the pair',aim:'Let Burn finish a target as you move.',
   skill:'Keep nearby drones inside the burning ring.',ultimate:'Catch the whole formation in the flare.'
+ },
+ corvus:{
+  count:2,hp:32,pattern:'arc',attack:'Reaping Crescent',aim:'Catch both drones in the arc. Land the third swing on the bright rim.',
+  skill:'Close your wings to counter a practice strike.',ultimate:'Spend the flock and watch for the finishing scythe.',ultTime:8.8
  },
  frost:{
   count:1,hp:88,pattern:'arc',attack:'Stack Chill',aim:'Land five hits to freeze the drone.',
@@ -49,6 +53,7 @@ export const drills=[
 // The same prompts drive the lesson list, keyboard hints and touch controls.
 const combos={
  ember:['Firestorm','Ignite the pack with your ring.','Detonate Solar Flare at close range.'],
+ corvus:['Remember the wound','Counter a training strike to gather crows.','Spend your crows on Nevermore.'],
  frost:['Frozen volley','Freeze the group with Snowstorm.','Fire empowered arrows into the storm.'],
  flash:['Storm circuit','Stun the cluster with Static Shock.','Chain Thunderfield through the pack.'],
  nature:['Drone squad','Deploy the support drone.','Deploy the attack drone.','Boost both drones with Overdrive.'],

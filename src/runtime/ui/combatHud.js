@@ -425,7 +425,7 @@ function setAbilityMeter(button,action,available,fraction){
 
 function renderUltimateMeter(){
   // Drone hits and the cast sequence can change availability between vitals updates.
-  const casting=!!ultimateCinematic, active=blackSunActive();
+  const casting=!!ultimateCinematic, active=blackSunActive()||player?.sovereign>0;
   const recast=!casting&&recastField(true);
   hud.ultimateHud.classList.toggle('can-recast',!!recast);
   const ready=setAbilityMeter(hud.ultimateHud,'ultimate',energy>=100&&!casting&&!active,energy/100);

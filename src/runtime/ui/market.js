@@ -19,7 +19,7 @@ function forgeOptions(){
   add('ultimate','ULTIMATE MASTERY','✹','#c29aff',ultLevel,5,40,coreTactics[core.id].qRank,()=>{ultLevel=getUltimateMasteryRank(ultLevel+1);build.push('Ultimate Mastery '+ultLevel)});
   add('piercing','PIERCING PHOTONS','↠','#9deaff',player.pierce||0,4,35,'Shots pierce one additional enemy per rank.',()=>{player.pierce=Math.min(4,(player.pierce||0)+1);build.push('Piercing Photons')});
   add('siphon','VOID SIPHON','♥','#ff79b8',Math.floor((player.lifeSiphon||0)/2),5,35,'Kills restore 2 HP per rank, at most once every 0.5s.',()=>{player.lifeSiphon=(player.lifeSiphon||0)+2;build.push('Void Siphon')});
-  add('sidecannons','SIDE CANNONS','⊣','#72f6ff',player.sideCannons||0,2,50,'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.',()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')});
+  add('sidecannons','SIDE CANNONS','⊣','#72f6ff',player.sideCannons||0,2,50,core?.id==='corvus'?phantomDescription:'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.',()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')});
   add('missiles','MISSILE SALVO','➤','#d2a0ff',player.autoMissiles||0,3,55,'Launch homing missiles more frequently.',()=>{
     player.autoMissiles=Math.min(3,(player.autoMissiles||0)+1);
     player.autoMissileTimer=Math.min(player.autoMissileTimer||4,1);
@@ -75,7 +75,7 @@ function perkRankMarkup(showMilestones=true){
     ['Ultimate Mastery',ultLevel,'✹',coreTactics[core.id].qRank],
     ['Piercing Photons',core?.id==='nova'?0:player.pierce||0,'↠','Shots pierce additional enemies.'],
     ['Void Siphon',Math.floor((player.lifeSiphon||0)/2),'♥','Kills restore 2 HP per rank, at most once every 0.5s.'],
-    ['Side Cannons',player.sideCannons||0,'⊣','Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.'],
+    ['Side Cannons',player.sideCannons||0,'⊣',core?.id==='corvus'?phantomDescription:'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.'],
     ['Missile Salvo',player.autoMissiles||0,'➤','Fire homing missiles every 5s, 3.8s or 2.8s by rank.'],
     ['Ricochet Circuit',player.ricochet||0,'↗','Attacks bounce for 65% damage. Each rank adds a bounce.'],
     ['Chain Lightning',player.chainLightning||0,'ϟ','Hits chain for 55% damage. Each rank adds a target.'],
@@ -178,7 +178,7 @@ function marketItems(sold=[]){
       cost:65,
       rank:()=>marketRank('sidecannons'),
       maxRank:2,
-      desc:'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.',
+      desc:core?.id==='corvus'?phantomDescription:'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.',
       buy:()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')}
     },
     {

@@ -86,7 +86,7 @@ test('primary fire plays one cue per volley and leaves Aether to its delayed bea
   const calls=[], target={x:1,y:0,hp:100,r:5};
   const context={
    core,player:{x:0,y:0,damage:10,fireRate:1,shots:3,baseShots:1,shotSpeed:400},
-   sfx:name=>calls.push(name),enemies:[target],getPrimaryAttackTarget:()=>null,
+   sfx:name=>calls.push(name),reapCrescent:noop,enemies:[target],getPrimaryAttackTarget:()=>null,
    energy:0,addEnergy:noop,applyDamage:noop,burst:noop,addLightningArc:noop,
    natureDrones:[],skillFx:[],bullets:[],CORE_TARGET_RANGE:440,
    pick:items=>items[0],ELEMENTAL_CORE_ELEMENTS:[{name:'FIRE'}],rand:()=>0,withinCoreRange:()=>true

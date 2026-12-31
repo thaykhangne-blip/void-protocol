@@ -1,6 +1,7 @@
 function updateCoreSkill(dt){
   if(!player||!core)return;
   tickPerkTimers(player,dt);
+  if(core.id==='corvus')tickCorvus(dt);
   tickAscendedFields(dt);
   clampVengeanceShields();
   player.frostEmergencyCooldown=Math.max(0,(player.frostEmergencyCooldown||0)-dt);

@@ -64,9 +64,15 @@ function clampVengeanceShields(){
   player.vengeanceShieldCap=Math.max(0,player.vengeanceShieldHp||0);
 }
 
-function restoreHull(amount){
+function restoreHull(amount,budget=null){
   if(!player||!Number.isFinite(Number(amount)))return 0;
-  const baseValue=Math.max(0,Number(amount)),healingCompanion=activeCompanion(),value=baseValue*(healingCompanion?.id==='solace'?healingCompanion.passive.incomingHealingMultiplier:1);
+  const healingCompanion=activeCompanion();
+  let value=Math.max(0,Number(amount))*(healingCompanion?.id==='solace'?healingCompanion.passive.incomingHealingMultiplier:1);
+  // Siphon caps include healing amplification and any overheal effects.
+  if(budget){
+    value=Math.min(budget.left,value);
+    budget.left-=value;
+  }
   if(player.vengeanceBloodConversion&&core?.id==='vengeance'){
     const granted=grantVengeanceShield(value,'vengeanceHealingShield');
     if(granted>0){
@@ -103,12 +109,13 @@ function hasAetherEventideSingularity(){
   return !!((skillFx||[]).some(fx=>(fx.type==='aetherWell'&&fx.weaponEnhanced||fx.type==='aetherCollapse'&&fx.weaponEnhanced)&&fx.life>0));
 }
 
-function damagePlayer(d){
+function damagePlayer(d,enemyHit=true){
   if(drill||(survival&&state!=='playing'))return;
   if(blackSunActive())return;
   if(player.inv>0)return;
   const incomingDamage=relicProtection(Math.max(0,Number(d)||0));
   if(incomingDamage<=0)return;
+  if(core.id==='corvus'&&enemyHit&&player.veilWindow>0){perfectCounter();return;}
   const healthBefore=player.hp;
   beginCompanionIncomingDamage(incomingDamage);
   if(core?.id==='nova'&&player?.voidWeaponPassive==='eventide-array'&&hasAetherEventideSingularity()){
@@ -155,6 +162,12 @@ function damagePlayer(d){
   }
   if(d>0)d=Math.max(.5,d*(1-Math.min(.7,((player.armor||0)+companionDefenseBonus())/100))*(1-Math.min(.24,(player.aegisCircuit||0)*.08))*(core?.id==='nature'&&player.natureEvergreenCovenant?1-Math.min(.20,natureDrones.filter(drone=>drone.hp>0).length*.04):1));
   if(d>0)d=absorbCompanionShields(d);
+  if(d>0&&core.id==='corvus'){
+    if(player.path==='Raven Matriarch')d*=1-.02*player.crows;
+    const beforeVeil=d;
+    if(player.skillActive>0)d*=.30;
+    if(enemyHit)rememberWound(player.skillActive>0?beforeVeil:Math.min(player.hp,d));
+  }
   if(core?.id==='vengeance'&&(player.vengeanceHealingShield||0)>0&&d>0){
     const absorbed=Math.min(d,player.vengeanceHealingShield);
     recordCombatMetric('damageReceived',absorbed);

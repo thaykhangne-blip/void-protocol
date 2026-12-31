@@ -3,7 +3,7 @@ function castUltimate(){
   if(!trainingAction("ultimate"))return;
   if(state!=='playing'||!player||!core)return;
   if(!ultimateCinematic&&recastAbility(true))return;
-  if(energy<100||blackSunActive()){indicateUnavailable(hud.ultimateHud);return;}
+  if(energy<100||blackSunActive()||player.sovereign>0){indicateUnavailable(hud.ultimateHud);return;}
   if(ultimateCinematic)return;
   movement.fire=null;
   ultimateCinematic={timer:1.7,duration:1.7};
@@ -23,7 +23,8 @@ function resolveUltimateCast(){
   drill?.record("ultimate");
   combatVisuals.cast(core.id,player,true,ultRange);
   const fxColor=core.id==='ember'?'#ff9c65':core.id==='frost'?'#8cecff':core.id==='remielle'?'#ff9ed8':'#c18aff';
-  if(core.id==='ember'){
+  if(core.id==='corvus')castNevermore();
+  else if(core.id==='ember'){
     const dmg=(50+lv*18)*energyPower*(1+lv*.14);
     for(let i=0;i<enemies.length;i++){
       const e=enemies[i];

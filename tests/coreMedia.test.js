@@ -16,9 +16,10 @@ import { coreCue, coreSlots, preloadCoreMedia } from '../src/render/coreMedia.js
 const urls={equipment:'equipment',perks:'perks',evolved:'evolved',signatures:'signatures',abilities:'abilities',casts:'casts',art:'art',effects:'effects',sounds:'sfx',hazards:'hazards',drones:'drones',bosses:'bosses',horizon:'horizon',worlds:'worlds',items:'items',icons:'icons'};
 const dimensions={equipment:[1280,800],perks:[384,768],evolved:[512,256],signatures:[320,320],abilities:[384,384],casts:[512,512],art:[512,256],effects:[320,320],items:[384,384],icons:[288,288],hazards:[384,192],drones:[128,64],bosses:[256,128],worlds:[512,512],horizon:[640,360]};
 
-test('each playable core has its own atlas tile and isolated cue', () => {
- assert.deepEqual([...coreSlots].sort(), cores.map(c=>c.id).sort());
+test('original atlas cues stay isolated and Corvus uses synthesized sounds', () => {
+ assert.deepEqual([...coreSlots].sort(), cores.filter(c=>c.id!=='corvus').map(c=>c.id).sort());
  assert.equal(coreSlots.length, 8);
+ assert.equal(coreCue('corvus'),null);
  assert.equal(coreCue('unknown'), null);
  const cues = coreSlots.map(coreCue);
  assert.equal(cues[0].offset, 0);
@@ -34,14 +35,14 @@ test('every core ability and evolution has a distinct tile shared with its perk 
  for(const {id} of cores){
   for(let i=0;i<4;i++){
    for(const markup of [abilityIcon(id,i,'?'),evolutionIcon(id,i,'?')]){
-    assert.match(markup,/pixel-abilities/);
+    assert.match(markup,id==='corvus'?/pixel-corvus/:/pixel-abilities/);
     const [,x,y]=markup.match(/background-position:([\d.]+)% ([\d.]+)%/);
     assert.ok(+x<=100&&+y<=100);
-    positions.add(x+','+y);
+    positions.add((id==='corvus'?'crow:':'atlas:')+x+','+y);
    }
   }
  }
- assert.equal(positions.size,64);
+ assert.equal(positions.size,8*cores.length);
  const codexTiles=new Set(PERKCODEXDATA.map(([title,glyph])=>perkIcon(glyph,title))
   .filter(markup=>markup.includes('pixel-abilities')));
  assert.equal(codexTiles.size,32);
@@ -262,40 +263,41 @@ test('a corrupt or stalled download only disables that asset',async t=>{
  t.mock.method(console,'warn',()=>{});
  mocks.image=async src=>{if(src==='effects')throw new Error('Bad image');};
  const corrupt=await preloadCoreMedia(urls);
- assert.deepEqual([...corrupt.effects.keys()],['ember','frost','vengeance','remielle']);
+ assert.deepEqual([...corrupt.effects.keys()],['ember','frost','vengeance','remielle','corvus']);
  assert.equal(corrupt.effects.get('ember').shot.width,48*12);
- assert.equal(corrupt.art.size,8);
+ assert.equal(corrupt.art.size,cores.length);
  assert.equal(corrupt.sounds,audio);
  mocks.image=src=>src==='casts'?new Promise(()=>{}):Promise.resolve();
  const stalled=await preloadCoreMedia(urls,undefined,20);
  assert.equal(stalled.casts,null);
- assert.deepEqual([...stalled.art.keys()],coreSlots);
- assert.deepEqual([...stalled.evolved.keys()],coreSlots);
+ assert.deepEqual([...stalled.art.keys()],[...coreSlots,'corvus']);
+ assert.deepEqual([...stalled.evolved.keys()],[...coreSlots,'corvus']);
  assert.equal(stalled.art.get('nova').preview.width,128*32);
  assert.equal(stalled.art.get('nova').body.width,48*32);
  assert.equal(stalled.art.get('flash').preview.width,128*32);
  assert.equal(stalled.art.get('vengeance').body.width,48*32);
  assert.equal(stalled.evolved.get('vengeance').preview.width,128*32);
- assert.equal(stalled.effects.size,8);
+ assert.equal(stalled.effects.size,cores.length);
  assert.equal(stalled.sounds,audio);
  mocks.image=async()=>{};
  mocks.decode=async()=>({duration:1});
  const truncated=await preloadCoreMedia(urls);
- assert.equal(truncated.art.size,8);
- assert.equal(truncated.effects.size,8);
+ assert.equal(truncated.art.size,cores.length);
+ assert.equal(truncated.effects.size,cores.length);
  assert.equal(truncated.sounds,null);
 });
 
 test('catalogs have artwork, locked items stay secret, and failed sheets fall back to glyphs',()=>{
  const image={naturalWidth:320};
  const signatures=new Map(coreSlots.map((id,index)=>[id,{emblem:{image,index}}]));
+ signatures.set('corvus',{icon:{width:128,toDataURL:()=>'data:image/png;base64,crow'}});
  const {icon,itemIcon,perkIcon}=createIconSet({items:{naturalWidth:384},icons:{naturalWidth:288},signatures});
  const fallback=createIconSet({});
  for(const [catalog,sheet] of [[voidWeapons,'pixel-items'],[companions,'pixel-icons']]){
   const seen=new Set();
   for(const item of catalog){
    const markup=itemIcon(item);
-   assert.ok(markup.includes(item.signatureCoreId?'pixel-signatures':sheet),item.id);
+   assert.ok(markup.includes(item.signatureCoreId==='corvus'?'pixel-funeral':item.signatureCoreId?'pixel-signatures':sheet),item.id);
    seen.add(markup);
    assert.equal(itemIcon(item,true),icon('lock'));
    assert.equal(fallback.itemIcon(item),item.glyph);
@@ -359,7 +361,18 @@ test('every weapon and companion has a distinct shared menu and orbit tile',asyn
  const bank=await preloadCoreMedia(urls);
  const {itemIcon,drawIcon,icon}=createIconSet(bank);
  const slots=new Set();
- for(const [i,item] of [...voidWeapons,...companions].entries()){
+ let i=-1;
+ for(const item of [...voidWeapons,...companions]){
+  if(item.id==='funeral-eclipse'){
+   assert.match(itemIcon(item),/pixel-funeral/);
+   assert.equal(itemIcon(item,true),icon('lock'));
+   const log=[];
+   assert.ok(drawIcon({drawImage(image){log.push(image);}},item.id,90,90,128));
+   assert.deepEqual(log,[bank.signatures.get('corvus').icon]);
+   slots.add(itemIcon(item));
+   continue;
+  }
+  i++;
   const html=itemIcon(item);
   assert.match(html,/pixel-equipment/);
   if(item.id==='blood-dividend')assert.match(html,/background-position:71\.42857[\d]*% 0%/);
@@ -372,7 +385,7 @@ test('every weapon and companion has a distinct shared menu and orbit tile',asyn
   }};
   assert.equal(drawIcon(ctx,item.id,90,90,128),true);
  }
- assert.equal(slots.size,37);
+ assert.equal(slots.size,voidWeapons.length+companions.length);
  assert.doesNotMatch(icon('side-cannons'),/pixel-equipment/);
 });
 
@@ -405,7 +418,7 @@ test('every distinct exclusive perk has its own tile across the codex, choices a
  for(const [title,glyph] of PERKCODEXDATA){
   const markup=perkIcon(glyph,title);
   if(!title.includes(':')&&!markup.includes('pixel-abilities'))continue;
-  const [,sheet,x,y]=markup.match(/pixel-(perks|abilities(?: pixel-crimson)?|talents)" style="background-position:([\d.]+)% ([\d.]+)%/)||[];
+  const [,sheet,x,y]=markup.match(/pixel-(corvus|perks|abilities(?: pixel-crimson)?|talents)" style="background-position:([\d.]+)% ([\d.]+)%/)||[];
   assert.ok(sheet,title);
   assert.ok(+x<=100&&+y<=100,title);
   const tile=sheet+' '+x+' '+y;
@@ -415,7 +428,7 @@ test('every distinct exclusive perk has its own tile across the codex, choices a
   assert.equal(perkIcon('?',title+' 2'),markup,title);
   assert.equal(perkIcon('?','LV 5 · '+title),markup,title);
  }
- assert.equal(byTile.size,111);
+ assert.equal(byTile.size,122);
  assert.equal(perkIcon('','Absolute Aegis Relic'),perkIcon('','Frost: Absolute Aegis'));
  assert.equal(perkIcon('','Singularity Focus'),perkIcon('','Aether: Black Sun Catalyst'));
  assert.equal(perkIcon('','MARKET: Core Resonance'),perkIcon('','Auralis: Core Resonance'));
@@ -628,7 +641,7 @@ test('Luminous Feather keeps its icon and animated flight without signature or e
  t.mock.method(console,'warn',()=>{});
  mocks.image=async src=>{if(src==='signatures'||src==='equipment')throw Error('offline');};
  const media=await preloadCoreMedia(urls);
- assert.deepEqual([...media.signatures.keys()],['vengeance','remielle']);
+ assert.deepEqual([...media.signatures.keys()],['vengeance','remielle','corvus']);
  const sig=media.signatures.get('remielle');
  assert.equal(sig.shot.width,48*12);
  assert.equal(sig.anchor,61/80);

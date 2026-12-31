@@ -1,6 +1,8 @@
 // Each form describes the first and third distinct exclusives. Keep the same
 // words on offers, in the Codex and in Orbital Build.
 export const dashForms={
+ corvus:{name:'Featherstep',color:'#c794ff',radius:86,
+  base:'Leave a feather trail for 1.2s. Each enemy crossing it takes 65% ATK once.',boost:'Murder in Flight grants 1 crow when you dash through an enemy, once per dash.'},
  ember:{name:'Firebrand',color:'#ff9454',radius:140,
   base:'Burn up to 3 enemies for 8 DMG (≈59.3% of base ATK) per second for 3s.',boost:'Burning targets erupt for 55% ATK in 60 px.'},
  frost:{name:'Icebound',color:'#8cebff',radius:112,
@@ -22,6 +24,10 @@ export const dashForms={
 // Each higher tier adds to the previous one. The UI reads these same
 // thresholds when showing the next unlock and the full Codex.
 const castForms={
+ corvus:[
+  ['Veil of Mourning','Extend Raven’s Veil by 0.8s.','Perfect Reversal grants 1 more crow and doubles the counter to 400% ATK.'],
+  ['Endless Night','Extend Nevermore by 2s.','The Last Omen calls a second wave of 5 diving crows for 100% ATK each after the final sweep.']
+ ],
  ember:[
   ['Firestarter','Apply 3 Heat and Burn to 3 targets for 8 DMG per second for 2.4s.','Detonate Heat for 92% ATK plus 22% ATK per stack.'],
   ['Afterburn','After 1s, a second solar wave deals 110% ATK.','The wave reignites up to 5 survivors and erupts their Heat.']
@@ -93,7 +99,10 @@ export function drawDashEffect(g,fx,reduced){
  for(let i=0;i<n;i++){
   const a=tau*i/n;
   g.save();g.rotate(a);
-  if(id==='ember'){
+  if(id==='corvus'){
+   line(r-10,4,r+3,-4,color);
+   dot(r,0,3,3,'#f2e5ff');
+  }else if(id==='ember'){
    const len=6+(i%3)*4;
    dot(r,-t*7,8,5,'#ff5429');dot(r+4,-t*7,5,3,'#ffe7a0');
    dot(r-len,-t*7,3,3,color);

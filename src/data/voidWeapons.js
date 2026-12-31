@@ -145,6 +145,24 @@ export const voidWeapons = [
     }
   },
   {
+    id: 'funeral-eclipse',
+    name: 'Funeral Eclipse',
+    category: 'signature',
+    signatureCoreId: 'corvus',
+    rarity: 'legendary',
+    color: '#c794ff',
+    glyph: '☾',
+    description: 'CORVUS · SHADOW AND RETRIBUTION',
+    stats: { atkFlat: 1, hpPct: 0.12, armorPct: 0.10 },
+    passive: {
+      name: 'Death’s Requiem',
+      effectId: 'funeral-eclipse',
+      statKey: 'scythe',
+      values: [0.18, 0.20, 0.22, 0.24, 0.26],
+      description: 'Scythe damage +18% / 20% / 22% / 24% / 26% on hit. Every third attack sends a shadow crescent through enemies for 90% ATK each way.\nCorvus only: Add an execution scythe to Retribution for 180% ATK. Targets below 25% HP take 360% ATK instead.'
+    }
+  },
+  {
     id: 'fracture-drive',
     name: 'Fracture Drive',
     signatureCoreId: null,

@@ -180,6 +180,10 @@ function enterRoom(){
     player.vengeanceShieldCap=0;
     player.vengeanceShieldDuration=0;
     player.skillActive=0;
+    if(core?.id==='corvus'){
+      player.sovereign=player.veilWindow=player.counterFlash=player.siphonTime=player.wingTime=player.murderTime=0;
+      player.swingHeals=[];
+    }
     player.skillShield=0;
     player.skillShieldHp=0;
     player.skillShieldMax=0;

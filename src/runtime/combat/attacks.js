@@ -30,6 +30,7 @@ function shoot(){
   const attack={
     player,
     blackHole,
+    reapCrescent,
     enemies,
     addEnergy,
     core,
@@ -67,7 +68,7 @@ function shoot(){
     if(player.spindleCount>=6){
       player.spindleCount=0;
       const start=bullets.length,beam=player.aetherBeamQueue?.length||0;
-      executeAutoAttack({...attack,addEnergy:()=>{},applyDamage:(t,n,color,crit,tag='')=>
+      executeAutoAttack({...attack,omegaEcho:true,addEnergy:()=>{},applyDamage:(t,n,color,crit,tag='')=>
         applyDamage(t,n,color,crit,'OMEGA ECHO '+tag)});
       for(let i=start;i<bullets.length;i++)bullets[i].omega=true;
       for(let i=beam;i<(player.aetherBeamQueue?.length||0);i++)player.aetherBeamQueue[i].omega=true;

@@ -17,6 +17,11 @@ function killEnemy(e){
   }
   sfx('kill',(e.x-player.x)/CORE_TARGET_RANGE);
   addEnergy(survival?killEnergy(player):3+(player.energyOnKill||0));
+  if(core.id==='corvus'&&player.carrionCall){
+    const state=relicState();
+    state.carrion=((state.carrion||0)+1)%5;
+    if(!state.carrion)gainCrow();
+  }
   addShards(Math.floor(rand(3,7)+(player.shardBonus||0)));
   if(e.isMiniBoss){
     const bonusShards=55+room*2;

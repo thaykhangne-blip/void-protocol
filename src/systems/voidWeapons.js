@@ -1,6 +1,6 @@
 /* Persistent Void Weapon inventory helpers. No DOM or game-loop dependencies. */
-import {worlds} from '../data/worlds.js?v=7';
-import { voidWeapons, VOID_WEAPON_BY_ID } from '../data/voidWeapons.js?v=7';
+import {worlds} from '../data/worlds.js?v=8';
+import { voidWeapons, VOID_WEAPON_BY_ID } from '../data/voidWeapons.js?v=8';
 import { companions, COMPANION_BY_ID } from '../data/companions.js?v=3';
 import { grantCompanion, normalizeCompanionSave } from './companions.js?v=3';
 
@@ -251,6 +251,7 @@ export function applyVoidWeaponStats(player, bonuses, { restoring = false } = {}
   player.voidWeaponStatBonusesApplied = true;
   player.voidWeaponPassiveAtkApplied = true;
   player.voidWeaponPassive = passive?.effectId || null;
+  player.scytheBonus = passive?.statKey === 'scythe' ? passive.statBonus : 0;
   player.voidWeaponRefinementLevel = refinementLevel;
   player.voidWeaponRank = passive?.rank || 0;
   player.voidWeaponDamageBonus = stats.damage;

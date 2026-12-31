@@ -102,7 +102,7 @@ function tickRoomHazard(dt){
   event.left=Math.max(0,event.duration-roomTime);
   if(!event.left){completeObjectiveRoom();return;}
   advanceHazard(event,player,movement,dt,()=>{
-    damagePlayer((8+room*.65+currentWorld*2)*(hardModeActive()?1.35:1));
+    damagePlayer((8+room*.65+currentWorld*2)*(hardModeActive()?1.35:1),false);
     burst(player.x,player.y,'#ff8166',12);
   });
 }

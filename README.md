@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.18-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.19-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -24,11 +24,15 @@ Void Protocol is a browser-based action roguelike built around quick combat, dis
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.18. This is an active work in progress, not a finished release.
+> **Current version:** Beta v0.8.19. Development is ongoing.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.19 — Corvus
+
+Clear World 4 to fly Corvus. Catch a hit with Raven’s Veil, build a flock with well-placed sweeps and spend it on Retribution or Nevermore. Side Cannons give Corvus Phantom Scythes. Aether now unlocks after World 5.
 
 ### v0.8.18 — Basic and Core Training
 
@@ -180,7 +184,7 @@ Your first exclusive perk unlocks a special dash. Three **different** exclusives
 
 - **Practice in Training.** From the main menu or the campaign map, learn the controls in Basic Training with Ember or choose any unlocked core in Core Training. Retry a chapter or switch chapters from Pause. Training leaves your campaign checkpoint untouched.
 - **Explore five sectors.** Each one has its own look, threats, and slice of V Corp’s increasingly indefensible decisions.
-- **Choose your core.** Start with Ember, Frost or Flash. Clear Sector 1 for Nature, Sector 2 for Prism and Sector 3 for Crimson, Auralis and Aether.
+- **Choose your core.** Start with Ember, Frost or Flash. Clear Sector 1 for Nature, Sector 2 for Prism, Sector 3 for Crimson and Auralis, Sector 4 for Corvus and Sector 5 for Aether.
 - **Customize your core.** Enable **Settings → Signature Void Weapon** to see your equipped signature Void Weapon orbit its matching core. This is off by default. Stats and passives work either way.
 - **Explore the sector.** Fly beyond the initial view in open encounters. The top-right radar follows your core. Gold arrows point to distant objectives, red dots show hostiles and purple dots warn of debris and comets. The tutorial and key maze keep their boundaries.
 - **Watch the perimeter.** Moving brings in patrols faster. Each encounter allows up to 24 hostiles including bosses and reinforcements, with smaller waves in earlier rooms.

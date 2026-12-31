@@ -8,6 +8,7 @@ const handling = {
   elemental: {rise: .40, glide: 38},
   nature:    {rise: .43, glide: 42},
   frost:     {rise: .46, glide: 46},
+  corvus:    {rise: .41, glide: 40},
   nova:      {rise: .50, glide: 50}
 };
 

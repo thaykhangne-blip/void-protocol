@@ -183,6 +183,7 @@ function drawPilot(){
     }
     if(!enlarged)drawCrest(ctx,core?.id,tier,bodyRadius,combatVisuals.reduced?0:combatVisuals.time);
     if(useSprite&&!enlarged)combatVisuals.drawBody(ctx,playerSprite,core,bodyRadius,dash>0);
+    if(core?.id==='corvus')drawCorvusPose(ctx,player,tier,bodyRadius,combatVisuals.reduced?0:combatVisuals.time,dash,Math.atan2(movement.headingY,movement.headingX));
     ctx.rotate(aim);
     if(!useSprite&&core?.id==='elemental'){
       const grad=ctx.createLinearGradient(-orbSize,-orbSize,orbSize,orbSize);
@@ -308,7 +309,7 @@ function drawPilot(){
       ctx.globalAlpha=1;
       ctx.restore();
     }
-    const aimStarColor=core?.id==='ember'?'#ffcf78':core?.id==='frost'?'#aaf3ff':core?.id==='nova'?'#f2e6a8':core?.id==='nature'?'#a7ffb4':core?.id==='elemental'?'#ffffff':core?.id==='vengeance'?'#ff9aaa':core?.id==='flash'?'#fff2a8':'#ffbde9';
+    const aimStarColor=core?.id==='corvus'?'#c794ff':core?.id==='ember'?'#ffcf78':core?.id==='frost'?'#aaf3ff':core?.id==='nova'?'#f2e6a8':core?.id==='nature'?'#a7ffb4':core?.id==='elemental'?'#ffffff':core?.id==='vengeance'?'#ff9aaa':core?.id==='flash'?'#fff2a8':'#ffbde9';
     const tip=useSprite||core?.id==='nova'?bodyRadius+(tier?7:1):orbSize+5,p=.8+.2*Math.sin(performance.now()*.012);
     ctx.save();
     ctx.translate(tip,0);

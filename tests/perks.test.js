@@ -42,7 +42,7 @@ test('all new upgrades have unique icons, Codex entries, fields and bounded rank
  }
 });
 
-test('all eight cores get three new shared choices and their own new exclusive in both pools',()=>{
+test('all playable cores get three new shared choices and their own new exclusive in both pools',()=>{
  for(const core of cores){
   const a=arena(core);
   for(const pool of [a.levelPerks(),a.roomPerks()]){
@@ -50,7 +50,8 @@ test('all eight cores get three new shared choices and their own new exclusive i
    assert.equal(new Set(names).size,names.length,core.id);
    assert.ok(names.every(title=>!rules.perkOwner(title)||rules.perkOwner(title)===core.id));
    for(const title of names)assert.ok(Number.isFinite(a.perkMaxRank(title)),title);
-   assert.equal(names.filter(t=>perks.perkByTitle.has(t)).length,4);
+   assert.equal(names.filter(t=>perks.perkByTitle.has(t)).length,core.id==='corvus'?3:4);
+   if(core.id==='corvus')assert.equal(names.filter(t=>rules.perkOwner(t)==='corvus').length,11);
    for(const p of perks.newPerks)assert.equal(names.includes(p.title),rules.supportsPerk(core.id,p.title));
    for(let i=0;i<12;i++){
     const picks=a.randomPerks(pool,3);
@@ -362,7 +363,7 @@ test('every core reaches all six milestones through 11 different actual draft ch
    assert.equal(a.equippedExclusives().size,11);
   }
  }
- assert.equal(names.size,24);
+ assert.equal(names.size,cores.length*3);
 });
 
 test('level and room rewards use the selected core’s mastery effects from the Codex',()=>{

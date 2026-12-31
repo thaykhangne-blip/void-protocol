@@ -2,6 +2,13 @@ let lastStatusMarkup;
 function renderStatusHud(){
   const host=hud.statusHud;
   const effects=[];
+  if(core?.id==='corvus'){
+    const full=player.crows===crowCap();
+    effects.push({icon:'☾',label:full?'Retribution ready':'Grudge',value:player.crows+'/'+crowCap(),permanent:true,type:'buff',color:full?'#f2e5ff':core.color});
+    for(const [label,time] of [['Perfect Counter',player.veilWindow],['Raven’s Veil',player.skillActive],['Siphon 15%',player.siphonTime],['Nevermore',player.sovereign]]){
+      if(time>0)effects.push({icon:'✦',label,time,type:'buff',color:core.color});
+    }
+  }
   if(core?.id==='elemental'&&(player.elementalEmpowerTimer||0)>0)effects.unshift({icon:'◈',label:'Elemental Convergence',time:player.elementalEmpowerTimer,type:'buff',color:'#ff71cd',className:'elemental-convergence'});
   if(core?.id==='nova'&&player?.voidWeaponPassive==='eventide-array'&&hasAetherEventideSingularity()){
     const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));
