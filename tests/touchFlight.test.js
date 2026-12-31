@@ -48,6 +48,7 @@ function surface(){
   classList:{add:key=>classes.add(key),remove:key=>classes.delete(key),contains:key=>classes.has(key)},
   setPointerCapture:id=>captured.add(id),releasePointerCapture:id=>captured.delete(id),
   hasPointerCapture:id=>captured.has(id),
+  click(target,detail){listeners.get('click')({target,detail});},
   send(type,pointerId=1,clientX=0,clientY=0,pointerType='touch'){
    listeners.get(type)({pointerId,clientX,clientY,pointerType,button:0,buttons:1,preventDefault(){}});
   }
@@ -61,6 +62,7 @@ function game(width=390,height=844){
  const rect={left:14,top:height-size-12,width:size,height:size};
  pad.querySelector=()=>thumb;
  pad.getBoundingClientRect=()=>rect;
+ c.parentElement=surface();
  c.getBoundingClientRect=()=>({left:0,top:0,width,height});
  const context={
   window:win,document:doc,MutationObserver:class{observe(){}},$:()=>surface(),
@@ -75,6 +77,20 @@ function game(width=390,height=844){
  const steer=(x,y,id=1,event='pointerdown')=>pad.send(event,id,rect.left+size/2+x*size/3,rect.top+size/2+y*size/3);
  return {context,win,doc,pad,thumb,button,input,steer,c};
 }
+
+test('mouse HUD clicks return focus to flight while keyboard activation keeps focus',()=>{
+ const {context,c}=game(1280,720);
+ const button={closest:selector=>selector.includes('#radarToggle')};
+ let focused=0;
+ c.focus=()=>focused++;
+ context.touchFlight=()=>false;
+ c.parentElement.click(button,1);
+ assert.equal(focused,1);
+ c.parentElement.click(button,0);
+ context.touchFlight=()=>true;
+ c.parentElement.click(button,1);
+ assert.equal(focused,1);
+});
 
 for(const [w,h] of [[320,568],[568,320],[390,844],[844,390]]){
  test('two-thumb steering and actions at '+w+' × '+h,()=>{

@@ -1,0 +1,155 @@
+/* Desktop and portrait share the same instruments. Landscape touch
+   uses the compact buttons in touchFlight.css. */
+.pc-key,.charge-pips,.hud-label,#closeStats,#radarToggle,#radarKey{display:none}
+
+/* Mission, bosses and live map. */
+.screen:is(.touch-combat,.desktop-combat) #encounterHud,.screen:is(.touch-combat,.desktop-combat) #encounterHud:has(#bossStatus:not([hidden])){
+ position:absolute;inset:max(8px,env(safe-area-inset-top)) var(--edge-x) auto;
+ z-index:5;display:grid;align-items:start;pointer-events:none;
+ grid-template-columns:minmax(0,1fr) var(--radar) var(--tools);
+ gap:6px 8px;padding:0;--boss-width:100%;
+}
+.screen:is(.touch-combat,.desktop-combat) #encounterHud #roomHud{
+ position:relative;inset:auto;grid-area:1/1;display:flex;flex-direction:column;
+ width:100%;max-width:none;min-width:0;margin:0;gap:3px;padding:8px 9px;
+}
+.screen:is(.touch-combat,.desktop-combat) #encounterHud #roomTitle{
+ text-wrap:balance;
+ font:clamp(11px,3.1cqw,14px)/1.2 var(--display)!important;
+}
+.screen:is(.touch-combat,.desktop-combat) #encounterHud #roomHud #roomDetails{
+ order:2;color:#b8cde5;font:clamp(10px,2.9cqw,13px)/1.2 var(--font-ui)!important;
+}
+.screen:is(.touch-combat,.desktop-combat) #encounterHud #roomHud #roomObjective{
+ text-wrap:balance;
+ color:#ffe39b;margin:0;font:clamp(13px,3.55cqw,17px)/1.2 var(--font-ui)!important;
+}
+.screen:is(.touch-combat,.desktop-combat) #encounterHud :is(#taskMeter,#bossAlert){order:3;margin-top:2px}
+.screen:is(.touch-combat,.desktop-combat) #encounterHud #bossStatus{grid-area:2/1/3/-1;width:100%}
+:is(.touch-combat,.desktop-combat) #bossStatus:has(#bossTwo:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}
+:is(.touch-combat,.desktop-combat) #bossStatus:has(#bossTwo:not([hidden]))>div{padding-inline:7px}
+:is(.touch-combat,.desktop-combat) #bossStatus:has(#bossTwo:not([hidden])) .boss-heading strong{font-size:1em}
+.screen:is(.touch-combat,.desktop-combat) #encounterHud #fieldMarket:not([hidden]){
+ grid-area:3/1/4/-1;position:static;transform:none;width:100%;
+}
+.screen:is(.touch-combat,.desktop-combat) #encounterHud #radar{
+ position:relative;inset:auto;grid-area:1/2;margin:0;align-self:start;width:100%;
+}
+:is(.touch-combat,.desktop-combat) #radarToggle{
+ display:block;position:absolute;inset:0;z-index:1;pointer-events:auto;
+ padding:0;border:0;background:none;touch-action:manipulation;
+}
+.screen:is(.touch-combat,.desktop-combat) #encounterHud #radar.expanded{
+ grid-area:1/1/2/3;display:flex;align-items:center;justify-content:space-between;
+ aspect-ratio:auto;background:#071526;border:1px solid #4b7998;
+ padding:6px;filter:none;clip-path:var(--cut);
+}
+:is(.touch-combat,.desktop-combat) #radar.expanded::before,:is(.touch-combat,.desktop-combat) #radar.expanded::after{display:none}
+:is(.touch-combat,.desktop-combat) #radar.expanded #minimap{width:min(55%,156px,28cqh)!important;height:auto!important}
+:is(.touch-combat,.desktop-combat) #radar.expanded #radarKey{
+ display:grid;order:-1;gap:5px;margin-left:8px;color:#e0f3ff;font:13px var(--font-ui);
+}
+#radarKey b{color:var(--ice);font:12px var(--display);letter-spacing:.1em}
+#radarKey span::before{content:"";display:inline-block;width:7px;height:7px;margin:0 9px 1px 0;background:#ff7088}
+#radarKey span:first-of-type::before{background:#72f6ff;clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%)}
+#radarKey span:nth-of-type(2)::before{background:none;outline:2px solid #ffcf68;transform:rotate(45deg) scale(.75)}
+#radarKey span:last-of-type::before{background:#c795ff}
+
+/* Compact two-row vitals. */
+.screen:is(.touch-combat,.desktop-combat) #particlePanel.particle-panel{
+ --vitals-layout:grid;max-width:none!important;
+ inset:auto calc(var(--edge-x) + var(--tools) + 7px) var(--edge-y) var(--edge-x)!important;
+ width:auto!important;height:var(--rail);padding:5px 10px!important;
+ grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:1fr 1fr;
+ align-items:center;gap:0 9px;
+}
+.screen:is(.touch-combat,.desktop-combat) #particlePanel.particle-panel .stat{
+ margin:0!important;flex-wrap:nowrap;justify-content:flex-start;gap:6px!important;
+}
+.screen:is(.touch-combat,.desktop-combat) #particlePanel.particle-panel .stat b{
+ font:clamp(11px,3.2cqw,15px)/1.1 var(--font-ui)!important;white-space:nowrap;
+}
+:is(.touch-combat,.desktop-combat) #particlePanel .stat>span{display:none}
+:is(.touch-combat,.desktop-combat) #particlePanel .shard-stat{border:0;padding:0}
+:is(.touch-combat,.desktop-combat) #particlePanel .stat:has(#hptext){grid-area:1/1;color:#fff}
+:is(.touch-combat,.desktop-combat) #particlePanel .stat:has(#hptext)>span{display:block;color:#ff91ab}
+:is(.touch-combat,.desktop-combat) #particlePanel .stat:has(#levelText){grid-area:2/1}
+:is(.touch-combat,.desktop-combat) #particlePanel #levelText{color:#8ff2ef}
+:is(.touch-combat,.desktop-combat) #particlePanel #healthTrack{grid-area:1/2}
+:is(.touch-combat,.desktop-combat) #particlePanel .bar:last-child{grid-area:2/2}
+:is(.touch-combat,.desktop-combat) #particlePanel .shield-stat{grid-area:1/3;align-self:center;padding-bottom:4px}
+:is(.touch-combat,.desktop-combat) #particlePanel .shard-stat{grid-area:2/3}
+:is(.touch-combat,.desktop-combat) #particlePanel :is(.shield-stat,.shard-stat) b{display:flex;align-items:center;gap:4px}
+:is(.touch-combat,.desktop-combat) #particlePanel :is(.shield-stat,.shard-stat) .pixel-icon{--icon-size:13px}
+.screen:is(.touch-combat,.desktop-combat) #particlePanel.particle-panel .bar{height:7px!important}
+.screen:is(.touch-combat,.desktop-combat) #particlePanel.particle-panel #healthTrack{height:9px!important}
+.screen:is(.touch-combat,.desktop-combat) #particlePanel.particle-panel #shieldTrack{
+ grid-area:1/3;min-width:38px;align-self:end;height:3px!important;margin-bottom:1px!important;
+}
+
+/* Room stats stay live, with a fixed close target while scrolling. */
+.screen:is(.touch-combat,.desktop-combat) #combatStatsToggle{
+ position:absolute!important;top:auto!important;right:var(--edge-x)!important;bottom:var(--edge-y);
+ height:var(--rail)!important;width:var(--tools)!important;transform:none!important;
+ clip-path:var(--cut);touch-action:manipulation;
+}
+:is(.touch-combat,.desktop-combat) #combatStatsToggle .hud-label{display:grid;justify-items:center;gap:5px;font:11px/1 var(--display)}
+:is(.touch-combat,.desktop-combat) #combatStatsToggle strong::before{
+ content:"";width:21px;height:16px;background:currentColor;
+ clip-path:polygon(0 100%,0 52%,22% 52%,22% 100%,39% 100%,39% 0,61% 0,61% 100%,78% 100%,78% 29%,100% 29%,100% 100%);
+}
+.screen:is(.touch-combat,.desktop-combat) #combatStatsPanel{
+ --drawer-top:calc(max(8px,env(safe-area-inset-top)) + max(var(--radar),76px) + 7px);
+ inset:var(--drawer-top) var(--edge-x) auto auto;
+ transform:none;width:min(90%,320px);max-height:calc(100% - var(--controls) - 2.15 * var(--action) - var(--drawer-top) - 16px);
+ touch-action:pan-y;scroll-padding-top:48px;
+}
+:is(.touch-combat,.desktop-combat) #combatStatsPanel .combat-stats-heading{padding:0 0 0 12px;gap:10px}
+:is(.touch-combat,.desktop-combat) #combatStatsPanel .combat-stats-heading b{font-size:13px}
+:is(.touch-combat,.desktop-combat) #closeStats{
+ display:block;margin-left:auto;padding:0;width:var(--tools);height:var(--tools);touch-action:manipulation;
+ color:#bcf6ff;background:#173349;border:0;border-left:1px solid #5181a1;font:24px/1 sans-serif!important;
+}
+
+/* The ring follows the next charge independently of the ready light. */
+.screen:is(.touch-combat,.desktop-combat) .ability-key{
+ --diameter:var(--action);
+ touch-action:none;-webkit-touch-callout:none;user-select:none;
+ --rim:color-mix(in srgb,var(--signal) 36%,#122c48);
+ width:var(--diameter);height:var(--diameter);padding:0;
+ bottom:var(--controls);right:var(--edge-x);
+ border:1px solid var(--rim);border-radius:50%;clip-path:none;
+ background:radial-gradient(circle at 50% 22%,var(--well),#071123f7 76%);
+ box-shadow:0 3px 9px #020818b5,inset 0 0 0 5px #071528,inset 0 0 0 6px var(--rim);
+ -webkit-tap-highlight-color:transparent;
+}
+:is(.touch-combat,.desktop-combat) .ability-key.ready::before,
+.screen:is(.touch-combat,.desktop-combat) :is(#skillHud,#ultimateHud).ready>span::before,
+.screen:is(.touch-combat,.desktop-combat) :is(#skillHud,#ultimateHud).ready .pixel-icon::before{display:none}
+.screen:is(.touch-combat,.desktop-combat) .ability-key::after{
+ inset:2px;height:auto;border-radius:50%;transform:none;
+ background:conic-gradient(var(--signal) calc(var(--fill,0) * 1turn),#38506b 0);
+ mask:radial-gradient(closest-side,transparent calc(100% - 3px),black calc(100% - 2px));
+}
+.screen:is(.touch-combat,.desktop-combat) .ability-key:is(.ready,.can-recast){
+ --rim:var(--signal);box-shadow:0 3px 9px #020818af,inset 0 0 0 5px #061524,inset 0 0 15px var(--lit);
+}
+.screen:is(.touch-combat,.desktop-combat) .ability-key>span{gap:2px}
+.screen:is(.touch-combat,.desktop-combat) .ability-key b{min-height:0;gap:0;margin-bottom:1px}
+.screen:is(.touch-combat,.desktop-combat) :is(#dashHud,#skillHud,#ultimateHud) b .pixel-icon{
+ display:inline-block;--icon-size:calc(var(--diameter) * .32);
+}
+:is(.touch-combat,.desktop-combat) .ability-key .hud-label{
+ display:block;color:#f5faff;font:clamp(10px,calc(var(--action) * .147),14px)/1 var(--display);
+}
+:is(.touch-combat,.desktop-combat) .ability-key .charge-pips:not(:empty){
+ display:block;position:absolute;top:calc(var(--diameter) * .12);
+ padding-left:calc(var(--diameter) * .37);letter-spacing:calc(var(--diameter) * .37);
+ font:10px/1 var(--font-ui);color:var(--signal);white-space:nowrap;
+}
+.screen:is(.touch-combat,.desktop-combat) .ability-key small{
+ font:clamp(10px,calc(var(--action) * .15),14px)/1 var(--font-ui);
+}
+.screen:is(.touch-combat,.desktop-combat) .ability-key:not(.ready) small{color:#ffdf86}
+.screen:is(.touch-combat,.desktop-combat) .ability-key.can-recast small{color:#fff6a9}
+.screen:is(.touch-combat,.desktop-combat) .ability-key.unavailable{border-color:#ff907a;background:#542133}

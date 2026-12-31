@@ -64,7 +64,9 @@ function setHudWidth(node, percentage){
 function setRadarExpanded(open){
   hud.radar.classList.toggle('expanded',open);
   hud.radarToggle.setAttribute('aria-expanded',String(open));
-  hud.radarToggle.setAttribute('aria-label',open?'Reduce radar':'Expand radar');
+  const label=open?'Collapse radar':'Expand radar';
+  hud.radarToggle.setAttribute('aria-label',label);
+  hud.radarToggle.title=label+(touchFlight()?'':' (M)');
 }
 
 function setCombatStatsOpen(open){
@@ -83,24 +85,25 @@ function toggleCombatStats(){
   sfx('ui');
 }
 
+function toggleRadar(){
+  const expand=!hud.radar.classList.contains('expanded');
+  if(expand)setCombatStatsOpen(false);
+  setRadarExpanded(expand);
+  sfx('ui');
+}
+
 function setupCombatHudHandlers(){
-  touchPrompts.addEventListener('change',syncTouchHud);
+  for(const query of [touchPrompts,finePointer,portraitScreen])query.addEventListener('change',syncFlightHud);
   hud.combatStatsToggle.addEventListener('click',toggleCombatStats);
   hud.closeStats.addEventListener('click',()=>{
     setCombatStatsOpen(false);
     hud.combatStatsToggle.focus({preventScroll:true});
   });
-  hud.radarToggle.addEventListener('click',()=>{
-    const expand=!hud.radar.classList.contains('expanded');
-    if(expand)setCombatStatsOpen(false);
-    setRadarExpanded(expand);
-    sfx('ui');
-  });
+  hud.radarToggle.addEventListener('click',toggleRadar);
   // Keep taps on the arena available for steering and manual fire.
   c.addEventListener('pointerdown',()=>{
     if(hud.radar.classList.contains('expanded'))setRadarExpanded(false);
   });
-  portraitScreen.addEventListener('change',()=>setRadarExpanded(false));
   setCombatStatsOpen(false);
 }
 
@@ -319,15 +322,22 @@ function renderDrillHud(){
 
 const portraitScreen=matchMedia('(orientation:portrait)');
 const touchPrompts=matchMedia('(pointer:coarse), (any-pointer:coarse)');
+const finePointer=matchMedia('(pointer:fine)');
 function touchFlight(){
-  return touchPrompts.matches||globalThis.navigator?.maxTouchPoints>0;
+  // A mouse-first laptop can also report a touchscreen.
+  return !finePointer.matches&&(touchPrompts.matches||globalThis.navigator?.maxTouchPoints>0);
 }
-function syncTouchHud(){
+function circularControls(){
+  return portraitScreen.matches||!touchFlight();
+}
+function syncFlightHud(){
   const touch=touchFlight();
-  hud.dashHud.querySelector('b').innerHTML=icon('speed','')+'<span>'+(touch?'DASH':'SPACE')+'</span>';
+  hud.dashHud.querySelector('b').innerHTML=icon('speed','')+(touch?'<span>DASH</span>':'<kbd>SPACE</kbd>');
   const visible=touch&&c.tabIndex===0;
   hud.flightStick.hidden=!visible;
-  hud.flightStick.parentElement?.classList.toggle('touch-combat',visible&&state==='playing');
+  const screen=hud.flightStick.parentElement;
+  screen.classList.toggle('touch-combat',state==='playing'&&touch&&portraitScreen.matches);
+  screen.classList.toggle('desktop-combat',state==='playing'&&!touch);
   setRadarExpanded(false);
   hud.flightStick.classList.toggle('navigating',state==='station'||state==='portal');
   if(!visible&&movement.stickId!=null)movement.releaseStick();
@@ -425,10 +435,10 @@ function renderUltimateMeter(){
   setHudTitle(hud.ultimateHud,`${coreDetails[core?.id]?.ultimateName||'Ultimate'} · ${Math.floor(energy)}/100 energy · Q to cast${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);
 }
 
-// Portrait controls flank the icon with the two charge pips so the
+// Circular controls flank the icon with the two charge pips so the
 // cooldown stays centered, including double-digit recharge times.
 function setChargeStatus(counter,status,pips,text){
-  const split=pips&&portraitScreen.matches&&touchFlight();
+  const split=pips&&circularControls();
   setHudText(counter,split?pips:'');
   setHudText(status,pips&&!split?pips+' '+text:text);
 }
@@ -487,7 +497,7 @@ function renderHud(){
     hudState = state;
     if(!playing)movement.clear();
     c.tabIndex = playing || state==='portal' || state==='station' ? 0 : -1;
-    syncTouchHud();
+    syncFlightHud();
     hud.radar.hidden=!playing;
     hud.bossStatus.hidden=true;
     hud.bossAlert.hidden=true;
