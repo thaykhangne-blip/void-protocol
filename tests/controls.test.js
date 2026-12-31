@@ -197,7 +197,7 @@ test('training waits for each distinct action and acknowledges completion once',
   assert.equal(drill.done,true);
   assert.equal(drill.record(task.id),false);
   assert.equal(drill.advance(.1),false);
-  assert.equal(drill.advance(2),true);
+  assert.equal(drill.advance(task.delay||2),true);
   assert.equal(drill.advance(2),false);
   assert.equal(createDrill(index).count,0);
  }

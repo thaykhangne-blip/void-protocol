@@ -314,7 +314,8 @@ function renderDrillHud(){
   const hint=drill.id==='attack'&&saveData.attackMode==='lmb'
   ?(touch?'Tap a drone to fire. Hold to keep shooting.':'Left-click a drone to fire. Hold to keep shooting.')
   :key+(touch?drill.touch:drill.hint);
-  setHudText(hud.roomObjective,complete?'COMPLETE':hint);
+  const demo=complete&&(drill.id==='skill'||drill.id==='ultimate');
+  setHudText(hud.roomObjective,demo&&!drill.releaseTime?drill.hint:complete?'COMPLETE':hint);
   hud.roomHud.classList.toggle('task-done',complete);
   renderTaskMeter(drill.index+drill.count/drill.goal,drills.length);
 }

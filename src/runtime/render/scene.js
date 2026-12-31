@@ -11,7 +11,7 @@ function draw(){
   const cursor=state==='station'?(station.hover?'pointer':'crosshair'):arenaCursor(state,overPortal,saveData.attackMode==='lmb');
   if(c.style.cursor!==cursor)c.style.cursor=cursor;
   // A menu change must not load sector scenery or draw a previous run.
-  if(isCodexState(state)||state==='credits'||state==='voidShop'||state==='voidWeaponDelivery'||
+  if(isCodexState(state)||state==='training-menu'||state==='credits'||state==='voidShop'||state==='voidWeaponDelivery'||
     state==='weapon-inventory'||state==='companion-inventory'||(state==='settings'&&settingsReturn==='start')){
     drawMenuCinematicBackground(true);
     return;

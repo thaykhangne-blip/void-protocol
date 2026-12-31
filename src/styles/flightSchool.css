@@ -1,0 +1,57 @@
+/* Flight School shares the core roster, animated stage and reading pane. */
+#modal.training-menu .unified-codex-tabs{
+ min-height:clamp(52px,7.6cqh,70px);font:clamp(16px,1.55cqw,23px) var(--display);
+ text-transform:uppercase;letter-spacing:.1em;color:var(--gold);
+}
+#modal.training-menu #trainingBack::after{display:none}
+#modal.training-menu .core-guide{
+ --pane:clamp(345px,42cqw,680px);
+ grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr);
+}
+#modal.training-menu .guide-body{padding-left:var(--gutter)}
+#modal.training-menu .guide-reading{gap:clamp(5px,.8cqh,10px);padding-block:4px 10px}
+#modal .course-summary{
+ display:flex;align-items:center;gap:12px;color:var(--gold);margin-top:6px;
+ font:clamp(13px,1.1cqw,18px) var(--display);letter-spacing:.08em;text-transform:uppercase;
+}
+#modal .course-summary::after{content:"";height:1px;background:linear-gradient(90deg,#f4d59680,#f4d5961c);flex:1}
+#modal .course-summary b{order:1}
+#overlay #modal.training-menu .core-guide .course-all{
+ min-height:46px;gap:8px;padding:6px 14px;text-transform:uppercase;letter-spacing:.05em;
+ background:linear-gradient(98deg,#fff2d1,#e8c384)!important;color:#191a29!important;
+ clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+}
+#overlay #modal.training-menu .course-all:enabled:hover{filter:brightness(1.12)}
+#overlay #modal.training-menu .core-guide .course-all:focus-visible{outline-color:#151522}
+#overlay #modal.training-menu .core-guide .lesson-button{
+ display:grid;grid-template-columns:2.2em minmax(0,1fr) 1.4em;gap:clamp(8px,1cqw,16px);
+ padding:clamp(7px,1cqh,14px) 12px;text-align:left;min-height:54px;touch-action:pan-y;
+ background:linear-gradient(100deg,#1e3048db,#101d3099)!important;
+ border:1px solid #abc9ed2e!important;color:#ebf4ff!important;
+}
+#overlay #modal.training-menu .core-guide .lesson-button:is(:enabled:hover,:focus-visible){
+ border-color:var(--shine)!important;
+ background:linear-gradient(100deg,color-mix(in srgb,var(--tint) 22%,#152136),#182a46)!important;
+}
+#modal .lesson-button strong{display:block;font:clamp(14px,1.22cqw,20px)/1.2 var(--display)}
+#modal .lesson-button small{display:block;text-transform:none;margin-top:4px;color:#bdcde2;font:clamp(13px,1.02cqw,17px)/1.28 var(--font-ui)}
+#modal .lesson-number{color:var(--shine);text-align:center;border-right:1px solid var(--line);padding-right:10px}
+#modal .lesson-button svg{color:var(--gold)}
+#modal .lesson-done{color:#8affce;font-size:19px}
+#overlay #modal.training-menu .core-guide button:disabled{opacity:.65;cursor:default}
+#overlay #modal.training-menu .core-guide .guide-heading{margin-bottom:0}
+#overlay #modal.training-menu .unified-codex-tabs #trainingBack{
+ position:absolute!important;left:2.5cqw!important;top:50%!important;
+ transform:translateY(-50%)!important;width:44px!important;
+}
+#overlay #modal.training-results .choices{grid-template-columns:repeat(2,minmax(0,1fr));max-width:720px;margin:auto}
+#overlay #modal:is(.training-pause,.training-results) .choices:has(>:nth-child(5)) .choice:first-child{grid-column:1/-1}
+@container arena (min-width:780px){
+ #overlay #modal.training-menu .core-guide .guide-heading{display:grid;grid-template-columns:1fr auto;align-items:center}
+ #modal.training-menu .guide-element{grid-column:1/-1}
+}
+@container arena (max-width:620px){
+ #modal.training-menu .guide-stage{height:clamp(130px,24cqh,208px)}
+ #modal.training-menu .guide-reading{padding:10px 2px 24px;gap:8px}
+ #overlay #modal.training-menu .core-guide .lesson-button{padding-inline:8px}
+}

@@ -177,6 +177,13 @@
  background-size:500% 100%;background-repeat:no-repeat;
  filter:drop-shadow(0 12px 15px #030313b0) drop-shadow(0 0 20px color-mix(in srgb,var(--tint) 22%,transparent));
 }
+#guidePortrait:has(canvas){background-image:none!important}
+#guidePortrait[data-core="nova"] canvas{width:71.43%!important;height:71.43%!important}
+#guidePortrait canvas{
+ display:block;position:static!important;transform:none!important;width:100%!important;height:100%!important;
+ image-rendering:pixelated!important;pointer-events:none;
+}
+#guidePortrait{display:grid;place-items:center}
 .guide-dial,.guide-dial::before,.guide-dial::after,.guide-orbit,.guide-orbit::before,.guide-orbit::after{
  position:absolute;border-radius:50%;pointer-events:none;
 }
@@ -316,7 +323,6 @@
 .core-guide article strong{display:flex;align-items:center;gap:8px;font:17px var(--display)}
 .core-guide article .pixel-icon{--icon-size:25px}
 @media(prefers-reduced-motion:no-preference){
- .guide-art{animation:guideDrift 5s ease-in-out infinite alternate}
  .guide-dial{animation:guideTurn 100s linear infinite}
  .guide-reading,.guide-media,.guide-milestones{animation:guideEnter .22s ease-out}
 }

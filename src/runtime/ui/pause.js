@@ -34,7 +34,7 @@ function pauseGame(){
   movement.clear();
   if(state==='paused'){restorePausedPage();return;}
   if(player&&core&&['playing','portal','station'].includes(state))saveRunCheckpoint();
-  const nonPausable=['start','worldselect','settings','dead','menu','codex','storyarchive','cutscene','worldcomplete'];
+  const nonPausable=['start','training-menu','tutorialcomplete','worldselect','settings','dead','menu','codex','storyarchive','cutscene','worldcomplete'];
   if(!player||nonPausable.includes(state))return;
   pausedFrom=state;
   const overlay=$('overlay'),modal=$('modal');

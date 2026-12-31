@@ -1,12 +1,13 @@
-// Simulation runs with a stock Ember, no loot and no campaign writes.
+// A chapter starts with the stock core, independent of loadout, previous
+// chapter, and saved campaign. Only chapter completion is persisted.
 let drill=null;
-function startTraining(){
- currentWorld=-1;
- loadSectorGraphics(currentWorld,'Training',()=>start());
-}
-
 function beginDrill(index){
- drill=createDrill(index);
+ const id=trainingSession.id;
+ trainingSession.index=index;
+ drill=createDrill(index,id);
+ player=newPlayer();
+ applyCoreDefaults(cores.find(c=>c.id===id),{});
+ energy=0;
  room=index+1;
  enterRoom();
  state='playing';
@@ -25,12 +26,19 @@ function beginDrill(index){
   objectiveNodes=[{x:W*.5+Math.min(W*.24,200),y:player.y,r:32}];
  }else if(drill.id==='attack'||drill.id==='skill'||drill.id==='ultimate'){
   const attack=drill.id==='attack';
-  const range=attack?Math.min(255,W*.29):drill.id==='skill'?66:Math.min(185,H*.29);
-  for(let i=0;i<(attack?2:3);i++){
-   const angle=attack?i*Math.PI-.24:i*Math.PI*2/3-.45;
-   const hp=attack?11:58;
-   enemies.push({id:'drone-'+i,x:player.x+Math.cos(angle)*range,y:player.y+Math.sin(angle)*range,
-    ...tutorialWorld.enemies[0],r:13,hp,maxHp:hp,speed:attack?34:12,cd:0,slow:0,burn:0,frozen:0});
+  const skill=drill.id==='skill';
+  const radius=skill&&id==='ember'?66:skill&&id==='nova'?116:155;
+  const range=Math.min(W*.32,H*.32,attack?208:radius);
+  if(skill&&id==='nature')player.hp-=20;
+  if(drill.id==='ultimate'){
+   if(id==='vengeance')player.hp=Math.ceil(player.maxHp/2);
+   if(id==='remielle')player.voidflares=3;
+  }
+  const hp=attack?drill.hp:skill?80:140;
+  for(const [i,offset] of trainingTargets(drill).entries()){
+   enemies.push({id:'drone-'+i,x:player.x+offset.x*range,y:player.y+offset.y*range,
+    ...tutorialWorld.enemies[0],hideLabel:true,r:13,hp,maxHp:hp,speed:attack?22:10,cd:0,slow:0,burn:0,frozen:0,
+    rooted:drill.id==='ultimate'&&id==='nature'?6:0});
   }
  }else if(drill.id==='portal'){
   state='portal';
@@ -46,7 +54,12 @@ function beginDrill(index){
 }
 
 function trainingAction(id){
- return !drill||(drill.id===id&&!drill.done);
+ if(!drill)return true;
+ if(!drill.done)return drill.id===id;
+ if(drill.id!=='skill'&&drill.id!=='ultimate')return false;
+ // Let players use the empowered shots and Aether's second casts.
+ if(id==='attack')return true;
+ return drill.coreId==='nova'&&id===drill.id&&!!recastField(id==='ultimate');
 }
 
 function tickTraining(dt){
@@ -60,33 +73,55 @@ function tickTraining(dt){
  }
  if(drill.done&&!drill.acknowledged){
   drill.acknowledged=true;
+  if(completeChapter(saveData,drill.coreId,drill.id))persist();
   burst(player.x,player.y,'#71ffca',15);
   sfx('ui');
  }
- if(drill.advance(dt))beginDrill(drill.index+1);
+ // Once a recast has released the field, show its impact and move on.
+ const released=drill.done&&drill.coreId==='nova'&&
+  ((drill.id==='skill'&&!recastField(false))||(drill.id==='ultimate'&&!recastField(true)));
+ if(released)drill.releaseTime=(drill.releaseTime||0)+dt;
+ if(drill.advance(dt)||drill.releaseTime>=1.5){
+  if(trainingSession.full)beginDrill(drill.index+1);
+  else finishTraining();
+ }
 }
 
 function leaveTraining(next){
  endUltimateCinematic();
- drill=null;movement.clear(true);
+ drill=null;trainingSession=null;movement.clear(true);
  currentWorld=Math.max(0,Math.min(worlds.length-1,saveData.lastWorld||0));
  roomTransition=portalTransition=null;
  clearRoomProjectiles();
  enemies=[];portals=[];objectiveNodes=[];blackHole=null;
+ natureDrones=[];elementalSummons=[];
  player=core=null;
  next();
 }
 
+function returnToChapters(){
+ const {id,back}=trainingSession;
+ leaveTraining(()=>showTrainingMenu(id,back));
+}
+
 function finishTraining(){
+ const {id,index,full,back}=trainingSession;
  state='tutorialcomplete';
- saveData.trainingComplete=true;
- persist();
- showModal('FLIGHT SCHOOL  ·  '+drills.length+' / '+drills.length,'TRAINING COMPLETE','',[
+ // Portal entry completes via the route transition, outside tickTraining.
+ if(drill.done&&completeChapter(saveData,id,drill.id))persist();
+ const next=index+1;
+ const choices=[];
+ if(!full&&next<drills.length)choices.push({glyph:menuIcon('play'),title:'NEXT CHAPTER',
+  action:()=>leaveTraining(()=>launchTraining(id,next,false,back))});
+ choices.push(
+  {glyph:'↻',title:full?'TRAIN AGAIN':'RETRY CHAPTER',action:()=>leaveTraining(()=>launchTraining(id,full?0:index,full,back))},
+  {glyph:menuIcon('target'),title:'CHOOSE CHAPTER',action:returnToChapters},
   {glyph:menuIcon('play'),title:saveData.campaignCheckpoint?'RESUME RUN':'CHOOSE SECTOR',
    action:()=>leaveTraining(saveData.campaignCheckpoint?resumeCampaign:showWorldSelect)},
-  {glyph:'↻',title:'TRAIN AGAIN',action:startTraining},
   {glyph:'⌂',title:'MAIN MENU',action:()=>leaveTraining(showMainMenu)}
- ]);
+ );
+ showModal(core.name+'  ·  '+next+' / '+drills.length,full?'TRAINING COMPLETE':'CHAPTER COMPLETE',drill.title,choices);
+ $('modal').classList.add('training-results');
 }
 
 function pauseTraining(){
@@ -95,6 +130,7 @@ function pauseTraining(){
   {glyph:'↻',title:'RETRY TASK',action:()=>{
    endUltimateCinematic();beginDrill(drill.index);hideModal();last=performance.now();
   }},
+  {glyph:menuIcon('target'),title:'CHOOSE CHAPTER',action:returnToChapters},
   {glyph:menuIcon('settings'),title:'SETTINGS',action:()=>showSettings('paused')},
   {glyph:'⌂',title:'EXIT TRAINING',action:()=>leaveTraining(showMainMenu)}
  ]);

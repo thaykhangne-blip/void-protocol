@@ -85,8 +85,7 @@ function start(resumeSavedRun=false){
   element=null;
   roomPlan=survival?['','endless']:checkpoint?.runState?.roomPlan?.length?checkpoint.runState.roomPlan:makeRoomPlan();
   if(currentWorld===-1){
-    applyCoreDefaults(cores.find(c=>c.id==='ember'),{});
-    beginDrill(0);
+    beginDrill(trainingSession.index);
     hideModal();
     last=performance.now();
     return;

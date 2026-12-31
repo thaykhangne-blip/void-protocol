@@ -1,0 +1,30 @@
+/* Native scrolling keeps keyboard and touch behavior. Leave deliberately
+   hidden swipe strips and the system high-contrast palette alone. */
+@media (forced-colors:none){
+ #overlay #modal.modal,#overlay #modal.modal *,#storyDialog .dialogue-field-copy,#combatStatsPanel{
+  scrollbar-color:#dcbf85 #0b1629;
+ }
+ @supports selector(::-webkit-scrollbar){
+  @media (pointer:fine){
+   #overlay #modal.modal,#overlay #modal.modal *,#storyDialog .dialogue-field-copy,#combatStatsPanel{
+    scrollbar-color:auto;
+   }
+   #overlay #modal.modal :is(.guide-body,.guide-reading,.guide-milestones,.archive-scroll,.registry-details,.record-copy,.deck-scroll),
+   #combatStatsPanel,#storyDialog .dialogue-field-copy{scrollbar-width:auto}
+   :is(#modal,#modal *,#combatStatsPanel,#storyDialog .dialogue-field-copy)::-webkit-scrollbar{
+    width:12px;height:12px;
+   }
+   :is(#modal,#modal *,#combatStatsPanel,#storyDialog .dialogue-field-copy)::-webkit-scrollbar-track{
+    background:#081324;border:1px solid #97b8e229;
+   }
+   :is(#modal,#modal *,#combatStatsPanel,#storyDialog .dialogue-field-copy)::-webkit-scrollbar-thumb{
+    border:3px solid transparent;border-radius:5px;min-height:36px;min-width:36px;
+    background:linear-gradient(#ffe7ac,#caa269 48%,#fff2cb 48% 52%,#caa269 52%,#efd29b) padding-box;
+   }
+   :is(#modal,#modal *,#combatStatsPanel,#storyDialog .dialogue-field-copy)::-webkit-scrollbar-thumb:hover{
+    background:#fff0c7 padding-box;
+   }
+   :is(#modal,#modal *,#combatStatsPanel,#storyDialog .dialogue-field-copy)::-webkit-scrollbar-corner{background:transparent}
+  }
+ }
+}
