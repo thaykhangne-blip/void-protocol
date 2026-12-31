@@ -2,6 +2,8 @@
 // checkpoint fields, with target references restored by the room loader.
 function crowCap(){return player.path==='Raven Matriarch'?7:5;}
 function scytheReach(){return core.range*(player.sovereign>0?1.4:1);}
+// Nevermore extends the blade outward without moving its inner edge.
+function scytheEdge(){return core.range*.8;}
 function corvusField(type,origin,life,radius,options={}){
   return field(type,origin,life,radius,{corvus:true,...options});
 }
@@ -55,13 +57,26 @@ function castRavenVeil(){
   // strike so the counter can be practised without leaving Flight School.
   if(drill)perfectCounter();
 }
-function perfectCounter(){
+function perfectCounter(sourceId){
   player.veilWindow=0;
   player.counterFlash=.36;
   gainCrow(player.reversal?3:2);
   if(player.nightWatch)player.skillCooldown=Math.max(0,player.skillCooldown-3);
-  liveTargets(player,scytheReach(),t=>scytheHit(t,player.reversal?4:2,'PERFECT COUNTER'));
-  corvusField('counterCut',player,.38,scytheReach());
+  const radius=scytheReach(),power=player.reversal?4:2;
+  liveTargets(player,radius,t=>scytheHit(t,power,'PERFECT COUNTER'));
+  corvusField('counterCut',player,.38,radius);
+  // A ranged counter follows the shooter alone. The local sweep already
+  // covers any hull touching it, including a large boss at the boundary.
+  if(sourceId){
+    const shooter=sourceId==='singularity'?blackHole:enemies.find(e=>e.id===sourceId);
+    if(shooter?.hp>0&&!shooter.inactive){
+      const distance=dist(player,shooter);
+      if(distance>radius+(shooter.r||0)&&distance<=CORE_TARGET_RANGE){
+        scytheHit(shooter,power,'PERFECT COUNTER');
+        corvusField('hunterCut',shooter,.38,56,{side:shooter.x<player.x?-1:1});
+      }
+    }
+  }
   sfx('guard_break');
   notify('PERFECT COUNTER');
   updateUI();
@@ -106,7 +121,7 @@ function slashArc(origin,swing,kind,hit=applyDamage){
     if(d>radius)return;
     const a=Math.atan2(t.y-origin.y,t.x-origin.x);
     if(!full&&Math.cos(a-angle)<Math.cos(half))return;
-    const outer=d>=radius*.8;
+    const outer=d>=scytheEdge();
     const amount=edgePower(power,outer)*(phantom?.25:kind==='shadow'?.8:1);
     const dealt=scytheHit(t,amount,tag,primary,hit);
     damage+=dealt;
@@ -117,10 +132,10 @@ function slashArc(origin,swing,kind,hit=applyDamage){
       t.y+=Math.sin(a)*pull;
     }
   });
-  corvusField('reapingArc',origin,phantom?.26:.36,radius,{angle,half,sign,kind,slot:swing.slot});
+  corvusField('reapingArc',origin,phantom?.26:.36,radius,{angle,half,sign,kind,edge:scytheEdge(),slot:swing.slot});
   if(primary||phantom)siphonStrike(player.swingHeals.find(b=>b.id===swing.budget),damage,phantom);
   if(primary&&edges){
-    if(player.path==='Dread Reaper')restoreHull(player.maxHp*.01*edges);
+    if(player.path==='Dread Reaper')restoreHull(player.maxHp*.01*Math.min(3,edges));
     if(player.pinion)addEnergy(2);
     if(swing.third)gainCrow();
   }
@@ -256,7 +271,12 @@ function stepCorvusField(f,dt,previousLife){
       applyDamage(t,player.damage*.65,core.color,false,'FEATHERSTEP');
     });
   }
-  if(f.type==='retribution'&&f.target?.hp>0){f.x=f.target.x;f.y=f.target.y;}
+  // The triggering sweep can kill the marked ship before the first dive.
+  // Redirect the visible flock and its finisher as soon as the mark falls.
+  if(f.type==='crowDive'||f.type==='retribution'){
+    if(!(f.target?.hp>0)||f.target.inactive)f.target=nearestTarget(CORE_TARGET_RANGE);
+    if(f.type==='retribution'&&f.target){f.x=f.target.x;f.y=f.target.y;}
+  }
   if(!ends)return;
   switch(f.type){
     case 'repeatCut': {
@@ -268,7 +288,7 @@ function stepCorvusField(f,dt,previousLife){
       break;
     }
     case 'crowDive': {
-      const t=f.target?.hp>0&&!f.target.inactive?f.target:nearestTarget(CORE_TARGET_RANGE);
+      const t=f.target;
       if(!t)break;
       const bonus=player.blackRain&&t.hp<t.maxHp*.5?.35:0;
       applyDamage(t,player.damage*(f.power+bonus),core.color,false,'CROW DIVE');

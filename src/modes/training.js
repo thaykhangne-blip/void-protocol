@@ -1,4 +1,4 @@
-import {coreDetails} from '../data/coreGuide.js?v=14';
+import {coreDetails} from '../data/coreGuide.js?v=15';
 
 const courses={
  ember:{
@@ -6,7 +6,7 @@ const courses={
   skill:'Keep nearby drones inside the burning ring.',ultimate:'Catch the whole formation in the flare.'
  },
  corvus:{
-  count:2,hp:32,pattern:'arc',attack:'Reaping Crescent',aim:'Catch both drones in the arc. Land the third swing on the bright rim.',
+  count:2,hp:32,pattern:'arc',attack:'Reaping Crescent',aim:'Back away until the marks turn white. Three lit marks signal the full sweep.',
   skill:'Close your wings to counter a practice strike.',ultimate:'Spend the flock and watch for the finishing scythe.',ultTime:8.8
  },
  frost:{
