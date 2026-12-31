@@ -11,7 +11,8 @@ function highlightEffectNumbers(value){
 }
 
 function codexDemoUrl(file,extension){
-  return 'assets/codex/'+file+'.'+extension+(file==='blood-dividend'?'?v=2':'');
+  const revised=file==='blood-dividend'||file==='funeral-eclipse'||file.startsWith('corvus-');
+  return 'assets/codex/'+file+'.'+extension+(revised?'?v=2':'');
 }
 
 // Only the selected thumbnail is needed before Play. GIFs never loop.
@@ -160,7 +161,7 @@ function guideStage(id,tier=0,forms=false){
       <div class="guide-sphere" aria-hidden="true">
         <div class="guide-dial"><i></i><i></i></div>
         <div class="guide-orbit"></div>
-        <div id="guidePortrait" class="guide-art" data-tier="${tier}" style="background-image:url('assets/codex/${id}-forms.webp');background-position:${tier*25}% center"></div>
+        <div id="guidePortrait" class="guide-art" data-tier="${tier}" style="background-image:url('${codexDemoUrl(id+'-forms','webp')}');background-position:${tier*25}% center"></div>
       </div>
       <div class="guide-floor" aria-hidden="true"></div>
       <button type="button" data-step="-1" aria-label="Previous core">${guideSymbol('next')}</button>

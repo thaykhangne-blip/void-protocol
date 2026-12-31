@@ -14,7 +14,7 @@ function mountCorePortrait(host,c){
   if(!ready)return mount();
   host.setAttribute('aria-busy','true');
   if(host.id==='coreHoloGlyph'){
-    host.innerHTML='<span class="roster-still" style="background-image:url(assets/codex/'+c.id+'-forms.webp)"></span>';
+    host.innerHTML='<span class="roster-still" style="background-image:url('+codexDemoUrl(c.id+'-forms','webp')+')"></span>';
   }
   ready.then(mount);
 }
@@ -38,7 +38,7 @@ function showCoreSelection(previewCoreId=null){
    <div class="gallery-sector">${!survival&&currentWorld>=0?'<span>SECTOR '+String(currentWorld+1).padStart(2,'0')+'</span>':''}<b>${location}</b></div>
   </div>
   ${galleryRoster('coreHolo','Choose core','core',cores.map((c,i)=>`<button type="button" class="gallery-tile" data-holo-core="${i}" style="--tint:${c.color}" aria-label="${c.name}${isCoreUnlocked(c.id)?'':', locked'}">
-    <span class="roster-still" aria-hidden="true" style="background-image:url('assets/codex/${c.id}-forms.webp')"></span><b>${c.name.replace(/\s+CORE$/i,'')}</b>${isCoreUnlocked(c.id)?'':icon('lock','⌁')}
+    <span class="roster-still" aria-hidden="true" style="background-image:url('${codexDemoUrl(c.id+'-forms','webp')}')"></span><b>${c.name.replace(/\s+CORE$/i,'')}</b>${isCoreUnlocked(c.id)?'':icon('lock','⌁')}
    </button>`).join(''))}
   <div class="gallery-body">
    ${galleryHero('coreHolo')}

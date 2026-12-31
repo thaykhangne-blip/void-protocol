@@ -59,7 +59,7 @@ test('each move and signature pairs a still with an on-demand GIF and matching c
       assert.equal(copy.replace(/<[^>]+>/g,''),effect);
       assert.ok(html.includes(tip)&&html.includes(name));
       assert.doesNotMatch(html,/undefined|NaN|<video|\.mp4|\.gif|posters\.webp/);
-      assert.ok(html.includes('src="assets/codex/'+file+'.webp'+(file==='blood-dividend'?'?v=2':'')+'"'));
+      assert.ok(html.includes('src="assets/codex/'+file+'.webp'+(file==='blood-dividend'||c.id==='corvus'?'?v=2':'')+'"'));
       assert.ok(html.includes('data-demo="'+file+'"'));
       checkDemo(file);
       files.add(file);
@@ -269,7 +269,7 @@ test('registry demos respect discovery and a filter change releases the previous
   for(const [i,w] of voidWeapons.entries()){
     checkDemo(w.id);
     cards[i].play.onclick();
-    assert.equal(images[i].src,'assets/codex/'+w.id+'.gif'+(w.id==='blood-dividend'?'?v=2':''));
+    assert.equal(images[i].src,'assets/codex/'+w.id+'.gif'+(w.id==='blood-dividend'||w.id==='funeral-eclipse'?'?v=2':''));
     if(i>0)assert.ok(images[i-1].removed);
   }
   a.saveData.voidWeaponInventory={'pale-orbit':1};

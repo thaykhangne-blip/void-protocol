@@ -1,8 +1,8 @@
 import {featherGlow} from './cores/auralis/auralisLight.js?v=4';
 import {drawCoreLight,drawWake,drawConduit} from './effects/elementFx.js?v=3';
-import {drawPrismShot,drawPrismImpact} from './cores/prism/prismFx.js?v=17';
+import {drawPrismShot,drawPrismImpact} from './cores/prism/prismFx.js?v=18';
 import {drawCrimsonBlade} from './cores/crimson/crimsonFx.js?v=6';
-import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=38';
+import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=39';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal, aiming=false){
@@ -307,6 +307,10 @@ export class CombatVisuals {
   // Filter the rotating, subpixel-sized body to keep thin bevels stable.
   ctx.imageSmoothingEnabled=true;
   const t=this.time;
+  if(core.id==='corvus'){
+   const light=this.reduced?.27:.31+.06*Math.sin(t*3)+.18*this.kick;
+   this.glow(ctx,'corvus',0,0,radius*3.9,radius*3.5,light);
+  }
   if(core.id==='remielle'){
    const light=this.reduced ? .28 : .32+.05*Math.sin(t*3)+Math.min(.2,this.kick*.2);
    this.glow(ctx,'remielle',0,0,3.7*radius,3.3*radius,light);

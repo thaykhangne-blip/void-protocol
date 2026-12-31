@@ -2,6 +2,7 @@
 const buildAbilitySprites=(cores,atlas,lens,flame)=>buildSprites(cores,atlas,lens,flame,
   {createElement:()=>({getContext:()=>({fillRect(){}})})});
 import {drawCoreLight,drawDash,drawConduit} from '../src/render/effects/elementFx.js';
+import {drawCorvusEffect} from '../src/render/cores/corvusFx.js';
 import {drawFrostWard} from '../src/render/cores/frostFx.js';
 import {drawIceField,drawIceStatus,drawIceBurst,frostRadius} from '../src/render/effects/castArts.js';
 import {drawReaction} from '../src/render/effects/weaponReactions.js';
@@ -1338,4 +1339,41 @@ test('Blood Dividend splits its trail on connected hits without needing the visi
  ops.length=0;fx.advance(.12);fx.draw(g);
  assert.equal(ops.filter(([op])=>op==='drawImage').length,8);
  assert.ok(ops.some(([op])=>op==='quadraticCurveTo'));
+});
+
+test('Reaping Crescent draws the swept arc through both directions and fades from its trailing edge',()=>{
+ for(const [sign,half] of [[1,Math.PI*.42],[-1,Math.PI*.42],[1,Math.PI]]){
+  const f={type:'reapingArc',kind:'primary',x:414,y:300,radius:260,angle:.31,sign,half,max:.36};
+  const trace=(u,reduced=false)=>{
+   const {g,ops}=combatFixture();
+   g.globalAlpha=1;
+   drawCorvusEffect(g,{...f,life:f.max*(1-u)},reduced);
+   assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
+   const arcs=ops.filter(([op])=>op==='arc');
+   assert.ok(arcs.some(([,x,y,r])=>r===208));
+   const [,,,radius,from,to,reverse]=arcs.find(([,x,y,r])=>r===260);
+   assert.equal(reverse,sign<0);
+   return {from,to,span:(to-from)*sign};
+  };
+  const early=trace(.25),middle=trace(.45),late=trace(.92);
+  assert.equal(early.from,f.angle-sign*half);
+  assert.ok(early.span>half);
+  assert.ok(middle.span>early.span);
+  assert.ok(late.span<middle.span);
+  assert.ok(Math.abs(late.to-(f.angle+sign*half))<1e-8);
+  assert.ok(Math.abs(trace(.2,true).span-2*half)<1e-8);
+ }
+});
+
+test('Corvus fields preserve their draw state and render finite geometry in both motion settings',()=>{
+ const cases=['counterCut','crowDive','retribution','shadowField','ravenRise','greatScythe','hunterCut','featherstep','shadowCrescent','corvusTrail'];
+ for(const type of cases)for(const reduced of [false,true]){
+  const f={type,x:160,y:210,tx:241,ty:210,radius:110,max:1,side:-1,angle:.27,target:{x:320,y:150}};
+  const {g,ops}=combatFixture();
+  g.globalAlpha=1;
+  for(const life of [1,.8,.5,.02])drawCorvusEffect(g,{...f,life},reduced);
+  assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length,type);
+  assert.ok(ops.some(([op])=>op==='fill'||op==='stroke'||op==='fillRect'),type);
+  for(const [op,...args] of ops)assert.ok(args.every(x=>typeof x==='boolean'||Number.isFinite(x)),type+' '+op);
+ }
 });
