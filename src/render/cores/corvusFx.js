@@ -1,10 +1,10 @@
-import {crow,quill,scythe} from './corvusArt.js?v=3';
+import {crow,quill} from './corvusArt.js?v=4';
 import {stamp,clamp,ease,goldenAngle} from '../effects/castPrimitives.js';
 import {shine} from '../effects/elementFx.js?v=3';
 import {facet as cut} from './gemArt.js';
 
 const {sin,cos,PI}=Math;
-const tau=2*PI,deep='#391665',lilac='#c794ff',white='#f2e5ff';
+const tau=2*PI,lilac='#c794ff',white='#f2e5ff';
 
 function arc(g,r,a,b,color,width){
  g.beginPath();g.arc(0,0,r,a,b,b<a);g.lineWidth=width;g.strokeStyle=color;g.stroke();
@@ -23,17 +23,6 @@ function ribbon(g,r,start,end,width,color){
  g.fillStyle=color;g.fill();
 }
 
-function crescent(g,r,a,b,w,ghost){
- ribbon(g,r,a,b,w*1.45,'#7125d342');
- ribbon(g,r,a,b,w,ghost?'#7449c47a':'#33105eac');
- ribbon(g,r,a,b,w*.58,ghost?'#a169e9ac':'#8236edbd');
- ribbon(g,r,a,b,w*.27,'#c48affce');
- arc(g,r,a,b,white,ghost?1.5:2.6);
- if(!ghost){
-  arc(g,r-w*.76,a+(b-a)*.71,b,'#a989ffbf',2);
-  arc(g,r-w*1.13,a+(b-a)*.38,b,'#c799ff8c',1.5);
- }
-}
 
 function veil(g,p,t,reduced){
  const perfect=p.veilWindow>0,burst=p.counterFlash>0;
@@ -92,7 +81,7 @@ function sovereign(g,t,scale,charge,cinematic,p,q,reduced){
  g.restore();
 }
 
-// The cast, crows and orbiting blades live on the shared pixel layer.
+// The cast, crows and orbiting glints live on the shared pixel layer.
 // Timers and orbit positions below come from the simulation.
 export function drawCorvusCast(g,s,p,v,cinematic,e,q,scale){
  const reduced=v.reduced,time=reduced?0:v.time;
@@ -113,22 +102,18 @@ export function drawCorvusCast(g,s,p,v,cinematic,e,q,scale){
  }
  if(cinematic||royal||q<1)sovereign(g,time,scale,charge,cinematic,p,q,reduced);
  if(p.skillActive>0)veil(g,p,time,reduced);
+ // Show the moving damage points during Nevermore. At rest there is no
+ // equipment around the core except the optional signature shard.
  const count=2*(p.sideCannons||0);
- for(let i=0;i<count;i++){
-  const side=i%2?1:-1;
-  const a=p.orbitPhase+tau*i/count;
+ if(royal||p.murderTime>0)for(let i=0;i<count;i++){
+  const side=i%2?1:-1,a=p.orbitPhase+tau*i/count;
   const x=royal?cos(a)*148:side*(30+Math.floor(i/2)*13);
   const y=royal?sin(a)*148:(i<2?-12:8)+2*sin(time*4+i);
-  g.save();g.globalAlpha*=royal?.86:.65;
   if(p.murderTime>0)crow(g,x,y,36,time*12+i);
   else{
-   if(royal&&!reduced)ribbon(g,151,a-.73,a,11,'#a262ff77');
-   g.translate(x,y);
-   if(!royal)g.scale(side,1);
-   scythe(g,0,0,royal?a+PI*.5:.66,royal?53:31,false,false,time);
-   quill(g,0,8,.31,12,2,true);
+   if(!reduced)ribbon(g,150,a-.4,a,5,'#ba85ff99');
+   shine(g,x,y,reduced?4:6,lilac);
   }
-  g.restore();
  }
  const full=p.crows===(p.path==='Raven Matriarch'?7:5);
  for(let i=0;i<p.crows;i++){
@@ -139,62 +124,42 @@ export function drawCorvusCast(g,s,p,v,cinematic,e,q,scale){
   crow(g,x,y,p.path==='Raven Matriarch'?33:29,time*9+i,.26*cos(a));
   if(full)shine(g,x+1,y-2,2,white);
  }
- if(royal&&p.ascension>=20)for(const side of [-1,1]){
-  const a=side*1.36+time*.8;
-  scythe(g,cos(a)*85,sin(a)*74,a-.4,62,true,false,time);
- }
+}
+
+// A narrow pulse tracks the actual outer radius. Both the primary and
+// delayed cuts use the same edge, with less light for overlapping echoes.
+function flashArc(g,r,start,end,width){
+ ribbon(g,r,start,end,width*2.1,'#7328e54d');
+ ribbon(g,r,start,end,width,'#9748f7bd');
+ ribbon(g,r,start,end,width*.42,'#d7a6ff');
+ arc(g,r,start,end,white,1.8);
 }
 
 function reap(g,f,u,reduced){
  const ghost=f.kind!=='primary',r=f.radius;
- const span=f.sign*f.half*2,start=f.angle-f.sign*f.half;
- const progress=reduced?1:ease(u*1.17);
- const end=start+span*progress;
- // Leave the start of the trail behind the blade until it has reached
- // the far side of the arc, then draw the tail in toward the blade.
- const tail=start+span*progress*clamp((u-.25)/.75)**2;
- g.globalAlpha*=f.kind==='phantom'?.4:ghost?.6:.98;
- crescent(g,r,tail,end,r*(ghost?.095:.135),ghost);
- if(!ghost){
-  const edge=f.edge??r*.8;
-  arc(g,edge,tail,end,'#b78cffb0',1.6);
-  ribbon(g,r,tail,end,r-edge,'#a451ef1e');
- }
- g.save();g.rotate(end);g.scale(1,f.sign);
- scythe(g,r*.8,0,1.14,r*(ghost?.32:.41),false,false,u*4);
- shine(g,r,0,ghost?4:10,lilac);
- g.restore();
+ // The complete damage area lights up on contact. Only the glints move.
+ const start=f.angle-f.sign*f.half,end=f.angle+f.sign*f.half;
+ const width=(ghost?4:f.third?11:7)*(1-u*.7);
+ g.globalAlpha*=(ghost?.42:1)*(reduced?.64:1)*(1-u*u);
+ flashArc(g,r,start,end,width);
+ if(ghost)return;
+ arc(g,f.edge??r*.8,start,end,'#c396ff91',1.2);
  if(reduced)return;
- const n=ghost?4:16;
- for(let i=0;i<n;i++){
-  const t=(i+.5)/n,a=tail+(end-tail)*t,d=r*(.79+.135*cos(i*4.3)+u*.073);
-  if(i%3===0)shine(g,cos(a)*d,sin(a)*d,2+3*t,white);
-  else quill(g,cos(a)*d,sin(a)*d,a-u*2,10+i%4*4,3,i%2===0);
+ const count=f.third?3:2;
+ for(let i=0;i<count;i++){
+  const head=f.angle+f.sign*(tau*i/count+ease(u)*1.5);
+  const tail=head-f.sign*1.15;
+  arc(g,r-width*1.7,tail,head,'#d79bffac',1.4);
+  shine(g,r*cos(head),r*sin(head),width,white);
  }
 }
 
 function counter(g,r,u,reduced){
- const h=1-u;
- for(const side of [-1,1]){
-  g.save();g.scale(side,1);
-  cut(g,'#7f2ce452',0,-41*h,r,0,0,41*h);
-  cut(g,deep,0,-23*h,r,0,0,23*h);
-  cut(g,'#9a44fd',0,-15*h,r,0,0,15*h);
-  cut(g,lilac,0,-9*h,r,0,0,9*h);
-  cut(g,white,0,-4*h,r,0,0,4*h);
-  for(let i=0;i<2;i++){
-   const s=i?1:-1;
-   cut(g,'#e6cbffbf',28,s*11*h,r*.86,s*4*h,97,s*12*h);
-   cut(g,white,28,s*14*h,58,s*43*h,49,s*19*h);
-  }
-  if(!reduced)for(let i=0;i<12;i++){
-   const x=18+ease(u)*(i+1)*18,y=sin(i*4)*u*93;
-   quill(g,x,y,u*3,21-i%3*4,4,i%2===0);
-   shine(g,x+13,y*.5,3,lilac);
-  }
-  shine(g,r*.62,0,11*h,lilac);
-  g.restore();
- }
+ const h=reduced?.6:1-u;
+ cut(g,'#7f2ce46b',-r,0,0,-17*h,r,0,0,17*h);
+ cut(g,lilac,-r,0,0,-6*h,r,0,0,6*h);
+ cut(g,white,-r,0,0,-2.8*h,r,0,0,2.8*h);
+ if(!reduced)for(const s of [-1,1])shine(g,s*r*.67,0,9*h,lilac);
 }
 
 function dive(g,f,u,reduced){
@@ -239,20 +204,18 @@ function eclipse(g,f,u,reduced){
 }
 
 function execute(g,f,u,reduced){
- const r=f.radius,large=f.type==='greatScythe',side=f.side||1;
- const a=reduced?.6:-2.4+5*ease(u);
- g.scale(1,side);
- crescent(g,r*.98,a-(large?3.42:2.45),a,r*.16,!large);
+ const r=f.radius,large=f.type==='greatScythe';
+ const a=(f.side||1)*(-.46+(reduced?0:.22*u));
+ const width=(large?12:7)*(1-.68*u);
+ g.rotate(a);
  if(large){
-  ribbon(g,r*.76,a+1.23,a+3.08,r*.08,'#a775ff70');
-  arc(g,r*.77,a+1.23,a+3.08,lilac,2);
+  flashArc(g,r,0,PI,width*.7);
+  flashArc(g,r,PI,tau,width*.7);
  }
- scythe(g,0,0,a,Math.min(354,r*1.56),false,true,u*3);
- if(!reduced)for(let i=0;i<(large?21:6);i++){
-  const q=goldenAngle*i+.4*u,d=r*(.18+.75*ease(u))*(.8+.2*sin(i*3));
-  quill(g,cos(q)*d,sin(q)*d,q-1,large?26:13,large?5:3,i%3===0);
-  if(i%4===0)shine(g,cos(q)*d,sin(q)*d,5,white);
- }
+ cut(g,'#9350f766',-r,0,0,-width*1.6,r,0,0,width*1.6);
+ cut(g,lilac,-r,0,0,-width*.62,r,0,0,width*.62);
+ cut(g,white,-r,0,0,-width*.25,r,0,0,width*.25);
+ if(!reduced)shine(g,0,0,width*1.5,white);
 }
 
 export function drawCorvusEffect(g,f,reduced){
@@ -275,7 +238,7 @@ export function drawCorvusEffect(g,f,reduced){
   case 'shadowCrescent':
    g.rotate(f.angle);g.translate((1-Math.abs(2*u-1))*r,0);
    if(u>.5)g.scale(-1,1);
-   crescent(g,35,-1.44,1.44,13,false);
+   flashArc(g,35,-1.44,1.44,6);
    shine(g,35,0,6,lilac);
    break;
   case 'corvusTrail':
