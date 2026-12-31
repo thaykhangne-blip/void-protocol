@@ -59,6 +59,11 @@ function handleGameKey(e){
   }
   if(state==='portalTransition'||state==='roomTransition'||state==='worldloading')return;
 
+  if(state==='playing'&&e.code==='Escape'&&hud.radar.classList.contains('expanded')){
+    e.preventDefault();
+    setRadarExpanded(false);
+    return;
+  }
   if(e.code==='Escape'&&!hud.combatStatsPanel.hidden){
     e.preventDefault();
     setCombatStatsOpen(false);
@@ -135,6 +140,11 @@ function handleGameKey(e){
   if(movementKey(e.code)){
     e.preventDefault();
     if(!e.repeat)movement.key(e.code,true);
+    return;
+  }
+  if(e.code==='KeyM'&&circularControls()){
+    e.preventDefault();
+    if(!e.repeat)toggleRadar();
     return;
   }
   if(!['KeyT','Space','KeyQ','KeyE'].includes(e.code))return;
@@ -232,6 +242,14 @@ function bindFlightAction(button,action){
 
 function setupInputHandlers(){
   setupFlightStick();
+  // A mouse click must not make the next Space reactivate the HUD button.
+  // Keyboard navigation keeps focus for native Enter and Space activation.
+  c.parentElement.addEventListener('click',e=>{
+    if(state==='playing'&&e.detail>0&&!touchFlight()&&
+      e.target.closest('.ability-key,#radarToggle,#combatStatsToggle,#closeStats')){
+      c.focus({preventScroll:true});
+    }
+  });
   // The shell stays mounted, but its children change with each screen.
   const modal=$('modal');
   modal.addEventListener('wheel',scrollFromHeading,{passive:true});

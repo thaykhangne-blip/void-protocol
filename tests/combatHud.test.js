@@ -18,6 +18,7 @@ const script=[
  fragment('combat','blackSunActive','applyLumineBuildup'),
  fragment('trainingRun','trainingAction','tickTraining'),
  fragment('rendering','drawReadyMark','drawDashChargeDiamonds'),
+ fragment('input','handleGameKey','keepMenuFocus'),
  source('combatHud'),
  'this.view={hud,readyAt,bossRows};'
 ].join('\n');
@@ -34,7 +35,8 @@ function element(){
 
 function createHud(coarse=false){
  const sounds=[];
- const orientation={matches:coarse,addEventListener(type,fn){this[type]=fn;}};
+ const media=matches=>({matches,addEventListener(type,fn){this[type]=fn;}});
+ const orientation=media(coarse),finePointer=media(!coarse),touchPrompts=media(coarse);
  function bossHost(){
   const host=element(),attrs=new Map();
   host.querySelector=()=>({
@@ -44,14 +46,16 @@ function createHud(coarse=false){
   return host;
  }
  const game={coreDetails,
-  $:id=>['bossOne','bossTwo'].includes(id)?bossHost():element(),icon:()=>'',abilityIcon:(id,index)=>id+index,matchMedia:query=>query.includes('orientation')?orientation:{matches:coarse,addEventListener(){}},
+  $:id=>['bossOne','bossTwo'].includes(id)?bossHost():element(),icon:()=>'',abilityIcon:(id,index)=>id+index,matchMedia:query=>query.includes('orientation')?orientation:query==='(pointer:fine)'?finePointer:touchPrompts,
   enemies:[],blackHole:null,roomType:'singularity',roomTime:0,survival:null,performance:{now:()=>1000},
   world:()=>({boss:'ASHEN SINGULARITY'}),ELEMENTAL_EFFECT_MARKS:{FIRE:{},FROST:{}},
   roomCombatStats:{},player:{dashCharges:1},state:'playing',core:cores[0],combatVisuals:{time:0},
   energy:0,dashCooldown:0,natureDrones:[],ultimateCinematic:null,skillFx:[],drills:[],drill:null,sfx:key=>sounds.push(key)
  };
  runInNewContext(script,game);
- return {game,sounds,orientation,...game.view};
+ game.view.hud.flightStick.parentElement=element();
+ game.movement={stickId:null};
+ return {game,sounds,orientation,finePointer,touchPrompts,...game.view};
 }
 const fill=button=>Number(button.style.getPropertyValue('--fill'));
 const ready=button=>button.classList.contains('ready');
@@ -132,12 +136,14 @@ test('Nature separates usable charges from recharge progress and accounts for Se
  game.renderAbilities();
  assert.equal(ready(hud.skillHud),false);
  assert.equal(fill(hud.skillHud),.5);
- assert.equal(hud.skillStatus.textContent,'◇◇ 5.0s');
+ assert.equal(hud.skillCharges.textContent,'◇◇');
+ assert.equal(hud.skillStatus.textContent,'5.0s');
  game.player.natureDroneCharges=1;
  game.renderAbilities();
  assert.ok(ready(hud.skillHud));
  assert.equal(fill(hud.skillHud),.5);
- assert.equal(hud.skillStatus.textContent,'◆◇ 5.0s');
+ assert.equal(hud.skillCharges.textContent,'◆◇');
+ assert.equal(hud.skillStatus.textContent,'5.0s');
  game.player.natureDroneCharges=2;
  game.renderAbilities();
  assert.deepEqual(sounds,['skill_ready']);
@@ -353,6 +359,28 @@ test('the radar and live stats close independently and never stack',()=>{
  assert.ok(!enlarged());
 });
 
+test('M and T switch desktop panels, Escape dismisses them and shortcuts respect focus',()=>{
+ const {game,hud}=createHud();
+ game.movementKey=()=>false;
+ game.combatStatsDirty=false;
+ const key=(code,options={})=>{
+  let handled=false;
+  game.handleGameKey({code,preventDefault(){handled=true;},...options});
+  return handled;
+ };
+ const expanded=()=>hud.radar.classList.contains('expanded');
+ assert.ok(!key('KeyM',{ctrlKey:true}));
+ assert.ok(!key('KeyM',{target:{tagName:'INPUT'}}));
+ assert.ok(key('KeyM')&&expanded());
+ assert.ok(key('KeyM',{repeat:true})&&expanded());
+ assert.ok(key('KeyT')&&!expanded()&&!hud.combatStatsPanel.hidden);
+ assert.ok(key('KeyM')&&expanded()&&hud.combatStatsPanel.hidden);
+ assert.ok(key('Escape')&&!expanded());
+ assert.equal(game.state,'playing');
+ game.state='paused';
+ assert.ok(!key('KeyM')&&!expanded());
+});
+
 test('portrait drills name the action shown on the touch button',()=>{
  const {game,hud,orientation}=createHud(true);
  game.drills=drills;
@@ -368,11 +396,31 @@ test('portrait drills name the action shown on the touch button',()=>{
  }
 });
 
+test('a touchscreen laptop uses desktop shortcuts and no joystick while the mouse is primary',()=>{
+ const {game,hud,finePointer,touchPrompts,orientation}=createHud();
+ const screen=hud.flightStick.parentElement;
+ game.c={tabIndex:0};
+ game.navigator={maxTouchPoints:10};
+ touchPrompts.matches=true;
+ orientation.matches=true;
+ game.syncFlightHud();
+ assert.ok(hud.flightStick.hidden&&screen.classList.contains('desktop-combat'));
+ assert.match(hud.dashHud.querySelector('b').innerHTML,/<kbd>SPACE<\/kbd>/);
+ finePointer.matches=false;
+ game.syncFlightHud();
+ assert.ok(!hud.flightStick.hidden&&screen.classList.contains('touch-combat'));
+ assert.ok(!screen.classList.contains('desktop-combat'));
+ game.movement={stickId:7,releaseStick(){this.stickId=null;}};
+ finePointer.matches=true;
+ game.syncFlightHud();
+ assert.equal(game.movement.stickId,null);
+ assert.ok(hud.flightStick.hidden&&!screen.classList.contains('touch-combat'));
+});
+
 test('touch flight follows active game states and leaves mouse-only controls alone',()=>{
  for(const coarse of [true,false]){
   const {game,hud}=createHud(coarse);
   const noop=()=>{};
-  hud.flightStick.parentElement=element();
   Object.assign(game,{c:{},movement:{clear:noop},renderFieldMarket:noop,
    drawMinimap:noop,W:844,H:420,camera:{},environmentHazards:[],defenseShip:null,
    cargoRoute:null,objectiveNodes:[],keyNodes:[],currentShieldHp:()=>0,renderVitals:noop,
@@ -383,6 +431,7 @@ test('touch flight follows active game states and leaves mouse-only controls alo
    const flying=['playing','station','portal'].includes(state);
    assert.equal(hud.flightStick.hidden,!coarse||!flying,state);
    assert.equal(hud.flightStick.parentElement.classList.contains('touch-combat'),coarse&&state==='playing',state);
+   assert.equal(hud.flightStick.parentElement.classList.contains('desktop-combat'),!coarse&&state==='playing',state);
    assert.equal(hud.dashHud.style.display,state==='playing'?'grid':'none',state);
    assert.equal(hud.flightStick.classList.contains('navigating'),state==='station'||state==='portal');
   }

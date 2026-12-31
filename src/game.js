@@ -130,9 +130,20 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.12";
+const GAME_VERSION="0.8.13";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.13",
+    "date": "2026-12-31",
+    "title": "Desktop combat HUD",
+    "changes": [
+      "PC players can track Dash, Skill and Ultimate with circular cooldown meters and Space, E and Q shortcuts. Charge indicators sit beside the icons.",
+      "HP, shields, XP and shards share a compact bar in the bottom left. Boss health and market offers leave the objective visible.",
+      "Click the radar or press M to see a larger map and marker key. Open live Stats with T. Escape closes either panel before pausing.",
+      "The joystick stays hidden on mouse-first PCs, including laptops with a touchscreen."
+    ]
+  },
   {
     "version": "0.8.12",
     "date": "2026-12-31",
@@ -224,15 +235,6 @@ const PATCH_NOTES = [
       "Crimson’s wings now unfold in layers, with curved feathers and silver edges. Smaller feathers follow the shield, blades and Blood Dividend’s orbit.",
       "Piercing blades leave twin red trails. Crimson Surge folds a pair of wings into your shield, and Sanguine Rampage opens a giant eye that closes as the shield forms.",
       "Blood Dividend now orbits as a split garnet shard when signature orbits are enabled. Its blades leave a double trail and its mark breaks into eight pieces on impact."
-    ]
-  },
-  {
-    "version": "0.8.3",
-    "date": "2026-12-30",
-    "title": "Ember's evolving flame",
-    "changes": [
-      "Ember sheds its pointed wings, tail and metal crown. The dark glass opens around a brighter flame, with both fire rings still swirling around it.",
-      "Ember starts with a small flame in the same open glass cup as its evolutions. The plume grows taller at level 5 and splits in two at level 10. At level 15 the fire curls into a spiral. At level 20 it spreads into a white-gold crown of flame."
     ]
   }
 ];
@@ -13089,6 +13091,11 @@ function handleGameKey(e){
   }
   if(state==='portalTransition'||state==='roomTransition'||state==='worldloading')return;
 
+  if(state==='playing'&&e.code==='Escape'&&hud.radar.classList.contains('expanded')){
+    e.preventDefault();
+    setRadarExpanded(false);
+    return;
+  }
   if(e.code==='Escape'&&!hud.combatStatsPanel.hidden){
     e.preventDefault();
     setCombatStatsOpen(false);
@@ -13165,6 +13172,11 @@ function handleGameKey(e){
   if(movementKey(e.code)){
     e.preventDefault();
     if(!e.repeat)movement.key(e.code,true);
+    return;
+  }
+  if(e.code==='KeyM'&&circularControls()){
+    e.preventDefault();
+    if(!e.repeat)toggleRadar();
     return;
   }
   if(!['KeyT','Space','KeyQ','KeyE'].includes(e.code))return;
@@ -13262,6 +13274,14 @@ function bindFlightAction(button,action){
 
 function setupInputHandlers(){
   setupFlightStick();
+  // A mouse click must not make the next Space reactivate the HUD button.
+  // Keyboard navigation keeps focus for native Enter and Space activation.
+  c.parentElement.addEventListener('click',e=>{
+    if(state==='playing'&&e.detail>0&&!touchFlight()&&
+      e.target.closest('.ability-key,#radarToggle,#combatStatsToggle,#closeStats')){
+      c.focus({preventScroll:true});
+    }
+  });
   // The shell stays mounted, but its children change with each screen.
   const modal=$('modal');
   modal.addEventListener('wheel',scrollFromHeading,{passive:true});
@@ -13536,7 +13556,9 @@ function setHudWidth(node, percentage){
 function setRadarExpanded(open){
   hud.radar.classList.toggle('expanded',open);
   hud.radarToggle.setAttribute('aria-expanded',String(open));
-  hud.radarToggle.setAttribute('aria-label',open?'Reduce radar':'Expand radar');
+  const label=open?'Collapse radar':'Expand radar';
+  hud.radarToggle.setAttribute('aria-label',label);
+  hud.radarToggle.title=label+(touchFlight()?'':' (M)');
 }
 
 function setCombatStatsOpen(open){
@@ -13555,24 +13577,25 @@ function toggleCombatStats(){
   sfx('ui');
 }
 
+function toggleRadar(){
+  const expand=!hud.radar.classList.contains('expanded');
+  if(expand)setCombatStatsOpen(false);
+  setRadarExpanded(expand);
+  sfx('ui');
+}
+
 function setupCombatHudHandlers(){
-  touchPrompts.addEventListener('change',syncTouchHud);
+  for(const query of [touchPrompts,finePointer,portraitScreen])query.addEventListener('change',syncFlightHud);
   hud.combatStatsToggle.addEventListener('click',toggleCombatStats);
   hud.closeStats.addEventListener('click',()=>{
     setCombatStatsOpen(false);
     hud.combatStatsToggle.focus({preventScroll:true});
   });
-  hud.radarToggle.addEventListener('click',()=>{
-    const expand=!hud.radar.classList.contains('expanded');
-    if(expand)setCombatStatsOpen(false);
-    setRadarExpanded(expand);
-    sfx('ui');
-  });
+  hud.radarToggle.addEventListener('click',toggleRadar);
   // Keep taps on the arena available for steering and manual fire.
   c.addEventListener('pointerdown',()=>{
     if(hud.radar.classList.contains('expanded'))setRadarExpanded(false);
   });
-  portraitScreen.addEventListener('change',()=>setRadarExpanded(false));
   setCombatStatsOpen(false);
 }
 
@@ -13791,15 +13814,22 @@ function renderDrillHud(){
 
 const portraitScreen=matchMedia('(orientation:portrait)');
 const touchPrompts=matchMedia('(pointer:coarse), (any-pointer:coarse)');
+const finePointer=matchMedia('(pointer:fine)');
 function touchFlight(){
-  return touchPrompts.matches||globalThis.navigator?.maxTouchPoints>0;
+  // A mouse-first laptop can also report a touchscreen.
+  return !finePointer.matches&&(touchPrompts.matches||globalThis.navigator?.maxTouchPoints>0);
 }
-function syncTouchHud(){
+function circularControls(){
+  return portraitScreen.matches||!touchFlight();
+}
+function syncFlightHud(){
   const touch=touchFlight();
-  hud.dashHud.querySelector('b').innerHTML=icon('speed','')+'<span>'+(touch?'DASH':'SPACE')+'</span>';
+  hud.dashHud.querySelector('b').innerHTML=icon('speed','')+(touch?'<span>DASH</span>':'<kbd>SPACE</kbd>');
   const visible=touch&&c.tabIndex===0;
   hud.flightStick.hidden=!visible;
-  hud.flightStick.parentElement?.classList.toggle('touch-combat',visible&&state==='playing');
+  const screen=hud.flightStick.parentElement;
+  screen.classList.toggle('touch-combat',state==='playing'&&touch&&portraitScreen.matches);
+  screen.classList.toggle('desktop-combat',state==='playing'&&!touch);
   setRadarExpanded(false);
   hud.flightStick.classList.toggle('navigating',state==='station'||state==='portal');
   if(!visible&&movement.stickId!=null)movement.releaseStick();
@@ -13897,10 +13927,10 @@ function renderUltimateMeter(){
   setHudTitle(hud.ultimateHud,`${coreDetails[core?.id]?.ultimateName||'Ultimate'} · ${Math.floor(energy)}/100 energy · Q to cast${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);
 }
 
-// Portrait controls flank the icon with the two charge pips so the
+// Circular controls flank the icon with the two charge pips so the
 // cooldown stays centered, including double-digit recharge times.
 function setChargeStatus(counter,status,pips,text){
-  const split=pips&&portraitScreen.matches&&touchFlight();
+  const split=pips&&circularControls();
   setHudText(counter,split?pips:'');
   setHudText(status,pips&&!split?pips+' '+text:text);
 }
@@ -13959,7 +13989,7 @@ function renderHud(){
     hudState = state;
     if(!playing)movement.clear();
     c.tabIndex = playing || state==='portal' || state==='station' ? 0 : -1;
-    syncTouchHud();
+    syncFlightHud();
     hud.radar.hidden=!playing;
     hud.bossStatus.hidden=true;
     hud.bossAlert.hidden=true;

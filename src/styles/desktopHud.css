@@ -1,0 +1,178 @@
+/* Keep the outer pause button aligned with the scaled arena. */
+.wrap:has(.desktop-combat){
+ --pc-edge:clamp(10px,1.15vw,20px);
+ --tool-width:clamp(58px,calc(18vw / var(--ui-scale)),114px);
+ --tool-height:clamp(36px,calc(5.5dvh / var(--ui-scale)),46px);
+}
+.screen.desktop-combat{
+ --edge-x:var(--pc-edge);
+ --edge-y:var(--pc-edge);
+ --rail:clamp(60px,9cqh,80px);
+ --action:clamp(76px,min(9.6cqw,12.6cqh),110px);
+ --action-step:calc(var(--action) + clamp(10px,1cqw,18px));
+ --controls:calc(var(--edge-y) + 9px);
+ --tools:42px;
+ --radar:calc(2 * var(--tool-height) + 8px);
+ --map-width:clamp(236px,24cqw,340px);
+ --vitals-width:min(clamp(312px,34cqw,510px),100cqw - 2 * var(--edge-x) - 2 * var(--action-step) - var(--action) - 12px);
+}
+.wrap:has(.desktop-combat) .bottom{
+ top:var(--pc-edge)!important;right:var(--pc-edge)!important;
+}
+.wrap:has(.desktop-combat) #pauseBtn,.screen.desktop-combat #combatStatsToggle{
+ display:flex;align-items:center;justify-content:center;gap:8px;container:hud-tool / inline-size;
+ width:var(--tool-width)!important;height:var(--tool-height)!important;min-height:0;
+ padding:0!important;font:13px/1 var(--display)!important;
+}
+.screen.desktop-combat #combatStatsToggle{
+ top:calc(var(--pc-edge) + var(--tool-height) + 8px)!important;bottom:auto;
+}
+.desktop-combat #combatStatsToggle .hud-label{display:flex;align-items:center;gap:7px;font:inherit}
+.desktop-combat #combatStatsToggle strong::before{width:14px;height:13px}
+.desktop-combat #combatStatsToggle>span{order:1}
+.wrap:has(.desktop-combat) #pauseBtn .pause-label{display:inline}
+.wrap:has(.desktop-combat) .pc-key,.screen.desktop-combat #combatStatsToggle>span,
+.screen.desktop-combat .ability-key kbd{
+ display:grid;place-items:center;min-width:21px;height:21px;padding:0 4px;
+ background:#08172c;color:#ceeeff;border:1px solid #7499be;
+ box-shadow:0 2px 0 #050c19;border-radius:3px;
+ font:13px/1 var(--display)!important;transform:none;
+}
+.desktop-combat #radarToggle .pc-key{position:absolute;bottom:1px;right:1px}
+.desktop-combat #radarToggle{cursor:zoom-in}
+.desktop-combat #radar.expanded #radarToggle{cursor:zoom-out}
+.desktop-combat #radar.expanded .pc-key{bottom:8px;right:8px}
+.desktop-combat #radarToggle:hover .pc-key,.desktop-combat #radar.expanded .pc-key,
+.screen.desktop-combat #combatStatsToggle[aria-expanded=true]>span{
+ border-color:var(--ice);background:var(--ice);color:#051124;
+}
+.desktop-combat #closeStats{cursor:pointer}
+.desktop-combat #closeStats:hover{background:#265472;color:#fff}
+.screen.desktop-combat #combatStatsPanel{
+ --drawer-top:calc(var(--edge-y) + var(--radar) + 12px);
+ max-height:calc(100% - var(--drawer-top) - var(--action) - var(--controls) - 14px);
+}
+
+/* The middle lane fits a boss pair or market offers. */
+.screen.desktop-combat #encounterHud,.screen.desktop-combat #encounterHud:has(#bossStatus:not([hidden])){
+ top:var(--edge-y);grid-template-columns:minmax(0,1fr) min(43cqw,670px) minmax(0,1fr);
+ gap:8px 14px;
+}
+.screen.desktop-combat #encounterHud #roomHud{max-width:378px;gap:5px;padding:11px 14px}
+.screen.desktop-combat #encounterHud #roomTitle{font-size:clamp(12px,1.2cqw,16px)!important}
+.screen.desktop-combat #encounterHud #roomHud #roomObjective{font-size:clamp(15px,1.48cqw,20px)!important}
+.screen.desktop-combat #encounterHud #roomHud #roomDetails{font-size:clamp(12px,1cqw,14px)!important}
+.screen.desktop-combat #encounterHud #bossStatus{grid-area:1/2}
+.screen.desktop-combat #encounterHud #fieldMarket:not([hidden]){
+ grid-area:1/2;width:min(100%,530px);justify-self:center;
+}
+.screen.desktop-combat #encounterHud #bossStatus:not([hidden])~#fieldMarket:not([hidden]){grid-area:2/2}
+.screen.desktop-combat #encounterHud #radar{
+ grid-area:1/3;justify-self:end;width:var(--radar);margin-right:calc(var(--tool-width) + 12px);
+}
+.screen.desktop-combat #encounterHud #radar.expanded{
+ position:absolute;inset:0 0 auto auto;margin:0;grid-area:auto;
+ width:var(--map-width);right:calc(var(--tool-width) + 10px);
+ box-shadow:inset 0 0 24px #14385c;
+}
+.desktop-combat #radar.expanded #minimap{width:min(62%,210px,36cqh)!important}
+.desktop-combat #radar.expanded #radarKey{font-size:15px;gap:9px}
+
+/* Reserve the enlarged map's width so offers and boss bars remain visible. */
+@container arena (width >= 1040px){
+ .screen.desktop-combat #encounterHud:has(#radar.expanded){
+  grid-template-columns:minmax(0,1fr) min(36cqw,670px) max(29%,var(--map-width) + var(--tool-width) + 10px);
+ }
+}
+
+/* Two segmented bars share a left edge. Temporary effects grow upward. */
+.screen.desktop-combat #particlePanel.particle-panel{
+ inset:auto auto var(--edge-y) var(--edge-x)!important;width:var(--vitals-width)!important;
+ padding:8px 14px!important;column-gap:14px;
+}
+.screen.desktop-combat #particlePanel.particle-panel .stat,
+.screen.desktop-combat #particlePanel.particle-panel .stat b{font:clamp(12px,1.1cqw,16px)/1.1 var(--font-ui)!important}
+.screen.desktop-combat #particlePanel .stat:has(#hptext)>span{font:inherit}
+.screen.desktop-combat #particlePanel .shield-stat{padding-bottom:4px}
+.screen.desktop-combat #particlePanel :is(.shard-stat,.shield-stat) .pixel-icon{--icon-size:17px}
+.screen.desktop-combat #particlePanel.particle-panel #healthTrack{height:11px!important}
+.screen.desktop-combat #particlePanel.particle-panel #shieldTrack{min-width:48px;height:4px!important}
+.screen.desktop-combat #statusHud{
+ left:var(--edge-x);bottom:calc(var(--edge-y) + var(--rail) + 8px);right:auto;
+ width:var(--vitals-width);transform:none;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));
+ grid-template-rows:auto;grid-auto-rows:30px;gap:5px;
+}
+.desktop-combat #statusHud .status-chip{height:30px}
+.desktop-combat #statusHud .status-time{font-size:12px}
+
+/* Keycaps hang off the rings, keeping action names and timers readable. */
+.screen.desktop-combat .ability-key{
+ overflow:visible;touch-action:manipulation;cursor:pointer;
+}
+.screen.desktop-combat #dashHud{--signal:#90daff;right:calc(var(--edge-x) + 2 * var(--action-step))}
+.screen.desktop-combat #skillHud{right:calc(var(--edge-x) + var(--action-step))}
+.screen.desktop-combat .ability-key>span{gap:3px;top:-3px}
+.screen.desktop-combat .ability-key kbd{
+ position:absolute;left:50%;top:calc(50% + var(--action) / 2 - 10px);
+ transform:translateX(-50%);min-width:28px;height:22px;
+ border-color:var(--rim);padding:0 7px;pointer-events:none;
+}
+.screen.desktop-combat #dashHud kbd{font-size:11px!important}
+.screen.desktop-combat .ability-key.ready kbd{background:var(--signal);color:#08172c;border-color:#edfaff}
+.screen.desktop-combat .ability-key:enabled:is(:hover,:focus-visible){--rim:white}
+.screen.desktop-combat .ability-key:enabled:active{filter:brightness(1.45)}
+.screen.desktop-combat .ability-key.task-control{outline:2px solid #ffe099;outline-offset:2px}
+
+/* Respect UI zoom, including when the mouse is used in a narrow window. */
+@container hud-tool (width < 108px){
+ .wrap:has(.desktop-combat) #pauseBtn .pause-label{display:none}
+ .desktop-combat #combatStatsToggle .hud-label{gap:0;font-size:0}
+}
+@container arena (width < 1280px){
+ .desktop-combat #fieldMarket button:not(.field-reroll){
+  padding:5px;gap:3px;grid-template-columns:16px 1fr;--icon-size:16px;font-size:12px;
+ }
+}
+@container arena (width < 1040px){
+ .screen.desktop-combat #encounterHud,.screen.desktop-combat #encounterHud:has(#bossStatus:not([hidden])){
+  grid-template-columns:minmax(0,1fr) var(--radar) var(--tool-width);gap:6px 8px;
+ }
+ .screen.desktop-combat #encounterHud #roomHud{padding:8px 10px;gap:3px}
+ .screen.desktop-combat #encounterHud #radar{grid-area:1/2;margin:0}
+ .screen.desktop-combat #encounterHud:has(#radar.expanded) #roomHud{
+  max-width:calc(100% + var(--radar) - 320px);
+ }
+ .screen.desktop-combat #encounterHud #bossStatus,
+ .screen.desktop-combat #encounterHud #fieldMarket:not([hidden]){
+  grid-area:2/1/3/-1;justify-self:center;max-width:580px;
+ }
+ .screen.desktop-combat #encounterHud #bossStatus:not([hidden])~#fieldMarket:not([hidden]){grid-area:3/1/4/-1}
+ .screen.desktop-combat #encounterHud #radar.expanded{
+  position:relative;inset:auto;grid-area:1/1/2/3;width:min(320px,100%);z-index:2;
+ }
+ .desktop-combat #radar.expanded #minimap{width:min(58%,28cqh)!important}
+}
+@container arena (width < 640px){
+ .screen.desktop-combat #encounterHud #radar.expanded{width:100%}
+ .screen.desktop-combat #encounterHud:has(#radar.expanded) #roomHud{display:none}
+ .screen.desktop-combat #particlePanel.particle-panel{
+  padding:6px 9px!important;column-gap:8px;
+ }
+ .screen.desktop-combat #particlePanel.particle-panel .stat,
+ .screen.desktop-combat #particlePanel.particle-panel .stat b{font-size:11px!important}
+ .screen.desktop-combat .ability-key>span{gap:1px}
+ .screen.desktop-combat #encounterHud #roomTitle{font-size:11px!important}
+ .screen.desktop-combat #encounterHud #roomHud #roomObjective{font-size:13px!important}
+ .screen.desktop-combat #encounterHud #roomHud #roomDetails{font-size:10px!important}
+}
+@container arena (width < 520px) and (height < 480px){
+ .screen.desktop-combat #combatStatsPanel{--drawer-top:var(--edge-y);right:calc(var(--edge-x) + var(--tool-width) + 8px);width:calc(100% - 2 * var(--edge-x) - var(--tool-width) - 8px)}
+}
+@container arena (width < 520px){
+ .screen.desktop-combat :is(.ability-key,#combatStatsPanel){--controls:calc(var(--edge-y) + var(--rail) + 20px)}
+ .screen.desktop-combat #particlePanel.particle-panel{width:calc(100% - 2 * var(--edge-x))!important}
+ .screen.desktop-combat #statusHud{
+  width:calc(100% - 2 * var(--edge-x));bottom:calc(var(--edge-y) + var(--rail) + var(--action) + 28px);
+ }
+ .desktop-combat #radar.expanded #radarKey{font-size:12px;gap:6px;margin:0}
+}

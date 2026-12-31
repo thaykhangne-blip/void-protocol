@@ -110,5 +110,5 @@ export const styles = [
   'glass', 'overlays', 'weapons', 'codex',
   'companions', 'typography', 'layout', 'pixelUI',
   'flightControls', 'icons', 'menus', 'archives',
-  'hud', 'survival', 'patchNotes', 'finishes', 'touchFlight', 'portraitHud', 'coreCodex',
+  'hud', 'survival', 'patchNotes', 'finishes', 'touchFlight', 'combatLayout', 'portraitHud', 'desktopHud', 'coreCodex',
 ];

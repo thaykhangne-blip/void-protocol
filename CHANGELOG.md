@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.13 — 2026-12-31 — Desktop combat HUD
+
+- PC players can track Dash, Skill and Ultimate with circular cooldown meters and Space, E and Q shortcuts. Charge indicators sit beside the icons.
+- HP, shields, XP and shards share a compact bar in the bottom left. Boss health and market offers leave the objective visible.
+- Click the radar or press M to see a larger map and marker key. Open live Stats with T. Escape closes either panel before pausing.
+- The joystick stays hidden on mouse-first PCs, including laptops with a touchscreen.
+
 ## v0.8.12 — 2026-12-31 — Portrait combat controls
 
 - Steer with the left joystick and tap Dash, Skill or Ultimate with your right thumb. Rings show recharge progress, and training uses the same button names.
