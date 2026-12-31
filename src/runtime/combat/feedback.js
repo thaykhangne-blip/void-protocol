@@ -44,9 +44,11 @@ function floatDamage(x,y,amount,color,crit=false,tag='',target=null){
   }
   const max=crit ? .94 : .72;
   if(damageTexts.length>=64)damageTexts.shift();
+  const labelX=x+(shield?-13:crit?9:0)+rand(-3,3);
+  const labelY=y-(crit?22:shield?16:7);
   damageTexts.push({
-    x:x+(shield?-13:crit?9:0)+rand(-3,3),
-    y:y-(crit?22:shield?16:7),
+    x:labelX,
+    y:damageLabelLane(labelX,labelY,crit),
     vx:shield?-14:crit?11:rand(-6,6),
     vy:crit?-47:-30,
     life:max,
@@ -58,6 +60,24 @@ function floatDamage(x,y,amount,color,crit=false,tag='',target=null){
     color,
     crit
   });
+}
+
+// Pick a clear row once at spawn, so labels never jump as neighbors fade.
+// Four nearby rows bound displacement even in a packed Survival wave.
+function damageLabelLane(x,y,crit){
+  let occupied=0;
+  for(const other of damageTexts){
+    if(other.life<.12||Math.abs(other.x-x)>(crit||other.crit?64:32))continue;
+    const dy=y-other.y;
+    if(dy < -20||dy > 86)continue;
+    const separation=crit||other.crit?20:15;
+    for(let i=0;i<4;i++){
+      if(Math.abs(dy-i*22)<separation)occupied|=1<<i;
+    }
+    if(occupied===15)break;
+  }
+  for(let i=0;i<4;i++)if(!(occupied&(1<<i))&&y-i*22>=10)return y-i*22;
+  return y;
 }
 
 function rainbowCoreColor(offset=0){

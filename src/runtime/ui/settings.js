@@ -22,6 +22,7 @@ function showSettings(returnState='paused'){
   </div>
   <span id="attackModeHint" aria-live="polite"></span>
  </div>
+ <div class="setting-row"><div><b>COMBAT HUD</b><br><span>Layout and visibility</span></div><button class="btn" id="hudOpen">EDIT</button></div>
  <div class="setting-row"><div><b>FLIGHT MANUAL</b><br><span>Controls and radar</span></div><button class="btn" id="manualOpen">OPEN</button></div>
  <h3>ADVANCED</h3>
  <div class="setting-row"><div><b>DEVELOPER MODE</b><br><span>${developerMode?'All cores and companions unlocked until reload.':'Password required. Resets on reload.'}</span></div><button class="btn" id="developerModeToggle">${developerMode?'ON · DISABLE':'OFF · ENABLE'}</button></div>
@@ -85,6 +86,7 @@ function showSettings(returnState='paused'){
     persist();
     $('uiScaleValue').textContent=Math.round(scale*100)+'%';
   };
+  $('hudOpen').onclick=()=>showHudSettings(returnState);
   $('manualOpen').onclick=()=>showFlightManual(returnState);
   $('developerModeToggle').onclick=()=>{
     if(developerMode){developerMode=false;showSettings(returnState);return;}

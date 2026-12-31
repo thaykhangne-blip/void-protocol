@@ -45,66 +45,6 @@
 #flightStick.steering{opacity:1;color:#bafff1}
 #flightStick.steering .stick-thumb{box-shadow:inset 0 0 0 2px white,0 0 16px #5fffea}
 #flightStick.navigating{--pad-size:clamp(76px,min(23cqh,24cqw),110px)}
-@media (orientation:landscape){
- .screen #flightStick:not([hidden])~.ability-key{
-  --key-w:clamp(52px,8cqw,66px);--pitch:calc(var(--key-w) + 6px);
-  --inset:var(--flight-right);bottom:var(--flight-edge);height:clamp(56px,11cqh,64px);
-  touch-action:none;-webkit-touch-callout:none;user-select:none;
- }
- .screen #flightStick:not([hidden])~#statusHud{
-  left:auto;right:var(--flight-right);bottom:calc(var(--flight-edge) + 69px);
-  width:162px;transform:none;gap:3px;grid-template-rows:repeat(2,25px);
- }
- .screen #flightStick:not([hidden])~#particlePanel.particle-panel{
-  left:var(--flight-left)!important;bottom:calc(var(--flight-edge) + var(--pad-size) + 12px)!important;
-  width:min(176px,100% - var(--flight-left) - var(--flight-right) - 170px)!important;max-width:none!important;padding:5px 7px!important;
- }
- .screen #flightStick:not([hidden])~#particlePanel .stat{
-  gap:2px!important;flex-wrap:wrap;margin:2px 0!important;
- }
- .screen #flightStick:not([hidden])~#particlePanel .stat,
- .screen #flightStick:not([hidden])~#particlePanel .stat b{font:600 11px/1.2 var(--font-ui)!important}
- .screen #flightStick:not([hidden])~#particlePanel .shard-stat{padding:0;border:0}
- .screen #flightStick:not([hidden])~#particlePanel .bar{height:5px!important;margin:0!important}
- .screen #flightStick:not([hidden])~#combatStatsPanel{max-height:min(72%,100% - 156px)}
- @container arena (min-width:540px){
-  /* On a wide phone the center of the lower rail fits two rows of vitals. */
-  .screen #flightStick:not([hidden])~#particlePanel.particle-panel{
-   --vitals-layout:grid;
-   left:calc(var(--flight-left) + var(--pad-size) + 16px)!important;
-   bottom:var(--flight-edge)!important;
-   width:min(242px,100% - var(--pad-size) - var(--flight-left) - var(--flight-right) - 196px)!important;
-   grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;row-gap:1px;
-  }
-  #flightStick:not([hidden])~#particlePanel .stat{justify-content:center}
-  #flightStick:not([hidden])~#particlePanel .stat>span{display:none}
-  #flightStick:not([hidden])~#particlePanel .shard-stat{grid-area:1/1/3/2}
-  #flightStick:not([hidden])~#particlePanel .stat:has(#hptext){grid-area:1/2}
-  #flightStick:not([hidden])~#particlePanel #healthTrack{grid-area:2/2}
-  #flightStick:not([hidden])~#particlePanel .shield-stat{grid-area:3/2}
-  #flightStick:not([hidden])~#particlePanel #shieldTrack{grid-area:4/2}
-  #flightStick:not([hidden])~#particlePanel .stat:has(#levelText){grid-area:3/1}
-  #flightStick:not([hidden])~#particlePanel .bar:last-child{grid-area:4/1}
- }
- @container arena (max-width:539px) and (min-height:491px){
-  .screen:has(#flightStick:not([hidden])) #fieldMarket:not([hidden]){
-   bottom:calc(var(--flight-edge) + var(--pad-size) + 128px)
-  }
- }
- @container arena (max-height:490px){
-  .screen:has(#flightStick:not([hidden])) #fieldMarket:not([hidden]){
-   inset:auto var(--flight-right) calc(var(--flight-edge) + 75px) calc(var(--flight-left) + var(--pad-size) + 10px);
-   width:auto;transform:none;
-  }
-  .screen:has(#flightStick:not([hidden])) #roomHud{padding:4px 7px;max-width:min(42cqw,300px)}
-  .screen:has(#flightStick:not([hidden])) #roomHud #roomDetails,
-  .screen:has(#flightStick:not([hidden])) #roomHud #roomObjective{font-size:11px!important}
-  .screen:has(#flightStick:not([hidden])) #radar{width:52px}
-  .screen:has(#flightStick:not([hidden])) #encounterHud:has(#fieldMarket:not([hidden]))~#statusHud{
-   bottom:calc(var(--flight-edge) + 134px);right:52px
-  }
- }
-}
 /* A checkpoint adds a Resume row. Allow a vertical swipe to reach all
    actions even with the browser toolbar open in landscape. */
 @container arena (orientation:landscape) and (max-height:480px){

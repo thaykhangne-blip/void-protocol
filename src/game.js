@@ -1,11 +1,11 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile} from './systems/profile.js?v=5';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=6';
 import {ascensions,evolutionStep} from './data/ascension.js?v=4';
 import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=13';
 import {coreTactics} from './data/coreTactics.js?v=3';
 import {createCombatPixels} from './render/effects/combatPixels.js';
-import {createDamageLabels} from './render/effects/damageLabels.js';
+import {createDamageLabels} from './render/effects/damageLabels.js?v=2';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
 import {createStarChart} from './ui/starChart.js?v=4';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js';
@@ -63,7 +63,7 @@ import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
-import {createDrill,drills} from './modes/training.js?v=5';
+import {createDrill,drills} from './modes/training.js?v=6';
 import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=4';
 import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=12';
 import { voidWeapons } from './data/voidWeapons.js?v=7';
@@ -130,9 +130,21 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.13";
+const GAME_VERSION="0.8.14";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.14",
+    "date": "2026-12-31",
+    "title": "Custom combat HUD",
+    "changes": [
+      "Landscape touch controls now use circular ability meters with separate charge indicators. Tap the radar to expand it or Stats for the live report.",
+      "Open Settings → Combat HUD to adjust radar size and control opacity. Touch players can resize the joystick, mirror the controls or tap two actions to swap them. Select Apply to save.",
+      "Simplified HUD hides secondary room text and regular outgoing damage numbers. Critical hits, incoming damage, healing and objective warnings stay visible.",
+      "Artillery sights count down along the locked firing direction. Arrows show the remaining path of a charging rammer. Nearby hits use separate rows when space allows.",
+      "The Flight Manual follows your input device, attack mode and joystick side."
+    ]
+  },
   {
     "version": "0.8.13",
     "date": "2026-12-31",
@@ -224,17 +236,6 @@ const PATCH_NOTES = [
       "Steer with the left joystick in portrait or landscape. Push farther to fly faster and release to stop. The joystick also works at portals and stations.",
       "Tap Dash, E or Q with your other thumb. In LMB mode, touch and hold the arena to aim and fire. In Auto mode, you can still drag on the arena to move.",
       "The gauges move clear of your thumbs when you rotate your phone. Rotation releases held controls and keeps your run in place."
-    ]
-  },
-  {
-    "version": "0.8.4",
-    "date": "2026-12-30",
-    "title": "The crimson eye",
-    "changes": [
-      "Crimson now carries a ruby eye under a crown of black glass. As you evolve, more eyes open along the crown and wings.",
-      "Crimson’s wings now unfold in layers, with curved feathers and silver edges. Smaller feathers follow the shield, blades and Blood Dividend’s orbit.",
-      "Piercing blades leave twin red trails. Crimson Surge folds a pair of wings into your shield, and Sanguine Rampage opens a giant eye that closes as the shield forms.",
-      "Blood Dividend now orbits as a split garnet shard when signature orbits are enabled. Its blades leave a double trail and its mark breaks into eight pieces on impact."
     ]
   }
 ];
@@ -1811,9 +1812,11 @@ function floatDamage(x,y,amount,color,crit=false,tag='',target=null){
   }
   const max=crit ? .94 : .72;
   if(damageTexts.length>=64)damageTexts.shift();
+  const labelX=x+(shield?-13:crit?9:0)+rand(-3,3);
+  const labelY=y-(crit?22:shield?16:7);
   damageTexts.push({
-    x:x+(shield?-13:crit?9:0)+rand(-3,3),
-    y:y-(crit?22:shield?16:7),
+    x:labelX,
+    y:damageLabelLane(labelX,labelY,crit),
     vx:shield?-14:crit?11:rand(-6,6),
     vy:crit?-47:-30,
     life:max,
@@ -1825,6 +1828,24 @@ function floatDamage(x,y,amount,color,crit=false,tag='',target=null){
     color,
     crit
   });
+}
+
+// Pick a clear row once at spawn, so labels never jump as neighbors fade.
+// Four nearby rows bound displacement even in a packed Survival wave.
+function damageLabelLane(x,y,crit){
+  let occupied=0;
+  for(const other of damageTexts){
+    if(other.life<.12||Math.abs(other.x-x)>(crit||other.crit?64:32))continue;
+    const dy=y-other.y;
+    if(dy < -20||dy > 86)continue;
+    const separation=crit||other.crit?20:15;
+    for(let i=0;i<4;i++){
+      if(Math.abs(dy-i*22)<separation)occupied|=1<<i;
+    }
+    if(occupied===15)break;
+  }
+  for(let i=0;i<4;i++)if(!(occupied&(1<<i))&&y-i*22>=10)return y-i*22;
+  return y;
 }
 
 function rainbowCoreColor(offset=0){
@@ -9116,18 +9137,21 @@ function showFlightManual(returnState='paused'){
   $('overlay').classList.remove('hidden','closing');
   const modal=$('modal');
   modal.className='modal manual-modal';
+  const touch=touchFlight();
+  const manual=saveData.attackMode==='lmb';
+  const stick=saveData.hud.leftHanded?'right':'left';
   const commands=[
-    ['speed','Move','WASD','Use WASD or the left joystick. Push farther to fly faster.'],
-    saveData.attackMode==='lmb'
-    ?['attack','Basic Attack','Manual','Left-click or tap to aim and fire. Hold to keep shooting.']
-    :['attack','Basic Attack','Auto','Fire at enemies in range. Choose Manual in Settings to aim.'],
-    ['rapid','Dash','Space','Dash in your current or last direction. Clear shots to gain 4 energy once per dash.'],
-    ['fire','Core Skill','E','Press E or tap the skill button when it lights up to build energy.','skill'],
-    ['sun','Ultimate','Q','At 100 energy, press Q or tap the ultimate button.','ultimate'],
-    ['shop','Stations','E','Press E or tap a nearby terminal. Q or R rerolls market offers or switches pages.'],
-    ['void','Portals','WASD','Fly into a portal or tap it to steer there.'],
-    ['attack','Room Stats','T','See damage dealt, damage taken and healing.'],
-    ['settings','Pause','Esc / P','Resume, check Current Build or change settings.']
+    ['speed','Move',touch?'Drag':'WASD',touch?'Steer with the '+stick+' joystick. Push farther to fly faster.':'Use WASD to steer. Release to coast to a stop.'],
+    ['attack','Basic Attack',manual?(touch?'Tap':'LMB'):'Auto',manual?
+      (touch?'Tap to aim and fire.':'Left-click to aim and fire.')+' Hold to keep shooting.':'Fire at enemies in range. Choose Manual in Settings to aim.'],
+    ['rapid','Dash',touch?'Dash':'Space','Dash in your last movement direction. Clear shots to gain 4 energy once per dash.'],
+    ['fire','Core Skill',touch?'Skill':'E','Use your skill when the ring lights up to build energy.','skill'],
+    ['sun','Ultimate',touch?'Ultimate':'Q','Cast at 100 energy. The gold ring tracks your progress.','ultimate'],
+    ['shop','Stations',touch?'Tap':'E',touch?'Tap a nearby terminal to use it.':'Use E near a terminal. Q or R rerolls market offers or switches pages.'],
+    ['void','Portals',touch?'Tap':'WASD',touch?'Tap a portal or steer into it.':'Fly into a portal or click to steer there.'],
+    ['attack','Room Stats',touch?'Stats':'T','See damage dealt, damage taken and healing.'],
+    ['void','Radar',touch?'Tap':'M',touch?'Tap to enlarge the map. Tap again to shrink it.':'Expand or collapse the map. Esc closes the map or stats.'],
+    ['settings','Pause',touch?'Ⅱ':'Esc / P','Resume, check Current Build or change settings.']
   ];
   renderDeck(menuHeading('SETTINGS','FLIGHT MANUAL','codex','manualBack','settings'),
   '<div class="manual-keys">'+commands.map(([art,label,key,hint,action])=>
@@ -9262,6 +9286,7 @@ function showSettings(returnState='paused'){
   </div>
   <span id="attackModeHint" aria-live="polite"></span>
  </div>
+ <div class="setting-row"><div><b>COMBAT HUD</b><br><span>Layout and visibility</span></div><button class="btn" id="hudOpen">EDIT</button></div>
  <div class="setting-row"><div><b>FLIGHT MANUAL</b><br><span>Controls and radar</span></div><button class="btn" id="manualOpen">OPEN</button></div>
  <h3>ADVANCED</h3>
  <div class="setting-row"><div><b>DEVELOPER MODE</b><br><span>${developerMode?'All cores and companions unlocked until reload.':'Password required. Resets on reload.'}</span></div><button class="btn" id="developerModeToggle">${developerMode?'ON · DISABLE':'OFF · ENABLE'}</button></div>
@@ -9325,6 +9350,7 @@ function showSettings(returnState='paused'){
     persist();
     $('uiScaleValue').textContent=Math.round(scale*100)+'%';
   };
+  $('hudOpen').onclick=()=>showHudSettings(returnState);
   $('manualOpen').onclick=()=>showFlightManual(returnState);
   $('developerModeToggle').onclick=()=>{
     if(developerMode){developerMode=false;showSettings(returnState);return;}
@@ -9373,6 +9399,111 @@ function showSettings(returnState='paused'){
   $('settingsBack').onclick=()=>{
     if(returnState==='paused'){state='paused';showPauseMenu()}else if(returnState==='start'){showMainMenu()}else{state='playing';hideModal()}
   };
+}
+
+
+// The chosen positions are slots, so rotating never leaves a button off screen.
+function applyHudPreferences(){
+  const screen=hud.flightStick.parentElement;
+  const options=saveData.hud;
+  screen.classList.toggle('left-handed',options.leftHanded);
+  screen.classList.toggle('simple-hud',options.simple);
+  screen.style.setProperty('--stick-scale',options.stick/100);
+  screen.style.setProperty('--radar-scale',options.radar/100);
+  screen.style.setProperty('--control-opacity',options.opacity/100);
+  options.order.forEach((name,i)=>{hud[name+'Hud'].dataset.slot=i;});
+}
+
+function showHudSettings(returnState){
+  const options=hudPreferences(saveData.hud);
+  const touch=touchFlight()||touchPrompts.matches;
+  const actions={dash:['speed','Dash'],skill:['fire','Skill'],ultimate:['sun','Ultimate']};
+  const slider=(name,label,min,max)=>`<label class="hud-range"><span>${label}</span>
+    <output for="hud-${name}"></output><input id="hud-${name}" type="range" min="${min}" max="${max}" step="5" data-range="${name}"></label>`;
+  const toggle=(name,label)=>`<button type="button" class="hud-switch" data-toggle="${name}">${label}<span aria-hidden="true"></span></button>`;
+  $('modal').className='modal hud-settings';
+  const pane=renderDeck(menuHeading('SETTINGS','COMBAT HUD','settings','hudBack','settings'),`
+    <div class="hud-editor">
+      <div class="hud-sample">
+        <div class="hud-view ${touch?'touch-view':'pc-view'}">
+          <div class="sample-mission"><b>ASHEN REACH</b><span>Destroy the Singularity</span><small>ROOM 01 / 20</small></div>
+          <div class="sample-radar" aria-hidden="true"></div>
+          <div class="sample-pilot" aria-hidden="true">${icon('speed','✦')}</div>
+          ${touch?'<div class="sample-stick" aria-hidden="true"></div>':'<div class="sample-hp" aria-hidden="true">HP <i></i></div>'}
+          <div class="sample-actions">${[0,1,2].map(i=>`<button type="button" data-index="${i}" ${touch?'':'disabled'}></button>`).join('')}</div>
+        </div>
+        <p role="status" class="hud-hint"></p>
+      </div>
+      <div class="hud-fields">
+        ${toggle('simple','Simplified HUD')}
+        <p>Hide extra room details and regular enemy damage numbers. Keep critical hits and incoming damage.</p>
+        ${slider('radar','Radar size',80,120)}
+        ${slider('opacity','Control opacity',50,100)}
+        ${touch?toggle('leftHanded','Left-handed mode')+slider('stick','Joystick size',80,120):''}
+        <div class="hud-editor-actions"><button type="button" class="btn" id="hudReset">RESET</button>
+        <button type="button" class="btn" id="hudApply">APPLY</button></div>
+      </div>
+    </div>`);
+  const view=pane.querySelector('.hud-view'),hint=pane.querySelector('.hud-hint');
+  const buttons=[...pane.querySelectorAll('[data-index]')];
+  const sliders=pane.querySelectorAll('[data-range]'),toggles=pane.querySelectorAll('[data-toggle]');
+  let selected=-1;
+  function updateRanges(){
+    for(const input of sliders){
+      const name=input.dataset.range;
+      input.value=options[name];
+      input.previousElementSibling.value=options[name]+'%';
+      view.style.setProperty('--sample-'+name,options[name]/100);
+    }
+  }
+  function preview(){
+    updateRanges();
+    view.classList.toggle('mirror',touch&&options.leftHanded);
+    view.classList.toggle('simple',options.simple);
+    for(const button of toggles)button.setAttribute('aria-pressed',options[button.dataset.toggle]);
+    buttons.forEach((button,i)=>{
+      const id=touch?options.order[i]:['dash','skill','ultimate'][i];
+      const [art,label]=actions[id];
+      button.dataset.action=id;
+      button.innerHTML=icon(art,'')+'<b>'+label+'</b>'+(touch?'':'<kbd>'+['SPACE','E','Q'][i]+'</kbd>');
+      if(touch)button.setAttribute('aria-pressed',i===selected);
+    });
+    hint.textContent=!touch?'Use Space, E and Q in combat.':selected<0?'Tap two actions in the preview to swap them.':
+      actions[options.order[selected]][1]+' selected. Tap another action to swap.';
+  }
+  for(const input of sliders)input.oninput=()=>{
+    options[input.dataset.range]=input.valueAsNumber;
+    updateRanges();
+  };
+  for(const button of toggles)button.onclick=()=>{
+    const name=button.dataset.toggle;
+    options[name]=!options[name];
+    preview();
+  };
+  if(touch)buttons.forEach((button,i)=>{
+    button.onclick=()=>{
+      if(selected<0)selected=i;
+      else{
+        [options.order[selected],options.order[i]]=[options.order[i],options.order[selected]];
+        selected=-1;
+      }
+      preview();
+    };
+  });
+  $('hudReset').onclick=()=>{
+    Object.assign(options,hudPreferences());
+    selected=-1;
+    preview();
+  };
+  $('hudBack').onclick=()=>showSettings(returnState);
+  $('hudApply').onclick=()=>{
+    saveData.hud=hudPreferences(options);
+    applyHudPreferences();
+    persist();
+    sfx('ui');
+    showSettings(returnState);
+  };
+  preview();
 }
 
 
@@ -11451,6 +11582,63 @@ function paintStunStar(g,scale){
   g.stroke();
 }
 
+// Use the same locked heading as the shot, even if the gun moves after
+// targeting. The amber countdown closes around the aim point.
+function drawArtilleryAim(g,e){
+  const dx=e.aimX-e.x,dy=e.aimY-e.y;
+  const distance=Math.hypot(dx,dy);
+  if(!Number.isFinite(distance))return;
+  const progress=1-Math.min(1,e.telegraph/.9);
+  const ink=progress>.75?'#ff745d':'#ffbe63';
+  g.save();
+  g.translate(e.x,e.y);
+  g.rotate(e.aimAngle??Math.atan2(dy,dx));
+  g.strokeStyle='#180c1a';
+  g.lineWidth=3;
+  g.globalAlpha=.8;
+  g.beginPath();g.moveTo(0,0);g.lineTo(distance,0);g.stroke();
+  g.lineWidth=1.5;
+  g.strokeStyle=ink;
+  g.setLineDash([7,5]);
+  g.stroke();
+  g.setLineDash([]);
+  g.translate(distance,0);
+  g.globalAlpha=1;
+  g.lineWidth=2.5;
+  g.beginPath();g.arc(0,0,14,-Math.PI/2,(progress*2-.5)*Math.PI);g.stroke();
+  g.fillStyle='#fff0c2';
+  for(let i=0;i<4;i++){
+    g.fillRect(7,-1,5,2);
+    g.rotate(Math.PI/2);
+  }
+  g.restore();
+}
+
+// The rammer can pass its original target. Mark the remaining travel
+// distance with arrowheads, and fill the middle stripe during windup.
+function drawRushLane(g,e){
+  const speed=Math.hypot(e.chargeVx,e.chargeVy);
+  if(!(speed>0))return;
+  const distance=speed*(e.chargeWindup>0?.48:e.chargeTime);
+  const progress=1-Math.min(1,Math.max(0,e.chargeWindup)/.58);
+  g.save();
+  g.translate(e.x,e.y);
+  g.rotate(Math.atan2(e.chargeVy,e.chargeVx));
+  g.fillStyle='#ff436d';
+  g.globalAlpha=.16+.16*progress;
+  g.fillRect(0,-8,distance,16);
+  g.globalAlpha=.85;
+  g.fillRect(0,-9,distance,1.5);g.fillRect(0,7.5,distance,1.5);
+  g.fillRect(0,-1.5,distance*progress,3);
+  g.strokeStyle='#ffe1de';g.lineWidth=2;
+  g.beginPath();
+  for(let x=distance;x>8;x-=32){
+    g.moveTo(x-5,-5);g.lineTo(x,0);g.lineTo(x-5,5);
+  }
+  g.stroke();
+  g.restore();
+}
+
 function drawEnemyFleet(){
   let star,spin;
   for(const e of enemies){
@@ -11512,40 +11700,9 @@ function drawEnemyFleet(){
       ctx.stroke();
       ctx.restore();
     }
-    if(e.role==='artillery'&&e.telegraph>0){
-      ctx.save();
-      ctx.globalAlpha=.25+.45*(1-e.telegraph/.9);
-      ctx.strokeStyle=e.color||'#ffcf8a';
-      ctx.lineWidth=2;
-      ctx.setLineDash([7,5]);
-      ctx.beginPath();
-      ctx.moveTo(e.x,e.y);
-      ctx.lineTo(e.aimX??player.x,e.aimY??player.y);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.beginPath();
-      ctx.arc(e.aimX??player.x,e.aimY??player.y,12+Math.sin(performance.now()*.02)*3,0,Math.PI*2);
-      ctx.stroke();
-      ctx.restore();
-    }
-    if(e.role==='rammer'&&(e.chargeWindup>0||e.chargeTime>0)){
-      ctx.save();
-      ctx.globalAlpha=e.chargeWindup>0?.48:.7;
-      ctx.strokeStyle='#ff6f8d';
-      ctx.lineWidth=9;
-      ctx.beginPath();
-      ctx.moveTo(e.x,e.y);
-      ctx.lineTo(e.chargeX,e.chargeY);
-      ctx.stroke();
-      ctx.globalAlpha=.95;
-      ctx.strokeStyle='#ffd4df';
-      ctx.lineWidth=1.5;
-      ctx.setLineDash([5,4]);
-      ctx.beginPath();
-      ctx.moveTo(e.x,e.y);
-      ctx.lineTo(e.chargeX,e.chargeY);
-      ctx.stroke();
-      ctx.restore();
+    if(e.hp>0){
+      if(e.role==='artillery'&&e.telegraph>0)drawArtilleryAim(ctx,e);
+      if(e.role==='rammer'&&(e.chargeWindup>0||e.chargeTime>0))drawRushLane(ctx,e);
     }
   }
   for(let e of enemies){
@@ -12465,7 +12622,7 @@ function drawSkillEffects(ctx){
 
 function drawCombatEffects(){
   drawParticleBatches(ctx,particles,W,H);
-  drawDamageLabels(ctx,damageTexts,W,H,c.width/W);
+  drawDamageLabels(ctx,damageTexts,W,H,c.width/W,saveData.hud.simple);
   ctx.globalAlpha=1;
 }
 
@@ -13102,7 +13259,7 @@ function handleGameKey(e){
     return;
   }
   if(e.code==='Escape'){
-    const back=document.querySelector('#modal .cancel-action, #survivalBack, #buildBack, #manualBack, #settingsBack, #patchNotesBack, #creditsBack, #coreUpgradeBack, #voidWeaponInventoryBack, #companionInventoryBack, #coreDetailsBack, #coreHoloBack, #worldHoloBack, .unified-codex-back');
+    const back=document.querySelector('#modal .cancel-action, #survivalBack, #buildBack, #manualBack, #hudBack, #settingsBack, #patchNotesBack, #creditsBack, #coreUpgradeBack, #voidWeaponInventoryBack, #companionInventoryBack, #coreDetailsBack, #coreHoloBack, #worldHoloBack, .unified-codex-back');
     if(back && !$('overlay').classList.contains('hidden') && !$('overlay').classList.contains('closing')){
       e.preventDefault();
       if(!e.repeat)back.click();
@@ -13174,7 +13331,7 @@ function handleGameKey(e){
     if(!e.repeat)movement.key(e.code,true);
     return;
   }
-  if(e.code==='KeyM'&&circularControls()){
+  if(e.code==='KeyM'){
     e.preventDefault();
     if(!e.repeat)toggleRadar();
     return;
@@ -13803,10 +13960,9 @@ function renderDrillHud(){
   const progress=drill.goal>1?'  '+drill.count+'/'+drill.goal:'';
   setHudText(hud.roomTitle,'TRAINING  '+step+' / '+drills.length);
   setHudText(hud.roomDetails,drill.title+progress);
-  const touchHint=drill.portrait&&portraitScreen.matches?drill.portrait:drill.touch;
   const hint=drill.id==='attack'&&saveData.attackMode==='lmb'
   ?(touch?'Tap a drone to fire. Hold to keep shooting.':'Left-click a drone to fire. Hold to keep shooting.')
-  :key+(touch?touchHint:drill.hint);
+  :key+(touch?drill.touch:drill.hint);
   setHudText(hud.roomObjective,complete?'COMPLETE':hint);
   hud.roomHud.classList.toggle('task-done',complete);
   renderTaskMeter(drill.index+drill.count/drill.goal,drills.length);
@@ -13819,16 +13975,13 @@ function touchFlight(){
   // A mouse-first laptop can also report a touchscreen.
   return !finePointer.matches&&(touchPrompts.matches||globalThis.navigator?.maxTouchPoints>0);
 }
-function circularControls(){
-  return portraitScreen.matches||!touchFlight();
-}
 function syncFlightHud(){
   const touch=touchFlight();
   hud.dashHud.querySelector('b').innerHTML=icon('speed','')+(touch?'<span>DASH</span>':'<kbd>SPACE</kbd>');
   const visible=touch&&c.tabIndex===0;
   hud.flightStick.hidden=!visible;
   const screen=hud.flightStick.parentElement;
-  screen.classList.toggle('touch-combat',state==='playing'&&touch&&portraitScreen.matches);
+  screen.classList.toggle('touch-combat',state==='playing'&&touch);
   screen.classList.toggle('desktop-combat',state==='playing'&&!touch);
   setRadarExpanded(false);
   hud.flightStick.classList.toggle('navigating',state==='station'||state==='portal');
@@ -13930,9 +14083,8 @@ function renderUltimateMeter(){
 // Circular controls flank the icon with the two charge pips so the
 // cooldown stays centered, including double-digit recharge times.
 function setChargeStatus(counter,status,pips,text){
-  const split=pips&&circularControls();
-  setHudText(counter,split?pips:'');
-  setHudText(status,pips&&!split?pips+' '+text:text);
+  setHudText(counter,pips);
+  setHudText(status,text);
 }
 
 function renderAbilities(){
@@ -15378,7 +15530,7 @@ function updateEnemyFleet(dt){
           e.telegraph-=dt;
           if(e.telegraph<=0){
             sfx('hostile_fire',(e.x-player.x)/CORE_TARGET_RANGE);
-            const aa=e.aimAngle||Math.atan2(targetY-e.y,targetX-e.x);
+            const aa=e.aimAngle??Math.atan2(targetY-e.y,targetX-e.x);
             enemyShots.push({x:e.x,y:e.y,vx:Math.cos(aa)*145*shotSpeed,vy:Math.sin(aa)*145*shotSpeed,r:5,life:4,color:e.color,damage:e.damage*1.15});
             e.cd=2.8;
           }
@@ -15678,6 +15830,10 @@ reducedMotion.addEventListener('change',()=>{canvasDirty=true;});
 const dismissTooltips=setupTooltipHandlers();
 setupInputHandlers();
 setupCombatHudHandlers();
+applyHudPreferences();
+for(const query of [touchPrompts,finePointer])query.addEventListener('change',()=>{
+  if(state==='settings'&&$('manualBack'))showFlightManual(settingsReturn);
+});
 bindFlightAction(hud.ultimateHud,castUltimate);
 bindFlightAction(hud.skillHud,useCoreSkill);
 bindFlightAction(hud.dashHud,performDash);

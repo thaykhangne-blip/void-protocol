@@ -311,10 +311,9 @@ function renderDrillHud(){
   const progress=drill.goal>1?'  '+drill.count+'/'+drill.goal:'';
   setHudText(hud.roomTitle,'TRAINING  '+step+' / '+drills.length);
   setHudText(hud.roomDetails,drill.title+progress);
-  const touchHint=drill.portrait&&portraitScreen.matches?drill.portrait:drill.touch;
   const hint=drill.id==='attack'&&saveData.attackMode==='lmb'
   ?(touch?'Tap a drone to fire. Hold to keep shooting.':'Left-click a drone to fire. Hold to keep shooting.')
-  :key+(touch?touchHint:drill.hint);
+  :key+(touch?drill.touch:drill.hint);
   setHudText(hud.roomObjective,complete?'COMPLETE':hint);
   hud.roomHud.classList.toggle('task-done',complete);
   renderTaskMeter(drill.index+drill.count/drill.goal,drills.length);
@@ -327,16 +326,13 @@ function touchFlight(){
   // A mouse-first laptop can also report a touchscreen.
   return !finePointer.matches&&(touchPrompts.matches||globalThis.navigator?.maxTouchPoints>0);
 }
-function circularControls(){
-  return portraitScreen.matches||!touchFlight();
-}
 function syncFlightHud(){
   const touch=touchFlight();
   hud.dashHud.querySelector('b').innerHTML=icon('speed','')+(touch?'<span>DASH</span>':'<kbd>SPACE</kbd>');
   const visible=touch&&c.tabIndex===0;
   hud.flightStick.hidden=!visible;
   const screen=hud.flightStick.parentElement;
-  screen.classList.toggle('touch-combat',state==='playing'&&touch&&portraitScreen.matches);
+  screen.classList.toggle('touch-combat',state==='playing'&&touch);
   screen.classList.toggle('desktop-combat',state==='playing'&&!touch);
   setRadarExpanded(false);
   hud.flightStick.classList.toggle('navigating',state==='station'||state==='portal');
@@ -438,9 +434,8 @@ function renderUltimateMeter(){
 // Circular controls flank the icon with the two charge pips so the
 // cooldown stays centered, including double-digit recharge times.
 function setChargeStatus(counter,status,pips,text){
-  const split=pips&&circularControls();
-  setHudText(counter,split?pips:'');
-  setHudText(status,pips&&!split?pips+' '+text:text);
+  setHudText(counter,pips);
+  setHudText(status,text);
 }
 
 function renderAbilities(){

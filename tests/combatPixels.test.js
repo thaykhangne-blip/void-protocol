@@ -111,7 +111,7 @@ test('player projectiles, signature hits and skill effects share the grid while 
    projectile(g){record(g);return true;},
    beam(g,id,x,y,tx,ty,fade){record(g);assert.deepEqual([id,x,y,tx,ty,fade],['nature',8,3,10,40,.5]);return true;},
    streak(){}},
-  drawIceBurst:record,drawParticleBatches(){},drawDamageLabels:record
+  saveData:{hud:{simple:false}},drawIceBurst:record,drawParticleBatches(){},drawDamageLabels:record
  };
  runInNewContext(runtimeFile('render/ascension')+'\n'+runtimeFile('render/projectiles')+'\n'+runtimeFile('render/effects'),env);
  env.drawProjectiles();

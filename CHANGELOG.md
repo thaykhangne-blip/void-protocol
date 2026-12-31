@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.8.14 — 2026-12-31 — Custom combat HUD
+
+- Landscape touch controls now use circular ability meters with separate charge indicators. Tap the radar to expand it or Stats for the live report.
+- Open Settings → Combat HUD to adjust radar size and control opacity. Touch players can resize the joystick, mirror the controls or tap two actions to swap them. Select Apply to save.
+- Simplified HUD hides secondary room text and regular outgoing damage numbers. Critical hits, incoming damage, healing and objective warnings stay visible.
+- Artillery sights count down along the locked firing direction. Arrows show the remaining path of a charging rammer. Nearby hits use separate rows when space allows.
+- The Flight Manual follows your input device, attack mode and joystick side.
+
 ## v0.8.13 — 2026-12-31 — Desktop combat HUD
 
 - PC players can track Dash, Skill and Ultimate with circular cooldown meters and Space, E and Q shortcuts. Charge indicators sit beside the icons.

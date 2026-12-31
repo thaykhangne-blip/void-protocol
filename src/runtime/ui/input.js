@@ -70,7 +70,7 @@ function handleGameKey(e){
     return;
   }
   if(e.code==='Escape'){
-    const back=document.querySelector('#modal .cancel-action, #survivalBack, #buildBack, #manualBack, #settingsBack, #patchNotesBack, #creditsBack, #coreUpgradeBack, #voidWeaponInventoryBack, #companionInventoryBack, #coreDetailsBack, #coreHoloBack, #worldHoloBack, .unified-codex-back');
+    const back=document.querySelector('#modal .cancel-action, #survivalBack, #buildBack, #manualBack, #hudBack, #settingsBack, #patchNotesBack, #creditsBack, #coreUpgradeBack, #voidWeaponInventoryBack, #companionInventoryBack, #coreDetailsBack, #coreHoloBack, #worldHoloBack, .unified-codex-back');
     if(back && !$('overlay').classList.contains('hidden') && !$('overlay').classList.contains('closing')){
       e.preventDefault();
       if(!e.repeat)back.click();
@@ -142,7 +142,7 @@ function handleGameKey(e){
     if(!e.repeat)movement.key(e.code,true);
     return;
   }
-  if(e.code==='KeyM'&&circularControls()){
+  if(e.code==='KeyM'){
     e.preventDefault();
     if(!e.repeat)toggleRadar();
     return;

@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.13-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.14-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -24,11 +24,17 @@ Void Protocol is a browser-based action roguelike built around quick combat, dis
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.13. This is an active work in progress, not a finished release.
+> **Current version:** Beta v0.8.14. This is an active work in progress, not a finished release.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.14 — Custom combat HUD
+
+Landscape phones now use the circular controls from portrait mode. Open **Settings → Combat HUD** to adjust the radar, control opacity or simplified display. On touchscreens, mirror the layout, resize the joystick or tap two actions in the preview to swap their positions. Choose **Apply** to save. **Reset** previews the defaults.
+
+Artillery sights count down to the shot. Pink arrows show a rammer’s path. Damage numbers spread out when several hits land together.
 
 ### v0.8.13 — Desktop combat HUD
 
@@ -250,7 +256,7 @@ In **Settings → Controls → Basic Attack**, choose **Auto** to fire at target
 | Space | Dash in the current or last movement direction |
 | WASD, joystick, click, tap or drag | Fly into an open portal after a Campaign room |
 | Esc or P | Pause or resume |
-| M | Expand or collapse the radar on PC |
+| M or tap the radar | Expand or collapse the radar |
 | T | Toggle combat stats |
 | 1–3 | Pick a perk or buy an offer inside a Survival market |
 | R | Reroll unsold perks inside a Survival market |

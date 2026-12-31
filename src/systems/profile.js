@@ -24,6 +24,23 @@ function sharedUpgrades(value) {
   return ranks;
 }
 
+// Keep layouts valid even if a save came from a different input device.
+export function hudPreferences(value) {
+  const options = value || {};
+  const percent = (n, min, max) => Number.isFinite(n) ? Math.max(min, Math.min(max, Math.round(n))) : 100;
+  const actions = ['dash', 'skill', 'ultimate'];
+  const valid = Array.isArray(options.order) && options.order.length === actions.length &&
+    actions.every(id => options.order.includes(id));
+  return {
+    order: valid ? [...options.order] : actions,
+    leftHanded: options.leftHanded === true,
+    simple: options.simple === true,
+    opacity: percent(options.opacity, 50, 100),
+    radar: percent(options.radar, 80, 120),
+    stick: percent(options.stick, 80, 120)
+  };
+}
+
 export function loadProfile(read = () => localStorage.getItem(SAVE_KEY)) {
   let saved;
   try {
@@ -49,6 +66,7 @@ export function loadProfile(read = () => localStorage.getItem(SAVE_KEY)) {
   const data = normalizeVoidWeaponSave(profile);
   Object.assign(data, audioPreferences(data));
   if (data.attackMode !== 'lmb') data.attackMode = 'auto';
+  data.hud = hudPreferences(data.hud);
   const story = data.storyProgress;
   if (!story || typeof story !== 'object') data.storyProgress = {};
   for (const key of ['seenScenes', 'recoveredFiles']) {

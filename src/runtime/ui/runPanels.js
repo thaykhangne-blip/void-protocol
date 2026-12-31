@@ -101,18 +101,21 @@ function showFlightManual(returnState='paused'){
   $('overlay').classList.remove('hidden','closing');
   const modal=$('modal');
   modal.className='modal manual-modal';
+  const touch=touchFlight();
+  const manual=saveData.attackMode==='lmb';
+  const stick=saveData.hud.leftHanded?'right':'left';
   const commands=[
-    ['speed','Move','WASD','Use WASD or the left joystick. Push farther to fly faster.'],
-    saveData.attackMode==='lmb'
-    ?['attack','Basic Attack','Manual','Left-click or tap to aim and fire. Hold to keep shooting.']
-    :['attack','Basic Attack','Auto','Fire at enemies in range. Choose Manual in Settings to aim.'],
-    ['rapid','Dash','Space','Dash in your current or last direction. Clear shots to gain 4 energy once per dash.'],
-    ['fire','Core Skill','E','Press E or tap the skill button when it lights up to build energy.','skill'],
-    ['sun','Ultimate','Q','At 100 energy, press Q or tap the ultimate button.','ultimate'],
-    ['shop','Stations','E','Press E or tap a nearby terminal. Q or R rerolls market offers or switches pages.'],
-    ['void','Portals','WASD','Fly into a portal or tap it to steer there.'],
-    ['attack','Room Stats','T','See damage dealt, damage taken and healing.'],
-    ['settings','Pause','Esc / P','Resume, check Current Build or change settings.']
+    ['speed','Move',touch?'Drag':'WASD',touch?'Steer with the '+stick+' joystick. Push farther to fly faster.':'Use WASD to steer. Release to coast to a stop.'],
+    ['attack','Basic Attack',manual?(touch?'Tap':'LMB'):'Auto',manual?
+      (touch?'Tap to aim and fire.':'Left-click to aim and fire.')+' Hold to keep shooting.':'Fire at enemies in range. Choose Manual in Settings to aim.'],
+    ['rapid','Dash',touch?'Dash':'Space','Dash in your last movement direction. Clear shots to gain 4 energy once per dash.'],
+    ['fire','Core Skill',touch?'Skill':'E','Use your skill when the ring lights up to build energy.','skill'],
+    ['sun','Ultimate',touch?'Ultimate':'Q','Cast at 100 energy. The gold ring tracks your progress.','ultimate'],
+    ['shop','Stations',touch?'Tap':'E',touch?'Tap a nearby terminal to use it.':'Use E near a terminal. Q or R rerolls market offers or switches pages.'],
+    ['void','Portals',touch?'Tap':'WASD',touch?'Tap a portal or steer into it.':'Fly into a portal or click to steer there.'],
+    ['attack','Room Stats',touch?'Stats':'T','See damage dealt, damage taken and healing.'],
+    ['void','Radar',touch?'Tap':'M',touch?'Tap to enlarge the map. Tap again to shrink it.':'Expand or collapse the map. Esc closes the map or stats.'],
+    ['settings','Pause',touch?'Ⅱ':'Esc / P','Resume, check Current Build or change settings.']
   ];
   renderDeck(menuHeading('SETTINGS','FLIGHT MANUAL','codex','manualBack','settings'),
   '<div class="manual-keys">'+commands.map(([art,label,key,hint,action])=>

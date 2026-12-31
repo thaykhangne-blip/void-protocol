@@ -44,13 +44,14 @@ export function createDamageLabels(doc){
   cache.set(key,entry);
   return entry;
  }
- return (g,labels,w,h,pixelRatio)=>{
+ return (g,labels,w,h,pixelRatio,simple=false)=>{
   if(!labels.length)return;
   const scale=pixelRatio>1?2:1;
   const loading=doc.fonts?.status==='loading';
   g.save();
   g.imageSmoothingEnabled=pixelRatio!==scale;
-  for(const {x,y,text,color,crit,life,max} of labels){
+  for(const {x,y,text,color,crit,life,max,target,tag} of labels){
+   if(simple&&!crit&&(target||tag==='BURN'))continue;
    if(life<=0||y<-26||y>h+26)continue;
    g.globalAlpha=Math.min(1,life/max);
    const key=scale+'|'+(crit?1:0)+'|'+color+'|'+text;

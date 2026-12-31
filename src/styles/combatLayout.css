@@ -1,5 +1,7 @@
-/* Desktop and portrait share the same instruments. Landscape touch
-   uses the compact buttons in touchFlight.css. */
+/* Shared instruments for mouse and touch in either orientation. */
+.screen.simple-hud #encounterHud #roomHud:not(.training) #roomDetails{display:none}
+.screen:is(.desktop-combat,.touch-combat) .ability-key:not(:active){opacity:var(--control-opacity)}
+.screen #flightStick:not(.steering){opacity:calc(.78 * var(--control-opacity))}
 .pc-key,.charge-pips,.hud-label,#closeStats,#radarToggle,#radarKey{display:none}
 
 /* Mission, bosses and live map. */
@@ -27,7 +29,14 @@
 .screen:is(.touch-combat,.desktop-combat) #encounterHud :is(#taskMeter,#bossAlert){order:3;margin-top:2px}
 .screen:is(.touch-combat,.desktop-combat) #encounterHud #bossStatus{grid-area:2/1/3/-1;width:100%}
 :is(.touch-combat,.desktop-combat) #bossStatus:has(#bossTwo:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}
-:is(.touch-combat,.desktop-combat) #bossStatus:has(#bossTwo:not([hidden]))>div{padding-inline:7px}
+:is(.touch-combat,.desktop-combat) #bossStatus:has(#bossTwo:not([hidden]))>div{padding-inline:7px;container:boss-card / inline-size}
+@container boss-card (max-width:264px){
+ .boss-heading{display:grid;grid-template-columns:1fr auto;gap:2px 4px}
+ .boss-heading strong{grid-area:1/1}
+ .boss-percent{grid-area:1/2;text-align:right}
+ .boss-hp{grid-area:2/1;margin:0}
+ .boss-phase{grid-area:2/2;text-align:right}
+}
 :is(.touch-combat,.desktop-combat) #bossStatus:has(#bossTwo:not([hidden])) .boss-heading strong{font-size:1em}
 .screen:is(.touch-combat,.desktop-combat) #encounterHud #fieldMarket:not([hidden]){
  grid-area:3/1/4/-1;position:static;transform:none;width:100%;

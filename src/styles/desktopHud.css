@@ -12,7 +12,8 @@
  --action-step:calc(var(--action) + clamp(10px,1cqw,18px));
  --controls:calc(var(--edge-y) + 9px);
  --tools:42px;
- --radar:calc(2 * var(--tool-height) + 8px);
+ --tool-stack:calc(2 * var(--tool-height) + 8px);
+ --radar:calc(var(--tool-stack) * var(--radar-scale));
  --map-width:clamp(236px,24cqw,340px);
  --vitals-width:min(clamp(312px,34cqw,510px),100cqw - 2 * var(--edge-x) - 2 * var(--action-step) - var(--action) - 12px);
 }
@@ -49,7 +50,7 @@
 .desktop-combat #closeStats{cursor:pointer}
 .desktop-combat #closeStats:hover{background:#265472;color:#fff}
 .screen.desktop-combat #combatStatsPanel{
- --drawer-top:calc(var(--edge-y) + var(--radar) + 12px);
+ --drawer-top:calc(var(--edge-y) + max(var(--tool-stack),var(--radar)) + 12px);
  max-height:calc(100% - var(--drawer-top) - var(--action) - var(--controls) - 14px);
 }
 

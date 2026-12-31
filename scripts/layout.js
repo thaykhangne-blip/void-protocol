@@ -59,6 +59,7 @@ export const runtime = {
     'ui/runPanels',
     'ui/pause',
     'ui/settings',
+    'ui/hudSettings',
     'ui/market',
   ],
   rendering: [
@@ -110,5 +111,5 @@ export const styles = [
   'glass', 'overlays', 'weapons', 'codex',
   'companions', 'typography', 'layout', 'pixelUI',
   'flightControls', 'icons', 'menus', 'archives',
-  'hud', 'survival', 'patchNotes', 'finishes', 'touchFlight', 'combatLayout', 'portraitHud', 'desktopHud', 'coreCodex',
+  'hud', 'survival', 'patchNotes', 'finishes', 'touchFlight', 'combatLayout', 'touchHud', 'desktopHud', 'hudSettings', 'coreCodex',
 ];

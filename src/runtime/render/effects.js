@@ -257,6 +257,6 @@ function drawSkillEffects(ctx){
 
 function drawCombatEffects(){
   drawParticleBatches(ctx,particles,W,H);
-  drawDamageLabels(ctx,damageTexts,W,H,c.width/W);
+  drawDamageLabels(ctx,damageTexts,W,H,c.width/W,saveData.hud.simple);
   ctx.globalAlpha=1;
 }

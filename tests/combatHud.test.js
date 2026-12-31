@@ -310,7 +310,7 @@ test('timed, stacked and timestamped boss effects follow their actual combat fie
 });
 
 
-test('portrait controls keep charges distinct from timers and restore shortcuts on rotation',()=>{
+test('touch controls keep charges separate from timers through rotation',()=>{
  const {game,hud,orientation}=createHud(true);
  game.core=cores.find(c=>c.id==='nature');
  Object.assign(game.player,{natureDroneCap:2,natureDroneCharges:1,natureDroneChargeTimer:11,extraDashChargeRank:1});
@@ -322,10 +322,10 @@ test('portrait controls keep charges distinct from timers and restore shortcuts 
  assert.equal(hud.dashStatus.textContent,'2.0s');
  orientation.matches=false;
  game.renderAbilities();
- assert.equal(hud.skillCharges.textContent,'');
- assert.equal(hud.skillStatus.textContent,'◆◇ 11.0s');
- assert.equal(hud.dashCharges.textContent,'');
- assert.equal(hud.dashStatus.textContent,'◆◇ 2.0s');
+ assert.equal(hud.skillCharges.textContent,'◆◇');
+ assert.equal(hud.skillStatus.textContent,'11.0s');
+ assert.equal(hud.dashCharges.textContent,'◆◇');
+ assert.equal(hud.dashStatus.textContent,'2.0s');
  orientation.matches=true;
  game.core=cores[0];
  game.renderAbilities();
@@ -381,7 +381,7 @@ test('M and T switch desktop panels, Escape dismisses them and shortcuts respect
  assert.ok(!key('KeyM')&&!expanded());
 });
 
-test('portrait drills name the action shown on the touch button',()=>{
+test('touch drills name the action shown on the touch button',()=>{
  const {game,hud,orientation}=createHud(true);
  game.drills=drills;
  hud.taskMeter.firstElementChild=element();
