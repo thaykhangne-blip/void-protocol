@@ -75,7 +75,7 @@ function showMainMenu(){
   const unread=saveData.lastPatchRead!==latestPatchId();
   const savedId=checkpoint?.runState?.coreId;
   const resumeIcon=coreMedia.art?.has(savedId)
-    ?`<i aria-hidden="true" class="roster-still" style="background-image:url('assets/codex/${savedId}-forms.webp')"></i>`
+    ?`<i aria-hidden="true" class="roster-still" style="background-image:url('${codexDemoUrl(savedId+'-forms','webp')}')"></i>`
     :menuIcon('play');
   modal.className='modal main-menu-modal';
   modal.innerHTML=`

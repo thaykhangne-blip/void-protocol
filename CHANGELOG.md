@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.20 — 2026-12-31 — Corvus in flight
+
+- Corvus has a brighter amethyst heart, a swept raven mask and wings that open behind the jewel. Each evolution adds new feathers and crest details.
+- Follow Reaping Crescent’s cutting edge, watch Raven’s Veil count down the counter window and see the flock dive into Retribution. Nevermore and Funeral Eclipse have new effects.
+- The roster, skill icons and six Codex demos show the updated artwork. Combat stats, ability timings and unlocks are unchanged.
+
 ## v0.8.19 — 2026-12-31 — Corvus
 
 - Clear World 4 to unlock Corvus, the Shadow core. Aether follows after World 5.

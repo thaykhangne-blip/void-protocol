@@ -692,9 +692,10 @@ test('Eventide uses the eighth equipment shard on the stand and in flight, with 
  assert.deepEqual(calls.at(-1),[effect.icon,0,0,80,80,-12,-12,24,24]);
 });
 
-test('all five Crimson forms use distinct, shared 32-frame loops without filling the portrait cache',t=>{
+for(const [id,index] of [['vengeance',coreSlots.indexOf('vengeance')],['corvus',8]]){
+test('all five '+id+' forms share their 32-frame loops between combat and portraits',t=>{
  const {draws}=setup(t);
- const cache=new Map(),id='vengeance',index=coreSlots.indexOf(id);
+ const cache=new Map();
  const base=buildCore(null,index,false,cache),advanced=buildCore(null,index,true,cache);
  const media={art:new Map([[id,base]]),evolved:new Map([[id,advanced]])};
  const bodies=new Set();
@@ -717,6 +718,7 @@ test('all five Crimson forms use distinct, shared 32-frame loops without filling
  assert.equal(bodies.size,5);
  for(let tier=0;tier<=4;tier++)assert.ok(bodies.has(coreArtForTier(media,id,tier).body));
 });
+}
 
 test('Crimson uses one small WebP for all eight ability and evolution icons',async()=>{
  const bytes=await readFile(new URL('../assets/pixel/crimson-icons.webp',import.meta.url));

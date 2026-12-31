@@ -30,7 +30,7 @@ function diveCrows(target,count,power){
   if(!target)return;
   for(let i=0;i<count;i++){
     const a=player.orbitTime*2+i*2*Math.PI/count;
-    const start={x:player.x+Math.cos(a)*40,y:player.y+Math.sin(a)*28};
+    const start={x:player.x+Math.cos(a)*56,y:player.y+Math.sin(a)*48};
     corvusField('crowDive',start,.25+.024*i,16,{target,power,side:i%2?1:-1});
   }
 }

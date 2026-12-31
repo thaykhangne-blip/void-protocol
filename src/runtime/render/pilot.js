@@ -182,8 +182,8 @@ function drawPilot(){
       combatVisuals.glow(ctx,'flash',0,0,halo,halo,combatVisuals.reduced ? .33 : .32+.07*Math.sin(combatVisuals.time*6));
     }
     if(!enlarged)drawCrest(ctx,core?.id,tier,bodyRadius,combatVisuals.reduced?0:combatVisuals.time);
+    if(core?.id==='corvus')drawCorvusPose(ctx,player,tier,bodyRadius,combatVisuals.reduced?0:combatVisuals.time,combatVisuals.reduced?0:dash,Math.atan2(movement.headingY,movement.headingX));
     if(useSprite&&!enlarged)combatVisuals.drawBody(ctx,playerSprite,core,bodyRadius,dash>0);
-    if(core?.id==='corvus')drawCorvusPose(ctx,player,tier,bodyRadius,combatVisuals.reduced?0:combatVisuals.time,dash,Math.atan2(movement.headingY,movement.headingX));
     ctx.rotate(aim);
     if(!useSprite&&core?.id==='elemental'){
       const grad=ctx.createLinearGradient(-orbSize,-orbSize,orbSize,orbSize);

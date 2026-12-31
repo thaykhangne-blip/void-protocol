@@ -11,8 +11,8 @@ import {createStarChart} from './ui/starChart.js?v=4';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js';
 import {loadSun,releaseSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=3';
 import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=8';
-import {drawCorvusEffect} from './render/cores/corvusFx.js';
-import {drawCorvusPose} from './render/cores/corvusArt.js';
+import {drawCorvusEffect} from './render/cores/corvusFx.js?v=2';
+import {drawCorvusPose} from './render/cores/corvusArt.js?v=2';
 import {drawFrostWard} from './render/cores/frostFx.js?v=3';
 import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=9';
 import {drawDash} from './render/effects/elementFx.js?v=3';
@@ -22,25 +22,25 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=8';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
-import {createIconSet} from './ui/icons.js?v=45';
+import {createIconSet} from './ui/icons.js?v=46';
 import { createGameAudio } from './audio/audio.js?v=5';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=8';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=47';
-import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=37';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=32';
-import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=17';
+import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=48';
+import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=38';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=33';
+import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=18';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
 import {buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=5';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/titanArt.js';
 import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=4';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=44';
-import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=42';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=45';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=43';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=4';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=38';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=39';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=8';
 import { cores, elements } from './data/cores.js?v=8';
@@ -132,9 +132,19 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.19";
+const GAME_VERSION="0.8.20";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.20",
+    "date": "2026-12-31",
+    "title": "Corvus in flight",
+    "changes": [
+      "Corvus has a brighter amethyst heart, a swept raven mask and wings that open behind the jewel. Each evolution adds new feathers and crest details.",
+      "Follow Reaping Crescent’s cutting edge, watch Raven’s Veil count down the counter window and see the flock dive into Retribution. Nevermore and Funeral Eclipse have new effects.",
+      "The roster, skill icons and six Codex demos show the updated artwork. Combat stats, ability timings and unlocks are unchanged."
+    ]
+  },
   {
     "version": "0.8.19",
     "date": "2026-12-31",
@@ -233,16 +243,6 @@ const PATCH_NOTES = [
       "Menus release their previews and scenery when you leave. The Codex stops its demos and rebuilds the Perks page on each visit.",
       "Enemy animations and ability effects load as needed. Leaving a run cancels unfinished drawing work. Pause and resume keep the arena ready.",
       "Slow sector transitions show a loading screen. If the background takes too long, play can start with a simpler backdrop while it loads."
-    ]
-  },
-  {
-    "version": "0.8.10",
-    "date": "2026-12-31",
-    "title": "Ability and Void Weapon values",
-    "changes": [
-      "All eight cores now show damage, status effects and durations in Core Loadout and the Codex. Fixed damage includes a comparison with the core’s base ATK.",
-      "Void Weapons show the damage, timing and bonuses for the selected refinement rank.",
-      "Blood Dividend uses its original red crystal shards in the inventory, in combat and in its Codex demo."
     ]
   }
 ];
@@ -1664,7 +1664,7 @@ function diveCrows(target,count,power){
   if(!target)return;
   for(let i=0;i<count;i++){
     const a=player.orbitTime*2+i*2*Math.PI/count;
-    const start={x:player.x+Math.cos(a)*40,y:player.y+Math.sin(a)*28};
+    const start={x:player.x+Math.cos(a)*56,y:player.y+Math.sin(a)*48};
     corvusField('crowDive',start,.25+.024*i,16,{target,power,side:i%2?1:-1});
   }
 }
@@ -8232,7 +8232,7 @@ function mountCorePortrait(host,c){
   if(!ready)return mount();
   host.setAttribute('aria-busy','true');
   if(host.id==='coreHoloGlyph'){
-    host.innerHTML='<span class="roster-still" style="background-image:url(assets/codex/'+c.id+'-forms.webp)"></span>';
+    host.innerHTML='<span class="roster-still" style="background-image:url('+codexDemoUrl(c.id+'-forms','webp')+')"></span>';
   }
   ready.then(mount);
 }
@@ -8256,7 +8256,7 @@ function showCoreSelection(previewCoreId=null){
    <div class="gallery-sector">${!survival&&currentWorld>=0?'<span>SECTOR '+String(currentWorld+1).padStart(2,'0')+'</span>':''}<b>${location}</b></div>
   </div>
   ${galleryRoster('coreHolo','Choose core','core',cores.map((c,i)=>`<button type="button" class="gallery-tile" data-holo-core="${i}" style="--tint:${c.color}" aria-label="${c.name}${isCoreUnlocked(c.id)?'':', locked'}">
-    <span class="roster-still" aria-hidden="true" style="background-image:url('assets/codex/${c.id}-forms.webp')"></span><b>${c.name.replace(/\s+CORE$/i,'')}</b>${isCoreUnlocked(c.id)?'':icon('lock','⌁')}
+    <span class="roster-still" aria-hidden="true" style="background-image:url('${codexDemoUrl(c.id+'-forms','webp')}')"></span><b>${c.name.replace(/\s+CORE$/i,'')}</b>${isCoreUnlocked(c.id)?'':icon('lock','⌁')}
    </button>`).join(''))}
   <div class="gallery-body">
    ${galleryHero('coreHolo')}
@@ -8611,7 +8611,7 @@ function showMainMenu(){
   const unread=saveData.lastPatchRead!==latestPatchId();
   const savedId=checkpoint?.runState?.coreId;
   const resumeIcon=coreMedia.art?.has(savedId)
-    ?`<i aria-hidden="true" class="roster-still" style="background-image:url('assets/codex/${savedId}-forms.webp')"></i>`
+    ?`<i aria-hidden="true" class="roster-still" style="background-image:url('${codexDemoUrl(savedId+'-forms','webp')}')"></i>`
     :menuIcon('play');
   modal.className='modal main-menu-modal';
   modal.innerHTML=`
@@ -9305,7 +9305,8 @@ function highlightEffectNumbers(value){
 }
 
 function codexDemoUrl(file,extension){
-  return 'assets/codex/'+file+'.'+extension+(file==='blood-dividend'?'?v=2':'');
+  const revised=file==='blood-dividend'||file==='funeral-eclipse'||file.startsWith('corvus-');
+  return 'assets/codex/'+file+'.'+extension+(revised?'?v=2':'');
 }
 
 // Only the selected thumbnail is needed before Play. GIFs never loop.
@@ -9454,7 +9455,7 @@ function guideStage(id,tier=0,forms=false){
       <div class="guide-sphere" aria-hidden="true">
         <div class="guide-dial"><i></i><i></i></div>
         <div class="guide-orbit"></div>
-        <div id="guidePortrait" class="guide-art" data-tier="${tier}" style="background-image:url('assets/codex/${id}-forms.webp');background-position:${tier*25}% center"></div>
+        <div id="guidePortrait" class="guide-art" data-tier="${tier}" style="background-image:url('${codexDemoUrl(id+'-forms','webp')}');background-position:${tier*25}% center"></div>
       </div>
       <div class="guide-floor" aria-hidden="true"></div>
       <button type="button" data-step="-1" aria-label="Previous core">${guideSymbol('next')}</button>
@@ -13639,8 +13640,8 @@ function drawPilot(){
       combatVisuals.glow(ctx,'flash',0,0,halo,halo,combatVisuals.reduced ? .33 : .32+.07*Math.sin(combatVisuals.time*6));
     }
     if(!enlarged)drawCrest(ctx,core?.id,tier,bodyRadius,combatVisuals.reduced?0:combatVisuals.time);
+    if(core?.id==='corvus')drawCorvusPose(ctx,player,tier,bodyRadius,combatVisuals.reduced?0:combatVisuals.time,combatVisuals.reduced?0:dash,Math.atan2(movement.headingY,movement.headingX));
     if(useSprite&&!enlarged)combatVisuals.drawBody(ctx,playerSprite,core,bodyRadius,dash>0);
-    if(core?.id==='corvus')drawCorvusPose(ctx,player,tier,bodyRadius,combatVisuals.reduced?0:combatVisuals.time,dash,Math.atan2(movement.headingY,movement.headingX));
     ctx.rotate(aim);
     if(!useSprite&&core?.id==='elemental'){
       const grad=ctx.createLinearGradient(-orbSize,-orbSize,orbSize,orbSize);
