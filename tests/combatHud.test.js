@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
 import {coreDetails} from '../src/data/coreGuide.js';
 import {cores} from '../src/data/cores.js';
+import {createDrill,drills} from '../src/modes/training.js';
 
 const source=runtimeSource;
 function fragment(file,first,next){
@@ -33,6 +34,7 @@ function element(){
 
 function createHud(coarse=false){
  const sounds=[];
+ const orientation={matches:coarse,addEventListener(type,fn){this[type]=fn;}};
  function bossHost(){
   const host=element(),attrs=new Map();
   host.querySelector=()=>({
@@ -42,14 +44,14 @@ function createHud(coarse=false){
   return host;
  }
  const game={coreDetails,
-  $:id=>['bossOne','bossTwo'].includes(id)?bossHost():element(),icon:()=>'',abilityIcon:(id,index)=>id+index,matchMedia:()=>({matches:coarse}),
+  $:id=>['bossOne','bossTwo'].includes(id)?bossHost():element(),icon:()=>'',abilityIcon:(id,index)=>id+index,matchMedia:query=>query.includes('orientation')?orientation:{matches:coarse,addEventListener(){}},
   enemies:[],blackHole:null,roomType:'singularity',roomTime:0,survival:null,performance:{now:()=>1000},
   world:()=>({boss:'ASHEN SINGULARITY'}),ELEMENTAL_EFFECT_MARKS:{FIRE:{},FROST:{}},
   roomCombatStats:{},player:{dashCharges:1},state:'playing',core:cores[0],combatVisuals:{time:0},
   energy:0,dashCooldown:0,natureDrones:[],ultimateCinematic:null,skillFx:[],drills:[],drill:null,sfx:key=>sounds.push(key)
  };
  runInNewContext(script,game);
- return {game,sounds,...game.view};
+ return {game,sounds,orientation,...game.view};
 }
 const fill=button=>Number(button.style.getPropertyValue('--fill'));
 const ready=button=>button.classList.contains('ready');
@@ -302,10 +304,75 @@ test('timed, stacked and timestamped boss effects follow their actual combat fie
 });
 
 
+test('portrait controls keep charges distinct from timers and restore shortcuts on rotation',()=>{
+ const {game,hud,orientation}=createHud(true);
+ game.core=cores.find(c=>c.id==='nature');
+ Object.assign(game.player,{natureDroneCap:2,natureDroneCharges:1,natureDroneChargeTimer:11,extraDashChargeRank:1});
+ game.dashCooldown=2;
+ game.renderAbilities();
+ assert.equal(hud.skillCharges.textContent,'◆◇');
+ assert.equal(hud.skillStatus.textContent,'11.0s');
+ assert.equal(hud.dashCharges.textContent,'◆◇');
+ assert.equal(hud.dashStatus.textContent,'2.0s');
+ orientation.matches=false;
+ game.renderAbilities();
+ assert.equal(hud.skillCharges.textContent,'');
+ assert.equal(hud.skillStatus.textContent,'◆◇ 11.0s');
+ assert.equal(hud.dashCharges.textContent,'');
+ assert.equal(hud.dashStatus.textContent,'◆◇ 2.0s');
+ orientation.matches=true;
+ game.core=cores[0];
+ game.renderAbilities();
+ assert.equal(hud.skillCharges.textContent,'');
+});
+
+test('the radar and live stats close independently and never stack',()=>{
+ const {game,hud,orientation}=createHud(true);
+ game.c=element();
+ for(const el of [game.c,hud.radarToggle,hud.combatStatsToggle,hud.closeStats]){
+  el.addEventListener=(name,callback)=>{el[name]=callback;};
+ }
+ let focused=false;
+ hud.combatStatsToggle.focus=()=>{focused=true;};
+ game.combatStatsDirty=false;
+ game.setupCombatHudHandlers();
+ const enlarged=()=>hud.radar.classList.contains('expanded');
+ hud.radarToggle.click();
+ assert.ok(enlarged());
+ hud.combatStatsToggle.click();
+ assert.ok(!enlarged()&&!hud.combatStatsPanel.hidden);
+ hud.closeStats.click();
+ assert.ok(focused&&hud.combatStatsPanel.hidden);
+ hud.combatStatsToggle.click();
+ hud.radarToggle.click();
+ assert.ok(enlarged()&&hud.combatStatsPanel.hidden);
+ game.c.pointerdown();
+ assert.ok(!enlarged());
+ hud.radarToggle.click();
+ orientation.change();
+ assert.ok(!enlarged());
+});
+
+test('portrait drills name the action shown on the touch button',()=>{
+ const {game,hud,orientation}=createHud(true);
+ game.drills=drills;
+ hud.taskMeter.firstElementChild=element();
+ for(const [id,label] of [['skill','Skill'],['ultimate','Ultimate']]){
+  game.drill=createDrill(drills.findIndex(drill=>drill.id===id));
+  orientation.matches=true;
+  game.renderDrillHud();
+  assert.ok(hud.roomObjective.textContent.includes('Tap '+label));
+  orientation.matches=false;
+  game.renderDrillHud();
+  assert.equal(hud.roomObjective.textContent,game.drill.touch);
+ }
+});
+
 test('touch flight follows active game states and leaves mouse-only controls alone',()=>{
  for(const coarse of [true,false]){
   const {game,hud}=createHud(coarse);
   const noop=()=>{};
+  hud.flightStick.parentElement=element();
   Object.assign(game,{c:{},movement:{clear:noop},renderFieldMarket:noop,
    drawMinimap:noop,W:844,H:420,camera:{},environmentHazards:[],defenseShip:null,
    cargoRoute:null,objectiveNodes:[],keyNodes:[],currentShieldHp:()=>0,renderVitals:noop,
@@ -315,6 +382,7 @@ test('touch flight follows active game states and leaves mouse-only controls alo
    game.renderHud();
    const flying=['playing','station','portal'].includes(state);
    assert.equal(hud.flightStick.hidden,!coarse||!flying,state);
+   assert.equal(hud.flightStick.parentElement.classList.contains('touch-combat'),coarse&&state==='playing',state);
    assert.equal(hud.dashHud.style.display,state==='playing'?'grid':'none',state);
    assert.equal(hud.flightStick.classList.contains('navigating'),state==='station'||state==='portal');
   }
