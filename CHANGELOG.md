@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.9 — 2026-12-31 — Faster Codex navigation
+
+- The Codex now opens over a still menu background and reuses the Perks page when you return.
+- Choose a core to jump straight to its perks. Press Perks again to return to the top.
+- Crimson’s ability and evolution icons now load together so the game can skip drawing them when you open the Codex.
+
 ## v0.8.8 — 2026-12-31 — Clearer controls and ability descriptions
 
 - Choose Auto or Manual under Settings → Basic Attack. In Manual, left-click or tap to aim and fire. Hold to keep shooting.

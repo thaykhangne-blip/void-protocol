@@ -374,7 +374,7 @@ test('every distinct exclusive perk has its own tile across the codex, choices a
  for(const [title,glyph] of PERKCODEXDATA){
   const markup=perkIcon(glyph,title);
   if(!title.includes(':')&&!markup.includes('pixel-abilities'))continue;
-  const [,sheet,x,y]=markup.match(/pixel-(perks|abilities|talents)" style="background-position:([\d.]+)% ([\d.]+)%/)||[];
+  const [,sheet,x,y]=markup.match(/pixel-(perks|abilities(?: pixel-crimson)?|talents)" style="background-position:([\d.]+)% ([\d.]+)%/)||[];
   assert.ok(sheet,title);
   assert.ok(+x<=100&&+y<=100,title);
   const tile=sheet+' '+x+' '+y;
@@ -672,6 +672,25 @@ test('all five Crimson forms use distinct, shared 32-frame loops without filling
  }
  assert.equal(bodies.size,5);
  for(let tier=0;tier<=4;tier++)assert.ok(bodies.has(coreArtForTier(media,id,tier).body));
+});
+
+test('Crimson uses one small WebP for all eight ability and evolution icons',async()=>{
+ const bytes=await readFile(new URL('../assets/pixel/crimson-icons.webp',import.meta.url));
+ assert.equal(bytes.toString('ascii',8,12),'WEBP');
+ assert.ok(bytes.length<65536);
+ const {abilityIcon,evolutionIcon}=createIconSet({abilities:{naturalWidth:384},art:new Map([
+  ['vengeance',{portrait:{ownerDocument:{createElement(){assert.fail('unexpected canvas')}}}}]
+ ])});
+ const cells=new Set();
+ for(const draw of [abilityIcon,evolutionIcon]){
+  for(let i=0;i<4;i++){
+   const tile=draw('vengeance',i);
+   assert.match(tile,/pixel-crimson/);
+   assert.doesNotMatch(tile,/data:image/);
+   cells.add(tile.match(/background-position:([\d.]+)%/)[1]);
+  }
+ }
+ assert.equal(cells.size,8);
 });
 
 test('Crimson paints its eight Codex icons once and keeps Blood Dividend without optional atlases',async t=>{

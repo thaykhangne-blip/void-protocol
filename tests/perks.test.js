@@ -1,5 +1,5 @@
 import {evolutionStep,ascensions} from '../src/data/ascension.js';
-import {runtimeSource} from './runtimeSource.js';
+import {runtimeFile,runtimeSource} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
@@ -252,11 +252,79 @@ test('legacy build labels restore ranks once and exchanges remove the correspond
  assert.equal(player.liveWire,0);
 });
 
-test('Codex jump links and sections match the selection roster and point to unique groups',()=>{
- const modal={querySelectorAll:()=>[],classList:{remove(){}}};
- const env={...perks,coreIconInfo,evolutionIcon:()=>'',dashForms,perkOwner:rules.perkOwner,cores,$:()=>modal,perkIcon:()=>'',addUnifiedCodexTabs(){},state:null};
- runInNewContext(fragment('menus','showPerkCodex','showWorldSelect'),env);
+function perkPage(){
+ const mounts=[],nodes=[],idle=[],jumps=[];
+ const modal={classList:{remove(){}},replaceChildren(content){mounts.push(content)}};
+ const document={createElement(tag){
+  assert.equal(tag,'div');
+  const buttons=cores.map(c=>({dataset:{codexJump:c.id}}));
+  const node={buttons,querySelectorAll(selector){
+   assert.equal(selector,'[data-codex-jump]');
+   return buttons;
+  }};
+  nodes.push(node);
+  return node;
+ }};
+ const icons=createIconSet({abilities:{naturalWidth:384},perks:{},art:new Map([['vengeance',{
+  portrait:{ownerDocument:{createElement(){assert.fail('should use the shipped icons')}}}
+ }]])});
+ const env={...perks,...icons,coreIconInfo,dashForms,perkOwner:rules.perkOwner,cores,document,state:'start',
+  $:id=>id.startsWith('codex-section-')?{scrollIntoView(opts){jumps.push([id,opts.behavior]);}}:modal,
+  requestIdleCallback:fn=>idle.push(fn)};
+ runInNewContext(runtimeFile('ui/codex'),env);
+ env.addUnifiedCodexTabs=key=>assert.equal(key,'perks');
+ return {env,mounts,nodes,idle,jumps};
+}
+
+test('Perks prepares once on idle intent, preserves jump links and reopens at the top',()=>{
+ const {env,idle,mounts,nodes,jumps}=perkPage();
+ env.schedulePerkCodex();
+ env.schedulePerkCodex();
+ assert.equal(idle.length,1);
+ assert.equal(nodes.length,0);
+ idle.shift()({timeRemaining:()=>12});
+ assert.equal(nodes.length,1);
+ assert.equal(mounts.length,0);
+ assert.equal(env.state,'start');
  env.showPerkCodex();
+ assert.equal(env.state,'codex');
+ const [page]=mounts;
+ assert.equal(page,nodes[0]);
+ assert.doesNotMatch(page.innerHTML,/data:image|<canvas|<video|\.gif/);
+ assert.match(page.innerHTML,/pixel-crimson/);
+ for(const b of page.buttons)b.onclick();
+ assert.deepEqual(jumps,cores.map(c=>['codex-section-'+c.id,'instant']));
+ page.scrollTop=8500;
+ env.state='start';
+ env.schedulePerkCodex();
+ assert.equal(idle.length,0);
+ env.showPerkCodex();
+ assert.equal(mounts[1],page);
+ assert.equal(page.scrollTop,0);
+ assert.equal(nodes.length,1);
+});
+
+test('Perk warmup skips busy frames, gameplay and an opening click that won the race',()=>{
+ const {env,idle,nodes}=perkPage();
+ env.schedulePerkCodex();
+ idle.shift()({timeRemaining:()=>0});
+ env.schedulePerkCodex();
+ env.state='playing';
+ idle.shift()({timeRemaining:()=>30});
+ assert.equal(nodes.length,0);
+ env.state='start';
+ env.schedulePerkCodex();
+ env.showPerkCodex();
+ idle.shift()({timeRemaining:()=>30});
+ assert.equal(nodes.length,1);
+});
+
+test('Codex jump links and sections match the selection roster and point to unique groups',()=>{
+ const {env,mounts}=perkPage();
+ delete env.requestIdleCallback;
+ env.schedulePerkCodex();
+ env.showPerkCodex();
+ const [modal]=mounts;
  const links=[...modal.innerHTML.matchAll(/data-codex-jump="([^"]+)">([^<]+)/g)];
  assert.deepEqual(links.map(m=>[m[1],m[2]]),cores.map(c=>[c.id,c.name.replace(/ CORE$/,'')]));
  const ids=[...modal.innerHTML.matchAll(/id="codex-section-([^"]+)"/g)].map(m=>m[1]);
