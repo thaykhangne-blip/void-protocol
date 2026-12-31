@@ -60,7 +60,7 @@ test('each move and signature pairs a still with an on-demand GIF and matching c
       assert.equal(copy.replace(/<[^>]+>/g,''),effect);
       assert.ok(html.includes(tip)&&html.includes(name));
       assert.doesNotMatch(html,/undefined|NaN|<video|\.mp4|\.gif|posters\.webp/);
-      const revision=id==='corvus'?'?v=7':file==='blood-dividend'?'?v=2':'';
+      const revision=id==='corvus'?'?v=8':file==='blood-dividend'?'?v=2':'';
       assert.ok(html.includes('src="assets/codex/'+file+'.webp'+revision+'"'));
       assert.ok(html.includes('data-demo="'+file+'"'));
       checkDemo(file);
@@ -120,10 +120,10 @@ test('Corvus plays the World 4 revision of every demo while retaining its evolut
     const play=button(file);
     a.bindCodexDemo(play);
     play.onclick();
-    assert.equal(images.at(-1).src,'assets/codex/'+file+'.gif?v=7');
+    assert.equal(images.at(-1).src,'assets/codex/'+file+'.gif?v=8');
   }
   a.stopCodexVideo();
-  assert.ok(a.codexEvolution('corvus').includes('assets/codex/corvus-forms.webp?v=2'));
+  assert.ok(a.codexEvolution('corvus').includes('assets/codex/corvus-forms.webp?v=3'));
 });
 
 test('stop, replay, retry and switching demos cancel loading images and release their timers',()=>{
@@ -284,7 +284,7 @@ test('registry demos respect discovery and a filter change releases the previous
   for(const [i,w] of voidWeapons.entries()){
     checkDemo(w.id);
     cards[i].play.onclick();
-    const revision=w.id==='funeral-eclipse'?'?v=7':w.id==='blood-dividend'?'?v=2':'';
+    const revision=w.id==='funeral-eclipse'?'?v=8':w.id==='blood-dividend'?'?v=2':'';
     assert.equal(images[i].src,'assets/codex/'+w.id+'.gif'+revision);
     if(i>0)assert.ok(images[i-1].removed);
   }
@@ -386,4 +386,19 @@ test('each core and companion element has a distinct symbol with a readable labe
   }
   assert.equal(elementLabel('PRISM').replace('PRISM','SPECTRUM'),elementLabel('SPECTRUM'));
   assert.equal(elementLabel('<script>'),'None');
+});
+
+test('every guide tier has a bounded animated WebP and a static sheet',()=>{
+ for(const {id} of cores){
+  assert.ok(readFileSync('assets/codex/'+id+'-forms.webp').length);
+  for(let tier=0;tier<5;tier++){
+   const file='assets/codex/portraits/'+id+'-'+tier+'.webp';
+   const data=readFileSync(file);
+   assert.equal(data.toString('ascii',8,16),'WEBPVP8X',file);
+   assert.ok(data[20]&2,file);
+   assert.equal(data.readUIntLE(24,3)+1,128,file);
+   assert.equal(data.readUIntLE(27,3)+1,128,file);
+   assert.ok(data.includes('ANIM')&&data.includes('ANMF')&&data.length<500000,file);
+  }
+ }
 });

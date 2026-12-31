@@ -4,10 +4,11 @@ import {runInNewContext} from 'node:vm';
 import {runtimeFile} from './runtimeSource.js';
 import {isCodexState} from '../src/systems/framePolicy.js';
 
-function screens(){
+function screens(overrides={}){
  const calls=[];
  const record=name=>()=>calls.push(name);
  const context={
+  document:new EventTarget(),reducedMotion:new EventTarget(),...overrides,
   $:()=>null,isCodexState,scenery:{release:record('sky')},coreMedia:{releaseArt:record('art')},
   combatVisuals:{reset:record('combat'),glows:{clear:record('lights')}},
   signatures:{reset:record('signatures')},releaseSun:record('sun'),
@@ -26,7 +27,7 @@ function screens(){
  return {context,open};
 }
 
-test('only core preview pages keep portrait art until the user leaves',()=>{
+test('a Codex visit keeps one screen across all sections and releases on exit',()=>{
  const {context,open}=screens();
  let host={};
  context.$=key=>key==='guidePortrait'?host:null;
@@ -34,11 +35,102 @@ test('only core preview pages keep portrait art until the user leaves',()=>{
  host={};
  assert.deepEqual(open('codex'),[]);
  host=null;
- assert.ok(open('codex').includes('art'));
- assert.deepEqual(open('codex'),[]);
+ for(const tab of ['codex','voidweapon-codex','companion-codex','storyarchive','codex']){
+  assert.deepEqual(open(tab),[]);
+ }
+ assert.ok(open('start').includes('art'));
  host={};
  open('training-menu');
  assert.ok(open('worldloading').includes('art'));
+});
+
+test('guide swaps only the active decoded portrait and releases it on hide, motion change or exit',async()=>{
+ const {context,open}=screens(),images=[],jobs=new Map();
+ const host={dataset:{core:'corvus',tier:'0'},isConnected:true,replaceChildren(image){this.child=image;}};
+ Object.assign(context,{
+  $:()=>host,
+  setTimeout(fn){jobs.set(fn,fn);return fn;},clearTimeout(fn){jobs.delete(fn);},
+  Image:class{
+   constructor(){this.naturalWidth=this.naturalHeight=128;images.push(this);}
+   remove(){if(host.child===this)host.child=null;}
+   removeAttribute(key){delete this[key];}
+  }
+ });
+ const load=()=>{
+  assert.equal(jobs.size,1);
+  const fn=jobs.keys().next().value;
+  jobs.delete(fn);fn();
+  return images.at(-1);
+ };
+ for(let i=0;i<5;i++){
+  open('codex');
+  host.dataset.tier='2';
+  context.refreshGuidePortrait();
+  const first=load();
+  assert.equal(first.src,'assets/codex/portraits/corvus-2.webp');
+  let finish;
+  first.decode=()=>new Promise(resolve=>finish=resolve);
+  const pending=first.onload();
+  host.dataset.tier='3';
+  context.refreshGuidePortrait();
+  finish();await pending;
+  assert.ok(!host.child);
+  assert.equal(first.src,undefined);
+  const next=load();
+  assert.match(next.src,/corvus-3.webp$/);
+  await next.onload();
+  assert.equal(host.child,next);
+  context.document.hidden=true;
+  context.document.dispatchEvent(new Event('visibilitychange'));
+  assert.ok(!host.child);
+  context.document.hidden=false;
+  context.document.dispatchEvent(new Event('visibilitychange'));
+  const broken=load();
+  broken.decode=()=>Promise.reject(new Error('bad image'));
+  await broken.onload();
+  assert.ok(!host.child);
+  context.reducedMotion.matches=true;
+  context.reducedMotion.dispatchEvent(new Event('change'));
+  assert.equal(jobs.size,0);
+  context.reducedMotion.matches=false;
+  context.reducedMotion.dispatchEvent(new Event('change'));
+  const last=load();
+  await last.onload();
+  open('start');
+  assert.equal(last.src,undefined);
+  assert.ok(!host.child);
+  assert.equal(jobs.size,0);
+ }
+});
+
+test('offscreen portraits cancel work and stale intersections cannot start a new loop',()=>{
+ let observe,scheduled=0;
+ const {context,open}=screens({
+  IntersectionObserver:class{
+   constructor(fn){observe=(target,isIntersecting)=>fn([{target,isIntersecting}]);}
+   disconnect(){}
+   observe(){}
+  },
+  setTimeout(){scheduled++;return 1;},clearTimeout(){scheduled--;}
+ });
+ const first={dataset:{core:'ember',tier:'0'}};
+ let host=first;
+ context.$=()=>host;
+ open('codex');
+ assert.equal(scheduled,0);
+ observe(first,true);
+ assert.equal(scheduled,1);
+ observe(first,false);
+ assert.equal(scheduled,0);
+ host={dataset:{core:'nova',tier:'0'}};
+ open('codex');
+ observe(first,true);
+ assert.equal(scheduled,0);
+ observe(host,true);
+ assert.equal(scheduled,1);
+ open('start');
+ observe(host,true);
+ assert.equal(scheduled,0);
 });
 
 test('overlays preserve the arena, exiting cancels its drawing work exactly once',()=>{

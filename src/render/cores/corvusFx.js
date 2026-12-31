@@ -1,7 +1,7 @@
-import {crow,quill} from './corvusArt.js?v=5';
+import {crow,quill} from './corvusArt.js?v=6';
 import {facet} from './gemArt.js';
 import {stamp,clamp,ease,goldenAngle} from '../effects/castPrimitives.js';
-import {shine} from '../effects/elementFx.js?v=3';
+import {shine} from '../effects/elementFx.js?v=4';
 
 const {sin,cos,PI}=Math;
 const tau=2*PI,ink='#10091c',plum='#391665',violet='#8741e9',lilac='#c794ff',white='#f2e5ff';
@@ -115,6 +115,21 @@ function sovereign(g,t,scale,charge,cinematic,p,q,reduced){
  g.save();g.translate(0,y);
  g.globalAlpha*=cinematic?.34+charge*.62:.39+appear*.53+drop*.46;
  const r=size*.171;
+ // The corona fans out as Nevermore rises. Leave the throat of the
+ // eclipse dark so even the smaller crow silhouette reads against it.
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1);
+  const flare=reduced?0:sin(t*3.5)*.09;
+  for(let i=0;i<3;i++){
+   const a=-1.19+i*.26+flare,d=r*(1.4+.19*i);
+   g.save();g.rotate(a);
+   facet(g,'#915eff63',r*.89,-r*.14,d,0,r*.91,r*.14);
+   facet(g,'#cab1ffcf',r*.96,-r*.044,d,0,r*.96,r*.044);
+   shard(g,d+6,0,PI/2,4,2,i===0);
+   g.restore();
+  }
+  g.restore();
+ }
  moon(g,r,t);
  // A trail falls away from each wing at a different point in its beat.
  // The center lane below the tail is kept clear for the live pilot.
@@ -245,6 +260,23 @@ function reap(g,f,u,reduced){
  const w=(ghost?8:f.third?23:16)*(1-.42*u);
  g.globalAlpha*=(ghost?.44:1)*(reduced?.76:1)*(1-u*u);
  slash(g,r,a,b,w,!ghost&&!reduced);
+ if(!ghost&&!reduced){
+  // The bright outer seam travels exactly on the damage boundary. The
+  // feathers peel inwards after the tip passes and fade with the cut.
+  const sweep=b-a,tip=b-.065*sweep;
+  const strength=sin(PI*clamp(u/.96));
+  const speed=strength*Math.min(1,Math.abs(sweep)*r/112);
+  for(let i=0;i<(f.third?5:3);i++){
+   const at=a+sweep*(.13+i*.116);
+   const d=r-(w*1.63+12+i%2*9)*speed;
+   g.save();g.rotate(at);g.translate(d,0);g.scale(1,f.sign);
+   quill(g,0,0,2.37+.53*u,(14+6*(i%2))*speed,3.7*speed,i%2===0);
+   g.restore();
+  }
+  const size=(f.third?12:8)*speed;
+  shine(g,r*cos(tip),r*sin(tip),size,white);
+  if(f.third&&strength>.05)arc(g,r-w*.35,a+.28*sweep,tip,'#fff7ffcc',2*strength);
+ }
  if(!ghost&&f.third){
   const lag=(b-a)*.19;
   slash(g,Math.min(f.edge??r*.8,r-w*2),a-lag,b-2*lag,w*.46,false);
@@ -346,23 +378,30 @@ function rise(g,r,u,reduced){
 function featherstep(g,f,u,reduced){
  const dx=f.tx-f.x,dy=f.ty-f.y,len=Math.hypot(dx,dy);
  g.save();g.rotate(Math.atan2(dy,dx));
+ // The damaging path stays anchored to both endpoints after the
+ // pilot moves on. Show the narrow seam for its entire lifetime.
  const ripple=reduced?0:sin(PI*u);
+ const h=2*Math.min(f.radius,len*.22);
+ facet(g,'#211046bf',0,-3,len*.48,-h*.4,len,0,len*.48,h*.4,0,3);
+ facet(g,'#c998ffd9',0,-1,len*.48,-2,len,0,len*.48,2,0,1);
  for(const side of [-1,1]){
   g.save();g.scale(1,side);
-  const h=13+ripple*9;
   g.beginPath();g.moveTo(0,0);
-  g.quadraticCurveTo(.44*len,h,len,0);
-  g.quadraticCurveTo(.46*len,h*.38,0,0);
-  g.fillStyle='#6634ca8e';g.fill();
-  g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(.44*len,h,len,0);
-  g.strokeStyle='#c8a0ffda';g.lineWidth=1.6;g.stroke();
+  g.quadraticCurveTo(.5*len,h,len,0);
+  g.quadraticCurveTo(.5*len,h*.38,0,0);
+  g.fillStyle='#6634ca94';g.fill();
+  g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(.5*len,h,len,0);
+  g.strokeStyle='#d8bbffed';g.lineWidth=1.7;g.stroke();
   for(let i=0;i<3;i++){
-   const x=len*(.26+i*.27);
-   quill(g,x,4+.21*h,1.24-.16*i+ripple*.31,24-i*3,4,i===1);
+   const x=len*(.27+i*.28),y=h*(i===1?.5:.33);
+   quill(g,x,y,1.06+.12*i-ripple*.43,Math.min(len*.23,19+i*2),3.9,i===1);
+   if(!reduced)shine(g,x,y,1.5+1.1*cos(u*tau+i),white);
   }
   g.restore();
  }
- shard(g,len*.5,0,PI/2,9,3,true);
+ const x=len*(reduced?.5:.5-.39*cos(u*tau));
+ shard(g,x,0,PI/2,8,3,true);
+ if(!reduced)shine(g,x,0,4*ripple,white);
  g.restore();
 }
 

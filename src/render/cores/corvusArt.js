@@ -39,25 +39,31 @@ function feather(g,x,y,tx,ty,w,bow,light){
 }
 
 function mantle(g,tier,t){
- const lift=1.6*sin(t),span=tier*1.8;
- // A high arched wrist and long outer primaries frame a dark negative space.
+ // The shoulder lifts before the long primaries. Each successive feather
+ // trails its neighbour so the fan opens and folds in a single wave.
+ const up=sin(t),tip=sin(t-.88),span=tier*.86;
+ const wrist=-22-4*up;
+ const x=55+span+2*tip,y=-39-7*tip;
  for(let i=0;i<5;i++){
-  const x=17+6*i,y=-3-4*i;
-  const tip=17+9*i+span*.92,low=39-7*i-i*i*1.9+lift+2*cos(t+i*.75);
-  feather(g,x,y,tip,low,10-i*.6,-17+2*i,tier>=2&&i===3);
+  const lag=sin(t-.48-i*.16);
+  const end=27+12*i-1.12*i*i+span+lag*2;
+  feather(g,13+5*i,wrist+17-3*i,end,40-8*i-1.72*i*i-7*lag,9-i*.38,-16+2*i,i===1||i===4);
  }
+ if(tier>=2)feather(g,10,6,20+3*tier,46+4*tip,6,-9,true);
+ if(tier>=3)feather(g,27,-4,49+2*tier,21-5*tip,5,-8,true);
+ // Indigo upperwing and a silver leading edge catch the light in turn.
  for(let i=0;i<4;i++){
-  const u=i/3;
-  feather(g,10+6*i,-6-4*i,32+8*i+span*.49,12-13*i-9*u*u+lift,9-i,-8,i===1||tier>2&&i===3);
+  feather(g,10+6*i,wrist+15-4*i,35+8*i,15-12*i-1.34*i*i-6*tip,8-i,-9,i===1);
  }
- cut(g,'#ba81ff',7,4,15,-17,29,-25,40,-26,53+span*.5,-40-lift,48,-21,31,-10,25,0);
- cut(g,ink,9,2,17,-16,30,-23,41,-25,51+span*.5,-36-lift,44,-19,28,-9,21,3);
- cut(g,'#442478',14,-8,23,-17,43,-25,31,-13,28,-15,21,-5);
- cut(g,blue,15,-7,25,-18,38,-20,27,-16);
- cut(g,ice,17,-11,26,-19,32,-19,24,-16);
- for(let i=0;i<3;i++)feather(g,11+i*5,0-i*4,27+i*7,14-i*9+lift,5,-5,i===0);
- if(tier>0)feather(g,17,-12,39+2*tier,-41-tier*3+lift,5.2,-5,true);
- if(tier>=3)feather(g,25,6,49+2*tier,25+lift,6,-12,true);
+ cut(g,'#c596ff',7,6,16,-16,30,wrist-4,40,wrist-5,x,y,x-6,y+20,34,-8,24,3);
+ cut(g,ink,9,4,18,-15,30,wrist-2,40,wrist-3,x-3,y+5,x-9,y+18,30,-9,21,4);
+ cut(g,'#563199',14,-8,27,wrist+2,42,wrist-2,31,-12,28,-14,21,-5);
+ cut(g,blue,15,-7,26,wrist+3,38,wrist+1,26,wrist+7);
+ cut(g,ice,17,-11,28,wrist,40,wrist-2,26,wrist+4);
+ cut(g,'#ad81ff',34,wrist+9,x-3,y+5,x-10,y+16);
+ for(let i=0;i<3;i++)feather(g,10+i*5,-i*5,26+i*8,15-i*9-4*up,5.6,-6,i===0);
+ if(tier>0)feather(g,17,-12,37+2*tier,-41-tier*3-4*up,5.2,-5,true);
+ glint(g,34+6*tip,wrist-2,1.8+1.45*cos(t-.55),ice);
 }
 
 export function drawFuneralIcon(g){
@@ -130,50 +136,56 @@ function heart(g,tier,t){
   cut(g,ink,20,2,24,-1,14,11);
   g.restore();
  }
- cut(g,ink,0,-31,8,-13,4,5,0,20,-6,6,-4,-6,-8,-14);
- cut(g,blue,0,-26,6,-13,1,0,4,3,0,16,-4,4,-2,0,-6,-13);
- cut(g,'#d183ff',0,-19,5,-12,0,-3,-4,-11);
- cut(g,ice,0,-20,2,-10,0,-3,-3,-12);
- cut(g,'#fffaff',0,0,3,4,0,15,-2,5);
- glint(g,0,-12,3+sin(t),ice);
- glint(g,-10,8,2+2*cos(t),lilac);
+ // A deep bezel sets off the amethyst. The light travels down the keel.
+ cut(g,black,0,-32,9,-14,4,1,8,7,0,32,-8,7,-4,1,-9,-14);
+ cut(g,'#be95ff',0,-28,7,-14,0,4,-7,-14);
+ cut(g,blue,0,-26,6,-14,0,1);
+ cut(g,'#6f34d2',0,-26,-6,-14,0,1);
+ cut(g,'#fffaff',0,-23,4,-13,0,-3,-3,-14);
+ cut(g,ice,0,1,5,7,0,26,-5,7);
+ cut(g,'#9c61ff',0,5,4,8,0,26);
+ cut(g,'#cda2ff',0,5,-4,8,0,21);
+ halo(g,0,-12,14+4*sin(t),'#af59ff');
+ glint(g,0,-12,4+sin(t),ice);
+ glint(g,0,12+7*sin(t),2+cos(t),ice);
  if(tier>=2)glint(g,10,8,2+2*sin(t),ice);
 }
 
 export function drawCorvusFrame(g,t,evolved=false,tier=evolved?3:0){
- g.save();g.translate(64,64+Math.round(1.5*sin(t)));
- halo(g,0,0,63,'#7531dc');
- // The crescent orbits behind the shoulders, with a gap above the crown.
- g.save();g.rotate(-.31+.11*sin(t));
- g.beginPath();g.moveTo(-42,-19);
- g.bezierCurveTo(-30,-61,17,-69,51,-23);
- g.bezierCurveTo(16,-53,-20,-43,-42,-19);
- g.fillStyle=mist;g.fill();
- cut(g,ink,-39,-23,-25,-43,-6,-51,11,-50,30,-42,44,-30,20,-42,0,-43,-25,-34);
- cut(g,violet,-36,-26,-18,-43,1,-48,24,-44,-1,-45,-21,-38);
- cut(g,lilac,-29,-35,-33,-31,16,42,15,54,23,49,19,42);
- cut(g,ink,-30,-34,-31,-31,18,44,17,51,21,48);
- glint(g,-27,-37,3+cos(t),ice);g.restore();
+ const lift=sin(t);
+ g.save();g.translate(64,64-1.5*lift);
+ halo(g,0,0,63,'#7137df');
+ // Thin bifurcated lunar diadem with a suspended star in its opening.
  for(const side of [-1,1]){
   g.save();g.scale(side,1);
-  if(tier>=2)feather(g,6,12,22+tier*3,44,7,-7,true);
+  const y=-53+1.6*lift;
+  g.beginPath();g.moveTo(3,y);
+  g.quadraticCurveTo(32,y-1,43,-21);
+  g.quadraticCurveTo(26,y+5,3,y+3);
+  g.fillStyle=mist;g.fill();
+  cut(g,'#9b74ff',2,y+7,17,y+9,27,y+15,13,y+11);
+  cut(g,lilac,2,31,17,14,13,32,5,45);
+  cut(g,plum,6,31,15,20,10,32,6,41);
+  if(tier>=3)feather(g,13,-17,27+lift*2,-51-3*lift,6,4,true);
+  if(tier>=4)feather(g,3,-9,15,-57-2*lift,7,3,true);
   mantle(g,tier,t);
-  if(tier>=3)feather(g,13,-17,27+sin(t)*2,-52,6,4,true);
-  if(tier>=4)feather(g,3,-9,14,-60+sin(t),8,3,true);
-  cut(g,lilac,3,29,18,15,11,32,4,39);
-  cut(g,plum,6,31,15,20,10,32,6,36);
   g.restore();
  }
- halo(g,0,1,34,'#a349ff');
+ halo(g,0,1,32,'#a349ff');
  heart(g,tier,t);
- const y=-34-3*tier+2*sin(t);
- cut(g,lilac,0,y-11,-6,y,0,y+11,6,y);
- cut(g,plum,0,y-8,-4,y,0,y+7,4,y);
- glint(g,0,y,2+sin(t),ice);
- quill(g,0,35,.04*cos(t),18+2*tier,5,true);
+ const y=-42-1.25*tier+2*lift;
+ cut(g,ice,0,y-12,-6,y,0,y+11,6,y);
+ cut(g,plum,0,y-8,-4,y,0,y+8,4,y);
+ cut(g,violet,0,y-8,4,y,0,y+5);
+ glint(g,0,y,2.4+sin(t),ice);
+ const end=55+2*cos(t-.4);
+ cut(g,'#edddff',0,34,5,42,0,end,-5,42);
+ cut(g,'#8542f3',0,37,3,42,0,end-3,-3,42);
+ cut(g,mist,0,37,0,end-4,-3,42);
+ glint(g,0,end-1,1.8-1.3*cos(t),ice);
  for(let i=0;i<tier*2;i++){
-  const a=2*PI*i/(tier*2)+t*.5;
-  glint(g,49*cos(a),46*sin(a),1.7+1.4*cos(t*2+i),i%2?lilac:ice);
+  const a=PI*i/tier+t;
+  glint(g,50*cos(a),47*sin(a),1.4+1.2*cos(t*2+i),i%2?lilac:ice);
  }
  g.restore();
 }
@@ -181,24 +193,27 @@ export function drawCorvusFrame(g,t,evolved=false,tier=evolved?3:0){
 export function drawCorvusCrest(g,tier,t){
  for(const side of [-1,1]){
   g.save();g.scale(side,1);
-  // Higher evolutions grow a pair of broken lunar crowns.
+  // Two pointed eclipses surround the outermost feather tips.
   if(tier>=2){
-   const d=48+tier*.96;
-   g.beginPath();g.moveTo(26,-43);
-   g.quadraticCurveTo(d+16,-25,d-7,28);
-   g.quadraticCurveTo(d+7,-10,26,-43);
+   const d=48+tier,rock=1.2*sin(t*4.71);
+   g.beginPath();g.moveTo(31,-42);
+   g.bezierCurveTo(d+4,-24,d+5,8,36,34);
+   g.bezierCurveTo(d-1,10,d+1,-20,31,-42);
    g.fillStyle=lilac;g.fill();
-   cut(g,ice,d-4,-13,d,0,d-6,10,d-8,0);
+   cut(g,ice,d-2,-12+rock,d+1,rock,d-3,12+rock,d-5,rock);
+   cut(g,violet,d-2,-7+rock,d,rock,d-3,9+rock);
   }
-  if(tier>=3)feather(g,9,27,41,42,4,10,true);
+  if(tier>=3)feather(g,9,26,38,41,4,10,true);
   if(tier===4){
    feather(g,23,25,49,27,5,10,true);
-   cut(g,ice,32,-34,45,-48,42,-35,32,-23);
-   cut(g,violet,34,-33,43,-44,39,-32);
+   cut(g,ice,31,-34,43,-48,41,-35,32,-23);
+   cut(g,violet,33,-33,41,-44,39,-32);
   }
   for(let i=0;i<tier;i++){
-   const a=.42+.24*i+.045*sin(t*2+i);
-   quill(g,46*cos(a),46*sin(a),a-1,7+tier,2,i%2===0);
+   const a=.47+.24*i+.045*sin(t*4.71+i);
+   const x=48*cos(a),y=48*sin(a);
+   cut(g,i%2?lilac:ice,x-2,y,x,y-4,x+2,y,x,y+4);
+   cut(g,plum,x-1,y,x,y-2,x,y+3);
   }
   g.restore();
  }
@@ -334,20 +349,54 @@ export function drawCorvusImpact(g,u){
  g.restore();
 }
 
-// Paint behind the filtered body so the wings never hide the gemstone.
+// Local +X is the pilot's heading. Lay the vanes down from the shoulder
+// to the tip, then let the two loose primaries drift apart as speed fades.
+export function drawCorvusDash(g,length,fade,t){
+ const spread=1-fade,beat=sin(t*13);
+ const l=length*.91;
+ for(const side of [-1,1]){
+  g.save();g.scale(1,side);
+  const lift=15+spread*13+beat*3;
+  for(let i=0;i<3;i++){
+   const x=-l*(1-i*.13),y=lift*(.34+.62*i);
+   g.beginPath();g.moveTo(2,2);
+   g.bezierCurveTo(-l*.32,4,-l*.46,y+18,x,y);
+   g.quadraticCurveTo(x*.59,y*.77,2,2);
+   g.fillStyle=i===2?'#9765f896':'#7234eea8';g.fill();
+   feather(g,-3,3+i*2,x,y,5-i,5+i*2,i===1);
+   g.beginPath();g.moveTo(-9,5+i*2);
+   g.quadraticCurveTo(-l*.48,5+y+5*i,x,y);
+   g.strokeStyle=i===1?ice:'#b89bff';g.lineWidth=i===1?2.3:1.4;g.stroke();
+  }
+  const x=-l*(.6+.18*spread),y=lift*1.46;
+  quill(g,x,y,1.21-spread*.57,21-6*spread,4,true);
+  cut(g,ice,x+27,y-5,x+31,y-3,x+27,y-1,x+19,y-2);
+  cut(g,lilac,x-18,y-9,x-12,y-8,x-18,y-6,x-26,y-7);
+  g.restore();
+ }
+ cut(g,plum,0,-6,-l*.35,-4,-l*1.12,0,-l*.35,4,0,6);
+ cut(g,mist,0,-3,-l*.34,-2,-l*1.12,0,-l*.34,2,0,3);
+}
+
+// The dash starts with a downstroke and folds into a narrow glide. The
+// silhouette stays behind the pilot so the bright eye remains visible.
 export function drawCorvusPose(g,p,tier,r,time,dash,heading){
  const matriarch=p.path==='Raven Matriarch';
- const open=p.counterFlash>0?1:p.wingTime>0?sin(p.wingTime/.38*PI):0;
+ const beat=p.wingTime>0?sin(p.wingTime/.38*PI):0;
+ const open=p.counterFlash>0?1:beat;
+ if(!(dash>0||open||matriarch))return;
+ const glide=dash>0?Math.min(1,dash/.17):0;
+ const flare=sin(PI*glide);
+ const span=dash>0?1.02+.44*glide+.7*flare:1+.88*open+(matriarch?.42:.04*tier);
+ const tilt=dash>0?1.12-.42*flare:(matriarch?.36:.63)-.69*open;
  g.save();g.scale(r/64,r/64);
- if(dash>0||open||matriarch){
-  if(dash>0)g.rotate(heading+PI/2);
-  const span=1+.6*open+(matriarch?.4:.04*tier);
-  for(const s of [-1,1]){
-   g.save();g.scale(s*span,1.55);
-   g.rotate(dash>0?1.12:matriarch?.33-.36*open:.51-.52*open);
-   flightWing(g,dash>0?-.5:open+.15*cos(time*4),true);
-   g.restore();
-  }
+ if(dash>0)g.rotate(heading+PI/2);
+ if(!matriarch)g.globalAlpha*=Math.min(1,4*(glide||open));
+ for(const s of [-1,1]){
+  g.save();g.scale(s*span,1.42+.24*open);
+  g.rotate(tilt);
+  flightWing(g,dash>0?glide*2-1:open+.15*cos(time*4),true);
+  g.restore();
  }
  g.restore();
 }

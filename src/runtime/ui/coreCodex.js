@@ -12,8 +12,9 @@ function highlightEffectNumbers(value){
 
 function codexDemoUrl(file,extension){
   const url='assets/codex/'+file+'.'+extension;
-  if(file==='blood-dividend'||file==='corvus-forms')return url+'?v=2';
-  if(file==='funeral-eclipse'||file.startsWith('corvus-'))return url+'?v=7';
+  if(file==='corvus-forms')return url+'?v=3';
+  if(file==='blood-dividend')return url+'?v=2';
+  if(file==='funeral-eclipse'||file.startsWith('corvus-'))return url+'?v=8';
   return url;
 }
 
@@ -163,7 +164,7 @@ function guideStage(id,tier=0,forms=false){
       <div class="guide-sphere" aria-hidden="true">
         <div class="guide-dial"><i></i><i></i></div>
         <div class="guide-orbit"></div>
-        <div id="guidePortrait" class="guide-art" data-tier="${tier}" style="background-image:url('${codexDemoUrl(id+'-forms','webp')}');background-position:${tier*25}% center"></div>
+        <div id="guidePortrait" class="guide-art" data-tier="${tier}" data-core="${id}" style="background-image:url('${codexDemoUrl(id+'-forms','webp')}');background-position:${tier*25}% center"></div>
       </div>
       <div class="guide-floor" aria-hidden="true"></div>
       <button type="button" data-step="-1" aria-label="Previous core">${guideSymbol('next')}</button>
@@ -283,7 +284,7 @@ function showCoreCodex(){
     tier=Number(button.dataset.form);
     const art=body.querySelector('.guide-art');
     art.dataset.tier=String(tier);
-    portraitFrame=-1;
+    refreshGuidePortrait();
     art.style.backgroundPosition=tier*25+'% center';
     body.querySelector('.guide-forms b').textContent=button.dataset.formName;
     for(const b of body.querySelectorAll('[data-form]'))b.setAttribute('aria-pressed',b===button);
@@ -304,7 +305,6 @@ function showCoreCodex(){
     else if(page==='Upgrades')body.innerHTML=codexUpgrades(id);
     else body.innerHTML=guideOverview(c);
     syncScreenGraphics();
-    if(guidePortrait)mountCorePortrait(guidePortrait,c);
     body.scrollTop=0;
   }
   function select(next){

@@ -129,7 +129,9 @@ function drawPilot(){
       ctx.arc(0,0,player.r+4+pulse*2,0,Math.PI*2);
       ctx.stroke();
     }
-    ctx.globalAlpha=!portals.length&&player.inv>0&&Math.floor(performance.now()/75)%2===0?.4:1;
+    // The folded dash wings signal Corvus's brief invulnerability.
+    const inFlight=core?.id==='corvus'&&dash>0;
+    ctx.globalAlpha=!inFlight&&!portals.length&&player.inv>0&&Math.floor(performance.now()/75)%2===0?.4:1;
     if(!playerSprite&&core?.id==='frost'){
       ctx.strokeStyle='#8cecff';
       ctx.globalAlpha=.8;

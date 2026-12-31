@@ -1,8 +1,8 @@
 import {facet} from './gemArt.js';
 import {iceDrop} from './frostArt.js?v=2';
 import {clamp,ease,stamp} from '../effects/castPrimitives.js';
-import {drawIceField,frostRadius} from '../effects/castArts.js?v=8';
-import {crystal,filament,shine} from '../effects/elementFx.js?v=2';
+import {drawIceField,frostRadius} from '../effects/castArts.js?v=9';
+import {crystal,filament,shine} from '../effects/elementFx.js?v=3';
 
 const {cos,sin,PI}=Math;
 const turn=2*PI,ice='#b4f5ff',iris='#b4adff',snow='#f8fcff';

@@ -7,14 +7,51 @@ const portraitObserver=typeof IntersectionObserver==='function'?new Intersection
   for(const entry of entries){
     if(entry.target!==guidePortrait)continue;
     guidePortrait.offscreen=!entry.isIntersecting;
-    if(entry.isIntersecting)portraitFrame=-1;
+    refreshGuidePortrait();
   }
 }):null;
+// Keep the static form visible until the selected loop has decoded. There
+// is no live sprite atlas or full-frame canvas repaint on these pages.
+let guideJob=null;
+function refreshGuidePortrait(){
+  const host=guidePortrait,id=host?.dataset?.core;
+  const url=id&&!host.offscreen&&!document.hidden&&!reducedMotion.matches
+    ?'assets/codex/portraits/'+id+'-'+host.dataset.tier+'.webp':null;
+  if(guideJob){
+    if(guideJob.host===host&&guideJob.url===url)return;
+    const {timer,image}=guideJob;
+    guideJob=null;
+    clearTimeout(timer);
+    if(image){
+      image.onload=image.onerror=null;
+      image.remove();
+      image.removeAttribute('src');
+    }
+  }
+  if(!url)return;
+  // Skip forms crossed while paging with the keyboard or scrolling.
+  const job=guideJob={host,url};
+  job.timer=setTimeout(()=>{
+    if(guideJob!==job||!host.isConnected)return;
+    const image=job.image=new Image();
+    image.alt='';
+    image.decoding='async';
+    image.onload=async()=>{
+      try{await image.decode?.();}catch{return;}
+      if(job===guideJob&&host.isConnected&&image.naturalWidth===128&&image.naturalHeight===128){
+        host.replaceChildren(image);
+      }
+    };
+    image.src=url;
+  },100);
+}
+
 let fleetArt,abilitySprites,crystalSprites,companionSprites,natureSummonSprites;
 let combatPixels,drawRend,drawDamageLabels,cancelFleetWork;
 
 function currentGraphicsScreen(){
-  if(isCodexState(state)||menuScreens.has(state))return state;
+  if(isCodexState(state))return 'codex';
+  if(menuScreens.has(state))return state;
   if(state==='settings'&&settingsReturn==='start')return 'settings';
   if(state==='cutscene'&&graphicsScreen!=='flight'&&graphicsScreen!=='worldloading')return 'story';
   return 'flight';
@@ -22,11 +59,22 @@ function currentGraphicsScreen(){
 
 function syncScreenGraphics(){
   const host=state==='codex'||state==='training-menu'?$('guidePortrait'):null;
-  const next=host?'portrait':currentGraphicsScreen();
+  const next=currentGraphicsScreen();
   if(host!==guidePortrait){
     portraitObserver?.disconnect();
+    if(host&&!guidePortrait){
+      document.addEventListener('visibilitychange',refreshGuidePortrait);
+      reducedMotion.addEventListener?.('change',refreshGuidePortrait);
+    }else if(!host){
+      document.removeEventListener('visibilitychange',refreshGuidePortrait);
+      reducedMotion.removeEventListener?.('change',refreshGuidePortrait);
+    }
     guidePortrait=host;
-    if(host)portraitObserver?.observe(host);
+    if(host&&portraitObserver){
+      host.offscreen=true;
+      portraitObserver.observe(host);
+    }
+    refreshGuidePortrait();
   }
   if(next===graphicsScreen)return;
   const previous=graphicsScreen;

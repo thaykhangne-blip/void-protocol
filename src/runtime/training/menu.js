@@ -88,7 +88,6 @@ function showTrainingMenu(initialId,back){
     if(basic)for(const arrow of body.querySelectorAll('[data-step]'))arrow.remove();
     body.scrollTop=0;
     syncScreenGraphics();
-    if(guidePortrait)mountCorePortrait(guidePortrait,c);
   }
   for(const tab of tabs)tab.onclick=()=>select(index,tab.dataset.training==='basic');
   roster.forEach((button,i)=>{
