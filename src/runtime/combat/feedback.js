@@ -87,7 +87,7 @@ function rainbowCoreColor(offset=0){
 }
 
 function coreTrail(){
-  if(!player||!core)return;
+  if(!player||!core||(core.id==='corvus'&&dash>0))return;
   if(core.id==='corvus'&&state==='playing'&&!combatVisuals.reduced&&combatVisuals.speed>.08&&Math.random()<.22){
     corvusField('corvusTrail',player,.47,28,{angle:rand(-1,1),ascended:false});
   }

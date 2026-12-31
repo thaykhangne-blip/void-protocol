@@ -527,6 +527,13 @@ for(const id of Object.keys(dashForms))test(id+' dash has a distinct effect and 
   a.build.push(...Object.keys(PERK_MAX_RANK).filter(title=>perkOwner(title)===id).slice(0,count));
   a.performDash();
   const fx=a.skillFx.filter(f=>f.type==='dashEffect');
+  if(id==='corvus'){
+   assert.equal(fx.length,0);
+   assert.equal(a.dashTrails.length,1);
+   assert.equal(a.dashTrails[0].active,false);
+   assert.equal(a.skillFx.filter(f=>f.type==='featherstep').length,count?1:0);
+   continue;
+  }
   if(!count){
    assert.equal(fx.length,0);
    assert.equal(t.hp,1000);
@@ -1240,7 +1247,7 @@ test('Corvus leaves a stationary rift on each dash with or without Featherstep',
  }
 });
 
-test('Corvus dash must cross a target, awards at most one crow and leaves damaging feathers',()=>{
+test('Corvus dash awards at most one crow and the invisible path still damages each enemy once',()=>{
  const a=corvusArena({},3);
  a.enemies=[enemy(60,128),enemy(70,130)];
  a.corvusDash(20,100);

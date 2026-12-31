@@ -88,7 +88,7 @@ function corvusDash(x,y){
   const count=equippedExclusives().size;
   if(player.afterflight&&player.sovereign>0)gainCrow();
   if(!count)return;
-  dashEffect('corvus',player,56,count>=3);
+  // The rift is the only dash visual. This field tracks path hits only.
   const f=corvusField('featherstep',{x,y},1.2,14,{tx:player.x,ty:player.y,serial:++player.corvusSerial});
   let crossed=false;
   liveTargets(player,116,t=>{

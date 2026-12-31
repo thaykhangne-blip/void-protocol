@@ -1392,8 +1392,17 @@ test('Reaping Crescent sweeps an open slash in either direction, with a still re
  }
 });
 
+test('Featherstep keeps its collision path out of the dash artwork',()=>{
+ for(const reduced of [true,false]){
+  const {g,ops}=combatFixture(reduced);
+  const path={type:'featherstep',x:125,y:290,tx:211,ty:290,max:1.2,radius:14};
+  for(const life of [1.2,.8,.4,.01])drawCorvusEffect(g,{...path,life},reduced);
+  assert.deepEqual(ops,[]);
+ }
+});
+
 test('Corvus fields preserve their draw state and render finite geometry in both motion settings',()=>{
- const cases=['counterCut','crowDive','retribution','shadowField','ravenRise','greatScythe','hunterCut','featherstep','shadowCrescent','corvusTrail'];
+ const cases=['counterCut','crowDive','retribution','shadowField','ravenRise','greatScythe','hunterCut','shadowCrescent','corvusTrail'];
  for(const type of cases)for(const reduced of [false,true]){
   const f={type,x:160,y:210,tx:241,ty:210,radius:110,max:1,side:-1,angle:.27,target:{x:320,y:150}};
   const {g,ops}=combatFixture();

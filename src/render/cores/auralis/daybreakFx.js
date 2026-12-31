@@ -1,6 +1,6 @@
-import {pink,gold,pearl,amber,star,hourglass} from './auralisLight.js?v=6';
-import {pinion} from './auralisCore.js?v=8';
-import {filament,shine} from '../../effects/elementFx.js?v=5';
+import {pink,gold,pearl,amber,star,hourglass} from './auralisLight.js?v=7';
+import {pinion} from './auralisCore.js?v=9';
+import {filament,shine} from '../../effects/elementFx.js?v=6';
 
 const {cos,sin,PI}=Math;
 const turn=2*PI;

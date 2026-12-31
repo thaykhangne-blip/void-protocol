@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.28 — 2027-01-01 — Rift dash
+
+- Corvus now leaves only the violet rift when dashing. Removed the feather trail, landing burst and extra dash wings from combat and the Codex demo.
+- For 1.2s, Featherstep still deals 65% ATK once to each enemy that crosses your dash path. The crow bonus and scythe slash are unchanged.
+
 ## v0.8.27 — 2027-01-01 — Wings of the rift
 
 - All five Corvus forms have arched black wings, silver crests and violet flames that move with the wingbeat. Reaping Crescent keeps its sweeping scythe slash.

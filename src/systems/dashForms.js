@@ -2,7 +2,7 @@
 // words on offers, in the Codex and in Orbital Build.
 export const dashForms={
  corvus:{name:'Featherstep',color:'#c794ff',radius:86,
-  base:'Leave a feather trail for 1.2s. Each enemy crossing it takes 65% ATK once.',boost:'Murder in Flight grants 1 crow when you dash through an enemy, once per dash.'},
+  base:'For 1.2s, each enemy crossing your dash path takes 65% ATK once.',boost:'Murder in Flight grants 1 crow when you dash through an enemy, once per dash.'},
  ember:{name:'Firebrand',color:'#ff9454',radius:140,
   base:'Burn up to 3 enemies for 8 DMG (≈59.3% of base ATK) per second for 3s.',boost:'Burning targets erupt for 55% ATK in 60 px.'},
  frost:{name:'Icebound',color:'#8cebff',radius:112,
