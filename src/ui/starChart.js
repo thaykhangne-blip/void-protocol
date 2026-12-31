@@ -1,4 +1,4 @@
-import {drawHollowSun} from '../render/world/hollowSunArt.js?v=2';
+import {drawHollowSun} from '../render/world/hollowSunArt.js?v=3';
 import {drawGlobe,drawPlanetWeather} from '../render/world/sectorArt.js?v=5';
 
 const tau=Math.PI*2;

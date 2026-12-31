@@ -20,7 +20,8 @@ function getRenderSprite(key, width, height, drawSprite) {
 let hostileRim;
 const wellSprites=new Map();
 function prewarmRenderAssets(){
-  for(const w of [tutorialWorld,...worlds])wellSprites.set(w.id,buildWell(w.accent));
+  const w=world();
+  wellSprites.set(w.id,buildWell(w.accent));
   hostileRim=getRenderSprite('hostile-round',12,12,g=>{
     // Single-pixel light and dark rings frame the underlying enemy tint.
     for(let y=0;y<12;y++)for(let x=0;x<12;x++){

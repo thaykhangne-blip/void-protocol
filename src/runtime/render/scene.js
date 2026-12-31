@@ -7,12 +7,15 @@ function drawAbilityLayer(ctx){
 }
 
 function draw(){
-  if(state!=='worldselect')paintChart=null;
   const overPortal=state==='portal'&&!!hoveredPortal;
   const cursor=state==='station'?(station.hover?'pointer':'crosshair'):arenaCursor(state,overPortal,saveData.attackMode==='lmb');
   if(c.style.cursor!==cursor)c.style.cursor=cursor;
   // A menu change must not load sector scenery or draw a previous run.
-  if(isCodexState(state)){drawMenuCinematicBackground(true);return;}
+  if(isCodexState(state)||state==='credits'||state==='voidShop'||state==='voidWeaponDelivery'||
+    state==='weapon-inventory'||state==='companion-inventory'||(state==='settings'&&settingsReturn==='start')){
+    drawMenuCinematicBackground(true);
+    return;
+  }
   if(state==='worldselect')ctx.clearRect(0,0,W,H);
   if(state==='start'||state==='patchNotes'||state==='survivalMenu'||(state==='worldselect'&&hoveredWorldPreview===null)){drawMenuCinematicBackground();return;}
   if(state==='worldloading'){
@@ -40,6 +43,7 @@ function draw(){
     paintChart(hoveredWorldPreview,sunTexture(),performance.now()*.001,reducedMotion.matches,uiScale);
     return;
   }
+  if(graphicsScreen==='flight')prepareFlightGraphics();
   if(station&&(state==='station'||portalTransition?.route?.exit||state==='paused'&&pausedFrom==='station')){
     renderStation();
     return;
@@ -61,7 +65,7 @@ function draw(){
   drawCinematicWorldBackdrop(wc);
   ctx.restore();
   // A transmission shows only its world backdrop, including replays outside a run.
-  if(state==='cutscene')return;
+  if(state==='cutscene'||state==='coreselect')return;
   // Keep the cast behind enemies, projectiles and the player's hitbox.
   if(player&&core&&(state==='playing'||state==='collapse')){
     if(drill)drawTraining();

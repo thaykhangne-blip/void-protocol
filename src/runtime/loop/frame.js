@@ -15,6 +15,7 @@ function frame(t){
     if(survival&&state==='playing'&&roomTime>=saveAt)saveSurvival();
     if(drill)tickTraining(dt);
   }
+  syncScreenGraphics();
   if(state==='weapon-inventory'||state==='companion-inventory'){
     const tick=reducedMotion.matches?0:Math.floor(t*.03);
     if(portraitFrame!==tick&&!$('modal').classList.contains('browsing')){
@@ -29,7 +30,7 @@ function frame(t){
       }else{
         const choosing=state==='coreselect';
         const id=choosing?cores[$('modal').dataset.selectedCore]?.id:core?.id;
-        const canvas=choosing?coreMedia.art.get(id)?.portrait:$('evolutionPreview');
+        const canvas=choosing?$('coreHoloGlyph')?.querySelector('canvas'):$('evolutionPreview');
         if(canvas?.isConnected){
           paintEvolution(canvas,coreMedia,id,choosing?portraitTier:Number(canvas.dataset.tier),t*.001,reducedMotion.matches);
           if(choosing&&saveData.showSignatureOrbit===true)signatures.portrait(canvas,id,saveData.equippedVoidWeapons?.[id],drawIcon,t*.001,reducedMotion.matches);

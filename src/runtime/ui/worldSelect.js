@@ -3,38 +3,50 @@ function beginSelectedWorld(idx){
   saveData.lastWorld=idx;
   persist();
   hoveredWorldPreview=idx;
+  loadSectorGraphics(idx,world().name,()=>{run++;start();});
+}
+
+// Give a fast decode a chance to finish without flashing a loading page.
+// The backdrop has a procedural fallback, so slow or failed requests
+// cannot strand the player here. Each request owns its timers and input lock.
+function loadSectorGraphics(id,label,enter,pilotId){
+  loadingSector?.cancel();
   state='worldloading';
+  syncScreenGraphics();
   $('phase').textContent='LOADING SECTOR';
   const panel=$('modal');
   panel.inert=true;
-  const ready=scenery.preload(idx);
-  // Cached sectors can open immediately. Only show a progress panel when
-  // the download is noticeable, and let a slow connection finish in flight.
-  const showLoading=setTimeout(()=>{
-    if(state!=='worldloading'||currentWorld!==idx)return;
+  const job=loadingSector={cancel};
+  const notice=setTimeout(()=>{
+    if(loadingSector!==job||state!=='worldloading')return;
     $('overlay').classList.remove('hidden','closing');
+    panel.inert=false; // The status replaces the controls and can be announced.
     panel.className='modal';
-    panel.innerHTML=`<div class="world-loading"><div class="eyebrow">CAMPAIGN</div><h2>${world().name}</h2><p>Loading sector…</p><div class="world-loading-track"><span></span></div></div>`;
+    panel.innerHTML=`<div class="world-loading" role="status"><div class="eyebrow">VOID PROTOCOL</div><h2>${label}</h2><p>Loading sector…</p><div class="world-loading-track"><span></span></div></div>`;
   },100);
-  let entered=false;
-  function enter(){
-    if(entered)return;
-    entered=true;
-    panel.inert=false;
-    clearTimeout(showLoading);
+  const deadline=setTimeout(finish,650);
+  function cancel(){
+    if(loadingSector!==job)return;
+    clearTimeout(notice);
     clearTimeout(deadline);
-    if(state!=='worldloading'||currentWorld!==idx)return;
-    run++;
-    start();
+    loadingSector=null;
+    panel.inert=false;
   }
-  const deadline=setTimeout(enter,650);
-  ready.then(enter);
+  function finish(){
+    if(loadingSector!==job)return;
+    cancel();
+    if(state==='worldloading')enter();
+  }
+  const sky=scenery.preload(id);
+  const pilot=pilotId&&coreMedia.art?.get(pilotId)?.prepare?.();
+  (pilot?Promise.all([sky,pilot]):sky).then(finish,finish);
 }
 
 function showWorldSelect(){
   clearToast();
   hoveredWorldPreview=null;
   state='worldselect';
+  syncScreenGraphics();
   $('phase').textContent='CAMPAIGN MAP';
   $('overlay').classList.remove('hidden','closing');
   const initial=Math.max(0,Math.min(worlds.length-1,Number(saveData.lastWorld)||0));

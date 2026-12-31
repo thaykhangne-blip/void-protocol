@@ -5,6 +5,7 @@ function showCoreSelection(previewCoreId=null){
   if(!survival&&!saveData.companionSystemUnlocked&&campaignAlreadyPassedUnlock){saveData=normalizeCompanionSave(saveData);saveData.companionSystemUnlocked=true;persist();}
   clearToast();
   state='coreselect';
+  syncScreenGraphics();
   const modal=$('modal');
   let selected=Math.max(0,cores.findIndex(c=>c.id===(previewCoreId||player.coreId)));
   modal.className='modal core-gallery';
@@ -38,14 +39,9 @@ function showCoreSelection(previewCoreId=null){
    </div>
   </div>
   ${galleryRoster('coreHolo','Choose core','core',cores.map((c,i)=>`<button type="button" class="gallery-tile" data-holo-core="${i}" style="--tint:${c.color}" aria-label="${c.name}${isCoreUnlocked(c.id)?'':', locked'}">
-    <span>${c.glyph}</span><b>${c.name.replace(/\s+CORE$/i,'')}</b>${isCoreUnlocked(c.id)?'':icon('lock','⌁')}
+    <span class="roster-still" aria-hidden="true" style="background-image:url('assets/codex/${c.id}-forms.webp')"></span><b>${c.name.replace(/\s+CORE$/i,'')}</b>${isCoreUnlocked(c.id)?'':icon('lock','⌁')}
    </button>`).join(''))}
  </div>`;
-  // Reattach cached canvases when returning from inventory or a run.
-  modal.querySelectorAll('[data-holo-core]').forEach((button,i)=>{
-    const sprite=coreMedia.art?.get(cores[i].id)?.sprite;
-    if(sprite)button.querySelector('span').replaceChildren(sprite);
-  });
   const desc=$('coreHoloDescription');
   const statsFor=c=>{
     const id=c.id,map={
@@ -69,9 +65,20 @@ function showCoreSelection(previewCoreId=null){
     modal.style.setProperty('--core-accent',c.color);
     modal.dataset.selectedCore=String(selected);
     modal.classList.toggle('aether-gallery',c.id==='nova');
-    const portrait=coreMedia.art?.get(c.id)?.portrait;
+    const art=coreMedia.art?.get(c.id);
     const glyph=$('coreHoloGlyph');
-    glyph.replaceChildren(portrait||c.glyph);
+    const mount=()=>{
+      if(state!=='coreselect'||!glyph.isConnected||cores[selected]!==c)return;
+      glyph.removeAttribute('aria-busy');
+      glyph.replaceChildren(art?.portrait||c.glyph);
+      portraitFrame=-1;
+    };
+    const ready=art?.prepare?.();
+    if(ready){
+      glyph.setAttribute('aria-busy','true');
+      glyph.innerHTML='<span class="roster-still" style="background-image:url(assets/codex/'+c.id+'-forms.webp)"></span>';
+      ready.then(mount);
+    }else mount();
     if(animate&&!reducedMotion.matches)glyph.animate?.([
       {opacity:.4,transform:'translateY(8px) scale(.93)'},
       {opacity:1,transform:'none'}
@@ -135,7 +142,10 @@ function showCoreSelection(previewCoreId=null){
     notify(c.name+' DEPLOYED');
     const enterRun=()=>{hideModal();state='playing';last=performance.now();updateUI()};
     const intro=!survival&&currentWorld>=0?worldIntroScenes[currentWorld]:null;
-    if(intro)narrative.play(intro,{force:true,markSeen:true,onComplete:enterRun});else enterRun();
+    loadSectorGraphics(survival?'survival':currentWorld,survival?'Survival':world().name,()=>{
+      if(intro)narrative.play(intro,{force:true,markSeen:true,onComplete:enterRun});
+      else enterRun();
+    },c.id);
   }
   modal.querySelectorAll('[data-holo-core]').forEach((b,i)=>b.addEventListener('click',()=>selectCore(i)));
   $('coreHoloPrev').onclick=()=>selectCore(Math.max(0,selected-1));

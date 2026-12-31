@@ -54,11 +54,9 @@ function resumeCampaign(){
   const checkpoint=saveData.campaignCheckpoint;
   if(!checkpoint)return showWorldSelect();
   currentWorld=Math.max(0,Math.min(worlds.length-1,Number(checkpoint.world)||0));
-  scenery.preload(currentWorld);
   saveData.lastWorld=currentWorld;
   persist();
-  run++;
-  start(true);
+  loadSectorGraphics(currentWorld,world().name,()=>{run++;start(true);},checkpoint.runState?.coreId);
 }
 
 function latestPatchId(){
@@ -70,10 +68,15 @@ function showMainMenu(){
   clearToast();
   hoveredWorldPreview=null;
   state='start';
+  syncScreenGraphics();
   $('phase').textContent='CAMPAIGN MENU';
   $('overlay').classList.remove('hidden','closing');
   const modal=$('modal'), checkpoint=saveData.campaignCheckpoint;
   const unread=saveData.lastPatchRead!==latestPatchId();
+  const savedId=checkpoint?.runState?.coreId;
+  const resumeIcon=coreMedia.art?.has(savedId)
+    ?`<i aria-hidden="true" class="roster-still" style="background-image:url('assets/codex/${savedId}-forms.webp')"></i>`
+    :menuIcon('play');
   modal.className='modal main-menu-modal';
   modal.innerHTML=`
   <div class="launch-menu">
@@ -85,7 +88,7 @@ function showMainMenu(){
     <span><b>${saveData.totalRuns}</b> ${saveData.totalRuns===1?'RUN':'RUNS'}</span>
    </div>
    <nav class="launch-actions" aria-label="Main menu">
-    ${checkpoint?`<button class="launch-primary" id="resumeCampaign">${menuIcon('play')}<span>RESUME RUN<small>SECTOR ${Number(checkpoint.world)+1} · ROOM ${Number(checkpoint.room)}</small></span>${menuIcon('arrow')}</button>`:''}
+    ${checkpoint?`<button class="launch-primary" id="resumeCampaign">${resumeIcon}<span>RESUME RUN<small>SECTOR ${Number(checkpoint.world)+1} · ROOM ${Number(checkpoint.room)}</small></span>${menuIcon('arrow')}</button>`:''}
     <button class="${checkpoint?'launch-new':'launch-primary'}" id="startCampaign">${menuIcon('play')}${checkpoint?'CAMPAIGN MAP':'START CAMPAIGN'}${menuIcon('arrow')}</button>
     <button id="startSurvival" class="launch-endless">${icon('skull','☠')}<span>SURVIVAL</span><small>${survivalData.checkpoint?'RESUME · '+clockText(survivalData.checkpoint.time):'ENDLESS'}</small>${menuIcon('arrow')}</button>
     <button id="startTraining" title="${saveData.trainingComplete?'Replay training':'Practice with Ember'}">${icon("target","⌖")}TRAINING</button>
@@ -101,12 +104,9 @@ function showMainMenu(){
   $('startCampaign').onclick=showWorldSelect;
   $('startSurvival').onclick=()=>showSurvivalMenu();
   $('startTraining').onclick=startTraining;
-  const savedCore=coreMedia.art?.get(checkpoint?.runState?.coreId);
-  if(savedCore)$('resumeCampaign').firstElementChild.replaceWith(savedCore.sprite);
   if(checkpoint)$('resumeCampaign').onclick=resumeCampaign;
   $('openCoreUpgrade').onclick=()=>showCoreUpgradeSystem(showMainMenu);
   const codex=$('openUnifiedCodex');
-  codex.onpointerenter=codex.onfocus=()=>schedulePerkCodex();
   codex.onclick=()=>showUnifiedCodex('perks');
   $('openPatchNotes').onclick=showPatchNotes;
   $('openCredits').onclick=showCredits;

@@ -83,7 +83,9 @@ test('each world enemy has its own animated strip and repeated hull flashes reus
  globalThis.document={createElement:()=>{allocations++;return latest={getContext:()=>g};}};
  const pending=[];
  const fleet=buildFleetArt(worlds,work=>pending.push(work));
- const large=titans.filter(type=>type.span);
+ // Loading a sector alone does not start any large boss animation.
+ assert.equal(pending.length,0);
+ const large=titans;
  for(const type of large)assert.equal(fleet[type.pattern].width,fleet[type.pattern].height);
  while(pending.length){
   assert.equal(pending.length,1);

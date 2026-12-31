@@ -163,6 +163,7 @@ function images(t){
  globalThis.Image=class{
   naturalWidth=atlas.width;
   naturalHeight=atlas.height;
+  removeAttribute(name){if(name==='src')this.src='';}
   decode(){
    requests.push(this);
    return new Promise((res,rej)=>{this.finish=res;this.fail=rej;});
@@ -276,6 +277,23 @@ test('replay, resize and late or failed scenery downloads cannot swap sectors or
  assert.equal(paint(3)[0].image,requests[4]);
 });
 
+test('returning to a sector starts a new decode and ignores the previous visit',async t=>{
+ const requests=images(t);
+ let paints=0;
+ const sky=createOrbitalScenery(()=>paints++);
+ const first=sky.preload(4);
+ sky.release();
+ assert.equal(requests[0].src,'');
+ const second=sky.preload(4);
+ assert.notEqual(first,second);
+ requests[1].finish();await second;
+ requests[0].finish();await first;
+ assert.equal(paints,1);
+ assert.equal(traceScenery(sky,4,960,540).layers[0].image,requests[1]);
+ sky.release();
+ assert.equal(requests[1].src,'');
+});
+
 test('deployment starts once on decode or timeout and ignores abandoned loads',async()=>{
  const menus=runtimeSource('menus');
  const source=menus.slice(menus.indexOf('function beginSelectedWorld('),menus.indexOf('function showWorldSelect('));
@@ -284,7 +302,7 @@ test('deployment starts once on decode or timeout and ignores abandoned loads',a
   const ready=new Promise(res=>{finish=res;});
   const timers=new Map(),modal={classList:{remove(){}}};
   const env={saveData:{},persist(){},performance:{now:()=>0},$:()=>modal,world:()=>({name:'TEST'}),
-   scenery:{preload:()=>ready},run:0,start(){starts++;},setTimeout(fn,ms){timers.set(ms,fn);return ms;},
+   loadingSector:null,syncScreenGraphics(){},scenery:{preload:()=>ready},run:0,start(){starts++;},setTimeout(fn,ms){timers.set(ms,fn);return ms;},
    clearTimeout(ms){timers.delete(ms);}};
   runInNewContext(source+'\nbeginSelectedWorld(1)',env);
   assert.equal(modal.inert,true);

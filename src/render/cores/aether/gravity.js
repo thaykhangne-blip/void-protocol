@@ -1,6 +1,6 @@
 import {aetherTilt,aetherRadius,aetherShadowRadius} from './aetherArt.js?v=9';
 import {drawStasisGates,drawWakeGates,fracture} from './aetherRifts.js';
-import {coreSpriteFrame} from '../../pixelSprites.js?v=36';
+import {coreSpriteFrame} from '../../pixelSprites.js?v=37';
 import {clamp,ease,goldenAngle,stamp,rim,glint,sparks} from '../../effects/castPrimitives.js';
 
 const tau=Math.PI*2;

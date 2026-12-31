@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.11 — 2026-12-31 — On-demand graphics
+
+- Menus release their previews and scenery when you leave. The Codex stops its demos and rebuilds the Perks page on each visit.
+- Enemy animations and ability effects load as needed. Leaving a run cancels unfinished drawing work. Pause and resume keep the arena ready.
+- Slow sector transitions show a loading screen. If the background takes too long, play can start with a simpler backdrop while it loads.
+
 ## v0.8.10 — 2026-12-31 — Ability and Void Weapon values
 
 - All eight cores now show damage, status effects and durations in Core Loadout and the Codex. Fixed damage includes a comparison with the core’s base ATK.

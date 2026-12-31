@@ -11,7 +11,7 @@ function survivalBoard(label,title,content,back){
 
 function showSurvivalMenu(error=''){
  state='survivalMenu';
- scenery.preload('survival');
+ syncScreenGraphics();
  $('phase').textContent='SURVIVAL';
  const {checkpoint:check,bestScore,longest,recent}=survivalData;
  const selected=cores.find(c=>c.id===check?.coreId);
@@ -34,10 +34,11 @@ function showSurvivalMenu(error=''){
   ${recent.length?`<details class="endless-history"><summary>Recent runs</summary>${recent.map(row=>
     `<div><b>${cores.find(c=>c.id===row.coreId)?.name||'CORE'}</b><span>${clockText(row.time)}${row.fragments!=null?" · "+row.fragments+" fragments":""}</span><strong>${metricFormat.format(row.score)} PTS</strong></div>`).join('')}</details>`:''}
   <div class="endless-note">${survivalSaved?'Separate save in this browser · Campaign progress stays intact':'Browser storage unavailable · Progress may not persist'}</div>`,showMainMenu);
- if(resume)$('resumeSurvival').onclick=()=>startSurvival(true);
+ const launch=resume=>loadSectorGraphics('survival','Survival',()=>startSurvival(resume),resume&&check.coreId);
+ if(resume)$('resumeSurvival').onclick=()=>launch(true);
  $('newSurvival').onclick=()=>{
-  if(!check)return startSurvival();
-  confirmInGame('NEW SURVIVAL RUN?','Deploying a core replaces your Survival checkpoint. Your Campaign run stays saved.','CHOOSE CORE',()=>startSurvival(),()=>showSurvivalMenu());
+  if(!check)return launch(false);
+  confirmInGame('NEW SURVIVAL RUN?','Deploying a core replaces your Survival checkpoint. Your Campaign run stays saved.','CHOOSE CORE',()=>launch(false),()=>showSurvivalMenu());
  };
 }
 

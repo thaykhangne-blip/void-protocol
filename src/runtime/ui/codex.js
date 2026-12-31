@@ -171,17 +171,7 @@ function showCompanionCodex(){
   render();
 }
 
-// Perks are static. Never retain the inventory, story progress or demo players.
-let perkCodexContent=null,perkWarmupPending=false;
-function schedulePerkCodex(){
-  if(perkCodexContent||perkWarmupPending||typeof requestIdleCallback!=='function')return;
-  perkWarmupPending=true;
-  requestIdleCallback(deadline=>{
-    perkWarmupPending=false;
-    if(state==='start'&&!perkCodexContent&&deadline.timeRemaining()>=8)preparePerkCodex();
-  });
-}
-
+// Build the Perks page only for the visit. The modal is its sole owner.
 function preparePerkCodex(){
   const content=document.createElement('div');
   content.className='unified-codex-content';
@@ -223,12 +213,12 @@ function preparePerkCodex(){
     const target=$('codex-section-'+btn.dataset.codexJump);
     if(target)target.scrollIntoView({behavior:'instant',block:'start'});
   });
-  perkCodexContent=content;
+  return content;
 }
 
 function showPerkCodex(){
   state='codex';
-  if(!perkCodexContent)preparePerkCodex();
+  const perkCodexContent=preparePerkCodex();
   $('overlay').classList.remove('hidden','closing');
   const modal=$('modal');
   modal.className='modal codex-modal';

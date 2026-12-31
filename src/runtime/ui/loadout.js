@@ -168,6 +168,7 @@ function showEquipmentGallery(kind,coreId){
   <b>${item?.name||'???'}</b><small></small><i aria-hidden="true">✓</i>
  </button>`).join('');
   state=kind+'-inventory';
+  syncScreenGraphics();
   dismissTooltips();
   $('overlay').classList.remove('hidden','closing');
   modal.className='modal core-gallery equipment-gallery '+kind+'-gallery';
