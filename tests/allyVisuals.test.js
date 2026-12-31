@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
+import {runtimeFile} from './runtimeSource.js';
+import {companions} from '../src/data/companions.js';
 import {buildNatureSummons,drawNatureSummons} from '../src/render/cores/natureSummons.js';
 import {drawCompanionAura,drawCompanionEffects} from '../src/render/entities/companionSprites.js';
 import {buildPrismCrystal} from '../src/render/cores/prism/prismCrystal.js';
@@ -94,6 +97,26 @@ test('Nature draws only live summons, follows role promotion and preserves state
  const still=calls.slice();
  draw(4);
  assert.deepEqual(calls,still);
+});
+
+test('companion orbits keep their artwork and effects without drawing nameplates',()=>{
+ for(const companion of companions){
+  const {g,visuals,calls}=surface();
+  const layers=[];
+  const game={
+   state:'playing',player:{x:0,y:0},saveData:{companionSystemUnlocked:true,equippedCompanionId:companion.id},
+   drill:null,getCompanion:id=>companions.find(c=>c.id===id),performance:{now:()=>500},
+   reducedMotion:{matches:false},combatVisuals:visuals,coreMedia:{equipment:true},
+   companionCombatState:{},companionSprites:{},skillFx:[],enemies:[],blackHole:null,
+   drawCompanionAura:()=>layers.push('aura'),drawIcon:(_,id)=>layers.push(id),
+   drawCompanionEffects:()=>layers.push('effects')
+  };
+  runInNewContext(runtimeFile('combat/companions'),game);
+  game.drawCompanionCombat(g);
+  assert.deepEqual(layers,['aura',companion.id,'effects']);
+  assert.ok(!calls.some(([op])=>op==='fillText'||op==='strokeText'));
+  assert.equal(calls.filter(c=>c[0]==='save').length,calls.filter(c=>c[0]==='restore').length);
+ }
 });
 
 test('each companion uses its own cached halo, reacts to live casts and respects reduced motion',()=>{

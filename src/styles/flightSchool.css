@@ -55,3 +55,37 @@
  #modal.training-menu .guide-reading{padding:10px 2px 24px;gap:8px}
  #overlay #modal.training-menu .core-guide .lesson-button{padding-inline:8px}
 }
+
+/* Basic Training has its own chapter list, independent of the pilot roster. */
+#modal.training-menu .core-guide[data-training="basic"]{grid-template-rows:minmax(0,1fr)}
+#modal.training-menu [data-training="basic"] .guide-roster{display:none}
+#overlay #modal.training-menu .unified-codex-tabs [data-training]{
+ text-transform:uppercase;font-size:clamp(14px,1.25cqw,20px)!important;
+}
+#overlay #modal.training-menu .unified-codex-tabs [data-training][aria-current]{color:var(--gold)!important}
+#modal.training-menu .lesson-number{
+ display:grid;place-items:center;height:100%;padding-right:10px;min-height:32px;
+}
+#modal.training-menu .lesson-number svg{color:var(--shine);width:22px;height:22px}
+#modal.training-menu .lesson-number .pixel-icon{--icon-size:28px}
+#modal.training-menu .lesson-button strong em{
+ display:inline-block;color:var(--shine);font:clamp(12px,1cqw,16px) var(--display);
+ padding-right:.7em;margin-right:.7em;border-right:1px solid var(--line);
+}
+#modal.training-menu [data-training="cores"] .lesson-button strong em{
+ display:block;text-transform:uppercase;padding:0;border:none;margin:0 0 3px;letter-spacing:.06em;
+}
+@container arena (min-width:621px){
+ #modal.training-menu [data-training="basic"] .guide-body{padding-top:3cqh}
+ #modal.training-menu [data-training="basic"] .guide-sphere{width:min(68cqw,78cqh);bottom:auto}
+}
+@container arena (max-width:620px){
+ #overlay #modal.training-menu .unified-codex-tabs{
+  padding-inline:52px 6px!important;justify-content:space-evenly;gap:2px;min-height:48px;
+ }
+ #overlay #modal.training-menu .unified-codex-tabs button[data-training]{
+  font-size:clamp(11px,3.25cqw,15px)!important;letter-spacing:.035em;padding:0 2px!important;
+ }
+ #overlay #modal.training-menu .unified-codex-tabs #trainingBack{left:6px!important;width:38px!important}
+ #modal.training-menu .lesson-number .pixel-icon{--icon-size:23px}
+}

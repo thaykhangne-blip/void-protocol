@@ -26,7 +26,7 @@ function companionDamageTakenMultiplier(){
     burst(player.x,player.y,c.color,18);
     skillFx.push({type:'companionSanctuary',x:player.x,y:player.y,life:c.signature.duration,max:c.signature.duration,radius:player.r+36,color:c.color});
     sfx('companion_sanctuary');
-    notify('SOLACE · SANCTUARY ACTIVATED');
+    notify('SANCTUARY ACTIVATED');
   }
   return 1;
 }
@@ -39,7 +39,7 @@ function beginCompanionIncomingDamage(raw){
   companionCombatState.signatureCooldown=c.signature.cooldown;
   burst(player.x,player.y,c.color,18);
   sfx('companion_bastion_barrier');
-  notify('BASTION · BULWARK BARRIER');
+  notify('BULWARK BARRIER');
 }
 function absorbCompanionShields(d){
   let left=Math.max(0,Number(d)||0);
@@ -98,7 +98,7 @@ function hitRuin(c,p,t){
       t.hp=0;
       burst(t.x,t.y,'#e0d2ff',14);
       sfx('companion_execute');
-      notify('RUIN · FINAL JUDGMENT');
+      notify('FINAL JUDGMENT');
       return;
     }
     applyDamage(t,getCompanionExecutionDamage(t),'#c2a5ff',false,'COMPANION FINAL JUDGMENT');
@@ -142,7 +142,7 @@ function triggerEchoHarmonicBurst(c){
   skillFx.push({type:'companionEchoBurst',x:origin.x,y:origin.y,life:1.05,max:1.05,radius,color:c.color});
   burst(origin.x,origin.y,'#ffffff',28);
   burst(origin.x,origin.y,c.color,22);
-  notify('ECHO · HARMONIC BURST');
+  notify('HARMONIC BURST');
 }
 
 function bastionShockwave(c){
@@ -494,18 +494,6 @@ function drawCompanionCombat(ctx){
       ctx.restore();
     }
   }
-  ctx.restore();
-  // Keep the label on the outer side of the orbit, away from the pilot.
-  ctx.save();
-  ctx.globalAlpha=.95;
-  ctx.fillStyle=c.color;
-  ctx.font='bold 9px monospace';
-  ctx.textAlign='center';
-  ctx.shadowBlur=3;
-  ctx.shadowColor='#020817';
-  const dx=x-player.x,dy=y-player.y,d=Math.hypot(dx,dy)||1;
-  ctx.textBaseline='middle';
-  ctx.fillText(c.name.toUpperCase(),x+32*dx/d,y+24*dy/d);
   ctx.restore();
   // Draw in arena coordinates after restoring the companion portrait scale.
   drawCompanionEffects(ctx,companionSprites,c.id,player,companionCombatState,skillFx,

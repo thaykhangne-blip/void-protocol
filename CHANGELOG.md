@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.18 — 2026-12-31 — Basic and Core Training
+
+- Basic Training covers movement, dash, attacks, skills, ultimates and portals once with Ember.
+- Core Training goes straight to each unlocked core’s attack, skill, ultimate and combo.
+- Previous chapter clears carry over. New progress is tracked separately for each course.
+- Companion names stay in loadout and Codex screens. In combat, the orbiting sprite and ability notices appear without a name.
+
 ## v0.8.17 — 2026-12-31 — Flight School
 
 - Train with any unlocked core. Play all six chapters or repeat one drill, with separate completion marks for each core.

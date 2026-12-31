@@ -1,5 +1,5 @@
 function makeRoomPlan(){
-  if(currentWorld===-1)return Array(drills.length+1).fill('training');
+  if(currentWorld===-1)return Array(trainingSession.total+1).fill('training');
   const plan=Array(world().rooms+1).fill(null);
   plan[1]='singularity';
   for(const n of [5,10,15])plan[n]='miniboss';

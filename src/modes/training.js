@@ -1,5 +1,3 @@
-// The six chapter IDs double as stable save keys. Shared controls lead into
-// three combat lessons with the selected core's actual abilities.
 import {coreDetails} from '../data/coreGuide.js?v=13';
 
 const courses={
@@ -37,40 +35,83 @@ const courses={
  }
 };
 
-export function trainingChapters(id){
- const course=courses[id],guide=coreDetails[id];
- if(!Object.hasOwn(courses,id)||!guide)return [];
- const {count,hp,pattern,aim}=course;
- const cast=(action,title,key,hint,delay,goal=1)=>({
-  id:action,title,key,hint,touch:'Tap '+(action==='skill'?'Skill':'Ultimate')+'. '+hint,delay,goal,pattern
- });
+// Basic Training owns the common controls. Core courses start in combat.
+export const drills=[
+ {id:'move',title:'Movement',key:'WASD',hint:'Move into the gold ring.',touch:'Use the joystick to enter the gold ring.'},
+ {id:'dash',title:'Dash',key:'SPACE',hint:'Dash in your current or last direction.',touch:'Steer and tap Dash.'},
+ {id:'attack',title:'Basic attacks',key:'AUTO',hint:'Stay near both drones to fire automatically.',touch:'Move close to both drones to fire automatically.',pattern:'pair',hp:16,goal:2},
+ {id:'skill',title:'Core skill',key:'E',hint:'Use your skill to gain the last 15 energy.',touch:'Tap Skill to gain the last 15 energy.',delay:2,pattern:'pair'},
+ {id:'ultimate',title:'Ultimate',key:'Q',hint:'Spend 100 energy to cast your ultimate.',touch:'Tap Ultimate to spend 100 energy.',delay:2,pattern:'pair'},
+ {id:'portal',title:'Room portals',key:'WASD',hint:'Fly into either portal to leave the room.',touch:'Steer or tap a portal to fly there.'}
+];
+
+// Each step advances on a successful cast, including both Nature charges.
+// The same prompts drive the lesson list, keyboard hints and touch controls.
+const combos={
+ ember:['Firestorm','Ignite the pack with your ring.','Detonate Solar Flare at close range.'],
+ frost:['Frozen volley','Freeze the group with Snowstorm.','Fire empowered arrows into the storm.'],
+ flash:['Storm circuit','Stun the cluster with Static Shock.','Chain Thunderfield through the pack.'],
+ nature:['Drone squad','Deploy the support drone.','Deploy the attack drone.','Boost both drones with Overdrive.'],
+ elemental:['Twin elements','Summon a mini-core.','Fire empowered cubes alongside it.'],
+ vengeance:['Blood pact','Trade HP for a shield.','Convert missing HP into extra shielding.'],
+ remielle:['Daybreak burst','Activate Prism Flight.','Spend your stored bursts during flight.'],
+ nova:['Gravity trap','Gather the drones in Event Horizon.','Pull the trapped drones into Black Sun.']
+};
+
+function coreCourse(id){
+ const {count,hp,pattern,aim,attack,skill,ultimate,ultTime}=courses[id];
+ const guide=coreDetails[id];
+ const cast=(action,hint,delay,goal=1)=>{
+  const isSkill=action==='skill';
+  return {id:action,title:isSkill?guide.skillName:guide.ultimateName,key:isSkill?'E':'Q',
+   hint,touch:'Tap '+(isSkill?'Skill':'Ultimate')+'. '+hint,delay,goal,pattern};
+ };
+ const [title,...prompts]=combos[id];
+ const actions=id==='nature'?['skill','skill','ultimate']:
+  id==='frost'||id==='elemental'?['ultimate','skill']:['skill','ultimate'];
+ const sequence=actions.map((action,i)=>cast(action,prompts[i]));
+ const hint=sequence.map(step=>step.title).join(' → ');
  return [
-  {id:'move',title:'Reach the beacon',key:'WASD',hint:'Move into the gold ring.',touch:'Use the joystick to enter the gold ring.'},
-  {id:'dash',title:'Dash once',key:'SPACE',hint:'Dash in your current or last direction.',touch:'Steer and tap Dash.'},
-  {id:'attack',title:course.attack,key:'WASD',hint:aim,touch:aim,pattern,hp,goal:count},
-  cast('skill',guide.skillName,'E',course.skill,id==='nova'?6.3:3.5,id==='nature'?2:1),
-  cast('ultimate',guide.ultimateName,'Q',course.ultimate,course.ultTime||4),
-  {id:'portal',title:'Enter a portal',key:'WASD',hint:'Fly into either portal.',touch:'Steer or tap a portal to fly there.'}
+  {id:'attack',title:attack,key:'AUTO',hint:aim,touch:aim,pattern,hp,goal:count},
+  cast('skill',skill,id==='nova'?6.3:3.5,id==='nature'?2:1),
+  cast('ultimate',ultimate,ultTime||4),
+  {id:'combo',title,hint,touch:hint,sequence,goal:sequence.length,pattern,delay:4}
  ];
 }
 
-export const drills=trainingChapters('ember');
+const chapters=new Map([['basic',drills],...Object.keys(courses).map(id=>[id,coreCourse(id)])]);
+
+export function trainingChapters(id){
+ return chapters.get(id)||[];
+}
 
 export function completedChapters(save,id){
- const recorded=save.trainingChapters?.[id];
- // In earlier saves only Ember had a course. A new clear with another
- // core must never retroactively grant Ember's six chapters.
- if(!save.trainingChapters&&save.trainingComplete&&id==='ember')return drills.map(t=>t.id);
- return drills.filter(t=>Array.isArray(recorded)&&recorded.includes(t.id)).map(t=>t.id);
+ const records=save.trainingChapters;
+ // Before chapter selection a full clear meant the original Ember course.
+ const legacy=!records&&save.trainingComplete&&(id==='basic'||id==='ember');
+ // In 0.8.17 each pilot had the same six controls. Count shared lessons
+ // once, then keep the three combat lessons on their original pilot.
+ const oldBasic=id==='basic'&&records&&!Object.hasOwn(records,'basic');
+ const done=oldBasic?Object.keys(courses).flatMap(key=>records[key]||[]):records?.[id];
+ return trainingChapters(id).filter(t=>legacy?t.id!=='combo':
+  Array.isArray(done)&&done.includes(t.id)).map(t=>t.id);
 }
 
 export function completeChapter(save,id,chapter){
- if(!Object.hasOwn(courses,id)||!drills.some(d=>d.id===chapter))return false;
+ if(!trainingChapters(id).some(d=>d.id===chapter))return false;
  const done=completedChapters(save,id);
  if(done.includes(chapter))return false;
- if(!save.trainingChapters)save.trainingChapters={ember:completedChapters(save,'ember')};
+ if(!save.trainingChapters?.basic){
+  // Snapshot the old controls before writing the first new course result.
+  const migrated={basic:completedChapters(save,'basic')};
+  for(const key of Object.keys(courses)){
+   const progress=completedChapters(save,key);
+   if(progress.length)migrated[key]=progress;
+  }
+  save.trainingChapters=migrated;
+ }
  save.trainingChapters[id]=[...done,chapter];
- if(done.length+1===drills.length)save.trainingComplete=true;
+ if(save.trainingChapters.basic.length===drills.length)save.trainingComplete=true;
  return true;
 }
 
@@ -88,17 +129,20 @@ export function trainingTargets(task){
  });
 }
 
-export function createDrill(index,coreId='ember'){
- const task=trainingChapters(coreId)[index];
+export function createDrill(index,courseId='basic'){
+ const course=trainingChapters(courseId);
+ const task=course[index];
  if(!task)throw new RangeError('Unknown training chapter');
  const goal=task.goal||1;
  let count=0,wait=null;
  return {
-  ...task,index,goal,coreId,
+  ...task,index,goal,courseId,total:course.length,coreId:courseId==='basic'?'ember':courseId,
+  get cue(){return task.sequence?.[Math.min(count,goal-1)]||task;},
+  get action(){return this.cue.id;},
   get count(){return count;},
   get done(){return count===goal;},
   record(action){
-   if(action!==task.id||count>=goal)return false;
+   if(action!==this.action||count>=goal)return false;
    count++;
    if(count===goal)wait=task.delay||.85;
    return true;

@@ -63,7 +63,7 @@ import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
-import {createDrill,drills,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=7';
+import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=8';
 import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=4';
 import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=12';
 import { voidWeapons } from './data/voidWeapons.js?v=7';
@@ -130,9 +130,20 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.17";
+const GAME_VERSION="0.8.18";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.18",
+    "date": "2026-12-31",
+    "title": "Basic and Core Training",
+    "changes": [
+      "Basic Training covers movement, dash, attacks, skills, ultimates and portals once with Ember.",
+      "Core Training goes straight to each unlocked core’s attack, skill, ultimate and combo.",
+      "Previous chapter clears carry over. New progress is tracked separately for each course.",
+      "Companion names stay in loadout and Codex screens. In combat, the orbiting sprite and ability notices appear without a name."
+    ]
+  },
   {
     "version": "0.8.17",
     "date": "2026-12-31",
@@ -229,17 +240,6 @@ const PATCH_NOTES = [
       "The Codex now opens over a still menu background and reuses the Perks page when you return.",
       "Choose a core to jump straight to its perks. Press Perks again to return to the top.",
       "Crimson’s ability and evolution icons now load together so the game can skip drawing them when you open the Codex."
-    ]
-  },
-  {
-    "version": "0.8.8",
-    "date": "2026-12-31",
-    "title": "Clearer controls and ability descriptions",
-    "changes": [
-      "Choose Auto or Manual under Settings → Basic Attack. In Manual, left-click or tap to aim and fire. Hold to keep shooting.",
-      "Core Loadout and the Codex now share ability descriptions. Check Current Build in the pause menu for perk ranks and Void Weapon effects.",
-      "Perk cards explain what E and Q mastery change for your core. The Perk Codex shows the current evolutions and how rewards differ at the Void Market.",
-      "Campaign objectives, unlocks and save prompts now use the same sector and room names."
     ]
   }
 ];
@@ -3414,7 +3414,7 @@ function companionDamageTakenMultiplier(){
     burst(player.x,player.y,c.color,18);
     skillFx.push({type:'companionSanctuary',x:player.x,y:player.y,life:c.signature.duration,max:c.signature.duration,radius:player.r+36,color:c.color});
     sfx('companion_sanctuary');
-    notify('SOLACE · SANCTUARY ACTIVATED');
+    notify('SANCTUARY ACTIVATED');
   }
   return 1;
 }
@@ -3427,7 +3427,7 @@ function beginCompanionIncomingDamage(raw){
   companionCombatState.signatureCooldown=c.signature.cooldown;
   burst(player.x,player.y,c.color,18);
   sfx('companion_bastion_barrier');
-  notify('BASTION · BULWARK BARRIER');
+  notify('BULWARK BARRIER');
 }
 function absorbCompanionShields(d){
   let left=Math.max(0,Number(d)||0);
@@ -3486,7 +3486,7 @@ function hitRuin(c,p,t){
       t.hp=0;
       burst(t.x,t.y,'#e0d2ff',14);
       sfx('companion_execute');
-      notify('RUIN · FINAL JUDGMENT');
+      notify('FINAL JUDGMENT');
       return;
     }
     applyDamage(t,getCompanionExecutionDamage(t),'#c2a5ff',false,'COMPANION FINAL JUDGMENT');
@@ -3530,7 +3530,7 @@ function triggerEchoHarmonicBurst(c){
   skillFx.push({type:'companionEchoBurst',x:origin.x,y:origin.y,life:1.05,max:1.05,radius,color:c.color});
   burst(origin.x,origin.y,'#ffffff',28);
   burst(origin.x,origin.y,c.color,22);
-  notify('ECHO · HARMONIC BURST');
+  notify('HARMONIC BURST');
 }
 
 function bastionShockwave(c){
@@ -3883,18 +3883,6 @@ function drawCompanionCombat(ctx){
     }
   }
   ctx.restore();
-  // Keep the label on the outer side of the orbit, away from the pilot.
-  ctx.save();
-  ctx.globalAlpha=.95;
-  ctx.fillStyle=c.color;
-  ctx.font='bold 9px monospace';
-  ctx.textAlign='center';
-  ctx.shadowBlur=3;
-  ctx.shadowColor='#020817';
-  const dx=x-player.x,dy=y-player.y,d=Math.hypot(dx,dy)||1;
-  ctx.textBaseline='middle';
-  ctx.fillText(c.name.toUpperCase(),x+32*dx/d,y+24*dy/d);
-  ctx.restore();
   // Draw in arena coordinates after restoring the companion portrait scale.
   drawCompanionEffects(ctx,companionSprites,c.id,player,companionCombatState,skillFx,
   enemies,blackHole,clock,reducedMotion.matches);
@@ -3904,56 +3892,96 @@ function drawCompanionCombat(ctx){
 let trainingSession=null;
 
 function startTraining(){
-  showTrainingMenu('ember',state==='worldselect'?showWorldSelect:showMainMenu);
+  showTrainingMenu('basic',state==='worldselect'?showWorldSelect:showMainMenu);
 }
 
 function launchTraining(id,index,full,back){
-  if(!Number.isInteger(index)||!trainingChapters(id)[index]||!isCoreUnlocked(id))return;
-  trainingSession={id,index,full,back};
+  const chapters=trainingChapters(id);
+  if(!Number.isInteger(index)||!chapters[index]||(id!=='basic'&&!isCoreUnlocked(id)))return;
+  const coreId=id==='basic'?'ember':id;
+  trainingSession={id,index,full,back,total:chapters.length};
   currentWorld=-1;
-  loadSectorGraphics(-1,'Training',()=>start(),id);
+  loadSectorGraphics(-1,id==='basic'?'Basic Training':'Core Training',()=>start(),coreId);
 }
 
-function showTrainingMenu(coreId,back){
+function chapterIcon(id,task){
+  if(task.id==='combo')return guideSymbol('Abilities');
+  if(id==='basic')return guideSymbol({move:'crit',dash:'rate',attack:'attack',skill:'speed',ultimate:'Evolutions',portal:'Overview'}[task.id]);
+  return abilityIcon(id,{attack:0,skill:2,ultimate:3}[task.id],'✦');
+}
+
+function trainingLessons(c,id){
+  const chapters=trainingChapters(id),done=completedChapters(saveData,id);
+  const basic=id==='basic',locked=!basic&&!isCoreUnlocked(id);
+  const heading=basic?`<div class="guide-heading">
+    <div class="guide-element"><i></i>Flight School</div>
+    <h2 id="menuHeading">Flight basics</h2>
+    <div class="guide-access">${guideSymbol('Overview')} Ember Core</div>
+  </div>`:guideIdentity(c);
+  const keyNames={attack:'Basic attack',skill:'Skill',ultimate:'Ultimate',combo:'Combo'};
+  const touch=touchFlight();
+  const lessons=chapters.map((task,i)=>{
+    let hint=touch?task.touch:task.hint;
+    if(basic&&task.id==='attack'&&saveData.attackMode==='lmb'){
+      hint=touch?'Hold a drone to fire at it.':'Hold the left mouse button to fire at a drone.';
+    }
+    return `<button type="button" class="lesson-button" data-course="${i}" ${locked?'disabled':''}>
+      <span class="lesson-number">${chapterIcon(id,task)}</span>
+      <span><strong><em>${basic?String(i+1).padStart(2,'0'):keyNames[task.id]}</em>${task.title}</strong><small>${hint}</small></span>
+      ${locked?guideSymbol('lock'):done.includes(task.id)?'<span class="lesson-done" aria-label="Completed">✓</span>':guideSymbol('next')}
+    </button>`;
+  }).join('');
+  return guideStage(c.id)+`<div class="guide-reading" role="region" aria-label="Training chapters">
+    ${heading}
+    <div class="course-summary"><span>Chapters</span><b>${done.length} / ${chapters.length}</b></div>
+    <button type="button" class="course-all" data-course="all" ${locked?'disabled':''}>
+      ${locked?guideSymbol('lock')+' Training locked':'Start full course '+guideSymbol('next')}
+    </button>
+    ${lessons}
+  </div>`;
+}
+
+function showTrainingMenu(initialId,back){
   state='training-menu';
   clearToast();
   const modal=$('modal');
   $('overlay').classList.remove('hidden','closing');
   modal.className='modal unified-codex-modal core-codex-modal training-menu';
-  modal.innerHTML=`<div class="unified-codex-tabs">
+  modal.innerHTML=`<nav class="unified-codex-tabs" aria-label="Training courses">
     <button type="button" id="trainingBack" class="unified-codex-back" aria-label="Back">←</button>
-    <strong>Flight School</strong>
-  </div>
+    <button type="button" data-training="basic">Basic Training</button>
+    <button type="button" data-training="cores">Core Training</button>
+  </nav>
   <div class="unified-codex-content">
     <div class="core-guide">${guideRoster()}<div class="guide-body"></div></div>
   </div>`;
   $('trainingBack').onclick=back;
+  const tabs=modal.querySelectorAll('[data-training]');
   const guide=modal.querySelector('.core-guide'),body=guide.querySelector('.guide-body');
   const roster=guide.querySelectorAll('[data-guide-core]');
-  let index;
-  function select(next){
+  let index=Math.max(0,cores.findIndex(c=>c.id===initialId));
+  let id;
+  function select(next,basic=false){
     index=(next+cores.length)%cores.length;
-    const c=cores[index],chapters=trainingChapters(c.id);
-    const done=completedChapters(saveData,c.id),locked=!isCoreUnlocked(c.id);
+    const c=basic?cores.find(item=>item.id==='ember'):cores[index];
+    id=basic?'basic':c.id;
+    guide.dataset.training=basic?'basic':'cores';
+    for(const tab of tabs){
+      if(tab.dataset.training===guide.dataset.training)tab.setAttribute('aria-current','page');
+      else tab.removeAttribute('aria-current');
+    }
     guide.style.setProperty('--tint',c.color);
-    for(const b of roster)b.setAttribute('aria-pressed',b.dataset.guideCore===c.id);
-    roster[index].scrollIntoView({block:'nearest',inline:'center'});
-    body.innerHTML=guideStage(c.id)+`<div class="guide-reading" role="region" aria-label="Training chapters">
-      ${guideIdentity(c)}
-      <div class="course-summary"><span>Chapters</span><b>${done.length} / ${chapters.length}</b></div>
-      <button type="button" class="course-all" data-course="all" ${locked?'disabled':''}>
-        ${locked?guideSymbol('lock')+' Training locked':'Start full course '+guideSymbol('next')}
-      </button>
-      ${chapters.map((task,i)=>`<button type="button" class="lesson-button" data-course="${i}" ${locked?'disabled':''}>
-        <span class="lesson-number">${String(i+1).padStart(2,'0')}</span>
-        <span><strong>${task.title}</strong><small>${touchFlight()?task.touch:task.hint}</small></span>
-        ${locked?guideSymbol('lock'):done.includes(task.id)?'<span class="lesson-done" aria-label="Completed">✓</span>':guideSymbol('next')}
-      </button>`).join('')}
-    </div>`;
+    if(!basic){
+      for(const b of roster)b.setAttribute('aria-pressed',b.dataset.guideCore===id);
+      roster[index].scrollIntoView({block:'nearest',inline:'center'});
+    }
+    body.innerHTML=trainingLessons(c,id);
+    if(basic)for(const arrow of body.querySelectorAll('[data-step]'))arrow.remove();
     body.scrollTop=0;
     syncScreenGraphics();
     if(guidePortrait)mountCorePortrait(guidePortrait,c);
   }
+  for(const tab of tabs)tab.onclick=()=>select(index,tab.dataset.training==='basic');
   roster.forEach((button,i)=>{
     button.onclick=()=>select(i);
     button.onkeydown=e=>{
@@ -3971,10 +3999,10 @@ function showTrainingMenu(coreId,back){
       body.querySelector('[data-step="'+b.dataset.step+'"]').focus({preventScroll:true});
     }else if(b.dataset.course!==undefined){
       const full=b.dataset.course==='all';
-      launchTraining(cores[index].id,full?0:Number(b.dataset.course),full,back);
+      launchTraining(id,full?0:Number(b.dataset.course),full,back);
     }
   };
-  select(Math.max(0,cores.findIndex(c=>c.id===coreId)));
+  select(index,initialId==='basic');
 }
 
 
@@ -3982,9 +4010,9 @@ function showTrainingMenu(coreId,back){
 // chapter, and saved campaign. Only chapter completion is persisted.
 let drill=null;
 function beginDrill(index){
- const id=trainingSession.id;
  trainingSession.index=index;
- drill=createDrill(index,id);
+ drill=createDrill(index,trainingSession.id);
+ const id=drill.coreId;
  player=newPlayer();
  applyCoreDefaults(cores.find(c=>c.id===id),{});
  energy=0;
@@ -4001,20 +4029,18 @@ function beginDrill(index){
  stageXpCap=0;
  // The first run through E demonstrates the normal 15-energy gain.
  if(drill.id==='skill')energy=85;
- if(drill.id==='ultimate')energy=100;
+ if(drill.id==='ultimate'||drill.id==='combo')energy=100;
  if(drill.id==='move'){
   objectiveNodes=[{x:W*.5+Math.min(W*.24,200),y:player.y,r:32}];
- }else if(drill.id==='attack'||drill.id==='skill'||drill.id==='ultimate'){
+ }else if(drill.pattern){
   const attack=drill.id==='attack';
-  const skill=drill.id==='skill';
+  const skill=drill.id==='skill'||drill.id==='combo';
   const radius=skill&&id==='ember'?66:skill&&id==='nova'?116:155;
   const range=Math.min(W*.32,H*.32,attack?208:radius);
   if(skill&&id==='nature')player.hp-=20;
-  if(drill.id==='ultimate'){
-   if(id==='vengeance')player.hp=Math.ceil(player.maxHp/2);
-   if(id==='remielle')player.voidflares=3;
-  }
-  const hp=attack?drill.hp:skill?80:140;
+  if(drill.id==='ultimate'&&id==='vengeance')player.hp=Math.ceil(player.maxHp/2);
+  if(id==='remielle'&&(drill.id==='ultimate'||drill.id==='combo'))player.voidflares=3;
+  const hp=drill.id==='combo'?240:attack?drill.hp:skill?80:140;
   for(const [i,offset] of trainingTargets(drill).entries()){
    enemies.push({id:'drone-'+i,x:player.x+offset.x*range,y:player.y+offset.y*range,
     ...tutorialWorld.enemies[0],hideLabel:true,r:13,hp,maxHp:hp,speed:attack?22:10,cd:0,slow:0,burn:0,frozen:0,
@@ -4029,17 +4055,22 @@ function beginDrill(index){
   layoutRoutes(portals,W,H,1);
   selectedPortal=hoveredPortal=null;
  }
- $('phase').textContent='TRAINING · '+room+' / '+drills.length;
+ $('phase').textContent=trainingTitle();
  updateUI();
+}
+
+function trainingTitle(){
+ const title=drill.courseId==='basic'?'BASIC TRAINING':core.name;
+ return title+' · '+(drill.index+1)+' / '+drill.total;
 }
 
 function trainingAction(id){
  if(!drill)return true;
- if(!drill.done)return drill.id===id;
- if(drill.id!=='skill'&&drill.id!=='ultimate')return false;
+ if(!drill.done)return drill.action===id;
+ if(drill.action!=='skill'&&drill.action!=='ultimate')return false;
  // Let players use the empowered shots and Aether's second casts.
  if(id==='attack')return true;
- return drill.coreId==='nova'&&id===drill.id&&!!recastField(id==='ultimate');
+ return drill.coreId==='nova'&&id===drill.action&&!!recastField(id==='ultimate');
 }
 
 function tickTraining(dt){
@@ -4053,7 +4084,7 @@ function tickTraining(dt){
  }
  if(drill.done&&!drill.acknowledged){
   drill.acknowledged=true;
-  if(completeChapter(saveData,drill.coreId,drill.id))persist();
+  if(completeChapter(saveData,drill.courseId,drill.id))persist();
   burst(player.x,player.y,'#71ffca',15);
   sfx('ui');
  }
@@ -4062,7 +4093,7 @@ function tickTraining(dt){
   ((drill.id==='skill'&&!recastField(false))||(drill.id==='ultimate'&&!recastField(true)));
  if(released)drill.releaseTime=(drill.releaseTime||0)+dt;
  if(drill.advance(dt)||drill.releaseTime>=1.5){
-  if(trainingSession.full)beginDrill(drill.index+1);
+  if(trainingSession.full&&drill.index+1<drill.total)beginDrill(drill.index+1);
   else finishTraining();
  }
 }
@@ -4091,7 +4122,9 @@ function finishTraining(){
  if(drill.done&&completeChapter(saveData,id,drill.id))persist();
  const next=index+1;
  const choices=[];
- if(!full&&next<drills.length)choices.push({glyph:menuIcon('play'),title:'NEXT CHAPTER',
+ if(id==='basic'&&next===drill.total)choices.push({glyph:menuIcon('target'),title:'CORE TRAINING',
+  action:()=>leaveTraining(()=>showTrainingMenu('ember',back))});
+ if(!full&&next<drill.total)choices.push({glyph:menuIcon('play'),title:'NEXT CHAPTER',
   action:()=>leaveTraining(()=>launchTraining(id,next,false,back))});
  choices.push(
   {glyph:'↻',title:full?'TRAIN AGAIN':'RETRY CHAPTER',action:()=>leaveTraining(()=>launchTraining(id,full?0:index,full,back))},
@@ -4100,12 +4133,12 @@ function finishTraining(){
    action:()=>leaveTraining(saveData.campaignCheckpoint?resumeCampaign:showWorldSelect)},
   {glyph:'⌂',title:'MAIN MENU',action:()=>leaveTraining(showMainMenu)}
  );
- showModal(core.name+'  ·  '+next+' / '+drills.length,full?'TRAINING COMPLETE':'CHAPTER COMPLETE',drill.title,choices);
+ showModal(trainingTitle(),full?'TRAINING COMPLETE':'CHAPTER COMPLETE',drill.title,choices);
  $('modal').classList.add('training-results');
 }
 
 function pauseTraining(){
- showModal('TRAINING  ·  '+room+' / '+drills.length,'PAUSED',drill.title,[
+ showModal(trainingTitle(),'PAUSED',drill.title,[
   {glyph:menuIcon('play'),title:'RESUME',action:resumeGame},
   {glyph:'↻',title:'RETRY TASK',action:()=>{
    endUltimateCinematic();beginDrill(drill.index);hideModal();last=performance.now();
@@ -5113,7 +5146,7 @@ function start(resumeSavedRun=false){
 
 
 function makeRoomPlan(){
-  if(currentWorld===-1)return Array(drills.length+1).fill('training');
+  if(currentWorld===-1)return Array(trainingSession.total+1).fill('training');
   const plan=Array(world().rooms+1).fill(null);
   plan[1]='singularity';
   for(const n of [5,10,15])plan[n]='miniboss';
@@ -8257,7 +8290,7 @@ function showMainMenu(){
     ${checkpoint?`<button class="launch-primary" id="resumeCampaign">${resumeIcon}<span>RESUME RUN<small>SECTOR ${Number(checkpoint.world)+1} · ROOM ${Number(checkpoint.room)}</small></span>${menuIcon('arrow')}</button>`:''}
     <button class="${checkpoint?'launch-new':'launch-primary'}" id="startCampaign">${menuIcon('play')}${checkpoint?'CAMPAIGN MAP':'START CAMPAIGN'}${menuIcon('arrow')}</button>
     <button id="startSurvival" class="launch-endless">${icon('skull','☠')}<span>SURVIVAL</span><small>${survivalData.checkpoint?'RESUME · '+clockText(survivalData.checkpoint.time):'ENDLESS'}</small>${menuIcon('arrow')}</button>
-    <button id="startTraining" title="Choose a core and chapter">${icon("target","⌖")}TRAINING</button>
+    <button id="startTraining" title="Basic Training and Core Training">${icon("target","⌖")}TRAINING</button>
     <button id="openCoreUpgrade">${menuIcon('shop')}VOID SHOP</button>
     <button id="openUnifiedCodex">${menuIcon('codex')}CODEX</button>
     <button type="button" id="openPatchNotes"${unread?' data-unread aria-label="Patch notes, new updates"':''}>${icon('clock','◷')}PATCH NOTES</button>
@@ -14398,18 +14431,20 @@ function renderRoomHud(){
 function renderDrillHud(){
   const touch=touchFlight();
   const complete=drill.done;
-  const key=touch?'':drill.key+'  ·  ';
+  const cue=drill.cue;
+  const key=touch?'':cue.key+'  ·  ';
   const step=drill.index+1;
   const progress=drill.goal>1?'  '+drill.count+'/'+drill.goal:'';
-  setHudText(hud.roomTitle,'TRAINING  '+step+' / '+drills.length);
+  const label=drill.courseId==='basic'?'BASIC':core.name.replace(/ CORE$/,'');
+  setHudText(hud.roomTitle,label+'  '+step+' / '+drill.total);
   setHudText(hud.roomDetails,drill.title+progress);
   const hint=drill.id==='attack'&&saveData.attackMode==='lmb'
   ?(touch?'Tap a drone to fire. Hold to keep shooting.':'Left-click a drone to fire. Hold to keep shooting.')
-  :key+(touch?drill.touch:drill.hint);
-  const demo=complete&&(drill.id==='skill'||drill.id==='ultimate');
-  setHudText(hud.roomObjective,demo&&!drill.releaseTime?drill.hint:complete?'COMPLETE':hint);
+  :key+(touch?cue.touch:cue.hint);
+  const demo=complete&&drill.courseId!=='basic'&&(drill.id==='skill'||drill.id==='ultimate');
+  setHudText(hud.roomObjective,demo&&!drill.releaseTime?cue.hint:complete?'COMPLETE':hint);
   hud.roomHud.classList.toggle('task-done',complete);
-  renderTaskMeter(drill.index+drill.count/drill.goal,drills.length);
+  renderTaskMeter(drill.index+drill.count/drill.goal,drill.total);
 }
 
 const portraitScreen=matchMedia('(orientation:portrait)');
@@ -14432,15 +14467,16 @@ function syncFlightHud(){
   if(!visible&&movement.stickId!=null)movement.releaseStick();
 }
 function focusDrillControls(){
+  hudAction=drill?.action;
   hud.roomHud.classList.toggle('training',!!drill);
   hud.roomHud.classList.remove('task-done');
   hud.roomObjective.classList.remove('critical');
-  hud.taskMeter.style.setProperty('--steps',drills.length);
+  if(drill)hud.taskMeter.style.setProperty('--steps',drill.total);
   if(drill)hud.roomHud.setAttribute('role','status');
   else hud.roomHud.removeAttribute('role');
   for(const [button,action] of [[hud.dashHud,'dash'],[hud.skillHud,'skill'],[hud.ultimateHud,'ultimate']]){
-    button.disabled=!!drill&&drill.id!==action;
-    button.classList.toggle('task-control',!!drill&&drill.id===action);
+    button.disabled=!!drill&&drill.action!==action;
+    button.classList.toggle('task-control',!!drill&&drill.action===action);
   }
 }
 
@@ -14575,7 +14611,7 @@ function renderAbilities(){
 
 const radarContext=hud.minimap.getContext('2d');
 let radarTime=-Infinity;
-let hudState,hudDrill;
+let hudState,hudDrill,hudAction;
 function renderHud(){
   const playing = state==='playing' && !!player;
   renderFieldMarket(playing);
@@ -14603,7 +14639,10 @@ function renderHud(){
     }
     hudDirty = true;
   }
-  if(drill&&(playing||state==='portal'))renderDrillHud();
+  if(drill&&(playing||state==='portal')){
+    if(hudAction!==drill.action)focusDrillControls();
+    renderDrillHud();
+  }
   if(!playing)return;
   if(combatVisuals.time<radarTime||combatVisuals.time-radarTime>=.05){
     radarTime=combatVisuals.time;

@@ -306,18 +306,20 @@ function renderRoomHud(){
 function renderDrillHud(){
   const touch=touchFlight();
   const complete=drill.done;
-  const key=touch?'':drill.key+'  ·  ';
+  const cue=drill.cue;
+  const key=touch?'':cue.key+'  ·  ';
   const step=drill.index+1;
   const progress=drill.goal>1?'  '+drill.count+'/'+drill.goal:'';
-  setHudText(hud.roomTitle,'TRAINING  '+step+' / '+drills.length);
+  const label=drill.courseId==='basic'?'BASIC':core.name.replace(/ CORE$/,'');
+  setHudText(hud.roomTitle,label+'  '+step+' / '+drill.total);
   setHudText(hud.roomDetails,drill.title+progress);
   const hint=drill.id==='attack'&&saveData.attackMode==='lmb'
   ?(touch?'Tap a drone to fire. Hold to keep shooting.':'Left-click a drone to fire. Hold to keep shooting.')
-  :key+(touch?drill.touch:drill.hint);
-  const demo=complete&&(drill.id==='skill'||drill.id==='ultimate');
-  setHudText(hud.roomObjective,demo&&!drill.releaseTime?drill.hint:complete?'COMPLETE':hint);
+  :key+(touch?cue.touch:cue.hint);
+  const demo=complete&&drill.courseId!=='basic'&&(drill.id==='skill'||drill.id==='ultimate');
+  setHudText(hud.roomObjective,demo&&!drill.releaseTime?cue.hint:complete?'COMPLETE':hint);
   hud.roomHud.classList.toggle('task-done',complete);
-  renderTaskMeter(drill.index+drill.count/drill.goal,drills.length);
+  renderTaskMeter(drill.index+drill.count/drill.goal,drill.total);
 }
 
 const portraitScreen=matchMedia('(orientation:portrait)');
@@ -340,15 +342,16 @@ function syncFlightHud(){
   if(!visible&&movement.stickId!=null)movement.releaseStick();
 }
 function focusDrillControls(){
+  hudAction=drill?.action;
   hud.roomHud.classList.toggle('training',!!drill);
   hud.roomHud.classList.remove('task-done');
   hud.roomObjective.classList.remove('critical');
-  hud.taskMeter.style.setProperty('--steps',drills.length);
+  if(drill)hud.taskMeter.style.setProperty('--steps',drill.total);
   if(drill)hud.roomHud.setAttribute('role','status');
   else hud.roomHud.removeAttribute('role');
   for(const [button,action] of [[hud.dashHud,'dash'],[hud.skillHud,'skill'],[hud.ultimateHud,'ultimate']]){
-    button.disabled=!!drill&&drill.id!==action;
-    button.classList.toggle('task-control',!!drill&&drill.id===action);
+    button.disabled=!!drill&&drill.action!==action;
+    button.classList.toggle('task-control',!!drill&&drill.action===action);
   }
 }
 
@@ -483,7 +486,7 @@ function renderAbilities(){
 
 const radarContext=hud.minimap.getContext('2d');
 let radarTime=-Infinity;
-let hudState,hudDrill;
+let hudState,hudDrill,hudAction;
 function renderHud(){
   const playing = state==='playing' && !!player;
   renderFieldMarket(playing);
@@ -511,7 +514,10 @@ function renderHud(){
     }
     hudDirty = true;
   }
-  if(drill&&(playing||state==='portal'))renderDrillHud();
+  if(drill&&(playing||state==='portal')){
+    if(hudAction!==drill.action)focusDrillControls();
+    renderDrillHud();
+  }
   if(!playing)return;
   if(combatVisuals.time<radarTime||combatVisuals.time-radarTime>=.05){
     radarTime=combatVisuals.time;
