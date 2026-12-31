@@ -149,9 +149,9 @@ function codexFilm(c,key,heading=''){
     </div></div>`;
 }
 
-// Five poses share one still. Using paintEvolution here would build an
-// entire animation strip for each visited form.
-function guideStage(id,tier){
+// The still is visible while the selected portrait prepares. Only the
+// Evolutions page exposes the five form controls.
+function guideStage(id,tier=0,forms=false){
   const spec=ascensions[id];
   const names=['Base form',spec.awakening[0],'Specialization','Path upgrade',spec.final[0]];
   const levels=['Base','Lv 5','Lv 10','Lv 15','Lv 20'];
@@ -160,20 +160,20 @@ function guideStage(id,tier){
       <div class="guide-sphere" aria-hidden="true">
         <div class="guide-dial"><i></i><i></i></div>
         <div class="guide-orbit"></div>
-        <div class="guide-art" style="background-image:url('assets/codex/${id}-forms.webp');background-position:${tier*25}% center"></div>
+        <div id="guidePortrait" class="guide-art" data-tier="${tier}" style="background-image:url('assets/codex/${id}-forms.webp');background-position:${tier*25}% center"></div>
       </div>
       <div class="guide-floor" aria-hidden="true"></div>
       <button type="button" data-step="-1" aria-label="Previous core">${guideSymbol('next')}</button>
       <button type="button" data-step="1" aria-label="Next core">${guideSymbol('next')}</button>
     </div>
-    <div class="guide-forms" role="group" aria-label="Preview evolution">
+    ${forms?`<div class="guide-forms" role="group" aria-label="Preview evolution">
       <b aria-live="polite">${names[tier]}</b>
       ${levels.map((label,i)=>`<button type="button" data-form="${i}" data-form-name="${names[i]}" aria-label="${label} · ${names[i]}" aria-pressed="${i===tier}"><i></i>${label}</button>`).join('')}
-    </div>
+    </div>`:''}
   </div>`;
 }
 
-function guideOverview(c,tier){
+function guideOverview(c){
   const weapon=coreSignature(c.id);
   const stats=[
     ['hp','Max HP',c.maxHp],['attack','ATK',(BASE_ATK*c.dmg).toFixed(1)],
@@ -181,7 +181,7 @@ function guideOverview(c,tier){
     ['crit','Crit chance',Math.round((c.critChance??.12)*100)+'%'],
     ['rate','Attack speed',c.fireRate.toFixed(2)+'/s'],['speed','Move speed','×'+c.speed.toFixed(2)]
   ];
-  return guideStage(c.id,tier)+`<div class="guide-reading" tabindex="0" aria-label="Core profile">
+  return guideStage(c.id)+`<div class="guide-reading" tabindex="0" aria-label="Core profile">
     ${guideIdentity(c)}
     <p class="guide-style">${coreTactics[c.id].style}</p>
     <h3 class="guide-rule">Base stats</h3>
@@ -204,7 +204,7 @@ function codexEvolution(id,tier=1){
     '<small>Lv 15 · Path upgrade</small>'+paths(2),
     level('Lv 20 · Final form',spec.final)+'<p>Level 20 refills your energy.</p>'
   ];
-  return guideStage(id,tier)+`<div class="guide-reading" tabindex="0" aria-label="Evolution details">
+  return guideStage(id,tier,true)+`<div class="guide-reading" tabindex="0" aria-label="Evolution details">
     ${guideIdentity(core)}
     <section class="guide-growth" aria-live="polite">${entries.map((entry,i)=>`<div data-stage="${i}" ${i===tier?'':'hidden'}>${entry}</div>`).join('')}</section>
     <div class="guide-tip"><small>${id==='nature'?'Growth':'Per evolution'}</small><p>${tips.growth}</p></div>
@@ -239,18 +239,22 @@ function codexUpgrades(id){
   </div>`;
 }
 
+function guideRoster(){
+  return `<div class="guide-roster" role="group" aria-label="Choose a core">${cores.map((c,i)=>
+      `<button type="button" data-guide-core="${c.id}" style="--ink:${c.color}" aria-label="${c.name}${isCoreUnlocked(c.id)?'':', locked'}">
+       <span class="guide-portrait" aria-hidden="true" style="background-position:${i*100/(cores.length-1)}% 0"></span>
+       <span>${c.name.replace(/ CORE$/,'')}</span>${isCoreUnlocked(c.id)?'':guideSymbol('lock')}</button>`).join('')}</div>`;
+}
+
 function showCoreCodex(){
   state='codex';
   const modal=$('modal');
   $('overlay').classList.remove('hidden','closing');
   modal.className='modal core-codex-modal';
-  let index=0,page='Overview',key='normal',tier=0;
+  let index=0,page='Overview',key='normal',tier=1;
   const pages=['Overview','Abilities','Evolutions','Upgrades'];
   modal.innerHTML=`<div class="core-guide">
-    <div class="guide-roster" role="group" aria-label="Choose a core">${cores.map((c,i)=>
-      `<button type="button" data-guide-core="${c.id}" style="--ink:${c.color}" aria-label="${c.name}${isCoreUnlocked(c.id)?'':', locked'}">
-       <span class="guide-portrait" aria-hidden="true" style="background-position:${i*100/(cores.length-1)}% 0"></span>
-       <span>${c.name.replace(/ CORE$/,'')}</span>${isCoreUnlocked(c.id)?'':guideSymbol('lock')}</button>`).join('')}</div>
+    ${guideRoster()}
     <div class="guide-pages" role="group" aria-label="Core guide">
       ${pages.map(label=>`<button type="button" data-guide-page="${label}">${guideSymbol(label)}<span>${label}</span></button>`).join('')}
     </div>
@@ -275,6 +279,8 @@ function showCoreCodex(){
   function selectForm(button){
     tier=Number(button.dataset.form);
     const art=body.querySelector('.guide-art');
+    art.dataset.tier=String(tier);
+    portraitFrame=-1;
     art.style.backgroundPosition=tier*25+'% center';
     body.querySelector('.guide-forms b').textContent=button.dataset.formName;
     for(const b of body.querySelectorAll('[data-form]'))b.setAttribute('aria-pressed',b===button);
@@ -293,7 +299,9 @@ function showCoreCodex(){
       renderFilm();
     }else if(page==='Evolutions')body.innerHTML=codexEvolution(id,tier);
     else if(page==='Upgrades')body.innerHTML=codexUpgrades(id);
-    else body.innerHTML=guideOverview(c,tier);
+    else body.innerHTML=guideOverview(c);
+    syncScreenGraphics();
+    if(guidePortrait)mountCorePortrait(guidePortrait,c);
     body.scrollTop=0;
   }
   function select(next){
@@ -309,7 +317,6 @@ function showCoreCodex(){
   }
   roster.forEach((b,i)=>{b.onclick=()=>select(i);});
   for(const b of tabs)b.onclick=()=>{
-    if(b.dataset.guidePage==='Evolutions'&&page!=='Evolutions'&&!tier)tier=1;
     page=b.dataset.guidePage;
     renderPage();
   };

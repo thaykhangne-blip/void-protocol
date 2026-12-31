@@ -8,7 +8,7 @@ function screens(){
  const calls=[];
  const record=name=>()=>calls.push(name);
  const context={
-  isCodexState,scenery:{release:record('sky')},coreMedia:{releaseArt:record('art')},
+  $:()=>null,isCodexState,scenery:{release:record('sky')},coreMedia:{releaseArt:record('art')},
   combatVisuals:{reset:record('combat'),glows:{clear:record('lights')}},
   signatures:{reset:record('signatures')},releaseSun:record('sun'),
   enemyBodySpriteCache:new Map(),wellSprites:new Map(),renderSpriteCache:new Map()
@@ -25,6 +25,21 @@ function screens(){
  }
  return {context,open};
 }
+
+test('only core preview pages keep portrait art until the user leaves',()=>{
+ const {context,open}=screens();
+ let host={};
+ context.$=key=>key==='guidePortrait'?host:null;
+ open('codex');
+ host={};
+ assert.deepEqual(open('codex'),[]);
+ host=null;
+ assert.ok(open('codex').includes('art'));
+ assert.deepEqual(open('codex'),[]);
+ host={};
+ open('training-menu');
+ assert.ok(open('worldloading').includes('art'));
+});
 
 test('overlays preserve the arena, exiting cancels its drawing work exactly once',()=>{
  const {context,open}=screens();

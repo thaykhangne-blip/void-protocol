@@ -536,7 +536,7 @@ function drawEnemyFleet(){
       ctx.fillRect(e.x-47,y-12,94,16);
       ctx.fillStyle=e.hp<=e.maxHp*.5?'#ff97a9':e.color;
       ctx.fillText(e.type,e.x,y,90);
-    }else if(!survival||e.isElite)ctx.fillText(e.type.toUpperCase(),e.x,e.y-e.r-(e.isMiniBoss?15:9));
+    }else if(!e.hideLabel&&(!survival||e.isElite))ctx.fillText(e.type.toUpperCase(),e.x,e.y-e.r-(e.isMiniBoss?15:9));
     if(!e.titan){
       ctx.fillStyle='#111629';
       ctx.fillRect(e.x-(e.isMiniBoss?34:e.r),e.y-e.r-5,e.isMiniBoss?68:e.r*2, e.isMiniBoss?5:2);

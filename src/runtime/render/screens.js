@@ -1,8 +1,15 @@
 // A run owns one set of graphics. Pause, upgrades and in-run settings
 // overlay that same arena, so resuming them never rebuilds it.
 const menuScreens=new Set(['start','patchNotes','credits','survivalMenu','voidShop','voidWeaponDelivery',
-  'worldselect','worldloading','coreselect','weapon-inventory','companion-inventory']);
-let graphicsScreen=null,loadingSector=null;
+  'training-menu','worldselect','worldloading','coreselect','weapon-inventory','companion-inventory']);
+let graphicsScreen=null,loadingSector=null,guidePortrait=null;
+const portraitObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    if(entry.target!==guidePortrait)continue;
+    guidePortrait.offscreen=!entry.isIntersecting;
+    if(entry.isIntersecting)portraitFrame=-1;
+  }
+}):null;
 let fleetArt,abilitySprites,crystalSprites,companionSprites,natureSummonSprites;
 let combatPixels,drawRend,drawDamageLabels,cancelFleetWork;
 
@@ -14,7 +21,13 @@ function currentGraphicsScreen(){
 }
 
 function syncScreenGraphics(){
-  const next=currentGraphicsScreen();
+  const host=state==='codex'||state==='training-menu'?$('guidePortrait'):null;
+  const next=host?'portrait':currentGraphicsScreen();
+  if(host!==guidePortrait){
+    portraitObserver?.disconnect();
+    guidePortrait=host;
+    if(host)portraitObserver?.observe(host);
+  }
   if(next===graphicsScreen)return;
   const previous=graphicsScreen;
   graphicsScreen=next;

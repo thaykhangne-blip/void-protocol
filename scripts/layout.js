@@ -23,7 +23,7 @@ export const runtime = {
   ],
   profile: ['profile'],
   companionRuntime: ['combat/companions'],
-  trainingRun: ['training/run'],
+  trainingRun: ['training/menu', 'training/run'],
   survivalRun: ['survival/run'],
   survivalMenu: ['survival/menu'],
   campaign: [
@@ -111,5 +111,5 @@ export const styles = [
   'glass', 'overlays', 'weapons', 'codex',
   'companions', 'typography', 'layout', 'pixelUI',
   'flightControls', 'icons', 'menus', 'archives',
-  'hud', 'survival', 'patchNotes', 'finishes', 'touchFlight', 'combatLayout', 'touchHud', 'desktopHud', 'hudSettings', 'coreCodex', 'archivesTheme', 'selectionTheme',
+  'hud', 'survival', 'patchNotes', 'finishes', 'touchFlight', 'combatLayout', 'touchHud', 'desktopHud', 'hudSettings', 'coreCodex', 'archivesTheme', 'selectionTheme', 'flightSchool', 'scrollbars',
 ];

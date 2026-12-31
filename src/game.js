@@ -63,7 +63,7 @@ import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
-import {createDrill,drills} from './modes/training.js?v=6';
+import {createDrill,drills,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=7';
 import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=4';
 import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=12';
 import { voidWeapons } from './data/voidWeapons.js?v=7';
@@ -130,9 +130,19 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.16";
+const GAME_VERSION="0.8.17";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.17",
+    "date": "2026-12-31",
+    "title": "Flight School",
+    "changes": [
+      "Train with any unlocked core. Play all six chapters or repeat one drill, with separate completion marks for each core.",
+      "Core Overview shows the animated base form. Compare animated forms in Evolutions.",
+      "Menu scrollbars now use the archive’s gold and navy palette."
+    ]
+  },
   {
     "version": "0.8.16",
     "date": "2026-12-31",
@@ -230,16 +240,6 @@ const PATCH_NOTES = [
       "Core Loadout and the Codex now share ability descriptions. Check Current Build in the pause menu for perk ranks and Void Weapon effects.",
       "Perk cards explain what E and Q mastery change for your core. The Perk Codex shows the current evolutions and how rewards differ at the Void Market.",
       "Campaign objectives, unlocks and save prompts now use the same sector and room names."
-    ]
-  },
-  {
-    "version": "0.8.7",
-    "date": "2026-12-31",
-    "title": "Faster Core Codex and weapon demos",
-    "changes": [
-      "Opening Cores and browsing evolutions now uses still portraits so the game can skip building full animations for every ship.",
-      "Play any of 40 ability GIFs on demand. Stop or replay a demo, or switch tabs to close it.",
-      "Choose Void Weapon in a core’s ability list to see its signature in action. Open Codex → Weapons for Rank 0 demos of all 33 weapons as you discover them."
     ]
   }
 ];
@@ -3901,15 +3901,93 @@ function drawCompanionCombat(ctx){
 }
 
 
-// Simulation runs with a stock Ember, no loot and no campaign writes.
-let drill=null;
+let trainingSession=null;
+
 function startTraining(){
- currentWorld=-1;
- loadSectorGraphics(currentWorld,'Training',()=>start());
+  showTrainingMenu('ember',state==='worldselect'?showWorldSelect:showMainMenu);
 }
 
+function launchTraining(id,index,full,back){
+  if(!Number.isInteger(index)||!trainingChapters(id)[index]||!isCoreUnlocked(id))return;
+  trainingSession={id,index,full,back};
+  currentWorld=-1;
+  loadSectorGraphics(-1,'Training',()=>start(),id);
+}
+
+function showTrainingMenu(coreId,back){
+  state='training-menu';
+  clearToast();
+  const modal=$('modal');
+  $('overlay').classList.remove('hidden','closing');
+  modal.className='modal unified-codex-modal core-codex-modal training-menu';
+  modal.innerHTML=`<div class="unified-codex-tabs">
+    <button type="button" id="trainingBack" class="unified-codex-back" aria-label="Back">←</button>
+    <strong>Flight School</strong>
+  </div>
+  <div class="unified-codex-content">
+    <div class="core-guide">${guideRoster()}<div class="guide-body"></div></div>
+  </div>`;
+  $('trainingBack').onclick=back;
+  const guide=modal.querySelector('.core-guide'),body=guide.querySelector('.guide-body');
+  const roster=guide.querySelectorAll('[data-guide-core]');
+  let index;
+  function select(next){
+    index=(next+cores.length)%cores.length;
+    const c=cores[index],chapters=trainingChapters(c.id);
+    const done=completedChapters(saveData,c.id),locked=!isCoreUnlocked(c.id);
+    guide.style.setProperty('--tint',c.color);
+    for(const b of roster)b.setAttribute('aria-pressed',b.dataset.guideCore===c.id);
+    roster[index].scrollIntoView({block:'nearest',inline:'center'});
+    body.innerHTML=guideStage(c.id)+`<div class="guide-reading" role="region" aria-label="Training chapters">
+      ${guideIdentity(c)}
+      <div class="course-summary"><span>Chapters</span><b>${done.length} / ${chapters.length}</b></div>
+      <button type="button" class="course-all" data-course="all" ${locked?'disabled':''}>
+        ${locked?guideSymbol('lock')+' Training locked':'Start full course '+guideSymbol('next')}
+      </button>
+      ${chapters.map((task,i)=>`<button type="button" class="lesson-button" data-course="${i}" ${locked?'disabled':''}>
+        <span class="lesson-number">${String(i+1).padStart(2,'0')}</span>
+        <span><strong>${task.title}</strong><small>${touchFlight()?task.touch:task.hint}</small></span>
+        ${locked?guideSymbol('lock'):done.includes(task.id)?'<span class="lesson-done" aria-label="Completed">✓</span>':guideSymbol('next')}
+      </button>`).join('')}
+    </div>`;
+    body.scrollTop=0;
+    syncScreenGraphics();
+    if(guidePortrait)mountCorePortrait(guidePortrait,c);
+  }
+  roster.forEach((button,i)=>{
+    button.onclick=()=>select(i);
+    button.onkeydown=e=>{
+      if(!['ArrowLeft','ArrowRight'].includes(e.key)||e.ctrlKey||e.metaKey||e.altKey)return;
+      e.preventDefault();
+      select(i+(e.key==='ArrowRight'?1:-1));
+      roster[index].focus({preventScroll:true});
+    };
+  });
+  body.onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b||b.disabled)return;
+    if(b.dataset.step){
+      select(index+Number(b.dataset.step));
+      body.querySelector('[data-step="'+b.dataset.step+'"]').focus({preventScroll:true});
+    }else if(b.dataset.course!==undefined){
+      const full=b.dataset.course==='all';
+      launchTraining(cores[index].id,full?0:Number(b.dataset.course),full,back);
+    }
+  };
+  select(Math.max(0,cores.findIndex(c=>c.id===coreId)));
+}
+
+
+// A chapter starts with the stock core, independent of loadout, previous
+// chapter, and saved campaign. Only chapter completion is persisted.
+let drill=null;
 function beginDrill(index){
- drill=createDrill(index);
+ const id=trainingSession.id;
+ trainingSession.index=index;
+ drill=createDrill(index,id);
+ player=newPlayer();
+ applyCoreDefaults(cores.find(c=>c.id===id),{});
+ energy=0;
  room=index+1;
  enterRoom();
  state='playing';
@@ -3928,12 +4006,19 @@ function beginDrill(index){
   objectiveNodes=[{x:W*.5+Math.min(W*.24,200),y:player.y,r:32}];
  }else if(drill.id==='attack'||drill.id==='skill'||drill.id==='ultimate'){
   const attack=drill.id==='attack';
-  const range=attack?Math.min(255,W*.29):drill.id==='skill'?66:Math.min(185,H*.29);
-  for(let i=0;i<(attack?2:3);i++){
-   const angle=attack?i*Math.PI-.24:i*Math.PI*2/3-.45;
-   const hp=attack?11:58;
-   enemies.push({id:'drone-'+i,x:player.x+Math.cos(angle)*range,y:player.y+Math.sin(angle)*range,
-    ...tutorialWorld.enemies[0],r:13,hp,maxHp:hp,speed:attack?34:12,cd:0,slow:0,burn:0,frozen:0});
+  const skill=drill.id==='skill';
+  const radius=skill&&id==='ember'?66:skill&&id==='nova'?116:155;
+  const range=Math.min(W*.32,H*.32,attack?208:radius);
+  if(skill&&id==='nature')player.hp-=20;
+  if(drill.id==='ultimate'){
+   if(id==='vengeance')player.hp=Math.ceil(player.maxHp/2);
+   if(id==='remielle')player.voidflares=3;
+  }
+  const hp=attack?drill.hp:skill?80:140;
+  for(const [i,offset] of trainingTargets(drill).entries()){
+   enemies.push({id:'drone-'+i,x:player.x+offset.x*range,y:player.y+offset.y*range,
+    ...tutorialWorld.enemies[0],hideLabel:true,r:13,hp,maxHp:hp,speed:attack?22:10,cd:0,slow:0,burn:0,frozen:0,
+    rooted:drill.id==='ultimate'&&id==='nature'?6:0});
   }
  }else if(drill.id==='portal'){
   state='portal';
@@ -3949,7 +4034,12 @@ function beginDrill(index){
 }
 
 function trainingAction(id){
- return !drill||(drill.id===id&&!drill.done);
+ if(!drill)return true;
+ if(!drill.done)return drill.id===id;
+ if(drill.id!=='skill'&&drill.id!=='ultimate')return false;
+ // Let players use the empowered shots and Aether's second casts.
+ if(id==='attack')return true;
+ return drill.coreId==='nova'&&id===drill.id&&!!recastField(id==='ultimate');
 }
 
 function tickTraining(dt){
@@ -3963,33 +4053,55 @@ function tickTraining(dt){
  }
  if(drill.done&&!drill.acknowledged){
   drill.acknowledged=true;
+  if(completeChapter(saveData,drill.coreId,drill.id))persist();
   burst(player.x,player.y,'#71ffca',15);
   sfx('ui');
  }
- if(drill.advance(dt))beginDrill(drill.index+1);
+ // Once a recast has released the field, show its impact and move on.
+ const released=drill.done&&drill.coreId==='nova'&&
+  ((drill.id==='skill'&&!recastField(false))||(drill.id==='ultimate'&&!recastField(true)));
+ if(released)drill.releaseTime=(drill.releaseTime||0)+dt;
+ if(drill.advance(dt)||drill.releaseTime>=1.5){
+  if(trainingSession.full)beginDrill(drill.index+1);
+  else finishTraining();
+ }
 }
 
 function leaveTraining(next){
  endUltimateCinematic();
- drill=null;movement.clear(true);
+ drill=null;trainingSession=null;movement.clear(true);
  currentWorld=Math.max(0,Math.min(worlds.length-1,saveData.lastWorld||0));
  roomTransition=portalTransition=null;
  clearRoomProjectiles();
  enemies=[];portals=[];objectiveNodes=[];blackHole=null;
+ natureDrones=[];elementalSummons=[];
  player=core=null;
  next();
 }
 
+function returnToChapters(){
+ const {id,back}=trainingSession;
+ leaveTraining(()=>showTrainingMenu(id,back));
+}
+
 function finishTraining(){
+ const {id,index,full,back}=trainingSession;
  state='tutorialcomplete';
- saveData.trainingComplete=true;
- persist();
- showModal('FLIGHT SCHOOL  ·  '+drills.length+' / '+drills.length,'TRAINING COMPLETE','',[
+ // Portal entry completes via the route transition, outside tickTraining.
+ if(drill.done&&completeChapter(saveData,id,drill.id))persist();
+ const next=index+1;
+ const choices=[];
+ if(!full&&next<drills.length)choices.push({glyph:menuIcon('play'),title:'NEXT CHAPTER',
+  action:()=>leaveTraining(()=>launchTraining(id,next,false,back))});
+ choices.push(
+  {glyph:'↻',title:full?'TRAIN AGAIN':'RETRY CHAPTER',action:()=>leaveTraining(()=>launchTraining(id,full?0:index,full,back))},
+  {glyph:menuIcon('target'),title:'CHOOSE CHAPTER',action:returnToChapters},
   {glyph:menuIcon('play'),title:saveData.campaignCheckpoint?'RESUME RUN':'CHOOSE SECTOR',
    action:()=>leaveTraining(saveData.campaignCheckpoint?resumeCampaign:showWorldSelect)},
-  {glyph:'↻',title:'TRAIN AGAIN',action:startTraining},
   {glyph:'⌂',title:'MAIN MENU',action:()=>leaveTraining(showMainMenu)}
- ]);
+ );
+ showModal(core.name+'  ·  '+next+' / '+drills.length,full?'TRAINING COMPLETE':'CHAPTER COMPLETE',drill.title,choices);
+ $('modal').classList.add('training-results');
 }
 
 function pauseTraining(){
@@ -3998,6 +4110,7 @@ function pauseTraining(){
   {glyph:'↻',title:'RETRY TASK',action:()=>{
    endUltimateCinematic();beginDrill(drill.index);hideModal();last=performance.now();
   }},
+  {glyph:menuIcon('target'),title:'CHOOSE CHAPTER',action:returnToChapters},
   {glyph:menuIcon('settings'),title:'SETTINGS',action:()=>showSettings('paused')},
   {glyph:'⌂',title:'EXIT TRAINING',action:()=>leaveTraining(showMainMenu)}
  ]);
@@ -4896,8 +5009,7 @@ function start(resumeSavedRun=false){
   element=null;
   roomPlan=survival?['','endless']:checkpoint?.runState?.roomPlan?.length?checkpoint.runState.roomPlan:makeRoomPlan();
   if(currentWorld===-1){
-    applyCoreDefaults(cores.find(c=>c.id==='ember'),{});
-    beginDrill(0);
+    beginDrill(trainingSession.index);
     hideModal();
     last=performance.now();
     return;
@@ -7735,6 +7847,27 @@ function coreUnlockMessage(id){
 }
 
 
+// Share the lazy portrait with Flight School and the Codex. Aether's
+// lens can finish decoding after a different portrait has been selected.
+function mountCorePortrait(host,c){
+  const art=coreMedia.art?.get(c.id);
+  host.dataset.core=c.id;
+  const mount=()=>{
+    if(!host.isConnected||host.dataset.core!==c.id)return;
+    host.removeAttribute('aria-busy');
+    if(art)host.replaceChildren(art.portrait);
+    else if(host.id==='coreHoloGlyph')host.textContent=c.glyph;
+    portraitFrame=-1;
+  };
+  const ready=art?.prepare?.();
+  if(!ready)return mount();
+  host.setAttribute('aria-busy','true');
+  if(host.id==='coreHoloGlyph'){
+    host.innerHTML='<span class="roster-still" style="background-image:url(assets/codex/'+c.id+'-forms.webp)"></span>';
+  }
+  ready.then(mount);
+}
+
 function showCoreSelection(previewCoreId=null){
   $('overlay').classList.remove('hidden','closing');
   // Backfill Companion access for existing saves that completed the campaign before this system was added.
@@ -7802,20 +7935,8 @@ function showCoreSelection(previewCoreId=null){
     modal.style.setProperty('--core-accent',c.color);
     modal.dataset.selectedCore=String(selected);
     modal.classList.toggle('aether-gallery',c.id==='nova');
-    const art=coreMedia.art?.get(c.id);
     const glyph=$('coreHoloGlyph');
-    const mount=()=>{
-      if(state!=='coreselect'||!glyph.isConnected||cores[selected]!==c)return;
-      glyph.removeAttribute('aria-busy');
-      glyph.replaceChildren(art?.portrait||c.glyph);
-      portraitFrame=-1;
-    };
-    const ready=art?.prepare?.();
-    if(ready){
-      glyph.setAttribute('aria-busy','true');
-      glyph.innerHTML='<span class="roster-still" style="background-image:url(assets/codex/'+c.id+'-forms.webp)"></span>';
-      ready.then(mount);
-    }else mount();
+    mountCorePortrait(glyph,c);
     if(animate&&!reducedMotion.matches)glyph.animate?.([
       {opacity:.4,transform:'translateY(8px) scale(.93)'},
       {opacity:1,transform:'none'}
@@ -8136,7 +8257,7 @@ function showMainMenu(){
     ${checkpoint?`<button class="launch-primary" id="resumeCampaign">${resumeIcon}<span>RESUME RUN<small>SECTOR ${Number(checkpoint.world)+1} · ROOM ${Number(checkpoint.room)}</small></span>${menuIcon('arrow')}</button>`:''}
     <button class="${checkpoint?'launch-new':'launch-primary'}" id="startCampaign">${menuIcon('play')}${checkpoint?'CAMPAIGN MAP':'START CAMPAIGN'}${menuIcon('arrow')}</button>
     <button id="startSurvival" class="launch-endless">${icon('skull','☠')}<span>SURVIVAL</span><small>${survivalData.checkpoint?'RESUME · '+clockText(survivalData.checkpoint.time):'ENDLESS'}</small>${menuIcon('arrow')}</button>
-    <button id="startTraining" title="${saveData.trainingComplete?'Replay training':'Practice with Ember'}">${icon("target","⌖")}TRAINING</button>
+    <button id="startTraining" title="Choose a core and chapter">${icon("target","⌖")}TRAINING</button>
     <button id="openCoreUpgrade">${menuIcon('shop')}VOID SHOP</button>
     <button id="openUnifiedCodex">${menuIcon('codex')}CODEX</button>
     <button type="button" id="openPatchNotes"${unread?' data-unread aria-label="Patch notes, new updates"':''}>${icon('clock','◷')}PATCH NOTES</button>
@@ -8951,9 +9072,9 @@ function codexFilm(c,key,heading=''){
     </div></div>`;
 }
 
-// Five poses share one still. Using paintEvolution here would build an
-// entire animation strip for each visited form.
-function guideStage(id,tier){
+// The still is visible while the selected portrait prepares. Only the
+// Evolutions page exposes the five form controls.
+function guideStage(id,tier=0,forms=false){
   const spec=ascensions[id];
   const names=['Base form',spec.awakening[0],'Specialization','Path upgrade',spec.final[0]];
   const levels=['Base','Lv 5','Lv 10','Lv 15','Lv 20'];
@@ -8962,20 +9083,20 @@ function guideStage(id,tier){
       <div class="guide-sphere" aria-hidden="true">
         <div class="guide-dial"><i></i><i></i></div>
         <div class="guide-orbit"></div>
-        <div class="guide-art" style="background-image:url('assets/codex/${id}-forms.webp');background-position:${tier*25}% center"></div>
+        <div id="guidePortrait" class="guide-art" data-tier="${tier}" style="background-image:url('assets/codex/${id}-forms.webp');background-position:${tier*25}% center"></div>
       </div>
       <div class="guide-floor" aria-hidden="true"></div>
       <button type="button" data-step="-1" aria-label="Previous core">${guideSymbol('next')}</button>
       <button type="button" data-step="1" aria-label="Next core">${guideSymbol('next')}</button>
     </div>
-    <div class="guide-forms" role="group" aria-label="Preview evolution">
+    ${forms?`<div class="guide-forms" role="group" aria-label="Preview evolution">
       <b aria-live="polite">${names[tier]}</b>
       ${levels.map((label,i)=>`<button type="button" data-form="${i}" data-form-name="${names[i]}" aria-label="${label} · ${names[i]}" aria-pressed="${i===tier}"><i></i>${label}</button>`).join('')}
-    </div>
+    </div>`:''}
   </div>`;
 }
 
-function guideOverview(c,tier){
+function guideOverview(c){
   const weapon=coreSignature(c.id);
   const stats=[
     ['hp','Max HP',c.maxHp],['attack','ATK',(BASE_ATK*c.dmg).toFixed(1)],
@@ -8983,7 +9104,7 @@ function guideOverview(c,tier){
     ['crit','Crit chance',Math.round((c.critChance??.12)*100)+'%'],
     ['rate','Attack speed',c.fireRate.toFixed(2)+'/s'],['speed','Move speed','×'+c.speed.toFixed(2)]
   ];
-  return guideStage(c.id,tier)+`<div class="guide-reading" tabindex="0" aria-label="Core profile">
+  return guideStage(c.id)+`<div class="guide-reading" tabindex="0" aria-label="Core profile">
     ${guideIdentity(c)}
     <p class="guide-style">${coreTactics[c.id].style}</p>
     <h3 class="guide-rule">Base stats</h3>
@@ -9006,7 +9127,7 @@ function codexEvolution(id,tier=1){
     '<small>Lv 15 · Path upgrade</small>'+paths(2),
     level('Lv 20 · Final form',spec.final)+'<p>Level 20 refills your energy.</p>'
   ];
-  return guideStage(id,tier)+`<div class="guide-reading" tabindex="0" aria-label="Evolution details">
+  return guideStage(id,tier,true)+`<div class="guide-reading" tabindex="0" aria-label="Evolution details">
     ${guideIdentity(core)}
     <section class="guide-growth" aria-live="polite">${entries.map((entry,i)=>`<div data-stage="${i}" ${i===tier?'':'hidden'}>${entry}</div>`).join('')}</section>
     <div class="guide-tip"><small>${id==='nature'?'Growth':'Per evolution'}</small><p>${tips.growth}</p></div>
@@ -9041,18 +9162,22 @@ function codexUpgrades(id){
   </div>`;
 }
 
+function guideRoster(){
+  return `<div class="guide-roster" role="group" aria-label="Choose a core">${cores.map((c,i)=>
+      `<button type="button" data-guide-core="${c.id}" style="--ink:${c.color}" aria-label="${c.name}${isCoreUnlocked(c.id)?'':', locked'}">
+       <span class="guide-portrait" aria-hidden="true" style="background-position:${i*100/(cores.length-1)}% 0"></span>
+       <span>${c.name.replace(/ CORE$/,'')}</span>${isCoreUnlocked(c.id)?'':guideSymbol('lock')}</button>`).join('')}</div>`;
+}
+
 function showCoreCodex(){
   state='codex';
   const modal=$('modal');
   $('overlay').classList.remove('hidden','closing');
   modal.className='modal core-codex-modal';
-  let index=0,page='Overview',key='normal',tier=0;
+  let index=0,page='Overview',key='normal',tier=1;
   const pages=['Overview','Abilities','Evolutions','Upgrades'];
   modal.innerHTML=`<div class="core-guide">
-    <div class="guide-roster" role="group" aria-label="Choose a core">${cores.map((c,i)=>
-      `<button type="button" data-guide-core="${c.id}" style="--ink:${c.color}" aria-label="${c.name}${isCoreUnlocked(c.id)?'':', locked'}">
-       <span class="guide-portrait" aria-hidden="true" style="background-position:${i*100/(cores.length-1)}% 0"></span>
-       <span>${c.name.replace(/ CORE$/,'')}</span>${isCoreUnlocked(c.id)?'':guideSymbol('lock')}</button>`).join('')}</div>
+    ${guideRoster()}
     <div class="guide-pages" role="group" aria-label="Core guide">
       ${pages.map(label=>`<button type="button" data-guide-page="${label}">${guideSymbol(label)}<span>${label}</span></button>`).join('')}
     </div>
@@ -9077,6 +9202,8 @@ function showCoreCodex(){
   function selectForm(button){
     tier=Number(button.dataset.form);
     const art=body.querySelector('.guide-art');
+    art.dataset.tier=String(tier);
+    portraitFrame=-1;
     art.style.backgroundPosition=tier*25+'% center';
     body.querySelector('.guide-forms b').textContent=button.dataset.formName;
     for(const b of body.querySelectorAll('[data-form]'))b.setAttribute('aria-pressed',b===button);
@@ -9095,7 +9222,9 @@ function showCoreCodex(){
       renderFilm();
     }else if(page==='Evolutions')body.innerHTML=codexEvolution(id,tier);
     else if(page==='Upgrades')body.innerHTML=codexUpgrades(id);
-    else body.innerHTML=guideOverview(c,tier);
+    else body.innerHTML=guideOverview(c);
+    syncScreenGraphics();
+    if(guidePortrait)mountCorePortrait(guidePortrait,c);
     body.scrollTop=0;
   }
   function select(next){
@@ -9111,7 +9240,6 @@ function showCoreCodex(){
   }
   roster.forEach((b,i)=>{b.onclick=()=>select(i);});
   for(const b of tabs)b.onclick=()=>{
-    if(b.dataset.guidePage==='Evolutions'&&page!=='Evolutions'&&!tier)tier=1;
     page=b.dataset.guidePage;
     renderPage();
   };
@@ -9499,7 +9627,7 @@ function pauseGame(){
   movement.clear();
   if(state==='paused'){restorePausedPage();return;}
   if(player&&core&&['playing','portal','station'].includes(state))saveRunCheckpoint();
-  const nonPausable=['start','worldselect','settings','dead','menu','codex','storyarchive','cutscene','worldcomplete'];
+  const nonPausable=['start','training-menu','tutorialcomplete','worldselect','settings','dead','menu','codex','storyarchive','cutscene','worldcomplete'];
   if(!player||nonPausable.includes(state))return;
   pausedFrom=state;
   const overlay=$('overlay'),modal=$('modal');
@@ -10212,8 +10340,15 @@ function prewarmRenderAssets(){
 // A run owns one set of graphics. Pause, upgrades and in-run settings
 // overlay that same arena, so resuming them never rebuilds it.
 const menuScreens=new Set(['start','patchNotes','credits','survivalMenu','voidShop','voidWeaponDelivery',
-  'worldselect','worldloading','coreselect','weapon-inventory','companion-inventory']);
-let graphicsScreen=null,loadingSector=null;
+  'training-menu','worldselect','worldloading','coreselect','weapon-inventory','companion-inventory']);
+let graphicsScreen=null,loadingSector=null,guidePortrait=null;
+const portraitObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    if(entry.target!==guidePortrait)continue;
+    guidePortrait.offscreen=!entry.isIntersecting;
+    if(entry.isIntersecting)portraitFrame=-1;
+  }
+}):null;
 let fleetArt,abilitySprites,crystalSprites,companionSprites,natureSummonSprites;
 let combatPixels,drawRend,drawDamageLabels,cancelFleetWork;
 
@@ -10225,7 +10360,13 @@ function currentGraphicsScreen(){
 }
 
 function syncScreenGraphics(){
-  const next=currentGraphicsScreen();
+  const host=state==='codex'||state==='training-menu'?$('guidePortrait'):null;
+  const next=host?'portrait':currentGraphicsScreen();
+  if(host!==guidePortrait){
+    portraitObserver?.disconnect();
+    guidePortrait=host;
+    if(host)portraitObserver?.observe(host);
+  }
   if(next===graphicsScreen)return;
   const previous=graphicsScreen;
   graphicsScreen=next;
@@ -11020,7 +11161,7 @@ function draw(){
   const cursor=state==='station'?(station.hover?'pointer':'crosshair'):arenaCursor(state,overPortal,saveData.attackMode==='lmb');
   if(c.style.cursor!==cursor)c.style.cursor=cursor;
   // A menu change must not load sector scenery or draw a previous run.
-  if(isCodexState(state)||state==='credits'||state==='voidShop'||state==='voidWeaponDelivery'||
+  if(isCodexState(state)||state==='training-menu'||state==='credits'||state==='voidShop'||state==='voidWeaponDelivery'||
     state==='weapon-inventory'||state==='companion-inventory'||(state==='settings'&&settingsReturn==='start')){
     drawMenuCinematicBackground(true);
     return;
@@ -12071,7 +12212,7 @@ function drawEnemyFleet(){
       ctx.fillRect(e.x-47,y-12,94,16);
       ctx.fillStyle=e.hp<=e.maxHp*.5?'#ff97a9':e.color;
       ctx.fillText(e.type,e.x,y,90);
-    }else if(!survival||e.isElite)ctx.fillText(e.type.toUpperCase(),e.x,e.y-e.r-(e.isMiniBoss?15:9));
+    }else if(!e.hideLabel&&(!survival||e.isElite))ctx.fillText(e.type.toUpperCase(),e.x,e.y-e.r-(e.isMiniBoss?15:9));
     if(!e.titan){
       ctx.fillStyle='#111629';
       ctx.fillRect(e.x-(e.isMiniBoss?34:e.r),e.y-e.r-5,e.isMiniBoss?68:e.r*2, e.isMiniBoss?5:2);
@@ -13561,7 +13702,7 @@ function handleGameKey(e){
     return;
   }
   if(e.code==='Escape'){
-    const back=document.querySelector('#modal .cancel-action, #survivalBack, #buildBack, #manualBack, #hudBack, #settingsBack, #patchNotesBack, #creditsBack, #coreUpgradeBack, #voidWeaponInventoryBack, #companionInventoryBack, #coreDetailsBack, #coreHoloBack, #worldHoloBack, .unified-codex-back');
+    const back=document.querySelector('#modal .cancel-action, #trainingBack, #survivalBack, #buildBack, #manualBack, #hudBack, #settingsBack, #patchNotesBack, #creditsBack, #coreUpgradeBack, #voidWeaponInventoryBack, #companionInventoryBack, #coreDetailsBack, #coreHoloBack, #worldHoloBack, .unified-codex-back');
     if(back && !$('overlay').classList.contains('hidden') && !$('overlay').classList.contains('closing')){
       e.preventDefault();
       if(!e.repeat)back.click();
@@ -14265,7 +14406,8 @@ function renderDrillHud(){
   const hint=drill.id==='attack'&&saveData.attackMode==='lmb'
   ?(touch?'Tap a drone to fire. Hold to keep shooting.':'Left-click a drone to fire. Hold to keep shooting.')
   :key+(touch?drill.touch:drill.hint);
-  setHudText(hud.roomObjective,complete?'COMPLETE':hint);
+  const demo=complete&&(drill.id==='skill'||drill.id==='ultimate');
+  setHudText(hud.roomObjective,demo&&!drill.releaseTime?drill.hint:complete?'COMPLETE':hint);
   hud.roomHud.classList.toggle('task-done',complete);
   renderTaskMeter(drill.index+drill.count/drill.goal,drills.length);
 }
@@ -15987,11 +16129,16 @@ function frame(t){
       paintEquipmentAura($('equipmentAura'),t*.001,reducedMotion.matches);
       portraitFrame=tick;
     }
-  }else if((state==='coreselect'||state==='evolution'||state==='cutscene')&&coreMedia.art){
+  }else if((guidePortrait||state==='coreselect'||state==='evolution'||state==='cutscene')&&coreMedia.art){
     const tick=reducedMotion.matches?0:Math.floor(t*.03);
     if(portraitFrame!==tick||canvasDirty){
       if(state==='cutscene'){
         narrative.paintPortrait(t*.001);
+      }else if(guidePortrait){
+        const canvas=guidePortrait.querySelector('canvas');
+        if(canvas&&!guidePortrait.offscreen){
+          paintEvolution(canvas,coreMedia,guidePortrait.dataset.core,Number(guidePortrait.dataset.tier),t*.001,reducedMotion.matches);
+        }
       }else{
         const choosing=state==='coreselect';
         const id=choosing?cores[$('modal').dataset.selectedCore]?.id:core?.id;

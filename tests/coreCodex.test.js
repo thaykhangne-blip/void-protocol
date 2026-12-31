@@ -158,7 +158,7 @@ test('opening the Codex defaults to the core showcase and preserves direct links
   assert.deepEqual(visited,['Core','Perk','VoidWeapon','Companion','Story','Core']);
 });
 
-test('entering Cores and browsing forms never builds animation strips or starts a GIF',()=>{
+test('the roster stays static and only Evolutions offers form controls',()=>{
   const a=guide(),{button,images}=mockDemo(a);
   const node=(dataset={})=>({dataset,parentElement:{scrollWidth:0,clientWidth:0},style:{setProperty(){}},classList:{remove(){}},
     setAttribute(k,v){this[k]=String(v);}});
@@ -172,7 +172,7 @@ test('entering Cores and browsing forms never builds animation strips or starts 
     querySelectorAll:s=>s==='[data-guide-core]'?roster:pages};
   const modal={querySelector:()=>root};
   let section;
-  Object.assign(a,{state:'start',isCoreUnlocked:()=>false,coreUnlockMessage:()=>'LOCKED',
+  Object.assign(a,{state:'start',syncScreenGraphics(){},guidePortrait:null,isCoreUnlocked:()=>false,coreUnlockMessage:()=>'LOCKED',
     $:id=>id==='modal'?modal:node(),addUnifiedCodexTabs:t=>section=t,
     abilityIcon:()=>'',itemIcon:()=>'',icon:()=>''});
   a.showCoreCodex();
@@ -182,7 +182,8 @@ test('entering Cores and browsing forms never builds animation strips or starts 
   assert.match(body.innerHTML,/EMBER CORE/);
   assert.match(body.innerHTML,/data-signature/);
   assert.match(body.innerHTML,/Base stats/);
-  assert.doesNotMatch(body.innerHTML,/<canvas|\.gif|data-demo/);
+  assert.doesNotMatch(body.innerHTML,/<canvas|\.gif|data-demo|data-form=|guide-forms/);
+  assert.match(body.innerHTML,/id="guidePortrait" class="guide-art" data-tier="0"/);
   assert.equal((modal.innerHTML.match(/class="guide-portrait"/g)||[]).length,8);
   assert.doesNotMatch(modal.innerHTML,/<canvas|\.gif/);
   assert.ok(asset('roster.webp').length<100000);
@@ -206,6 +207,12 @@ test('entering Cores and browsing forms never builds animation strips or starts 
   assert.equal(images[2].src,'assets/codex/thunderclap-protocol.gif');
   pages[2].onclick();
   assert.ok(images[2].removed);
+  assert.match(body.innerHTML,/data-tier="1"/);
+  assert.match(body.innerHTML,/data-form="4"/);
+  pages[0].onclick();
+  assert.match(body.innerHTML,/data-tier="0"/);
+  assert.doesNotMatch(body.innerHTML,/data-form=|guide-forms|data-stage=/);
+  pages[2].onclick();
   for(const [i,c] of cores.entries()){
     roster[i].onclick();
     assert.doesNotMatch(body.innerHTML,/<canvas|\.gif/);

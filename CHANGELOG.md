@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.17 — 2026-12-31 — Flight School
+
+- Train with any unlocked core. Play all six chapters or repeat one drill, with separate completion marks for each core.
+- Core Overview shows the animated base form. Compare animated forms in Evolutions.
+- Menu scrollbars now use the archive’s gold and navy palette.
+
 ## v0.8.16 — 2026-12-31 — Collections and loadouts
 
 - Perks, Void Weapons, Companions and Story share the Core Codex layout and navigation.

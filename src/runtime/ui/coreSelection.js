@@ -1,3 +1,24 @@
+// Share the lazy portrait with Flight School and the Codex. Aether's
+// lens can finish decoding after a different portrait has been selected.
+function mountCorePortrait(host,c){
+  const art=coreMedia.art?.get(c.id);
+  host.dataset.core=c.id;
+  const mount=()=>{
+    if(!host.isConnected||host.dataset.core!==c.id)return;
+    host.removeAttribute('aria-busy');
+    if(art)host.replaceChildren(art.portrait);
+    else if(host.id==='coreHoloGlyph')host.textContent=c.glyph;
+    portraitFrame=-1;
+  };
+  const ready=art?.prepare?.();
+  if(!ready)return mount();
+  host.setAttribute('aria-busy','true');
+  if(host.id==='coreHoloGlyph'){
+    host.innerHTML='<span class="roster-still" style="background-image:url(assets/codex/'+c.id+'-forms.webp)"></span>';
+  }
+  ready.then(mount);
+}
+
 function showCoreSelection(previewCoreId=null){
   $('overlay').classList.remove('hidden','closing');
   // Backfill Companion access for existing saves that completed the campaign before this system was added.
@@ -65,20 +86,8 @@ function showCoreSelection(previewCoreId=null){
     modal.style.setProperty('--core-accent',c.color);
     modal.dataset.selectedCore=String(selected);
     modal.classList.toggle('aether-gallery',c.id==='nova');
-    const art=coreMedia.art?.get(c.id);
     const glyph=$('coreHoloGlyph');
-    const mount=()=>{
-      if(state!=='coreselect'||!glyph.isConnected||cores[selected]!==c)return;
-      glyph.removeAttribute('aria-busy');
-      glyph.replaceChildren(art?.portrait||c.glyph);
-      portraitFrame=-1;
-    };
-    const ready=art?.prepare?.();
-    if(ready){
-      glyph.setAttribute('aria-busy','true');
-      glyph.innerHTML='<span class="roster-still" style="background-image:url(assets/codex/'+c.id+'-forms.webp)"></span>';
-      ready.then(mount);
-    }else mount();
+    mountCorePortrait(glyph,c);
     if(animate&&!reducedMotion.matches)glyph.animate?.([
       {opacity:.4,transform:'translateY(8px) scale(.93)'},
       {opacity:1,transform:'none'}
