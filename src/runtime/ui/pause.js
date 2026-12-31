@@ -1,22 +1,33 @@
+let cancelOverlayClose;
 function hideModal(){
   dismissTooltips();
   const overlay=$('overlay'),modal=$('modal');
   if(overlay.classList.contains('hidden'))return;
+  cancelOverlayClose?.();
   overlay.classList.remove('closing');
   void overlay.offsetWidth;
   overlay.classList.add('closing');
-  const finish=()=>{
-    if(overlay.classList.contains('closing')){overlay.classList.add('hidden');overlay.classList.remove('closing')}
-    modal.style.animation='';
-  };
-  overlay.addEventListener('animationend',
-
-  function onEnd(e){
-    if(e.target!==overlay||e.animationName!=='uiOverlayOut')return;
+  const timer=setTimeout(finish,320);
+  function cancel(){
+    clearTimeout(timer);
     overlay.removeEventListener('animationend',onEnd);
-    finish()
-  });
-  setTimeout(()=>{if(overlay.classList.contains('closing'))finish()},320)
+    cancelOverlayClose=null;
+  }
+  function finish(){
+    cancel();
+    if(!overlay.classList.contains('closing'))return;
+    overlay.classList.add('hidden');
+    overlay.classList.remove('closing');
+    // Hidden galleries can otherwise retain a portrait and an entire
+    // roster of handlers for the duration of a run.
+    modal.replaceChildren();
+    modal.style.animation='';
+  }
+  function onEnd(e){
+    if(e.target===overlay&&e.animationName==='uiOverlayOut')finish();
+  }
+  cancelOverlayClose=cancel;
+  overlay.addEventListener('animationend',onEnd);
 }
 
 function pauseGame(){

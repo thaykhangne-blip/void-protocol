@@ -102,5 +102,3 @@ function fitGameScreen(){
 fitGameScreen();
 window.addEventListener('resize',fitGameScreen);
 reducedMotion.addEventListener('change',()=>{canvasDirty=true;});
-
-prewarmRenderAssets();

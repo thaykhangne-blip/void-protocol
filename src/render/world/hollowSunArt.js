@@ -1,5 +1,11 @@
 const tau=Math.PI*2;
 let sunImage;
+export function releaseSun(){
+ if(!sunImage)return;
+ sunImage.onload=null;
+ sunImage.removeAttribute('src');
+ sunImage=null;
+}
 export function loadSun(invalidate){
  if(!sunImage){
   sunImage=new Image();

@@ -7,9 +7,9 @@ import {coreTactics} from './data/coreTactics.js?v=3';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
-import {createStarChart} from './ui/starChart.js?v=3';
+import {createStarChart} from './ui/starChart.js?v=4';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js';
-import {loadSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=2';
+import {loadSun,releaseSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=3';
 import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=7';
 import {drawFrostWard} from './render/cores/frostFx.js?v=2';
 import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=8';
@@ -17,29 +17,29 @@ import {drawDash} from './render/effects/elementFx.js?v=2';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard,drawBloodHost} from './render/cores/crimson/crimsonFx.js?v=6';
 import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
-import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=7';
+import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=8';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=8';
-import {createIconSet} from './ui/icons.js?v=43';
+import {createIconSet} from './ui/icons.js?v=44';
 import { createGameAudio } from './audio/audio.js?v=4';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=45';
-import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=35';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=30';
-import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=15';
+import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=46';
+import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=36';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=31';
+import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=16';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
-import {buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=4';
+import {buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=5';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/titanArt.js';
 import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=3';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=42';
-import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=40';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=43';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=41';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=4';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=36';
-import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=6';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=37';
+import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=7';
 import { cores, elements } from './data/cores.js?v=7';
 import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=9';
@@ -93,20 +93,9 @@ const coreMedia = await preloadCoreMedia({
 const c=document.getElementById('game'),ctx=c.getContext('2d');
 const $=id=>document.getElementById(id);
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-const combatPixels=createCombatPixels(document);
 const combatVisuals=new CombatVisuals(coreMedia.effects,buildGlows([...cores,...companions]));
-const crystalSprites=buildCrystalSprites();
-const abilitySprites=buildAbilitySprites(cores,coreMedia.casts,coreMedia.art?.get('nova')?.preview,coreMedia.art?.get('ember')?.flame);
-const drawRend=createRendLabels(document);
-const drawDamageLabels=createDamageLabels(document);
-coreMedia.signatures.set('nova',makeEventideShards(document));
+coreMedia.signatures.register('nova',()=>makeEventideShards(document));
 const signatures=new SignatureFx(coreMedia.signatures,combatVisuals);
-const fleetArt=buildFleetArt(worlds,paint=>{
- if(window.requestIdleCallback)window.requestIdleCallback(paint,{timeout:250});
- else setTimeout(paint,32);
-});
-const companionSprites=buildCompanionSprites();
-const natureSummonSprites=buildNatureSummons();
 const {icon,itemIcon,perkIcon,abilityIcon,evolutionIcon,drawIcon}=createIconSet(coreMedia);
 let W,H,canvasDirty=true,uiScale=1;
 
@@ -141,9 +130,19 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.10";
+const GAME_VERSION="0.8.11";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.11",
+    "date": "2026-12-31",
+    "title": "On-demand graphics",
+    "changes": [
+      "Menus release their previews and scenery when you leave. The Codex stops its demos and rebuilds the Perks page on each visit.",
+      "Enemy animations and ability effects load as needed. Leaving a run cancels unfinished drawing work. Pause and resume keep the arena ready.",
+      "Slow sector transitions show a loading screen. If the background takes too long, play can start with a simpler backdrop while it loads."
+    ]
+  },
   {
     "version": "0.8.10",
     "date": "2026-12-31",
@@ -232,18 +231,6 @@ const PATCH_NOTES = [
     "changes": [
       "Ember now carries a flickering white-hot flame in a shell of dark volcanic glass and gold. Both fire rings keep their original paths and spin in opposite directions.",
       "Cinderheart sprouts a pair of winglets. The wings spread at level 10 and rise above a long phoenix tail at level 15. Inferno Crown adds a floating sunstone crown and a full fan of feathers at level 20."
-    ]
-  },
-  {
-    "version": "0.8.1",
-    "date": "2026-12-30",
-    "title": "Exclusive ability upgrades",
-    "changes": [
-      "Collect different core perks to unlock and enhance Dash at 1 and 3, E at 4 and 7, and Q at 8 and 11. Extra ranks improve the perk and keep your milestone count unchanged.",
-      "Nature gains Taproot, Sap Return and Spore Burst. Auralis gains Halo Mend, Morning Star, Tailwind and Afterimage. All eight cores now have eleven distinct perks.",
-      "Check the next upgrade when you level up. Orbital Build and the Perk Codex explain all six effects for your core.",
-      "Crimson gains faster blades, bleeding cleaves and evolution growth. Frost builds Fracture against chilled targets. Flash hits isolated bosses harder. Aether wells and Ember projectiles now affect campaign singularities more consistently.",
-      "Nature drones inherit Overdrive damage once. Prism Paradox detonates once per target every 2.5s. Ember eruptions, Aether ruptures and Auralis feathers deal less overlapping damage in packed waves."
     ]
   }
 ];
@@ -3889,8 +3876,7 @@ function drawCompanionCombat(ctx){
 let drill=null;
 function startTraining(){
  currentWorld=-1;
- scenery.preload(currentWorld);
- start();
+ loadSectorGraphics(currentWorld,'Training',()=>start());
 }
 
 function beginDrill(index){
@@ -4405,7 +4391,7 @@ function survivalBoard(label,title,content,back){
 
 function showSurvivalMenu(error=''){
  state='survivalMenu';
- scenery.preload('survival');
+ syncScreenGraphics();
  $('phase').textContent='SURVIVAL';
  const {checkpoint:check,bestScore,longest,recent}=survivalData;
  const selected=cores.find(c=>c.id===check?.coreId);
@@ -4428,10 +4414,11 @@ function showSurvivalMenu(error=''){
   ${recent.length?`<details class="endless-history"><summary>Recent runs</summary>${recent.map(row=>
     `<div><b>${cores.find(c=>c.id===row.coreId)?.name||'CORE'}</b><span>${clockText(row.time)}${row.fragments!=null?" · "+row.fragments+" fragments":""}</span><strong>${metricFormat.format(row.score)} PTS</strong></div>`).join('')}</details>`:''}
   <div class="endless-note">${survivalSaved?'Separate save in this browser · Campaign progress stays intact':'Browser storage unavailable · Progress may not persist'}</div>`,showMainMenu);
- if(resume)$('resumeSurvival').onclick=()=>startSurvival(true);
+ const launch=resume=>loadSectorGraphics('survival','Survival',()=>startSurvival(resume),resume&&check.coreId);
+ if(resume)$('resumeSurvival').onclick=()=>launch(true);
  $('newSurvival').onclick=()=>{
-  if(!check)return startSurvival();
-  confirmInGame('NEW SURVIVAL RUN?','Deploying a core replaces your Survival checkpoint. Your Campaign run stays saved.','CHOOSE CORE',()=>startSurvival(),()=>showSurvivalMenu());
+  if(!check)return launch(false);
+  confirmInGame('NEW SURVIVAL RUN?','Deploying a core replaces your Survival checkpoint. Your Campaign run stays saved.','CHOOSE CORE',()=>launch(false),()=>showSurvivalMenu());
  };
 }
 
@@ -6229,6 +6216,7 @@ function showEquipmentGallery(kind,coreId){
   <b>${item?.name||'???'}</b><small></small><i aria-hidden="true">✓</i>
  </button>`).join('');
   state=kind+'-inventory';
+  syncScreenGraphics();
   dismissTooltips();
   $('overlay').classList.remove('hidden','closing');
   modal.className='modal core-gallery equipment-gallery '+kind+'-gallery';
@@ -7725,6 +7713,7 @@ function showCoreSelection(previewCoreId=null){
   if(!survival&&!saveData.companionSystemUnlocked&&campaignAlreadyPassedUnlock){saveData=normalizeCompanionSave(saveData);saveData.companionSystemUnlocked=true;persist();}
   clearToast();
   state='coreselect';
+  syncScreenGraphics();
   const modal=$('modal');
   let selected=Math.max(0,cores.findIndex(c=>c.id===(previewCoreId||player.coreId)));
   modal.className='modal core-gallery';
@@ -7758,14 +7747,9 @@ function showCoreSelection(previewCoreId=null){
    </div>
   </div>
   ${galleryRoster('coreHolo','Choose core','core',cores.map((c,i)=>`<button type="button" class="gallery-tile" data-holo-core="${i}" style="--tint:${c.color}" aria-label="${c.name}${isCoreUnlocked(c.id)?'':', locked'}">
-    <span>${c.glyph}</span><b>${c.name.replace(/\s+CORE$/i,'')}</b>${isCoreUnlocked(c.id)?'':icon('lock','⌁')}
+    <span class="roster-still" aria-hidden="true" style="background-image:url('assets/codex/${c.id}-forms.webp')"></span><b>${c.name.replace(/\s+CORE$/i,'')}</b>${isCoreUnlocked(c.id)?'':icon('lock','⌁')}
    </button>`).join(''))}
  </div>`;
-  // Reattach cached canvases when returning from inventory or a run.
-  modal.querySelectorAll('[data-holo-core]').forEach((button,i)=>{
-    const sprite=coreMedia.art?.get(cores[i].id)?.sprite;
-    if(sprite)button.querySelector('span').replaceChildren(sprite);
-  });
   const desc=$('coreHoloDescription');
   const statsFor=c=>{
     const id=c.id,map={
@@ -7789,9 +7773,20 @@ function showCoreSelection(previewCoreId=null){
     modal.style.setProperty('--core-accent',c.color);
     modal.dataset.selectedCore=String(selected);
     modal.classList.toggle('aether-gallery',c.id==='nova');
-    const portrait=coreMedia.art?.get(c.id)?.portrait;
+    const art=coreMedia.art?.get(c.id);
     const glyph=$('coreHoloGlyph');
-    glyph.replaceChildren(portrait||c.glyph);
+    const mount=()=>{
+      if(state!=='coreselect'||!glyph.isConnected||cores[selected]!==c)return;
+      glyph.removeAttribute('aria-busy');
+      glyph.replaceChildren(art?.portrait||c.glyph);
+      portraitFrame=-1;
+    };
+    const ready=art?.prepare?.();
+    if(ready){
+      glyph.setAttribute('aria-busy','true');
+      glyph.innerHTML='<span class="roster-still" style="background-image:url(assets/codex/'+c.id+'-forms.webp)"></span>';
+      ready.then(mount);
+    }else mount();
     if(animate&&!reducedMotion.matches)glyph.animate?.([
       {opacity:.4,transform:'translateY(8px) scale(.93)'},
       {opacity:1,transform:'none'}
@@ -7855,7 +7850,10 @@ function showCoreSelection(previewCoreId=null){
     notify(c.name+' DEPLOYED');
     const enterRun=()=>{hideModal();state='playing';last=performance.now();updateUI()};
     const intro=!survival&&currentWorld>=0?worldIntroScenes[currentWorld]:null;
-    if(intro)narrative.play(intro,{force:true,markSeen:true,onComplete:enterRun});else enterRun();
+    loadSectorGraphics(survival?'survival':currentWorld,survival?'Survival':world().name,()=>{
+      if(intro)narrative.play(intro,{force:true,markSeen:true,onComplete:enterRun});
+      else enterRun();
+    },c.id);
   }
   modal.querySelectorAll('[data-holo-core]').forEach((b,i)=>b.addEventListener('click',()=>selectCore(i)));
   $('coreHoloPrev').onclick=()=>selectCore(Math.max(0,selected-1));
@@ -8072,11 +8070,9 @@ function resumeCampaign(){
   const checkpoint=saveData.campaignCheckpoint;
   if(!checkpoint)return showWorldSelect();
   currentWorld=Math.max(0,Math.min(worlds.length-1,Number(checkpoint.world)||0));
-  scenery.preload(currentWorld);
   saveData.lastWorld=currentWorld;
   persist();
-  run++;
-  start(true);
+  loadSectorGraphics(currentWorld,world().name,()=>{run++;start(true);},checkpoint.runState?.coreId);
 }
 
 function latestPatchId(){
@@ -8088,10 +8084,15 @@ function showMainMenu(){
   clearToast();
   hoveredWorldPreview=null;
   state='start';
+  syncScreenGraphics();
   $('phase').textContent='CAMPAIGN MENU';
   $('overlay').classList.remove('hidden','closing');
   const modal=$('modal'), checkpoint=saveData.campaignCheckpoint;
   const unread=saveData.lastPatchRead!==latestPatchId();
+  const savedId=checkpoint?.runState?.coreId;
+  const resumeIcon=coreMedia.art?.has(savedId)
+    ?`<i aria-hidden="true" class="roster-still" style="background-image:url('assets/codex/${savedId}-forms.webp')"></i>`
+    :menuIcon('play');
   modal.className='modal main-menu-modal';
   modal.innerHTML=`
   <div class="launch-menu">
@@ -8103,7 +8104,7 @@ function showMainMenu(){
     <span><b>${saveData.totalRuns}</b> ${saveData.totalRuns===1?'RUN':'RUNS'}</span>
    </div>
    <nav class="launch-actions" aria-label="Main menu">
-    ${checkpoint?`<button class="launch-primary" id="resumeCampaign">${menuIcon('play')}<span>RESUME RUN<small>SECTOR ${Number(checkpoint.world)+1} · ROOM ${Number(checkpoint.room)}</small></span>${menuIcon('arrow')}</button>`:''}
+    ${checkpoint?`<button class="launch-primary" id="resumeCampaign">${resumeIcon}<span>RESUME RUN<small>SECTOR ${Number(checkpoint.world)+1} · ROOM ${Number(checkpoint.room)}</small></span>${menuIcon('arrow')}</button>`:''}
     <button class="${checkpoint?'launch-new':'launch-primary'}" id="startCampaign">${menuIcon('play')}${checkpoint?'CAMPAIGN MAP':'START CAMPAIGN'}${menuIcon('arrow')}</button>
     <button id="startSurvival" class="launch-endless">${icon('skull','☠')}<span>SURVIVAL</span><small>${survivalData.checkpoint?'RESUME · '+clockText(survivalData.checkpoint.time):'ENDLESS'}</small>${menuIcon('arrow')}</button>
     <button id="startTraining" title="${saveData.trainingComplete?'Replay training':'Practice with Ember'}">${icon("target","⌖")}TRAINING</button>
@@ -8119,12 +8120,9 @@ function showMainMenu(){
   $('startCampaign').onclick=showWorldSelect;
   $('startSurvival').onclick=()=>showSurvivalMenu();
   $('startTraining').onclick=startTraining;
-  const savedCore=coreMedia.art?.get(checkpoint?.runState?.coreId);
-  if(savedCore)$('resumeCampaign').firstElementChild.replaceWith(savedCore.sprite);
   if(checkpoint)$('resumeCampaign').onclick=resumeCampaign;
   $('openCoreUpgrade').onclick=()=>showCoreUpgradeSystem(showMainMenu);
   const codex=$('openUnifiedCodex');
-  codex.onpointerenter=codex.onfocus=()=>schedulePerkCodex();
   codex.onclick=()=>showUnifiedCodex('perks');
   $('openPatchNotes').onclick=showPatchNotes;
   $('openCredits').onclick=showCredits;
@@ -8553,17 +8551,7 @@ function showCompanionCodex(){
   render();
 }
 
-// Perks are static. Never retain the inventory, story progress or demo players.
-let perkCodexContent=null,perkWarmupPending=false;
-function schedulePerkCodex(){
-  if(perkCodexContent||perkWarmupPending||typeof requestIdleCallback!=='function')return;
-  perkWarmupPending=true;
-  requestIdleCallback(deadline=>{
-    perkWarmupPending=false;
-    if(state==='start'&&!perkCodexContent&&deadline.timeRemaining()>=8)preparePerkCodex();
-  });
-}
-
+// Build the Perks page only for the visit. The modal is its sole owner.
 function preparePerkCodex(){
   const content=document.createElement('div');
   content.className='unified-codex-content';
@@ -8605,12 +8593,12 @@ function preparePerkCodex(){
     const target=$('codex-section-'+btn.dataset.codexJump);
     if(target)target.scrollIntoView({behavior:'instant',block:'start'});
   });
-  perkCodexContent=content;
+  return content;
 }
 
 function showPerkCodex(){
   state='codex';
-  if(!perkCodexContent)preparePerkCodex();
+  const perkCodexContent=preparePerkCodex();
   $('overlay').classList.remove('hidden','closing');
   const modal=$('modal');
   modal.className='modal codex-modal';
@@ -8851,38 +8839,50 @@ function beginSelectedWorld(idx){
   saveData.lastWorld=idx;
   persist();
   hoveredWorldPreview=idx;
+  loadSectorGraphics(idx,world().name,()=>{run++;start();});
+}
+
+// Give a fast decode a chance to finish without flashing a loading page.
+// The backdrop has a procedural fallback, so slow or failed requests
+// cannot strand the player here. Each request owns its timers and input lock.
+function loadSectorGraphics(id,label,enter,pilotId){
+  loadingSector?.cancel();
   state='worldloading';
+  syncScreenGraphics();
   $('phase').textContent='LOADING SECTOR';
   const panel=$('modal');
   panel.inert=true;
-  const ready=scenery.preload(idx);
-  // Cached sectors can open immediately. Only show a progress panel when
-  // the download is noticeable, and let a slow connection finish in flight.
-  const showLoading=setTimeout(()=>{
-    if(state!=='worldloading'||currentWorld!==idx)return;
+  const job=loadingSector={cancel};
+  const notice=setTimeout(()=>{
+    if(loadingSector!==job||state!=='worldloading')return;
     $('overlay').classList.remove('hidden','closing');
+    panel.inert=false; // The status replaces the controls and can be announced.
     panel.className='modal';
-    panel.innerHTML=`<div class="world-loading"><div class="eyebrow">CAMPAIGN</div><h2>${world().name}</h2><p>Loading sector…</p><div class="world-loading-track"><span></span></div></div>`;
+    panel.innerHTML=`<div class="world-loading" role="status"><div class="eyebrow">VOID PROTOCOL</div><h2>${label}</h2><p>Loading sector…</p><div class="world-loading-track"><span></span></div></div>`;
   },100);
-  let entered=false;
-  function enter(){
-    if(entered)return;
-    entered=true;
-    panel.inert=false;
-    clearTimeout(showLoading);
+  const deadline=setTimeout(finish,650);
+  function cancel(){
+    if(loadingSector!==job)return;
+    clearTimeout(notice);
     clearTimeout(deadline);
-    if(state!=='worldloading'||currentWorld!==idx)return;
-    run++;
-    start();
+    loadingSector=null;
+    panel.inert=false;
   }
-  const deadline=setTimeout(enter,650);
-  ready.then(enter);
+  function finish(){
+    if(loadingSector!==job)return;
+    cancel();
+    if(state==='worldloading')enter();
+  }
+  const sky=scenery.preload(id);
+  const pilot=pilotId&&coreMedia.art?.get(pilotId)?.prepare?.();
+  (pilot?Promise.all([sky,pilot]):sky).then(finish,finish);
 }
 
 function showWorldSelect(){
   clearToast();
   hoveredWorldPreview=null;
   state='worldselect';
+  syncScreenGraphics();
   $('phase').textContent='CAMPAIGN MAP';
   $('overlay').classList.remove('hidden','closing');
   const initial=Math.max(0,Math.min(worlds.length-1,Number(saveData.lastWorld)||0));
@@ -9133,25 +9133,36 @@ function showFlightManual(returnState='paused'){
 }
 
 
+let cancelOverlayClose;
 function hideModal(){
   dismissTooltips();
   const overlay=$('overlay'),modal=$('modal');
   if(overlay.classList.contains('hidden'))return;
+  cancelOverlayClose?.();
   overlay.classList.remove('closing');
   void overlay.offsetWidth;
   overlay.classList.add('closing');
-  const finish=()=>{
-    if(overlay.classList.contains('closing')){overlay.classList.add('hidden');overlay.classList.remove('closing')}
-    modal.style.animation='';
-  };
-  overlay.addEventListener('animationend',
-
-  function onEnd(e){
-    if(e.target!==overlay||e.animationName!=='uiOverlayOut')return;
+  const timer=setTimeout(finish,320);
+  function cancel(){
+    clearTimeout(timer);
     overlay.removeEventListener('animationend',onEnd);
-    finish()
-  });
-  setTimeout(()=>{if(overlay.classList.contains('closing'))finish()},320)
+    cancelOverlayClose=null;
+  }
+  function finish(){
+    cancel();
+    if(!overlay.classList.contains('closing'))return;
+    overlay.classList.add('hidden');
+    overlay.classList.remove('closing');
+    // Hidden galleries can otherwise retain a portrait and an entire
+    // roster of handlers for the duration of a run.
+    modal.replaceChildren();
+    modal.style.animation='';
+  }
+  function onEnd(e){
+    if(e.target===overlay&&e.animationName==='uiOverlayOut')finish();
+  }
+  cancelOverlayClose=cancel;
+  overlay.addEventListener('animationend',onEnd);
 }
 
 function pauseGame(){
@@ -9746,7 +9757,8 @@ function getRenderSprite(key, width, height, drawSprite) {
 let hostileRim;
 const wellSprites=new Map();
 function prewarmRenderAssets(){
-  for(const w of [tutorialWorld,...worlds])wellSprites.set(w.id,buildWell(w.accent));
+  const w=world();
+  wellSprites.set(w.id,buildWell(w.accent));
   hostileRim=getRenderSprite('hostile-round',12,12,g=>{
     // Single-pixel light and dark rings frame the underlying enemy tint.
     for(let y=0;y<12;y++)for(let x=0;x<12;x++){
@@ -9757,6 +9769,79 @@ function prewarmRenderAssets(){
     }
   });
 
+}
+
+
+// A run owns one set of graphics. Pause, upgrades and in-run settings
+// overlay that same arena, so resuming them never rebuilds it.
+const menuScreens=new Set(['start','patchNotes','credits','survivalMenu','voidShop','voidWeaponDelivery',
+  'worldselect','worldloading','coreselect','weapon-inventory','companion-inventory']);
+let graphicsScreen=null,loadingSector=null;
+let fleetArt,abilitySprites,crystalSprites,companionSprites,natureSummonSprites;
+let combatPixels,drawRend,drawDamageLabels,cancelFleetWork;
+
+function currentGraphicsScreen(){
+  if(isCodexState(state)||menuScreens.has(state))return state;
+  if(state==='settings'&&settingsReturn==='start')return 'settings';
+  if(state==='cutscene'&&graphicsScreen!=='flight'&&graphicsScreen!=='worldloading')return 'story';
+  return 'flight';
+}
+
+function syncScreenGraphics(){
+  const next=currentGraphicsScreen();
+  if(next===graphicsScreen)return;
+  const previous=graphicsScreen;
+  graphicsScreen=next;
+  canvasDirty=true;
+  portraitFrame=-1;
+  // An entry request belongs to its destination. Late decodes must not
+  // replace newer art, even if the player visits the same sector twice.
+  if(previous!=='worldloading'||!['flight','coreselect','story'].includes(next)){
+    scenery.release();
+    coreMedia.releaseArt();
+  }
+  if(previous==='worldloading')loadingSector?.cancel();
+  if(previous==='worldselect')paintChart=null;
+  if(previous==='flight'){
+    cancelFleetWork?.();
+    combatVisuals.reset();
+    signatures.reset();
+    cancelFleetWork=null;
+    fleetArt=abilitySprites=crystalSprites=companionSprites=natureSummonSprites=null;
+    combatPixels=drawRend=drawDamageLabels=hostileRim=null;
+    enemyBodySpriteCache.clear();
+    wellSprites.clear();
+    pausedPageNodes=null;
+  }
+  combatVisuals.glows.clear();
+  titleRings=weather=null;
+  renderSpriteCache.clear();
+  releaseSun();
+}
+
+function prepareFlightGraphics(){
+  if(fleetArt)return;
+  combatPixels=createCombatPixels(document);
+  drawRend=createRendLabels(document);
+  drawDamageLabels=createDamageLabels(document);
+  // Enemy animation work is serialized. Cancel its one queued callback
+  // when leaving the arena so it cannot retain the fleet or keep painting.
+  fleetArt=buildFleetArt(worlds,paint=>{
+    if(window.requestIdleCallback){
+      const id=window.requestIdleCallback(paint,{timeout:250});
+      cancelFleetWork=()=>window.cancelIdleCallback(id);
+    }else{
+      const id=setTimeout(paint,32);
+      cancelFleetWork=()=>clearTimeout(id);
+    }
+  });
+  abilitySprites=buildAbilitySprites(cores,coreMedia.casts,
+    core?.id==='nova'?coreMedia.art?.get('nova')?.preview:null,
+    core?.id==='ember'?coreMedia.art?.get('ember')?.flame:null);
+  crystalSprites=core?.id==='remielle'?buildCrystalSprites():null;
+  natureSummonSprites=core?.id==='nature'?buildNatureSummons():null;
+  companionSprites=buildCompanionSprites();
+  prewarmRenderAssets();
 }
 
 
@@ -10494,12 +10579,15 @@ function drawAbilityLayer(ctx){
 }
 
 function draw(){
-  if(state!=='worldselect')paintChart=null;
   const overPortal=state==='portal'&&!!hoveredPortal;
   const cursor=state==='station'?(station.hover?'pointer':'crosshair'):arenaCursor(state,overPortal,saveData.attackMode==='lmb');
   if(c.style.cursor!==cursor)c.style.cursor=cursor;
   // A menu change must not load sector scenery or draw a previous run.
-  if(isCodexState(state)){drawMenuCinematicBackground(true);return;}
+  if(isCodexState(state)||state==='credits'||state==='voidShop'||state==='voidWeaponDelivery'||
+    state==='weapon-inventory'||state==='companion-inventory'||(state==='settings'&&settingsReturn==='start')){
+    drawMenuCinematicBackground(true);
+    return;
+  }
   if(state==='worldselect')ctx.clearRect(0,0,W,H);
   if(state==='start'||state==='patchNotes'||state==='survivalMenu'||(state==='worldselect'&&hoveredWorldPreview===null)){drawMenuCinematicBackground();return;}
   if(state==='worldloading'){
@@ -10527,6 +10615,7 @@ function draw(){
     paintChart(hoveredWorldPreview,sunTexture(),performance.now()*.001,reducedMotion.matches,uiScale);
     return;
   }
+  if(graphicsScreen==='flight')prepareFlightGraphics();
   if(station&&(state==='station'||portalTransition?.route?.exit||state==='paused'&&pausedFrom==='station')){
     renderStation();
     return;
@@ -10548,7 +10637,7 @@ function draw(){
   drawCinematicWorldBackdrop(wc);
   ctx.restore();
   // A transmission shows only its world backdrop, including replays outside a run.
-  if(state==='cutscene')return;
+  if(state==='cutscene'||state==='coreselect')return;
   // Keep the cast behind enemies, projectiles and the player's hitbox.
   if(player&&core&&(state==='playing'||state==='collapse')){
     if(drill)drawTraining();
@@ -15365,6 +15454,7 @@ function frame(t){
     if(survival&&state==='playing'&&roomTime>=saveAt)saveSurvival();
     if(drill)tickTraining(dt);
   }
+  syncScreenGraphics();
   if(state==='weapon-inventory'||state==='companion-inventory'){
     const tick=reducedMotion.matches?0:Math.floor(t*.03);
     if(portraitFrame!==tick&&!$('modal').classList.contains('browsing')){
@@ -15379,7 +15469,7 @@ function frame(t){
       }else{
         const choosing=state==='coreselect';
         const id=choosing?cores[$('modal').dataset.selectedCore]?.id:core?.id;
-        const canvas=choosing?coreMedia.art.get(id)?.portrait:$('evolutionPreview');
+        const canvas=choosing?$('coreHoloGlyph')?.querySelector('canvas'):$('evolutionPreview');
         if(canvas?.isConnected){
           paintEvolution(canvas,coreMedia,id,choosing?portraitTier:Number(canvas.dataset.tier),t*.001,reducedMotion.matches);
           if(choosing&&saveData.showSignatureOrbit===true)signatures.portrait(canvas,id,saveData.equippedVoidWeapons?.[id],drawIcon,t*.001,reducedMotion.matches);
@@ -15511,8 +15601,6 @@ function fitGameScreen(){
 fitGameScreen();
 window.addEventListener('resize',fitGameScreen);
 reducedMotion.addEventListener('change',()=>{canvasDirty=true;});
-
-prewarmRenderAssets();
 
 
 const dismissTooltips=setupTooltipHandlers();

@@ -84,7 +84,7 @@ export function isCodexState(state) {
 }
 
 export function shouldSimulate(state, roomTransition, cinematic) {
- if (state === 'paused' || state === 'settings' || isCodexState(state)) return false;
+ if (state === 'paused' || state === 'settings' || state === 'worldloading' || isCodexState(state)) return false;
  // The destination can open a menu before a room's fade-in finishes.
  return activeStates.has(state) || !!roomTransition || !!cinematic;
 }

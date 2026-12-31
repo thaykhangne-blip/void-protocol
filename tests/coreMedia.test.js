@@ -157,6 +157,42 @@ function setup(t){
  return {mocks, draws, audio};
 }
 
+test('generated art is reused during a visit and rebuilt after leaving',async t=>{
+ setup(t);
+ const bank=await preloadCoreMedia(urls);
+ const base=bank.art.get('ember'),evolved=bank.evolved.get('ember');
+ bank.signatures.register('nova',()=>makeEventideShards(document));
+ const collect=()=>[base.portrait,base.sprite,base.preview,base.body,base.mini,base.flame,
+  evolved.forTier(4).body,bank.effects.get('ember').hit,bank.signatures.get('vengeance').shot,
+  bank.drones,bank.bosses,bank.prismCrystal,bank.signatures.get('nova').pieces];
+ const before=collect();
+ collect().forEach((value,i)=>{assert.ok(value);assert.equal(value,before[i]);});
+ bank.releaseArt();
+ collect().forEach((value,i)=>assert.notEqual(value,before[i]));
+});
+
+test('leaving Aether cancels its pending lens without replacing a newer lens',async t=>{
+ setup(t);
+ const bank=await preloadCoreMedia(urls);
+ const aether=bank.art.get('nova'),requests=[];
+ Object.defineProperty(globalThis,'Image',{configurable:true,value:class{
+  naturalWidth=4096;
+  naturalHeight=128;
+  removeAttribute(key){if(key==='src')this.src='';}
+  decode(){requests.push(this);return new Promise(resolve=>{this.finish=resolve;});}
+ }});
+ const old=aether.prepare();
+ assert.equal(aether.prepare(),old);
+ bank.releaseArt();
+ assert.equal(requests[0].src,'');
+ const fresh=aether.prepare();
+ requests[0].finish();await old;
+ assert.equal(aether.prepare(),fresh);
+ requests[1].finish();await fresh;
+ assert.equal(aether.preview,requests[1]);
+ assert.equal(bank.evolved.get('nova').preview,requests[1]);
+});
+
 test('preload waits for sound, prepares portraits and filters combat strips on first use', async t => {
  const {mocks, draws, audio} = setup(t);
  let release;

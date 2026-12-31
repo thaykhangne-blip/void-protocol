@@ -63,6 +63,7 @@ export const runtime = {
   ],
   rendering: [
     'render/assets',
+    'render/screens',
     'render/ascension',
     'render/indicators',
     'render/backdrop',

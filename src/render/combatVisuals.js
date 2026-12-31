@@ -1,8 +1,8 @@
 import {featherGlow} from './cores/auralis/auralisLight.js?v=3';
 import {drawCoreLight,drawWake,drawConduit} from './effects/elementFx.js?v=2';
-import {drawPrismShot,drawPrismImpact} from './cores/prism/prismFx.js?v=15';
+import {drawPrismShot,drawPrismImpact} from './cores/prism/prismFx.js?v=16';
 import {drawCrimsonBlade} from './cores/crimson/crimsonFx.js?v=6';
-import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=36';
+import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=37';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal, aiming=false){
@@ -42,6 +42,14 @@ function angleFor(id,t){
 // One 80px halo per element. The same texture stretches into a beam or
 // a projectile wake without a blur filter or a per-shot gradient allocation.
 export function buildGlows(cores){
+ let lights;
+ return {
+  get(id){return (lights??=paintGlows(cores)).get(id);},
+  clear(){lights=null;}
+ };
+}
+
+function paintGlows(cores){
  const glows=new Map();
  for(const {id,color} of cores){
   const image=document.createElement('canvas');
@@ -107,6 +115,7 @@ export class CombatVisuals {
   this.lastX=this.lastY=null;
   this.bank=this.bankRate=this.speed=this.kick=0;
   this.count=this.serial=this.sparkCount=0;
+  for(const impact of this.pool)impact.image=null;
   this.skillCast=this.ultimateCast=null;
   this.recent=new WeakMap();
   this.contacts=new WeakMap();

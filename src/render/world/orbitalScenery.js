@@ -78,26 +78,27 @@ function drawTides(g,sheet,w,h,unit,dx,dy,t,id){
 }
 
 export function createOrbitalScenery(invalidate=()=>{}){
- // Seven possible entries. Share in-flight requests across deployment, replay
- // and rendering. A late response only populates its own destination.
+ // Preload and draw share one request during the current visit only.
  const cache=new Map();
  function preload(id){
   const scene=orbitalScenes[id];
   if(!scene)return Promise.resolve();
   const existing=cache.get(id);
   if(existing&&!existing.failed)return existing.ready;
-  const entry={image:null,failed:false};
-  cache.set(id,entry);
   const image=new Image();
+  const entry={source:image,image:null,failed:false};
+  cache.set(id,entry);
   image.decoding='async';
   image.src=new URL('../../../assets/pixel/orbits/'+scene.name+'.webp'+(scene.shards?'?v=4':''),import.meta.url).href;
   entry.ready=image.decode().then(()=>{
+   if(cache.get(id)!==entry)return;
    if(image.naturalWidth!==atlas.width||image.naturalHeight!==atlas.height){
     throw new Error('Unexpected atlas dimensions');
    }
    entry.image=image;
    invalidate();
   }).catch(error=>{
+   if(cache.get(id)!==entry)return;
    // Leave the main backdrop and starfield visible. Only a new preload
    // retries a failed asset, never the animation loop.
    entry.failed=true;
@@ -152,5 +153,9 @@ export function createOrbitalScenery(invalidate=()=>{}){
   g.restore();
   return true;
  }
- return {draw,preload};
+ function release(){
+  for(const entry of cache.values())entry.source.removeAttribute('src');
+  cache.clear();
+ }
+ return {draw,preload,release};
 }

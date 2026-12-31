@@ -369,31 +369,38 @@ export function buildFleetArt(worlds,schedule){
  for(const world of worlds)for(const enemy of world.enemies){
   ships.set(enemy.type,sheet(32,8,(g,t)=>drone(g,enemy.role,world.id,t)));
  }
- const fleet={ships,wyrm:sheet(160,titanFrames,wyvern),crab:sheet(160,titanFrames,leviathan)};
- // A resumed encounter can appear immediately. Keep one complete pose
- // available until every frame (and hence the hit mask) is ready.
- for(const [pattern,paint] of Object.entries(grandHulls)){
-  fleet[pattern]=sheet(grandFrame,schedule?1:titanFrames,paint);
- }
- if(schedule){
-  const queue=Object.entries(grandHulls);
-  function next(){
-   const [pattern,paint]=queue.shift();
-   const strip=canvas(grandFrame*titanFrames,grandFrame);
-   let i=1;
-   paintSprite(strip,()=>{
-    for(let frame=0;frame<i;frame++)paintFrame(strip,frame,titanFrames,paint);
-   });
-   function bake(){
-    paintFrame(strip,i++,titanFrames,paint);
-    if(i<titanFrames)return schedule(bake);
-    fleet[pattern]=strip;
-    if(queue.length)schedule(next);
-   }
-   schedule(bake);
+ const fleet={ships};
+ // Only an encountered boss needs its large strip. Start with one valid
+ // pose, then finish the animation a frame at a time while idle.
+ const queue=[];
+ function bake(){
+  const job=queue[0];
+  paintFrame(job.strip,job.frame++,titanFrames,job.paint);
+  if(job.frame===titanFrames){
+   job.publish();
+   queue.shift();
   }
-  schedule(next);
+  if(queue.length)schedule(bake);
  }
+ function boss(name,side,paint){
+  let current;
+  Object.defineProperty(fleet,name,{enumerable:true,get(){
+   if(current)return current;
+   if(!schedule)return current=sheet(side,titanFrames,paint);
+   current=sheet(side,1,paint);
+   const strip=canvas(side*titanFrames,side);
+   const job={strip,paint,frame:1,publish:()=>{current=strip;}};
+   paintSprite(strip,()=>{
+    for(let i=0;i<job.frame;i++)paintFrame(strip,i,titanFrames,paint);
+   });
+   queue.push(job);
+   if(queue.length===1)schedule(bake);
+   return current;
+  }});
+ }
+ boss('wyrm',160,wyvern);
+ boss('crab',160,leviathan);
+ for(const [name,paint] of Object.entries(grandHulls))boss(name,grandFrame,paint);
  return fleet;
 }
 

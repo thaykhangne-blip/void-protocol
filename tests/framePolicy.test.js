@@ -34,6 +34,7 @@ test('suspended screens never tick combat and repaint upon invalidation only', (
  }
  assert.equal(shouldSimulate('paused', {phase:'in'}, {timer:1}), false);
  assert.equal(shouldSimulate('settings', null, {timer:1}), false);
+ assert.equal(shouldSimulate('worldloading', {phase:'in'}, {timer:1}), false);
 });
 
 test('decorative menu animations are paced separately from gameplay', () => {

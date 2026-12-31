@@ -214,7 +214,10 @@
 #modal.core-gallery .gallery-tile>.pixel-icon{
  --icon-size:14px;position:absolute;right:6px;top:8px;
 }
-#modal.core-gallery .gallery-tile.locked canvas{filter:saturate(.32);opacity:.64}
+#modal.core-gallery .gallery-glyph>.roster-still{width:100%;aspect-ratio:1}
+#modal #resumeCampaign>.roster-still{width:34px;height:34px;flex:none}
+#modal .roster-still{background-size:500% 100%;background-repeat:no-repeat;image-rendering:pixelated}
+#modal.core-gallery .gallery-tile.locked .roster-still{filter:saturate(.32);opacity:.64}
 #overlay #modal.core-gallery .gallery-tile:is(.active,:hover,:focus-visible){
  --surface:linear-gradient(0deg,var(--glow),#ffffff03);
  --ink-color:var(--pale);

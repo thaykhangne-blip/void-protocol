@@ -1,5 +1,5 @@
 import {buildPrismCrystal} from './cores/prism/prismCrystal.js?v=2';
-import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=36';
+import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=37';
 
 // Each set of eight sprites and the MP3 use the same row-major order,
 // with silence at each boundary so adjacent effects never bleed through.
@@ -22,15 +22,27 @@ async function loadImage(url,signal,width,height){
  return image;
 }
 
-async function loadEffects(url,signal,signature=false){
- const image=await loadImage(url,signal,320,320);
- return new Map(coreSlots.map((id,i)=>{
-  const effect=buildEffects(image,i,signature);
-  // Keep the unwarped signature tile for icons. The animated shot strip
-  // bends the trailing half and is anchored at the leading edge.
-  if(signature)effect.emblem={image,index:i};
-  return [id,effect];
- }));
+// Keep the shared source atlas. Generated animation frames belong to
+// the current screen, and only the cores actually drawn need them.
+function effectLibrary(image,fallbacks,signature=false){
+ const ids=new Set(image?coreSlots:fallbacks);
+ const generated=new Map(),custom=new Map();
+ return {
+  get size(){return ids.size;},
+  has:id=>ids.has(id),
+  keys:()=>ids.keys(),
+  register(id,build){ids.add(id);custom.set(id,build);generated.delete(id);},
+  get(id){
+   if(!ids.has(id))return;
+   if(generated.has(id))return generated.get(id);
+   const build=custom.get(id),index=coreSlots.indexOf(id);
+   const effect=build?build():buildEffects(image,index,signature);
+   if(!build&&signature&&image)effect.emblem={image,index};
+   generated.set(id,effect);
+   return effect;
+  },
+  release(){generated.clear();}
+ };
 }
 
 async function loadSounds(url, signal){
@@ -79,17 +91,17 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
    return [id,buildCore(null,i,evolved,previews)];
   }));
  }
- const [art,evolved,signatures,sounds,effects,drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons,perks,equipment]=await Promise.all([
+ const [art,evolved,signatureAtlas,sounds,effectAtlas,droneAtlas,abilities,casts,hazards,bossAtlas,worlds,horizon,items,icons,perks,equipment]=await Promise.all([
   prepare('graphics',()=>buildCores(false)),
   prepare('evolved',()=>buildCores(true)),
-  prepare('signatures',(url,signal)=>loadEffects(url,signal,true),urls.signatures),
+  prepare('signatures',(url,signal)=>loadImage(url,signal,320,320),urls.signatures),
   prepare('sounds',loadSounds,urls.sounds),
-  prepare('effects',loadEffects,urls.effects),
-  prepare('drones',async (url,signal)=>buildDrones(await loadImage(url,signal,128,64)),urls.drones),
+  prepare('effects',(url,signal)=>loadImage(url,signal,320,320),urls.effects),
+  prepare('drones',(url,signal)=>loadImage(url,signal,128,64),urls.drones),
   prepare('abilities',(url,signal)=>loadImage(url,signal,384,384),urls.abilities),
   prepare('casts',(url,signal)=>loadImage(url,signal,512,512),urls.casts),
   prepare('hazards',(url,signal)=>loadImage(url,signal,384,192),urls.hazards),
-  prepare('bosses',async (url,signal)=>buildBosses(await loadImage(url,signal,256,128)),urls.bosses),
+  prepare('bosses',(url,signal)=>loadImage(url,signal,256,128),urls.bosses),
   prepare('worlds',(url,signal)=>loadImage(url,signal,512,512),urls.worlds),
   prepare('horizon',(url,signal)=>loadImage(url,signal,640,360),urls.horizon),
   prepare('items',(url,signal)=>loadImage(url,signal,384,384),urls.items),
@@ -97,11 +109,20 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
   prepare('perks',(url,signal)=>loadImage(url,signal,384,768),urls.perks),
   prepare('equipment',(url,signal)=>loadImage(url,signal,1280,800),urls.equipment)
  ]);
- // These strips are painted locally and survive a missing atlas.
- const localEffects=(ids,signature=false)=>new Map(ids.map(id=>
-  [id,buildEffects(null,coreSlots.indexOf(id),signature)]));
- return {art,evolved,sounds,equipment,
-  signatures:signatures??localEffects(['vengeance','remielle'],true),
-  effects:effects??localEffects(['ember','frost','vengeance','remielle']),
-  drones,abilities,casts,hazards,bosses,worlds,horizon,items,icons,perks,prismCrystal:buildPrismCrystal()};
+ const effects=effectLibrary(effectAtlas,['ember','frost','vengeance','remielle']);
+ const signatures=effectLibrary(signatureAtlas,['vengeance','remielle'],true);
+ let drones,bosses,prismCrystal;
+ const bodies=new Set([...(art?.values()||[]),...(evolved?.values()||[])]);
+ function releaseArt(){
+  previews.clear();
+  for(const body of bodies)body.release();
+  effects.release();
+  signatures.release();
+  drones=bosses=prismCrystal=null;
+ }
+ return {art,evolved,releaseArt,sounds,equipment,signatures,effects,
+  get drones(){return droneAtlas&&(drones??=buildDrones(droneAtlas));},
+  get bosses(){return bossAtlas&&(bosses??=buildBosses(bossAtlas));},
+  get prismCrystal(){return prismCrystal??=buildPrismCrystal();},
+  abilities,casts,hazards,worlds,horizon,items,icons,perks};
 }

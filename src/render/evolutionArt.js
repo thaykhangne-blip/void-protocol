@@ -4,7 +4,7 @@ import {drawFrostCrest} from './cores/frostArt.js?v=2';
 import {drawEmberCrest} from './cores/ember/emberCrest.js?v=3';
 import {drawNatureCrest} from './cores/natureArt.js?v=2';
 import {facet} from './cores/gemArt.js';
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=36';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=37';
 
 const {sin,cos,PI}=Math;
 const tau=PI*2;
@@ -152,8 +152,9 @@ export function paintEvolution(canvas,media,id,tier,time,reduced){
  g.save();
  g.translate(half,half);
  drawCrest(g,id,tier,r,reduced?0:time);
- g.imageSmoothingEnabled=r*2<art.preview.height;
- const frame=coreSpriteFrame(art.preview,time,reduced);
- drawFrame(g,art.preview,frame,-r,-r,r*2);
+ const sheet=art.pose?.(time,reduced)??art.preview;
+ g.imageSmoothingEnabled=r*2<sheet.height;
+ const frame=coreSpriteFrame(sheet,time,reduced);
+ drawFrame(g,sheet,frame,-r,-r,r*2);
  g.restore();
 }

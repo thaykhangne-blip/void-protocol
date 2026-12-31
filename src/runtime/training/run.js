@@ -2,8 +2,7 @@
 let drill=null;
 function startTraining(){
  currentWorld=-1;
- scenery.preload(currentWorld);
- start();
+ loadSectorGraphics(currentWorld,'Training',()=>start());
 }
 
 function beginDrill(index){

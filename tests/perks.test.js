@@ -253,7 +253,7 @@ test('legacy build labels restore ranks once and exchanges remove the correspond
 });
 
 function perkPage(){
- const mounts=[],nodes=[],idle=[],jumps=[];
+ const mounts=[],nodes=[],jumps=[];
  const modal={classList:{remove(){}},replaceChildren(content){mounts.push(content)}};
  const document={createElement(tag){
   assert.equal(tag,'div');
@@ -269,23 +269,15 @@ function perkPage(){
   portrait:{ownerDocument:{createElement(){assert.fail('should use the shipped icons')}}}
  }]])});
  const env={...perks,...icons,coreIconInfo,dashForms,perkOwner:rules.perkOwner,cores,document,state:'start',
-  $:id=>id.startsWith('codex-section-')?{scrollIntoView(opts){jumps.push([id,opts.behavior]);}}:modal,
-  requestIdleCallback:fn=>idle.push(fn)};
+  $:id=>id.startsWith('codex-section-')?{scrollIntoView(opts){jumps.push([id,opts.behavior]);}}:modal};
  runInNewContext(runtimeFile('ui/codex'),env);
  env.addUnifiedCodexTabs=key=>assert.equal(key,'perks');
- return {env,mounts,nodes,idle,jumps};
+ return {env,mounts,nodes,jumps};
 }
 
-test('Perks prepares once on idle intent, preserves jump links and reopens at the top',()=>{
- const {env,idle,mounts,nodes,jumps}=perkPage();
- env.schedulePerkCodex();
- env.schedulePerkCodex();
- assert.equal(idle.length,1);
+test('Perks creates a fresh page on each visit and preserves jump links',()=>{
+ const {env,mounts,nodes,jumps}=perkPage();
  assert.equal(nodes.length,0);
- idle.shift()({timeRemaining:()=>12});
- assert.equal(nodes.length,1);
- assert.equal(mounts.length,0);
- assert.equal(env.state,'start');
  env.showPerkCodex();
  assert.equal(env.state,'codex');
  const [page]=mounts;
@@ -296,33 +288,14 @@ test('Perks prepares once on idle intent, preserves jump links and reopens at th
  assert.deepEqual(jumps,cores.map(c=>['codex-section-'+c.id,'instant']));
  page.scrollTop=8500;
  env.state='start';
- env.schedulePerkCodex();
- assert.equal(idle.length,0);
  env.showPerkCodex();
- assert.equal(mounts[1],page);
- assert.equal(page.scrollTop,0);
- assert.equal(nodes.length,1);
-});
-
-test('Perk warmup skips busy frames, gameplay and an opening click that won the race',()=>{
- const {env,idle,nodes}=perkPage();
- env.schedulePerkCodex();
- idle.shift()({timeRemaining:()=>0});
- env.schedulePerkCodex();
- env.state='playing';
- idle.shift()({timeRemaining:()=>30});
- assert.equal(nodes.length,0);
- env.state='start';
- env.schedulePerkCodex();
- env.showPerkCodex();
- idle.shift()({timeRemaining:()=>30});
- assert.equal(nodes.length,1);
+ assert.notEqual(mounts[1],page);
+ assert.equal(mounts[1].scrollTop,0);
+ assert.equal(nodes.length,2);
 });
 
 test('Codex jump links and sections match the selection roster and point to unique groups',()=>{
  const {env,mounts}=perkPage();
- delete env.requestIdleCallback;
- env.schedulePerkCodex();
  env.showPerkCodex();
  const [modal]=mounts;
  const links=[...modal.innerHTML.matchAll(/data-codex-jump="([^"]+)">([^<]+)/g)];

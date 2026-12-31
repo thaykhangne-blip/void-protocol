@@ -118,45 +118,113 @@ export function combatStrip(art,pixelDiameter){
 
 // Retain the small combat copies. Only the most recent three full-size
 // strips are needed while browsing. Aether also supplies a persistent lens
-// to Black Sun and has a more expensive projection, so keep it resident.
+// to Black Sun and has a more expensive projection, so keep it for the active screen.
 export function buildCore(_image,index,evolved=false,previews=new Map()){
  const painter=[drawEmberGem,drawFrostFrame,drawFlashFrame,drawNatureFrame,drawPrismFrame,drawCrimsonFrame,drawAuralisFrame][index];
  const count=index===4?coreFrames:smoothFrames;
- const lens=index===7?paintSprite(surface(128*count,128),g=>paintAetherStrip(g,count)):null;
+ // Keep the recipe for each core. A screen owns its actual canvases.
+ let lens,portrait,sprite,flame,loading;
+ function projection(){
+  return lens??=paintSprite(surface(128*count,128),g=>paintAetherStrip(g,count));
+ }
  // Each form gets its own loop, created only on first use. All stages
  // share the same three-strip budget as the rest of the roster.
  function animation(tier){
-  function preview(){
-   if(lens)return lens;
-   let sheet=previews.get(preview);
-   if(sheet)return sheet;
-   sheet=strip(128,(g,i,t)=>painter(g,t,evolved,tier),count);
-   if(previews.size>=3)previews.delete(previews.keys().next().value);
-   previews.set(preview,sheet);
-   return sheet;
+  // Paint only the frames a menu actually shows. Combat asks for a
+  // complete strip before filtering it down to a smaller copy.
+  function preview(frame){
+   if(index===7)return projection();
+   let strip=previews.get(preview);
+   if(!strip){
+    const sheet=surface(128*count,128);
+    const filled=new Set();
+    function paint(i){
+     if(filled.has(i))return;
+     const g=sheet.getContext('2d');
+     g.save();
+     g.translate(128*i,0);
+     g.beginPath();
+     g.rect(0,0,128,128);
+     g.clip();
+     painter(g,turn*i/count,evolved,tier);
+     g.restore();
+     filled.add(i);
+    }
+    strip={sheet,paint,filled};
+    paintSprite(sheet,()=>{
+     const previous=[...filled];
+     filled.clear();
+     previous.forEach(paint);
+    });
+    if(previews.size>=3)previews.delete(previews.keys().next().value);
+    previews.set(preview,strip);
+   }
+   if(frame!==undefined)strip.paint(frame);
+   else if(strip.filled.size<count){
+    for(let i=0;i<count;i++)strip.paint(i);
+   }
+   return strip.sheet;
   }
   let body,mini;
   return {
+   pose(time,reduced){
+    const frame=frameNumber(time,count===smoothFrames?24:16,reduced,count);
+    return preview(frame);
+   },
    get preview(){return preview();},
    get body(){return body??=minify(preview,48,count);},
    get mini(){return !evolved&&index<4?(mini??=minify(preview,24,count)):null;}
   };
  }
- // Paint a single pose for the roster. Building all 16 full animations
- // up front used to keep 28 MiB of high-resolution strips alive.
- const portrait=paintSprite(surface(128,128),g=>{
-  if(lens)drawFrame(g,lens,0,0,0,128);
-  else{g.save();painter(g,0,evolved);g.restore();}
- },()=>lens);
- const sprite=minify(()=>portrait,40);
- const flame=index===0&&!evolved?strip(64,(g,i,t)=>{
-  g.scale(.5,.5);
-  drawFlameFrame(g,t);
- },coreFrames):null;
- const art=Object.assign(animation(),{sprite,portrait,flame});
- if(index===0||index===5){
-  const forms=new Map([[evolved?3:0,art]]);
+ function still(){
+  return portrait??=paintSprite(surface(128,128),g=>{
+   if(index===7)drawFrame(g,projection(),0,0,0,128);
+   else{g.save();painter(g,0,evolved);g.restore();}
+  },index===7?projection:undefined);
+ }
+ let primary=animation();
+ const forms=index===0||index===5?new Map():null;
+ const art={
+  get portrait(){return still();},
+  get sprite(){return sprite??=minify(still,40);},
+  get flame(){
+   if(index!==0||evolved)return null;
+   return flame??=strip(64,(g,i,t)=>{
+    g.scale(.5,.5);
+    drawFlameFrame(g,t);
+   },coreFrames);
+  },
+  pose(time,reduced){return primary.pose(time,reduced);},
+  get preview(){return primary.preview;},
+  get body(){return primary.body;},
+  get mini(){return primary.mini;},
+  release(){
+   // A single core may have supplied several different evolution strips.
+   // Drop the scaled copies and any context-restoration closures together.
+   loading?.image.removeAttribute('src');
+   loading=lens=portrait=sprite=flame=null;
+   primary=animation();
+   forms?.clear();
+  }
+ };
+ if(index===7){
+  // Decoding the pre-rendered lens avoids a synchronous ray trace on
+  // each visit. A late decode cannot replace art on a different screen.
+  art.prepare=()=>{
+   if(lens)return;
+   if(loading)return loading.ready;
+   const image=new Image();
+   image.src=new URL('../../assets/cores/aether-strip.png',import.meta.url).href;
+   const job=loading={image};
+   job.ready=image.decode().then(()=>{
+    if(job===loading&&!lens&&image.naturalWidth===128*count&&image.naturalHeight===128)lens=image;
+   }).catch(()=>{}).finally(()=>{if(job===loading)loading=null;});
+   return job.ready;
+  };
+ }
+ if(forms){
   art.forTier=tier=>{
+   if(tier===(evolved?3:0))return art;
    if(!forms.has(tier))forms.set(tier,animation(tier));
    return forms.get(tier);
   };
