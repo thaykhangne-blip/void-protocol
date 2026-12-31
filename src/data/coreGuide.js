@@ -1,4 +1,4 @@
-import {evolutionStep} from './ascension.js?v=6';
+import {evolutionStep} from './ascension.js?v=7';
 
 // The gallery, details panel, HUD and Codex share ability names and effects.
 export const coreDetails={
@@ -13,13 +13,13 @@ export const coreDetails={
   },
   corvus:{
     element:'SHADOW',icons:['☾','✦'],
-    normal:'Reaping Crescent swings for 95%, 105% and 165% ATK. Swing three hits all around you. Hits at 208–260 px deal 25% more damage. Catch a target there on swing three to gain 1 crow.\nSiphon: Restore 6% of damage dealt, up to 3% Max HP per swing. Phantom Scythes from Side Cannons share this cap.',
+    normal:'Each Reaping Crescent swing hits every enemy within 200 px for 95%, 105% and 165% ATK in sequence. Hits at 160–200 px deal 25% more damage. Catch a target there on swing three to gain 1 crow.\nSiphon: Restore 6% of damage dealt, up to 3% Max HP per swing. Phantom Scythes from Side Cannons share this cap.',
     passiveName:'A Murder of Crows',
-    passive:'Gain 1 crow per 5% Max HP lost to enemies. Healing preserves Grudge. At 5 crows, your next basic attack triggers Retribution. Restore 5% Max HP. Each crow dives for 60% ATK, then a scythe hits the area for 220% ATK. If the target falls, the flock and scythe seek another enemy within 440 px.',
+    passive:'Gain 1 crow per 5% Max HP lost to enemies. Healing preserves Grudge. At 5 crows, your next basic attack triggers Retribution. Restore 5% Max HP. Each crow dives for 60% ATK, then a flash hits the area for 220% ATK. If the target falls, the flock and finisher seek another enemy within 440 px.',
     skillName:'Raven’s Veil',
-    skill:'Reduce damage by 70% for 1.5s. Grudge counts damage before this reduction. For 5s afterward, siphon 15% of damage, up to 5% Max HP per swing.\nPerfect Counter blocks the first enemy hit within 0.5s and grants 2 crows. Deal 200% ATK to enemies in scythe range and to the attacker up to 440 px away, once each.\nCooldown: 12s.',
+    skill:'Reduce damage by 70% for 1.5s. Grudge counts damage before this reduction. For 5s afterward, siphon 15% of damage, up to 5% Max HP per swing.\nPerfect Counter blocks the first enemy hit within 0.5s and grants 2 crows. Deal 200% ATK to enemies in swing range and to the attacker up to 440 px away, once each.\nCooldown: 12s.',
     ultimateName:'Nevermore',
-    ultimate:'Spend all crows to deal 450% ATK plus 90% ATK per crow. For 8s, gain 35% attack speed and 40% range. Every swing hits all around you. The edge bonus now covers 208–364 px. New crows dive for 100% ATK. Siphon 10% of damage, up to 4% Max HP per swing.\nFinal sweep: Deal 300% ATK.'
+    ultimate:'Spend all crows to deal 450% ATK plus 90% ATK per crow. For 8s, gain 35% attack speed and 40% range. The edge bonus now covers 160–280 px. New crows dive for 100% ATK. Siphon 10% of damage, up to 4% Max HP per swing.\nFinal sweep: Deal 300% ATK.'
   },
   frost:{
     element:'FROST',icons:['❄','✧'],

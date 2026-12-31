@@ -13,7 +13,7 @@ function highlightEffectNumbers(value){
 function codexDemoUrl(file,extension){
   const url='assets/codex/'+file+'.'+extension;
   if(file==='blood-dividend'||file==='corvus-forms')return url+'?v=2';
-  if(file==='funeral-eclipse'||file.startsWith('corvus-'))return url+'?v=4';
+  if(file==='funeral-eclipse'||file.startsWith('corvus-'))return url+'?v=5';
   return url;
 }
 

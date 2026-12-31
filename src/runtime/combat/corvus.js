@@ -64,7 +64,7 @@ function perfectCounter(sourceId){
   if(player.nightWatch)player.skillCooldown=Math.max(0,player.skillCooldown-3);
   const radius=scytheReach(),power=player.reversal?4:2;
   liveTargets(player,radius,t=>scytheHit(t,power,'PERFECT COUNTER'));
-  corvusField('counterCut',player,.38,radius);
+  corvusField('counterCut',player,.2,radius);
   // A ranged counter follows the shooter alone. The local sweep already
   // covers any hull touching it, including a large boss at the boundary.
   if(sourceId){
@@ -73,7 +73,7 @@ function perfectCounter(sourceId){
       const distance=dist(player,shooter);
       if(distance>radius+(shooter.r||0)&&distance<=CORE_TARGET_RANGE){
         scytheHit(shooter,power,'PERFECT COUNTER');
-        corvusField('hunterCut',shooter,.38,56,{side:shooter.x<player.x?-1:1});
+        corvusField('hunterCut',shooter,.18,56,{side:shooter.x<player.x?-1:1});
       }
     }
   }
@@ -111,28 +111,30 @@ function edgePower(base,outer){
   return outer?base*1.25+(player.path==='Dread Reaper'?.45:0):base;
 }
 function slashArc(origin,swing,kind,hit=applyDamage){
-  const {radius,angle,full,power,sign}=swing;
+  const {radius,angle,power,sign,third}=swing;
   const phantom=kind==='phantom',primary=kind==='primary';
-  const half=full?Math.PI:Math.PI*.42;
+  // Only staggered Side Cannon follow-ups need a direction for Homing
+  // Guidance. All main swings and the synchronized third hit are circular.
+  const directional=phantom&&!third;
+  const half=directional?Math.PI*.42:Math.PI;
   const tag=primary?'REAPING CRESCENT':phantom?'PHANTOM SCYTHE':kind==='echo'?'REAPING CRESCENT':'SHADOW SLASH';
   let damage=0,edges=0;
   liveTargets(origin,radius,t=>{
     const d=dist(origin,t);
     if(d>radius)return;
-    const a=Math.atan2(t.y-origin.y,t.x-origin.x);
-    if(!full&&Math.cos(a-angle)<Math.cos(half))return;
+    if(directional&&Math.cos(Math.atan2(t.y-origin.y,t.x-origin.x)-angle)<Math.cos(half))return;
     const outer=d>=scytheEdge();
     const amount=edgePower(power,outer)*(phantom?.25:kind==='shadow'?.8:1);
     const dealt=scytheHit(t,amount,tag,primary,hit);
     damage+=dealt;
     if(outer&&dealt>0)edges++;
-    if(primary&&full&&player.blackTide&&t!==blackHole&&!t.isBoss&&!t.isMiniBoss&&d>0){
+    if(primary&&player.blackTide&&t!==blackHole&&!t.isBoss&&!t.isMiniBoss&&d>0){
       const pull=Math.min(24,Math.max(0,radius*.84-d));
-      t.x+=Math.cos(a)*pull;
-      t.y+=Math.sin(a)*pull;
+      t.x+=(t.x-origin.x)*pull/d;
+      t.y+=(t.y-origin.y)*pull/d;
     }
   });
-  corvusField('reapingArc',origin,phantom?.26:.36,radius,{angle,half,sign,kind,edge:scytheEdge(),slot:swing.slot});
+  corvusField('reapingArc',origin,phantom?.14:.2,radius,{angle,half,sign,kind,third,edge:scytheEdge()});
   if(primary||phantom)siphonStrike(player.swingHeals.find(b=>b.id===swing.budget),damage,phantom);
   if(primary&&edges){
     if(player.path==='Dread Reaper')restoreHull(player.maxHp*.01*Math.min(3,edges));
@@ -143,7 +145,7 @@ function slashArc(origin,swing,kind,hit=applyDamage){
 function reapCrescent(target,angle,hit,echo=false){
   const step=(player.swingCount+(echo?2:0))%3;
   const third=step===2;
-  const swing={radius:scytheReach(),angle,full:third||player.sovereign>0,sign:step===1?-1:1,
+  const swing={radius:scytheReach(),angle,sign:step===1?-1:1,
     power:[.95,1.05,1.65][step],third};
   if(echo){
     slashArc(player,swing,'echo',hit);
@@ -168,7 +170,7 @@ function reapCrescent(target,angle,hit,echo=false){
   for(let i=0;i<2*player.sideCannons;i++){
     const offset=(i%2?1:-1)*(i<2?.42:.86);
     corvusField('repeatCut',player,third?.14:.085+i*.055,swing.radius,
-      {...swing,kind:'phantom',angle:angle+offset,slot:i,sign:i%2?1:-1});
+      {...swing,kind:'phantom',angle:angle+offset,sign:i%2?1:-1});
   }
 }
 
@@ -181,16 +183,17 @@ function castNevermore(){
   player.royalPower=1+ultLevel*.18;
   const power=(4.5+.9*player.crows)*player.royalPower;
   player.crows=0;
-  liveTargets(player,364,t=>applyDamage(t,player.damage*power,core.color,false,'NEVERMORE'));
-  corvusField('ravenRise',player,.78,364);
+  const radius=scytheReach();
+  liveTargets(player,radius,t=>applyDamage(t,player.damage*power,core.color,false,'NEVERMORE'));
+  corvusField('ravenRise',player,.78,radius);
   if(player.sunless)gainCrow(2);
   notify('NEVERMORE · RAVEN SOVEREIGN');
 }
-function endNevermore(){
+function endNevermore(radius){
   player.sovereign=0;
-  liveTargets(player,364,t=>scytheHit(t,3*player.royalPower,'NEVERMORE FINISH'));
-  corvusField('greatScythe',player,.62,364);
-  if(player.lastOmen)corvusField('lastOmen',player,.28,364);
+  liveTargets(player,radius,t=>scytheHit(t,3*player.royalPower,'NEVERMORE FINISH'));
+  corvusField('greatScythe',player,.24,radius);
+  if(player.lastOmen)corvusField('lastOmen',player,.28,radius);
   if(player.requiem)gainCrow(2);
   sfx('guard_break');
 }
@@ -219,26 +222,27 @@ function tickCorvus(dt){
   if(player.skillActive>0&&player.skillActive<=dt+1e-9){
     player.skillActive=Math.min(player.skillActive,dt);
     player.siphonTime=5;
-    if(player.vigil)areaStrike(player,260,1.2,'VIGIL');
+    if(player.vigil)areaStrike(player,core.range,1.2,'VIGIL');
   }
   for(const budget of player.swingHeals)budget.life-=dt;
   while(player.swingHeals[0]?.life<=0&&player.swingHeals[0].id!==player.orbitBudget)player.swingHeals.shift();
   if(!(player.sovereign>0))return;
+  const radius=scytheReach();
   orbitScythes(dt);
   if(player.ascension>=20){
     let prior=null;
     for(let i=0;i<2;i++){
       if((player.huntTimers[i]-=dt)>0)continue;
-      const target=getPriorityTarget(player,364,[prior])||nearestTarget(364);
+      const target=getPriorityTarget(player,radius,[prior])||nearestTarget(radius);
       if(!target)continue;
       prior=target;
       player.huntTimers[i]=1.2;
       scytheHit(target,1,'SOVEREIGN SCYTHE');
-      corvusField('hunterCut',target,.34,54,{side:i?1:-1});
+      corvusField('hunterCut',target,.18,54,{side:i?1:-1});
     }
   }
   player.sovereign-=dt;
-  if(player.sovereign<=1e-8)endNevermore();
+  if(player.sovereign<=1e-8)endNevermore(radius);
 }
 
 // Sweep the complete distance crossed this frame, including a reversal.
@@ -280,7 +284,7 @@ function stepCorvusField(f,dt,previousLife){
   if(!ends)return;
   switch(f.type){
     case 'repeatCut': {
-      if(f.kind==='phantom'&&player.homingProjectiles&&!f.full){
+      if(f.kind==='phantom'&&player.homingProjectiles&&!f.third){
         const target=nearestTarget(f.radius);
         if(target)f.angle=Math.atan2(target.y-player.y,target.x-player.x);
       }
@@ -297,13 +301,13 @@ function stepCorvusField(f,dt,previousLife){
     }
     case 'retribution':
       liveTargets(f,f.radius,t=>scytheHit(t,player.paleMoon?3:2.2,'RETRIBUTION'));
-      corvusField('greatScythe',f,.48,f.radius);
+      corvusField('greatScythe',f,.24,f.radius);
       if(player.ascension>=5)corvusField('shadowField',f,3,f.radius);
       if(player.voidWeaponPassive==='funeral-eclipse')corvusField('execution',f,.16,f.radius);
       break;
     case 'execution':
       liveTargets(f,f.radius,t=>scytheHit(t,t.hp<t.maxHp*.25?3.6:1.8,'EXECUTION SCYTHE'));
-      corvusField('hunterCut',f,.4,f.radius,{side:-1});
+      corvusField('hunterCut',f,.18,f.radius,{side:-1});
       break;
     case 'lastOmen':
       diveCrows(nearestTarget(CORE_TARGET_RANGE),5,1);

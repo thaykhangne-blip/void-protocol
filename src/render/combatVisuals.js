@@ -1,8 +1,8 @@
 import {featherGlow} from './cores/auralis/auralisLight.js?v=4';
 import {drawCoreLight,drawWake,drawConduit} from './effects/elementFx.js?v=3';
-import {drawPrismShot,drawPrismImpact} from './cores/prism/prismFx.js?v=19';
+import {drawPrismShot,drawPrismImpact} from './cores/prism/prismFx.js?v=20';
 import {drawCrimsonBlade} from './cores/crimson/crimsonFx.js?v=6';
-import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=40';
+import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=41';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal, aiming=false){

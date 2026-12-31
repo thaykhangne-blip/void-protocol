@@ -124,7 +124,7 @@ function drawPrimaryTargetIndicator(target){
   ctx.fill();
   if(core?.id==='corvus'){
     // The next swing is readable even when movement carries the target
-    // across the edge between attacks. All three pips mark the full sweep.
+    // across the edge between attacks. All three pips mark the stronger third hit.
     const next=player.swingCount%3+1;
     const edge=dist(player,target)>=scytheEdge();
     for(let i=0;i<3;i++){

@@ -1,9 +1,9 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=8';
-import {ascensions,evolutionStep} from './data/ascension.js?v=6';
-import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=15';
-import {coreTactics} from './data/coreTactics.js?v=5';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=9';
+import {ascensions,evolutionStep} from './data/ascension.js?v=7';
+import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=16';
+import {coreTactics} from './data/coreTactics.js?v=6';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js?v=2';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
@@ -11,8 +11,8 @@ import {createStarChart} from './ui/starChart.js?v=4';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js';
 import {loadSun,releaseSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=3';
 import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=8';
-import {drawCorvusEffect} from './render/cores/corvusFx.js?v=3';
-import {drawCorvusPose} from './render/cores/corvusArt.js?v=3';
+import {drawCorvusEffect} from './render/cores/corvusFx.js?v=4';
+import {drawCorvusPose} from './render/cores/corvusArt.js?v=4';
 import {drawFrostWard} from './render/cores/frostFx.js?v=3';
 import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=9';
 import {drawDash} from './render/effects/elementFx.js?v=3';
@@ -22,36 +22,36 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=8';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
-import {createIconSet} from './ui/icons.js?v=47';
+import {createIconSet} from './ui/icons.js?v=48';
 import { createGameAudio } from './audio/audio.js?v=5';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=8';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=49';
-import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=39';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=34';
-import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=19';
+import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=50';
+import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=40';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=35';
+import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=20';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
 import {buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=5';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/titanArt.js';
 import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=4';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=46';
-import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=44';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=47';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=45';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=4';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=40';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=41';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
-import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=9';
-import { cores, elements } from './data/cores.js?v=8';
+import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=10';
+import { cores, elements } from './data/cores.js?v=9';
 import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=10';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=5';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence } from './data/story.js?v=8';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence } from './data/story.js?v=9';
 import { createNarrativeSystem } from './systems/narrative.js?v=7';
 import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltimateMasteryRank } from './abilities/ultimateScaling.js?v=2';
-import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=3';
+import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=4';
 import { fireCinderBarrage, guideCinderFireball } from './abilities/autoAttacks/cinder.js';
 import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectiles.js';
 import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=10';
@@ -65,9 +65,9 @@ import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
-import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=10';
-import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=6';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=14';
+import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=11';
+import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=7';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=15';
 import { voidWeapons } from './data/voidWeapons.js?v=8';
 import { companions } from './data/companions.js?v=3';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, grantCompanion, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=3';
@@ -132,9 +132,18 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.22";
+const GAME_VERSION="0.8.23";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.23",
+    "date": "2026-12-31",
+    "title": "Corvus at close range",
+    "changes": [
+      "Every Corvus swing hits all enemies within 200 px, including those behind you. The edge bonus starts at 160 px and Nevermore extends your reach to 280 px. Raven’s Veil can still counter a shooter up to 440 px away.",
+      "A brief violet flash marks each swing and finishing strike. Corvus no longer carries visible scythes in combat."
+    ]
+  },
   {
     "version": "0.8.22",
     "date": "2026-12-31",
@@ -231,17 +240,6 @@ const PATCH_NOTES = [
       "Simplified HUD hides secondary room text and regular outgoing damage numbers. Critical hits, incoming damage, healing and objective warnings stay visible.",
       "Artillery sights count down along the locked firing direction. Arrows show the remaining path of a charging rammer. Nearby hits use separate rows when space allows.",
       "The Flight Manual follows your input device, attack mode and joystick side."
-    ]
-  },
-  {
-    "version": "0.8.13",
-    "date": "2026-12-31",
-    "title": "Desktop combat HUD",
-    "changes": [
-      "PC players can track Dash, Skill and Ultimate with circular cooldown meters and Space, E and Q shortcuts. Charge indicators sit beside the icons.",
-      "HP, shields, XP and shards share a compact bar in the bottom left. Boss health and market offers leave the objective visible.",
-      "Click the radar or press M to see a larger map and marker key. Open live Stats with T. Escape closes either panel before pausing.",
-      "The joystick stays hidden on mouse-first PCs, including laptops with a touchscreen."
     ]
   }
 ];
@@ -714,7 +712,7 @@ function drawPrimaryTargetIndicator(target){
   ctx.fill();
   if(core?.id==='corvus'){
     // The next swing is readable even when movement carries the target
-    // across the edge between attacks. All three pips mark the full sweep.
+    // across the edge between attacks. All three pips mark the stronger third hit.
     const next=player.swingCount%3+1;
     const edge=dist(player,target)>=scytheEdge();
     for(let i=0;i<3;i++){
@@ -1710,7 +1708,7 @@ function perfectCounter(sourceId){
   if(player.nightWatch)player.skillCooldown=Math.max(0,player.skillCooldown-3);
   const radius=scytheReach(),power=player.reversal?4:2;
   liveTargets(player,radius,t=>scytheHit(t,power,'PERFECT COUNTER'));
-  corvusField('counterCut',player,.38,radius);
+  corvusField('counterCut',player,.2,radius);
   // A ranged counter follows the shooter alone. The local sweep already
   // covers any hull touching it, including a large boss at the boundary.
   if(sourceId){
@@ -1719,7 +1717,7 @@ function perfectCounter(sourceId){
       const distance=dist(player,shooter);
       if(distance>radius+(shooter.r||0)&&distance<=CORE_TARGET_RANGE){
         scytheHit(shooter,power,'PERFECT COUNTER');
-        corvusField('hunterCut',shooter,.38,56,{side:shooter.x<player.x?-1:1});
+        corvusField('hunterCut',shooter,.18,56,{side:shooter.x<player.x?-1:1});
       }
     }
   }
@@ -1757,28 +1755,30 @@ function edgePower(base,outer){
   return outer?base*1.25+(player.path==='Dread Reaper'?.45:0):base;
 }
 function slashArc(origin,swing,kind,hit=applyDamage){
-  const {radius,angle,full,power,sign}=swing;
+  const {radius,angle,power,sign,third}=swing;
   const phantom=kind==='phantom',primary=kind==='primary';
-  const half=full?Math.PI:Math.PI*.42;
+  // Only staggered Side Cannon follow-ups need a direction for Homing
+  // Guidance. All main swings and the synchronized third hit are circular.
+  const directional=phantom&&!third;
+  const half=directional?Math.PI*.42:Math.PI;
   const tag=primary?'REAPING CRESCENT':phantom?'PHANTOM SCYTHE':kind==='echo'?'REAPING CRESCENT':'SHADOW SLASH';
   let damage=0,edges=0;
   liveTargets(origin,radius,t=>{
     const d=dist(origin,t);
     if(d>radius)return;
-    const a=Math.atan2(t.y-origin.y,t.x-origin.x);
-    if(!full&&Math.cos(a-angle)<Math.cos(half))return;
+    if(directional&&Math.cos(Math.atan2(t.y-origin.y,t.x-origin.x)-angle)<Math.cos(half))return;
     const outer=d>=scytheEdge();
     const amount=edgePower(power,outer)*(phantom?.25:kind==='shadow'?.8:1);
     const dealt=scytheHit(t,amount,tag,primary,hit);
     damage+=dealt;
     if(outer&&dealt>0)edges++;
-    if(primary&&full&&player.blackTide&&t!==blackHole&&!t.isBoss&&!t.isMiniBoss&&d>0){
+    if(primary&&player.blackTide&&t!==blackHole&&!t.isBoss&&!t.isMiniBoss&&d>0){
       const pull=Math.min(24,Math.max(0,radius*.84-d));
-      t.x+=Math.cos(a)*pull;
-      t.y+=Math.sin(a)*pull;
+      t.x+=(t.x-origin.x)*pull/d;
+      t.y+=(t.y-origin.y)*pull/d;
     }
   });
-  corvusField('reapingArc',origin,phantom?.26:.36,radius,{angle,half,sign,kind,edge:scytheEdge(),slot:swing.slot});
+  corvusField('reapingArc',origin,phantom?.14:.2,radius,{angle,half,sign,kind,third,edge:scytheEdge()});
   if(primary||phantom)siphonStrike(player.swingHeals.find(b=>b.id===swing.budget),damage,phantom);
   if(primary&&edges){
     if(player.path==='Dread Reaper')restoreHull(player.maxHp*.01*Math.min(3,edges));
@@ -1789,7 +1789,7 @@ function slashArc(origin,swing,kind,hit=applyDamage){
 function reapCrescent(target,angle,hit,echo=false){
   const step=(player.swingCount+(echo?2:0))%3;
   const third=step===2;
-  const swing={radius:scytheReach(),angle,full:third||player.sovereign>0,sign:step===1?-1:1,
+  const swing={radius:scytheReach(),angle,sign:step===1?-1:1,
     power:[.95,1.05,1.65][step],third};
   if(echo){
     slashArc(player,swing,'echo',hit);
@@ -1814,7 +1814,7 @@ function reapCrescent(target,angle,hit,echo=false){
   for(let i=0;i<2*player.sideCannons;i++){
     const offset=(i%2?1:-1)*(i<2?.42:.86);
     corvusField('repeatCut',player,third?.14:.085+i*.055,swing.radius,
-      {...swing,kind:'phantom',angle:angle+offset,slot:i,sign:i%2?1:-1});
+      {...swing,kind:'phantom',angle:angle+offset,sign:i%2?1:-1});
   }
 }
 
@@ -1827,16 +1827,17 @@ function castNevermore(){
   player.royalPower=1+ultLevel*.18;
   const power=(4.5+.9*player.crows)*player.royalPower;
   player.crows=0;
-  liveTargets(player,364,t=>applyDamage(t,player.damage*power,core.color,false,'NEVERMORE'));
-  corvusField('ravenRise',player,.78,364);
+  const radius=scytheReach();
+  liveTargets(player,radius,t=>applyDamage(t,player.damage*power,core.color,false,'NEVERMORE'));
+  corvusField('ravenRise',player,.78,radius);
   if(player.sunless)gainCrow(2);
   notify('NEVERMORE · RAVEN SOVEREIGN');
 }
-function endNevermore(){
+function endNevermore(radius){
   player.sovereign=0;
-  liveTargets(player,364,t=>scytheHit(t,3*player.royalPower,'NEVERMORE FINISH'));
-  corvusField('greatScythe',player,.62,364);
-  if(player.lastOmen)corvusField('lastOmen',player,.28,364);
+  liveTargets(player,radius,t=>scytheHit(t,3*player.royalPower,'NEVERMORE FINISH'));
+  corvusField('greatScythe',player,.24,radius);
+  if(player.lastOmen)corvusField('lastOmen',player,.28,radius);
   if(player.requiem)gainCrow(2);
   sfx('guard_break');
 }
@@ -1865,26 +1866,27 @@ function tickCorvus(dt){
   if(player.skillActive>0&&player.skillActive<=dt+1e-9){
     player.skillActive=Math.min(player.skillActive,dt);
     player.siphonTime=5;
-    if(player.vigil)areaStrike(player,260,1.2,'VIGIL');
+    if(player.vigil)areaStrike(player,core.range,1.2,'VIGIL');
   }
   for(const budget of player.swingHeals)budget.life-=dt;
   while(player.swingHeals[0]?.life<=0&&player.swingHeals[0].id!==player.orbitBudget)player.swingHeals.shift();
   if(!(player.sovereign>0))return;
+  const radius=scytheReach();
   orbitScythes(dt);
   if(player.ascension>=20){
     let prior=null;
     for(let i=0;i<2;i++){
       if((player.huntTimers[i]-=dt)>0)continue;
-      const target=getPriorityTarget(player,364,[prior])||nearestTarget(364);
+      const target=getPriorityTarget(player,radius,[prior])||nearestTarget(radius);
       if(!target)continue;
       prior=target;
       player.huntTimers[i]=1.2;
       scytheHit(target,1,'SOVEREIGN SCYTHE');
-      corvusField('hunterCut',target,.34,54,{side:i?1:-1});
+      corvusField('hunterCut',target,.18,54,{side:i?1:-1});
     }
   }
   player.sovereign-=dt;
-  if(player.sovereign<=1e-8)endNevermore();
+  if(player.sovereign<=1e-8)endNevermore(radius);
 }
 
 // Sweep the complete distance crossed this frame, including a reversal.
@@ -1926,7 +1928,7 @@ function stepCorvusField(f,dt,previousLife){
   if(!ends)return;
   switch(f.type){
     case 'repeatCut': {
-      if(f.kind==='phantom'&&player.homingProjectiles&&!f.full){
+      if(f.kind==='phantom'&&player.homingProjectiles&&!f.third){
         const target=nearestTarget(f.radius);
         if(target)f.angle=Math.atan2(target.y-player.y,target.x-player.x);
       }
@@ -1943,13 +1945,13 @@ function stepCorvusField(f,dt,previousLife){
     }
     case 'retribution':
       liveTargets(f,f.radius,t=>scytheHit(t,player.paleMoon?3:2.2,'RETRIBUTION'));
-      corvusField('greatScythe',f,.48,f.radius);
+      corvusField('greatScythe',f,.24,f.radius);
       if(player.ascension>=5)corvusField('shadowField',f,3,f.radius);
       if(player.voidWeaponPassive==='funeral-eclipse')corvusField('execution',f,.16,f.radius);
       break;
     case 'execution':
       liveTargets(f,f.radius,t=>scytheHit(t,t.hp<t.maxHp*.25?3.6:1.8,'EXECUTION SCYTHE'));
-      corvusField('hunterCut',f,.4,f.radius,{side:-1});
+      corvusField('hunterCut',f,.18,f.radius,{side:-1});
       break;
     case 'lastOmen':
       diveCrows(nearestTarget(CORE_TARGET_RANGE),5,1);
@@ -4394,7 +4396,8 @@ function beginDrill(index){
   const skill=drill.id==='skill'||drill.id==='combo';
   if(id==='corvus'&&drill.id==='ultimate')player.crows=5;
   const radius=skill&&id==='ember'?66:skill&&id==='nova'?116:155;
-  const range=Math.min(W*.32,H*.32,attack?208:radius);
+  const practiceRange=id==='corvus'?core.range*.9:208;
+  const range=Math.min(W*.32,H*.32,attack?practiceRange:radius);
   if(skill&&id==='nature')player.hp-=20;
   if(drill.id==='ultimate'&&id==='vengeance')player.hp=Math.ceil(player.maxHp/2);
   if(id==='remielle'&&(drill.id==='ultimate'||drill.id==='combo'))player.voidflares=3;
@@ -9339,7 +9342,7 @@ function highlightEffectNumbers(value){
 function codexDemoUrl(file,extension){
   const url='assets/codex/'+file+'.'+extension;
   if(file==='blood-dividend'||file==='corvus-forms')return url+'?v=2';
-  if(file==='funeral-eclipse'||file.startsWith('corvus-'))return url+'?v=4';
+  if(file==='funeral-eclipse'||file.startsWith('corvus-'))return url+'?v=5';
   return url;
 }
 

@@ -5,19 +5,18 @@ export function getPrimaryAttackTarget({ player, core, coreTargetRange, nearestT
  if (!player) return null;
  const coreId = core?.id || 'ember';
  const extendedProjectileCore = ['ember', 'frost', 'remielle', 'elemental'].includes(coreId);
- const maxRange = coreId === 'corvus' ? (core.range ?? 260) * (player.sovereign > 0 ? 1.4 : 1)
+ const maxRange = coreId === 'corvus' ? (core.range ?? 200) * (player.sovereign > 0 ? 1.4 : 1)
   : extendedProjectileCore ? coreTargetRange * 1.5 : coreTargetRange;
  if(aim){
   const direct=aimedTarget(player,aim,maxRange,enemies,blackHole);
   if(direct||coreId!=='corvus')return direct;
-  // A manual sweep can connect even when the cursor is between targets.
-  const angle=Math.atan2(aim.y-player.y,aim.x-player.x);
-  const full=player.swingCount%3===2||player.sovereign>0;
+  // Aim still selects a priority mark for Retribution. Every swing can
+  // connect behind the pilot, even if nothing is under the cursor.
   let target=null,limit=maxRange;
   for(const t of [...enemies,blackHole]){
    if(!t||t.inactive||t.hp<=0)continue;
    const dx=t.x-player.x,dy=t.y-player.y,d=Math.hypot(dx,dy);
-   if(d>limit||(!full&&Math.cos(Math.atan2(dy,dx)-angle)<Math.cos(.42*Math.PI)))continue;
+   if(d>limit)continue;
    target=t;
    limit=d;
   }

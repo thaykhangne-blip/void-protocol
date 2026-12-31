@@ -60,56 +60,6 @@ function mantle(g,tier,t){
  if(tier>=3)feather(g,25,6,49+2*tier,25+lift,6,-12,true);
 }
 
-function blade(g){
- // Concave obsidian blade and a continuous white cutting edge.
- g.beginPath();g.moveTo(-35,-36);
- g.bezierCurveTo(-20,-61,27,-60,45,-25);
- g.quadraticCurveTo(55,-6,52,14);
- g.bezierCurveTo(43,-15,9,-32,-21,-20);
- g.fillStyle=lilac;g.fill();
- g.beginPath();g.moveTo(-34,-36);
- g.bezierCurveTo(-17,-59,29,-57,46,-19);
- g.lineTo(52,12);
- g.bezierCurveTo(38,-18,9,-37,-21,-23);
- g.fillStyle=ink;g.fill();
- cut(g,plum,-24,-39,-10,-48,9,-49,27,-41,39,-27,23,-37,24,-32,9,-39,4,-36,-8,-40);
- cut(g,'#9855ff',-26,-31,-6,-39,12,-37,31,-26,44,-12,21,-27,11,-29,13,-32,-9,-30);
- cut(g,blue,-9,-50,9,-48,26,-40,10,-45,3,-44);
- g.beginPath();g.moveTo(-23,-21);
- g.bezierCurveTo(10,-38,46,-12,52,14);
- g.bezierCurveTo(40,-14,6,-28,-23,-18);
- g.fillStyle=ice;g.fill();
- cut(g,'#bca4ff',-11,-43,3,-48,-2,-43,10,-45,4,-41,16,-41,6,-39,-4,-40);
- cut(g,ice,-16,-40,-9,-45,-11,-41);
- cut(g,lilac,23,-34,28,-29,17,-34,11,-40);
- cut(g,mist,32,-25,39,-17,28,-25);
-}
-
-export function scythe(g,x,y,angle,size,double=false,skull=false,time=0){
- g.save();g.translate(x,y);g.rotate(angle);g.scale(size/112,size/112);
- cut(g,lilac,-25,-43,-19,-45,14,38,19,43,16,55,9,46);
- cut(g,ink,-23,-42,-20,-43,13,39,16,46,15,51,10,44);
- cut(g,'#9855ff',-17,-24,-9,-14,8,32,1,21);
- cut(g,ice,10,41,17,44,16,53,14,46);
- blade(g);
- if(double){g.save();g.translate(-40,-9);g.scale(-.68,.78);blade(g);g.restore();}
- for(let i=0;i<3;i++)quill(g,-23-i*4,-34+i*2,.05+i*.25+.17*sin(time+i),32-i*6,4,i===1);
- cut(g,lilac,-33,-40,-25,-48,-14,-47,-8,-38,-19,-18,-29,-31);
- cut(g,skull?ice:plum,-32,-40,-24,-47,-15,-45,-10,-38,-20,-20,-23,-30,-30,-33);
- if(skull){
-  cut(g,'#9164d7',-31,-40,-25,-45,-28,-38,-22,-31,-25,-31);
-  cut(g,'#52328b',-10,-38,-12,-41,-18,-31,-19,-22,-14,-31);
-  cut(g,blue,-20,-44,-23,-40,-20,-34,-17,-40);
-  cut(g,violet,-26,-35,-22,-34,-20,-25,-23,-31);
- }
- cut(g,skull?ink:ice,-29,-41,-21,-38,-22,-33,-27,-35);
- cut(g,skull?ink:ice,-11,-41,-18,-38,-17,-33,-14,-35);
- cut(g,'#9262c9',-20,-35,-16,-32,-20,-19);
- cut(g,ice,-22,-47,-20,-54,-17,-46,-20,-40);
- cut(g,ice,-28,-44,-39,-49,-31,-40);
- g.restore();
-}
-
 export function drawFuneralIcon(g){
  // A split obsidian crystal. Both vanes meet at the bright crescent seam.
  g.save();g.translate(64,64);g.rotate(.64);
@@ -357,7 +307,6 @@ export function drawCorvusPose(g,p,tier,r,time,dash,heading){
  const matriarch=p.path==='Raven Matriarch';
  const open=p.counterFlash>0?1:p.wingTime>0?sin(p.wingTime/.38*PI):0;
  g.save();g.scale(r/64,r/64);
- if(p.path==='Dread Reaper')scythe(g,7,-4,-.4+.13*sin(time*2),150,true,false,time);
  if(dash>0||open||matriarch){
   if(dash>0)g.rotate(heading+PI/2);
   const span=1+.6*open+(matriarch?.4:.04*tier);

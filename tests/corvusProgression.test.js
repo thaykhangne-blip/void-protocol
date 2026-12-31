@@ -10,7 +10,7 @@ test('World 4 clears unlock Corvus before Aether, which requires the final room 
  const corvus=cores.at(-2);
  assert.equal(corvus.id,'corvus');
  assert.equal(cores.at(-1).id,'nova');
- assert.deepEqual([corvus.maxHp,corvus.dmg*10,corvus.speed,corvus.range],[108,11.5,.98,260]);
+ assert.deepEqual([corvus.maxHp,corvus.dmg*10,corvus.speed,corvus.range],[108,11.5,.98,200]);
  const bestRooms=worlds.map((w,i)=>i<3?w.rooms:w.rooms-1);
  const a={worlds,loadProfile:()=>({bestRooms}),persist:()=>{}};
  runInNewContext(runtimeFile('profile')+'\n'+runtimeFile('progression/upgrades'),a);
@@ -25,19 +25,20 @@ test('World 4 clears unlock Corvus before Aether, which requires the final room 
  assert.equal(a.coreUnlockRequirement('nova').label,'WORLD 5');
 });
 
-test('A manually aimed Corvus swing picks up enemies in the arc and respects the full sweep and Sovereign range',()=>{
+test('Manual Corvus swings find rear targets on every hit and respect the normal and Sovereign limits',()=>{
  const player={x:0,y:0,swingCount:0},core=cores.find(c=>c.id==='corvus');
  const t={x:130,y:110,hp:50};
  const aim=()=>getPrimaryAttackTarget({player,core,enemies:[t],aim:{x:260,y:0}});
  assert.equal(aim(),t);
- t.x=-130;
- assert.equal(aim(),null);
- player.swingCount=2;
- assert.equal(aim(),t);
- t.x=-300;
- assert.equal(aim(),null);
- player.sovereign=1;
- assert.equal(aim(),t);
- t.x=-365;
- assert.equal(aim(),null);
+ t.y=0;
+ for(const sovereign of [0,1]){
+  player.sovereign=sovereign;
+  const reach=sovereign?280:200;
+  for(player.swingCount=0;player.swingCount<3;player.swingCount++){
+   t.x=-reach;
+   assert.equal(aim(),t);
+   t.x--;
+   assert.equal(aim(),null);
+  }
+ }
 });

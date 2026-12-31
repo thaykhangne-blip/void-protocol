@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.23 — 2026-12-31 — Corvus at close range
+
+- Every Corvus swing hits all enemies within 200 px, including those behind you. The edge bonus starts at 160 px and Nevermore extends your reach to 280 px. Raven’s Veil can still counter a shooter up to 440 px away.
+- A brief violet flash marks each swing and finishing strike. Corvus no longer carries visible scythes in combat.
+
 ## v0.8.22 — 2026-12-31 — Corvus counters and Funeral Eclipse
 
 - The marks under your target show the next swing. They turn white at the scythe’s edge. Nevermore extends the bonus zone from 208–260 px to 208–364 px.

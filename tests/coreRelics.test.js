@@ -1,9 +1,11 @@
+import {cores} from '../src/data/cores.js';
 import {evolutionStep,ascensions} from '../src/data/ascension.js';
 import {runtimeSource,runtimeFile} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
 import {executeAutoAttack} from '../src/abilities/autoAttacks/execute.js';
+import {getPrimaryAttackTarget as selectPrimaryAttackTarget} from '../src/abilities/targeting.js';
 import {applyVoidWeaponStats,getVoidWeaponBonuses,getVoidWeapon} from '../src/systems/voidWeapons.js';
 import {dashForms,drawDashEffect} from '../src/systems/dashForms.js';
 import {PERK_MAX_RANK,normalizeRelicLabel} from '../src/data/perks.js';
@@ -35,7 +37,7 @@ const engine=[
 const enemy=(x=140,y=100)=>({hp:1000,maxHp:1000,x,y,r:8,type:'drone',damage:5});
 function arena(id,upgrades={}){
  const noop=()=>{},one=()=>1;
- const a={evolutionStep,ascensions,PERK_MAX_RANK,normalizeRelicLabel,perkOwner,dashForms,lasers:[],enemyShots:[],core:{id,range:id==='corvus'?260:440},player:{x:100,y:100,r:8,damage:20,hp:100,maxHp:100,armor:0,skillCooldown:0,critChance:0,
+ const a={evolutionStep,ascensions,PERK_MAX_RANK,normalizeRelicLabel,perkOwner,dashForms,lasers:[],enemyShots:[],core:{id,range:id==='corvus'?cores.find(c=>c.id===id).range:440},player:{x:100,y:100,r:8,damage:20,hp:100,maxHp:100,armor:0,skillCooldown:0,critChance:0,
   dashCharges:1,inv:0,shots:1,...upgrades},enemies:[enemy()],blackHole:null,build:[],state:'playing',roomType:'horde',
   roomObjective:{kills:0,target:10},roomCombatStats:{},stageXpCap:100,stageXpEarned:0,room:1,level:1,
   W:800,H:600,roomKills:0,kills:0,xpDrops:[],energy:0,shards:0,survival:null,drill:null,element:null,
@@ -1020,23 +1022,30 @@ function closeValue(value,expected){
  assert.ok(Math.abs(value-expected)<1e-7,value+' should equal '+expected);
 }
 
-test('Corvus hits the front arc twice and sweeps on the third, with one crow for multiple edge hits',()=>{
+test('Every Corvus swing hits the whole circle once, with one crow for multiple third-swing edge hits',()=>{
  const a=corvusArena();
- const front=enemy(),edge=enemy(308),outer=enemy(360),rear=enemy(50),far=enemy(361);
- a.enemies=[front,edge,outer,rear,far];
+ const front=enemy(),edge=enemy(260),outer=enemy(300),rear=enemy(50),side=enemy(100,300),far=enemy(301);
+ a.enemies=[front,edge,outer,rear,side,far];
  assert.equal(a.fire(),1);
  assert.equal(front.hp,981);
+ assert.equal(rear.hp,front.hp);
  assert.equal(edge.hp,1000-19*1.25);
+ assert.equal(side.hp,edge.hp);
  a.fire();
  assert.equal(front.hp,960);
- assert.equal(rear.hp,1000);
+ assert.equal(rear.hp,960);
+ assert.equal(side.hp,950);
  assert.equal(a.player.crows,0);
  a.fire();
- assert.equal(rear.hp,967);
+ assert.equal(rear.hp,927);
  assert.equal(front.hp,927);
  assert.equal(outer.hp,1000-73*1.25);
  assert.equal(edge.hp,outer.hp);
+ assert.equal(side.hp,edge.hp);
  assert.equal(far.hp,1000);
+ const flashes=a.skillFx.filter(f=>f.type==='reapingArc');
+ assert.equal(flashes.length,3);
+ assert.ok(flashes.every(f=>f.half===Math.PI&&f.radius===200&&f.max<=.2));
  assert.equal(a.player.crows,1);
 });
 
@@ -1051,7 +1060,7 @@ test('Corvus Phantom Scythes stagger, inherit 30% siphoning and share the cap wi
   closeValue(a.enemies[0].hp,981-19*.25*2*sideCannons);
   closeValue(a.player.hp,30+19*.06*(1+.25*.30*2*sideCannons));
   a.player.swingCount=2;
-  a.enemies=[enemy(325),enemy(330)];
+  a.enemies=[enemy(275),enemy(280)];
   a.activeCompanion=()=>({id:'solace',passive:{incomingHealingMultiplier:1.2}});
   const before=a.player.hp;
   a.fire();
@@ -1124,7 +1133,7 @@ test('Corvus Retribution deals 520% plus the triggering swing and leaves a three
 
 test('Corvus Dread Reaper repeats the third enhanced edge and shares the bonus with phantoms',()=>{
  const a=corvusArena({path:'Dread Reaper',ascension:15,sideCannons:1,swingCount:2,hp:40});
- a.enemies=[enemy(340)];
+ a.enemies=[enemy(280)];
  a.fire();
  const edge=20*(1.65*1.25+.45);
  closeValue(a.enemies[0].hp,1000-edge);
@@ -1170,7 +1179,7 @@ test('Corvus Funeral Eclipse returns once per target and doubles its execution b
 test('Corvus Nevermore spends crows, extends reach, auto-dives new crows and finishes once after eight seconds',()=>{
  const a=corvusArena({hp:50,crows:3});
  a.energy=100;
- const t=enemy(420),rear=enemy(-40);
+ const t=enemy(355),rear=enemy(-40);
  a.enemies=[t,rear];
  a.resolveUltimateCast();
  assert.equal(a.energy,0);
@@ -1188,7 +1197,7 @@ test('Corvus Nevermore spends crows, extends reach, auto-dives new crows and fin
  a.advance(.5);
  closeValue(t.hp,1000-144-19*1.25-60);
  closeValue(rear.hp,1000-144-19-20-60);
- assert.equal(a.scytheReach(),260);
+ assert.equal(a.scytheReach(),200);
 });
 
 test('Corvus level 20 has two independent hunters and The Last Omen releases five final dives',()=>{
@@ -1275,29 +1284,55 @@ test('Retribution moves the flock, slow and execution when the triggering swing 
  assert.equal(a.player.crows,0);
 });
 
-test('Nevermore keeps the 208 px edge, including during a full sweep, then restores the normal limit',()=>{
+test('Nevermore keeps the 160 px edge and restores the 200 px limit after the finisher',()=>{
  const a=corvusArena({swingCount:2});
- const inner=enemy(307),oldEdge=enemy(308),newEdge=enemy(464),far=enemy(465);
+ const inner=enemy(259),oldEdge=enemy(260),newEdge=enemy(380),far=enemy(381);
  a.enemies=[inner,oldEdge,newEdge,far];
  a.energy=100;
  a.resolveUltimateCast();
  const before=a.enemies.map(t=>t.hp);
  a.fire();
  assert.deepEqual(a.enemies.map((t,i)=>before[i]-t.hp),[33,41.25,41.25,0]);
- assert.equal(a.skillFx.find(f=>f.type==='reapingArc').edge,208);
+ assert.equal(a.skillFx.find(f=>f.type==='reapingArc').edge,160);
  assert.equal(a.skillFx.filter(f=>f.type==='crowDive').length,1);
  a.advance(8.1);
  const hp=newEdge.hp;
  a.fire();
  assert.equal(newEdge.hp,hp);
- assert.equal(a.scytheReach(),260);
+ assert.equal(a.scytheReach(),200);
 });
 
 test('Dread Reaper caps bonus healing at three enemies without capping area damage',()=>{
  const a=corvusArena({path:'Dread Reaper',hp:30,swingCount:2});
- a.enemies=Array.from({length:12},(_,i)=>enemy(310+3*i));
+ a.enemies=Array.from({length:12},(_,i)=>enemy(262+3*i));
  a.fire();
  closeValue(a.player.hp,30+3+3);
  for(const t of a.enemies)closeValue(t.hp,1000-20*(1.65*1.25+.45));
  assert.equal(a.player.crows,1);
+});
+
+test('auto and manual Corvus swings hit rear ships and objectives once, with one combo step per swing',()=>{
+ for(const attackMode of ['auto','lmb']){
+  const a=corvusArena({hp:30});
+  Object.assign(a,{selectPrimaryAttackTarget,executeAutoAttack,saveData:{attackMode},shootCd:0,pick:items=>items[0]});
+  a.movement.takeAim=()=>({x:600,y:100});
+  const near=enemy(50),edge=enemy(-100),far=enemy(-101),inactive={...enemy(80),inactive:true};
+  a.blackHole=enemy(100,150);
+  a.enemies=[near,edge,far,inactive];
+  a.shoot();
+  assert.equal(near.hp,981);
+  assert.equal(edge.hp,1000-19*1.25);
+  assert.equal(a.blackHole.hp,981);
+  assert.equal(inactive.hp,1000);
+  assert.equal(far.hp,1000);
+  assert.equal(a.energy,1);
+  assert.equal(a.player.swingCount,1);
+  closeValue(a.player.hp,33);
+  a.enemies=[far,inactive];
+  a.blackHole.inactive=true;
+  a.shoot();
+  assert.equal(a.energy,1);
+  assert.equal(a.player.swingCount,1);
+  assert.equal(far.hp,1000);
+ }
 });
