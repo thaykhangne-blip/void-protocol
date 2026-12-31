@@ -1341,6 +1341,27 @@ test('Blood Dividend splits its trail on connected hits without needing the visi
  assert.ok(ops.some(([op])=>op==='quadraticCurveTo'));
 });
 
+test('Corvus rifts stay upright on all headings and close without moving the origin',()=>{
+ function trace(dx,dy,life,reduced=false,time=.1){
+  const {g,v,ops}=combatFixture(reduced);
+  g.globalAlpha=1;
+  v.advance(time,player,reduced);
+  drawDash(g,'corvus',Object.freeze({x:100,y:242,life,max:.72,dx,dy,phase:1}),v);
+  assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
+  if(life>0)assert.deepEqual(ops[1],['translate',100,242]);
+  return ops;
+ }
+ const right=trace(1,0,.5);
+ assert.deepEqual(right,trace(0,-1,.5));
+ assert.deepEqual(right,trace(.6,.8,.5));
+ assert.ok(right.some(([op,x,y])=>op==='moveTo'&&x===0&&y<-70));
+ assert.ok(!trace(1,0,.03).some(([op,x,y])=>op==='moveTo'&&x===0&&y<-70));
+ const still=trace(0,1,.5,true);
+ assert.deepEqual(still,trace(1,0,.4,true,.6));
+ assert.ok(still.length<right.length);
+ assert.equal(trace(0,-1,0).length,0);
+});
+
 test('Reaping Crescent sweeps an open slash in either direction, with a still reduced-motion pose',()=>{
  for(const sign of [1,-1])for(const radius of [200,280])for(const reduced of [false,true]){
   const f={type:'reapingArc',kind:'primary',x:414,y:300,radius,edge:160,angle:.31,sign,half:Math.PI,max:.32};

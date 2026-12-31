@@ -1211,6 +1211,35 @@ test('Corvus level 20 has two independent hunters and The Last Omen releases fiv
  assert.equal(a.skillFx.filter(f=>f.type==='crowDive').length,5);
 });
 
+test('Corvus leaves a stationary rift on each dash with or without Featherstep',()=>{
+ for(const count of [0,1,3]){
+  const a=corvusArena({dashCharges:2,extraDashChargeRank:1},count);
+  Object.assign(a,{shootCd:10,toastTimer:0});
+  runInNewContext(runtimeFile('loop/passives'),a);
+  a.performDash();
+  const rift=a.dashTrails[0];
+  assert.equal(a.player.x,186);
+  assert.equal(rift.max,.72);
+  a.updatePassiveAttacks(.1);
+  assert.equal(rift.x,100);
+  assert.equal(rift.y,100);
+  closeValue(rift.life,.62);
+  a.movement.headingX=0;
+  a.movement.headingY=-1;
+  a.performDash();
+  a.updatePassiveAttacks(.1);
+  const next=a.dashTrails[1];
+  assert.equal(a.player.y,14);
+  assert.equal(next.x,186);
+  assert.equal(next.y,100);
+  assert.equal(a.skillFx.filter(f=>f.type==='featherstep').length,count?2:0);
+  a.updatePassiveAttacks(.55);
+  assert.deepEqual(a.dashTrails,[next]);
+  a.updatePassiveAttacks(.1);
+  assert.equal(a.dashTrails.length,0);
+ }
+});
+
 test('Corvus dash must cross a target, awards at most one crow and leaves damaging feathers',()=>{
  const a=corvusArena({},3);
  a.enemies=[enemy(60,128),enemy(70,130)];

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.27 — 2027-01-01 — Wings of the rift
+
+- All five Corvus forms have arched black wings, silver crests and violet flames that move with the wingbeat. Reaping Crescent keeps its sweeping scythe slash.
+- Each dash opens a four-point rift at takeoff. The rift fades as the shards fall back in. Featherstep still damages enemies along the dash path.
+- See the new flight animations, rift and slashes in all six updated Corvus demos in the Codex.
+
 ## v0.8.26 — 2027-01-01 — Corvus in flight
 
 - Removed the full-screen glitch when entering and leaving the Codex. Only the visible portrait animates. A still stays in place during loading and with reduced motion enabled.

@@ -23,7 +23,7 @@ export const coreTactics={
     trigger:'Watch the orbiting crows. At full Grudge, aim the next attack into a crowd to land the final strike.',
     skill:'Time the block just before impact to hit nearby ships and the shooter, even from outside your usual reach.',
     ultimate:'Cast with a full flock to spend it on the opening burst. New crows dive immediately until the final slash.',
-    dash:'With 3 exclusive perks, dash through an enemy to gain a crow. The feather trail can also catch pursuers.',
+    dash:'The rift marks takeoff. Featherstep damages pursuers along your path. With 3 exclusive perks, dash through an enemy to gain a crow.',
     paths:['During Nevermore, keep enemies at least 160 px away to land both the sweep and its delayed repeat.','Hold the flock for protection, then release seven dives in a cluster.'],
     eRank:'Each rank shortens the cooldown by 1.5s.',
     qRank:'Each rank increases opening and finishing damage by 18%.',

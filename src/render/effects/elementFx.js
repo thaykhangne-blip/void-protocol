@@ -1,6 +1,6 @@
 // Lightweight geometry shared by casts, projectiles and weapon reactions.
 // All coordinates are local to the live impact, beam or pilot.
-import {drawCorvusDash} from '../cores/corvusArt.js?v=6';
+import {drawCorvusRift} from '../cores/corvusArt.js?v=7';
 
 const {cos,sin,PI}=Math;
 const turn=2*PI;
@@ -156,24 +156,25 @@ export function drawConduit(g,id,x,y,tx,ty,fade,time){
  g.restore();
 }
 
-// The short dash trace is anchored to the live dash position. It needs
-// no gradient allocation, glow filter, random samples or wall clock.
+// Only directional wakes rotate with the pilot's heading.
 export function drawDash(g,id,trail,v){
  const fade=Math.max(0,trail.life/trail.max);
  if(!fade)return;
+ g.save();
+ g.translate(trail.x,trail.y);
+ g.shadowBlur=0;
+ if(id==='corvus'){
+  drawCorvusRift(g,fade,v,trail.phase);
+  g.restore();
+  return;
+ }
  const length=v.reduced?35:135-28*fade;
  const tint=tints[id]||trail.color;
- g.save();
- g.translate(trail.x,trail.y);g.rotate(Math.atan2(trail.dy,trail.dx));
- g.shadowBlur=0;
+ g.rotate(Math.atan2(trail.dy,trail.dx));
  const opacity=g.globalAlpha*fade;
  if(v.reduced){
   g.fillStyle=tint;g.globalAlpha=opacity*.46;
   g.fillRect(-length,-1,length,2);
- }else if(id==='corvus'){
-  g.globalAlpha=opacity;
-  v.glow(g,id,-length*.39,0,length*1.4,51,.66);
-  drawCorvusDash(g,length,fade,v.time);
  }else{
   v.glow(g,id,-length*.4,0,length*1.36,29,.56*fade);
   const phase=v.time*12+(trail.phase||0);
