@@ -373,18 +373,22 @@ test('all core summaries separate the status line and fixed damage uses starting
   assert.match(coreDetails.vengeance.skill,/39% of Max HP for 12s/);
 });
 
-test('each core and companion element has a distinct symbol with a readable label',()=>{
+test('companions share the element names and symbols of their matching cores',()=>{
   const a=guide(),art=new Set();
   for(const c of cores)assert.ok(a.guideIdentity(c).includes(elementLabel(coreDetails[c.id].element)));
-  for(const name of [...elements.map(e=>e.name),...companions.map(c=>c.element)]){
+  for(const {name} of elements){
     const label=elementLabel(name);
     assert.match(label,/<svg aria-hidden="true"/);
-    assert.ok(label.includes('</svg>'+name.toUpperCase()+'</span>'));
+    assert.ok(label.includes('</svg>'+(name==='PRISM'?'SPECTRUM':name)+'</span>'));
     const shape=label.match(/<path .*?d="([^"]+)"/)[1];
     assert.ok(!art.has(shape),name);
     art.add(shape);
   }
-  assert.equal(elementLabel('PRISM').replace('PRISM','SPECTRUM'),elementLabel('SPECTRUM'));
+  const matches={solace:'remielle',ruin:'corvus',bastion:'nature',echo:'elemental'};
+  for(const {id,element} of companions){
+    assert.ok(elements.some(e=>e.name.toLowerCase()===element),id);
+    assert.equal(elementLabel(element),elementLabel(coreDetails[matches[id]].element),id);
+  }
   assert.equal(elementLabel('<script>'),'None');
 });
 

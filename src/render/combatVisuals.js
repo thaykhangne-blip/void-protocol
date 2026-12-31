@@ -1,7 +1,7 @@
 import {featherGlow} from './cores/auralis/auralisLight.js?v=7';
 import {drawCoreLight,drawWake,drawConduit} from './effects/elementFx.js?v=6';
-import {drawPrismShot,drawPrismImpact} from './cores/prism/prismFx.js?v=24';
-import {drawCrimsonBlade} from './cores/crimson/crimsonFx.js?v=6';
+import {drawPrismShot,drawPrismImpact} from './cores/prism/prismFx.js?v=25';
+import {drawCrimsonBlade} from './cores/crimson/crimsonFx.js?v=7';
 import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=45';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
@@ -247,10 +247,10 @@ export class CombatVisuals {
  }
 
  cast(id,player,ultimate=false,range=340){
-  if(ultimate)this.ultimateCast={start:this.time,x:player.x,y:player.y,range};
+  if(ultimate)this.ultimateCast={start:this.time,range};
   else this.skillCast={start:this.time};
   this.kick=ultimate?1.8:1.2;
-  this.emit(id,player.x,player.y,id==='ember'?(ultimate?64:38):id==='elemental'||id==='vengeance'?40:ultimate?162:98,ultimate ? .54 : .38,true);
+  this.emit(id,player.x,player.y,id==='ember'?(ultimate?64:38):id==='elemental'||id==='vengeance'?40:ultimate?162:98,ultimate ? .54 : .38,ultimate?'ultimate':'skill');
  }
 
  emit(id,x,y,size,life,cast,element=null){
@@ -266,7 +266,8 @@ export class CombatVisuals {
   e.age=0;
   e.life=life;
   e.size=size;
-  e.cast=cast;
+  e.cast=!!cast;
+  e.followCore=cast==='ultimate';
   e.angle=(this.serial++%12)*tau/12;
  }
 
@@ -280,7 +281,7 @@ export class CombatVisuals {
   ctx.restore();
  }
 
- drawHits(ctx){
+ drawHits(ctx,player){
   if(!this.count)return;
   ctx.save();
   ctx.shadowBlur=0;
@@ -288,7 +289,8 @@ export class CombatVisuals {
    const e=this.pool[i], u=e.age/e.life;
    const size=e.size*(this.reduced ? .64 : 1);
    ctx.save();
-   ctx.translate(e.x,e.y);
+   const center=e.followCore&&player?player:e;
+   ctx.translate(center.x,center.y);
    ctx.imageSmoothingEnabled=false;
    ctx.globalAlpha*=(1-u*u)*(this.reduced ? .38 : e.cast ? .79 : .96);
    const halo=size*(e.cast?1.68:1.4);

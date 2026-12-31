@@ -156,9 +156,9 @@ function wingFixture(reduced=false){
   save(){saves.push(this.globalAlpha);},
   restore(){this.globalAlpha=saves.pop();}
  },{get(obj,key){return obj[key]??((...args)=>ops.push([key,...args]));}});
- function paint(charge=null,width=960){
+ function paint(charge=null,width=960,crystals=[]){
   ops.length=paths.length=0;
-  drawAbilities(ctx,art,'remielle',player,v,charge,[],width,540);
+  drawAbilities(ctx,art,'remielle',player,v,charge,[],width,540,crystals);
   assert.equal(saves.length,0);
   assert.equal(ctx.globalAlpha,1);
   assert.ok(allocations<=1);
@@ -193,12 +193,27 @@ test('Finale articulates the primaries, mirrors one wing and carries the raised 
  v.ultimateCast={start:v.time,x:267,y:205,range:360};
  assert.equal(paint(),2);
  assert.equal(paths.length,0,'the first release pose matches the end of the charge');
- assert.ok(ops.some(([op,x,y])=>op==='translate'&&x===-33&&y===5));
+ assert.deepEqual(ops.find(([op])=>op==='translate'),['translate',300,200]);
+ assert.ok(!ops.some(([op,x,y])=>op==='translate'&&x===-33&&y===5));
  v.time+=.42;
  assert.equal(paint(),2);
  assert.notDeepEqual(feathers(),raised);
  v.time+=1;
  assert.equal(paint(),0);
+});
+
+test('Finale keeps one cached pair of wings with the pilot until the last Finale crystal is spent',()=>{
+ for(const reduced of [false,true]){
+  const {paint,ops,paths,v}=wingFixture(reduced);
+  v.ultimateCast={start:0,range:360};
+  v.time=2;
+  assert.equal(paint(null,960,[drop,finale]),2);
+  assert.deepEqual(ops.find(([op])=>op==='translate'),['translate',player.x,player.y]);
+  v.time=3;
+  assert.equal(paint(null,960,[{...finale,crystalZone:false,homing:true}]),2);
+  assert.equal(paths.length,0,'sustained wings reuse the final pose');
+  assert.equal(paint(null,960,[drop,{...finale,hit:true},{...finale,life:0}]),0);
+ }
 });
 
 test('Finale scales the same pose for narrow arenas and holds still with reduced motion',()=>{

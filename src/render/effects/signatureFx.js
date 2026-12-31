@@ -2,7 +2,7 @@ import {star as garnetStar} from '../cores/crimson/crimsonSigil.js?v=1';
 import {gold,pearl,pink,amber,featherGlow,star} from '../cores/auralis/auralisLight.js?v=7';
 import {drawReaction} from './weaponReactions.js?v=14';
 import {drawWake,shine} from './elementFx.js?v=6';
-import {drawCrimsonBlade} from '../cores/crimson/crimsonFx.js?v=6';
+import {drawCrimsonBlade} from '../cores/crimson/crimsonFx.js?v=7';
 import {voidWeapons} from '../../data/voidWeapons.js?v=8';
 import {drawFrame, frameNumber, effectFrames} from '../pixelSprites.js?v=45';
 

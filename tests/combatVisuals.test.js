@@ -220,6 +220,8 @@ test('Aether keeps the capture boundary accurate as the disk grows and motion is
  }
  const start=paint(false);
  assert.deepEqual(start.rings,[250]);
+ assert.deepEqual(start.moves[0],[p.x,p.y]);
+ assert.ok(!start.moves.some(([x,y])=>x===30&&y===40));
  assert.ok(start.disk[0]>0);
  fx.capturedEnemies.add(1);
  const growing=paint(false);
@@ -341,6 +343,51 @@ function combatFixture(reduced=false){
  });
  return {fx,v,g,ops};
 }
+
+test('every Q release follows movement in both motion settings with no cast-point offset',()=>{
+ const sprites=buildAbilitySprites(cores,{},null,{width:2048,height:128});
+ for(const reduced of [false,true])for(const {id} of cores){
+  const {g,v,ops}=combatFixture(reduced);
+  g.createLinearGradient=()=>({addColorStop(){}});
+  const pilot={x:280,y:320,hp:80,maxHp:100};
+  v.cast(id,pilot,true,371);
+  v.advance(.25,pilot,reduced);
+  function paint(x,y){
+   ops.length=0;
+   drawAbilities(g,sprites,id,{...pilot,x,y},v,null,[],960,640);
+   const translations=ops.filter(([op])=>op==='translate');
+   assert.deepEqual(translations.shift(),['translate',x,y],id);
+   assert.ok(translations.every(([,a,b])=>Number.isFinite(a)&&Number.isFinite(b)),id);
+   return translations;
+  }
+  assert.deepEqual(paint(280,320),paint(421,372),id);
+ }
+});
+
+test('the Q burst moves on the current frame while enemy impacts stay put',()=>{
+ const {g,v,ops}=combatFixture();
+ v.cast('ember',player,true);
+ v.hit('ember',{x:35,y:61,r:12},false);
+ v.drawHits(g,{x:224,y:175});
+ assert.deepEqual(ops.filter(([op])=>op==='translate'),[['translate',224,175],['translate',35,61]]);
+});
+
+test('Rampage carries its winged eye for the shield timer and stays visible near the top edge',()=>{
+ const sprites=buildAbilitySprites(cores,{});
+ for(const reduced of [false,true]){
+  const {g,v,ops}=combatFixture(reduced);
+  v.cast('vengeance',player,true);
+  v.advance(2,player,reduced);
+  function paint(y,vengeanceUltTimer){
+   ops.length=0;
+   drawAbilities(g,sprites,'vengeance',{x:130,y,vengeanceUltTimer},v);
+   return ops.filter(([op])=>op==='translate');
+  }
+  assert.deepEqual(paint(50,12).slice(0,2),[['translate',130,50],['translate',0,52]]);
+  assert.deepEqual(paint(300,11).slice(0,2),[['translate',130,300],['translate',0,-52]]);
+  assert.equal(paint(300,0).length,1);
+ }
+});
 
 test('the four crests move independently of the body and Crimson grows with exclusive perks',()=>{
  for(const {id} of cores){
@@ -773,7 +820,7 @@ test('Prism cubes have distinct elemental trails and extra facets only while emp
  assert.equal(trails.size,4);
 });
 
-test('Prism E follows its saved buff timer and Q stays at the cast centre',()=>{
+test('Prism E follows its saved buff timer and Q keeps its range while moving',()=>{
  const {g,v,ops}=combatFixture();
  const sprites=buildAbilitySprites(cores,{});
  drawAbilities(g,sprites,'elemental',{...player,elementalEmpowerTimer:6},v);
@@ -783,8 +830,9 @@ test('Prism E follows its saved buff timer and Q stays at the cast centre',()=>{
  assert.ok(!ops.some(([op])=>op==='arc'));
  v.cast('elemental',player,true,371);
  v.advance(.88,player,false);
+ ops.length=0;
  drawAbilities(g,sprites,'elemental',{x:33,y:81},v);
- assert.ok(ops.some(([op,x,y])=>op==='translate'&&x===-33&&y===-71));
+ assert.deepEqual(ops.find(([op])=>op==='translate'),['translate',33,81]);
  assert.ok(ops.some(([op,,,r])=>op==='arc'&&r===371));
 });
 
@@ -882,7 +930,8 @@ test('Aether uses the core filmstrip for stasis, moving wells, Black Sun and imp
  assert.equal(sun[2],128*coreSpriteFrame(lens,v.time*1.2));
  function checkFace(frame){
   ops.length=0;
-  drawSunFace(g,sprites.get('nova'),field,v);
+  drawSunFace(g,sprites.get('nova'),field,v,player);
+  assert.deepEqual(ops.find(([op])=>op==='translate'),['translate',player.x,player.y]);
   assert.deepEqual(ops.find(([op])=>op==='drawImage'),frame);
   const clipRadius=ops.find(([op])=>op==='arc')[3];
   const shadow=frame.at(-1)*aetherShadowRadius/lens.height;
@@ -993,7 +1042,7 @@ test('every core filters fine details during motion and reduction at every tier'
  }
 });
 
-test('Ember follows the pilot during Ring of Fire and releases Solar Flare at its original center',()=>{
+test('Ember follows the pilot during Ring of Fire and Solar Flare',()=>{
  const flame={width:2048,height:128},atlas={};
  const sprites=buildAbilitySprites(cores,atlas,null,flame);
  const {v,g,ops}=combatFixture();
@@ -1024,7 +1073,7 @@ test('Ember follows the pilot during Ring of Fire and releases Solar Flare at it
  p.x+=70;p.y-=20;
  v.advance(.82,p,false);
  assert.ok(paint().length>0);
- assert.ok(ops.some(([op,x,y])=>op==='translate'&&x===-70&&y===20));
+ assert.deepEqual(ops.find(([op])=>op==='translate'),['translate',290,145]);
  assert.ok(ops.some(([op,,,r])=>op==='arc'&&r===392));
  v.advance(.09,p,true);
  assert.equal(paint().length,0);
@@ -1115,7 +1164,7 @@ test('Frost keeps its crown upright at rest and its ward follows the shield hold
  assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
 });
 
-test('Snowstorm keeps the charge over the pilot and the release and freeze at their recorded origins',()=>{
+test('Snowstorm follows the pilot through release while the freeze stays on its impact',()=>{
  const sprites=buildAbilitySprites(cores,{});
  const moved=Object.freeze({x:84,y:56});
  const shatter=Object.freeze({type:'frostShatter',life:.62,max:.9,radius:365,x:14,y:36});
@@ -1139,7 +1188,7 @@ test('Snowstorm keeps the charge over the pilot and the release and freeze at th
   v.advance(.34,moved,reduced);
   ops.length=0;
   drawAbilities(g,sprites,'frost',moved,v);
-  assert.deepEqual(ops.filter(([op])=>op==='translate')[1],['translate',-84,-46]);
+  assert.deepEqual(ops.find(([op])=>op==='translate'),['translate',84,56]);
  }
 });
 

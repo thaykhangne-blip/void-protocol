@@ -129,7 +129,7 @@ function convergence(g,p,v,u,t,scale){
 }
 
 // Charge forms a four-colour compass that folds to a point. The release
-// traces the damage radius at the cast position as the player moves away.
+// unfolds around the moving pilot.
 export function drawPrismCast(g,p,v,cinematic,e,q,scale,s,stamp){
  const t=v.reduced?0:v.time;
  convergence(g,p,v,e,t,scale);
@@ -146,7 +146,6 @@ export function drawPrismCast(g,p,v,cinematic,e,q,scale,s,stamp){
  const r=charge?scale*(36+94*open)*(1-.87*ease((u-.75)*4)):18+(v.ultimateCast.range-18)*ease(u*1.45);
  const turn=charge?u*2.24:2.24+ease(u)*.93;
  g.save();
- if(!charge)g.translate(v.ultimateCast.x-p.x,v.ultimateCast.y-p.y);
  g.globalAlpha*=fade;
  v.glow(g,'elemental',0,0,220*scale,220*scale,charge?.35+u*.35:1-u);
  for(let i=0;i<4;i++){

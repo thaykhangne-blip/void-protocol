@@ -144,7 +144,6 @@ export function drawEmberCast(g,sheet,p,v,cinematic,e,q,scale,radius,rim){
   else gather(g,sheet,v,clamp(1-cinematic.timer/cinematic.duration),scale);
  }else if(q<1){
   const cast=v.ultimateCast;
-  g.translate(cast.x-p.x,cast.y-p.y);
   if(v.reduced){
    rim(g,cast.range,'#ffb64f',1.5,.7*(1-q));
    v.glow(g,'ember',0,0,146,146,1-q);

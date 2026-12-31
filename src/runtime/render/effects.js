@@ -20,7 +20,7 @@ function drawSkillEffects(ctx){
     if(fx.corvus){drawCorvusEffect(ctx,fx,reducedMotion.matches);continue;}
     if(fx.ascended){drawAscendedField(ctx,fx);continue;}
     if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches);continue;}
-    if(fx.type==='lightLance'){drawPrismFlight(ctx,fx,combatVisuals);continue;}
+    if(fx.type==='lightLance'){drawPrismFlight(ctx,fx,combatVisuals,fx.followCore?player:fx);continue;}
     if(fx.type==='natureRay'||fx.type==='natureVine'){
       drawNatureBeam(ctx,fx);
     }else if(fx.type==='vineLeaf'){
@@ -237,6 +237,7 @@ function drawSkillEffects(ctx){
     }
   }
   for(const fx of ultFx){
+    const center=fx.followCore?player:fx;
     const k=Math.max(0,Math.min(1,1-(fx.life/Math.max(.001,fx.max)))),fade=Math.max(0,Math.min(1,fx.life/Math.max(.001,fx.max)));
     const radius=Math.max(0,Number.isFinite(fx.maxR)?fx.maxR*k:(Number.isFinite(fx.r)?fx.r*k:0));
     ctx.save();
@@ -246,11 +247,11 @@ function drawSkillEffects(ctx){
     ctx.shadowBlur=fx.type==='shockwave'?18:0;
     ctx.lineWidth=fx.type==='shockwave'?Math.max(1,5*(1-k)):4;
     ctx.beginPath();
-    ctx.arc(fx.x,fx.y,radius,0,Math.PI*2);
+    ctx.arc(center.x,center.y,radius,0,Math.PI*2);
     ctx.stroke();
     ctx.lineWidth=fx.type==='shockwave'?1.5:1;
     ctx.beginPath();
-    ctx.arc(fx.x,fx.y,Math.max(0,radius*.72),0,Math.PI*2);
+    ctx.arc(center.x,center.y,Math.max(0,radius*.72),0,Math.PI*2);
     ctx.stroke();
     ctx.restore()
   }

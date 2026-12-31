@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.29 — 2027-01-01 — Ultimates in motion
+
+- Q animations and cast rings follow your core through movement and dashes. Placed crystals, wells and enemy impacts keep their own positions.
+- Auralis keeps her wings until the last Finale crystal is spent. Crimson carries a winged eye while Sanguine Rampage restores shields.
+- Companions now use the same element names and symbols as cores. Ruin shares Shadow with Corvus, Solace shares Lumine with Auralis, Bastion uses Nature and Echo shares Spectrum with Prism.
+
 ## v0.8.28 — 2027-01-01 — Rift dash
 
 - Corvus now leaves only the violet rift when dashing. Removed the feather trail, landing burst and extra dash wings from combat and the Codex demo.

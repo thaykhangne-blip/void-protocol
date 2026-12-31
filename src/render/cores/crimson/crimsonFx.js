@@ -329,12 +329,9 @@ function rampage(g,p,v,u,charge,scale,s,stamp){
  const strength=charge?ease(u*4):clamp((1-u)*1.68);
  const phase=tau*(charge?u:1+u);
  const r=size*(charge?.64+.36*ease(u*2):1-.84*ease(u));
- // Near the top edge, unfold into the arena below the pilot. Keep the
- // release on the same side as the charge even if the pilot moves.
- const originY=charge?p.y:(v.ultimateCast?.y??p.y);
- const y=originY<size*1.75?1:-1;
- // Shorten the upstroke near the edge without lowering the eye onto the pilot.
- const clearance=y>0?1:originY/size-1;
+ // Recheck the pilot's headroom during release, including after a dash.
+ const y=p.y<size*1.75?1:-1;
+ const clearance=y>0?1:p.y/size-1;
  g.save();g.globalAlpha*=strength;
  v.glow(g,'bloodHalo',0,0,r*2.57,r*2.57,.8);
  for(let side=-1;side<=1;side+=2){
@@ -387,19 +384,33 @@ function rampage(g,p,v,u,charge,scale,s,stamp){
  g.restore();
 }
 
+// The eye stays with the pilot for the remaining shield regeneration
+// ticks. Reuse the reduced-motion silhouette at a fraction of cast size.
+function wingedEye(g,y,w,phase){
+ for(const side of [-1,1]){
+  g.save();g.translate(0,y);g.scale(side,1);
+  wing(g,2.1*w,1.2*w,phase,3);
+  g.restore();
+ }
+ eye(g,0,y,w);
+}
+
 export function drawCrimsonCast(g,p,v,cinematic,e,q,scale,s,stamp){
+ if(!cinematic&&p.vengeanceUltTimer>0&&q>.7&&(!v.reduced||q>=1&&e>=1)){
+  const beat=v.reduced?0:clamp(p.vengeanceShieldRegenTimer||0)**5;
+  const y=p.y<84?52:-52;
+  g.save();
+  g.globalAlpha*=clamp((q-.7)/.3)*clamp(p.vengeanceUltTimer*3)*(.78+.2*beat);
+  v.glow(g,'vengeance',0,y,96,40,.46+.25*beat);
+  wingedEye(g,y,16+2*beat,v.reduced?0:v.time*3);
+  g.restore();
+ }
  if(v.reduced){
   if(cinematic||q<1||e<1){
    const large=!!cinematic||q<1;
    const y=p.y<84?52:-52;
    stamp(g,s,!large,0,y,large?62:39,0,.76);
-   const w=large?20:13;
-   for(const side of [-1,1]){
-    g.save();g.translate(0,y);g.scale(side,1);
-    wing(g,2.1*w,1.2*w,0,3);
-    g.restore();
-   }
-   eye(g,0,y,w);
+   wingedEye(g,y,large?20:13,0);
   }
   return;
  }

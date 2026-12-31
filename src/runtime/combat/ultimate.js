@@ -69,7 +69,7 @@ function resolveUltimateCast(){
     player.voidflares=player.dawnAfterimage?1:0;
     burst(player.x,player.y,'#ff9ed8',30);
     burst(player.x,player.y,'#fff0fa',16);
-    ultFx.push({x:player.x,y:player.y,r:125+lv*12,life:.45,max:.45,color:'#ff9ed8'});
+    ultFx.push({followCore:true,r:125+lv*12,life:.45,max:.45,color:'#ff9ed8'});
     const ultimateCrystalCount=5,candidates=[...enemies.filter(e=>e.hp>0&&inUltRange(e)),...(blackHole&&!blackHole.inactive&&blackHole.hp>0&&inUltRange(blackHole)?[blackHole]:[])].sort((a,b)=>dist(player,a)-dist(player,b));
     for(let i=0;i<ultimateCrystalCount;i++){
       const target=candidates.length?candidates[i%candidates.length]:null,angle=(Math.PI*2*i/ultimateCrystalCount)+rand(-.12,.12),spread=target?30:0,angleFallback=rand(0,Math.PI*2),fallbackX=Math.max(28,Math.min(W-28,player.x+Math.cos(angleFallback)*rand(90,230))),fallbackY=Math.max(28,Math.min(H-28,player.y+Math.sin(angleFallback)*rand(70,180))),shardX=target?Math.max(28,Math.min(W-28,target.x+Math.cos(angle)*spread)):fallbackX,shardY=target?Math.max(28,Math.min(H-28,target.y+Math.sin(angle)*spread)):fallbackY;
@@ -108,7 +108,7 @@ function resolveUltimateCast(){
       e.lumineStacks=0;
       e.lumineTimer=0;
       burst(e.x,e.y,'#ffd8f0',8);
-      skillFx.push({type:'lightLance',x:player.x,y:player.y,tx:e.x,ty:e.y,life:.18,max:.18,radius:e.r+8,color:'#ff9ed8'});
+      skillFx.push({type:'lightLance',followCore:true,x:player.x,y:player.y,tx:e.x,ty:e.y,life:.18,max:.18,radius:e.r+8,color:'#ff9ed8'});
     }
     if(blackHole&&!blackHole.inactive&&inUltRange(blackHole)){
       applyDamage(blackHole,dmg*1.05,'#ffb5e2',true,'RADIANT FINALE');
@@ -123,7 +123,7 @@ function resolveUltimateCast(){
     const bindBonus=1.65;
     burst(player.x,player.y,'#70e58a',44);
     burst(player.x,player.y,'#c8ffd1',22);
-    ultFx.push({x:player.x,y:player.y,r:ultRange,life:.65,max:.65,color:'#70e58a'});
+    ultFx.push({followCore:true,r:ultRange,life:.65,max:.65,color:'#70e58a'});
     for(const e of enemies){
       if(e.hp<=0||!inUltRange(e))continue;
       const bound=(e.rooted||0)>0||(e.vineBound||0)>0||(e.natureBind||0)>0;
@@ -266,7 +266,7 @@ function resolveUltimateCast(){
     const radius=Math.min(ultRange,115+lv*16+spent*.35),dmg=(42+lv*20)*energyPower*(1+lv*.18);
     burst(old.x,old.y,'#fff0a6',22);
     burst(player.x,player.y,'#fff7cf',36);
-    ultFx.push({x:player.x,y:player.y,r:radius,life:.42,max:.42,color:'#fff0a6'});
+    ultFx.push({followCore:true,r:radius,life:.42,max:.42,color:'#fff0a6'});
     for(const e of enemies){
       if(e.hp>0&&dist(player,e)<radius){
         applyDamage(e,dmg,'#fff0a6',true,'AETHER');

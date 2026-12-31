@@ -241,7 +241,7 @@ function drawCompanionCombat(ctx){
     drawIcon(ctx,c.id,x,y,size*breath);
     ctx.restore();
   }else if(c.id==='ruin'){
-    // Ruin: a predatory void relic, with a jagged crown, orbiting blades, and a glaring core.
+    // Ruin: a predatory shadow relic, with a jagged crown, orbiting blades, and a glaring core.
     ctx.globalAlpha=.22+pulse*.18;
     ctx.fillStyle='#7e43ff';
     ctx.shadowColor='#b68aff';

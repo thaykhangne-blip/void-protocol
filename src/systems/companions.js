@@ -5,7 +5,7 @@ import {
   MAX_EQUIPPED_COMPANIONS,
   COMPANION_UNLOCK_WORLD_ID,
   COMPANION_UNLOCK_ROOM
-} from '../data/companions.js?v=3';
+} from '../data/companions.js?v=4';
 
 export const MAX_COMPANION_COPIES = 5; // Rank I plus four duplicates for future evolution.
 export const COMPANION_DUPLICATE_FRAGMENTS = 50;

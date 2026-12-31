@@ -1,4 +1,4 @@
-import {COMPANION_BY_ID} from '../../data/companions.js?v=3';
+import {COMPANION_BY_ID} from '../../data/companions.js?v=4';
 
 const echoPink=COMPANION_BY_ID.echo.color;
 // Render companion abilities from small pixel masks. The sprites are made

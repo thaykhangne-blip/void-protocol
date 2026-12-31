@@ -50,13 +50,13 @@ export function drawDaybreakGuard(g,p,v){
  g.restore();
 }
 
-// Anchor both ends to the actual strike. Draw a hairline at contact and
-// follow it with a feather whose shaft sweeps along the beam.
-export function drawPrismFlight(g,fx,v){
- const dx=fx.tx-fx.x,dy=fx.ty-fx.y,d=Math.hypot(dx,dy);
+// Finale emits from the live pilot. Crystal strikes keep their own
+// origin, and the far end always stays on the recorded impact.
+export function drawPrismFlight(g,fx,v,origin=fx){
+ const dx=fx.tx-origin.x,dy=fx.ty-origin.y,d=Math.hypot(dx,dy);
  const fade=clamp(fx.life/fx.max);
  if(d<1||!fade)return;
- g.save();g.translate(fx.x,fx.y);g.rotate(Math.atan2(dy,dx));
+ g.save();g.translate(origin.x,origin.y);g.rotate(Math.atan2(dy,dx));
  g.shadowBlur=0;
  g.globalAlpha*=Math.min(1,fade*2)*(v.reduced?.46:.9);
  if(!v.reduced){

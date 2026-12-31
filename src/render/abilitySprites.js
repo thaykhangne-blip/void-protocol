@@ -1,15 +1,15 @@
-import {drawDaybreakCast,drawFinaleWings} from './cores/auralis/auralisWings.js?v=11';
-import {drawDaybreakGuard} from './cores/auralis/daybreakFx.js?v=11';
+import {drawDaybreakCast,drawFinaleWings} from './cores/auralis/auralisWings.js?v=12';
+import {drawDaybreakGuard} from './cores/auralis/daybreakFx.js?v=12';
 import {drawCorvusCast} from './cores/corvusFx.js?v=9';
-import {drawFrostCast} from './cores/frostFx.js?v=6';
-import {drawBloom,drawAccents,frostRadius} from './effects/castArts.js?v=12';
+import {drawFrostCast} from './cores/frostFx.js?v=7';
+import {drawBloom,drawAccents,frostRadius} from './effects/castArts.js?v=13';
 import {makeRifts} from './cores/aether/aetherRifts.js';
-import {horizon,chargeSun,releaseSun,gravity} from './cores/aether/gravity.js?v=10';
-export {drawSunFace} from './cores/aether/gravity.js?v=10';
+import {horizon,chargeSun,releaseSun,gravity} from './cores/aether/gravity.js?v=11';
+export {drawSunFace} from './cores/aether/gravity.js?v=11';
 import {clamp,ease,stamp,rim,glint,sparks} from './effects/castPrimitives.js';
-import {drawEmberCast} from './cores/ember/emberFx.js';
-import {drawPrismCast} from './cores/prism/prismFx.js?v=24';
-import {drawCrimsonCast} from './cores/crimson/crimsonFx.js?v=6';
+import {drawEmberCast} from './cores/ember/emberFx.js?v=2';
+import {drawPrismCast} from './cores/prism/prismFx.js?v=25';
+import {drawCrimsonCast} from './cores/crimson/crimsonFx.js?v=7';
 import {coreSlots} from './coreMedia.js?v=54';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
@@ -167,13 +167,14 @@ export function emberRadius(player){
 
 const skillDuration=.74,ultimateDuration=1.24;
 
-// Local effects need only a small patch around the pilot. A cast can
-// stay at its release point or move across the arena independently.
+// Local effects need only a small patch around the pilot. Full casts
+// can span the arena, and placed fields have their own world bounds.
 export function abilityExtent(id,p,v,cinematic,fxs){
  if(cinematic||v.skillCast&&v.time-v.skillCast.start<skillDuration||
     v.ultimateCast&&v.time-v.ultimateCast.start<ultimateDuration)return Infinity;
  switch(id){
   case 'corvus':return p.sovereign>0?350:p.crows||p.sideCannons||p.skillActive>0?100:p.siphonTime>0?54:0;
+  case 'vengeance':return p.vengeanceUltTimer>0?100:0;
   case 'ember':return p.skillActive>0?emberRadius(p)+64:0;
   case 'frost':
    if(fxs.some(f=>f.type==='frostShatter'))return Infinity;
@@ -190,7 +191,7 @@ export function abilityExtent(id,p,v,cinematic,fxs){
 const gravityEffects=new Set(['aetherBlackSun','aetherStasis','aetherCollapse','aetherWell','aetherUltWell']);
 
 // Small conductor tips follow current around an open circuit. Fold the
-// charge into the player, then unwind the release from the cast position.
+// charge into the player, then unwind the release around them.
 function circuit(g,s,r,count,phase,alpha,power){
  g.save();
  g.globalAlpha*=alpha;
@@ -288,7 +289,7 @@ function lingering(g,s,id,p,t,reduced,fxs,v){
  }
 }
 
-export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0){
+export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0,crystals=[]){
  const s=sprites.get(id);
  if(!s||!p)return;
  const e=v.skillCast?(v.time-v.skillCast.start)/skillDuration:1;
@@ -306,6 +307,8 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
   g.fillRect(0,0,width,height);
   g.restore();
  }
+ // Both charge and release follow the live pilot. Only independent
+ // fields and impacts need a conversion from arena coordinates.
  g.translate(p.x,p.y);
  if(id==='corvus'){
   drawCorvusCast(g,s,p,v,cinematic,e,q,scale);
@@ -323,7 +326,7 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
   return;
  }
  // Black Sun already draws its own polar jets throughout charge and release.
- if(id!=='nature'&&id!=='remielle'&&!(id==='nova'&&(cinematic||q<1)))drawAccents(g,id,p,v,cinematic,e,q,scale,emberRadius(p));
+ if(id!=='nature'&&id!=='remielle'&&!(id==='nova'&&(cinematic||q<1)))drawAccents(g,id,v,cinematic,e,q,scale,emberRadius(p));
  if(id==='ember'){
   drawEmberCast(g,s.image,p,v,cinematic,e,q,scale,emberRadius(p),rim);
   g.restore();
@@ -339,13 +342,20 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
   thunderfield(g,s,p,v);
  }
  else lingering(g,s,id,p,reduced?0:v.time,reduced,fxs,v);
+ // Let the wings settle into a smaller pose until the last Finale crystal
+ // expires. Daybreak uses the same wing layer, so give its cast priority.
+ let finaleLife=0;
+ if(id==='remielle'&&!cinematic){
+  for(const f of crystals){
+   if(f.fromUltimate&&!f.hit&&f.life>finaleLife)finaleLife=f.life;
+  }
+  if(finaleLife&&q>=1&&e>=1)drawFinaleWings(g,s,v,stamp,1,wingScale,finaleLife);
+ }
  if(reduced){
   if(id==='remielle'&&(cinematic||q<1)){
    g.save();
-   if(!cinematic)g.translate(v.ultimateCast.x-p.x,v.ultimateCast.y-p.y);
-   if(!cinematic)g.globalAlpha*=1-q;
-   drawFinaleWings(g,s,v,stamp,0,wingScale);
-   stamp(g,s,false,0,0,58,0,.58);
+   drawFinaleWings(g,s,v,stamp,cinematic?0:q,wingScale,finaleLife);
+   stamp(g,s,false,0,0,58,0,.58*(cinematic?1:1-q));
    g.restore();
   }else if(id==='remielle'&&e<1){
    drawDaybreakCast(g,s,v,e,scale,stamp);
@@ -371,9 +381,8 @@ export function drawAbilities(g,sprites,id,p,v,cinematic,fxs=[],width=0,height=0
    else drawBloom(g,s,id,e,105*scale,false,false,v,stamp);
   }
   if(q<1){
-   g.translate(v.ultimateCast.x-p.x,v.ultimateCast.y-p.y);
    if(id==='flash')flashPulse(g,s,v,q,Math.min(245*scale,v.ultimateCast.range),true);
-   else if(id==='remielle')drawFinaleWings(g,s,v,stamp,q,wingScale);
+   else if(id==='remielle')drawFinaleWings(g,s,v,stamp,q,wingScale,finaleLife);
    else if(id==='nova'){
     const sun=fxs.find(f=>f.type==='aetherBlackSun');
     const range=sun?sun.radius*(1+(p.aetherBlackSunRadiusBonus||0)):v.ultimateCast.range;

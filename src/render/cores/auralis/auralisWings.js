@@ -287,19 +287,23 @@ function wingLayer(g,p,daybreak=false){
  return canvas;
 }
 
-export function drawFinaleWings(g,s,v,stamp,phase,scale){
+export function drawFinaleWings(g,s,v,stamp,phase,scale,life=0){
  const still=v.reduced;
  // About 30 detailed poses per second across the 1.7s charge and
  // 1.24s release. Scale, opacity and drifting particles stay live.
  const steps=phase<0?51:37;
  const t=still?-.55:Math.round(phase*steps)/steps;
  const open=smooth((phase+1)/.34);
- const fade=still?1:open*(1-smooth((phase-.40)/.6));
+ const settle=smooth((phase-.4)/.6);
+ const sustain=settle*smooth(life*3);
+ const fade=(still?1-phase:open*(1-settle))+.66*sustain;
  if(fade<=0)return;
  const p=pose(t),layer=wingLayer(g,p);
- const span=scale*(still?.71:(.52+.32*open+.22*beat(phase,.08)));
+ // Reuse the final cached feather pose. Only the vertical span breathes.
+ const fold=life>0?settle:0;
+ const span=scale*((1-fold)*(still?.71:.52+.32*open+.22*beat(phase,.08))+fold*.28);
  g.save();
- g.scale(span,span);
+ g.scale(span,span*(still?1:1+.06*fold*sin(v.time*3)));
  g.imageSmoothingEnabled=true;
  g.globalAlpha*=fade*(still?.62:.9);
  const light=sin(PI*smooth((t+.46)/.78));
@@ -320,7 +324,7 @@ export function drawFinaleWings(g,s,v,stamp,phase,scale){
     const x=p.x+68*cos(p.pitch),y=p.y+68*sin(p.pitch);
     v.glow(g,'remielle',x,y,140,89,.4*flare);
    }
-   drifting(g,s,stamp,phase,side);
+   if(phase<1)drifting(g,s,stamp,phase,side);
   }
   g.restore();
  }

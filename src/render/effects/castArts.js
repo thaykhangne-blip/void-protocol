@@ -69,14 +69,13 @@ export function drawBloom(g,s,id,u,r,large,charge,v,stamp){
 
 // Accents use the existing spell's timing and center. No extra timers
 // or effect objects are created for the charge, release or short E pulse.
-export function drawAccents(g,id,p,v,cinematic,e,q,scale,fireRadius){
+export function drawAccents(g,id,v,cinematic,e,q,scale,fireRadius){
  if(v.reduced||(!cinematic&&q>=1&&e>=1))return;
  const charge=!!cinematic,large=charge||q<1;
  const u=charge?clamp(1-cinematic.timer/cinematic.duration):large?q:e;
  const expand=charge?ease(u*3)*(1-.8*ease((u-.8)*5)):ease(u*2);
  const fade=charge?ease(u*4):Math.max(0,1-u**1.5);
  g.save();
- if(large&&!charge)g.translate(v.ultimateCast.x-p.x,v.ultimateCast.y-p.y);
  const r=(large?138:65)*scale*expand;
  g.globalAlpha*=fade;
  switch(id){
