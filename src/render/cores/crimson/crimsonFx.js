@@ -1,7 +1,7 @@
 import {facet} from '../gemArt.js';
 import {ink,blood,red,rose,pearl as ivory,eye,star} from './crimsonSigil.js?v=1';
 import {plume,wing,quill} from './crimsonWings.js?v=1';
-import {crescent,reaver} from './crimsonShards.js?v=1';
+import {crescent,reaver} from './crimsonShards.js?v=2';
 
 // Local-space geometry. Only the simulation supplies hits, stacks and shield HP.
 const {sin,cos,PI}=Math;

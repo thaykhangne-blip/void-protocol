@@ -134,3 +134,20 @@
  .core-guide .guide-film{grid-template-columns:1fr 1fr}
 }
 .guide-caption{font:13px/1.4 var(--font-ui);color:#a3bad4;margin-top:9px}
+
+/* Separate status, duration and refinement lines in all descriptions. */
+#overlay #modal :is(#guideEffect,#coreHoloDescription,.equipment-passive p,.void-weapon-codex-passive p,#orbitalVoidWeaponPanel p),
+#coreGlobalTooltip p,.core-hover-tip p{
+ white-space:pre-line;
+ overflow-wrap:anywhere;
+}
+#modal .effect-value{
+ color:#5de8ff;
+ font-weight:700;
+ white-space:nowrap;
+ text-shadow:0 0 8px #5de8ff2e;
+}
+@media(max-height:480px){
+ #coreGlobalTooltip{width:min(550px,calc(100vw - 20px));padding:9px 12px}
+ #coreGlobalTooltip p{font-size:13px;line-height:1.3}
+}

@@ -117,8 +117,8 @@ function weaponInspector(weapon,equipped,coreId,coreName){
   <div class="equipment-effect"><strong>${weapon.passive.name}</strong>
    <small class="${active?'':'inactive'}">${active?'ACTIVE':'INACTIVE'} ON ${coreName}</small>
   </div>
-  <p>${highlightVoidWeaponNumbers(weapon.passive.description)}</p>
-  ${next?'<details class="refinement-next"><summary>R'+rank+' → R'+(rank+1)+' · PREVIEW</summary><div class="equipment-stats">'+weaponStatMarkup(next)+'</div><p>'+highlightVoidWeaponNumbers(next.passive.description)+'</p></details>':'<strong>✦ R5 · MAX RANK</strong>'}
+  <p>${highlightEffectNumbers(weapon.passive.description)}</p>
+  ${next?'<details class="refinement-next"><summary>R'+rank+' → R'+(rank+1)+' · PREVIEW</summary><div class="equipment-stats">'+weaponStatMarkup(next)+'</div><p>'+highlightEffectNumbers(next.passive.description)+'</p></details>':'<strong>✦ R5 · MAX RANK</strong>'}
  </section>
  ${help}
  <div class="equipment-actions">

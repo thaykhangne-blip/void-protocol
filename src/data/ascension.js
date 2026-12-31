@@ -2,28 +2,28 @@
 // Each path has an immediate effect and a level 15 payoff.
 export const ascensions = {
   ember: {
-    awakening: ['Cinderheart','Burn deals 30% more damage. Fire hits add 1 Heat and Ring of Fire adds 2. Targets erupt at 5 Heat. Solar Flare ignites stored Heat.'],
+    awakening: ['Cinderheart','Burn deals +30% DMG. Basic hits add 1 Heat and E adds 2. At 5 Heat, erupt for 92% ATK. Q triggers an eruption with +22% ATK per Heat. Nearby enemies take 40% of eruption DMG.'],
     paths: [
-      ['Wildfire','Burning enemies explode on death and spread fire.','Eruptions leave burning ground for 3s.'],
-      ['Supernova','Eruptions deal an extra 120% ATK to the main target.','The main target erupts twice more over 1s.']
+      ['Wildfire','Burning enemies explode on death for 45% ATK and spread Burn for 1.8s.','Eruptions leave burning ground for 3s, dealing 25% ATK every 0.5s.'],
+      ['Supernova','Eruptions deal an extra 120% ATK to the main target.','The main target erupts twice more over 1s for 72% ATK each time.']
     ],
-    final: ['Inferno Crown','Solar Flare turns you into a moving sun for 6s, igniting nearby foes and building Heat every half second.']
+    final: ['Inferno Crown','For 6s after Q, deal 58% ATK and apply Burn and 2 Heat to nearby targets every 0.5s.']
   },
   frost: {
-    awakening: ['Permafrost','Slows last longer. Hit slowed or frozen enemies to build Fracture, twice as fast during E. At 5 stacks, piercing shards break free. Recast Q to shatter early.'],
+    awakening: ['Permafrost','Chill lasts 2.4s. Hits on slowed or frozen enemies add 1 Fracture, or 2 during E. At 5 stacks, deal 45% ATK plus 16% ATK per stack and fire 4 shards for 42% ATK each. Press Q again to shatter early.'],
     paths: [
-      ['Blizzard','Shatters damage and slow nearby enemies.','Shatters apply 2 Chill stacks to nearby enemies.'],
-      ['Executioner','Fracture deals double damage to the main target.','Fracture shatters at 3 stacks.']
+      ['Blizzard','Shatters deal 85% ATK to nearby enemies and slow them by 45% for 2s.','Shatters apply 2 Chill stacks to nearby enemies.'],
+      ['Executioner','Fracture deals +100% DMG to the main target.','Fracture shatters at 3 stacks.']
     ],
     final: ['Absolute Zero','Snowstorm freezes the battlefield before its final shatter. Detonate early with Q or keep the storm active for more pulses.']
   },
   flash: {
-    awakening: ['Arc Conductor','Move to charge lightning. Dash leaves a conductor for 4s. Your next bolt arcs back through it.'],
+    awakening: ['Arc Conductor','Move to charge a discharge for 95% ATK. Dash leaves a conductor for 4s. Your next bolt relays through it for 95% ATK.'],
     paths: [
-      ['Stormrunner','Charge twice as fast. A full discharge cuts 1s off your dash cooldown.','Dashing redirects lightning through the previous conductor.'],
-      ['Thunderlord','Each conductor can relay to two enemies.','Connect up to three conductors and stun enemies when the first bolt lands a critical hit.']
+      ['Stormrunner','Charge twice as fast. A full discharge cuts 1s off your dash cooldown.','Dash strikes the previous conductor for 140% ATK.'],
+      ['Thunderlord','Each conductor relays to 2 enemies for 145% ATK each.','Connect up to three conductors and stun enemies when the first bolt lands a critical hit.']
     ],
-    final: ['Thunderfield Overdrive','Every dash during Thunderfield calls a lightning strike at your destination.']
+    final: ['Thunderfield Overdrive','Each dash during Thunderfield deals 320% ATK where you land.']
   },
   nature: {
     awakening: ['Root Network','You can now deploy 2 attack drones and 1 support drone.'],
@@ -31,37 +31,37 @@ export const ascensions = {
       ['Guardian','You can deploy a fourth drone. A tight formation boosts support healing by 25%.','Each drone can block a nearby projectile once every 2s.'],
       ['Predator','You can deploy a fourth drone. A wide formation shoots 20% faster.','Drones focus rooted enemies and deal 40% more damage to them.']
     ],
-    final: ['Worldtree Protocol','During Verdant Overdrive, damaging vines link your drones and the moving sanctuary reduces incoming damage by 20%.']
+    final: ['Worldtree Protocol','During Q, vines linking you and your drones deal 65% ATK every 0.45s. Take 20% less DMG.']
   },
   elemental: {
-    awakening: ['Spectrum Calibration','Combine Fire and Ice to explode, Ice and Lightning to weaken armor, Fire and Nature to spread flames, or Lightning and Nature to electrify roots. All four trigger Cataclysm.'],
+    awakening: ['Spectrum Calibration','Fire + Ice deals 110% ATK. Ice + Lightning deals 60% ATK and raises DMG taken by 20% for 3s. Fire + Nature deals 55% ATK and applies Burn. Lightning + Nature deals 85% ATK and roots for 1.5s. All 4 marks trigger Cataclysm for 240% ATK on hit and 285% ATK nearby.'],
     paths: [
-      ['Harmony','Reactions recharge twice as fast.','Reactions echo to two nearby targets and spread the triggering mark.'],
-      ['Dominance','Individual elemental strikes deal 30% more damage.','Reactions jump to a second target and hit the original again.']
+      ['Harmony','Reactions recharge twice as fast.','Reactions echo to 2 nearby targets for 65% ATK each and spread the triggering mark.'],
+      ['Dominance','Individual elemental strikes deal 30% more damage.','Reactions hit a second target and the original again for 65% ATK each.']
     ],
-    final: ['Fourfold Cataclysm','Three seconds after Q, all active mini-cores focus their elements into one blast. Each ally adds power.']
+    final: ['Fourfold Cataclysm','3s after Q, your mini-cores fire a single blast for 200% ATK plus 130% ATK per active mini-core.']
   },
   vengeance: {
-    awakening: ['Blood Debt','Spend HP with E and inflict Bleed to bank up to 100 Debt. Q consumes Debt to strike nearby foes. Crimson perks can evolve your form early.'],
+    awakening: ['Blood Debt','Gain 1 Debt per 1% of Max HP spent on E and 2 per Bleed tick, up to 100. Q spends all Debt to deal 3.5% ATK per point nearby. Crimson perks can evolve your form early.'],
     paths: [
       ['Bloodlust','Below half HP, Bleed builds twice the Debt.','Below half HP, blades spend no Debt and gain 1% damage per 2 stored Debt.'],
-      ['Bloodguard','E grants an extra shield worth half the HP sacrificed.','Bleed ticks replenish your shield.']
+      ['Bloodguard','E adds 50% of the HP spent to your shield.','Each Bleed tick restores 0.8% of Max HP as shield.']
     ],
-    final: ['Sanguine Host','Sanguine Rampage summons up to six spectral blades based on Debt. Each hunts a target every second for 8s.']
+    final: ['Sanguine Host','Q summons 1 spectral blade plus 1 per 20 Debt, up to 6. Each deals 62% ATK per second for 8s.']
   },
   remielle: {
-    awakening: ['Prismatic Snare','Lumox sends seeking light feathers after surviving enemies.'],
+    awakening: ['Prismatic Snare','Lumox launches a seeking feather for 55% ATK.'],
     paths: [
-      ['Seraph','Daybreak Waltz lasts 1.5s longer and Lumox releases a second feather.','Light Crystals fire with Prism Flight during E.'],
+      ['Seraph','Daybreak Waltz lasts 1.5s longer and Lumox releases a second feather.','During E, each Light Crystal fires with Prism Flight for 24% ATK. Cooldown: 0.65s.'],
       ['Radiance','Each stored Void Burst adds 12% to Radiant Finale’s opening hit.','Each Light Crystal adds another 10% to Void Burst damage.']
     ],
-    final: ['Luminous Armory','Store four Void Bursts. Cast Q at four to converge all five crystal fields into a final celestial strike.']
+    final: ['Luminous Armory','Store up to 4 Void Bursts. Cast Q at 4 to combine the crystal fields into a final strike for 650% ATK.']
   },
   nova: {
-    awakening: ['Instability','At 10 Rend stacks, your next beam or field pulse triggers a rupture.'],
+    awakening: ['Instability','At 10 Rend stacks, a beam or gravity pulse triggers a rupture for 84% ATK, or 168% ATK against bosses and the Singularity. Nearby enemies take 12% ATK. Cooldown: 2s.'],
     paths: [
-      ['Devourer','Instability feeds mass to Black Sun. Each stack adds 6% collapse damage, up to 6 stacks.','Event Horizon absorbs nearby smaller wells for mass and a stronger collapse.'],
-      ['Oblivion','Singularity collapses deal 20% more damage.','Collapses trigger a second implosion nearby.']
+      ['Devourer','Instability feeds mass to Black Sun. Each stack adds 6% collapse damage, up to 6 stacks.','Event Horizon absorbs nearby wells for 1 Mass and 65% of their collapse DMG each, up to 700% ATK.'],
+      ['Oblivion','Singularity collapses deal 20% more damage.','Collapses trigger a second implosion for 125% ATK.']
     ],
     final: ['Dark Horizon','Black Sun leaves a 4s event horizon that curves hostile shots inward and absorbs them.']
   }

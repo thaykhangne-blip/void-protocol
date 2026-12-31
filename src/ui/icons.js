@@ -1,11 +1,11 @@
 import {drawCrimsonFrame} from '../render/cores/crimson/crimsonArt.js?v=7';
-import {drawCrimsonEmblem} from '../render/cores/crimson/crimsonShards.js?v=1';
+import {drawCrimsonEmblem} from '../render/cores/crimson/crimsonShards.js?v=2';
 import {paintSprite,spriteLost} from '../render/spriteCache.js';
-import {paintEvolution} from '../render/evolutionArt.js?v=34';
+import {paintEvolution} from '../render/evolutionArt.js?v=35';
 import {COMPANION_BY_ID} from '../data/companions.js?v=3';
-import {coreSlots} from '../render/coreMedia.js?v=44';
+import {coreSlots} from '../render/coreMedia.js?v=45';
 import {newPerks} from '../data/perks.js?v=9';
-import {voidWeapons} from '../data/voidWeapons.js?v=6';
+import {voidWeapons} from '../data/voidWeapons.js?v=7';
 
 // Row-major atlas slots. Use stable IDs so sorting the catalog or adding an
 // item cannot silently reassign another item's picture.
@@ -135,7 +135,6 @@ export function createIconSet(media){
  }
  // All surfaces share one equipment slot, with the legacy art still
  // available if this optional sheet fails to load.
- const dividend=media.signatures?.get('vengeance')?.icon;
  if(media.equipment){
   const full=media.equipment;
   // Filter once at load time for the 19–26 px satellites in combat.
@@ -156,12 +155,12 @@ export function createIconSet(media){
   // Preserve original generated icons and effects as offline fallbacks.
   if(slots.has('void'))slots.set('eventide-array',slots.get('void'));
   for(const {id,signatureCoreId,color} of voidWeapons){
-   if(!signatureCoreId||(id==='blood-dividend'&&dividend))continue;
+   if(!signatureCoreId)continue;
    const effect=media.signatures?.get(signatureCoreId);
    const image=id==='prism-paradox'?media.prismCrystal:effect?.icon;
    if(image){
     // Reuse standalone art for both HTML cards and the in-game orbit.
-    const sheet={elemental:'prism',remielle:'feather',nova:'eventide'}[signatureCoreId]??'flame';
+    const sheet={vengeance:'dividend',elemental:'prism',remielle:'feather',nova:'eventide'}[signatureCoreId]??'flame';
     standalone(id,sheet,image);
     continue;
    }
@@ -169,8 +168,6 @@ export function createIconSet(media){
    if(tile)register(id,'signatures',tile.image,tile.index,4,color);
   }
  }
- // Generated Blood Dividend takes precedence over the older equipment tile.
- if(dividend)standalone('blood-dividend','dividend',dividend);
  function icon(name,fallback='✦'){
   return slots.get(name)?.markup??fallback;
  }

@@ -4,6 +4,16 @@ function coreSignature(id){
   return voidWeapons.find(weapon=>weapon.signatureCoreId===id);
 }
 
+// Ability and equipment panels use the same units, colors and line breaks.
+function highlightEffectNumbers(value){
+  return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/[+−]?\d+(?:,\d{3})*(?:\.\d+)?(?:%|s\b)?/g,'<span class="effect-value">$&</span>');
+}
+
+function codexDemoUrl(file,extension){
+  return 'assets/codex/'+file+'.'+extension+(file==='blood-dividend'?'?v=2':'');
+}
+
 // Only the selected thumbnail is needed before Play. GIFs never loop.
 // Keep the button mounted for keyboard focus and cancel stale loads on exit.
 let activeCodexDemo=null;
@@ -14,7 +24,7 @@ function stopCodexVideo(){
 function codexDemo(file,label,weapon=false){
   return `<div class="guide-screen">
     <button type="button" class="guide-play" data-demo="${file}" data-label="${label}" aria-label="Play ${label}">
-      <img src="assets/codex/${file}.webp" alt="" width="320" height="180" loading="lazy" decoding="async">
+      <img src="${codexDemoUrl(file,'webp')}" alt="" width="320" height="180" loading="lazy" decoding="async">
       <span>▶ &nbsp;${weapon?'Play R0 demo':'Play demo'}</span>
     </button>
   </div>`;
@@ -58,7 +68,7 @@ function bindCodexDemo(button){
     };
     image.onerror=()=>stop(true);
     button.appendChild(image);
-    image.src='assets/codex/'+demo+'.gif';
+    image.src=codexDemoUrl(demo,'gif');
   };
 }
 
@@ -90,7 +100,8 @@ function coreLesson(id,key){
   }
   const titles={normal:tips.basic,passive:guide.passiveName||tips.passive,skill:guide.skillName,ultimate:guide.ultimateName,dash:form.name};
   const effect=key==='dash'?
-    `Dash in your current or last direction. With ${form.at} exclusive perk, ${form.base[0].toLowerCase()+form.base.slice(1)} With ${form.enhance} different exclusive perks, ${form.boost[0].toLowerCase()+form.boost.slice(1)}`:
+    `Dash in your current or last direction. Gain 0.25s of invulnerability. Cooldown: 3.5s.\n`+
+    `${form.at} exclusive perk: ${form.base}\n${form.enhance} different exclusive perks: ${form.boost}`:
     guide[key];
   return {name:titles[key],effect,tip:key==='passive'?tips.trigger:tips[key],file:id+'-'+key};
 }
@@ -101,12 +112,12 @@ function codexFilm(c,key){
   const header=['Basic Attack','Passive','Core Skill · E','Ultimate · Q · 100 energy','Dash · Space','Signature Void Weapon · R0'][column];
   return `<div class="guide-film">
     <div class="guide-media">${codexDemo(file,c.name+' · '+name,key==='weapon')}
-      <div class="guide-caption">Demos may use faster attacks or guaranteed critical hits.</div>
+      <div class="guide-caption">Values are shown before mastery and other bonuses. Demos may use faster attacks or guaranteed critical hits.</div>
       ${key==='weapon'?'<div class="guide-tip">Only '+c.name+' gets this passive. Other cores keep the stat bonuses.</div>':''}
     </div>
     <div class="guide-copy" aria-live="polite">
       <small>${header}</small>
-      <h3>${name}</h3><p id="guideEffect">${effect}</p>
+      <h3>${name}</h3><p id="guideEffect">${highlightEffectNumbers(effect)}</p>
       <div class="guide-tip"><small>In combat</small><p id="guideTip">${tip}</p></div>
     </div>
   </div>`;

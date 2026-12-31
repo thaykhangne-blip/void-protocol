@@ -1,6 +1,6 @@
 /* Persistent Void Weapon inventory helpers. No DOM or game-loop dependencies. */
 import {worlds} from '../data/worlds.js?v=7';
-import { voidWeapons, VOID_WEAPON_BY_ID } from '../data/voidWeapons.js?v=6';
+import { voidWeapons, VOID_WEAPON_BY_ID } from '../data/voidWeapons.js?v=7';
 import { companions, COMPANION_BY_ID } from '../data/companions.js?v=3';
 import { grantCompanion, normalizeCompanionSave } from './companions.js?v=3';
 
@@ -106,10 +106,10 @@ function withPassiveRank(weapon, rank, refinement) {
   let description = getRankedVoidWeaponDescription(weapon.passive.description,rank)
     .replace(/\b1 (homing fireball|extra target)s\b/g,'1 $1');
   if (refinement === 1) description = description.replace(/[\d.]+%/,parseFloat((statBonus*100).toFixed(3))+'%');
-  if (refinement >= 2) description += '  4% shorter E cooldown.';
-  if (refinement >= 3) description += ' Critical damage +5%.';
-  if (refinement >= 4) description += ' Basic attacks on a target restore 0.2 extra energy.';
-  if (refinement >= 5) description += ' Gold orbit unlocked.';
+  if (refinement >= 2) {
+    const bonuses = ['E cooldown −4%', 'critical damage +5%', '+0.2 energy per basic attack with a target', 'gold orbit'];
+    description += '\nRefinement: ' + bonuses.slice(0, refinement - 1).join(' · ') + '.';
+  }
   return {
     ...weapon,
     passive: weapon.passive ? {

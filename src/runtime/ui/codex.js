@@ -111,7 +111,7 @@ function showVoidWeaponCodex(){
       (hidden?'<div class="void-weapon-codex-lock">Find in Void Shop → Mystery Deliveries</div>':
       '<p class="void-weapon-codex-description">'+weapon.description+'</p>'+
       '<div class="void-weapon-codex-stats">'+weaponStatMarkup(owned)+'</div>'+
-      '<div class="void-weapon-codex-passive"><small>'+weapon.passive.name+'</small><p>'+highlightVoidWeaponNumbers(owned.passive.description)+'</p></div>'+
+      '<div class="void-weapon-codex-passive"><small>'+weapon.passive.name+'</small><p>'+highlightEffectNumbers(owned.passive.description)+'</p></div>'+
       '<div class="void-weapon-codex-footer"><span>OWNED ×'+owned.copies+'</span><span>'+(rank>=MAX_VOID_WEAPON_REFINEMENT?'MAX RANK':'RANK '+rank+' · '+(MAX_VOID_WEAPON_REFINEMENT-rank)+' TO MAX')+'</span></div>'+
       '<div class="void-weapon-codex-equipment">'+(equippedCores.length?'EQUIPPED · '+equippedCores.join(', '):'UNEQUIPPED')+'</div>')+
       '</article>';

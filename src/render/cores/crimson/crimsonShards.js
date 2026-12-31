@@ -1,4 +1,4 @@
-import {facet,halo,ramp,glint} from '../gemArt.js';
+import {facet,halo,glint} from '../gemArt.js';
 import {eye,star,ink,wine,blood,red,coral,rose,pearl} from './crimsonSigil.js?v=1';
 import {plume,wing,quill} from './crimsonWings.js?v=1';
 
@@ -60,31 +60,25 @@ export function drawGarnetHit(g,u){
  }
 }
 
-// Blood Dividend is a split obsidian shard, with the same garnet eye
-// suspended between the two halves on equipment cards and in flight.
+// Offline fallback for the two ruby facets in the original equipment atlas.
 export function drawDividendIcon(g){
+ g.save();
  g.translate(64,64);
- halo(g,0,0,59,blood);
- g.rotate(.35);
- const ruby=ramp(g,0,-58,0,56,pearl,coral,blood,ink,red,rose);
- for(const side of [-1,1]){
-  g.save();g.scale(side,side);
-  facet(g,ink,0,-61,19,-14,12,1,-16,2,-10,-32);
-  facet(g,ruby,0,-60,16,-13,4,0,-13,-10,-8,-30);
-  facet(g,wine,0,-60,9,-18,0,-4,-4,-20);
-  facet(g,pearl,0,-60,-6,-21,-11,-11,-8,-34);
-  facet(g,red,0,-60,4,-14,0,-9);
-  g.save();g.translate(10,-7);g.rotate(-1.03);
-  plume(g,38,-6,12,7);
-  quill(g,25,4,3,pearl);
-  g.restore();
-  star(g,26,-18,4,rose);
-  g.restore();
+ halo(g,0,0,54,blood);
+ for(let i=0;i<2;i++){
+  g.rotate(PI);
+  facet(g,ink,-43,-59,10,-33,32,10,-23,-4);
+  facet(g,blood,-42,-58,8,-32,30,8,-22,-5);
+  facet(g,wine,-42,-58,-5,-26,-22,-5);
+  facet(g,red,-42,-58,8,-32,-5,-26);
+  facet(g,coral,-42,-58,-15,-36,-5,-26);
+  facet(g,rose,-15,-36,8,-32,-5,-26);
+  facet(g,ink,-5,-26,10,-21,27,6);
+  facet(g,pearl,-22,-5,30,8,5,0);
+  facet(g,red,-35,-6,-27,1,-30,1);
+  glint(g,-6,-27,3,pearl);
  }
- g.rotate(-.35);
- eye(g,0,0,23,1,true);
- glint(g,-9,-5,3,rose);
- glint(g,15,-45,4,rose);
+ g.restore();
 }
 
 // Align each shard with the same radial anchor as the impact pool.

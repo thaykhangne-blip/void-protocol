@@ -2,57 +2,57 @@
 // words on offers, in the Codex and in Orbital Build.
 export const dashForms={
  ember:{name:'Firebrand',color:'#ff9454',radius:140,
-  base:'Ignite up to 3 enemies for 3s.',boost:'Burning targets erupt for 55% ATK in 60 px.'},
+  base:'Burn up to 3 enemies for 8 DMG (≈59.3% of base ATK) per second for 3s.',boost:'Burning targets erupt for 55% ATK in 60 px.'},
  frost:{name:'Icebound',color:'#8cebff',radius:112,
-  base:'Apply 2 Chill stacks near your landing.',boost:'Freeze chilled targets for 1.2s and prime Rime Plating if owned.'},
+  base:'Apply 2 Chill stacks nearby, slowing enemies by 45% for 1.6s. At 5 stacks, freeze for 1.2s.',boost:'Freeze chilled targets for 1.2s and prime Rime Plating if owned.'},
  flash:{name:'Arc Step',color:'#ffea78',radius:180,
   base:'Chain lightning through 2 targets for 65% ATK each.',boost:'Chain to 4 targets and stun each for 0.5s.'},
  nature:{name:'Briar Gate',color:'#90f29a',radius:158,
-  base:'Bind the 2 nearest enemies in vines for 2s.',boost:'Root them and heal each living drone by 10% per target.'},
+  base:'Bind the 2 nearest enemies in vines for 2s.',boost:'Root them and heal each living drone for 10% of its Max HP per target.'},
  elemental:{name:'Split Spectrum',color:'#ff99ea',radius:195,
-  base:'Hit the nearest foe for 60% ATK, favoring a missing element.',boost:'Strike again with a different element.'},
+  base:'Hit the nearest foe for 60% ATK, favoring a missing element.',boost:'Hit again for 60% ATK with a different element.'},
  vengeance:{name:'Bloodletting',color:'#ff567e',radius:118,
-  base:'Cut nearby enemies for 50% ATK and apply Bleed.',boost:'Gain 4 Blood Shield per bleeding target, up to 12.'},
+  base:'Hit nearby enemies for 50% ATK and apply Bleed for 35% ATK per second for 3s.',boost:'Gain 4 Blood Shield per target already bleeding, up to 12.'},
  remielle:{name:'Dawn Chorus',color:'#ffb9e7',radius:210,
-  base:'Send 1 Lumine stack to the 2 nearest targets.',boost:'Send 2 stacks to up to 3 targets. Can trigger Lumox.'},
+  base:'Apply 1 Lumine stack to the 2 nearest targets. At 4 stacks, Lumox deals 135% ATK plus 12% ATK per stored Void Burst.',boost:'Apply 2 stacks to up to 3 targets.'},
  nova:{name:'Periapsis',color:'#ffedb0',radius:146,
-  base:'Pull nearby ships inward and apply 1 Rend.',boost:'Apply a second Rend and slow ships for 1.5s.'}
+  base:'Pull nearby ships inward and apply 1 Rend stack (−5% enemy ATK, +5% DMG taken).',boost:'Apply a second Rend and slow ships for 1.5s.'}
 };
 
 // Each higher tier adds to the previous one. The UI reads these same
 // thresholds when showing the next unlock and the full Codex.
 const castForms={
  ember:[
-  ['Firestarter','Seed 3 targets with fire and 3 Heat.','Each seed detonates its Heat immediately.'],
-  ['Afterburn','A second solar wave hits after 1s.','The wave reignites up to 5 survivors and erupts their Heat.']
+  ['Firestarter','Apply 3 Heat and Burn to 3 targets for 8 DMG per second for 2.4s.','Detonate Heat for 92% ATK plus 22% ATK per stack.'],
+  ['Afterburn','After 1s, a second solar wave deals 110% ATK.','The wave reignites up to 5 survivors and erupts their Heat.']
  ],
  frost:[
-  ['Ice Lance','Freeze 3 targets for 2s.','Break their ice into piercing shards.'],
-  ['Whiteout','Chill 6 targets and seed 2 Fracture.','Freeze and shatter all 6.']
+  ['Ice Lance','Freeze 3 targets for 2s.','Shatter for 45% ATK plus 16% ATK per Fracture stack, adding 3 stacks. Fire 4 shards for 42% ATK each.'],
+  ['Whiteout','Slow 6 targets by 45% for 3s and add 2 Fracture stacks.','Freeze all 6 for 2s and shatter for 45% ATK plus 16% ATK per Fracture stack.']
  ],
  flash:[
-  ['Live Current','Fully charge the next bolt.','Plant a conductor and fire a relay immediately.'],
-  ['Thunderhead','Call 3 delayed lightning strikes.','Strike 6 times and stun on impact.']
+  ['Live Current','Fully charge the next bolt.','Plant a conductor for 4s. Discharge and relay for 95% ATK each.'],
+  ['Thunderhead','Call 3 lightning strikes for 165% ATK each.','Strike 6 times and stun each target for 0.6s.']
  ],
  nature:[
   ['Seedbed','Bind nearby targets for 2s.','Order an immediate drone volley and healing pulse.'],
-  ['Wild Garden','Plant a thorn turret for 6s.','Plant a second turret and repair drones by 30%.']
+  ['Wild Garden','Plant a turret for 6s. It deals 50% ATK every 0.85s.','Plant a second turret and repair drones by 30%.']
  ],
  elemental:[
-  ['Twin Prism','Apply 2 marks, prioritizing missing elements.','Complete all four marks and trigger a reaction.'],
-  ['Refraction','Spread Fire and Ice to 5 targets.','Add Lightning and Nature to trigger Cataclysm.']
+  ['Twin Prism','Apply 2 marks, prioritizing missing elements.','Complete all 4 marks. Cataclysm deals 240% ATK to the target and 285% ATK nearby.'],
+  ['Refraction','Apply Fire and Ice to 5 targets. Thermal Shock deals 110% ATK nearby.','Add Lightning and Nature. Cataclysm deals 240% ATK on hit and 285% ATK nearby.']
  ],
  vengeance:[
-  ['Blood Price','Slash 4 targets and apply 2 Bleed.','Cut again and bank 15 Debt.'],
-  ['Reaping Moon','Summon 2 hunting blades for 6s.','Summon 4 blades and slash nearby foes for 160% ATK plus Bleed.']
+  ['Blood Price','Slash 4 targets for 150% ATK each and apply 2 Bleed stacks.','Slash again for 150% ATK and gain 15 Blood Debt.'],
+  ['Reaping Moon','Summon 2 hunting blades for 6s. Each deals 85% ATK per second.','Summon 4 blades and slash nearby foes for 160% ATK plus 2 Bleed stacks.']
  ],
  remielle:[
-  ['First Rays','Send 2 Lumine to 3 targets.','Follow with two seeking feathers per target.'],
-  ['Starfall','Launch 5 seeking feathers.','Double the volley and mark 5 targets with Lumine.']
+  ['First Rays','Send 2 Lumine to 3 targets.','Fire 2 seeking feathers per target for 80% ATK each.'],
+  ['Starfall','Launch 5 seeking feathers for 80% ATK each.','Double the volley and mark 5 targets with Lumine.']
  ],
  nova:[
-  ['Tidal Surge','Apply 4 Rend to 4 targets.','Focus a second gravity strike on the nearest target.'],
-  ['Eclipse','Mark the nearest 6 targets with 5 Rend.','Fill their Rend and strike after 2s.']
+  ['Tidal Surge','Apply 4 Rend to 4 targets.','Strike the nearest target and nearby enemies for 250% ATK.'],
+  ['Eclipse','Mark the nearest 6 targets with 5 Rend.','Max out Rend and deal 220% ATK to each after 2s.']
  ]
 };
 for(const [id,form] of Object.entries(dashForms)){

@@ -325,17 +325,12 @@ test('every weapon and companion has a distinct shared menu and orbit tile',asyn
  const slots=new Set();
  for(const [i,item] of [...voidWeapons,...companions].entries()){
   const html=itemIcon(item);
-  const dividend=item.id==='blood-dividend';
-  assert.match(html,dividend?/pixel-dividend.*base64/:/pixel-equipment/);
+  assert.match(html,/pixel-equipment/);
+  if(item.id==='blood-dividend')assert.match(html,/background-position:71\.42857[\d]*% 0%/);
   assert.equal(itemIcon(item,true),icon('lock'));
   assert.ok(!slots.has(html),item.id);
   slots.add(html);
   const ctx={drawImage(image,x,y,w,h){
-   if(dividend){
-    assert.equal(image,bank.signatures.get('vengeance').icon);
-    assert.deepEqual([x,y,w,h],[0,0,128,128]);
-    return;
-   }
    assert.equal(image,bank.equipment);
    assert.deepEqual([x,y,w,h],[i%8*160,Math.floor(i/8)*160,160,160],item.id);
   }};
