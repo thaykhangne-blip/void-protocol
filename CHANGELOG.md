@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.21 — 2026-12-31 — Corvus combat demos
+
+- All six Corvus demos and their covers now show World 4’s ships and the layered Event Horizon backdrop.
+- The Raven’s Veil demo shows Corvus countering a shot from a Null Acolyte.
+
 ## v0.8.20 — 2026-12-31 — Corvus in flight
 
 - Corvus has a brighter amethyst heart, a swept raven mask and wings that open behind the jewel. Each evolution adds new feathers and crest details.

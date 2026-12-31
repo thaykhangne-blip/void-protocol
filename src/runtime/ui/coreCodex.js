@@ -11,8 +11,10 @@ function highlightEffectNumbers(value){
 }
 
 function codexDemoUrl(file,extension){
-  const revised=file==='blood-dividend'||file==='funeral-eclipse'||file.startsWith('corvus-');
-  return 'assets/codex/'+file+'.'+extension+(revised?'?v=2':'');
+  const url='assets/codex/'+file+'.'+extension;
+  if(file==='blood-dividend'||file==='corvus-forms')return url+'?v=2';
+  if(file==='funeral-eclipse'||file.startsWith('corvus-'))return url+'?v=3';
+  return url;
 }
 
 // Only the selected thumbnail is needed before Play. GIFs never loop.

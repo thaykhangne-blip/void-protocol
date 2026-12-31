@@ -132,9 +132,18 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.20";
+const GAME_VERSION="0.8.21";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.21",
+    "date": "2026-12-31",
+    "title": "Corvus combat demos",
+    "changes": [
+      "All six Corvus demos and their covers now show World 4’s ships and the layered Event Horizon backdrop.",
+      "The Raven’s Veil demo shows Corvus countering a shot from a Null Acolyte."
+    ]
+  },
   {
     "version": "0.8.20",
     "date": "2026-12-31",
@@ -233,16 +242,6 @@ const PATCH_NOTES = [
       "HP, shield, XP and Void Shards share a compact bottom bar. Tap Stats to open the live combat report.",
       "Tap the radar to enlarge it and see a marker key. Tap it again or touch the arena to return to the objective.",
       "Portrait Survival shows paired boss bars side by side and places market offers below the objective."
-    ]
-  },
-  {
-    "version": "0.8.11",
-    "date": "2026-12-31",
-    "title": "On-demand graphics",
-    "changes": [
-      "Menus release their previews and scenery when you leave. The Codex stops its demos and rebuilds the Perks page on each visit.",
-      "Enemy animations and ability effects load as needed. Leaving a run cancels unfinished drawing work. Pause and resume keep the arena ready.",
-      "Slow sector transitions show a loading screen. If the background takes too long, play can start with a simpler backdrop while it loads."
     ]
   }
 ];
@@ -9305,8 +9304,10 @@ function highlightEffectNumbers(value){
 }
 
 function codexDemoUrl(file,extension){
-  const revised=file==='blood-dividend'||file==='funeral-eclipse'||file.startsWith('corvus-');
-  return 'assets/codex/'+file+'.'+extension+(revised?'?v=2':'');
+  const url='assets/codex/'+file+'.'+extension;
+  if(file==='blood-dividend'||file==='corvus-forms')return url+'?v=2';
+  if(file==='funeral-eclipse'||file.startsWith('corvus-'))return url+'?v=3';
+  return url;
 }
 
 // Only the selected thumbnail is needed before Play. GIFs never loop.
