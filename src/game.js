@@ -1,8 +1,8 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile} from './systems/profile.js?v=4';
-import {ascensions,evolutionStep} from './data/ascension.js?v=3';
-import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=12';
+import {SAVE_KEY, loadProfile} from './systems/profile.js?v=5';
+import {ascensions,evolutionStep} from './data/ascension.js?v=4';
+import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=13';
 import {coreTactics} from './data/coreTactics.js?v=3';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js';
@@ -14,34 +14,34 @@ import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=7';
 import {drawFrostWard} from './render/cores/frostFx.js?v=2';
 import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=8';
 import {drawDash} from './render/effects/elementFx.js?v=2';
-import {drawCrimsonImpact,drawBleed,drawBloodGuard,drawBloodHost} from './render/cores/crimson/crimsonFx.js?v=5';
+import {drawCrimsonImpact,drawBleed,drawBloodGuard,drawBloodHost} from './render/cores/crimson/crimsonFx.js?v=6';
 import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=7';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=8';
-import {createIconSet} from './ui/icons.js?v=42';
+import {createIconSet} from './ui/icons.js?v=43';
 import { createGameAudio } from './audio/audio.js?v=4';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=44';
-import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=34';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=29';
-import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=14';
+import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=45';
+import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=35';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=30';
+import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=15';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
 import {buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=4';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/titanArt.js';
 import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
-import {dashForms,drawDashEffect} from './systems/dashForms.js?v=2';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=41';
-import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=39';
+import {dashForms,drawDashEffect} from './systems/dashForms.js?v=3';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=42';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=40';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=4';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=35';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=36';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=6';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=7';
-import { cores, elements } from './data/cores.js?v=6';
+import { cores, elements } from './data/cores.js?v=7';
 import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=9';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=4';
 import { pointSegmentDistance } from './utils/geometry.js';
@@ -64,9 +64,9 @@ import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survi
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
 import {createDrill,drills} from './modes/training.js?v=4';
-import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=3';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=11';
-import { voidWeapons } from './data/voidWeapons.js?v=6';
+import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=4';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=12';
+import { voidWeapons } from './data/voidWeapons.js?v=7';
 import { companions } from './data/companions.js?v=3';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, grantCompanion, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=3';
 
@@ -87,8 +87,6 @@ const coreMedia = await preloadCoreMedia({
  worlds: document.getElementById('worldAtlas').href,
  horizon: document.getElementById('titleArt').href
 },window.__voidLoaderMedia);
-
-const highlightVoidWeaponNumbers = value => String(value ?? '').replace(/(\d+(?:\.\d+)?%?)/g, '<span style="color:#5de8ff;font-weight:700;text-shadow:0 0 8px rgba(93,232,255,.18)">$1</span>');
 
 (()=>{
 'use strict';
@@ -143,9 +141,19 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.9";
+const GAME_VERSION="0.8.10";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.10",
+    "date": "2026-12-31",
+    "title": "Ability and Void Weapon values",
+    "changes": [
+      "All eight cores now show damage, status effects and durations in Core Loadout and the Codex. Fixed damage includes a comparison with the core’s base ATK.",
+      "Void Weapons show the damage, timing and bonuses for the selected refinement rank.",
+      "Blood Dividend uses its original red crystal shards in the inventory, in combat and in its Codex demo."
+    ]
+  },
   {
     "version": "0.8.9",
     "date": "2026-12-31",
@@ -236,18 +244,6 @@ const PATCH_NOTES = [
       "Check the next upgrade when you level up. Orbital Build and the Perk Codex explain all six effects for your core.",
       "Crimson gains faster blades, bleeding cleaves and evolution growth. Frost builds Fracture against chilled targets. Flash hits isolated bosses harder. Aether wells and Ember projectiles now affect campaign singularities more consistently.",
       "Nature drones inherit Overdrive damage once. Prism Paradox detonates once per target every 2.5s. Ember eruptions, Aether ruptures and Auralis feathers deal less overlapping damage in packed waves."
-    ]
-  },
-  {
-    "version": "0.8.0",
-    "date": "2026-12-30",
-    "title": "Core Ascension",
-    "changes": [
-      "Awaken at level 5, choose one of two paths at 10, strengthen it at 15 and fully charge your evolved ultimate at 20. Clearing a campaign room tops up the next level if you fall behind.",
-      "Ember builds Heat, Frost shatters Fracture and Flash charges conductors. Nature deploys Guardian or Predator formations. Prism combines elemental marks. Crimson spends Blood Debt, Auralis converges five crystals and Aether bends incoming fire.",
-      "Recast Frost Q from level 5 to shatter early. Recast Aether E to launch Event Horizon or Q to collapse Black Sun.",
-      "Eight signatures, nine unique weapons and three general legendaries gain combat effects. Inspect the next refinement before spending a copy. Damage and DEF bonuses now apply correctly.",
-      "See your path, enhanced dash and damage sources in Orbital Build. Campaign and Survival results break down damage for the entire run. Later bosses and Survival waves have more HP."
     ]
   }
 ];
@@ -6182,8 +6178,8 @@ function weaponInspector(weapon,equipped,coreId,coreName){
   <div class="equipment-effect"><strong>${weapon.passive.name}</strong>
    <small class="${active?'':'inactive'}">${active?'ACTIVE':'INACTIVE'} ON ${coreName}</small>
   </div>
-  <p>${highlightVoidWeaponNumbers(weapon.passive.description)}</p>
-  ${next?'<details class="refinement-next"><summary>R'+rank+' → R'+(rank+1)+' · PREVIEW</summary><div class="equipment-stats">'+weaponStatMarkup(next)+'</div><p>'+highlightVoidWeaponNumbers(next.passive.description)+'</p></details>':'<strong>✦ R5 · MAX RANK</strong>'}
+  <p>${highlightEffectNumbers(weapon.passive.description)}</p>
+  ${next?'<details class="refinement-next"><summary>R'+rank+' → R'+(rank+1)+' · PREVIEW</summary><div class="equipment-stats">'+weaponStatMarkup(next)+'</div><p>'+highlightEffectNumbers(next.passive.description)+'</p></details>':'<strong>✦ R5 · MAX RANK</strong>'}
  </section>
  ${help}
  <div class="equipment-actions">
@@ -8497,7 +8493,7 @@ function showVoidWeaponCodex(){
       (hidden?'<div class="void-weapon-codex-lock">Find in Void Shop → Mystery Deliveries</div>':
       '<p class="void-weapon-codex-description">'+weapon.description+'</p>'+
       '<div class="void-weapon-codex-stats">'+weaponStatMarkup(owned)+'</div>'+
-      '<div class="void-weapon-codex-passive"><small>'+weapon.passive.name+'</small><p>'+highlightVoidWeaponNumbers(owned.passive.description)+'</p></div>'+
+      '<div class="void-weapon-codex-passive"><small>'+weapon.passive.name+'</small><p>'+highlightEffectNumbers(owned.passive.description)+'</p></div>'+
       '<div class="void-weapon-codex-footer"><span>OWNED ×'+owned.copies+'</span><span>'+(rank>=MAX_VOID_WEAPON_REFINEMENT?'MAX RANK':'RANK '+rank+' · '+(MAX_VOID_WEAPON_REFINEMENT-rank)+' TO MAX')+'</span></div>'+
       '<div class="void-weapon-codex-equipment">'+(equippedCores.length?'EQUIPPED · '+equippedCores.join(', '):'UNEQUIPPED')+'</div>')+
       '</article>';
@@ -8630,6 +8626,16 @@ function coreSignature(id){
   return voidWeapons.find(weapon=>weapon.signatureCoreId===id);
 }
 
+// Ability and equipment panels use the same units, colors and line breaks.
+function highlightEffectNumbers(value){
+  return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/[+−]?\d+(?:,\d{3})*(?:\.\d+)?(?:%|s\b)?/g,'<span class="effect-value">$&</span>');
+}
+
+function codexDemoUrl(file,extension){
+  return 'assets/codex/'+file+'.'+extension+(file==='blood-dividend'?'?v=2':'');
+}
+
 // Only the selected thumbnail is needed before Play. GIFs never loop.
 // Keep the button mounted for keyboard focus and cancel stale loads on exit.
 let activeCodexDemo=null;
@@ -8640,7 +8646,7 @@ function stopCodexVideo(){
 function codexDemo(file,label,weapon=false){
   return `<div class="guide-screen">
     <button type="button" class="guide-play" data-demo="${file}" data-label="${label}" aria-label="Play ${label}">
-      <img src="assets/codex/${file}.webp" alt="" width="320" height="180" loading="lazy" decoding="async">
+      <img src="${codexDemoUrl(file,'webp')}" alt="" width="320" height="180" loading="lazy" decoding="async">
       <span>▶ &nbsp;${weapon?'Play R0 demo':'Play demo'}</span>
     </button>
   </div>`;
@@ -8684,7 +8690,7 @@ function bindCodexDemo(button){
     };
     image.onerror=()=>stop(true);
     button.appendChild(image);
-    image.src='assets/codex/'+demo+'.gif';
+    image.src=codexDemoUrl(demo,'gif');
   };
 }
 
@@ -8716,7 +8722,8 @@ function coreLesson(id,key){
   }
   const titles={normal:tips.basic,passive:guide.passiveName||tips.passive,skill:guide.skillName,ultimate:guide.ultimateName,dash:form.name};
   const effect=key==='dash'?
-    `Dash in your current or last direction. With ${form.at} exclusive perk, ${form.base[0].toLowerCase()+form.base.slice(1)} With ${form.enhance} different exclusive perks, ${form.boost[0].toLowerCase()+form.boost.slice(1)}`:
+    `Dash in your current or last direction. Gain 0.25s of invulnerability. Cooldown: 3.5s.\n`+
+    `${form.at} exclusive perk: ${form.base}\n${form.enhance} different exclusive perks: ${form.boost}`:
     guide[key];
   return {name:titles[key],effect,tip:key==='passive'?tips.trigger:tips[key],file:id+'-'+key};
 }
@@ -8727,12 +8734,12 @@ function codexFilm(c,key){
   const header=['Basic Attack','Passive','Core Skill · E','Ultimate · Q · 100 energy','Dash · Space','Signature Void Weapon · R0'][column];
   return `<div class="guide-film">
     <div class="guide-media">${codexDemo(file,c.name+' · '+name,key==='weapon')}
-      <div class="guide-caption">Demos may use faster attacks or guaranteed critical hits.</div>
+      <div class="guide-caption">Values are shown before mastery and other bonuses. Demos may use faster attacks or guaranteed critical hits.</div>
       ${key==='weapon'?'<div class="guide-tip">Only '+c.name+' gets this passive. Other cores keep the stat bonuses.</div>':''}
     </div>
     <div class="guide-copy" aria-live="polite">
       <small>${header}</small>
-      <h3>${name}</h3><p id="guideEffect">${effect}</p>
+      <h3>${name}</h3><p id="guideEffect">${highlightEffectNumbers(effect)}</p>
       <div class="guide-tip"><small>In combat</small><p id="guideTip">${tip}</p></div>
     </div>
   </div>`;
@@ -9072,7 +9079,7 @@ function showOrbitalBuild(){
       const panel=document.createElement('section');
       panel.id='orbitalVoidWeaponPanel';
       panel.style.cssText='grid-column:1/-1;min-width:0;position:relative;overflow:hidden;margin-top:2px;padding:13px 15px 14px;background:linear-gradient(120deg,rgba(16,27,46,.98),rgba(10,17,31,.98));border:1px solid '+accent+'55;border-left:3px solid '+accent+';border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.025)';
-      panel.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:11px"><div style="min-width:0"><div style="font-size:9px;letter-spacing:1.5px;color:#8799b7;margin-bottom:4px">VOID WEAPON</div><div style="font-size:15px;font-weight:800;letter-spacing:.15px;color:'+accent+'">'+weaponBonus.weapon.name+'</div></div><span style="flex-shrink:0;padding:5px 8px;border:1px solid '+accent+'55;border-radius:5px;background:'+accent+'12;color:'+accent+';font-size:9px;font-weight:800;letter-spacing:1px">'+(passive?rankLabel:'STATS ONLY')+'</span></div>'+(passive?'<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><span style="width:5px;height:5px;border-radius:50%;background:'+accent+';box-shadow:0 0 8px '+accent+';flex-shrink:0"></span><span style="font-size:10px;letter-spacing:1.1px;color:#a9b8d2">'+(weaponBonus.weapon.category==='signature'?'SIGNATURE':'GENERAL')+' PASSIVE</span><strong style="font-size:12px;color:#f1f5ff">'+passive.name+'</strong></div><p style="margin:0;color:#b9c7df;font-size:12px;line-height:1.7;overflow-wrap:anywhere">'+highlightVoidWeaponNumbers(passive.description)+'</p>':'<p style="margin:0;color:#9aaac7;font-size:12px;line-height:1.6">Equip this weapon on '+(cores.find(c=>c.id===weaponBonus.weapon.signatureCoreId)?.name||'its matching core')+' to activate its passive.</p>');
+      panel.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:11px"><div style="min-width:0"><div style="font-size:9px;letter-spacing:1.5px;color:#8799b7;margin-bottom:4px">VOID WEAPON</div><div style="font-size:15px;font-weight:800;letter-spacing:.15px;color:'+accent+'">'+weaponBonus.weapon.name+'</div></div><span style="flex-shrink:0;padding:5px 8px;border:1px solid '+accent+'55;border-radius:5px;background:'+accent+'12;color:'+accent+';font-size:9px;font-weight:800;letter-spacing:1px">'+(passive?rankLabel:'STATS ONLY')+'</span></div>'+(passive?'<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><span style="width:5px;height:5px;border-radius:50%;background:'+accent+';box-shadow:0 0 8px '+accent+';flex-shrink:0"></span><span style="font-size:10px;letter-spacing:1.1px;color:#a9b8d2">'+(weaponBonus.weapon.category==='signature'?'SIGNATURE':'GENERAL')+' PASSIVE</span><strong style="font-size:12px;color:#f1f5ff">'+passive.name+'</strong></div><p style="margin:0;color:#b9c7df;font-size:12px;line-height:1.7;overflow-wrap:anywhere">'+highlightEffectNumbers(passive.description)+'</p>':'<p style="margin:0;color:#9aaac7;font-size:12px;line-height:1.6">Equip this weapon on '+(cores.find(c=>c.id===weaponBonus.weapon.signatureCoreId)?.name||'its matching core')+' to activate its passive.</p>');
       statGrid.appendChild(panel);
     }
   }

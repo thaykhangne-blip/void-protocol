@@ -15,7 +15,7 @@ export const voidWeapons = [
       effectId: 'cinder-oath',
       statKey: 'critChance',
       values: [0.12, 0.14, 0.16, 0.18, 0.20],
-      description: 'Critical chance +12% / 14% / 16% / 18% / 20%. Burning enemies take 25% / 30% / 35% / 40% / 45% more damage. Each basic attack fires 1 / 1 / 2 / 2 / 2 homing fireballs. Fireballs inherit your damage bonuses and ignite nearby enemies.'
+      description: 'Critical chance +12% / 14% / 16% / 18% / 20%.\nBurning enemies take 25% / 30% / 35% / 40% / 45% more damage. Each basic attack fires 1 / 1 / 2 / 2 / 2 homing fireballs.\nFireball: Deals 42% ATK to the target and 18.9% ATK nearby. Favors high Heat.\nBurn: Deals 45% ATK per second (minimum 8 DMG) for 2.6s to the target and 24% ATK per second for 2s to nearby enemies.\nLv 5: Fireballs add 2 Heat. Eruptions deal an extra 30% ATK.'
     }
   },
   {
@@ -33,7 +33,7 @@ export const voidWeapons = [
       effectId: 'stillpoint',
       statKey: 'critChance',
       values: [0.08, 0.10, 0.12, 0.14, 0.16],
-      description: 'Critical chance +8% / 10% / 12% / 14% / 16%. Gain an extra 12% critical damage per frozen enemy, up to 72%. Frozen enemies take 25% / 30% / 35% / 40% / 45% more damage. Splinters from Crystal Ascendancy deal 55% ATK and always land critical hits.'
+      description: 'Critical chance +8% / 10% / 12% / 14% / 16%.\nGain an extra 12% critical damage per frozen enemy, up to +72%. Frozen enemies take 25% / 30% / 35% / 40% / 45% more damage.\nShatter: Arrows hitting a frozen enemy deal an extra 100% / 125% / 150% / 175% / 200% ATK and apply 1 / 1 / 2 / 2 / 3 Chill nearby.\nE splinters: Deal 55% ATK and always crit.\nFracture: Shattering launches an ice spear for 100% / 100% / 112% / 112% / 125% ATK.'
     }
   },
   {
@@ -51,7 +51,7 @@ export const voidWeapons = [
       effectId: 'thunderclap-protocol',
       statKey: 'fireRate',
       values: [0.12, 0.14, 0.16, 0.18, 0.20],
-      description: 'Attack speed +12% / 14% / 16% / 18% / 20%. Each lightning jump adds 20% / 25% / 30% / 35% / 40% damage, up to 3 stacks. Every 6 / 5 / 4 / 3 / 3 basic attacks, a surge deals 150% / 175% / 200% / 225% / 250% ATK and chains to 3 / 4 / 5 / 6 / 7 more enemies, favoring new targets.'
+      description: 'Attack speed +12% / 14% / 16% / 18% / 20%.\nEach lightning jump adds 20% / 25% / 30% / 35% / 40% DMG, up to 3 stacks.\nSurge: Every 6 / 5 / 4 / 3 / 3 basic attacks, deal 150% / 175% / 200% / 225% / 250% ATK and chain to 3 / 4 / 5 / 6 / 7 more targets. Each jump deals 58% of the first hit before bonuses.\nConductor: A return bolt hits the first target for 100% / 100% / 112% / 112% / 125% ATK.'
     }
   },
   {
@@ -69,7 +69,7 @@ export const voidWeapons = [
       effectId: 'verdant-covenant',
       statKey: 'critDamage',
       values: [0.20, 0.24, 0.28, 0.32, 0.36],
-      description: 'Critical damage +20% / 24% / 28% / 32% / 36%. Gain 4% / 4.5% / 5% / 5.5% / 6% damage per active drone, up to 4 drones. Every 5 / 4 / 4 / 3 / 3s, each drone fires a homing seed for 60% / 72% / 84% / 96% / 108% ATK. With 3 or more drones, seeds also hit nearby enemies for half damage.'
+      description: 'Critical damage +20% / 24% / 28% / 32% / 36%.\nGain +4% / 4.5% / 5% / 5.5% / 6% DMG per active drone, up to 4 drones.\nHoming seed: Each drone fires for 60% / 72% / 84% / 96% / 108% ATK every 5 / 4 / 4 / 3 / 3s. With 3 or more drones, nearby enemies take 50% of seed DMG.\nThorn turret: With 3 or more drones, seed explosions plant up to 2 turrets for 4s. Each deals 26% / 26% / 29.12% / 29.12% / 32.5% ATK every 0.9 / 0.81 / 0.81 / 0.72 / 0.72s.'
     }
   },
   {
@@ -87,7 +87,7 @@ export const voidWeapons = [
       effectId: 'prism-paradox',
       statKey: 'critDamage',
       values: [0.20, 0.25, 0.30, 0.35, 0.40],
-      description: 'Critical damage +20% / 25% / 30% / 35% / 40%. Each different mark makes the target take 6.5% / 8% / 9.5% / 11% / 12.5% more damage, up to 3 marks. Hit a target with 3 / 3 / 2 / 2 / 2 different marks to deal 150% / 175% / 200% / 225% / 250% ATK and spread marks nearby. Cooldown 2.5s per target.'
+      description: 'Critical damage +20% / 25% / 30% / 35% / 40%.\nTargets take +6.5% / 8% / 9.5% / 11% / 12.5% DMG per different mark, up to 3 marks.\nDetonation: Hit a target with 3 / 3 / 2 / 2 / 2 different marks to deal 150% / 175% / 200% / 225% / 250% ATK and spread marks nearby. Cooldown: 2.5s per target.\nMissing mark: Add a missing element on hit once every 3 / 2.7 / 2.7 / 2.4 / 2.4s.'
     }
   },
   {
@@ -105,7 +105,7 @@ export const voidWeapons = [
       effectId: 'blood-dividend',
       statKey: 'hpPct',
       values: [0.25, 0.30, 0.35, 0.40, 0.45],
-      description: 'Max HP +25% / 30% / 35% / 40% / 45%. Below half HP, deal 20% / 25% / 30% / 35% / 40% more damage. For every 1% of HP above half, gain 1% / 1.2% / 1.4% / 1.6% / 1.8% damage, reaching 50% / 60% / 70% / 80% / 90% at full HP.'
+      description: 'Max HP +25% / 30% / 35% / 40% / 45%.\nBelow 50% HP: Deal 20% / 25% / 30% / 35% / 40% more DMG.\nAbove 50% HP: Gain +1% / 1.2% / 1.4% / 1.6% / 1.8% DMG per 1% HP above half, reaching 50% / 60% / 70% / 80% / 90% at full HP.\nReprisal: For 6s after E, keep the higher of your current bonus and your pre-cast bonus from HP above half.'
     }
   },
   {
@@ -123,7 +123,7 @@ export const voidWeapons = [
       effectId: 'last-light-first-dawn',
       statKey: 'critChance',
       values: [0.10, 0.12, 0.14, 0.16, 0.18],
-      description: 'Critical chance +10% / 12% / 14% / 16% / 18%. Each Light Crystal adds 8% / 10% / 12% / 14% / 16% Void Burst damage, up to 5 stacks. Lumox fires 2 / 3 / 4 / 5 / 6 feathers for 75% / 90% / 105% / 120% / 135% ATK each. Each feather pierces 1 / 2 / 3 / 4 / 5 extra targets, losing half its damage each time. Each volley has a 25% / 30% / 35% / 40% / 45% chance to create a Light Crystal. Cooldown 1.25s.'
+      description: 'Critical chance +10% / 12% / 14% / 16% / 18%.\nEach Light Crystal adds 8% / 10% / 12% / 14% / 16% Void Burst DMG, up to 5 stacks.\nLumox: Fires 2 / 3 / 4 / 5 / 6 feathers for 75% / 90% / 105% / 120% / 135% ATK each. Each volley has a 25% / 30% / 35% / 40% / 45% chance to create a Light Crystal. Cooldown: 1.25s.\nPierce: Each feather hits 1 / 2 / 3 / 4 / 5 extra targets, losing 50% DMG each time.\nAfter Q: Land 4 feather hits to recover 1 Void Burst once per cast.'
     }
   },
   {
@@ -141,7 +141,7 @@ export const voidWeapons = [
       effectId: 'eventide-array',
       statKey: 'fireRate',
       values: [0.15, 0.20, 0.25, 0.30, 0.35],
-      description: 'Attack speed +15% / 20% / 25% / 30% / 35%. Every 5 / 5 / 4 / 4 / 3 basic attacks, a singularity pulls enemies toward the nearest target and collapses for 200% / 225% / 250% / 275% / 300% ATK. Take 15% / 20% / 25% / 30% / 35% less damage while it lasts.'
+      description: 'Attack speed +15% / 20% / 25% / 30% / 35%.\nEvery 5 / 5 / 4 / 4 / 3 basic attacks, pull enemies toward the nearest target for 2.22 / 2.34 / 2.46 / 2.58 / 2.7s. Take 15% / 20% / 25% / 30% / 35% less DMG during the pull.\nGravity: Deals 18% ATK every 0.32s, or 9.9% ATK to bosses and the Singularity.\nCollapse: Deals up to 200% / 225% / 250% / 275% / 300% ATK.\nMass: Each weapon singularity adds 6% to Black Sun’s collapse DMG, up to 6 stacks.'
     }
   },
   {
@@ -446,18 +446,10 @@ export const voidWeapons = [
   }
 ];
 
-// Effects added to the existing stat lines. Shared by the shop and inventory.
+// Additional effects on general weapons, shared by the shop and inventory.
 const interactions = {
-  'cinder-oath':'They seek targets with high Heat, add 1 extra Heat and strengthen eruptions.',
-  stillpoint:'Reaching the Fracture limit launches a homing ice spear.',
-  'thunderclap-protocol':'Conductors can bounce bolts back to the first target.',
-  'verdant-covenant':'Explosions plant up to 2 temporary thorn turrets.',
-  'prism-paradox':'A marked enemy periodically gains a missing element.',
-  'blood-dividend':'After E, keep your pre-cast damage bonus for 6s.',
-  'last-light-first-dawn':'After Q, land 4 feather hits to recover 1 Void Burst once per cast.',
-  'eventide-array':'These singularities add mass to Black Sun, up to 6 stacks.',
   'parallax-crown':'Critical hits against targets above 75% HP deal 18% more damage.',
-  'chrono-spindle':'Dashing reduces the remaining skill cooldown by 1.5s.',
+  'chrono-spindle':'Dash: Reduces the remaining E cooldown or drone recharge time by 1.5s.',
   'singularity-compass':'Deal 12% more damage to bosses and singularities.',
   'eclipse-regulator':'Deal 15% more damage while Q is ready.',
   'paradox-battery':'Recover 12 energy after casting Q.',
@@ -465,13 +457,13 @@ const interactions = {
   'event-horizon-shell':'Take 15% less damage below half HP.',
   'axiom-engine':'For 3s after using E, deal 18% more damage.',
   'fractured-crown':'Critical hits deal 25% more damage to targets below 40% HP.',
-  'omega-spindle':'Every sixth basic attack on a target fires twice. A 2s pause resets the count.',
-  'singularity-forge':'Four direct hits on the same target arm a delayed 180% ATK blast.',
-  'eternal-keystone':'Excess healing creates a shield worth up to 20% of Max HP. It releases a shockwave when it breaks.'
+  'omega-spindle':'Every sixth basic attack on a target fires an extra attack at 100% power. A 2s pause resets the count.',
+  'singularity-forge':'Blast: Land 4 direct hits on the same target to deal 180% / 180% / 201.6% / 201.6% / 225% ATK nearby after 0.6 / 0.54 / 0.54 / 0.48 / 0.48s.',
+  'eternal-keystone':'Shield: Converts 100% / 100% / 112% / 112% / 125% of excess healing into a shield, up to 20% of Max HP.\nShockwave: When the shield breaks, deal 180% / 180% / 201.6% / 201.6% / 225% ATK nearby.'
 };
 for(const weapon of voidWeapons){
   const text=interactions[weapon.id];
-  if(text)weapon.passive.description+=' '+text;
+  if(text)weapon.passive.description+='\n'+text;
 }
 
 export const VOID_WEAPON_BY_ID = Object.freeze(

@@ -1,78 +1,78 @@
-import {evolutionStep} from './ascension.js?v=3';
+import {evolutionStep} from './ascension.js?v=4';
 
 // The gallery, details panel, HUD and Codex share ability names and effects.
 export const coreDetails={
   ember:{
     element:'FIRE',icons:['✦','✧'],
-    normal:'Fire shots ignite enemies, dealing damage over time.',
-    passive:'Against burning targets, gain 25% critical damage plus 1% per level.',
+    normal:'Deals 100% ATK to the target and applies Burn.\nBurn: Deals 8 DMG (≈59.3% of base ATK) per second for 2.4s.',
+    passive:'Critical damage against burning targets increases by 25% plus 1% per core level.',
     skillName:'Ring of Fire',
-    skill:'A ring follows you for 5.5s, damaging and igniting enemies inside it. Cooldown 14s.',
+    skill:'For 5.5s, a ring around you pulses every 0.48s, dealing 62% ATK and applying Burn. The Singularity takes 42% ATK per pulse.\nBurn: Deals 8 DMG (≈59.3% of base ATK) per second for 1.5s, or 2.4s on the Singularity.\nCooldown: 14s.',
     ultimateName:'Solar Flare',
-    ultimate:'Blast nearby targets and set enemies on fire for 3.1s.'
+    ultimate:'Deals 82.5 DMG (≈611.1% of base ATK) to nearby targets and applies Burn to enemies.\nBurn: Deals 12 DMG (≈88.9% of base ATK) per second for 3.1s.'
   },
   frost:{
     element:'FROST',icons:['❄','✧'],
-    normal:'Ice arrows apply Chill. At 5 stacks, the target freezes briefly.',
-    passive:'Gain 12% critical damage per frozen enemy, up to 72%.',
+    normal:'Deals 100% ATK and applies 1 stack of Chill.\nChill: Slows movement by 45% for 1.6s. At 5 stacks, freezes the target for 1.25s.',
+    passive:'Gain +12% critical damage per frozen enemy, up to +72%.',
     skillName:'Crystal Ascendancy',
-    skill:'For 12s, fire 65% faster and Chill nearby enemies. Arrows always land critical hits and shatter on impact. Cooldown 16s.',
+    skill:'For 12s, gain +65% attack speed. Arrows deal 215% ATK and always land critical hits.\nSplinters: Hit nearby enemies for 65% of arrow DMG and always crit.\nChill: Adds 1 stack to nearby enemies every 0.45s, up to 4.\nCooldown: 16s.',
     ultimateName:'Snowstorm',
-    ultimate:'Hit all enemies every second for 8s. Orbiting icicles freeze enemies for 8s. Bosses and the Singularity take an extra opening hit. The final blast freezes survivors and deals 50% more damage to frozen or marked targets. From level 5, recast Q to shatter early.'
+    ultimate:'Deals 56.1% ATK to all targets every second for 8s. Bosses and the Singularity take one extra hit on cast.\nIcicles: Freeze targets for 8s and mark them.\nFinal blast: Deals 363% ATK, or 544.5% ATK to frozen or marked targets. Freezes surviving enemies for 2.5s. From Lv 5, press Q again to shatter early.'
   },
   flash:{
     element:'LIGHTNING',icons:['ϟ','✦'],
-    normal:'Lightning can jump twice. Each jump deals 58% of the first hit’s damage.',
-    passive:'The first bolt deals 45% more damage to isolated bosses. Chain hits make enemies take 25% more ultimate damage for 6s.',
+    normal:'Deals 100% ATK to the first target and chains to up to 2 more.\nChain lightning: Each jump deals 58% ATK.',
+    passive:'The first bolt deals +45% DMG to an isolated boss or Singularity.\nChain hits: Enemies take +25% Q DMG for 6s.',
     skillName:'Static Shock',
-    skill:'Stun up to 3 nearby enemies for 2.8s. They take 25% more damage. Hit at least one to become invulnerable for 0.45s. Cooldown 11s.',
+    skill:'Strikes up to 3 targets for 90% ATK each (112.5% ATK with Stun). Deals 240% ATK to the Singularity. Hitting a target grants 0.45s of invulnerability.\nStun: Stops enemies for 2.8s and increases DMG taken by 25%.\nCooldown: 11s.',
     ultimateName:'Thunderfield',
-    ultimate:'Call down repeated lightning strikes for 10s.'
+    ultimate:'Gain 0.35s of invulnerability. Strike a random target for 118.8% ATK every 0.62s for 10s.\nChain lightning: Each strike hits up to 2 nearby enemies for 48% of the strike’s DMG each.'
   },
   nature:{
     element:'NATURE',icons:['❧','✦'],
-    normal:'Vines root enemies for 2s. Rooted enemies can still shoot.',
-    passive:'Each active drone increases your damage by 4%.',
+    normal:'Deals 100% ATK and applies Root.\nRoot: Stops movement for 2s. Enemies can still shoot.\nVerdant Ray: With at least 2 drones, every third attack also fires a beam for 160% ATK.',
+    passive:'Gain +4% DMG per active drone, up to +16%.',
     skillName:'Symbiotic Deployment',
-    skill:'Spend 1 charge to summon a support drone first, then an attack drone. Start with 2 charges and recover 1 every 12s. At full capacity, boost drone damage and healing by 25% for 12s.',
+    skill:'Spend 1 charge to summon a drone. Start with 2 charges and recover 1 every 12s.\nSupport drone: Heals you and your drones for 3 HP every 1.5s. Summoned first.\nAttack drone: Fires for 38% ATK every 1.05s.\nAt capacity: Boost drone DMG and healing by 25% for 12s.',
     ultimateName:'Verdant Overdrive',
-    ultimate:'Strike nearby enemies. Rooted targets take 65% more damage from this hit. Boost your drones and gain 30% ATK, 25% attack speed and 75% stronger healing for 12s.'
+    ultimate:'Deals 118.8% ATK to nearby targets. Rooted or bound targets take 65% more DMG from this hit.\nOverdrive: Gain +30% ATK, +25% attack speed and +75% drone healing for 12s. Support drones heal 8.75 HP every 1.05s, including the bonus. Attack drones fire every 0.8s.'
   },
   elemental:{
     element:'SPECTRUM',icons:['◈','✦'],
-    normal:'Each cube applies a random Fire, Ice, Lightning or Nature mark for 8s.',
-    passive:'Gain 8% critical damage per different mark on your target, up to 32%.',
+    normal:'Deals 100% ATK to the target and 45% ATK to nearby enemies. Applies a random elemental mark for 8s.\nFire: Burns for 9 DMG (≈86.5% of base ATK) per second for 2.6s.\nIce: Slows by 45% for 1.5s. At 5 stacks, freezes for 1.25s.\nLightning: Chains to 2 targets for 32% ATK each.\nNature: Roots for 1.4s.',
+    passive:'Gain +8% critical damage per different mark on the target, up to +32%. Reapplying a mark refreshes its 8s duration.',
     skillName:'Elemental Convergence',
-    skill:'Empower cubes for 10s. Fire applies 5 Burn stacks, Ice freezes instantly, Lightning chains farther and Nature roots enemies and fires homing seeds. Cooldown 16s.',
+    skill:'For 10s, cubes deal 112% ATK on hit and 50.4% ATK nearby.\nFire: Applies 2 Burn stacks for 3.8s. Each deals 90% ATK per second, at least 9 DMG.\nIce: Freezes for 2.5s.\nLightning: Chains to 4 targets for 67.2% ATK each.\nNature: Roots for 3.5s and fires 3 seeds for 58.24% ATK each.\nCooldown: 16s.',
     ultimateName:'Prismatic Cataclysm',
-    ultimate:'Blast nearby targets and summon a random mini-core for 12s. Mini-cores attack 65% faster. Recasting refreshes them. Ultimate Mastery adds up to 3 more mini-cores and boosts their damage by 50% at rank 5.'
+    ultimate:'Deals 79.2 DMG (≈761.5% of base ATK) to nearby targets and summons a random mini-core for 12s. Recasting refreshes the duration.\nMini-core: Deals 42% ATK per hit and attacks 65% faster. Mastery ranks 1–3 add 1 mini-core each. Rank 5 boosts mini-core DMG by 50%.'
   },
   vengeance:{
     element:'BLOOD',icons:['⟡','✦'],passiveName:'Defiance',
-    normal:'Piercing blades inflict Bleed. Every second hit launches a homing blade that also cuts nearby enemies.',
-    passive:'For every 1% of Max HP missing, take 0.75% less damage, up to 75% less.',
+    normal:'Pierces enemies for 100% ATK and applies Bleed. Every second hit launches a homing blade for 100% ATK.\nCleave: Each blade also deals 85% ATK to nearby enemies and applies Bleed.\nBleed: Deals 35% ATK per second for 3s per stack. Stacks up to 3 times.',
+    passive:'For every 1% of Max HP missing, reduce incoming DMG by 0.75%, up to 75%.',
     skillName:'Crimson Surge',
-    skill:'Spend 30% of current HP, leaving at least 1 HP. For 12s, gain a shield worth 39% of Max HP and 25% more basic attack damage. Gain another 0.5% damage for every 1% of Max HP missing. Cooldown 16s.',
+    skill:'Spend 30% of current HP, leaving at least 1 HP. Gain a Blood Shield equal to 39% of Max HP for 12s.\nCrimson Surge: For 12s, blades deal +25% DMG, plus 0.5% per 1% of Max HP missing. Every second hit launches 3 homing blades for 100% ATK each.\nCooldown: 16s.',
     ultimateName:'Sanguine Rampage',
-    ultimate:'Gain a shield worth 65% of Max HP, plus 0.65% of Max HP for every 1% missing. It recovers 6.5% of Max HP each second and expires after 14s. Combined Blood Shields cap at 150% of Max HP.'
+    ultimate:'Gain a Blood Shield equal to 65% of Max HP, plus 0.65% of Max HP per 1% missing.\nBlood Shield: Restores 6.5% of Max HP as shield each second for 14s. Combined shields cap at 150% of Max HP.\nFrom Lv 5: Spend all Blood Debt to deal 3.5% ATK per point to nearby targets.'
   },
   remielle:{
     element:'LUMINE',icons:['✦','✧'],
-    normal:'Feathers apply Lumine. At 4 stacks, Lumox deals bonus damage and stores 1 Void Burst for Q. Store up to 3.',
-    passive:'Kills leave up to 5 Light Crystals. Each boosts Void Burst damage by 12% while on the field, up to 48%. After 3s it flies at the nearest enemy.',
+    normal:'Deals 100% ATK and applies 1 Lumine stack for 5s. Every third attack adds a light strike for 14% ATK.\nLumox: At 4 stacks, deals 135% ATK plus 12% ATK per stored Void Burst. Stores 1 more Void Burst, up to 3.',
+    passive:'Kills leave up to 5 Light Crystals. Each active crystal adds 12% to the opening hit and Void Burst DMG of Q, up to 48%.\nLight Crystal: After 3s, seeks a target, deals 65% ATK and applies 1 Lumine stack.',
     skillName:'Daybreak Waltz',
-    skill:'Enter Prism Flight for 6.5s. Gain a shield worth 25% of Max HP and strike enemies with light. Attack speed, projectile speed and movement speed rise by 25%. Cooldown 13s.',
+    skill:'Gain 0.25s of invulnerability and a shield worth 25% of Max HP for 6.5s. Attack speed, projectile speed and move speed rise by 25% for 6.5s.\nPrism Flight: Strikes for 14% ATK every 0.42s and applies 1 Lumine stack.\nCooldown: 13s.',
     ultimateName:'Radiant Finale',
-    ultimate:'Blast nearby targets and create 5 damaging Light Crystal fields. Spend stored Void Bursts to deal damage over 8s. Affected enemies take 50% more Lumox damage.'
+    ultimate:'Deals 151.8% ATK nearby (159.39% ATK to the Singularity) and creates 5 Light Crystals. Targets take +50% Lumox DMG for 8s.\nVoid Burst: Each charge spent deals 36.3% ATK per second for 8s.\nCrystal fields: Deal 14.3% ATK every 0.5s for 3s, then launch the crystals for 65% ATK each.\nWaves: Deal 7.8% ATK on hit and 7.8% ATK per second for 1.5s to enemies.'
   },
   nova:{
     element:'AETHER',icons:['◉','✦'],
-    normal:'Two piercing beams fire 0.3s apart from random portals and aim independently. Each rank of Side Cannons adds 1 beam, up to 4 beams.',
-    passive:'Beams, Event Horizon, Black Sun and Void Weapon singularities apply Aether Rend. Each stack lowers enemy ATK by 5% and increases damage taken by 5%, up to 10 stacks.',
+    normal:'Fires 2 piercing beams 0.3s apart. Each deals 72% ATK and applies 1 Aether Rend stack.\nBosses and the Singularity: Each beam deals 118.8% ATK.\nSide Cannons: Gain 1 beam per rank, up to 4 beams.',
+    passive:'Beams, Event Horizon, Black Sun and weapon singularities apply Aether Rend.\nAether Rend: Each stack reduces enemy ATK by 5% and increases DMG taken by 5%. Stacks up to 10 times.',
     skillName:'Event Horizon',
-    skill:'Trap and damage nearby enemies for 5s, then launch a singularity that collapses after 4s. Recast E to launch early. Cooldown 13s.',
+    skill:'Traps enemies for 5s, then launches a singularity for 4s. Press E again to launch early.\nGravity: Deals 20% ATK every 0.32s. While moving, deals 13% ATK to bosses and the Singularity.\nCollapse: Deals up to 115% ATK, doubled against bosses and the Singularity.\nCooldown: 13s.',
     ultimateName:'Black Sun',
-    ultimate:'Detonate your singularities and pull enemies in for 10s. You become invulnerable, but basic attacks and energy gain pause. Each different enemy consumed strengthens the final blast. Bosses and the Singularity take double blast damage. Recast Q to collapse early.'
+    ultimate:'Detonate wells and pull enemies in for 10s. Gain invulnerability. Basic attacks and energy gain pause.\nGravity: Every 0.32s, deal 22.44% ATK, ≈21.04% to bosses or ≈26.65% to the Singularity.\nCollapse: 462% ATK, +7.5% DMG per capture (max +150%). Doubled vs. bosses (cap 1,200% ATK) and the Singularity (cap 1,600% ATK). Press Q again to collapse early.'
   }
 };
 

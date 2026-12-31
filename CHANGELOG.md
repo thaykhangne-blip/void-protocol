@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.10 — 2026-12-31 — Ability and Void Weapon values
+
+- All eight cores now show damage, status effects and durations in Core Loadout and the Codex. Fixed damage includes a comparison with the core’s base ATK.
+- Void Weapons show the damage, timing and bonuses for the selected refinement rank.
+- Blood Dividend uses its original red crystal shards in the inventory, in combat and in its Codex demo.
+
 ## v0.8.9 — 2026-12-31 — Faster Codex navigation
 
 - The Codex now opens over a still menu background and reuses the Perks page when you return.

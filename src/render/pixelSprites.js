@@ -1,4 +1,4 @@
-import {drawDividendIcon,drawDividendPiece,drawReaverShot,drawGarnetHit} from './cores/crimson/crimsonShards.js?v=1';
+import {drawDividendIcon,drawDividendPiece,drawReaverShot,drawGarnetHit} from './cores/crimson/crimsonShards.js?v=2';
 import {paintSprite,spriteLost} from './spriteCache.js';
 import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './cores/auralis/luminousFeather.js?v=4';
 import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './cores/auralis/auralisCore.js?v=5';

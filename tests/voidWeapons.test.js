@@ -1,4 +1,4 @@
-import {runtimeSource} from './runtimeSource.js';
+import {runtimeSource, runtimeFile} from './runtimeSource.js';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { cores } from '../src/data/cores.js';
@@ -476,7 +476,7 @@ test('loadout previews use the destination stats without moving or refining the 
   const source = runtimeSource('loadout');
   const { weaponInspector, weaponStatMarkup } = runInNewContext(source+'\n({weaponInspector,weaponStatMarkup})', {
     cores, saveData, BASE_ATK, MAX_VOID_WEAPON_REFINEMENT, getVoidWeaponBonuses, getOwnedVoidWeapons,
-    icon: () => '', itemIcon: () => '', highlightVoidWeaponNumbers: text => text
+    icon: () => '', itemIcon: () => '', highlightEffectNumbers: text => text
   });
   const html = weaponInspector(preview, current, 'ember', 'EMBER CORE');
   const moved = equipVoidWeapon(saveData, 'ember', preview.id);
@@ -519,6 +519,25 @@ test('each weapon shows the applied passive at every rank without unresolved ran
       const label=id+' R'+rank;
       assert.equal(Number(description.match(/\+([\d.]+)%/)?.[1]),Number((statBonus*100).toFixed(3)),label);
       assert.doesNotMatch(description,/\d%?\s*\/\s*\d|\b1 (homing fireballs|extra targets)\b|normal attack|auto-attack|undefined|NaN/i,label);
+    }
+  }
+});
+
+test('ranked weapon damage and timings match combat power and interval at R0 through R5',()=>{
+  const combat={player:{}};
+  runInNewContext(runtimeFile('combat/armory'),combat);
+  const round=n=>Number(n.toFixed(3));
+  for(let rank=0;rank<=MAX_VOID_WEAPON_REFINEMENT;rank++){
+    combat.player.voidWeaponRefinementLevel=rank;
+    const power=combat.weaponPower();
+    const copy=id=>getVoidWeapon(id,rank).passive.description;
+    const blast=round(180*power)+'% ATK';
+    assert.ok(copy('singularity-forge').includes(blast+' nearby after '+round(combat.weaponInterval(.6))+'s.'));
+    assert.ok(copy('eternal-keystone').includes('\nShockwave: When the shield breaks, deal '+blast));
+    assert.ok(copy('verdant-covenant').includes(round(26*power)+'% ATK every '+round(combat.weaponInterval(.9))+'s.'));
+    assert.ok(copy('prism-paradox').includes('every '+round(combat.weaponInterval(3))+'s.'));
+    for(const {id} of voidWeapons){
+      assert.equal(copy(id).includes('\nRefinement:'),rank>=2,id+' R'+rank);
     }
   }
 });

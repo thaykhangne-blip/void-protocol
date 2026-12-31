@@ -1,6 +1,6 @@
-import {SAVE_KEY, loadProfile} from './systems/profile.js?v=4';
-import {ascensions,evolutionStep} from './data/ascension.js?v=3';
-import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=12';
+import {SAVE_KEY, loadProfile} from './systems/profile.js?v=5';
+import {ascensions,evolutionStep} from './data/ascension.js?v=4';
+import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=13';
 import {coreTactics} from './data/coreTactics.js?v=3';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js';
@@ -12,34 +12,34 @@ import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=7';
 import {drawFrostWard} from './render/cores/frostFx.js?v=2';
 import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=8';
 import {drawDash} from './render/effects/elementFx.js?v=2';
-import {drawCrimsonImpact,drawBleed,drawBloodGuard,drawBloodHost} from './render/cores/crimson/crimsonFx.js?v=5';
+import {drawCrimsonImpact,drawBleed,drawBloodGuard,drawBloodHost} from './render/cores/crimson/crimsonFx.js?v=6';
 import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=7';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=8';
-import {createIconSet} from './ui/icons.js?v=42';
+import {createIconSet} from './ui/icons.js?v=43';
 import { createGameAudio } from './audio/audio.js?v=4';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=7';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=44';
-import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=34';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=29';
-import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=14';
+import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=45';
+import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=35';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=30';
+import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=15';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
 import {buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=4';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/titanArt.js';
 import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
-import {dashForms,drawDashEffect} from './systems/dashForms.js?v=2';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=41';
-import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=39';
+import {dashForms,drawDashEffect} from './systems/dashForms.js?v=3';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=42';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=40';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=4';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=35';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=36';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=6';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=7';
-import { cores, elements } from './data/cores.js?v=6';
+import { cores, elements } from './data/cores.js?v=7';
 import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=9';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=4';
 import { pointSegmentDistance } from './utils/geometry.js';
@@ -62,9 +62,9 @@ import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survi
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
 import {createDrill,drills} from './modes/training.js?v=4';
-import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=3';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=11';
-import { voidWeapons } from './data/voidWeapons.js?v=6';
+import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=4';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=12';
+import { voidWeapons } from './data/voidWeapons.js?v=7';
 import { companions } from './data/companions.js?v=3';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, grantCompanion, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=3';
 
@@ -85,8 +85,6 @@ const coreMedia = await preloadCoreMedia({
  worlds: document.getElementById('worldAtlas').href,
  horizon: document.getElementById('titleArt').href
 },window.__voidLoaderMedia);
-
-const highlightVoidWeaponNumbers = value => String(value ?? '').replace(/(\d+(?:\.\d+)?%?)/g, '<span style="color:#5de8ff;font-weight:700;text-shadow:0 0 8px rgba(93,232,255,.18)">$1</span>');
 
 (()=>{
 'use strict';

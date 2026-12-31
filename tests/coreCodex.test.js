@@ -50,9 +50,12 @@ test('each move and signature pairs a still with an on-demand GIF and matching c
         assert.equal(effect,getVoidWeapon(w.id,0).passive.description);
       }
       const html=a.codexFilm(c,key);
-      assert.ok(html.includes(effect)&&html.includes(tip)&&html.includes(name));
+      const copy=html.match(/<p id="guideEffect">([\s\S]*?)<\/p>/)[1];
+      assert.match(copy,/<span class="effect-value">[+−]?\d+(?:\.\d+)?%<\/span>/,id+' '+key);
+      assert.equal(copy.replace(/<[^>]+>/g,''),effect);
+      assert.ok(html.includes(tip)&&html.includes(name));
       assert.doesNotMatch(html,/undefined|NaN|<video|\.mp4|\.gif|posters\.webp/);
-      assert.ok(html.includes('src="assets/codex/'+file+'.webp"'));
+      assert.ok(html.includes('src="assets/codex/'+file+'.webp'+(file==='blood-dividend'?'?v=2':'')+'"'));
       assert.ok(html.includes('data-demo="'+file+'"'));
       checkDemo(file);
       files.add(file);
@@ -197,7 +200,7 @@ test('registry demos respect discovery and a filter change releases the previous
   const modal={classList:{remove(){}},querySelectorAll:()=>[],querySelector:()=>grid};
   const source=runtimeFile('ui/codex');
   Object.assign(a,{state:'start',$:()=>modal,sfx(){},itemIcon:()=>'',weaponStatMarkup:()=>'',
-    getOwnedVoidWeapons,MAX_VOID_WEAPON_REFINEMENT,highlightVoidWeaponNumbers:s=>s,addUnifiedCodexTabs(){}});
+    getOwnedVoidWeapons,MAX_VOID_WEAPON_REFINEMENT,addUnifiedCodexTabs(){}});
   runInNewContext(source.slice(source.indexOf('function showVoidWeaponCodex'),source.indexOf('function showCompanionCodex')),a);
   let grid;
   function render(){
@@ -234,7 +237,7 @@ test('registry demos respect discovery and a filter change releases the previous
   for(const [i,w] of voidWeapons.entries()){
     checkDemo(w.id);
     cards[i].play.onclick();
-    assert.equal(images[i].src,'assets/codex/'+w.id+'.gif');
+    assert.equal(images[i].src,'assets/codex/'+w.id+'.gif'+(w.id==='blood-dividend'?'?v=2':''));
     if(i>0)assert.ok(images[i-1].removed);
   }
   a.saveData.voidWeaponInventory={'pale-orbit':1};
@@ -257,4 +260,26 @@ test('Core Loadout and Codex give the same effects, names and energy cost for ev
       assert.doesNotMatch(copy+' '+lesson.tip,/normal attack|auto.attack|this (clip|drill)|as shown here|undefined/i);
     }
   }
+});
+
+test('all core summaries separate the status line and fixed damage uses starting ATK for comparison',()=>{
+  const guideUI=guide();
+  let comparisons=0;
+  for(const {id,desc,dmg} of cores){
+    assert.match(desc,/%.*\n[^\n]+: /,id);
+    for(const key of ['normal','passive','skill','ultimate','dash','weapon']){
+      const {effect}=guideUI.coreLesson(id,key);
+      if(key!=='passive')assert.match(effect,/\n[^\n]+: /,id+' '+key);
+      for(const [,flat,ratio] of effect.matchAll(/([\d.]+) DMG \(≈([\d.]+)% of base ATK\)/g)){
+        assert.equal(ratio,(100*Number(flat)/(BASE_ATK*dmg)).toFixed(1),id+' '+key);
+        comparisons++;
+      }
+    }
+  }
+  assert.ok(comparisons>=6);
+  assert.match(coreDetails.ember.normal,/100% ATK.*\nBurn: Deals 8 DMG .*per second for 2.4s/);
+  assert.match(coreDetails.elemental.skill,/\nFire: Applies 2 Burn stacks for 3.8s. Each deals 90% ATK/);
+  assert.match(coreDetails.vengeance.normal,/\nBleed: Deals 35% ATK per second for 3s/);
+  assert.match(coreDetails.nature.skill,/\nSupport drone: .*3 HP every 1.5s/);
+  assert.match(coreDetails.vengeance.skill,/39% of Max HP for 12s/);
 });

@@ -1,11 +1,10 @@
-import {eye,star as garnetStar,rose} from '../cores/crimson/crimsonSigil.js?v=1';
-import {quill} from '../cores/crimson/crimsonWings.js?v=1';
+import {star as garnetStar} from '../cores/crimson/crimsonSigil.js?v=1';
 import {gold,pearl,pink,amber,featherGlow,star} from '../cores/auralis/auralisLight.js?v=3';
 import {drawReaction} from './weaponReactions.js?v=10';
 import {drawWake,shine} from './elementFx.js?v=2';
-import {drawCrimsonBlade} from '../cores/crimson/crimsonFx.js?v=5';
-import {voidWeapons} from '../../data/voidWeapons.js?v=6';
-import {drawFrame, frameNumber, effectFrames} from '../pixelSprites.js?v=35';
+import {drawCrimsonBlade} from '../cores/crimson/crimsonFx.js?v=6';
+import {voidWeapons} from '../../data/voidWeapons.js?v=7';
+import {drawFrame, frameNumber, effectFrames} from '../pixelSprites.js?v=36';
 
 const weapons=new Map(voidWeapons.filter(w=>w.signatureCoreId).map(w=>[w.signatureCoreId,w]));
 const spectrum=['#ff6075','#ffa53e','#fff988','#8aff8d','#54efff','#65a4ff','#b385ff','#ff87d4'];
@@ -254,16 +253,8 @@ export function drawSignatureWake(g,id,color,r,minor,phase,time){
    g.beginPath();g.ellipse(0,0,r+4,minor+4,0,a-.18,a-.08);g.stroke();
    if(i%3===0)shine(g,x,y,2.8*f,'#fff9c2');
   }else if(id==='vengeance'){
-   g.lineWidth=f;g.strokeStyle='#ffdad9';
+   g.lineWidth=f;g.strokeStyle='#ffb1be';
    g.beginPath();g.ellipse(0,0,r+3,minor+3,0,a-.11,a);g.stroke();
-   if(i===3||i===6){
-    g.save();g.translate(x,y);g.rotate(a+Math.PI/2);
-    const w=Math.min(10,r*.14),beat=Math.sin(time*4+i);
-    quill(g,-w*2,-w*(1.1+.27*beat),w*.4,color);
-    quill(g,-w*1.6,-w*.4,w*.23,rose);
-    eye(g,0,0,w,.84+.16*beat);
-    g.restore();
-   }
   }else if(id==='ember'){
    const rise=3+Math.sin(time*5+i)*3;
    g.fillStyle=i%2?'#fff4b8':'#ff6438';
@@ -454,7 +445,7 @@ export class SignatureFx{
   if(!reduced&&!crystal)drawSignatureWake(g,id,weapon.color,radius,minor,phase,time);
   g.translate(radius*Math.cos(phase),minor*Math.sin(phase));
   const tangent=Math.atan2(minor*Math.cos(phase),-radius*Math.sin(phase));
-  g.rotate(crystal||id==='nova'||id==='vengeance'||reduced?-tilt:tangent);
+  g.rotate(crystal||id==='nova'||reduced?-tilt:tangent);
   g.globalAlpha=1;
   // Prism keeps its upright cut and transparent silhouette through the orbit.
   if(!crystal)this.visuals.glow(g,id,0,0,size*1.7,size*1.4,.52);
