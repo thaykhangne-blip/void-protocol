@@ -6,7 +6,7 @@ function addEnergy(amount){
   if(core?.id==='nova'&&amount>0&&blackSunActive())return 0;
   const before=energy;
   energy=Math.max(0,Math.min(100,energy+amount));
-  if(energy-before<amount&&amount>0)notify('ULTIMATE ENERGY AT CAP · 100');
+  if(energy-before<amount&&amount>0)notify('ENERGY FULL');
   updateUI();
   return energy-before;
 }
@@ -54,38 +54,38 @@ function applyCoreEvolution(lv){
     player.maxHp+=8;
     restoreHull(8);
     player.armor=(player.armor||0)+2;
-    growthDesc='Core growth: +1 ATK, +8 Max HP (restore 8 HP), +2 DEF.';
+    growthDesc='Growth · +1 ATK, +8 Max HP (restore 8 HP), +2 DEF.';
   }else if(id==='frost'){
     player.damage+=.8;
     player.maxHp+=10;
     player.hp=Math.min(player.maxHp,player.hp+10);
     player.armor=(player.armor||0)+2;
-    growthDesc='Core growth: +0.8 ATK, +10 Max HP (restore 10 HP), +2 DEF.';
+    growthDesc='Growth · +0.8 ATK, +10 Max HP (restore 10 HP), +2 DEF.';
   }else if(id==='nova'){
     player.damage+=.8;
     player.maxHp+=6;
     player.hp=Math.min(player.maxHp,player.hp+6);
-    growthDesc='Core growth: +0.8 ATK, +6 Max HP (restore 6 HP).';
+    growthDesc='Growth · +0.8 ATK, +6 Max HP (restore 6 HP).';
   }else if(id==='flash'){
     player.damage+=.9;
     player.maxHp+=7;
     restoreHull(7);
-    growthDesc='Core growth: +0.9 ATK, +7 Max HP (restore 7 HP).';
+    growthDesc='Growth · +0.9 ATK, +7 Max HP (restore 7 HP).';
   }else if(id==='remielle'){
     player.damage+=.8;
     player.maxHp+=7;
     player.hp=Math.min(player.maxHp,player.hp+7);
-    growthDesc='Core growth: +0.8 ATK, +7 Max HP (restore 7 HP).';
+    growthDesc='Growth · +0.8 ATK, +7 Max HP (restore 7 HP).';
   }else if(id==='vengeance'){
     player.damage+=1;
     player.maxHp+=7;
     player.hp=Math.min(player.maxHp,player.hp+7);
-    growthDesc='Core growth: +1 ATK, +7 Max HP (restore 7 HP).';
+    growthDesc='Growth · +1 ATK, +7 Max HP (restore 7 HP).';
   }else if(id==='elemental'){
     player.damage*=1.055;
     player.maxHp+=8;
     restoreHull(8);
-    growthDesc='Core growth: +5.5% ATK, +8 Max HP (restore 8 HP).';
+    growthDesc='Growth · +5.5% ATK, +8 Max HP (restore 8 HP).';
   }
   desc += ' ' + growthDesc;
   const evo={level:lv,name,desc,core:id,color:core?.color||'#fff',growth:growthDesc};
@@ -137,7 +137,7 @@ function showCoreEvolution(){
     }
   })):[{title:'CONTINUE',color:evo.color,evolution:evo,action:advance}];
   const [title,detail]=evolutionStep(evo.core,evo.level,player.path);
-  const desc=choose?'Choose one path for this run.':detail+(evo.level===20?' Q fully charged.':'');
+  const desc=choose?'Choose one path for this run.':detail+(evo.level===20?' Energy refilled.':'');
   showModal('CORE EVOLUTION · LEVEL '+evo.level,title.toUpperCase(),desc,choices);
   const modal=$('modal'),tier=evo.level/5;
   modal.classList.add('evolution-modal');
@@ -161,7 +161,7 @@ function showCoreEvolution(){
   if(!evo.growth||!modal.querySelector('.choice-summary'))return;
   const growth=document.createElement('span');
   growth.className='evolution-growth';
-  growth.textContent=evo.growth.replace(/^Core growth: /,'');
+  growth.textContent=evo.growth.replace(/^Growth · /,'');
   modal.querySelector('.choice-summary').append(growth);
 }
 
@@ -193,7 +193,7 @@ function gainXP(amount){
       restoreHull(8);
       const evo=applyCoreEvolution(level);
       if(evo)coreEvolutionQueue.push(evo);
-    }else notify('ORB LEVEL UP · LV '+level);
+    }else notify('CORE LEVEL '+level);
   }
   updateUI();
   if((coreEvolutionQueue.length||levelUpsPending>0)&&state==='playing'){

@@ -22,9 +22,9 @@ function showSurvivalMenu(error=''){
    <div>${icon('clock','◷')}<span>LONGEST RUN<b>${clockText(longest)}</b></span></div>
   </div>
   <div class="endless-rules">
-   <p>${icon('attack','⚔')}<span><b>Hold out against the horde.</b> Waves intensify every 30s. The first boss arrives at 45s. Dodge the marked firing lanes.</span></p>
-   <p>${icon('star','✦')}<span>Earn 10 points per second. Chain kills within 4 seconds for up to 2× points. Earn Nexus Fragments for each wave cleared (+1), objective secured (+2) and boss defeated (+5).</span></p>
-   <p>${icon('shop','▣')}<span>Combat continues between waves. Enter the gold market ring to buy perks or repairs. Tap an offer or press 1–3. R rerolls unsold perks for free.</span></p>
+   <p>${icon('attack','⚔')}<span><b>Survive as long as you can.</b> Waves get harder every 30s. The first boss arrives at 45s. Dodge the marked firing lanes.</span></p>
+   <p>${icon('star','✦')}<span>Earn 10 points per second. Chain kills within 4s for up to 2× points. Earn 1 Nexus Fragment per wave, 2 per objective and 5 per boss.</span></p>
+   <p>${icon('shop','▣')}<span>Combat continues in the gold market ring. Spend Void Shards on perks or repairs. Tap an offer or press 1–3. Press R to reroll for free.</span></p>
   </div>
   ${error?'<p role="alert">'+error+'</p>':''}
   <div class="endless-actions">
@@ -37,7 +37,7 @@ function showSurvivalMenu(error=''){
  if(resume)$('resumeSurvival').onclick=()=>startSurvival(true);
  $('newSurvival').onclick=()=>{
   if(!check)return startSurvival();
-  confirmInGame('NEW SURVIVAL RUN?','Deploying a new core replaces only your Survival checkpoint.','CHOOSE CORE',()=>startSurvival(),()=>showSurvivalMenu());
+  confirmInGame('NEW SURVIVAL RUN?','Deploying a core replaces your Survival checkpoint. Your Campaign run stays saved.','CHOOSE CORE',()=>startSurvival(),()=>showSurvivalMenu());
  };
 }
 
@@ -46,14 +46,14 @@ function pauseSurvival(){
  const summary='WAVE '+survival.wave+' · '+clockText(roomTime)+' · '+metricFormat.format(survivalScore(survival,roomTime))+' PTS · '+survivalFragments(survival)+' NEXUS FRAGMENTS';
  showModal('SURVIVAL PAUSED',summary,'',[
   {glyph:menuIcon('play'),title:'RESUME RUN',action:resumeGame},
-  {glyph:'◈',title:'ORBITAL BUILD',desc:pathSummary(),action:showOrbitalBuild},
+  {glyph:'◈',title:'CURRENT BUILD',desc:pathSummary(),action:showOrbitalBuild},
   {glyph:menuIcon('settings'),title:'SETTINGS',action:()=>showSettings('paused')},
-  {glyph:'↻',title:'RESTART SURVIVAL',action:()=>confirmInGame('RESTART SURVIVAL?','Deploy a new core to replace this run.','CHOOSE CORE',()=>{
+  {glyph:'↻',title:'RESTART SURVIVAL',action:()=>confirmInGame('RESTART SURVIVAL?','Deploying a core replaces this Survival run.','CHOOSE CORE',()=>{
    saveSurvival();startSurvival();
   },()=>pauseSurvival())},
   {glyph:'⌂',title:'SAVE & LEAVE',action:()=>{
    if(saveSurvival())leaveSurvival();
-   else confirmInGame('SAVE FAILED','Browser storage unavailable. Leaving may lose this run.','LEAVE ANYWAY',leaveSurvival,()=>pauseSurvival(),'STAY IN RUN');
+   else confirmInGame('SAVE FAILED','Your browser couldn’t save. Leaving may erase this run.','LEAVE ANYWAY',leaveSurvival,()=>pauseSurvival(),'STAY IN RUN');
   }}
  ]);
  $('modal').classList.add('pause-menu');

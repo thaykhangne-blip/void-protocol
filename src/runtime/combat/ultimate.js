@@ -36,7 +36,7 @@ function resolveUltimateCast(){
       e.burnPending=0;
     }
     if(blackHole&&!blackHole.inactive&&inUltRange(blackHole)){applyDamage(blackHole,dmg,'#ff9c65',true,'FLARE');}
-    notify(`SOLAR FLARE · ${spent} ENERGY CONSUMED`);
+    notify(`SOLAR FLARE · ENEMIES IGNITED`);
   }else if(core.id==='frost'){
     player.frostStormTimer=8;
     player.frostStormTick=0;
@@ -53,7 +53,7 @@ function resolveUltimateCast(){
       }
     }
     if(blackHole&&!blackHole.inactive&&blackHole.hp>0)applyDamage(blackHole,tickDmg,'#dffbff',true,'SNOWSTORM IMPACT');
-    notify(`SNOWSTORM · 8s DAMAGE OVER TIME · THEN GLOBAL FREEZE · ${spent} ENERGY CONSUMED`);
+    notify(`SNOWSTORM · FREEZE IN 8s`);
   }else if(core.id==='remielle'){
     // Snapshot the field before the five new zones exist. The signature boosts
     // stored Void Bursts only, and its fifth crystal is independent of the core cap.
@@ -116,7 +116,7 @@ function resolveUltimateCast(){
       blackHole.voidflareDotTick=0;
       blackHole.voidflareDotTick=0;
     }
-    notify(`AURALIS · RADIANT FINALE · ${flares} VOID BURST · 8s DOT · +50% LUMOX DAMAGE`,2);
+    notify(`RADIANT FINALE · VOID BURSTS ×${flares} · +50% LUMOX DAMAGE`,2);
   }else if(core.id==='nature'){
     const dmg=player.damage*(.72+lv*.16)*energyPower*(1+lv*.10);
     const bindBonus=1.65;
@@ -141,7 +141,7 @@ function resolveUltimateCast(){
     player.natureUltHealMult=1.75;
     player.damage*=player.natureUltDamageMult;
     player.fireRate*=player.natureUltRateMult;
-    notify(`VERDANT OVERDRIVE · GLOBAL DAMAGE ·  +30% ATK · +25% ATK Speed · +75% HEALING · 12s`);
+    notify(`VERDANT OVERDRIVE · +30% ATK · +25% ATK SPEED · +75% HEALING · 12s`);
   }else if(core.id==='vengeance'){
     const missing=1-Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp)));
     const rites=Math.min(3,player.vengeanceLastRites||0);
@@ -162,7 +162,7 @@ function resolveUltimateCast(){
     player.flashFieldPower=energyPower;
     player.inv=Math.max(player.inv,.35);
     burst(player.x,player.y,'#fff6a8',34);
-    notify(`THUNDERFIELD · PERIODIC LIGHTNING STRIKES · 10s · ${spent} ENERGY CONSUMED`);
+    notify(`THUNDERFIELD · 10s`);
   }else if(core.id==='elemental'){
     castExclusive('Q');
     // Every cast deals the direct elemental burst. Mini-cores are limited by mastery rank.
@@ -206,7 +206,7 @@ function resolveUltimateCast(){
     }
     if(lv>=5)for(const summon of elementalSummons)summon.damageMult=Math.max(summon.damageMult||1,1.5);
     const summonMessage=chosen.length?('+'+chosen.length+' MINI-CORE'+(chosen.length===1?'':'S')):'MINI-CORES REFRESHED';
-    notify('PRISMATIC CATACLYSM · '+hitCount+' TARGETS HIT · '+summonMessage+' · '+elementalSummons.length+'/'+summonCap+' ACTIVE · '+(lv>=5?'+50% MINI-CORE DAMAGE · ':'')+'+65% MINI-CORE ATK SPEED · 12s');
+    notify('PRISMATIC CATACLYSM · '+hitCount+' HIT · '+summonMessage+' · '+elementalSummons.length+'/'+summonCap+' ACTIVE · 12s');
   }else if(core.id==='nova'){
     const duration=10+Math.min(1.2,player.aetherBlackSunDurationBonus||0);
     const radius=Math.min(Math.max(W,H)*.72,Math.max(360,Math.min(W,H)*.62))*(1+(player.aetherWellRadiusBonus||0));
@@ -254,7 +254,7 @@ function resolveUltimateCast(){
     burst(player.x,player.y,'#fff0a6',38);
     burst(player.x,player.y,'#050509',28);
     burst(player.x,player.y,'#fff7cf',16);
-    notify('AETHER · BLACK SUN · 10s TRANSFORMATION · CONSUME ENEMIES TO AMPLIFY COLLAPSE',2);
+    notify('BLACK SUN · RECAST Q TO COLLAPSE',2);
   }else{
     const {headingX:ax,headingY:ay}=movement;
     const old={x:player.x,y:player.y};

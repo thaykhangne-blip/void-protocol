@@ -4,7 +4,7 @@ function coreSkillCooldown(){
 
 function useCoreSkill(){
   if(!trainingAction("skill")||(drill&&state!=="playing"))return;
-  if(state==='paused'&&pausedFrom==='playing'&&player&&core){pendingCoreSkill=true;notify('E SKILL QUEUED · ACTIVATES ON RESUME');return;}
+  if(state==='paused'&&pausedFrom==='playing'&&player&&core){pendingCoreSkill=true;notify('CORE SKILL QUEUED FOR RESUME');return;}
   if(state!=='playing'||!player||!core)return;
   if(core.id==='nova'&&recastAbility(false))return;
   if(core.id==='nature'){
@@ -42,7 +42,7 @@ function useCoreSkill(){
   player.skillRingTick=0;
   const skillEnergy=15;
   addEnergy(skillEnergy);
-  notify(`E SKILL · +${skillEnergy} ULTIMATE ENERGY`);
+  notify(`CORE SKILL · +${skillEnergy} ENERGY`);
   drill?.record("skill");
   if(player.voidWeaponPassive==='general-axiom-engine')player.axiomTime=3;
   combatVisuals.cast(core.id,player);
@@ -66,7 +66,7 @@ function useCoreSkill(){
     player.vengeanceShieldDuration=Math.max(player.vengeanceShieldDuration||0,12);
     burst(player.x,player.y,'#ff304f',28);
     burst(player.x,player.y,'#ff9baf',14);
-    notify(`CRIMSON SURGE · -${bloodCost} HP · +${shieldGain} SHIELD · AUTO ATTACK +${Math.round(25+50*(1-player.hp/player.maxHp))}% · 12s`);
+    notify(`CRIMSON SURGE · -${spent} HP · +${shieldGain} SHIELD · BASIC ATTACK +${Math.round(25+50*(1-player.hp/player.maxHp))}% · 12s`);
     updateUI();
   }
   else if(core.id==='elemental'){
@@ -77,7 +77,7 @@ function useCoreSkill(){
       const prism=ELEMENTAL_CORE_ELEMENTS[i],angle=i*Math.PI*2/ELEMENTAL_CORE_ELEMENTS.length;
       burst(player.x+Math.cos(angle)*16,player.y+Math.sin(angle)*16,prism.color,10);
     }
-    notify('ELEMENTAL CONVERGENCE ACTIVE · 10s · ELEMENTAL ATTACKS EMPOWERED');
+    notify('ELEMENTAL CONVERGENCE · 10s');
   }
   else if(core.id==='ember'){notify(`RING OF FIRE · ${player.skillActive.toFixed(1)}s`);}
   else if(core.id==='frost'){
@@ -86,7 +86,7 @@ function useCoreSkill(){
     player.frostBaseFireRate??=player.fireRate;
     player.fireRate=player.frostBaseFireRate*1.65;
     burst(player.x,player.y,'#e8fdff',24);
-    notify(`CRYSTAL ASCENDANCY · +65% ATK SPEED · EMPOWERED CRYSTAL ARROWS · ${player.skillActive.toFixed(1)}s`);
+    notify(`CRYSTAL ASCENDANCY · +65% ATK SPEED · ${player.skillActive.toFixed(1)}s`);
   }
   else if(core.id==='nature'){
     const droneCap=player.natureDroneCap||2;
@@ -97,7 +97,7 @@ function useCoreSkill(){
     natureDrones.push({type,x:player.x+(type==='support'?-20:20),y:player.y-16,hp:droneHull(type),maxHp:droneHull(type),angle:rand(0,6.28),attackTimer:.25,healTimer:1,life:Infinity,boost:0});
     player.natureDrones=natureDrones;
     burst(player.x,player.y,'#70e58a',14);
-    notify(type==='support'?'SUPPORT DRONE DEPLOYED':'DPS DRONE DEPLOYED');
+    notify(type==='support'?'SUPPORT DRONE DEPLOYED':'ATTACK DRONE DEPLOYED');
   }else if(core.id==='flash'){
     const stunDuration=(2.8+lv*.45)*(1+(player.flashStunDurationBonus||0));
     const targets=enemies.filter(e=>e.hp>0&&!e.inactive).sort((a,b)=>dist(player,a)-dist(player,b));
@@ -119,7 +119,7 @@ function useCoreSkill(){
       applyDamage(e,player.damage*(e===blackHole?2.4:.9)*(1+lv*.18),'#ffe875',true,'STATIC SHOCK');
       burst(e.x,e.y,'#fff8c2',12);
     }
-    notify(`STATIC SHOCK · ${targets.length} ENEMIES STUNNED · +25% DAMAGE TAKEN`);
+    notify(`STATIC SHOCK · STUNNED TARGETS TAKE 25% MORE DAMAGE`);
   }
   else if(core.id==='remielle'){
     player.phaseFlowTick=.12;
@@ -133,7 +133,7 @@ function useCoreSkill(){
     player.skillShieldMax=Math.round(player.maxHp*.25);
     player.skillShieldHp=player.skillShieldMax;
     burst(player.x,player.y,'#ff9ed8',22);
-    notify(`AURALIS · DAYBREAK WALTZ · ATTACK, PROJECTILE AND MOVE SPEED +25% · SHIELD ${player.skillShieldMax}`,2);
+    notify(`PRISM FLIGHT · +25% SPEED · SHIELD ${player.skillShieldMax}`,2);
   }
   else if(core.id==='nova'){
     const x=player.x,y=player.y;
@@ -161,7 +161,7 @@ function useCoreSkill(){
     });
     burst(x,y,'#fff0a6',24);
     burst(x,y,'#08070a',12);
-    notify('AETHER · EVENT HORIZON · 5s STASIS → 4s MOVING SINGULARITY → COLLAPSE',2);
+    notify('EVENT HORIZON · RECAST E TO LAUNCH',2);
   }
   castExclusive('E');
   updateUI();

@@ -1,7 +1,7 @@
 import {eventNames} from './survival.js?v=10';
 
 const missions={
- singularity:['SINGULARITY HUNT','void','Destroy the gravity well'],
+ singularity:['SINGULARITY HUNT','void','Destroy the Singularity'],
  horde:['HOSTILE SWARM','rapid'],ambush:['AMBUSH','missiles'],
  survival:['LAST STAND','clock'],defense:['SHIP DEFENSE','shield'],
  cargo:['CARGO RUN','cube'],escort:['SHIP ESCORT','wing','Protect the ship for 5 stops'],
@@ -12,11 +12,11 @@ const missions={
 };
 const stations={
  shop:['VOID MARKET','shop','Buy perks and repairs','#ffcf75'],
- heal:['REPAIR GATE','repair','Restore 40% hull','#74ffbf'],
- upgrade:['RELIC LAB','star','Pick a free upgrade','#9aaaff'],
- forge:['VOID FORGE','forge','Rank up owned perks','#ffa77e'],
- exchange:['PERK EXCHANGE','exchange','Trade an owned perk','#c49eff'],
- event:['ANOMALY','unknown','Choose shards or energy','#ff98d7']
+ heal:['REPAIR GATE','repair','Restore 40% of Max HP','#74ffbf'],
+ upgrade:['RELIC LAB','star','Choose a free perk','#9aaaff'],
+ forge:['VOID FORGE','forge','Upgrade your perks','#ffa77e'],
+ exchange:['PERK EXCHANGE','exchange','Trade a perk','#c49eff'],
+ event:['ANOMALY','unknown','Choose Void Shards or energy','#ff98d7']
 };
 const campaignPools=[
  ['horde','survival','cargo','defense','singularity'],
@@ -45,7 +45,7 @@ function describe(kind,step,world){
  const rules=campaignRules(kind,step,world);
  const {target,duration}=rules;
  switch(kind){
-  case 'horde':return 'Eliminate '+target+' hostiles';
+  case 'horde':return 'Defeat '+target+' enemies';
   case 'ambush':return 'Defeat '+target+' flanking ships';
   case 'challenge':return 'Defeat '+target+' shielded elites';
   case 'cargo':return 'Deliver '+rules.deliveries+' shipments';
@@ -66,7 +66,7 @@ export function routeChoices({step,world=0,previous,boss,hasPerks=true,canForge=
  if(boss){
   const mission=step===20?'finalboss':'miniboss';
   return ['shop','heal'].map((service,lane)=>({
-   lane,mission,...stop(service),destination:boss,desc:step===20?'Defeat the final boss':'Defeat boss and singularity'
+   lane,mission,...stop(service),destination:boss,desc:step===20?'Defeat the final boss':'Defeat the miniboss and destroy the Singularity'
   }));
  }
  const tier=routeTier(step);

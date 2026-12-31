@@ -183,7 +183,7 @@ function start(resumeSavedRun=false){
     updateUI();
     last=performance.now();
     if(coreEvolutionQueue.length)showCoreEvolution();
-    notify(saved.worldState?'RUN RESTORED · ROOM STATE RECOVERED':'RUN RESTORED · CORE, STATS AND BUILD RECOVERED');
+    notify('RUN RESUMED');
   }
   else showCoreSelection();
 }

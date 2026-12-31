@@ -9,17 +9,17 @@ function forgeOptions(){
   }
   const count=n=>buildCount(n.toUpperCase());
   add('overcharged','OVERCHARGED PHOTONS','✦','#ffe38a',perkRank('OVERCHARGED PHOTONS'),5,35,'ATK +2.2.',()=>{player.damage+=2.2;build.push('Overcharged Photons')});
-  add('predictive','PREDICTIVE TARGETING','◎','#d2a0ff',perkRank('PREDICTIVE TARGETING'),10,30,'Crit Chance +5 % per rank.',()=>{
+  add('predictive','PREDICTIVE TARGETING','◎','#d2a0ff',perkRank('PREDICTIVE TARGETING'),10,30,'Critical chance +5% per rank.',()=>{
     player.predictiveTargetingRank=Math.min(10,(player.predictiveTargetingRank||0)+1);
     player.critChance=perkStat(player.critChance||0,.05,.75);
     build.push('Predictive Targeting')
   });
   add('plating','REACTIVE PLATING','⬡','#83ffc5',perkRank('REACTIVE PLATING'),5,35,'Max HP +18 and restore 18 HP.',()=>{player.maxHp+=18;restoreHull(18);build.push('Reactive Plating')});
-  add('cycle','ACCELERATED CYCLE','»','#72f6ff',perkRank('ACCELERATED CYCLE'),5,35,'ATK Speed +15%.',()=>{boostAttackRate(player,1.15);build.push('Accelerated Cycle')});
-  add('ultimate','ULTIMATE MASTERY','✹','#c29aff',ultLevel,5,40,'Ultimate damage +18% per rank.',()=>{ultLevel=getUltimateMasteryRank(ultLevel+1);build.push('Ultimate Mastery '+ultLevel)});
+  add('cycle','ACCELERATED CYCLE','»','#72f6ff',perkRank('ACCELERATED CYCLE'),5,35,'Attack speed +15%.',()=>{boostAttackRate(player,1.15);build.push('Accelerated Cycle')});
+  add('ultimate','ULTIMATE MASTERY','✹','#c29aff',ultLevel,5,40,coreTactics[core.id].qRank,()=>{ultLevel=getUltimateMasteryRank(ultLevel+1);build.push('Ultimate Mastery '+ultLevel)});
   add('piercing','PIERCING PHOTONS','↠','#9deaff',player.pierce||0,4,35,'Shots pierce one additional enemy per rank.',()=>{player.pierce=Math.min(4,(player.pierce||0)+1);build.push('Piercing Photons')});
   add('siphon','VOID SIPHON','♥','#ff79b8',Math.floor((player.lifeSiphon||0)/2),5,35,'Kills restore 2 HP per rank, at most once every 0.5s.',()=>{player.lifeSiphon=(player.lifeSiphon||0)+2;build.push('Void Siphon')});
-  add('sidecannons','SIDE CANNONS','⊣','#72f6ff',player.sideCannons||0,2,50,'Add two small, glowing companion stars per rank, matching the selected core color.',()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')});
+  add('sidecannons','SIDE CANNONS','⊣','#72f6ff',player.sideCannons||0,2,50,'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.',()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')});
   add('missiles','MISSILE SALVO','➤','#d2a0ff',player.autoMissiles||0,3,55,'Launch homing missiles more frequently.',()=>{
     player.autoMissiles=Math.min(3,(player.autoMissiles||0)+1);
     player.autoMissileTimer=Math.min(player.autoMissileTimer||4,1);
@@ -27,7 +27,7 @@ function forgeOptions(){
   });
   add('ricochet','RICOCHET CIRCUIT','↗','#ff9ed8',player.ricochet||0,3,50,'Attacks bounce to additional nearby enemies.',()=>{player.ricochet=Math.min(3,(player.ricochet||0)+1);build.push('Ricochet Circuit')});
   add('chain','CHAIN LIGHTNING','ϟ','#ffe875',player.chainLightning||0,3,50,'Chain attacks jump to additional enemies.',()=>{player.chainLightning=Math.min(3,(player.chainLightning||0)+1);build.push('Chain Lightning')});
-  add('critical','CRITICAL PAYLOAD','✹','#ffe875',perkRank('CRITICAL PAYLOAD'),7,35,'Crit Damage multiplier +25%.',()=>{player.critDamage=(player.critDamage||1.8)+.25;build.push('Critical Payload')});
+  add('critical','CRITICAL PAYLOAD','✹','#ffe875',perkRank('CRITICAL PAYLOAD'),7,35,'Critical damage +25%.',()=>{player.critDamage=(player.critDamage||1.8)+.25;build.push('Critical Payload')});
   add('salvage','SALVAGE PROTOCOL','⬡','#ffe38a',player.shardBonus||0,5,30,'Gain additional Void Shards from enemy kills.',()=>{player.shardBonus=(player.shardBonus||0)+1;build.push('Salvage Protocol')});
   return owned;
 }
@@ -64,52 +64,52 @@ function perkRankMarkup(showMilestones=true){
   const rows=[
     ...newPerks.map(p=>[p.title,player[p.field]||0,p.glyph,p.desc]),
     ['Overcharged Photons',buildCount('OVERCHARGED PHOTONS'),'✦','ATK +2.2 per rank.'],
-    ['Homing Guidance',perkRank('HOMING GUIDANCE'),'◎','Primary auto-attack and side-cannon projectiles steer toward a living target.'],
-    ['Predictive Targeting',perkRank('PREDICTIVE TARGETING'),'◎','Crit Chance +5 % per rank.'],
+    ['Homing Guidance',perkRank('HOMING GUIDANCE'),'◎','Basic attacks and side cannon shots home in on enemies.'],
+    ['Predictive Targeting',perkRank('PREDICTIVE TARGETING'),'◎','Critical chance +5% per rank.'],
     ['Reactive Plating',buildCount('REACTIVE PLATING'),'⬡','Max HP +18 and restore 18 HP per rank.'],
-    ['Reinforced Shell',buildCount('REINFORCED SHELL'),'⬢','Room grants 10 Max HP and restores 35 HP. Market grants 20 of each.'],
-    ['Dense Photons',buildCount('DENSE PHOTONS'),'✦','Gain 3 ATK as a room reward or 2 ATK from the market.'],
-    ['Accelerated Cycle',buildCount('ACCELERATED CYCLE'),'»','ATK Speed +15% per rank.'],
-    ['Rapid Pulsar',buildCount('RAPID PULSAR'),'ϟ','ATK Speed +25% as a room reward or +18% from the market.'],
-    ['Kinetic Drive',buildCount('KINETIC DRIVE'),'➤','Movement Speed +10% and ATK Speed +8% per rank.'],
-    ['Ultimate Mastery',ultLevel,'✹','Ultimate damage +18% per mastery rank.'],
+    ['Reinforced Shell',buildCount('REINFORCED SHELL'),'⬢','Room reward · +10 Max HP and restore 35 HP. Market · +20 Max HP and restore 20 HP.'],
+    ['Dense Photons',buildCount('DENSE PHOTONS'),'✦','Gain 3 ATK as a room reward or 2 ATK at the Void Market.'],
+    ['Accelerated Cycle',buildCount('ACCELERATED CYCLE'),'»','Attack speed +15% per rank.'],
+    ['Rapid Pulsar',buildCount('RAPID PULSAR'),'ϟ','Attack speed +25% as a room reward or +18% at the Void Market.'],
+    ['Kinetic Drive',buildCount('KINETIC DRIVE'),'➤','Movement speed +10% and attack speed +8% per rank.'],
+    ['Ultimate Mastery',ultLevel,'✹',coreTactics[core.id].qRank],
     ['Piercing Photons',core?.id==='nova'?0:player.pierce||0,'↠','Shots pierce additional enemies.'],
     ['Void Siphon',Math.floor((player.lifeSiphon||0)/2),'♥','Kills restore 2 HP per rank, at most once every 0.5s.'],
-    ['Side Cannons',player.sideCannons||0,'⊣','Adds two small, glowing companion stars per rank, matching the selected core color.'],
-    ['Missile Salvo',player.autoMissiles||0,'➤','Automatically launches homing missiles; ranks shorten the interval.'],
-    ['Ricochet Circuit',player.ricochet||0,'↗','Attacks bounce to nearby hostiles for reduced damage.'],
-    ['Chain Lightning',player.chainLightning||0,'ϟ','Hits arc to nearby enemies; ranks add chain targets.'],
-    ['Critical Payload',perkRank('CRITICAL PAYLOAD'),'✹','Crit Damage multiplier +25% per rank.'],
-    ['Salvage Protocol',player.shardBonus||0,'⬡','Gain additional Void Shards per enemy kill.'],
-    ['Capacitor Killchain',Math.floor((player.energyOnKill||0)/2),'ϟ','Gain extra ultimate energy when defeating enemies.'],
-    ['Magnetar Field',Math.max(0,Math.round(((player.magnet||55)-55)/45)),'◎','Collect XP shards from farther away.'],
-    ['Pulse Reactor',perkRank('PULSE REACTOR'),'✺','Every 2.25s, pulse nearby enemies for 38% attack damage. Range and damage scale with rank.'],
-    ['Phase Reserve',perkRank('PHASE RESERVE'),'◇','Gain one extra dash charge. Charges recharge one at a time.'],
-    ['Afterglow Capacitor',perkRank('AFTERGLOW CAPACITOR'),'✹','Your ultimate refunds 8 energy per rank after use.'],
+    ['Side Cannons',player.sideCannons||0,'⊣','Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.'],
+    ['Missile Salvo',player.autoMissiles||0,'➤','Fire homing missiles every 5s, 3.8s or 2.8s by rank.'],
+    ['Ricochet Circuit',player.ricochet||0,'↗','Attacks bounce for 65% damage. Each rank adds a bounce.'],
+    ['Chain Lightning',player.chainLightning||0,'ϟ','Hits chain for 55% damage. Each rank adds a target.'],
+    ['Critical Payload',perkRank('CRITICAL PAYLOAD'),'✹','Critical damage +25% per rank.'],
+    ['Salvage Protocol',player.shardBonus||0,'⬡','Gain 1 extra Void Shard per kill per rank.'],
+    ['Capacitor Killchain',Math.floor((player.energyOnKill||0)/2),'ϟ','Gain 2 extra energy per kill per rank.'],
+    ['Magnetar Field',Math.max(0,Math.round(((player.magnet||55)-55)/45)),'◎','XP pickup range +45 px per rank.'],
+    ['Pulse Reactor',perkRank('PULSE REACTOR'),'✺','Every 2.25s, hit nearby enemies for 38% ATK. Each rank increases range and damage.'],
+    ['Phase Reserve',perkRank('PHASE RESERVE'),'◇','Gain 1 extra dash charge. Recover charges one at a time.'],
+    ['Afterglow Capacitor',perkRank('AFTERGLOW CAPACITOR'),'✹','Recover 8 energy per rank after casting Q.'],
     ['Salvage Dividend',perkRank('SALVAGE DIVIDEND'),'⬡','Collect 10% more Void Shards per rank.'],
-    ['Last Stand',perkRank('LAST STAND'),'♥','Deal 15% more damage per rank at 35% hull or lower.'],
+    ['Last Stand',perkRank('LAST STAND'),'♥','Deal 15% more damage per rank at 35% HP or less.'],
     ['Phase Momentum',perkRank('PHASE MOMENTUM'),'➤','After dashing, deal 10% more damage per rank for 2.5s.'],
     ['Repair Matrix',perkRank('REPAIR MATRIX'),'✚','Restore 8 HP per rank after each room or Survival wave.'],
-    ['Critical Battery',perkRank('CRITICAL BATTERY'),'ϟ','Critical hits grant 2 Ultimate Energy per rank, at most once every 0.4s.'],
+    ['Critical Battery',perkRank('CRITICAL BATTERY'),'ϟ','Critical hits grant 2 energy per rank, at most once every 0.4s.'],
     ['Singularity Hunter',perkRank('SINGULARITY HUNTER'),'◉','Deal 12% more damage per rank to singularities and bosses.'],
-    ['Aegis Circuit',perkRank('AEGIS CIRCUIT'),'⬢','Reduce incoming damage by 8% per rank, after DEF.'],
-    ['Overclock Relay',perkRank('OVERCLOCK RELAY'),'»','Gain up to 8% ATK Speed per rank as ultimate energy fills.'],
-    ['Light Field',player.lightField||0,'☼','Nearby enemies take recurring elementless damage; ranks increase radius and damage.'],
+    ['Aegis Circuit',perkRank('AEGIS CIRCUIT'),'⬢','Take 8% less damage per rank after DEF.'],
+    ['Overclock Relay',perkRank('OVERCLOCK RELAY'),'»','Gain up to 8% attack speed per rank as you build energy.'],
+    ['Light Field',player.lightField||0,'☼','Damage nearby enemies every 0.3s. Each rank increases range and damage.'],
     ['Prism Flight: Swift Current',player.phaseFlowCadence||0,'✧','Prism Flight strikes occur 12% faster per rank.'],
-    ['Prism Flight: Lasting Radiance',player.phaseFlowDuration||0,'✧','Daybreak Waltz / Prism Flight lasts longer per rank.'],
-    ['Prism Flight: Prism Echo',player.phaseFlowPower||0,'✧','Prism Flight strikes deal increased damage per rank.'],
-    ['Prism Flight: Multiplicity',player.phaseFlowExtraStrikes||0,'✧','Adds additional strikes per Prism Flight pulse per rank.'],
-    ['Core Skill Mastery',player.skillLevel||0,'✦','Improves your core skill and reduces its cooldown.'],
-    ['Infernal Conflux',player.emberSkillRelic||0,'♨','Ember skill: Ring of Fire damage, burn and radius increased per rank.'],
+    ['Prism Flight: Lasting Radiance',player.phaseFlowDuration||0,'✧','Prism Flight lasts 0.8s longer per rank.'],
+    ['Prism Flight: Prism Echo',player.phaseFlowPower||0,'✧','Prism Flight strikes and every third basic attack deal 18% more damage per rank.'],
+    ['Prism Flight: Multiplicity',player.phaseFlowExtraStrikes||0,'✧','Each Prism Flight pulse fires 1 extra strike per rank.'],
+    ['Core Skill Mastery',player.skillLevel||0,'✦',coreTactics[core.id].eRank],
+    ['Infernal Conflux',player.emberSkillRelic||0,'♨','Each rank adds 22% ring damage, 4 Burn damage per second and 8 px of radius.'],
     ['Absolute Aegis',player.frostSkillRelic||0,'❄','Crystal Ascendancy gains 0.7s duration and 8 px frost field range per rank.'],
     ['Black Sun Catalyst',player.novaSkillRelic||0,'◉','Black Sun lasts 0.4s longer and deals 8% more periodic damage per rank.'],
-    ['Daybreak Chorus',player.remielleSkillRelic||0,'✧','Auralis skill: Prism Flight damage and duration increased per rank.'],
+    ['Daybreak Chorus',player.remielleSkillRelic||0,'✧','Each rank adds 22% Prism Flight damage and 0.7s of flight.'],
     ['Worldtree Protocol',perkRank('NATURE: WORLDTREE PROTOCOL'),'❧','Verdant Overdrive lasts 3s longer and attack drones deal 20% more damage per rank.'],
-    ['Evergreen Covenant',player.natureEvergreenCovenant?1:0,'✧','Nature rare perk: living drones increase damage and reduce incoming damage.'],
-    ['Temporal Compression',player.cooldownReduction||0,'◷','Ability, dash and Missile Salvo cooldowns reduced per rank.'],
+    ['Evergreen Covenant',player.natureEvergreenCovenant?1:0,'✧','Each active drone adds 6% damage and 4% damage reduction.'],
+    ['Temporal Compression',player.cooldownReduction||0,'◷','Reduce core skill, dash and Missile Salvo cooldowns by 10% per rank.'],
     ['Glass Cannon',buildCount('GLASS CANNON'),'⚔','ATK +35%, but Max HP -12 per rank.'],
     ...coreRelics.map(p=>[p.title,player[p.field]||0,p.glyph,p.desc]),
-    ['Pyre Cascade',player.pyreCascade||0,'♨','Ember exclusive: burn potency +15% per rank.'],
+    ['Pyre Cascade',player.pyreCascade||0,'♨','Burn damage +15% per rank.'],
     ['Gravitational Lens',perkRank('AETHER: GRAVITATIONAL LENS'),'◉','Singularity fields pull ordinary enemies 18% harder per rank.']
   ];
   const active=rows.filter(([,rank])=>Number(rank)>0);
@@ -157,8 +157,8 @@ function marketItems(sold=[]){
   const items=[
     {id:'repair',title:'HP REPAIR',glyph:'✚',color:'#83ffc5',cost:20,desc:'Restore 35 HP.',buy:()=>{restoreHull(35)}},
     {id:'damage',title:'DENSE PHOTONS',glyph:'✦',color:'#ffe38a',cost:35,rank:()=>marketRank('damage'),maxRank:5,desc:'ATK +2.',buy:()=>{player.damage+=2;build.push('Market: Dense photons')}},
-    {id:'rate',title:'RAPID PULSAR',glyph:'»',color:'#72f6ff',cost:30,rank:()=>marketRank('rate'),maxRank:5,desc:'ATK Speed +18%.',buy:()=>{boostAttackRate(player,1.18);build.push('Market: Rapid pulsar')}},
-    {id:'hull',title:'REINFORCED SHELL',glyph:'⬡',color:'#83ffc5',cost:30,rank:()=>marketRank('hull'),maxRank:5,desc:'Max HP +20 and heal 20.',buy:()=>{player.maxHp+=20;restoreHull(20);build.push('Market: Reinforced shell')}},
+    {id:'rate',title:'RAPID PULSAR',glyph:'»',color:'#72f6ff',cost:30,rank:()=>marketRank('rate'),maxRank:5,desc:'Attack speed +18%.',buy:()=>{boostAttackRate(player,1.18);build.push('Market: Rapid pulsar')}},
+    {id:'hull',title:'REINFORCED SHELL',glyph:'⬡',color:'#83ffc5',cost:30,rank:()=>marketRank('hull'),maxRank:5,desc:'Gain 20 Max HP and restore 20 HP.',buy:()=>{player.maxHp+=20;restoreHull(20);build.push('Market: Reinforced shell')}},
     {
       id:'resonance',
       title:'AURALIS: CORE RESONANCE',
@@ -178,7 +178,7 @@ function marketItems(sold=[]){
       cost:65,
       rank:()=>marketRank('sidecannons'),
       maxRank:2,
-      desc:`RANK ${Math.min(2,(player.sideCannons||0)+1)}/2 · Adds two small, glowing companion stars per rank, matching your core color; rank 2 gives four stars.`,
+      desc:'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.',
       buy:()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')}
     },
     {
@@ -189,7 +189,7 @@ function marketItems(sold=[]){
       cost:70,
       rank:()=>marketRank('missilesalvo'),
       maxRank:3,
-      desc:'Automatically launch homing missiles every few seconds. Each rank increases frequency.',
+      desc:'Fire homing missiles every 5s, 3.8s or 2.8s by rank.',
       buy:()=>{
         player.autoMissiles=Math.min(3,(player.autoMissiles||0)+1);
         player.autoMissileTimer=Math.min(player.autoMissileTimer||4,1);
@@ -204,7 +204,7 @@ function marketItems(sold=[]){
       cost:55,
       rank:()=>ultLevel,
       maxRank:5,
-      desc:`Rank ${ultLevel}/5 · Ultimate damage +18% per rank.`,
+      desc:coreTactics[core.id].qRank,
       buy:()=>{ultLevel=getUltimateMasteryRank(ultLevel+1);build.push('Ultimate Mastery '+ultLevel)}
     },
     {id:'pierce',title:'PIERCING PHOTONS',glyph:'↠',color:'#72f6ff',cost:45,rank:()=>marketRank('pierce'),maxRank:4,desc:'Shots pierce one additional enemy.',buy:()=>{player.pierce=Math.min(4,(player.pierce||0)+1);build.push('Piercing Photons')}},
@@ -249,10 +249,10 @@ function marketItems(sold=[]){
       cost:55,
       rank:()=>marketRank('critpayload'),
       maxRank:7,
-      desc:'Crit Damage multiplier +25%.',
+      desc:'Critical damage +25%.',
       buy:()=>{player.critDamage=perkStat(player.critDamage,.25,3.5);build.push('Critical Payload')}
     },
-    {id:'salvage',title:'SALVAGE PROTOCOL',glyph:'⬡',color:'#ffe38a',cost:50,rank:()=>marketRank('salvage'),maxRank:5,desc:'Gain +1 Void Shard per enemy kill.',buy:()=>{player.shardBonus=(player.shardBonus||0)+1;build.push('Salvage Protocol')}},
+    {id:'salvage',title:'SALVAGE PROTOCOL',glyph:'⬡',color:'#ffe38a',cost:50,rank:()=>marketRank('salvage'),maxRank:5,desc:'Gain 1 extra Void Shard per kill.',buy:()=>{player.shardBonus=(player.shardBonus||0)+1;build.push('Salvage Protocol')}},
     {
       id:'capacitor',
       title:'CAPACITOR KILLCHAIN',
@@ -261,10 +261,10 @@ function marketItems(sold=[]){
       cost:55,
       rank:()=>marketRank('capacitor'),
       maxRank:5,
-      desc:'Gain +2 extra energy per enemy kill.',
+      desc:'Gain 2 extra energy per kill.',
       buy:()=>{player.energyOnKill=(player.energyOnKill||0)+2;build.push('Capacitor Killchain')}
     },
-    {id:'magnetar',title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',cost:45,rank:()=>marketRank('magnetar'),maxRank:5,desc:'XP pickup range +45.',buy:()=>{player.magnet=(player.magnet||55)+45;build.push('Magnetar Field')}},
+    {id:'magnetar',title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',cost:45,rank:()=>marketRank('magnetar'),maxRank:5,desc:'XP pickup range +45 px.',buy:()=>{player.magnet=(player.magnet||55)+45;build.push('Magnetar Field')}},
     {
       id:'pulse',
       title:'PULSE REACTOR',
@@ -273,7 +273,7 @@ function marketItems(sold=[]){
       cost:70,
       rank:()=>marketRank('pulse'),
       maxRank:8,
-      desc:'Every 2.25s, release a damaging pulse (90px radius, 38% attack damage). Higher ranks increase range and damage.',
+      desc:'Every 2.25s, hit enemies within 90 px for 38% ATK. Each rank increases range and damage.',
       buy:()=>{
         player.pulseAura=Math.min(170,(player.pulseAura||0)+24);
         player.pulseTimer=Math.min(player.pulseTimer||2.25,1);
@@ -288,7 +288,7 @@ function marketItems(sold=[]){
       cost:65,
       rank:()=>player.lightField||0,
       maxRank:3,
-      desc:'A luminous aura deals strong elementless damage every 0.30 seconds to nearby enemies. Higher ranks increase radius and damage.',
+      desc:'Damage nearby enemies every 0.3s. Each rank increases range and damage.',
       buy:()=>{
         player.lightField=Math.min(3,(player.lightField||0)+1);
         player.lightFieldTimer=0;
@@ -303,7 +303,7 @@ function marketItems(sold=[]){
       cost:55,
       rank:()=>marketRank('cooldown'),
       maxRank:3,
-      desc:'Reduce core-skill, dash, and homing-missile cooldowns by 10% per rank.',
+      desc:'Reduce core skill, dash and Missile Salvo cooldowns by 10% per rank.',
       buy:()=>{
         player.cooldownReduction=Math.min(3,(player.cooldownReduction||0)+1);
         build.push('Temporal Compression '+player.cooldownReduction)
@@ -337,7 +337,7 @@ function roomPerks(){
   const options=levelPerks().filter(o=>!variants.has(o.title));
   options.push(
   {title:'DENSE PHOTONS',glyph:'✦',color:'#ffe38a',desc:'ATK +3.',action:()=>player.damage+=3},
-  {title:'RAPID PULSAR',glyph:'»',color:'#72f6ff',desc:'ATK Speed +25%.',action:()=>boostAttackRate(player,1.25)},
+  {title:'RAPID PULSAR',glyph:'»',color:'#72f6ff',desc:'Attack speed +25%.',action:()=>boostAttackRate(player,1.25)},
   {title:'REINFORCED SHELL',glyph:'⬡',color:'#83ffc5',desc:'Restore 35 HP and gain 10 Max HP.',action:()=>{player.maxHp+=10;restoreHull(35)}},
   {title:'ARMOR MATRIX',glyph:'▦',color:'#83ffc5',desc:'Gain 8 DEF, up to 70.',action:()=>player.armor=perkStat(player.armor,8,70)},
   {

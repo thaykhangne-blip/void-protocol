@@ -71,7 +71,7 @@ function mountWeaponDemos(modal){
   stopCodexVideo();
   const cards=grid.querySelectorAll('.is-discovered');
   if(!cards.length)return;
-  grid.insertAdjacentHTML('beforebegin','<p class="guide-caption">Training demos show Rank 0. Some drills boost attack speed or guarantee critical hits.</p>');
+  grid.insertAdjacentHTML('beforebegin','<p class="guide-caption">Rank 0 demos may use faster attacks or guaranteed critical hits.</p>');
   const byName=new Map(voidWeapons.map(w=>[w.name,w]));
   for(const card of cards){
     const weapon=byName.get(card.querySelector('h3').textContent);
@@ -88,21 +88,21 @@ function coreLesson(id,key){
     const weapon=getVoidWeapon(coreSignature(id).id,0);
     return {name:weapon.name,effect:weapon.passive.description,tip:tips.weapon,file:weapon.id};
   }
-  const titles={normal:tips.basic,passive:tips.passive,skill:skillNames[id],ultimate:ultimateNames[id],dash:form.name};
+  const titles={normal:tips.basic,passive:guide.passiveName||tips.passive,skill:guide.skillName,ultimate:guide.ultimateName,dash:form.name};
   const effect=key==='dash'?
-    `Dash in your current or last direction. At ${form.at} exclusive perk, ${form.base[0].toLowerCase()+form.base.slice(1)} At ${form.enhance} different perks, ${form.boost[0].toLowerCase()+form.boost.slice(1)}`:
-    guide[key].replace(/^.*? — /,'').replace(/^E · /,'');
+    `Dash in your current or last direction. With ${form.at} exclusive perk, ${form.base[0].toLowerCase()+form.base.slice(1)} With ${form.enhance} different exclusive perks, ${form.boost[0].toLowerCase()+form.boost.slice(1)}`:
+    guide[key];
   return {name:titles[key],effect,tip:key==='passive'?tips.trigger:tips[key],file:id+'-'+key};
 }
 
 function codexFilm(c,key){
   const column=codexClips.indexOf(key);
   const {name,effect,tip,file}=coreLesson(c.id,key);
-  const header=['Basic attack','Passive','Core skill · E','Ultimate · Q · 100 Energy','Dash · Space','Signature Void Weapon · R0'][column];
+  const header=['Basic Attack','Passive','Core Skill · E','Ultimate · Q · 100 energy','Dash · Space','Signature Void Weapon · R0'][column];
   return `<div class="guide-film">
     <div class="guide-media">${codexDemo(file,c.name+' · '+name,key==='weapon')}
-      <div class="guide-caption">Training demo · Some drills boost attack speed or guarantee critical hits.</div>
-      ${key==='weapon'?'<div class="guide-tip">Equip on '+c.name+' to activate this passive. Other cores receive only the base stats.</div>':''}
+      <div class="guide-caption">Demos may use faster attacks or guaranteed critical hits.</div>
+      ${key==='weapon'?'<div class="guide-tip">Only '+c.name+' gets this passive. Other cores keep the stat bonuses.</div>':''}
     </div>
     <div class="guide-copy" aria-live="polite">
       <small>${header}</small>
@@ -125,9 +125,9 @@ function codexEvolution(id){
     <p class="guide-tip">${tips.paths[i]}</p>
   </article>`).join('');
   return `<div class="guide-forms">${portraits}</div>
-    <p>${id==='nature'?tips.growth:'Each evolution grants '+tips.growth+' for this run.'} At level 20, Q fully recharges.</p>
+    <p>${id==='nature'?tips.growth:'Per evolution · '+tips.growth+'.'} Level 20 refills your energy.</p>
     ${step('Lv 5 · Awakening',spec.awakening)}
-    <h3>Choose one path for this run</h3><div class="guide-pair">${paths}</div>
+    <h3>Choose a path at level 10</h3><div class="guide-pair">${paths}</div>
     ${step('Lv 20 · Final form',spec.final)}`;
 }
 
@@ -141,14 +141,14 @@ function codexUpgrades(id){
   const ranks=coreUpgradeDefs.map(d=>`<article><strong>${d.name}</strong><p>${d.desc}</p>
     <small>Owned ${coreUpgradeRank(id,d.id)} / ${d.max}</small></article>`).join('');
   return `<h3>Exclusive perks</h3>
-    <p>Collect different perks for this core in Campaign or Survival. Extra ranks strengthen a perk but count only once. Trading away its last rank removes its contribution.</p>
+    <p>Each different exclusive perk counts once toward these bonuses. Trade away its last rank and you lose that point.</p>
     <div class="guide-trio">${milestones}</div>
-    <details><summary tabindex="0">All ${perks.length} exclusive perks and rank limits</summary><div class="guide-pair">${list}</div></details>
+    <details><summary tabindex="0">${perks.length} exclusive perks</summary><div class="guide-pair">${list}</div></details>
     <h3>Mastery during a run</h3>
     <div class="guide-pair"><article><small>E · Core Skill Mastery · ${PERK_MAX_RANK['CORE SKILL MASTERY']} ranks</small>
-      <p>${tips.eRank}${['nature','vengeance'].includes(id)?'':' Each rank cuts 1.5s from the base cooldown.'}</p></article>
+      <p>${tips.eRank}</p></article>
       <article><small>Q · Ultimate Mastery · ${PERK_MAX_RANK['ULTIMATE MASTERY']} ranks</small><p>${tips.qRank}</p></article></div>
-    <h3>Permanent upgrades</h3><p>Spend Nexus Fragments in the Void Shop. These ranks apply to every core on new runs.</p>
+    <h3>Permanent upgrades</h3><p>Spend Nexus Fragments in the Void Shop. Upgrades apply to all cores on future runs.</p>
     <div class="guide-trio">${ranks}</div>`;
 }
 
@@ -203,8 +203,8 @@ function showCoreCodex(){
       <small>${isCoreUnlocked(c.id)?'Available':coreUnlockMessage(c.id)}</small></div>
       <p>${coreTactics[c.id].style}</p>
       <div class="guide-stats" aria-label="Base stats"><span>ATK <b>${(BASE_ATK*c.dmg).toFixed(1)}</b></span>
-        <span>HP <b>${c.maxHp}</b></span><span>CRIT <b>${Math.round((c.critChance??.12)*100)}%</b></span>
-        <span>Speed <b>×${c.speed.toFixed(2)}</b></span></div>`;
+        <span>HP <b>${c.maxHp}</b></span><span>Crit chance <b>${Math.round((c.critChance??.12)*100)}%</b></span>
+        <span>Move speed <b>×${c.speed.toFixed(2)}</b></span></div>`;
     renderPage();
   }
   roster.forEach((b,i)=>{b.onclick=()=>select(cores[i]);});

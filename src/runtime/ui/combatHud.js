@@ -107,13 +107,13 @@ function roomObjectiveText(){
   case 'escort': return `Escort  ${escortRoute?.index||0}/${escortRoute?.points?.length||0}  ·  ${Math.ceil(defenseShip?.hp||0)} HP`;
   case 'multiObjective': return `Capture beacons  ${objectiveNodes.filter(n=>n.captured).length}/3`;
   case 'lockdown': return `Collect keys  ${keyNodes.filter(k=>k.collected).length}/3`;
-  case 'challenge': return `Defeat enemies  ${roomObjective.kills||0}/${roomObjective.target||0}  ·  +${challengeModifier?.bonusShards||0} shards`;
+  case 'challenge': return `Defeat enemies  ${roomObjective.kills||0}/${roomObjective.target||0}  ·  +${challengeModifier?.bonusShards||0} Void Shards`;
   case 'cargo': return cargoRoute ? `${cargoRoute.picked?'Deliver to '+cargoRoute.toLabel:'Pick up at '+cargoRoute.fromLabel}  ·  ${cargoRoute.delivered}/${cargoRoute.total}` : 'CARGO TRANSFER';
-  case 'miniboss': return blackHole?.hp>0?(enemies.some(e=>e.isMiniBoss&&e.hp>0)?'Destroy both targets':'Destroy the singularity'):'Defeat the miniboss';
+  case 'miniboss': return blackHole?.hp>0?(enemies.some(e=>e.isMiniBoss&&e.hp>0)?'Destroy both targets':'Destroy the Singularity'):'Defeat the miniboss';
   case 'finalboss':
   if(blackHole?.hollowSun)return blackHole.jet?'Dodge the twin jets':'Destroy the Hollow Sun · Phase '+blackHole.bossPhase;
   return 'Defeat the final boss';
-  default: return 'Destroy the singularity';
+  default: return 'Destroy the Singularity';
   }
 }
 
@@ -186,7 +186,7 @@ function renderBossEffects(row,boss,guarded,broken,now){
   timed('Crystal wave',boss.lightCrystalWaveDotTimer);
   timed('Vulnerable',boss.novaVuln);
   timed('Linked',boss.flashLinkedUntil);
-  timed('Ult exposed',(boss.flashUltVulnerabilityUntil-now)/1000);
+  timed('Ultimate vulnerability',(boss.flashUltVulnerabilityUntil-now)/1000);
   timed('Death mark',(boss.companionDeathMarkUntil-now)/1000);
   timed('Echo',(boss.echoMarkUntil-now)/1000);
   if(boss.elementalEffects){
@@ -283,7 +283,7 @@ function renderDrillHud(){
   setHudText(hud.roomTitle,'TRAINING  '+step+' / '+drills.length);
   setHudText(hud.roomDetails,drill.title+progress);
   const hint=drill.id==='attack'&&saveData.attackMode==='lmb'
-  ?(touch?'Tap or hold on the arena to fire at the drones.':'LMB  ·  Click or hold to fire at the drones.')
+  ?(touch?'Tap a drone to fire. Hold to keep shooting.':'Left-click a drone to fire. Hold to keep shooting.')
   :key+(touch?drill.touch:drill.hint);
   setHudText(hud.roomObjective,complete?'COMPLETE':hint);
   hud.roomHud.classList.toggle('task-done',complete);
@@ -346,27 +346,6 @@ function renderVitals(shieldHp=currentShieldHp()){
   setHudWidth(hud.xpbar, xp/xpNext*100);
 }
 
-const skillNames = {
-  ember:'Ring of Fire',
-  frost:'Crystal Ascendancy',
-  remielle:'Daybreak Waltz',
-  elemental:'Elemental Convergence',
-  flash:'Static Shock',
-  nature:'Symbiotic Deployment',
-  vengeance:'Crimson Surge',
-  nova:'Event Horizon'
-};
-const ultimateNames = {
-  ember:'Solar Flare',
-  frost:'Snowstorm',
-  remielle:'Radiant Finale',
-  elemental:'Prismatic Cataclysm',
-  flash:'Thunderfield',
-  nature:'Verdant Overdrive',
-  vengeance:'Sanguine Rampage',
-  nova:'Black Sun'
-};
-
 // Failed casts highlight the existing energy or cooldown readout.
 const unavailableTimers=new WeakMap();
 function indicateUnavailable(button){
@@ -413,7 +392,7 @@ function renderUltimateMeter(){
   const status=casting?'CASTING':active?'ACTIVE':ready?'READY':Math.floor(energy)+'%';
   setHudText(hud.ultimatePct,recast||status);
   if(recast){setHudTitle(hud.ultimateHud,'Q · '+recast+' EARLY');return;}
-  setHudTitle(hud.ultimateHud,`${ultimateNames[core?.id]||'Ultimate'} · ${Math.floor(energy)}/100 energy · Q to cast · consumes all energy${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);
+  setHudTitle(hud.ultimateHud,`${coreDetails[core?.id]?.ultimateName||'Ultimate'} · ${Math.floor(energy)}/100 energy · Q to cast${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);
 }
 
 function renderAbilities(){
@@ -434,7 +413,7 @@ function renderAbilities(){
   const cooldown=dashCooldown>0?Math.max(.1,dashCooldown).toFixed(1)+'s':'';
   const dashReady=setAbilityMeter(hud.dashHud,'dash',charges>0,charges>=cap?1:1-dashCooldown/dashCooldownDuration());
   setHudText(hud.dashStatus,!trainingAction('dash')?'—':(cap>1?pips+' ':'')+(dashReady&&charges>=cap?'READY':cooldown||'WAIT'));
-  setHudTitle(hud.dashHud,`Dash through hostile shots to clear them and gain 4 Energy once per dash · SPACE · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
+  setHudTitle(hud.dashHud,`Space · Dash through shots to clear them and gain 4 energy once per dash · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
 
   const recast=recastField(false);
   hud.skillHud.classList.toggle('can-recast',!!recast);
@@ -445,14 +424,14 @@ function renderAbilities(){
     const pips='◆'.repeat(count)+'◇'.repeat(Math.max(0,max-count));
     setAbilityMeter(hud.skillHud,'skill',count>0,count>=max?1:1-timer/12);
     setHudText(hud.skillStatus,pips+' '+(count<max?time:'READY'));
-    setHudTitle(hud.skillHud,`Symbiotic Deployment · E · ${count}/${max} charges · ${count<max?time+' until next charge':'Fully charged'} · ${natureDrones.filter(d=>d.hp>0).length}/${player.natureDroneCap||2} drones`);
+    setHudTitle(hud.skillHud,`${coreDetails.nature.skillName} · E · ${count}/${max} charges · ${count<max?time+' until next charge':'Fully charged'} · ${natureDrones.filter(d=>d.hp>0).length}/${player.natureDroneCap||2} drones`);
   }else{
     const cd=Math.max(0,player.skillCooldown||0);
     const duration=core?.id==='vengeance'?16*cooldownFactor()*(player.voidWeaponPassive&&player.voidWeaponRefinementLevel>=2?.96:1):coreSkillCooldown();
     const ready=setAbilityMeter(hud.skillHud,'skill',cd<=0,1-cd/duration);
     const status=!trainingAction('skill')?'—':ready?'READY':Math.max(.1,cd).toFixed(1)+'s';
     setHudText(hud.skillStatus,recast||status);
-    setHudTitle(hud.skillHud,recast?'E · LAUNCH EARLY':`${skillNames[core?.id]||'Core skill'} · E · ${cd>0?status+' cooldown':'Ready'} · Rank ${player.skillLevel||0}`);
+    setHudTitle(hud.skillHud,recast?'E · LAUNCH EARLY':`${coreDetails[core?.id]?.skillName||'Core skill'} · E · ${cd>0?status+' cooldown':'Ready'} · Rank ${player.skillLevel||0}`);
   }
 }
 

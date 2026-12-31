@@ -4,7 +4,7 @@ import {gold,pearl,pink,amber,featherGlow,star} from '../cores/auralis/auralisLi
 import {drawReaction} from './weaponReactions.js?v=10';
 import {drawWake,shine} from './elementFx.js?v=2';
 import {drawCrimsonBlade} from '../cores/crimson/crimsonFx.js?v=5';
-import {voidWeapons} from '../../data/voidWeapons.js?v=2';
+import {voidWeapons} from '../../data/voidWeapons.js?v=6';
 import {drawFrame, frameNumber, effectFrames} from '../pixelSprites.js?v=35';
 
 const weapons=new Map(voidWeapons.filter(w=>w.signatureCoreId).map(w=>[w.signatureCoreId,w]));

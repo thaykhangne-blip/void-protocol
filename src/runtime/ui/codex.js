@@ -50,7 +50,7 @@ function showCredits(){
       const popup=document.createElement('div');
       popup.className='credits-easter-egg-backdrop';
       popup.style.cssText='position:fixed!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:16px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:auto!important;z-index:2147483647!important;transform:none!important';
-      popup.innerHTML=`<section class="credits-easter-egg" role="dialog" aria-modal="true" aria-labelledby="vcorpRoastTitle"><div class="credits-easter-egg-tag">UNAUTHORIZED TRANSMISSION · V CORP</div><h3 id="vcorpRoastTitle">A MESSAGE FOR THE “V” COMPANY</h3><p>Dear V: GET YOUR SHIT TOGETHER. You cannot keep cutting staff and shrinking teams, then act baffled when those left behind inherit three people's workloads. A smaller headcount is not a strategy if the work stays the same.</p><p>Stop slashing budgets and calling it “efficiency.” Stop dumping abandoned tasks, spreadsheets, emergencies, and pointless processes on managers. If they spend more time feeding corporate machinery than supporting their teams, the machinery is the problem. Fix it.</p><p>Retire the busywork, performative meetings, and shiny initiatives that solve nothing. Staff are not an infinite resource. Burnout is not an operating model, and “do more with less” is no miracle spell. It is how you lose good people and exhaust everyone who remains.</p><p>Stop prescribing three deep breaths as if inhaling could fix the workplace. “Stop and breathe” does not make impossible workloads reasonable, reverse budget cuts, or remove the causes of stress. Breathing may help in the moment; presenting it as the solution to an organizational problem does not.</p><p>And those “Mindful Green” trips: sending exhausted employees trekking is not automatically wellbeing. For people already drained, hiking until their legs give out is another obligation with nicer scenery. It can look like a cheaper substitute for a genuinely restful hotel retreat, with comfortable accommodation and time to recover. Nature is not the problem; confusing exertion with restoration is.</p><p>Real wellbeing means sustainable workloads, adequate staffing and budgets, supportive managers, and time to recover. Offer breathing exercises if you must, but do not use them to teach employees to tolerate conditions leadership should fix. People do not need cheerful reminders to regulate themselves while more work piles up. They need the workplace to stop making them this stressed.</p><p>Set priorities. Fund what matters. Cut bureaucracy before cutting the people doing the work. Give teams realistic workloads, let managers manage, and own the consequences of your decisions. A green dashboard does not mean a healthy company if everyone behind it is on fire.</p><p>Get your shit together, V. Stop confusing cost-cutting with leadership, exhaustion with commitment, and survival mode with strategy. Your employees should not have to hold the operation together with duct tape while executives congratulate themselves on the budget.</p><p class="credits-easter-egg-signoff">TRANSMISSION ENDS · NO EXECUTIVE SUMMARY PROVIDED</p><button type="button" class="btn" data-dismiss-vcorp>ACKNOWLEDGE THE ROAST</button></section>`;
+      popup.innerHTML=`<section class="credits-easter-egg" role="dialog" aria-modal="true" aria-labelledby="vcorpRoastTitle"><div class="credits-easter-egg-tag">UNAUTHORIZED TRANSMISSION · V CORP</div><h3 id="vcorpRoastTitle">TO V CORP MANAGEMENT</h3><p>You cut the night shift. The black hole kept its hours.</p><p>We asked for two engineers and a new coolant pump. You sent a wellness survey and a pizza.</p><p>The pump took the survey. It’s still leaking.</p><p class="credits-easter-egg-signoff">TRANSMISSION ENDS · NO EXECUTIVE SUMMARY PROVIDED</p><button type="button" class="btn" data-dismiss-vcorp>CLOSE CHANNEL</button></section>`;
       document.body.appendChild(popup);
       const close=()=>{popup.remove();document.removeEventListener('keydown',onKey);sfx('ui')};
       popup.querySelector('[data-dismiss-vcorp]').onclick=close;
@@ -76,9 +76,9 @@ function showStoryArchive(){
   $('overlay').classList.remove('hidden','closing');
   const modal=$('modal');
   modal.className='modal story-archive-modal';
-  const sceneCards=scenes.length?scenes.map(scene=>'<button type="button" class="story-archive-scene" data-replay-scene="'+esc(scene.id)+'" style="--story-accent:'+esc(scene.accent||'#72f6ff')+'"><small>'+esc(scene.chapter)+'</small><b>'+esc(scene.title)+'</b><span>REPLAY TRANSMISSION ↗</span></button>').join(''):'<p class="story-archive-empty">No briefings recovered yet. Start a campaign assignment to begin building the archive.</p>';
-  const memoCards=memos.length?memos.map(memo=>'<article class="story-memo"><div class="story-memo-code">'+esc(memo.code)+' · INTERNAL</div><h3>'+esc(memo.title)+'</h3><p class="story-memo-summary">'+esc(memo.summary)+'</p><details><summary>OPEN DOCUMENT</summary><p>'+esc(memo.body)+'</p></details></article>').join(''):'<p class="story-archive-empty">Incident reports unlock after a sector is cleared. V Corp assures you the missing paperwork is a feature.</p>';
-  modal.innerHTML='<div class="eyebrow">RECOVERED RECORDS · ACCESS RESTRICTED</div><h2>V CORP STORY ARCHIVE</h2><section class="story-archive-section"><div class="story-archive-heading"><h3>SECTOR REPORTS</h3><span>PROGRESS</span></div><div class="story-archive-grid">'+worldsWithProgress.map(world=>'<article class="story-memo"><div class="story-memo-code">SECTOR '+(world.index+1)+'</div><h3>'+esc(world.name)+'</h3><p class="story-memo-summary">'+world.recovered+' / '+world.total+' records recovered</p><p class="story-memo-summary">'+(world.recovered===world.total?'Investigation complete.':'Reach Room 10 for classified evidence; clear the world to recover remaining reports.')+'</p></article>').join('')+'</div></section><section class="story-archive-section"><div class="story-archive-heading"><h3>TRANSMISSIONS</h3><span>'+scenes.length+' / '+allStoryScenes.length+' RECOVERED</span></div><div class="story-archive-grid">'+sceneCards+'</div></section><section class="story-archive-section"><div class="story-archive-heading"><h3>INTERNAL MEMOS</h3><span>'+memos.length+' / '+corporateMemos.length+' RECOVERED</span></div><div class="story-memo-list">'+memoCards+'</div></section>';
+  const sceneCards=scenes.length?scenes.map(scene=>'<button type="button" class="story-archive-scene" data-replay-scene="'+esc(scene.id)+'" style="--story-accent:'+esc(scene.accent||'#72f6ff')+'"><small>'+esc(scene.chapter)+'</small><b>'+esc(scene.title)+'</b><span>REPLAY TRANSMISSION ↗</span></button>').join(''):'<p class="story-archive-empty">Start a Campaign run to unlock your first briefing.</p>';
+  const memoCards=memos.length?memos.map(memo=>'<article class="story-memo"><div class="story-memo-code">'+esc(memo.code)+' · INTERNAL</div><h3>'+esc(memo.title)+'</h3><p class="story-memo-summary">'+esc(memo.summary)+'</p><details><summary>OPEN DOCUMENT</summary><p>'+esc(memo.body)+'</p></details></article>').join(''):'<p class="story-archive-empty">Reach Room 10 for your first report. Clear the sector for the rest.</p>';
+  modal.innerHTML='<div class="eyebrow">RECOVERED RECORDS · ACCESS RESTRICTED</div><h2>V CORP STORY ARCHIVE</h2><section class="story-archive-section"><div class="story-archive-heading"><h3>SECTOR REPORTS</h3><span>PROGRESS</span></div><div class="story-archive-grid">'+worldsWithProgress.map(world=>'<article class="story-memo"><div class="story-memo-code">SECTOR '+(world.index+1)+'</div><h3>'+esc(world.name)+'</h3><p class="story-memo-summary">'+world.recovered+' / '+world.total+' records recovered</p><p class="story-memo-summary">'+(world.recovered===world.total?'Investigation complete.':'Reach Room 10 for evidence. Clear the sector for the remaining reports.')+'</p></article>').join('')+'</div></section><section class="story-archive-section"><div class="story-archive-heading"><h3>TRANSMISSIONS</h3><span>'+scenes.length+' / '+allStoryScenes.length+' RECOVERED</span></div><div class="story-archive-grid">'+sceneCards+'</div></section><section class="story-archive-section"><div class="story-archive-heading"><h3>INTERNAL MEMOS</h3><span>'+memos.length+' / '+corporateMemos.length+' RECOVERED</span></div><div class="story-memo-list">'+memoCards+'</div></section>';
   modal.querySelectorAll('[data-replay-scene]').forEach(button=>button.onclick=()=>{
     const scene=allStoryScenes.find(item=>item.id===button.dataset.replayScene);
     if(scene)narrative.replay(withEvidence(scene,progress.recoveredFiles),showStoryArchive)
@@ -105,7 +105,7 @@ function showVoidWeaponCodex(){
       const hidden=!owned;
       return '<article class="void-weapon-codex-card '+(hidden?'is-undiscovered':'is-discovered')+'" style="--weapon-accent:'+(hidden?'#60718a':weapon.color)+'">'+
       '<div class="void-weapon-codex-card-head"><span class="void-weapon-codex-glyph">'+itemIcon(weapon,hidden)+'</span><div><small>'+(hidden?'VOID WEAPON':(weapon.rarity||'legendary').toUpperCase()+' · '+(weapon.category==='general'?'GENERAL':'SIGNATURE')+' · '+(weapon.rarity==='legendary'?'★★★★★':weapon.rarity==='unique'?'★★★★':'★★★'))+'</small><h3>'+(hidden?'UNDISCOVERED':weapon.name)+'</h3></div><span class="void-weapon-codex-rank">'+(hidden?'LOCKED':'R'+rank+'/'+MAX_VOID_WEAPON_REFINEMENT)+'</span></div>'+
-      (hidden?'<div class="void-weapon-codex-lock">Find in Mystery Deliveries</div>':
+      (hidden?'<div class="void-weapon-codex-lock">Find in Void Shop → Mystery Deliveries</div>':
       '<p class="void-weapon-codex-description">'+weapon.description+'</p>'+
       '<div class="void-weapon-codex-stats">'+weaponStatMarkup(owned)+'</div>'+
       '<div class="void-weapon-codex-passive"><small>'+weapon.passive.name+'</small><p>'+highlightVoidWeaponNumbers(owned.passive.description)+'</p></div>'+
@@ -115,11 +115,11 @@ function showVoidWeaponCodex(){
     }).join('');
     modal.className='modal void-weapon-codex-modal';
     modal.innerHTML=
-    '<div class="eyebrow">ARCHIVE / WEAPON REGISTRY</div><h2>VOID WEAPON CODEX</h2>'+
-    '<p>Refine weapons up to Rank V to improve their stats and passives.</p>'+
+    '<div class="eyebrow">CODEX</div><h2>VOID WEAPONS</h2>'+
+    '<p>Use spare copies to refine weapons up to rank 5. Each rank improves stats and passives.</p>'+
     '<div class="void-weapon-codex-summary"><div><b>'+ownedCount+' / '+voidWeapons.length+'</b><small>WEAPONS DISCOVERED</small></div><div><b>'+refinedCount+'</b><small>WEAPONS REFINED</small></div><div><b>'+Object.keys(saveData.voidWeaponRefinements||{}).filter(id=>(saveData.voidWeaponRefinements[id]||0)>=MAX_VOID_WEAPON_REFINEMENT).length+'</b><small>MAX RANK</small></div></div>'+
     '<div class="void-weapon-codex-filters"><button type="button" data-weapon-category="all" class="'+(category==='all'?'active':'')+'">ALL CATEGORIES</button><button type="button" data-weapon-category="general" class="'+(category==='general'?'active':'')+'">GENERAL · '+voidWeapons.filter(w=>w.category==='general').length+'</button><button type="button" data-weapon-category="signature" class="'+(category==='signature'?'active':'')+'">SIGNATURE · '+voidWeapons.filter(w=>w.category!=='general').length+'</button></div>'+
-    '<div class="void-weapon-codex-grid">'+(cards||'<div class="void-weapon-empty">NO ENTRIES IN THIS FILTER.</div>')+'</div>'+
+    '<div class="void-weapon-codex-grid">'+(cards||'<div class="void-weapon-empty">NO MATCHING WEAPONS</div>')+'</div>'+
     '';
 
 
@@ -152,9 +152,9 @@ function showCompanionCodex(){
       '</article>';
     }).join('');
     modal.className='modal companion-codex-modal';
-    modal.innerHTML='<div class="eyebrow">ARCHIVE / COMPANION REGISTRY</div><h2>COMPANION COLLECTION</h2><p>Recruit companions through Mystery Deliveries. Equip one from core selection.</p>'+
+    modal.innerHTML='<div class="eyebrow">CODEX</div><h2>COMPANIONS</h2><p>Recruit companions through Mystery Deliveries. Equip one in Core Loadout.</p>'+
     '<div class="companion-codex-summary"><div><b>'+Object.keys(ownedMap).length+' / '+companions.length+'</b><small>RECRUITED</small></div><div><b>'+(safe.equippedCompanionId?ownedMap[safe.equippedCompanionId]?.name||'NONE':'NONE')+'</b><small>EQUIPPED COMPANION</small></div><div><b>'+(safe.companionSystemUnlocked?'UNLOCKED':'LOCKED')+'</b><small>ACCESS STATUS</small></div></div>'+
-    (!safe.companionSystemUnlocked?'<div class="companion-codex-unlock">Clear World 1, Room 10 to equip a companion.</div>':'')+
+    (!safe.companionSystemUnlocked?'<div class="companion-codex-unlock">Clear Sector 1, Room 10 to equip a companion.</div>':'')+
     '<div class="companion-codex-grid">'+roster+'</div>';
     addUnifiedCodexTabs('companions');
   };
@@ -165,45 +165,37 @@ function showCompanionCodex(){
 
 function showPerkCodex(){
   state='codex';
-  // Most cards have a core prefix. Evolutions and the Lumine tutorial predate it.
-  const labels={
-    ember:['CINDERHEART','ASHFALL','PHOENIX FURNACE','INFERNO CROWN'],
-    frost:['PERMAFROST','GLACIAL BASTION','SHATTERGLASS','ABSOLUTE ZERO'],
-    flash:['ARC CONDUCTOR','STATIC CHARGE','CAPACITOR SURGE','THUNDERFIELD OVERDRIVE'],
-    remielle:['AURALIS CORE · LUMINE','PRISMATIC SNARE','PRISM FLIGHT','PRISMATIC','LUMINOUS WINGS']
-  };
+  // Earlier saves still use legacy evolution titles. Show only ranked perks
+  // here, with current evolutions drawn separately from the core guide.
   const subtitles={
     ember:'Ignitions, fireball combos and Ring of Fire pulses.',
     frost:'Chill stacks, ice arrows, shatters and emergency wards.',
     flash:'Chained bolts, critical strikes and Static Shock.',
-    nature:'Vine bindings, support pulses and drone repairs.',
+    nature:'Roots, healing and attack drones.',
     elemental:'Elemental marks, cube attacks and four-element combos.',
     vengeance:'Blood Shield, crimson blades and Bleed.',
     remielle:'Lumine stacks, Lumox echoes and Prism Flight.',
     nova:'Rend, Event Horizon and Black Sun.'
   };
-  const general={key:'general',title:'CORE SYSTEMS & UNIVERSAL PERKS',sub:'Shared upgrades appear on compatible cores.',accent:'#72f6ff',items:[]};
-  const groups=cores.map(c=>({key:c.id,title:c.name.replace(/ CORE$/,'')+' EXCLUSIVE',accent:c.color,sub:subtitles[c.id],items:[]}));
-  const seen=new Set(['RAPID PULSAR','ULTIMATE AMPLIFIER','CORE RESONANCE']);
+  const general={key:'general',title:'SHARED PERKS',sub:'Perks last for the current run.',accent:'#72f6ff',items:[]};
+  const groups=cores.map(c=>({key:c.id,title:c.name.replace(/ CORE$/,'')+' EXCLUSIVE PERKS',accent:c.color,sub:subtitles[c.id],items:[]}));
   for(const entry of PERKCODEXDATA){
-    const title=entry[0].normalize('NFKC').replace(/\s+/g,' ').trim().toUpperCase();
-    if(seen.has(title))continue;
-    if(title!=='AURALIS CORE · LUMINE'&&Object.values(labels).some(list=>list.includes(title)))continue;
-    seen.add(title);
+    const title=entry[0];
+    if(!PERK_MAX_RANK[title])continue;
     const owner=perkOwner(title);
-    const group=groups.find(g=>g.key===owner||labels[g.key]?.includes(title));
+    const group=groups.find(g=>g.key===owner);
     (group||general).items.push(entry);
   }
   const card=(p)=>{
     const rare=PERK_RARITY[String(p[0]||'').trim().toUpperCase()]==='rare';
-    return `<article class="codex-entry ${rare?'codex-featured':''}"><b>${perkIcon(p[1],p[0])} ${p[0]}${rare?'<span class="codex-rarity">RARE</span>':''}</b><small>${String(p[2]||'').replace(/^RARE ·\s*/,'')}</small></article>`;
+    return `<article class="codex-entry ${rare?'codex-featured':''}"><b>${perkIcon(p[1],p[0])} ${p[0]}${rare?'<span class="codex-rarity">RARE</span>':''}</b><small>${String(p[2]||'').replace(/^RARE ·\s*/i,'')}</small></article>`;
   };
   const jumps=cores.map(c=>`<button type="button" data-codex-jump="${c.id}">${c.name.replace(/ CORE$/,'')}</button>`).join('');
   const sections=[general,...groups].map(g=>{
     const items=g.items,form=dashForms[g.key];
     const milestones=coreIconInfo[g.key]?.e.map((entry,i)=>
       '<article class="codex-entry"><b>'+evolutionIcon(g.key,i,'✦')+' LV '+(i+1)*5+' · '+entry[1]+'</b><p>'+entry[2]+'</p></article>').join('')||'';
-    const dash=form?form.tiers.map(t=>`<div class="dash-codex"><strong>${t.name} · ${t.key}</strong> ${t.at} distinct · ${t.base} ${t.enhance} distinct · ${t.boost}</div>`).join(''):'';
+    const dash=form?form.tiers.map(t=>`<div class="dash-codex"><strong>${t.name} · ${t.key}</strong> ${t.at} ${t.at===1?'perk':'perks'} · ${t.base} ${t.enhance} different perks · ${t.boost}</div>`).join(''):'';
     return items.length?`<section id="codex-section-${g.key}" class="codex-section" style="--codex-accent:${g.accent}"><div class="codex-section-head"><h3>${g.title}</h3><p>${g.sub}</p><span>${items.length+(milestones?4:0)} ENTRIES</span></div>${dash}<div class="codex-list">${milestones}${items.map(card).join('')}</div></section>`:''
   }).join('');
   $('overlay').classList.remove('hidden','closing');

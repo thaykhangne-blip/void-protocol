@@ -30,14 +30,14 @@ export const companions = [
       interval: 2.0,
       healingMaxHpRatio: 0.04,
       healingAttackRatio: 1.2,
-      description: "Every 2 seconds, restores 4% of the main core's Max HP plus 120% of Solace's ATK."
+      description: 'Every 2s, restore HP equal to 4% of your Max HP plus 120% of Solace’s ATK.'
     },
     passive: {
       id: 'gentle-light',
       name: 'Gentle Light',
       incomingHealingMultiplier: 1.25,
       incomingDamageMultiplier: 1,
-      description: "Increases healing received by the main core by 25%."
+      description: 'You receive 25% more healing.'
     },
     signature: {
       id: 'sanctuary',
@@ -47,7 +47,7 @@ export const companions = [
       duration: 3,
       healingMaxHpRatio: 0.10,
       cooldown: 30,
-      description: 'Below 35% HP, restores 10% Max HP over 3 seconds. Cooldown: 30 seconds.'
+      description: 'Below 35% HP, recover 10% of Max HP over 3s. Cooldown 30s.'
     }
   },
   {
@@ -75,7 +75,7 @@ export const companions = [
       projectileCount: 2,
       homing: true,
       targetPriority: ['lowest-hp-ratio', 'death-marked', 'nearest-valid-enemy-or-black-hole'],
-      description: 'Fires two concentrated homing void projectiles at valid targets.'
+      description: 'Fire two homing shots.'
     },
     passive: {
       id: 'death-mark',
@@ -86,7 +86,7 @@ export const companions = [
       reapplication: 'refresh-duration',
       affectsBosses: true,
       respectsGlobalDamageAmplificationCap: true,
-      description: 'Marked enemies take 25% more damage for 4 seconds. Reapplying Death Mark refreshes its duration.'
+      description: 'Marked enemies take 25% more damage for 4s. Each new mark refreshes the timer.'
     },
     signature: {
       id: 'final-judgment',
@@ -99,7 +99,7 @@ export const companions = [
       fallbackDamage: 40,
       missingHpBonusRatio: 0.20,
       cooldown: 12,
-      description: 'When attacking a target below 25% HP, has a 25% chance to execute it, increased to 35% if Death Mark is active. Bosses and singularity cores cannot be executed. Fallback damage: 40 plus 20% of missing HP, subject to damage limits.'
+      description: 'At 25% HP or less, regular enemies have a 25% chance to die when Ruin hits them, or 35% with Death Mark. If they survive, deal 40 extra damage plus 20% of their missing HP. Cooldown 12s.'
     }
   },
   {
@@ -128,14 +128,14 @@ export const companions = [
       knockbackStrength: 100,
       canDisplaceBosses: false,
       canDisplaceSingularityCores: false,
-      description: 'Releases a shockwave that damages and pushes nearby enemies away, stunning affected enemies for 1 second.'
+      description: 'Send out a shockwave that damages nearby enemies, pushes them back and stuns them for 1s.'
     },
     passive: {
       id: 'fortification',
       name: 'Fortification',
       defBonusRatio: 0.45,
       stacks: false,
-      description: "Increases the main core's DEF by 45%."
+      description: 'Gain 45% more DEF, with a minimum bonus of 8 DEF.'
     },
     signature: {
       id: 'bulwark',
@@ -145,7 +145,7 @@ export const companions = [
       duration: 10,
       cooldown: 12,
       cannotRecursivelyTrigger: true,
-      description: 'When a single hit deals at least 15% of the main core Max HP, creates a barrier with durability equal to 20% of Max HP for up to 10 seconds. Cooldown: 12 seconds. The barrier follows the main core and cannot trigger itself recursively.'
+      description: 'If a single hit would deal at least 15% of your Max HP, gain a barrier worth 20% of Max HP for up to 10s. Cooldown 12s.'
     }
   },
   {
@@ -163,16 +163,16 @@ export const companions = [
     basicAttack: {
       id: 'sonic-pulse', name: 'Sonic Pulse', damage: 5, interval: 3.0, radius: 145,
       markDuration: 4, markDamageTakenRatio: 0.10,
-      description: 'Every 3 seconds, releases a circular sonic pulse that damages nearby enemies and marks them for 4 seconds. Marked enemies take 10% increased damage from the Main Core.'
+      description: 'Every 3s, a pulse damages nearby enemies and marks them for 4s. Your core deals 10% more damage to marked enemies.'
     },
     passive: {
       id: 'harmonic-feedback', name: 'Harmonic Feedback', attackThreshold: 10,
       burstDamageRatio: 2.0, burstRadius: 145,
-      description: 'Every 10 Main Core attacks, triggers Harmonic Burst, dealing damage equal to 200% of the Main Core ATK to nearby enemies.'
+      description: 'Every 10 basic attacks, Harmonic Burst hits nearby enemies for 200% of your ATK.'
     },
     signature: {
       id: 'perfect-resonance', name: 'Perfect Resonance', duration: 4, damageBonusRatio: 0.15,
-      description: 'When Harmonic Burst activates, the Main Core deals 15% increased damage for 4 seconds. Activating it again refreshes the duration.'
+      description: 'After Harmonic Burst, your core deals 15% more damage for 4s. Another burst refreshes the timer.'
     }
   },
 ];

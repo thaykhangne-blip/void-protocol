@@ -1,194 +1,94 @@
-import {evolutionStep} from './ascension.js?v=2';
-const prismAbilities={
-  normal:'Each cube randomly carries Fire, Ice, Lightning or Nature. Hits mark targets for 8s.',
-  passive:'Critical hits deal 8% more damage per distinct elemental mark on the target, up to 32% with all four.',
-  skill:'Elemental Convergence empowers cube attacks for 10s. Fire applies five burn stacks, Ice freezes instantly, Lightning chains farther and Nature binds foes and launches homing seeds.',
-  ultimate:'At 100 energy, blast nearby targets and summon a random Fire, Ice, Lightning or Nature mini-core for 12s. Mastery adds one distinct ally per rank up to four. Recasting refreshes them. Rank 5 boosts their damage by 50%.'
-};
+import {evolutionStep} from './ascension.js?v=3';
 
-export const coreIconInfo={
-  ember:{
-    a:[
-      ['✦','NORMAL ATTACK','Fire shots ignite enemies, dealing burn damage over time.'],
-      ['✧','PASSIVE','Critical hits against burning enemies deal +25% critical damage, gaining another +1% per player level.'],
-      ['E','CORE SKILL','RING OF FIRE · Cooldown 14s. Surround yourself with a damaging orange fire ring that burns nearby enemies.'],
-      ['Q','ULTIMATE','SOLAR FLARE · Spend 100 energy to scorch all enemies and ignite them, dealing burst damage followed by burn damage over time.']
-    ],
-    e:[]
-  },
-  frost:{
-    a:[
-      ['❄','NORMAL ATTACK','Ice bolts apply chill. At 5 stacks, enemies freeze briefly.'],
-      ['✧','PASSIVE','Each frozen enemy adds 12% to your critical damage.'],
-      ['E','CORE SKILL','CRYSTAL ASCENDANCY · For 12 seconds, fire 65% faster. Empowered arrows shatter on impact and always crit.'],
-      ['Q','ULTIMATE','Snowstorm damages all targets once per second for 8s. Orbiting icicles freeze for 8s. The final blast deals 50% more damage to frozen or marked targets.']
-    ],
-    e:[]
-  },
-  nova:{
-    a:[
-      ['◉','NORMAL ATTACK','Fire two piercing beams 0.3s apart. Each opens a portal at a random position around you, aims independently and applies Rend. Side Cannons add one beam per rank, up to four.'],
-      [
-        '✦',
-        'PASSIVE',
-        'Aether beams, Event Horizon, Black Sun, and Void Weapon singularities apply Aether Rend. Each stack reduces enemy ATK by 5% and increases damage taken by 5%, up to 10 stacks. Works on enemies, minibosses, bosses, and the Singularity.'
-      ],
-      [
-        'E',
-        'CORE SKILL',
-        'EVENT HORIZON · A field follows you for 5 seconds, immobilizing nearby enemies and dealing Aether damage while applying Rend. It then launches a black hole toward the Singularity, a boss, the densest enemy cluster, or a random direction before collapsing.'
-      ],
-      [
-        'Q',
-        'ULTIMATE',
-        'BLACK SUN · Spend 100 energy to become invulnerable for 10 seconds and draw nearby enemies in. Energy gain pauses during Black Sun. Existing Aether singularities detonate on activation. Primary beam attacks and their Void Weapon triggers pause during the transformation. The final blast grows with each unique enemy consumed; bosses and the Singularity take 100% more explosion damage.'
-      ]
-    ],
-    e:[]
-  },
-  flash:{
-    a:[
-      ['ϟ','NORMAL ATTACK','Lightning jumps to nearby enemies for 58% of primary-hit damage per hop.'],
-      ['✦','PASSIVE','Primary bolts hit isolated bosses 45% harder. Enemies hit by chain lightning take +25% ultimate damage for 6 seconds.'],
-      ['E','CORE SKILL','Stuns nearby enemies and makes them take 25% more damage. Gain 0.45s of invulnerability on hit.'],
-      ['Q','ULTIMATE','Calls down lightning strikes for 10 seconds.']
-    ],
-    e:[]
-  },
-  remielle:{
-    a:[
-      ['✦','NORMAL ATTACK','Feather shots build Lumine. At 4 stacks, Lumox deals bonus damage and grants a Void Burst.'],
-      ['✧','PASSIVE','Enemy defeats generate Light Crystals that attack nearby enemies and boost Void Burst damage.'],
-      ['E','CORE SKILL','Enter Prism Flight for 6.5s. Gain 25% attack, projectile and movement speed, a shield worth 25% of Max HP, and repeated light strikes.'],
-      ['Q','ULTIMATE','Deals burst damage, creates Light Crystal zones, and applies damage over time.']
-    ],
-    e:[]
-  },
-  nature:{
-    a:[
-      ['❧','NORMAL ATTACK','Vines root enemies for 2 seconds, but rooted enemies can still attack.'],
-      ['✦','PASSIVE','Each living summoned drone increases damage from all sources by +4%.'],
-      ['E','CORE SKILL','Summon drones that orbit, attack nearby enemies, and heal you and allies.'],
-      ['Q','ULTIMATE','Boosts active drones, improving healing, damage, attack buffs, and speed.']
-    ],
-    e:[]
-  },
-  elemental:{
-    a:[['◈','NORMAL ATTACK',prismAbilities.normal],['✦','PASSIVE',prismAbilities.passive],['E','CORE SKILL',prismAbilities.skill],['Q','ULTIMATE · PRISMATIC CATACLYSM',prismAbilities.ultimate]],
-    e:[]
-  },
-  vengeance:{
-    a:[
-      ['⟡','NORMAL ATTACK','Fire piercing crimson crescent blades. Every second hit fires a bonus blade that cleaves nearby enemies and applies stacking Bleed.'],
-      ['✦','PASSIVE · DEFIANCE','For each 1% of MAX HP missing, gain +0.75% damage reduction, up to 75%.'],
-      ['E','CORE SKILL · CRIMSON SURGE','Sacrifice current HP to gain a shield and stronger attacks for 12 seconds.'],
-      ['Q','ULTIMATE · SANGUINE RAMPAGE','Gain a powerful shield that regenerates over 14 seconds, gaining 6.5% MAX HP shield per second.']
-    ],
-    e:[]
-  }
-};
-
+// The gallery, details panel, HUD and Codex share ability names and effects.
 export const coreDetails={
   ember:{
-    element:'FIRE',
-    accent:'#ff9c65',
-    base:'ATK ×1.35 · Move Speed ×0.96 · ATK Speed ×0.96 · Max HP 100 · Orb radius 11',
-    passive:"EMBER PASSIVE — Critical hits against burning enemies deal +25% critical damage, gaining another +1% per player level.",
-    normal:'Fire shots ignite enemies, dealing burn damage over time.',
-    skill:'E · RING OF FIRE — Cooldown 14s. A ring follows you for 5.5s. It damages and ignites enemies inside it.',
-    ultimate:'Q · SOLAR FLARE — At 100 energy, blast nearby targets and set enemies on fire.',
-    visual:'Fire ring, ember bursts, and burn effects. Evolutions add explosions and healing.',
-    exclusive:'Rare relic: stronger Ring of Fire. Other perks improve burn damage; Heat eruptions reward close range and sustained fire.'
+    element:'FIRE',icons:['✦','✧'],
+    normal:'Fire shots ignite enemies, dealing damage over time.',
+    passive:'Against burning targets, gain 25% critical damage plus 1% per level.',
+    skillName:'Ring of Fire',
+    skill:'A ring follows you for 5.5s, damaging and igniting enemies inside it. Cooldown 14s.',
+    ultimateName:'Solar Flare',
+    ultimate:'Blast nearby targets and set enemies on fire for 3.1s.'
   },
   frost:{
-    element:'FROST',
-    accent:'#8cecff',
-    base:'ATK ×0.80 · Move Speed ×1.00 · ATK Speed ×1.00 · Max HP 82 · DEF 18 · Crit Chance 28% · 1 Ice Bolt',
-    passive:"FROST PASSIVE — Each frozen enemy adds 12% to critical damage, up to six enemies.",
-    normal:'Ice bolts apply chill. At 5 stacks, enemies freeze briefly.',
-    skill:'E · CRYSTAL ASCENDANCY — Cooldown 16s. Fire 65% faster for 12s. Empowered arrows always crit and shatter on impact. A frost field chills nearby enemies.',
-    ultimate:'Q · SNOWSTORM — At 100 energy, Snowstorm damages all targets every second for 8s, then blasts and freezes survivors. Bosses and the Singularity take an extra opening hit. Frozen or marked enemies take 50% more damage from the final blast.',
-    visual:'Ice bolts, frost bursts, and a visible shield. Evolutions improve freeze effects.',
-    exclusive:'Absolute Aegis increases frost field range and skill duration; Crystal Resonance adds Chill on every third ice arrow hit; Shatter Protocol boosts damage against frozen and chilled enemies.'
-  },
-  nova:{
-    element:'AETHER (BLACK SUN)',
-    accent:'#fff7cf',
-    base:'ATK ×0.90 · Move Speed ×1.28 · ATK Speed ×1.00 · Max HP 78 · Twin piercing beams',
-    passive:"AETHER PASSIVE — Aether beams, Event Horizon, Black Sun, and Void Weapon singularities apply Aether Rend. Each stack reduces enemy ATK by 5% and increases damage taken by 5%, up to 10 stacks. Applies to regular enemies, singularity cores, minibosses, and bosses.",
-    normal:'Fire two piercing beams 0.3s apart. Each opens a portal at a random position around you, aims independently and applies Rend. Side Cannons add one beam per rank, up to four.',
-    skill:'E · EVENT HORIZON — Cooldown 13s. Immobilize enemies in range for 5 seconds while dealing Aether damage and applying Rend, then launch a moving singularity for 4 seconds before a final collapse.',
-    ultimate:'Q · BLACK SUN — Requires 100 energy. Transform into a Black Sun for 10 seconds, becoming invulnerable while continuously pulling nearby enemies into the core. Energy gain pauses during Black Sun. The final explosion gains damage for every unique enemy consumed. Bosses and the Singularity take 100% additional explosion damage.',
-    visual:'Pale-gold piercing beams are Aether’s primary attack. Event Horizon forms a stasis well before releasing a moving singularity, while Black Sun becomes a dense dark orb wrapped in collapsing photon rings.',
-    exclusive:'Aether upgrades improve singularity radius, collapse damage, and Black Sun duration and damage.'
-  },
-  remielle:{
-    element:'LUMINE',
-    accent:'#ff9ed8',
-    base:'ATK ×0.96 · Move Speed ×1.12 · ATK Speed ×1.12 · Max HP 88 · Crit Chance 15% · Stores up to 3 Void Burst charges (4 after Luminous Armory)',
-    passive:"Each enemy slain generates 1 Light Crystal on the field. After 3 seconds, Light Crystals launch toward the nearest enemy. Up to 5 Light Crystals can be generated from slain enemies. Additionally, each Light Crystal on the field increases Void Burst damage by 12%, up to 48%.",
-    normal:'Feather shots build Lumine. At 4 stacks, Lumox deals bonus damage and grants a Void Burst. Q uses stored Void Burst.',
-    skill:'E · DAYBREAK WALTZ / PRISM FLIGHT — Cooldown 13s. Enter Prism Flight for 6.5s, gaining 25% attack, projectile and movement speed, a shield worth 25% of Max HP, and repeated light strikes. Upgrades extend its duration.',
-    ultimate:'Q · RADIANT FINALE — Requires 100 energy. Deals burst damage to nearby enemies and the singularity core, then creates 5 Light Crystal zones that damage enemies nearby. Applies 8 seconds of damage over time, scaled by stored Void Burst. Affected enemies take 50% more Lumox damage.',
-    visual:'Pink feather shots, Lumox bursts, and bright Prism Flight strikes.',
-    exclusive:'Exclusive perks can strengthen Prism Flight strikes, extend its duration, add extra strikes, and improve Lumox. Evolution names and effects are listed separately above.'
-  },
-  nature:{
-    element:'NATURE',
-    accent:'#70e58a',
-    base:'ATK ×0.92 · Move Speed ×1.05 · ATK Speed ×1.00 · Max HP 90 · Support-and-summon specialist',
-    passive:"NATURE PASSIVE — Each living summoned drone increases damage from all sources by +4%.",
-    normal:'Vines root hit enemies for 2 seconds, but they can still attack.',
-    skill:'E · SYMBIOTIC DEPLOYMENT — Spend one charge to deploy a support drone first, then an attack drone. Start with two charges and recover one every 12s.' ,
-    ultimate:'Q · VERDANT OVERDRIVE — Hit nearby targets and boost your drones for 12s. Gain 30% ATK, 25% attack speed and 75% stronger healing.',
-    visual:'Green vines and support and attack drones. Verdant Overdrive boosts them with a bright green glow.',
-    exclusive:'Root Network improves vine bind duration; Symbiosis improves support-drone healing and attack buffs; Predator Bloom improves DPS drones; Worldtree Protocol extends and strengthens Verdant Overdrive. Rare perks can improve drone durability and damage reduction.'
+    element:'FROST',icons:['❄','✧'],
+    normal:'Ice arrows apply Chill. At 5 stacks, the target freezes briefly.',
+    passive:'Gain 12% critical damage per frozen enemy, up to 72%.',
+    skillName:'Crystal Ascendancy',
+    skill:'For 12s, fire 65% faster and Chill nearby enemies. Arrows always land critical hits and shatter on impact. Cooldown 16s.',
+    ultimateName:'Snowstorm',
+    ultimate:'Hit all enemies every second for 8s. Orbiting icicles freeze enemies for 8s. Bosses and the Singularity take an extra opening hit. The final blast freezes survivors and deals 50% more damage to frozen or marked targets. From level 5, recast Q to shatter early.'
   },
   flash:{
-    element:'LIGHTNING',
-    accent:'#ffe875',
-    base:'ATK ×0.72 · Move Speed ×1.42 · ATK Speed ×1.38 · Max HP 72 · DEF 0 · Crit Chance 38% · 2 chain hops at 58% damage each',
-    passive:"FLASH PASSIVE — Primary bolts hit isolated bosses 45% harder. Enemies hit by chain lightning take +25% damage from ultimate abilities for 6 seconds.",
-    normal:'Lightning jumps to up to two nearby enemies for 58% of primary-hit damage per hop. Flash is fast with a high critical chance, but very little hull.',
-    skill:'E · STATIC SHOCK — Cooldown 11s. Stuns up to 3 nearby enemies and makes them take 25% more damage. Landing a hit grants 0.45s of invulnerability. The base stun lasts 2.8s.',
-    ultimate:'Q · THUNDERFIELD — At 100 energy, calls down lightning strikes for 10 seconds. Strikes benefit from the vulnerability applied by chain lightning.',
-    visual:'A gold-white lightning shard with branching arcs and bright impact flashes.',
-    exclusive:'Storm Circuit adds chain jumps and damage; Static Overload increases damage taken by stunned enemies; Capacitor Cascade empowers chains after a critical primary hit; Thunder God strengthens Thunderfield.'
+    element:'LIGHTNING',icons:['ϟ','✦'],
+    normal:'Lightning can jump twice. Each jump deals 58% of the first hit’s damage.',
+    passive:'The first bolt deals 45% more damage to isolated bosses. Chain hits make enemies take 25% more ultimate damage for 6s.',
+    skillName:'Static Shock',
+    skill:'Stun up to 3 nearby enemies for 2.8s. They take 25% more damage. Hit at least one to become invulnerable for 0.45s. Cooldown 11s.',
+    ultimateName:'Thunderfield',
+    ultimate:'Call down repeated lightning strikes for 10s.'
   },
-  'elemental':{
-    element:'SPECTRUM',
-    accent:'#ff71cd',
-    base:'ATK ×1.04 · Move Speed ×1.08 · ATK Speed ×1.05 · Max HP 86 · Crit Chance 18%',
-    passive:prismAbilities.passive,
-    normal:prismAbilities.normal,
-    skill:'E · '+prismAbilities.skill+' Base cooldown 16s.',
-    ultimate:'Q · PRISMATIC CATACLYSM — '+prismAbilities.ultimate+' Mini-cores orbit you and attack at +65% speed. Each mastery rank increases burst damage.',
-    visual:'Fire, Ice, Lightning and Nature cubes mark enemies. Empower them with E and call orbiting mini-cores with Q.',
-    exclusive:'Spectrum Mastery boosts all four elemental damage types; Cubic Overload strengthens cube damage and size; Chain Reaction improves lightning chains; Frost Lattice accelerates chill and lowers the freeze threshold; Verdant Swarm adds homing seed missiles during Elemental Convergence; Burning Constellation increases burn damage.'
+  nature:{
+    element:'NATURE',icons:['❧','✦'],
+    normal:'Vines root enemies for 2s. Rooted enemies can still shoot.',
+    passive:'Each active drone increases your damage by 4%.',
+    skillName:'Symbiotic Deployment',
+    skill:'Spend 1 charge to summon a support drone first, then an attack drone. Start with 2 charges and recover 1 every 12s. At full capacity, boost drone damage and healing by 25% for 12s.',
+    ultimateName:'Verdant Overdrive',
+    ultimate:'Strike nearby enemies. Rooted targets take 65% more damage from this hit. Boost your drones and gain 30% ATK, 25% attack speed and 75% stronger healing for 12s.'
+  },
+  elemental:{
+    element:'SPECTRUM',icons:['◈','✦'],
+    normal:'Each cube applies a random Fire, Ice, Lightning or Nature mark for 8s.',
+    passive:'Gain 8% critical damage per different mark on your target, up to 32%.',
+    skillName:'Elemental Convergence',
+    skill:'Empower cubes for 10s. Fire applies 5 Burn stacks, Ice freezes instantly, Lightning chains farther and Nature roots enemies and fires homing seeds. Cooldown 16s.',
+    ultimateName:'Prismatic Cataclysm',
+    ultimate:'Blast nearby targets and summon a random mini-core for 12s. Mini-cores attack 65% faster. Recasting refreshes them. Ultimate Mastery adds up to 3 more mini-cores and boosts their damage by 50% at rank 5.'
   },
   vengeance:{
-    element:'BLOOD',
-    accent:'#ff304f',
-    base:'ATK ×0.94 · Move Speed ×1.02 · ATK Speed ×0.87 · Max HP 96 · DEF 30 · Crit Chance 14% · Piercing crimson blades',
-    passive:"VENGEANCE PASSIVE · DEFIANCE — For each 1% of Max HP missing, gain +0.75% damage reduction, up to 75% damage reduction.",
-    normal:'Fire piercing crimson crescents that cleave nearby enemies and stack Bleed. Every second hit fires a homing bonus blade.',
-    skill:'E · CRIMSON SURGE — Cooldown 16s. Sacrifice 30% of current HP, gain a shield equal to 39% max HP for 12 seconds, and increase auto-attack damage by 25% plus 0.5% per percentage point of missing HP for 12 seconds. The shield expires when the effect ends.',
-    ultimate:'Q · SANGUINE RAMPAGE — At 100 energy, gain a shield equal to 65% max HP plus 0.65% per percentage point of missing HP. For 14 seconds, generate another 6.5% max HP as shield every second. All shield from this effect expires after 14 seconds.',
-    visual:'A star burns in a ruby eye framed by obsidian wings. Crimson Surge folds the wings into a shield. Sanguine Rampage opens a great eye above the battlefield.',
-    exclusive:'Crimson Momentum rewards dashing through bleeding foes. Blood Frenzy and Ruthless Pursuit strengthen Bleed and finishers. Sanguine Reservoir increases Blood Shield gain; Blood Conversion converts healing into Blood Shield; Red Harvest boosts crimson-blade damage and grants Blood Shield from damage dealt; Last Rites improves missing-HP damage reduction and Sanguine Rampage shield capacity.'
+    element:'BLOOD',icons:['⟡','✦'],passiveName:'Defiance',
+    normal:'Piercing blades inflict Bleed. Every second hit launches a homing blade that also cuts nearby enemies.',
+    passive:'For every 1% of Max HP missing, take 0.75% less damage, up to 75% less.',
+    skillName:'Crimson Surge',
+    skill:'Spend 30% of current HP, leaving at least 1 HP. For 12s, gain a shield worth 39% of Max HP and 25% more basic attack damage. Gain another 0.5% damage for every 1% of Max HP missing. Cooldown 16s.',
+    ultimateName:'Sanguine Rampage',
+    ultimate:'Gain a shield worth 65% of Max HP, plus 0.65% of Max HP for every 1% missing. It recovers 6.5% of Max HP each second and expires after 14s. Combined Blood Shields cap at 150% of Max HP.'
+  },
+  remielle:{
+    element:'LUMINE',icons:['✦','✧'],
+    normal:'Feathers apply Lumine. At 4 stacks, Lumox deals bonus damage and stores 1 Void Burst for Q. Store up to 3.',
+    passive:'Kills leave up to 5 Light Crystals. Each boosts Void Burst damage by 12% while on the field, up to 48%. After 3s it flies at the nearest enemy.',
+    skillName:'Daybreak Waltz',
+    skill:'Enter Prism Flight for 6.5s. Gain a shield worth 25% of Max HP and strike enemies with light. Attack speed, projectile speed and movement speed rise by 25%. Cooldown 13s.',
+    ultimateName:'Radiant Finale',
+    ultimate:'Blast nearby targets and create 5 damaging Light Crystal fields. Spend stored Void Bursts to deal damage over 8s. Affected enemies take 50% more Lumox damage.'
+  },
+  nova:{
+    element:'AETHER',icons:['◉','✦'],
+    normal:'Two piercing beams fire 0.3s apart from random portals and aim independently. Each rank of Side Cannons adds 1 beam, up to 4 beams.',
+    passive:'Beams, Event Horizon, Black Sun and Void Weapon singularities apply Aether Rend. Each stack lowers enemy ATK by 5% and increases damage taken by 5%, up to 10 stacks.',
+    skillName:'Event Horizon',
+    skill:'Trap and damage nearby enemies for 5s, then launch a singularity that collapses after 4s. Recast E to launch early. Cooldown 13s.',
+    ultimateName:'Black Sun',
+    ultimate:'Detonate your singularities and pull enemies in for 10s. You become invulnerable, but basic attacks and energy gain pause. Each different enemy consumed strengthens the final blast. Bosses and the Singularity take double blast damage. Recast Q to collapse early.'
   }
 };
 
-for(const [id,info] of Object.entries(coreIconInfo)){
-  info.e=[5,10,15,20].map(lv=>{
-    const [name,text]=evolutionStep(id,lv);
-    return ['✦',name,text,'LV '+lv];
-  });
-  coreDetails[id].evolutions=info.e.map(([,name,text,lv])=>lv+' · '+name+' — '+text).join(' ');
-  const extra=id==='nova'?['Tap E again to launch.','Tap Q again to collapse early.']:
-    id==='frost'?['','From level 5, recast Q to shatter early.']:null;
-  if(extra)for(const [i,key] of ['skill','ultimate'].entries()){
-    info.a[i+2][2]+=' '+extra[i];
-    coreDetails[id][key]+=' '+extra[i];
-  }
+export const coreIconInfo={};
+for(const [id,guide] of Object.entries(coreDetails)){
+  const [basic,passive]=guide.icons;
+  coreIconInfo[id]={
+    a:[
+      [basic,'BASIC ATTACK',guide.normal],
+      [passive,guide.passiveName?'PASSIVE · '+guide.passiveName.toUpperCase():'PASSIVE',guide.passive],
+      ['E','CORE SKILL · '+guide.skillName.toUpperCase(),guide.skill,'E · SKILL'],
+      ['Q','ULTIMATE · '+guide.ultimateName.toUpperCase(),'100 energy · '+guide.ultimate,'Q · ULTIMATE']
+    ],
+    e:[5,10,15,20].map(lv=>{
+      const [name,text]=evolutionStep(id,lv);
+      return ['✦',name,text,'LV '+lv];
+    })
+  };
 }

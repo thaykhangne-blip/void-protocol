@@ -31,7 +31,7 @@ function clearAuralisRoomEffects(){
 function roomTypeName(){
   return ({
     singularity:'SINGULARITY HUNT',
-    miniboss:'MINI-BOSS ENCOUNTER',
+    miniboss:'MINIBOSS',
     finalboss:'FINAL BOSS',
     horde:'HOSTILE SWARM',
     defense:'SHIP DEFENSE',
@@ -64,7 +64,7 @@ function completeObjectiveRoom(){
   if(state!=='playing'||objectiveClearing)return;
   if(roomType==='challenge'&&challengeModifier){
     addShards(challengeModifier.bonusShards);
-    notify(`CONTRACT CLEARED · +${challengeModifier.bonusShards} BONUS SHARDS`);
+    notify(`CONTRACT CLEARED · +${challengeModifier.bonusShards} BONUS VOID SHARDS`);
   }
   objectiveClearing=true;
   clearFxType=roomType;
@@ -92,7 +92,7 @@ function failDefense(){
   sfx('defeat');
   saveData.bestRooms[currentWorld]=Math.max(saveData.bestRooms[currentWorld]||0,cleared);
   persist();
-  showModal('ESCORT DESTROYED','SHIP LOST','Protect the ship until the timer runs out.',[{glyph:'↻',title:'NEW RUN',desc:'Start a new run with a fresh core and build.',action:()=>{run++;start()}}])
+  showModal('ESCORT DESTROYED','SHIP LOST',roomType==='escort'?'Protect the ship until it reaches the last waypoint.':'Protect the ship until time runs out.',[{glyph:'↻',title:'NEW RUN',desc:'Choose a core and start over.',action:()=>{run++;start()}}])
 }
 
 function clearRoomProjectiles(){
@@ -302,7 +302,18 @@ function enterRoom(){
   player.inv=1.5;
   if(miniBossRoom)spawnMiniBoss();
   if(miniBossRoom||finalBossRoom)sfx('boss_incoming');
-  if(finalBossRoom)notify(`${world().name} · FINAL BOSS: ${world().boss}`);else if(miniBossRoom)notify(`${world().name} · MINI-BOSS DETECTED`);else if(roomType==='singularity')notify(`${world().name} · GRAVITY WELL DETECTED`);else if(roomType==='horde')notify(`CLEAR THE SWARM · ELIMINATE ${roomObjective.target} HOSTILES`);else if(roomType==='defense')notify('SHIP DEFENSE · HOLD FOR '+roomObjective.duration+' SECONDS');else if(roomType==='cargo')notify('CARGO RUN · COMPLETE '+cargoRoute.total+' DELIVERIES');else if(roomObjective.hazard)notify(roomTypeName()+' · '+roomObjective.duration+' SECONDS');else if(roomType==='survival')notify(`LAST STAND · SURVIVE FOR ${roomObjective.duration} SECONDS`);else if(roomType==='ambush')notify(`AMBUSH · ELIMINATE ${roomObjective.target} HOSTILES`);else if(roomType==='escort')notify(`SHIP ESCORT · REACH ALL ${escortRoute.points.length} WAYPOINTS`);else if(roomType==='multiObjective')notify('BEACON CONTROL · CAPTURE ALL 3 BEACONS');else if(roomType==='lockdown')notify('KEY HUNT · FIND ALL 3 ACCESS KEYS');else if(roomType==='challenge')notify(`HIGH-RISK CONTRACT · ${challengeModifier.name} · ELIMINATE ${roomObjective.target} HOSTILES · BONUS ${challengeModifier.bonusShards} SHARDS`);
+  if(finalBossRoom)notify(`FINAL BOSS · ${world().boss}`);
+  else if(miniBossRoom)notify('DEFEAT THE MINIBOSS AND DESTROY THE SINGULARITY');
+  else if(roomType==='singularity')notify('DESTROY THE SINGULARITY');
+  else if(roomType==='horde'||roomType==='ambush')notify(`${roomTypeName()} · DEFEAT ${roomObjective.target} ENEMIES`);
+  else if(roomType==='defense')notify(`DEFEND THE SHIP FOR ${roomObjective.duration}s`);
+  else if(roomType==='cargo')notify(`DELIVER ${cargoRoute.total} SHIPMENTS`);
+  else if(roomObjective.hazard)notify(roomTypeName()+' · '+roomObjective.duration+'s');
+  else if(roomType==='survival')notify(`SURVIVE FOR ${roomObjective.duration}s`);
+  else if(roomType==='escort')notify(`ESCORT THE SHIP TO ALL ${escortRoute.points.length} WAYPOINTS`);
+  else if(roomType==='multiObjective')notify('CAPTURE 3 BEACONS');
+  else if(roomType==='lockdown')notify('FIND 3 KEYS');
+  else if(roomType==='challenge')notify(`ELITE CONTRACT · ${challengeModifier.name} · DEFEAT ${roomObjective.target} ENEMIES · +${challengeModifier.bonusShards} VOID SHARDS`);
   $('phase').textContent=`S${currentWorld+1} · RUN ${String(run).padStart(2,'0')} · ${String(room).padStart(2,'0')}/${world().rooms}`;
 }
 

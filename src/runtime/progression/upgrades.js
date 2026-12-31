@@ -1,7 +1,7 @@
 const coreUpgradeDefs=[
   {id:'atk',name:'ATTACK MATRIX',glyph:'⚔',desc:'+0.5 ATK per rank.',base:40,max:20},
-  {id:'crit',name:'CRITICAL LENS',glyph:'✹',desc:'+2 % critical chance per rank.',base:55,max:15},
-  {id:'rate',name:'ATK SPEED CONTROL',glyph:'ϟ',desc:'+4% ATK Speed per rank.',base:50,max:20},
+  {id:'crit',name:'CRITICAL LENS',glyph:'✹',desc:'+2% critical chance per rank.',base:55,max:15},
+  {id:'rate',name:'ATK SPEED CONTROL',glyph:'ϟ',desc:'+4% attack speed per rank.',base:50,max:20},
   {id:'hull',name:'MAX HP REINFORCEMENT',glyph:'⬡',desc:'+5 Max HP per rank.',base:35,max:20},
   {id:'armor',name:'DEF LATTICE',glyph:'▦',desc:'+2 DEF per rank.',base:45,max:15},
   {id:'speed',name:'PHASE DRIVE',glyph:'➤',desc:'+3% movement speed per rank.',base:45,max:15}
@@ -36,5 +36,5 @@ function isCoreUnlocked(id){
 
 function coreUnlockMessage(id){
   const req=coreUnlockRequirement(id);
-  return req?`LOCKED · COMPLETE ${req.label} TO UNLOCK`:'CORE LOCKED';
+  return req?`Clear Sector ${req.worldIndex+1} to unlock.`:'CORE LOCKED';
 }

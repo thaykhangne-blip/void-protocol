@@ -33,7 +33,7 @@ function exclusiveBuildMarkup(){
   }).join('');
   const goal=next?'NEXT · '+next.key+' AT '+(count<next.at?next.at:next.enhance):'ALL ENHANCED';
   return `<span class="exclusive-build" style="--dash-ink:${form.color}">
-    <span class="exclusive-progress"><b>${count}/11 DISTINCT EXCLUSIVES</b>
+    <span class="exclusive-progress"><b>${count}/11 EXCLUSIVE PERKS</b>
     <span aria-hidden="true">${Array.from({length:11},(_,i)=>'<i class="'+(i<count?'lit':'')+'"></i>').join('')}</span>
     <b>${goal}</b></span>${stages}</span>`;
 }
@@ -45,7 +45,7 @@ function runReport(){
   if(!total)return '<section class="run-report"><strong>DAMAGE · 0</strong></section>';
   const rows=labels.map(k=>{
     const value=totals[k]||0;
-    return '<span>'+k+'<b>'+metricFormat.format(Math.round(value))+'</b><i style="width:'+100*value/total+'%"></i></span>';
+    return '<span>'+(k==='Basic'?'Basic Attack':k==='Weapon'?'Void Weapon':k)+'<b>'+metricFormat.format(Math.round(value))+'</b><i style="width:'+100*value/total+'%"></i></span>';
   }).join('');
   return '<section class="run-report"><strong>DAMAGE · '+metricFormat.format(Math.round(total))+'</strong><div>'+rows+'</div></section>';
 }
@@ -54,7 +54,7 @@ function pathSummary(){
   const spec=ascensions[core.id];
   const path=spec.paths.find(([name])=>name===player.path);
   const weapon=getVoidWeaponBonuses(saveData,core.id);
-  const lines=[path?path[0]:'Path at LV 10',equippedExclusives().size+'/11 exclusives'];
+  const lines=[path?path[0]:'Path at LV 10',equippedExclusives().size+'/11 exclusive perks'];
   if(weapon.signaturePassive)lines.push(weapon.weapon.name+' R'+weapon.refinementLevel);
   if(player.ascension>=20)lines.push(spec.final[0]);
   return lines.join(' · ');
@@ -64,14 +64,14 @@ function showModal(eyebrow,title,desc,choices){
   dismissTooltips();
   $('overlay').classList.remove('hidden','closing');
   const m=$('modal');
-  const upgrade=/CHOOSE AN UPGRADE|EVOLUTION/i.test(title+' '+eyebrow);
+  const upgrade=/CHOOSE A PERK|EVOLUTION/i.test(title+' '+eyebrow);
   const numbered=upgrade&&choices.length>1;
   const nextCount=numbered&&core?equippedExclusives().size+1:0;
   const unlock=nextCount&&dashForms[core.id]?.tiers.find(t=>t.at===nextCount||t.enhance===nextCount);
   const reward=unlock?(unlock.at===nextCount?'UNLOCK ':'ENHANCE ')+unlock.key:'EXCLUSIVE';
   m.className='modal choice-modal'+(upgrade?' upgrade-modal':'');
   renderDeck(menuHeading(eyebrow,title,upgrade?'star':null),
-  (['SIGNAL LOST','ESCORT DESTROYED','WORLD CLEARED','CAMPAIGN COMPLETE'].includes(eyebrow)?runReport():'')+
+  (['SIGNAL LOST','ESCORT DESTROYED','SECTOR CLEARED','CAMPAIGN COMPLETE'].includes(eyebrow)?runReport():'')+
   (desc?`<p class="choice-summary">${desc}</p>`:'')+
   '<div class="choices">'+choices.map((item,i)=>{
     const rare=PERK_RARITY[String(item.title||'').trim().toUpperCase()]==='rare';

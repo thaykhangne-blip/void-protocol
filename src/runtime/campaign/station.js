@@ -46,14 +46,14 @@ function stationInventory(fork,service){
   case 'event':
   return [
     {title:'VOID SHARDS',icon:'shards',desc:'Collect 35 Void Shards.',verb:'COLLECT',use:()=>addShards(35)},
-    {title:'ULTIMATE ENERGY',icon:'lightning',desc:'Gain 55 ultimate energy.',verb:'CHARGE',use:()=>addEnergy(55)}
+    {title:'ENERGY',icon:'lightning',desc:'Gain 55 energy.',verb:'CHARGE',use:()=>addEnergy(55)}
   ];
   case 'heal':
   return [
     {
       title:'REPAIR ARRAY',
       icon:'repair',
-      desc:'Restore 40% of maximum hull.',
+      desc:'Restore 40% of Max HP.',
       verb:'REPAIR',
       use:()=>restoreHull(Math.ceil(player.maxHp*.4))
     }
@@ -114,10 +114,10 @@ function visitRouteStop(fork){
 
 function stationAnnouncement(){
   const {gate,docks,pageCount,bay,canReroll}=station;
-  const names=docks.map(d=>d.title+(d.price?' '+d.price+' shards':'')).join(', ');
-  c.setAttribute('aria-label',gate.label+'. Fly with WASD or the joystick. Tap a nearby dock or press E to interact. '+
+  const names=docks.map(d=>d.title+(d.price?' '+d.price+' Void Shards':'')).join(', ');
+  c.setAttribute('aria-label',gate.label+'. Use WASD or the joystick. Tap a nearby terminal or press E. '+
   (canReroll?'Q or R rerolls market stock for free. ':
-  pageCount>1?'Q and R rotate stock. Bay '+(bay.page+1)+' of '+pageCount+'. ':'')+
+  pageCount>1?'Q or R switches pages. Page'+(bay.page+1)+' of '+pageCount+'. ':'')+
   names+'. Fly through the top portal to enter '+gate.destination+'.');
 }
 
@@ -140,9 +140,9 @@ function dockStatus(dock){
   if(player.routeFork.claimed)return 'CLAIMED';
   if(dock.used)return dock.verb==='BUY'?'SOLD':'UPGRADED';
   if(dock.maxed)return 'MAX RANK';
-  if((dock.id==='repair'||dock.verb==='REPAIR')&&!canBuyRepair())return 'FULL HULL';
+  if((dock.id==='repair'||dock.verb==='REPAIR')&&!canBuyRepair())return 'FULL HP';
   if(dock.verb==='CHARGE'&&energy>=100)return 'FULL ENERGY';
-  if(dock.price>shards)return 'NEED '+(dock.price-shards)+' MORE SHARDS';
+  if(dock.price>shards)return 'NEED '+(dock.price-shards)+' MORE VOID SHARDS';
   return '';
 }
 

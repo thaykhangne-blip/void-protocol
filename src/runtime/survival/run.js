@@ -216,7 +216,7 @@ function openEncounter(){
  if(kind==='shop'){
   const picks=randomPerks(levelPerks(),2);
   event.stock=picks.map((perk,i)=>({title:perk.title,cost:25+10*i+3*(survival.wave-1),sold:false}));
-  event.stock.push({repair:true,title:'HULL REPAIR',cost:15,sold:false});
+  event.stock.push({repair:true,title:'HP REPAIR',cost:15,sold:false});
  }
  survival.event=event;
  survival.notice=null;

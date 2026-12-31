@@ -89,11 +89,11 @@ function weaponInspector(weapon,equipped,coreId,coreName){
   <span style="color:${equipped?.color||'inherit'}">${equipped?itemIcon(equipped):icon('attack','＋')}</span>
   <div><small>${equipped?'CURRENTLY EQUIPPED':'CURRENT LOADOUT'}</small>
    <strong>${equipped?.name||'EMPTY SLOT'}</strong>
-   <em>${equipped?weaponStatus(equipped,coreId):'Equip one weapon to this core.'}</em>
+   <em>${equipped?weaponStatus(equipped,coreId):'Choose a Void Weapon.'}</em>
   </div>
   ${equipped?'<button type="button" class="equipment-secondary" id="voidWeaponUnequip">UNEQUIP</button>':''}
  </section>`;
-  const help=`<p class="equipment-note">${coreName} can equip any weapon. Signature passives need a matching core.</p>`;
+  const help=`<p class="equipment-note">${coreName} can equip any weapon. Only a matching core gains the signature passive.</p>`;
   if(!weapon)return current+help;
   const isEquipped=weapon===equipped,rank=weapon.refinementLevel;
   const maxed=rank>=MAX_VOID_WEAPON_REFINEMENT,canRefine=weapon.copies>1&&!maxed;
@@ -118,12 +118,12 @@ function weaponInspector(weapon,equipped,coreId,coreName){
    <small class="${active?'':'inactive'}">${active?'ACTIVE':'INACTIVE'} ON ${coreName}</small>
   </div>
   <p>${highlightVoidWeaponNumbers(weapon.passive.description)}</p>
-  ${next?'<details class="refinement-next"><summary>R'+rank+' → R'+(rank+1)+' · PREVIEW</summary><div class="equipment-stats">'+weaponStatMarkup(next)+'</div><p>'+highlightVoidWeaponNumbers(next.passive.description)+'</p></details>':'<strong>✦ R5 · MASTERED</strong>'}
+  ${next?'<details class="refinement-next"><summary>R'+rank+' → R'+(rank+1)+' · PREVIEW</summary><div class="equipment-stats">'+weaponStatMarkup(next)+'</div><p>'+highlightVoidWeaponNumbers(next.passive.description)+'</p></details>':'<strong>✦ R5 · MAX RANK</strong>'}
  </section>
  ${help}
  <div class="equipment-actions">
   ${source?'<p class="equipment-move">Equipping moves this weapon from '+source.name+'.</p>':''}
-  <button type="button" data-refine-weapon="${weapon.id}" class="equipment-secondary" ${canRefine?'':'disabled'}>${maxed?'MAX REFINEMENT':canRefine?'REFINE · USE 1 COPY':'NEED AN EXTRA COPY'}</button>
+  <button type="button" data-refine-weapon="${weapon.id}" class="equipment-secondary" ${canRefine?'':'disabled'}>${maxed?'MAX RANK':canRefine?'REFINE · USE 1 COPY':'NEED AN EXTRA COPY'}</button>
   <button type="button" data-equip-weapon="${weapon.id}" class="equipment-primary" ${isEquipped?'disabled':''}>${isEquipped?'CURRENTLY EQUIPPED':'EQUIP TO '+coreName}</button>
  </div>`;
 }
@@ -138,9 +138,9 @@ function companionInspector(item,safe,owned,equipped){
   return `<section class="gallery-stats"><dl>
   <div><dt>RECRUITED</dt><dd>${owned.length} / ${companions.length}</dd></div>
   <div><dt>EQUIPPED</dt><dd>${equipped?.name||'NONE'}</dd></div>
-  <div><dt>SYSTEM STATUS</dt><dd>${unlocked?'ONLINE':'LOCKED'}</dd></div>
+  <div><dt>COMPANION SLOT</dt><dd>${unlocked?'ONLINE':'LOCKED'}</dd></div>
  </dl></section>
- ${unlocked?'':'<p class="equipment-move">Clear World 1, Room 10 to equip a companion.</p>'}
+ ${unlocked?'':'<p class="equipment-move">Clear Sector 1, Room 10 to equip a companion.</p>'}
  ${item?skill('BASIC ATTACK',item.basicAttack,icon('attack','⚔'))+
   skill('PASSIVE',item.passive,icon('star','✧'))+
   skill('SIGNATURE',item.signature,icon('sun','✦')):''}
@@ -218,8 +218,8 @@ function showEquipmentGallery(kind,coreId){
     $('equipmentKicker').textContent=item?item.rarity.toUpperCase()+' · '+(wearing?'EQUIPPED':'OWNED'):weapons?'VOID WEAPON':'COMPANION';
     $('equipmentName').textContent=item?.name||(weapons?'NO WEAPONS YET':'UNDISCOVERED');
     $('equipmentDescription').textContent=weapons?
-    item?.description||'Clear milestone rooms to earn mystery deliveries. Most contain Nexus Fragments, but some hold a Void Weapon.':
-    item?.visual||'Find in Mystery Deliveries';
+    item?.description||'First clears of Rooms 5, 10, 15 and 20 earn Mystery Deliveries. You can also spend Nexus Fragments in the Void Shop.':
+    item?.visual||'Find in Void Shop → Mystery Deliveries';
     const meta=$('equipmentMeta');
     if(!item)meta.replaceChildren();
     else if(weapons){

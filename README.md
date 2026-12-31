@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.7-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.8-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -24,11 +24,17 @@ Void Protocol is a browser-based action roguelike built around quick combat, dis
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.7. This is an active work in progress, not a finished release.
+> **Current version:** Beta v0.8.8. This is an active work in progress, not a finished release.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.8 — Controls and ability descriptions
+
+- Choose **Auto** or **Manual** under **Settings → Controls → Basic Attack**. Both work with touch or a mouse.
+- Check **Codex → Cores** for ability effects, mastery bonuses and evolution paths. Open **Pause → Current Build** to see your stats and perks during a run.
+- Spend **Void Shards** during a run at the Void Market or Void Forge. Save **Nexus Fragments** for permanent upgrades and Mystery Deliveries in the Void Shop.
 
 ### v0.8.7 — Core Codex and weapon demos
 
@@ -72,13 +78,13 @@ In Campaign and Survival, each core has eleven exclusive perks. The first rank o
 - Tap Aether E or Q again to launch or collapse early. Frost can recast Q from level 5. Watch the ability labels for LAUNCH, COLLAPSE or SHATTER.
 - A campaign clear tops up one level if you are behind the next room. At level 15, minibosses and the final boss gain 8% HP. At 20, the final boss bonus reaches 15%. In Survival, extra HP after level 15 starts on wave 5, capped at 8% for the fleet and 16% for bosses.
 - Every weapon starts with its full mechanic. R1 improves the passive stat. With an active passive, R2 reduces skill recharge time by 4%, R3 adds 5 points of critical damage and R4 adds 0.2 energy per targeted attack. R5 completes the stat curve and adds a gold orbit.
-- Open **Pause → Orbital Build** for current synergies and the damage breakdown. Direct hits are attributed to their source. Passive increases stay with the attacks they amplify.
+- Open **Pause → Current Build** for current synergies and the damage breakdown. Direct hits are attributed to their source. Passive increases stay with the attacks they amplify.
 
 ### v0.7.3 — Combat and core builds
 
-Gold brackets mark hostile shots on course to hit you within a quarter second. Dash through shots to clear them and earn 4 Energy once per dash. This stacks with Phase Battery. A shot hits only the first body it reaches. Rapid damage ticks on one target share a number, with shield and hull damage shown separately.
+Gold brackets mark hostile shots on course to hit you within a quarter second. Dash through shots to clear them and earn 4 energy once per dash. This stacks with Phase Battery. A shot hits only the first body it reaches. Rapid damage ticks on one target share a number, with shield and HP damage shown separately.
 
-Your first exclusive perk unlocks a special dash. Three **different** exclusives enhance it. Extra ranks still improve the original perk. Level-ups, markets and Relic Labs favor a new exclusive until the enhanced Q unlocks. Check the upgrade screen, Orbital Build or the Perk Codex for details.
+Your first exclusive perk unlocks a special dash. Three **different** exclusives enhance it. Extra ranks still improve the original perk. Level-ups, markets and Relic Labs favor a new exclusive until the enhanced Q unlocks. Check the upgrade screen, Current Build or the Perk Codex for details.
 
 | Core | First exclusive | Three different exclusives |
 | --- | --- | --- |
@@ -119,7 +125,7 @@ Your first exclusive perk unlocks a special dash. Three **different** exclusives
 
 ## v0.6 — Campaign and interface update
 
-- Added three linear story interludes between Worlds 1–3 and a final evidence-reconciliation epilogue after World 4.
+- Added three linear story interludes between Sectors 1–3 and a final evidence-reconciliation epilogue after Sector 4.
 - Expanded the Story Archive to include new campaign transmissions and replay support.
 - Refined narrative presentation with speaker-specific colors, subtle transitions, and reduced-motion support.
 - Removed the legacy toast notification system.
@@ -128,14 +134,14 @@ Your first exclusive perk unlocks a special dash. Three **different** exclusives
 
 ## What you can do
 
-- **Practice in Training.** From the main menu or the campaign map, try movement, dashing, automatic attacks, E, Q and portals with Ember. Retry a task from Pause. Training leaves your campaign checkpoint untouched.
-- **Explore four worlds and the debris field beyond them.** Each one has its own look, threats, and slice of V Corp’s increasingly indefensible decisions.
-- **Choose your core.** Eight cores bring different strengths, weaknesses, attacks, and abilities. The later cores are earned through campaign progress, including Vengeance, the Blood Reaver, unlocked by clearing World 2.
-- **Customize your core.** Enable **Settings → Signature Shard** to see your equipped signature shard orbit its matching core. This is off by default. Stats and passives work either way.
+- **Practice in Training.** From the main menu or the campaign map, try movement, dashing, basic attacks, E, Q and portals with Ember. Retry a task from Pause. Training leaves your campaign checkpoint untouched.
+- **Explore five sectors.** Each one has its own look, threats, and slice of V Corp’s increasingly indefensible decisions.
+- **Choose your core.** Start with Ember, Frost or Flash. Clear Sector 1 for Nature, Sector 2 for Prism and Sector 3 for Crimson, Auralis and Aether.
+- **Customize your core.** Enable **Settings → Signature Void Weapon** to see your equipped signature Void Weapon orbit its matching core. This is off by default. Stats and passives work either way.
 - **Explore the sector.** Fly beyond the initial view in open encounters. The top-right radar follows your core. Gold arrows point to distant objectives, red dots show hostiles and purple dots warn of debris and comets. The tutorial and key maze keep their boundaries.
 - **Watch the perimeter.** Moving brings in patrols faster. Each encounter allows up to 24 hostiles including bosses and reinforcements, with smaller waves in earlier rooms.
 - **Build as you go.** Collect perks, combine upgrades, and evolve your core as the run gets harder.
-- **Do more than survive a wave.** Rooms can ask you to destroy a singularity, defend a ship, deliver cargo, escort an evacuation, capture zones, hunt for keys in a maze, survive escalating attacks, or take on a high-risk challenge.
+- **Do more than survive a wave.** Rooms can ask you to destroy a Singularity, defend a ship, deliver cargo, escort an evacuation, capture zones, hunt for keys in a maze, survive escalating attacks, or take on a high-risk challenge.
 - **Read the armor.** Direct hits push light enemies back along the shot direction. Tanks and wardens resist the push. Bosses hold their ground. Critical hits kick harder.
 - **Fight the titans.** In rooms 10 and 15, aim for the armored center inside the broken ring. Coils, wings, and tentacles can pass over you safely. Watch for the glowing points where shots will start.
 - **Watch Aether’s disk.** The marks around E count down stasis before the well launches. During Q, the dark center grows with captured enemies. The outer ring shows the actual pull radius.
@@ -143,17 +149,17 @@ Your first exclusive perk unlocks a special dash. Three **different** exclusives
 
 ## Choosing the next encounter
 
-After a Campaign room, portals gather light and open in sequence. Each ring becomes active when fully open. Fly closer or hover to inspect a route. Steer into the glowing ring to commit. Clicking or tapping a gate sets a course, and WASD lets you change direction mid-flight. Your choice changes the encounters at the next fork. A saved run keeps its current fork and any station purchases.
+After a Campaign room, portals gather light and open in sequence. Each ring becomes active when fully open. Fly closer or hover to inspect a route. Steer into the glowing ring to commit. Clicking or tapping a portal sets a course, and WASD lets you change direction mid-flight. Your choice changes the encounters at the next fork. A saved run keeps its current fork and any station purchases.
 
-- **Direct** starts the listed objective and pays a small shard bonus on clear.
-- **Stop** visits a station before the listed objective. Spend shards in the Void Market or Void Forge, repair 40% hull, trade a perk at the Perk Exchange, choose an upgrade at the Relic Lab, or collect energy or shards from an Anomaly.
+- **Direct** starts the listed objective and pays a small Void Shard bonus on clear.
+- **Stop** visits a station before the listed objective. Spend Void Shards in the Void Market or Void Forge, restore 40% of Max HP, trade a perk at the Perk Exchange, choose a perk at the Relic Lab, or collect energy or Void Shards from an Anomaly.
 - **Surge** increases the reinforcement rate by 25% and pays a larger clear bonus.
 
 Inside a station, fly near a terminal to see its offer. Press **E** or **Enter** to use it. With a mouse or touch, select a terminal to approach, then select it again to interact. Trading a perk requires a second confirmation. Each Void Market visit rolls up to six random offers. Press **Q** or **R** or use the center terminal to reroll for free when other items are available. Purchases stay sold until the next visit. Resuming a save keeps the same offers. In the Forge and Perk Exchange, the same controls browse additional pages. Fly through the top exit whenever you are ready, even if you skip the service.
 
 Campaign starts with simpler jobs. Later routes introduce two-sided ambushes, shrinking containment rings, falling debris, escorts, beacon captures, key mazes and shielded elites. Delivery counts and hold times increase with the threat tier. Before rooms 5, 10, 15 and 20, choose the Market or Repair Gate. Both lead to the named boss.
 
-The first time you clear each of those milestones in a world, a Mystery Delivery opens on the map. The reward goes straight to your inventory or fragment balance. The on-screen notice also shows any duplicate conversion.
+The first time you clear each of those milestones in a sector, a Mystery Delivery opens on the map. The reward goes straight to your inventory or fragment balance. The on-screen notice also shows any duplicate conversion.
 
 In **Void Shop → Mystery Deliveries**, you can preview legendary equipment and companions, check your next pull's odds and spend 500 Nexus Fragments on one pull or 4,500 on ten. Shop pulls have their own legendary guarantee. Campaign drops leave it unchanged.
 
@@ -174,7 +180,7 @@ Pale Terminus is an uninhabitable debris field beyond Event Horizon. The Gilt Wa
 - **Rime Monarch** summons a wall of parallel ice lances. Slip between the marked lines.
 - **Abyss Oracle** opens its eye and fires three shots per cluster. Look for the wide gaps between clusters.
 - **Iron Wyrm** breathes three successive bursts down the same lanes.
-- **Siege Crab** fires from both claws, then adds a central cannon at half hull.
+- **Siege Crab** fires from both claws, then adds a central cannon at half HP.
 
 ## Survival
 
@@ -186,8 +192,8 @@ Earn 10 points per second and chain kills within four seconds for up to double p
 
 | Event | What to do |
 | --- | --- |
-| Void Market | Enter the gold ring within 14–18 seconds. Tap an offer or press **1–3** to buy perks or repair hull. Tap **↻** or press **R** to reroll unsold perks for free. |
-| Rescue Beacon | Hold the beacon for 4–6 seconds to recover hull, energy and shards. |
+| Void Market | Enter the gold ring within 14–18 seconds. Tap an offer or press **1–3** to buy perks or restore HP. Tap **↻** or press **R** to reroll unsold perks for free. |
+| Rescue Beacon | Hold the beacon for 4–6 seconds to recover HP, energy and Void Shards. |
 | Salvage Drop | Reach the cache before it expires in 8–14 seconds to pull in loose XP. |
 | Frenzy | Chain kills for double points while faster packs rush in. |
 | Signal Run | Fly through 3–5 beacons in order. Follow the arrow to the next one. |
@@ -212,18 +218,18 @@ Open **Settings** from the main menu or pause menu to adjust music and sound eff
 
 Move with **WASD** or the on-screen joystick. In Auto mode, dragging on the arena also steers your core. Each core builds speed and carries momentum around corners. With WASD, Flash reaches 95% speed in 0.30 seconds and coasts 25 pixels from full speed. Aether takes 0.50 seconds and coasts 50 pixels. The other six cores fall between them. A dash immediately follows your current or last input direction.
 
-In **Settings → Controls → Normal Attack**, choose **Auto** (default) to fire automatically at targets in range, or **LMB** to aim and fire with the left mouse button. On touchscreens in LMB mode, tap the arena to fire once or hold and drag to keep aiming while you shoot. You can switch while paused. This preference is saved in your browser.
+In **Settings → Controls → Basic Attack**, choose **Auto** to fire at targets in range or **Manual** to aim. In Manual, left-click or tap to fire once. Hold and drag to keep shooting. You can change this while paused. Your browser saves the setting.
 
 | Key | Action |
 | --- | --- |
-| Left mouse button | In LMB mode, the target ring shows which enemy you are aiming at. Click for one attack or hold to fire at your current attack speed. |
+| Left mouse button | In Manual mode, the target ring shows which enemy you are aiming at. Click for one attack or hold to fire at your current attack speed. |
 | E | Use the core skill |
 | Q | Cast the ultimate at 100 energy |
 | Space | Dash in the current or last movement direction |
 | WASD, joystick, click, tap or drag | Fly into an open portal after a Campaign room |
 | Esc or P | Pause or resume |
 | T | Toggle combat stats |
-| 1–3 | Pick an upgrade card or buy an offer inside a Survival market |
+| 1–3 | Pick a perk or buy an offer inside a Survival market |
 | R | Reroll unsold perks inside a Survival market |
 | Esc | Go back or cancel a confirmation |
 

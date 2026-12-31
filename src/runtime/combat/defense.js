@@ -38,7 +38,7 @@ function tickCrimsonShields(dt){
     if(!player.vengeanceShieldDuration){
       player.vengeanceShieldHp=0;
       player.vengeanceShieldCap=0;
-      notify('VENGEANCE SHIELD EXPIRED');
+      notify('BLOOD SHIELD EXPIRED');
       updateUI();
     }
   }
@@ -218,7 +218,7 @@ function damagePlayer(d){
     persist();
     state='dead';
     sfx('defeat');
-    showModal('SIGNAL LOST',`YOU REACHED ROOM ${room}`,'',[{glyph:'↻',title:'NEW RUN',desc:'Start a new run with a fresh core.',action:()=>{run++;start()}}]);
+    showModal('SIGNAL LOST',`YOU REACHED ROOM ${room}`,'',[{glyph:'↻',title:'NEW RUN',desc:'Choose a core and start over.',action:()=>{run++;start()}}]);
   }
   updateUI()
 }

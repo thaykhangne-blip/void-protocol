@@ -169,7 +169,7 @@ test('companion loadout preserves each ability and keeps unrecruited slots anony
   const source = runtimeSource('loadout');
   const inspector = runInNewContext(source+'\ncompanionInspector', { companions, icon: () => '' });
   const hidden = inspector(null, baseSave(), [], null);
-  assert.match(hidden, /Clear World 1, Room 10/);
+  assert.match(hidden, /Clear Sector 1, Room 10/);
   assert.match(hidden, /disabled/);
   for (const item of companions) {
     const html = inspector(item, {companionSystemUnlocked:true}, [item], item);
