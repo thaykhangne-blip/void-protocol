@@ -15,6 +15,20 @@ export const coreTactics={
     qRank:'The opening hit and burn grow stronger. Each rank adds 0.35s to the burn.',
     growth:'+1 ATK · +8 Max HP · +2 DEF'
   },
+  corvus:{
+    weapon:'Line up enemies on the third swing and keep them between you and the returning crescent.',
+    style:'“Every wound is remembered.” ★★★★☆ · Sustain DPS / Counterattacker. Stay 208–260 px away to land the outer edge. Close in to counter a telegraphed hit.',
+    basic:'Reaping Crescent',passive:'A Murder of Crows',
+    normal:'Back away before the third swing. The bright rim of the circle earns one crow even if it hits several ships.',
+    trigger:'Watch the orbiting crows. At full Grudge, aim the next attack into a crowd to land the finishing scythe.',
+    skill:'Close the wings just before impact. The first half-second blocks a hit and turns the wings into a counter-slash.',
+    ultimate:'Cast with a full flock to spend it on the opening burst. New crows dive immediately until the giant scythe falls.',
+    dash:'Cross an enemy to build Grudge. The feather trail can also catch ships following behind you.',
+    paths:['Use the extra reach during Nevermore to land the bright rim twice.','Hold the flock for protection, then release seven dives in a cluster.'],
+    eRank:'Each rank shortens the cooldown by 1.5s.',
+    qRank:'Each rank increases opening and finishing damage by 18%.',
+    growth:'+1 ATK · +7 Max HP'
+  },
   frost:{
     weapon:'Hit a frozen ship with another arrow to trigger Glacial Shatter and spread Chill.',
     style:'Freeze a group, then focus your stronger critical hits on its toughest ship.',

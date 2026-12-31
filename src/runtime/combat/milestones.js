@@ -8,6 +8,7 @@ function castExclusive(key){
   const count=equippedExclusives().size;
   if(count<tier.at)return;
   const enhanced=count>=tier.enhance;
+  if(core.id==='corvus'){dashEffect(core.id,player,enhanced?70:48,enhanced);return;}
   const targets=[];
   liveTargets(player,CORE_TARGET_RANGE,t=>targets.push(t));
   targets.sort((a,b)=>dist(a,player)-dist(b,player));

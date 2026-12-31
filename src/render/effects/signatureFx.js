@@ -1,10 +1,10 @@
 import {star as garnetStar} from '../cores/crimson/crimsonSigil.js?v=1';
-import {gold,pearl,pink,amber,featherGlow,star} from '../cores/auralis/auralisLight.js?v=3';
-import {drawReaction} from './weaponReactions.js?v=10';
-import {drawWake,shine} from './elementFx.js?v=2';
+import {gold,pearl,pink,amber,featherGlow,star} from '../cores/auralis/auralisLight.js?v=4';
+import {drawReaction} from './weaponReactions.js?v=11';
+import {drawWake,shine} from './elementFx.js?v=3';
 import {drawCrimsonBlade} from '../cores/crimson/crimsonFx.js?v=6';
-import {voidWeapons} from '../../data/voidWeapons.js?v=7';
-import {drawFrame, frameNumber, effectFrames} from '../pixelSprites.js?v=37';
+import {voidWeapons} from '../../data/voidWeapons.js?v=8';
+import {drawFrame, frameNumber, effectFrames} from '../pixelSprites.js?v=38';
 
 const weapons=new Map(voidWeapons.filter(w=>w.signatureCoreId).map(w=>[w.signatureCoreId,w]));
 const spectrum=['#ff6075','#ffa53e','#fff988','#8aff8d','#54efff','#65a4ff','#b385ff','#ff87d4'];
@@ -152,6 +152,11 @@ function scatter(g,e,pieces,u){
   g.save();
   g.globalAlpha=1-life**3;
   switch(id){
+   case 'corvus':
+    angle+=side*life*.55;
+    gravity=r*.44*life**2;
+    spin=side*life*3;
+    break;
    case 'ember':
     angle+=.9*life;
     gravity=-r*life*life;
@@ -219,6 +224,7 @@ function scatter(g,e,pieces,u){
 // Direction follows the artwork. Prism and Eventide stay upright.
 const orbits={
  ember:     {speed:1.46,tilt:-.24,aspect:.83},
+ corvus:    {speed:1.25,tilt:-.47,aspect:.83},
  frost:     {speed:1.02,tilt: .34,aspect:.88},
  flash:     {speed:2.02,tilt:-.56,aspect:.84},
  nature:    {speed: .93,tilt: .24,aspect:.89},
@@ -331,6 +337,7 @@ export class SignatureFx{
   // Thunderclap and Prism schedule contact at the end of a link, below.
   if(tag==='OVERLOAD CIRCUIT'||tag==='OVERLOAD CIRCUIT · CHAIN'||tag==='PRISMATIC DETONATION')return true;
   const proc=id==='ember'&&tag==='INFERNAL BARRAGE'||
+   id==='corvus'&&(tag==='EXECUTION SCYTHE'||tag==='SHADOW CRESCENT')||
    id==='frost'&&tag==='GLACIAL SHATTER'||
    id==='nature'&&tag==='PREDATORY BLOOM'||
    id==='vengeance'&&tag==='CRIMSON REAVER'&&p.hp!==p.maxHp*.5||

@@ -1,3 +1,4 @@
+const phantomDescription='Phantom Scythes · Gain 2 per rank. Each mirrors 25% of the slash and siphons at 30% efficiency within the same cap. During Nevermore they orbit instead.';
 function createGeneralPerks(){
   return [
     ...newPerks.filter(p=>!perkOwner(p.title)).map(makeRunPerk),
@@ -9,7 +10,7 @@ function createGeneralPerks(){
       cost:70,
       maxRank:1,
       rank:()=>player?.homingProjectiles||0,
-      desc:'Basic attacks and side cannon shots home in on enemies.',
+      desc:core?.id==='corvus'?'Redirect Phantom Scythes from Side Cannons toward nearby targets.':'Basic attacks and side cannon shots home in on enemies.',
       action:()=>{player.homingProjectiles=1;build.push('Homing Guidance')}
     },
     {
@@ -184,7 +185,7 @@ function levelPerks(){
       title:'SIDE CANNONS',
       glyph:'⊣',
       color:core?.id==='nova'?'#fff0a6':'#72f6ff',
-      desc:core.id==='nova'?'Add 1 piercing beam per rank, up to 4 beams.':core.id==='remielle'?'Add 2 light lances per rank.':'Add 2 side cannons per rank. They fire with your basic attack.',
+      desc:core.id==='corvus'?phantomDescription:core.id==='nova'?'Add 1 piercing beam per rank, up to 4 beams.':core.id==='remielle'?'Add 2 light lances per rank.':'Add 2 side cannons per rank. They fire with your basic attack.',
       action:()=>player.sideCannons=Math.min(2,(player.sideCannons||0)+1)
     },
     {

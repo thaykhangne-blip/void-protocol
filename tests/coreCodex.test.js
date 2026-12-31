@@ -65,7 +65,7 @@ test('each move and signature pairs a still with an on-demand GIF and matching c
       files.add(file);
     }
   }
-  assert.equal(files.size,48);
+  assert.equal(files.size,6*cores.length);
 });
 
 test('every profile covers all five forms, both paths and all rank thresholds without mutating progress',()=>{
@@ -184,7 +184,7 @@ test('the roster stays static and only Evolutions offers form controls',()=>{
   assert.match(body.innerHTML,/Base stats/);
   assert.doesNotMatch(body.innerHTML,/<canvas|\.gif|data-demo|data-form=|guide-forms/);
   assert.match(body.innerHTML,/id="guidePortrait" class="guide-art" data-tier="0"/);
-  assert.equal((modal.innerHTML.match(/class="guide-portrait"/g)||[]).length,8);
+  assert.equal((modal.innerHTML.match(/class="guide-portrait"/g)||[]).length,cores.length);
   assert.doesNotMatch(modal.innerHTML,/<canvas|\.gif/);
   assert.ok(asset('roster.webp').length<100000);
   const selectClip=i=>body.onclick({target:{closest:()=>clips[i]}});
@@ -194,7 +194,7 @@ test('the roster stays static and only Evolutions offers form controls',()=>{
   assert.equal(images.length,0);
   play.onclick();
   assert.equal(images[0].src,'assets/codex/ember-ultimate.gif');
-  roster[7].onclick();
+  roster[cores.findIndex(c=>c.id==='nova')].onclick();
   assert.ok(images[0].removed);
   assert.equal(clips[3]['aria-pressed'],'true');
   play.onclick();

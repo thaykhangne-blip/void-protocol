@@ -297,7 +297,7 @@ function tickEncounter(dt){
  if(outcome==='active'){
   if(event.kind==='storm'||event.kind==='gauntlet'||event.kind==='ring'){
    advanceHazard(event,player,movement,dt,()=>{
-    damagePlayer(pressure(roomTime).baseDamage*1.15);
+    damagePlayer(pressure(roomTime).baseDamage*1.15,false);
     burst(player.x,player.y,'#ff8166',12);
    });
   }

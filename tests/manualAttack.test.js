@@ -19,13 +19,13 @@ test('pointer priority respects range, live targets, aiming through a pack and a
  assert.equal(getPrimaryAttackTarget({...context,aim:boss}),boss);
 });
 
-test('all eight cores fire into open space at the usual rate without rewards or on-attack triggers',()=>{
+test('all playable cores fire into open space at the usual rate without rewards or on-attack triggers',()=>{
  const fail=()=>assert.fail('empty space triggered a targeted effect');
  for(const core of cores){
   const player={x:0,y:0,hp:80,maxHp:80,damage:10,fireRate:.5,shots:1,baseShots:1,shotSpeed:400,
    phaseFlowAttackCount:2,prismEcho:true,prismEchoCount:4,voidWeaponOnPrimaryAttack:fail,elementalEmpowerTimer:3};
   const attacks=[];
-  const ctx={core,player,bullets:[],skillFx:[],energy:0,addEnergy:fail,applyDamage:fail,
+  const ctx={core,player,reapCrescent:(target,angle)=>attacks.push({target,angle}),bullets:[],skillFx:[],energy:0,addEnergy:fail,applyDamage:fail,
    launchElementalVerdantSalvo:fail,firePhaseFlowAttack:fail,enemies:[],getPrimaryAttackTarget:()=>null,
    CORE_TARGET_RANGE:440,sfx:()=>{},pick:items=>items[0],ELEMENTAL_CORE_ELEMENTS:[{name:'NATURE'}],
    addLightningArc:(from,to)=>attacks.push(to)};
@@ -33,6 +33,7 @@ test('all eight cores fire into open space at the usual rate without rewards or 
   ctx.aim={x:0,y:-710};
   assert.equal(executeAutoAttack(ctx),2,core.id);
   if(core.id==='flash')assert.ok(attacks[0].x===0&&Math.abs(attacks[0].y+440)<1e-8);
+  else if(core.id==='corvus')assert.deepEqual(attacks,[{target:null,angle:-Math.PI/2}]);
   else if(core.id==='nature')assert.ok(Math.abs(ctx.skillFx[0].ty+440)<1e-8);
   else if(core.id==='nova')assert.equal(player.aetherBeamQueue.length,2);
   else assert.ok(ctx.bullets[0].vy<0);

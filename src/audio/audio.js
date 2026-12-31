@@ -1,5 +1,5 @@
 import {feedback} from './feedback.js';
-import {coreSounds} from './coreSounds.js';
+import {coreSounds} from './coreSounds.js?v=2';
 import {createSoundtrack} from './soundtrack.js?v=2';
 
 // Each layer is [start Hz, end Hz, seconds, waveform, peak, optional delay].

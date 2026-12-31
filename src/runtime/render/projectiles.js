@@ -432,6 +432,12 @@ function includeAttackEffects(){
     return;
   }
   for(const fx of skillFx){
+    if(fx.corvus){
+      combatPixels.include(fx.x,fx.y,fx.radius+72);
+      if(fx.target)combatPixels.include(fx.target.x,fx.target.y,72);
+      if(fx.type==='featherstep')combatPixels.include(fx.tx,fx.ty,48);
+      continue;
+    }
     if(fx.ascended&&fx.type!=='bladeSlash'){combatPixels.include(fx.x,fx.y,fx.radius+26);continue;}
     switch(fx.type){
       // Gravity fields and the last freeze are already in the cast pass.

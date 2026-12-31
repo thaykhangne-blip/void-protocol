@@ -22,7 +22,7 @@ function updateHazardsAndDrops(dt){
     if(hazardHitCooldown<=0&&Math.hypot(player.x-h.x,player.y-h.y)<player.r+h.r+2){
       const rawDamage=Math.max(10,Math.round(player.maxHp*(roomType==='cargo'?.19:.15)));
       hazardHitCooldown=.85;
-      damagePlayer(rawDamage);
+      damagePlayer(rawDamage,false);
       burst(h.x,h.y,'#ffb17a',9);
       notify(`ENVIRONMENTAL IMPACT · ${rawDamage} DAMAGE`);
       if(player.hp<=0)break;

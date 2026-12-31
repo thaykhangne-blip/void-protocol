@@ -88,6 +88,9 @@ function rainbowCoreColor(offset=0){
 
 function coreTrail(){
   if(!player||!core)return;
+  if(core.id==='corvus'&&state==='playing'&&!combatVisuals.reduced&&combatVisuals.speed>.08&&Math.random()<.22){
+    corvusField('corvusTrail',player,.47,28,{angle:rand(-1,1),ascended:false});
+  }
   const color=core.id==='elemental'?rainbowCoreColor(rand(0,100)):(core.color||'#72f6ff');
   pushParticle({x:player.x+rand(-3,3),y:player.y+rand(-3,3),vx:rand(-12,12),vy:rand(-12,12),life:core.id==='nova'?.32:core.id==='remielle'?.26:.22,max:core.id==='nova'?.32:core.id==='remielle'?.26:.22,color,size:core.id==='ember'?3:2});
 }

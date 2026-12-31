@@ -1,4 +1,4 @@
-import {evolutionStep} from './ascension.js?v=4';
+import {evolutionStep} from './ascension.js?v=5';
 
 // The gallery, details panel, HUD and Codex share ability names and effects.
 export const coreDetails={
@@ -10,6 +10,16 @@ export const coreDetails={
     skill:'For 5.5s, a ring around you pulses every 0.48s, dealing 62% ATK and applying Burn. The Singularity takes 42% ATK per pulse.\nBurn: Deals 8 DMG (≈59.3% of base ATK) per second for 1.5s, or 2.4s on the Singularity.\nCooldown: 14s.',
     ultimateName:'Solar Flare',
     ultimate:'Deals 82.5 DMG (≈611.1% of base ATK) to nearby targets and applies Burn to enemies.\nBurn: Deals 12 DMG (≈88.9% of base ATK) per second for 3.1s.'
+  },
+  corvus:{
+    element:'SHADOW',icons:['☾','✦'],
+    normal:'Reaping Crescent swings for 95%, 105% and 165% ATK. Swing three hits all around you. The outer 20% of your 260 px reach deals 25% more damage. Catch a target there on swing three to gain 1 crow.\nSiphon: Restore 6% of damage dealt, up to 3% Max HP per swing. Phantom Scythes from Side Cannons share this cap.',
+    passiveName:'A Murder of Crows',
+    passive:'Gain 1 crow per 5% Max HP lost to enemies. Healing preserves Grudge. At 5 crows, your next basic attack triggers Retribution. Each crow dives for 60% ATK, then a scythe hits the area for 220% ATK. Restore 5% Max HP.',
+    skillName:'Raven’s Veil',
+    skill:'Reduce damage by 70% for 1.5s. Grudge counts damage before this reduction. For 5s afterward, siphon 15% of damage, up to 5% Max HP per swing.\nPerfect Counter negates the first enemy hit within 0.5s, grants 2 crows and slashes for 200% ATK.\nCooldown: 12s.',
+    ultimateName:'Nevermore',
+    ultimate:'Spend all crows to deal 450% ATK plus 90% ATK per crow. For 8s, gain 35% attack speed and 40% range. Every swing sweeps a full circle and new crows dive for 100% ATK. Siphon 10% of damage, up to 4% Max HP per swing.\nFinal sweep: Deal 300% ATK.'
   },
   frost:{
     element:'FROST',icons:['❄','✧'],

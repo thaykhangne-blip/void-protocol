@@ -18,12 +18,15 @@ export function executeAutoAttack(context) {
  }
  const extendedProjectileCore=['ember','frost','remielle','elemental'].includes(coreId);
  const attackProjectileRange=extendedProjectileCore?CORE_TARGET_RANGE*1.5:CORE_TARGET_RANGE;
- const focus=target||aim,dx=focus.x-player.x,dy=focus.y-player.y;
+ const focus=coreId==='corvus'&&aim?aim:target||aim,dx=focus.x-player.x,dy=focus.y-player.y;
  const angle=Math.atan2(dy,dx);
  const locals={coreId,target,angle,extendedProjectileCore,attackProjectileRange};
  const lockAim=aim&&player.homingProjectiles>0;
  const firstBullet=lockAim?context.bullets.length:0;
- if(!target&&(coreId==='nature'||coreId==='flash')){
+ if(coreId==='corvus'){
+  sfx('shoot_corvus');
+  context.reapCrescent(target,angle,context.applyDamage,context.omegaEcho);
+ }else if(!target&&(coreId==='nature'||coreId==='flash')){
   // Vines and lightning need a live object for their normal hit effects.
   const scale=Math.min(1,attackProjectileRange/(Math.hypot(dx,dy)||1));
   const tip={x:player.x+dx*scale,y:player.y+dy*scale};
@@ -43,4 +46,6 @@ export function executeAutoAttack(context) {
   shot.homingTarget=target;
  }
  if(target&&coreId==='remielle'){player.phaseFlowAttackCount=(player.phaseFlowAttackCount||0)+1;if(player.phaseFlowAttackCount>=3){player.phaseFlowAttackCount=0;firePhaseFlowAttack('ELEMENTAL AUTO ATTACK FLIGHT');}}
- if(target&&coreId==='nova'&&player.prismEcho){player.prismEchoCount=(player.prismEchoCount||0)+1;if(player.prismEchoCount>=5){player.prismEchoCount=0;const echoTarget=enemies.filter(e=>e.hp>0&&e!==target&&withinCoreRange(player,e)).sort((a,b)=>dist(player,a)-dist(player,b))[0]||(!blackHole?.inactive&&blackHole&&blackHole.hp>0&&withinCoreRange(player,blackHole)?blackHole:null);if(echoTarget){const radius=92;skillFx.push({type:'aetherRingPulse',x:echoTarget.x,y:echoTarget.y,life:.42,max:.42,radius,innerRadius:10,inward:true,color:'#ffffff'});for(const nearby of enemies){if(nearby.hp>0&&dist(nearby,echoTarget)<=radius)applyDamage(nearby,player.damage*.55*(player.laserDamageMult||1),'#ffffff',false,'AETHER GRAVITY ECHO');}if(echoTarget===blackHole)applyDamage(blackHole,player.damage*.55*(player.laserDamageMult||1),'#ffffff',false,'AETHER GRAVITY ECHO');}}}const missingHp=coreId==='vengeance'?1-Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp))):0;const vengeanceRate=coreId==='vengeance'?Math.min(1.6,1+.45*missingHp+((player.bloodlettingTimer||0)>0?.25:0)):1;return 1/(player.fireRate*vengeanceRate*(player.ultHaste>0?1.7:1)*(1+(energy/100)*.08*(player.overclockRelay||0)))}
+ if(target&&coreId==='nova'&&player.prismEcho){player.prismEchoCount=(player.prismEchoCount||0)+1;if(player.prismEchoCount>=5){player.prismEchoCount=0;const echoTarget=enemies.filter(e=>e.hp>0&&e!==target&&withinCoreRange(player,e)).sort((a,b)=>dist(player,a)-dist(player,b))[0]||(!blackHole?.inactive&&blackHole&&blackHole.hp>0&&withinCoreRange(player,blackHole)?blackHole:null);if(echoTarget){const radius=92;skillFx.push({type:'aetherRingPulse',x:echoTarget.x,y:echoTarget.y,life:.42,max:.42,radius,innerRadius:10,inward:true,color:'#ffffff'});for(const nearby of enemies){if(nearby.hp>0&&dist(nearby,echoTarget)<=radius)applyDamage(nearby,player.damage*.55*(player.laserDamageMult||1),'#ffffff',false,'AETHER GRAVITY ECHO');}if(echoTarget===blackHole)applyDamage(blackHole,player.damage*.55*(player.laserDamageMult||1),'#ffffff',false,'AETHER GRAVITY ECHO');}}}
+ const sovereignRate=coreId==='corvus'&&player.sovereign>0?1.35:1;
+ const missingHp=coreId==='vengeance'?1-Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp))):0;const vengeanceRate=coreId==='vengeance'?Math.min(1.6,1+.45*missingHp+((player.bloodlettingTimer||0)>0?.25:0)):1;return 1/(player.fireRate*sovereignRate*vengeanceRate*(player.ultHaste>0?1.7:1)*(1+(energy/100)*.08*(player.overclockRelay||0)))}

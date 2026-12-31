@@ -34,7 +34,7 @@ const engine=[
 const enemy=(x=140,y=100)=>({hp:1000,maxHp:1000,x,y,r:8,type:'drone',damage:5});
 function arena(id,upgrades={}){
  const noop=()=>{},one=()=>1;
- const a={evolutionStep,ascensions,PERK_MAX_RANK,normalizeRelicLabel,perkOwner,dashForms,lasers:[],enemyShots:[],core:{id},player:{x:100,y:100,r:8,damage:20,hp:100,maxHp:100,armor:0,skillCooldown:0,critChance:0,
+ const a={evolutionStep,ascensions,PERK_MAX_RANK,normalizeRelicLabel,perkOwner,dashForms,lasers:[],enemyShots:[],core:{id,range:id==='corvus'?260:440},player:{x:100,y:100,r:8,damage:20,hp:100,maxHp:100,armor:0,skillCooldown:0,critChance:0,
   dashCharges:1,inv:0,shots:1,...upgrades},enemies:[enemy()],blackHole:null,build:[],state:'playing',roomType:'horde',
   roomObjective:{kills:0,target:10},roomCombatStats:{},stageXpCap:100,stageXpEarned:0,room:1,level:1,
   W:800,H:600,roomKills:0,kills:0,xpDrops:[],energy:0,shards:0,survival:null,drill:null,element:null,
@@ -45,6 +45,8 @@ function arena(id,upgrades={}){
   getCompanionDamageAmplification:one,activeCompanion:noop,companionDamageTakenMultiplier:one,
   absorbCompanionShields:d=>d,beginCompanionIncomingDamage:noop,trainingAction:one,
   notify:noop,updateUI:noop,impactAngle:noop,pushOnHit:noop,compactEffectsByLife:noop};
+ if(id==='corvus')Object.assign(a.player,{crows:0,grudge:0,orbitTime:0,orbitPhase:0,
+   corvusSerial:0,swingCount:0,swingHeals:[],sideCannons:0,scytheBonus:0,fireRate:1,...upgrades});
  runInNewContext(engine,a);
  a.burst=noop;
  a.hit=(type,flags={})=>{
@@ -840,6 +842,13 @@ test('both modes apply the 4/7 and 8/11 cast effects for every core, with no ear
    a.castExclusive('E');
    assert.ok(a.skillFx.some(f=>f.type==='dashEffect'&&f.boost===enhanced),id);
    switch(id){
+    case 'corvus':
+     a.castRavenVeil();
+     assert.equal(a.player.skillActive,2.3);
+     a.perfectCounter();
+     assert.equal(a.player.crows,enhanced?3:2);
+     assert.equal(t.hp,enhanced?920:960);
+     break;
     case 'ember':assert.equal(t.heat,enhanced?0:3);assert.ok(t.burn>0);break;
     case 'frost':assert.equal(t.frozen,2);assert.equal(a.bullets.length,enhanced?(a.survival?4:8):0);break;
     case 'flash':assert.equal(a.player.charge,100);assert.equal(t.hp<1000,enhanced);break;
@@ -856,6 +865,11 @@ test('both modes apply the 4/7 and 8/11 cast effects for every core, with no ear
    a.castExclusive('Q');
    const fx=type=>a.skillFx.find(f=>f.type===type);
    switch(id){
+    case 'corvus':
+     a.castNevermore();
+     assert.equal(a.player.sovereign,10);
+     assert.equal(a.player.lastOmen,enhanced);
+     break;
     case 'ember':a.stepCastField(fx('afterburn'),1,true);assert.equal(t.burn>0,enhanced);assert.ok(t.hp<1000);break;
     case 'frost':assert.equal(t.frozen>0,enhanced);assert.equal(t.fracture,enhanced?0:2);break;
     case 'flash':assert.equal(fx('thunderhead').left,enhanced?6:3);break;
@@ -983,4 +997,219 @@ test('a full Auralis signature volley has a cooldown separate from Lumox',()=>{
  a.tickPerkTimers(a.player,1.25);
  a.applyLumineBuildup(t,4);
  assert.equal(count(),12);
+});
+
+function corvusArena(options={},count=0){
+ const a=arena('corvus',{skillActive:0,sovereign:0,siphonTime:0,veilWindow:0,...options});
+ a.core.color='#c794ff';
+ a.hud={};
+ a.indicateUnavailable=()=>{};
+ a.build=Object.keys(PERK_MAX_RANK).filter(t=>perkOwner(t)==='corvus').slice(0,count);
+ a.compactEffectsByLife=list=>{
+  let w=0;
+  for(const f of list)if(f.life>0)list[w++]=f;
+  list.length=w;
+ };
+ a.advance=seconds=>{
+  for(let rest=seconds;rest>1e-8;rest-=.02)a.updateCoreSkill(Math.min(.02,rest));
+ };
+ return a;
+}
+function closeValue(value,expected){
+ assert.ok(Math.abs(value-expected)<1e-7,value+' should equal '+expected);
+}
+
+test('Corvus hits the front arc twice and sweeps on the third, with one crow for multiple edge hits',()=>{
+ const a=corvusArena();
+ const front=enemy(),edge=enemy(308),outer=enemy(360),rear=enemy(50),far=enemy(361);
+ a.enemies=[front,edge,outer,rear,far];
+ assert.equal(a.fire(),1);
+ assert.equal(front.hp,981);
+ assert.equal(edge.hp,1000-19*1.25);
+ a.fire();
+ assert.equal(front.hp,960);
+ assert.equal(rear.hp,1000);
+ assert.equal(a.player.crows,0);
+ a.fire();
+ assert.equal(rear.hp,967);
+ assert.equal(front.hp,927);
+ assert.equal(outer.hp,1000-73*1.25);
+ assert.equal(edge.hp,outer.hp);
+ assert.equal(far.hp,1000);
+ assert.equal(a.player.crows,1);
+});
+
+test('Corvus Phantom Scythes stagger, inherit 30% siphoning and share the cap with the primary and Solace',()=>{
+ for(const sideCannons of [1,2]){
+  const a=corvusArena({sideCannons,hp:30});
+  a.fire();
+  assert.equal(a.skillFx.filter(f=>f.type==='repeatCut').length,2*sideCannons);
+  a.advance(.1);
+  closeValue(a.enemies[0].hp,981-19*.25);
+  a.advance(.45);
+  closeValue(a.enemies[0].hp,981-19*.25*2*sideCannons);
+  closeValue(a.player.hp,30+19*.06*(1+.25*.30*2*sideCannons));
+  a.player.swingCount=2;
+  a.enemies=[enemy(325),enemy(330)];
+  a.activeCompanion=()=>({id:'solace',passive:{incomingHealingMultiplier:1.2}});
+  const before=a.player.hp;
+  a.fire();
+  a.advance(.5);
+  closeValue(a.player.hp,before+3);
+  assert.equal(a.player.crows,1);
+ }
+ const a=corvusArena({hp:50});
+ a.enemies[0].hp=1;
+ a.fire();
+ closeValue(a.player.hp,50.06);
+});
+
+test('Corvus Grudge keeps fractional wounds across healing and ignores non-enemy damage',()=>{
+ const a=corvusArena();
+ a.damagePlayer(3);
+ a.restoreHull(3);
+ a.player.inv=0;
+ a.damagePlayer(10,false);
+ assert.equal(a.player.crows,0);
+ closeValue(a.player.grudge,.6);
+ a.player.inv=0;
+ a.damagePlayer(2);
+ assert.equal(a.player.crows,1);
+ closeValue(a.player.grudge,0);
+});
+
+test('Corvus Veil counters once, charges pre-mitigation Grudge and then empowers siphoning for five seconds',()=>{
+ const a=corvusArena({hp:60});
+ a.useCoreSkill();
+ assert.equal(a.player.skillCooldown,12);
+ a.advance(.49);
+ a.damagePlayer(30);
+ assert.equal(a.player.hp,60);
+ assert.equal(a.enemies[0].hp,960);
+ assert.equal(a.player.crows,2);
+ a.damagePlayer(10);
+ assert.equal(a.player.hp,57);
+ assert.equal(a.player.crows,4);
+ a.advance(1.01);
+ assert.equal(a.player.skillActive,0);
+ closeValue(a.player.siphonTime,5);
+ a.fire();
+ closeValue(a.player.hp,57+19*.15);
+ a.enemies.push(enemy(),enemy());
+ a.fire();
+ closeValue(a.player.hp,57+19*.15+5);
+ a.advance(5);
+ assert.equal(a.player.siphonTime,0);
+ const b=corvusArena();
+ b.useCoreSkill();
+ b.advance(.5);
+ b.damagePlayer(10);
+ assert.equal(b.player.hp,97);
+ assert.equal(b.enemies[0].hp,1000);
+});
+
+test('Corvus Retribution deals 520% plus the triggering swing and leaves a three-second slow at level 5',()=>{
+ const a=corvusArena({crows:5,hp:50,ascension:5});
+ a.fire();
+ assert.equal(a.player.crows,0);
+ closeValue(a.player.hp,55+19*.06);
+ assert.equal(a.skillFx.filter(f=>f.type==='crowDive').length,5);
+ a.advance(.55);
+ closeValue(a.enemies[0].hp,1000-19-104);
+ assert.equal(a.enemyMoveFactor(a.enemies[0],0),.7);
+ a.advance(3);
+ assert.equal(a.enemyMoveFactor(a.enemies[0],0),1);
+});
+
+test('Corvus Dread Reaper repeats the third enhanced edge and shares the bonus with phantoms',()=>{
+ const a=corvusArena({path:'Dread Reaper',ascension:15,sideCannons:1,swingCount:2,hp:40});
+ a.enemies=[enemy(340)];
+ a.fire();
+ const edge=20*(1.65*1.25+.45);
+ closeValue(a.enemies[0].hp,1000-edge);
+ closeValue(a.player.hp,44);
+ a.advance(.2);
+ closeValue(a.enemies[0].hp,1000-edge*1.5);
+ a.advance(.2);
+ closeValue(a.enemies[0].hp,1000-edge*2.3);
+ assert.equal(a.player.crows,1);
+ assert.equal(a.player.hp,44);
+});
+
+test('Corvus Raven Matriarch shields at seven crows, retains two and splashes with every dive',()=>{
+ const a=corvusArena({path:'Raven Matriarch',ascension:15});
+ a.gainCrow(9);
+ assert.equal(a.player.crows,7);
+ a.damagePlayer(10);
+ closeValue(a.player.hp,91.4);
+ a.enemies.push(enemy(155));
+ a.fire();
+ assert.equal(a.player.crows,2);
+ assert.equal(a.skillFx.filter(f=>f.type==='crowDive').length,7);
+ a.advance(.55);
+ closeValue(a.enemies[1].hp,1000-19-44-7*6);
+ closeValue(a.enemies[0].hp,a.enemies[1].hp-7*12);
+});
+
+test('Corvus Funeral Eclipse returns once per target and doubles its execution below 25% HP',()=>{
+ const a=corvusArena({voidWeaponPassive:'funeral-eclipse',swingCount:2,scytheBonus:.18});
+ a.fire();
+ a.advance(.42);
+ closeValue(a.enemies[0].hp,1000-33*1.18-18);
+ a.advance(.5);
+ closeValue(a.enemies[0].hp,1000-33*1.18-36);
+ const b=corvusArena({voidWeaponPassive:'funeral-eclipse',crows:5});
+ b.enemies.push({...enemy(152),hp:300});
+ b.fire();
+ b.advance(.7);
+ closeValue(b.enemies[0].hp,1000-19-104-36);
+ closeValue(b.enemies[1].hp,300-19-44-72);
+});
+
+test('Corvus Nevermore spends crows, extends reach, auto-dives new crows and finishes once after eight seconds',()=>{
+ const a=corvusArena({hp:50,crows:3});
+ a.energy=100;
+ const t=enemy(420),rear=enemy(-40);
+ a.enemies=[t,rear];
+ a.resolveUltimateCast();
+ assert.equal(a.energy,0);
+ assert.equal(a.player.crows,0);
+ closeValue(t.hp,1000-90-54);
+ closeValue(a.fire(),1/1.35);
+ closeValue(rear.hp,1000-144-19);
+ closeValue(a.player.hp,54);
+ a.gainCrow();
+ assert.equal(a.player.crows,0);
+ a.advance(.5);
+ closeValue(rear.hp,1000-144-19-20);
+ a.advance(7.5);
+ assert.equal(a.player.sovereign,0);
+ a.advance(.5);
+ closeValue(t.hp,1000-144-19*1.25-60);
+ closeValue(rear.hp,1000-144-19-20-60);
+ assert.equal(a.scytheReach(),260);
+});
+
+test('Corvus level 20 has two independent hunters and The Last Omen releases five final dives',()=>{
+ const a=corvusArena({ascension:20},11);
+ a.energy=100;
+ a.resolveUltimateCast();
+ assert.equal(a.player.sovereign,10);
+ a.advance(.8);
+ closeValue(a.enemies[0].hp,1000-90-2*20);
+ a.advance(9.55);
+ assert.equal(a.skillFx.filter(f=>f.type==='crowDive').length,5);
+});
+
+test('Corvus dash must cross a target, awards at most one crow and leaves damaging feathers',()=>{
+ const a=corvusArena({},3);
+ a.enemies=[enemy(60,128),enemy(70,130)];
+ a.corvusDash(20,100);
+ assert.equal(a.player.crows,0);
+ a.advance(1.3);
+ for(const t of a.enemies)t.y=100;
+ a.corvusDash(20,100);
+ assert.equal(a.player.crows,1);
+ a.advance(1.3);
+ for(const t of a.enemies)assert.equal(t.hp,987);
 });

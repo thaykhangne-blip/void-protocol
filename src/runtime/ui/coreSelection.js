@@ -68,6 +68,7 @@ function showCoreSelection(previewCoreId=null){
     const id=c.id,map={
       ember:['FIRE','Large'],
       frost:['FROST','Small'],
+      corvus:['SHADOW','Medium'],
       nova:['AETHER','Medium'],
       flash:['LIGHTNING','Small'],
       remielle:['LUMINE','Small'],

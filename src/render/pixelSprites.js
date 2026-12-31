@@ -1,7 +1,8 @@
+import {drawCorvusFrame,drawFuneralIcon,crow,quill,drawCorvusImpact} from './cores/corvusArt.js';
 import {drawDividendIcon,drawDividendPiece,drawReaverShot,drawGarnetHit} from './cores/crimson/crimsonShards.js?v=2';
 import {paintSprite,spriteLost} from './spriteCache.js';
-import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './cores/auralis/luminousFeather.js?v=4';
-import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './cores/auralis/auralisCore.js?v=5';
+import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './cores/auralis/luminousFeather.js?v=5';
+import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './cores/auralis/auralisCore.js?v=6';
 import {drawFrostFrame,drawFrostArrow,drawFrostHit} from './cores/frostArt.js?v=2';
 import {drawEmberGem} from './cores/ember/emberGem.js?v=5';
 import {drawFlameFrame,drawEmberShot,drawEmberHit} from './cores/ember/emberArt.js?v=2';
@@ -120,7 +121,7 @@ export function combatStrip(art,pixelDiameter){
 // strips are needed while browsing. Aether also supplies a persistent lens
 // to Black Sun and has a more expensive projection, so keep it for the active screen.
 export function buildCore(_image,index,evolved=false,previews=new Map()){
- const painter=[drawEmberGem,drawFrostFrame,drawFlashFrame,drawNatureFrame,drawPrismFrame,drawCrimsonFrame,drawAuralisFrame][index];
+ const painter=[drawEmberGem,drawFrostFrame,drawFlashFrame,drawNatureFrame,drawPrismFrame,drawCrimsonFrame,drawAuralisFrame,null,drawCorvusFrame][index];
  const count=index===4?coreFrames:smoothFrames;
  // Keep the recipe for each core. A screen owns its actual canvases.
  let lens,portrait,sprite,flame,loading;
@@ -183,7 +184,7 @@ export function buildCore(_image,index,evolved=false,previews=new Map()){
   },index===7?projection:undefined);
  }
  let primary=animation();
- const forms=index===0||index===5?new Map():null;
+ const forms=index===0||index===5||index===8?new Map():null;
  const art={
   get portrait(){return still();},
   get sprite(){return sprite??=minify(still,40);},
@@ -248,6 +249,12 @@ function splitImpact(impact){
 }
 
 export function buildEffects(image,index,signature=false){
+ if(index===8){
+  const shot=strip(48,(g,i,t)=>crow(g,34,24,28,t,Math.PI/2),effectFrames);
+  if(signature)return {shot,anchor:.8,icon:paintSprite(surface(128,128),drawFuneralIcon),
+   pieces:strip(80,(g,i)=>quill(g,40,35,i*Math.PI/4,26,5,i%2===0),8)};
+  return {shot,anchor:.8,hit:strip(80,(g,i)=>drawCorvusImpact(g,i/(effectFrames-1)),effectFrames)};
+ }
  if(index===5){
   const shot=minify(()=>strip(80,(g,i,t)=>drawReaverShot(g,t,signature),effectFrames),48,effectFrames);
   const anchor=heads[index]/80;

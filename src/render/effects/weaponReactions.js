@@ -1,7 +1,7 @@
 import {eye,star as garnetStar} from '../cores/crimson/crimsonSigil.js?v=1';
 import {aetherTilt} from '../cores/aether/aetherArt.js?v=9';
-import {dawnBurst} from '../cores/auralis/luminousFeather.js?v=4';
-import {shine,filament,plume,crystal,spectrum} from './elementFx.js?v=2';
+import {dawnBurst} from '../cores/auralis/luminousFeather.js?v=5';
+import {shine,filament,plume,crystal,spectrum} from './elementFx.js?v=3';
 
 const {sin,cos,PI}=Math;
 const turn=2*PI;
@@ -14,6 +14,13 @@ export function drawReaction(g,id,r,u,seed){
  g.save();
  g.globalAlpha*=(1-u*u)*.95;
  switch(id){
+  case 'corvus':
+   for(let i=0;i<5;i++){
+    g.rotate(turn/5);
+    plume(g,d*.6,0,u*PI,11,3,'#c794ff');
+   }
+   g.beginPath();g.arc(0,0,d,open,open+4.8);filament(g,'#8238d6',2,'#f2e5ff');
+   break;
   case 'ember':
    // A pair of rising, counter-rotating flame tongues.
    for(let j=0;j<2;j++){

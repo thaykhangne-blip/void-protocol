@@ -24,7 +24,8 @@ function performDash(){
   player.y=Math.max(12,Math.min(H-12,player.y+dy*86));
   if(!drill){
     interceptShots(ox,oy);
-    castDashForm();
+    if(core.id==='corvus')corvusDash(ox,oy);
+    else castDashForm();
   }
   if(player.voidWeaponPassive==='general-chrono-spindle'){
     if(core.id==='nature')player.natureDroneChargeTimer=Math.max(0,(player.natureDroneChargeTimer||0)-1.5);

@@ -42,7 +42,7 @@ function setWorldHardMode(index,enabled){
 }
 
 function nativeElementForCore(id){
-  return elements.find(e=>e.name===({ember:'FIRE',frost:'FROST',nova:'AETHER',remielle:'LUMINE',nature:'NATURE',flash:'LIGHTNING','elemental':'PRISM',vengeance:'BLOOD'}[id]||'AETHER'))||elements[2]
+  return elements.find(e=>e.name===({ember:'FIRE',frost:'FROST',nova:'AETHER',remielle:'LUMINE',nature:'NATURE',flash:'LIGHTNING','elemental':'PRISM',vengeance:'BLOOD',corvus:'SHADOW'}[id]||'AETHER'))||elements[2]
 }
 
 function randomCargoDock(exclude){

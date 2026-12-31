@@ -1,6 +1,6 @@
 // Core names are also used in older saves and the perk atlas.
 const owners={
- EMBER:'ember',FROST:'frost',FLASH:'flash',NATURE:'nature',PRISM:'elemental',
+ EMBER:'ember',CORVUS:'corvus',FROST:'frost',FLASH:'flash',NATURE:'nature',PRISM:'elemental',
  CRIMSON:'vengeance',AURALIS:'remielle','PRISM FLIGHT':'remielle',AETHER:'nova'
 };
 
@@ -14,6 +14,7 @@ export function perkOwner(title){
 export function supportsPerk(id,title){
  const owner=perkOwner(title);
  if(owner&&id!==owner)return false;
+ if(id==='corvus'&&['PIERCING PHOTONS','RICOCHET CIRCUIT','CHAIN LIGHTNING'].includes(title))return false;
  if((id==='flash'||id==='nova')&&['PIERCING PHOTONS','HOMING GUIDANCE'].includes(title))return false;
  if(id==='nova'&&title==='RICOCHET CIRCUIT')return false;
  if(title==='CHAIN LIGHTNING'&&['elemental','flash','nova'].includes(id))return false;

@@ -1,6 +1,6 @@
 // One flight log in play order. Keep the original transmission IDs so that
 // completed scenes in existing saves stay unlocked in the Story Archive.
-import {worlds} from './worlds.js?v=7';
+import {worlds} from './worlds.js?v=8';
 
 const voice=(speaker,role,text)=>({speaker,role,text});
 const pilot=(text,role='PRIVATE CHANNEL')=>voice('EXPLORER · FIELD OPERATIONS MANAGER',role,text);
@@ -49,6 +49,7 @@ const ashen=[
   voice('FLIGHT RECORDER','PREVIOUS WATCH','Two short knocks. One long scrape. Then somebody laughing so hard they drop the wrench.'),
   thought('I know that laugh. I can’t remember the face.',{
    ember:'Two sparks and a curl of smoke. Ember knows the rhythm. I know the laugh.',
+   corvus:'The recorder cracks. A crow brings the laugh back to me, one note at a time.',
    frost:'The laugh makes a little star of frost on the recorder. My fingers know where to draw the next one.',
    flash:'Two clicks in the gold wire. A low buzz. I know the laugh that comes next.',
    nature:'The sprout leans toward the recorder. I catch myself doing the same thing.',
@@ -109,6 +110,7 @@ const cryo=[
   core('Mara’s heart beats once every ninety seconds.'),
   thought('Stay with me for the next one. I hate the gap.',{
    ember:'I’m keeping Ember low. If I could get just a little of this warmth through the glass…',
+   corvus:'Under the ice I hear a pulse. My wings fold around the sound.',
    frost:'I can hear the ice growing. I’m listening for the heartbeat underneath it.',
    flash:'Flash could cross this room a thousand times between beats. I don’t move.',
    nature:'A leaf opens against the glass. I wait with it.',
@@ -177,6 +179,7 @@ const verdant=[
   mara('Kit hates the tea here. Makes two cups anyway. He says it gives me a reason to sit down.'),
   thought('I found the cups. Little white flowers growing out of both of them.',{
    ember:'The cups are full of white flowers. For a second Ember warms the leaves and the whole room smells of tea.',
+   corvus:'Two cups. One thumbprint. I leave a feather where the other hand should be.',
    frost:'Two cups of white flowers. Frost picks out the print of a thumb on the handle.',
    flash:'In one flash of gold I see two cups, white flowers and a tiny spoon with a weld down the middle.',
    nature:'White flowers in both cups. Nature opens a leaf. The garden opens a thousand.',
@@ -256,6 +259,7 @@ const horizon=[
   voice('V CORP OPERATIONS','AUTOMATED RECALL','Thank you for your service. Please enjoy this brief round of applause.'),
   thought('The pipe’s rattling like a tin roof in a storm. I can still hear you.',{
    ember:'The applause dies. A coal is still glowing in the dark. I’m still here.',
+   corvus:'The pipe keeps their cheer. I know what it is to carry an echo.',
    frost:'One last cheer freezes in the pipe. I draw a little star on the glass. I’m still here.',
    flash:'The gold wire goes quiet. Two clicks and a low buzz. I’m still here.',
    nature:'The last clap shakes a drop from the stem. I watch it fall all the way to the floor. I’m still here.',
@@ -327,6 +331,7 @@ const pale=[
   engineer('Two jets, straight through the poles. Watch the yellow lanes. Once they light up, get clear of the whole sweep.'),
   thought('The fourth key is warm under my thumb.',{
    ember:'Ember warms the brass. The key turns as easily as the one in my front door.',
+   corvus:'I remember every wound. This time I choose what to keep.',
    frost:'A little frost prints the ridges of my thumb on the key. My hand is steady.',
    flash:'Flash jumps the gap between the contacts. For a second I can see all four hands.',
    nature:'A root slips through the key ring and curls around my finger. The garden is here.',

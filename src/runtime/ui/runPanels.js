@@ -49,7 +49,7 @@ function showOrbitalBuild(){
       ['CRIT CHANCE',Math.round((player?.critChance||0)*100)+'%','#ff9ed8'],
       ['CRIT DAMAGE',Math.round(((player?.critDamage||1)+(player.voidWeaponPassive&&player.voidWeaponRefinementLevel>=3?.05:0))*100)+'%','#ff9ed8'],
       ['ATK SPEED',(player?.fireRate||0).toFixed(2)+'/s','#72f6ff'],
-      [core?.id==='nova'?'BEAMS':'PROJECTILES',String(core?.id==='nova'?2+Math.min(2,player.sideCannons||0):player?.shots||1),'#72f6ff'],
+      core?.id==='corvus'?['PHANTOM SCYTHES',String(2*(player.sideCannons||0)),core.color]:[core?.id==='nova'?'BEAMS':'PROJECTILES',String(core?.id==='nova'?2+Math.min(2,player.sideCannons||0):player?.shots||1),'#72f6ff'],
       ['PROJECTILE SPEED',Math.round(player?.shotSpeed||0),'#72f6ff'],
       ['MOVEMENT SPEED',Math.round(player?.speed||0),'#72f6ff'],
       ['BASE DEF',(core?.armor??0)+(core?.id==='vengeance'?30:0),'#8cecff'],

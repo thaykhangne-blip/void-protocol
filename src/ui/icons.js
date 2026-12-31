@@ -1,11 +1,11 @@
 import {drawCrimsonFrame} from '../render/cores/crimson/crimsonArt.js?v=7';
 import {drawCrimsonEmblem} from '../render/cores/crimson/crimsonShards.js?v=2';
 import {paintSprite,spriteLost} from '../render/spriteCache.js';
-import {paintEvolution} from '../render/evolutionArt.js?v=36';
+import {paintEvolution} from '../render/evolutionArt.js?v=37';
 import {COMPANION_BY_ID} from '../data/companions.js?v=3';
-import {coreSlots} from '../render/coreMedia.js?v=46';
-import {newPerks} from '../data/perks.js?v=9';
-import {voidWeapons} from '../data/voidWeapons.js?v=7';
+import {coreSlots} from '../render/coreMedia.js?v=47';
+import {newPerks,coreRelics} from '../data/perks.js?v=10';
+import {voidWeapons} from '../data/voidWeapons.js?v=8';
 
 // Row-major atlas slots. Use stable IDs so sorting the catalog or adding an
 // item cannot silently reassign another item's picture.
@@ -111,6 +111,11 @@ function echoIcon({image,x,y,size}){
  return tile;
 }
 
+const corvusPerks=coreRelics.filter(p=>p.title.startsWith('CORVUS:')).map(p=>p.title.slice(8));
+function corvusTile(slot){
+ return '<span aria-hidden="true" class="pixel-icon pixel-corvus" style="background-position:'+slot*100/18+'% 0%"></span>';
+}
+
 export function createIconSet(media){
  const slots=new Map();
  function standalone(id,sheet,image){
@@ -160,13 +165,18 @@ export function createIconSet(media){
    const image=id==='prism-paradox'?media.prismCrystal:effect?.icon;
    if(image){
     // Reuse standalone art for both HTML cards and the in-game orbit.
-    const sheet={vengeance:'dividend',elemental:'prism',remielle:'feather',nova:'eventide'}[signatureCoreId]??'flame';
+    const sheet={corvus:'funeral',vengeance:'dividend',elemental:'prism',remielle:'feather',nova:'eventide'}[signatureCoreId]??'flame';
     standalone(id,sheet,image);
     continue;
    }
    const tile=effect?.emblem;
    if(tile)register(id,'signatures',tile.image,tile.index,4,color);
   }
+ }
+ // Funeral Eclipse has a separate, hand-drawn icon instead of a legacy atlas cell.
+ if(!slots.has('funeral-eclipse')&&media.signatures?.has('corvus')){
+  const art=media.signatures.get('corvus').icon;
+  if(art)standalone('funeral-eclipse','funeral',art);
  }
  function icon(name,fallback='✦'){
   return slots.get(name)?.markup??fallback;
@@ -196,6 +206,7 @@ export function createIconSet(media){
  // fallback for installations running without the optional icon sheets.
  const crimsonTiles=[];
  function coreTile(id,column){
+  if(id==='corvus')return corvusTile(column);
   if(id==='vengeance'&&!media.abilities&&media.art?.has(id)){
    if(crimsonTiles[column])return crimsonTiles[column];
    const tile=media.art.get(id).portrait?.ownerDocument?.createElement('canvas');
@@ -220,7 +231,9 @@ export function createIconSet(media){
   // Exchange and saved builds include market/level prefixes and rank suffixes.
   const key=String(title).trim().toUpperCase().replace(/\s+/g,' ')
    .replace(/^MARKET:\s*/,'').replace(/^LV\s*\d+\s*[·:]\s*/,'').replace(/ \d+$/,'');
-  const name=key.replace(/^(AETHER|NOVA|NATURE|CRIMSON|PRISM|PRISM FLIGHT|AURALIS|FLASH|FROST|EMBER):\s*/,'');
+  const name=key.replace(/^(AETHER|NOVA|NATURE|CRIMSON|PRISM|PRISM FLIGHT|AURALIS|FLASH|FROST|EMBER|CORVUS):\s*/,'');
+  const feather=corvusPerks.indexOf(name);
+  if(feather!==-1)return corvusTile(8+feather);
   const talent=talentTiles.get(name);
   if(talent!==undefined){
    const x=talent%4,y=Math.floor(talent/4);

@@ -1,0 +1,292 @@
+// Timers advance on the simulation clock. Delayed attacks are ordinary
+// checkpoint fields, with target references restored by the room loader.
+function crowCap(){return player.path==='Raven Matriarch'?7:5;}
+function scytheReach(){return core.range*(player.sovereign>0?1.4:1);}
+function corvusField(type,origin,life,radius,options={}){
+  return field(type,origin,life,radius,{corvus:true,...options});
+}
+function scytheHit(t,power,tag,crit=false,hit=applyDamage){
+  if(!(t?.hp>0)||t.inactive)return 0;
+  const available=t.hp+Math.max(0,t.shieldHp||0);
+  const dealt=hit(t,player.damage*power*(1+(player.scytheBonus||0)),core.color,crit,tag);
+  return Math.min(available,dealt||0);
+}
+function gainCrow(count=1){
+  if(player.sovereign>0){
+    diveCrows(nearestTarget(CORE_TARGET_RANGE),count,1);
+    return;
+  }
+  player.crows=Math.min(crowCap(),player.crows+count);
+}
+function rememberWound(amount){
+  // Store the fraction at hit time so later hull upgrades and healing
+  // cannot change the value of an earlier wound.
+  const progress=player.grudge+amount*20/player.maxHp;
+  const whole=Math.floor(progress+1e-9);
+  player.grudge=Math.max(0,progress-whole);
+  if(whole)gainCrow(whole);
+}
+function diveCrows(target,count,power){
+  if(!target)return;
+  for(let i=0;i<count;i++){
+    const a=player.orbitTime*2+i*2*Math.PI/count;
+    const start={x:player.x+Math.cos(a)*40,y:player.y+Math.sin(a)*28};
+    corvusField('crowDive',start,.25+.024*i,16,{target,power,side:i%2?1:-1});
+  }
+}
+function retribution(target){
+  const count=player.crows;
+  const matriarch=player.path==='Raven Matriarch';
+  player.crows=matriarch&&player.ascension>=15?2:0;
+  if(matriarch)player.murderTime=.57;
+  diveCrows(target,count,.6);
+  corvusField('retribution',target,.44,player.paleMoon?152:112,{target});
+  if(player.mourningBell)addEnergy(12);
+  restoreHull(player.maxHp*.05);
+  notify('RETRIBUTION');
+}
+function castRavenVeil(){
+  const owned=equippedExclusives().size;
+  player.skillActive=owned>=4?2.3:1.5;
+  player.veilWindow=.5;
+  player.reversal=owned>=7;
+  player.counterFlash=0;
+  // The training arena never deals hull damage. Simulate an incoming
+  // strike so the counter can be practised without leaving Flight School.
+  if(drill)perfectCounter();
+}
+function perfectCounter(){
+  player.veilWindow=0;
+  player.counterFlash=.36;
+  gainCrow(player.reversal?3:2);
+  if(player.nightWatch)player.skillCooldown=Math.max(0,player.skillCooldown-3);
+  liveTargets(player,scytheReach(),t=>scytheHit(t,player.reversal?4:2,'PERFECT COUNTER'));
+  corvusField('counterCut',player,.38,scytheReach());
+  sfx('guard_break');
+  notify('PERFECT COUNTER');
+  updateUI();
+}
+function corvusDash(x,y){
+  const count=equippedExclusives().size;
+  if(player.afterflight&&player.sovereign>0)gainCrow();
+  if(!count)return;
+  dashEffect('corvus',player,56,count>=3);
+  const f=corvusField('featherstep',{x,y},1.2,14,{tx:player.x,ty:player.y,serial:++player.corvusSerial});
+  let crossed=false;
+  liveTargets(player,116,t=>{
+    if(pointSegmentDistance(t.x,t.y,x,y,f.tx,f.ty)<=player.r+(t.r||0))crossed=true;
+  });
+  if(count>=3&&crossed)gainCrow();
+}
+
+// Keep separate budgets for overlapping swings, including delayed phantoms.
+// Only the primary contact can grant an edge crow or Dread Reaper healing.
+function swingBudget(){
+  const veil=player.siphonTime>0,royal=player.sovereign>0;
+  const budget={id:++player.corvusSerial,rate:veil?.15:royal?.1:.06,
+    left:player.maxHp*(veil?.05:royal?.04:.03),life:.55};
+  player.swingHeals.push(budget);
+  return budget;
+}
+function siphonStrike(budget,damage,phantom=false){
+  if(!budget||damage<=0||budget.left<=0)return;
+  restoreHull(damage*budget.rate*(phantom?.3:1),budget);
+}
+function edgePower(base,outer){
+  return outer?base*1.25+(player.path==='Dread Reaper'?.45:0):base;
+}
+function slashArc(origin,swing,kind,hit=applyDamage){
+  const {radius,angle,full,power,sign}=swing;
+  const phantom=kind==='phantom',primary=kind==='primary';
+  const half=full?Math.PI:Math.PI*.42;
+  const tag=primary?'REAPING CRESCENT':phantom?'PHANTOM SCYTHE':kind==='echo'?'REAPING CRESCENT':'SHADOW SLASH';
+  let damage=0,edges=0;
+  liveTargets(origin,radius,t=>{
+    const d=dist(origin,t);
+    if(d>radius)return;
+    const a=Math.atan2(t.y-origin.y,t.x-origin.x);
+    if(!full&&Math.cos(a-angle)<Math.cos(half))return;
+    const outer=d>=radius*.8;
+    const amount=edgePower(power,outer)*(phantom?.25:kind==='shadow'?.8:1);
+    const dealt=scytheHit(t,amount,tag,primary,hit);
+    damage+=dealt;
+    if(outer&&dealt>0)edges++;
+    if(primary&&full&&player.blackTide&&t!==blackHole&&!t.isBoss&&!t.isMiniBoss&&d>0){
+      const pull=Math.min(24,Math.max(0,radius*.84-d));
+      t.x+=Math.cos(a)*pull;
+      t.y+=Math.sin(a)*pull;
+    }
+  });
+  corvusField('reapingArc',origin,phantom?.26:.36,radius,{angle,half,sign,kind,slot:swing.slot});
+  if(primary||phantom)siphonStrike(player.swingHeals.find(b=>b.id===swing.budget),damage,phantom);
+  if(primary&&edges){
+    if(player.path==='Dread Reaper')restoreHull(player.maxHp*.01*edges);
+    if(player.pinion)addEnergy(2);
+    if(swing.third)gainCrow();
+  }
+}
+function reapCrescent(target,angle,hit,echo=false){
+  const step=(player.swingCount+(echo?2:0))%3;
+  const third=step===2;
+  const swing={radius:scytheReach(),angle,full:third||player.sovereign>0,sign:step===1?-1:1,
+    power:[.95,1.05,1.65][step],third};
+  if(echo){
+    slashArc(player,swing,'echo',hit);
+    return;
+  }
+  player.lastSlashPower=swing.power;
+  player.wingTime=.38;
+  if(target){
+    if(player.crows===crowCap())retribution(target);
+    player.swingCount++;
+  }
+  const budget=swingBudget();
+  swing.budget=budget.id;
+  player.orbitBudget=budget.id;
+  slashArc(player,swing,'primary');
+  if(!target)return;
+  if(third&&player.path==='Dread Reaper'&&player.ascension>=15)
+    corvusField('repeatCut',player,.32,swing.radius,{...swing,kind:'shadow'});
+  if(third&&player.voidWeaponPassive==='funeral-eclipse')
+    corvusField('shadowCrescent',player,.84,swing.radius+60,{angle,serial:++player.corvusSerial});
+  if(player.sovereign>0)return;
+  for(let i=0;i<2*player.sideCannons;i++){
+    const offset=(i%2?1:-1)*(i<2?.42:.86);
+    corvusField('repeatCut',player,third?.14:.085+i*.055,swing.radius,
+      {...swing,kind:'phantom',angle:angle+offset,slot:i,sign:i%2?1:-1});
+  }
+}
+
+function castNevermore(){
+  const owned=equippedExclusives().size;
+  player.sovereign=owned>=8?10:8;
+  player.lastOmen=owned>=11;
+  player.orbitPhase=0;
+  player.huntTimers=[.15,.65];
+  player.royalPower=1+ultLevel*.18;
+  const power=(4.5+.9*player.crows)*player.royalPower;
+  player.crows=0;
+  liveTargets(player,364,t=>applyDamage(t,player.damage*power,core.color,false,'NEVERMORE'));
+  corvusField('ravenRise',player,.78,364);
+  if(player.sunless)gainCrow(2);
+  notify('NEVERMORE · RAVEN SOVEREIGN');
+}
+function endNevermore(){
+  player.sovereign=0;
+  liveTargets(player,364,t=>scytheHit(t,3*player.royalPower,'NEVERMORE FINISH'));
+  corvusField('greatScythe',player,.62,364);
+  if(player.lastOmen)corvusField('lastOmen',player,.28,364);
+  if(player.requiem)gainCrow(2);
+  sfx('guard_break');
+}
+function orbitScythes(dt){
+  const count=player.sideCannons*2;
+  if(!count)return;
+  const budget=player.swingHeals.find(b=>b.id===player.orbitBudget);
+  player.orbitPhase+=dt*3.4;
+  let damage=0;
+  for(let i=0;i<count;i++){
+    const angle=player.orbitPhase+Math.PI*2*i/count;
+    const blade={x:player.x+Math.cos(angle)*148,y:player.y+Math.sin(angle)*148};
+    liveTargets(blade,34,t=>{
+      const contacts=t.phantomContacts??=[];
+      if(contacts[i]>player.orbitTime)return;
+      contacts[i]=player.orbitTime+.48;
+      damage+=scytheHit(t,(player.lastSlashPower||.95)*.25,'PHANTOM SCYTHE');
+    });
+  }
+  siphonStrike(budget,damage,true);
+}
+function tickCorvus(dt){
+  player.orbitTime+=dt;
+  for(const key of ['veilWindow','counterFlash','wingTime','murderTime','siphonTime'])
+    if(player[key]>0)player[key]=player[key]<=dt+1e-9?0:player[key]-dt;
+  if(player.skillActive>0&&player.skillActive<=dt+1e-9){
+    player.skillActive=Math.min(player.skillActive,dt);
+    player.siphonTime=5;
+    if(player.vigil)areaStrike(player,260,1.2,'VIGIL');
+  }
+  for(const budget of player.swingHeals)budget.life-=dt;
+  while(player.swingHeals[0]?.life<=0&&player.swingHeals[0].id!==player.orbitBudget)player.swingHeals.shift();
+  if(!(player.sovereign>0))return;
+  orbitScythes(dt);
+  if(player.ascension>=20){
+    let prior=null;
+    for(let i=0;i<2;i++){
+      if((player.huntTimers[i]-=dt)>0)continue;
+      const target=getPriorityTarget(player,364,[prior])||nearestTarget(364);
+      if(!target)continue;
+      prior=target;
+      player.huntTimers[i]=1.2;
+      scytheHit(target,1,'SOVEREIGN SCYTHE');
+      corvusField('hunterCut',target,.34,54,{side:i?1:-1});
+    }
+  }
+  player.sovereign-=dt;
+  if(player.sovereign<=1e-8)endNevermore();
+}
+
+// Sweep the complete distance crossed this frame, including a reversal.
+// A target may be hit once on each leg, even at the turnaround point.
+function advanceCrescent(f,previousLife){
+  const progress=life=>Math.max(0,Math.min(2,2*(1-life/f.max)));
+  const from=progress(previousLife),to=progress(f.life);
+  const distance=u=>f.radius*(1-Math.abs(u-1));
+  const dx=Math.cos(f.angle),dy=Math.sin(f.angle);
+  for(let leg=0;leg<=1;leg++){
+    const lo=Math.max(leg,from),hi=Math.min(leg+1,to);
+    if(hi<=lo)continue;
+    const ax=f.x+distance(lo)*dx,ay=f.y+distance(lo)*dy;
+    const bx=f.x+distance(hi)*dx,by=f.y+distance(hi)*dy;
+    const key=leg?'crescentBack':'crescentOut';
+    liveTargets(f,f.radius+25,t=>{
+      if(t[key]===f.serial||pointSegmentDistance(t.x,t.y,ax,ay,bx,by)>25+(t.r||0))return;
+      t[key]=f.serial;
+      applyDamage(t,player.damage*.9,core.color,false,'SHADOW CRESCENT');
+    });
+  }
+}
+function stepCorvusField(f,dt,previousLife){
+  const ends=previousLife>0&&f.life<=0;
+  if(f.type==='shadowCrescent')advanceCrescent(f,previousLife);
+  if(f.type==='featherstep'){
+    liveTargets(f,110,t=>{
+      if(t.featherSerial===f.serial||pointSegmentDistance(t.x,t.y,f.x,f.y,f.tx,f.ty)>f.radius+(t.r||0))return;
+      t.featherSerial=f.serial;
+      applyDamage(t,player.damage*.65,core.color,false,'FEATHERSTEP');
+    });
+  }
+  if(f.type==='retribution'&&f.target?.hp>0){f.x=f.target.x;f.y=f.target.y;}
+  if(!ends)return;
+  switch(f.type){
+    case 'repeatCut': {
+      if(f.kind==='phantom'&&player.homingProjectiles&&!f.full){
+        const target=nearestTarget(f.radius);
+        if(target)f.angle=Math.atan2(target.y-player.y,target.x-player.x);
+      }
+      slashArc(f.kind==='phantom'?player:f,f,f.kind);
+      break;
+    }
+    case 'crowDive': {
+      const t=f.target?.hp>0&&!f.target.inactive?f.target:nearestTarget(CORE_TARGET_RANGE);
+      if(!t)break;
+      const bonus=player.blackRain&&t.hp<t.maxHp*.5?.35:0;
+      applyDamage(t,player.damage*(f.power+bonus),core.color,false,'CROW DIVE');
+      if(player.path==='Raven Matriarch'&&player.ascension>=15)areaStrike(t,52,.30,'SHADOW BURST');
+      break;
+    }
+    case 'retribution':
+      liveTargets(f,f.radius,t=>scytheHit(t,player.paleMoon?3:2.2,'RETRIBUTION'));
+      corvusField('greatScythe',f,.48,f.radius);
+      if(player.ascension>=5)corvusField('shadowField',f,3,f.radius);
+      if(player.voidWeaponPassive==='funeral-eclipse')corvusField('execution',f,.16,f.radius);
+      break;
+    case 'execution':
+      liveTargets(f,f.radius,t=>scytheHit(t,t.hp<t.maxHp*.25?3.6:1.8,'EXECUTION SCYTHE'));
+      corvusField('hunterCut',f,.4,f.radius,{side:-1});
+      break;
+    case 'lastOmen':
+      diveCrows(nearestTarget(CORE_TARGET_RANGE),5,1);
+      break;
+  }
+}

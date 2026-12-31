@@ -21,7 +21,7 @@ function generalHitBonus(t,crit){
 
 function stackForge(t,tag,shot){
   if(!((shot&&!shot.iceShard&&!shot.natureDroneShot&&!shot.elementalSummon&&(!tag||tag.startsWith('ELEMENTAL AUTO')))||
-    tag==='LIGHTNING'||tag==='VINE STRIKE'||tag==='CRIMSON REAVER'||tag==='AETHER TWIN BEAM'))return;
+    tag==='LIGHTNING'||tag==='VINE STRIKE'||tag==='REAPING CRESCENT'||tag==='CRIMSON REAVER'||tag==='AETHER TWIN BEAM'))return;
   t.forgeHits=(t.forgeHits||0)+1;
   if(t.forgeHits>=4){
     t.forgeHits=0;
@@ -65,8 +65,8 @@ function trackDamage(value,tag,shot){
   let key='Basic';
   if(tag.startsWith('COMPANION '))key='Companion';
   else if(shot?.natureDroneShot||shot?.elementalSummon||/MINI-CORE|WILD GARDEN|WORLDTREE|SPECTRAL BLADE/.test(tag))key='Summons';
-  else if(shot?.omega||shot?.fromVoidWeapon||/BARRAGE|EVENTIDE ARRAY|PREDATORY BLOOM|DAWN FEATHER|PRISMATIC DETONATION|GLACIAL SHATTER|RETURN BOLT|STILLPOINT SPEAR|SEED TURRET|OVERLOAD CIRCUIT|FORGE BLAST|KEYSTONE|OMEGA ECHO/.test(tag))key='Weapon';
+  else if(shot?.omega||shot?.fromVoidWeapon||/EXECUTION SCYTHE|SHADOW CRESCENT|BARRAGE|EVENTIDE ARRAY|PREDATORY BLOOM|DAWN FEATHER|PRISMATIC DETONATION|GLACIAL SHATTER|RETURN BOLT|STILLPOINT SPEAR|SEED TURRET|OVERLOAD CIRCUIT|FORGE BLAST|KEYSTONE|OMEGA ECHO/.test(tag))key='Weapon';
   else if(/BURN|BLEED|ERUPTION|FRACTURE|REACTION|SUPERCONDUCT|THERMAL SHOCK|WILDFIRE|OVERGROWTH|^CATACLYSM|INSTABILITY|LUMOX|SUPERNOVA|SCORCHED GROUND/.test(tag)||shot?.iceShard)key='Reactions';
-  else if(tag&&!/^(LIGHTNING|CHAIN LIGHTNING|VINE STRIKE|TWIN VINE|CRIMSON REAVER|AETHER TWIN BEAM|ELEMENTAL AUTO ATTACK|ELEMENTAL SPLASH)/.test(tag))key='Abilities';
+  else if(tag&&!/^(REAPING CRESCENT|PHANTOM SCYTHE|LIGHTNING|CHAIN LIGHTNING|VINE STRIKE|TWIN VINE|CRIMSON REAVER|AETHER TWIN BEAM|ELEMENTAL AUTO ATTACK|ELEMENTAL SPLASH)/.test(tag))key='Abilities';
   totals[key]=(totals[key]||0)+value;
 }

@@ -1,4 +1,4 @@
-import {Flight} from './flight.js?v=2';
+import {Flight} from './flight.js?v=3';
 
 // Keep input transient. A checkpoint must never restore held keys or touch targets.
 const directions = {

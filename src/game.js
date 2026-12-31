@@ -1,58 +1,60 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=6';
-import {ascensions,evolutionStep} from './data/ascension.js?v=4';
-import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=13';
-import {coreTactics} from './data/coreTactics.js?v=3';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=7';
+import {ascensions,evolutionStep} from './data/ascension.js?v=5';
+import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=14';
+import {coreTactics} from './data/coreTactics.js?v=4';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js?v=2';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
 import {createStarChart} from './ui/starChart.js?v=4';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js';
 import {loadSun,releaseSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=3';
-import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=7';
-import {drawFrostWard} from './render/cores/frostFx.js?v=2';
-import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=8';
-import {drawDash} from './render/effects/elementFx.js?v=2';
+import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=8';
+import {drawCorvusEffect} from './render/cores/corvusFx.js';
+import {drawCorvusPose} from './render/cores/corvusArt.js';
+import {drawFrostWard} from './render/cores/frostFx.js?v=3';
+import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=9';
+import {drawDash} from './render/effects/elementFx.js?v=3';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard,drawBloodHost} from './render/cores/crimson/crimsonFx.js?v=6';
 import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=8';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
-import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=8';
-import {createIconSet} from './ui/icons.js?v=44';
-import { createGameAudio } from './audio/audio.js?v=4';
-import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=7';
+import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
+import {createIconSet} from './ui/icons.js?v=45';
+import { createGameAudio } from './audio/audio.js?v=5';
+import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=8';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=46';
-import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=36';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=31';
-import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=16';
+import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=47';
+import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=37';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=32';
+import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=17';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
 import {buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=5';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/titanArt.js';
 import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
-import {dashForms,drawDashEffect} from './systems/dashForms.js?v=3';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=43';
-import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=41';
+import {dashForms,drawDashEffect} from './systems/dashForms.js?v=4';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=44';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=42';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=4';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=37';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=38';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
-import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=7';
-import { cores, elements } from './data/cores.js?v=7';
-import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=9';
-import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=4';
+import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=8';
+import { cores, elements } from './data/cores.js?v=8';
+import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=10';
+import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=5';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence } from './data/story.js?v=6';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence } from './data/story.js?v=7';
 import { createNarrativeSystem } from './systems/narrative.js?v=7';
 import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltimateMasteryRank } from './abilities/ultimateScaling.js?v=2';
-import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=2';
+import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=3';
 import { fireCinderBarrage, guideCinderFireball } from './abilities/autoAttacks/cinder.js';
 import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectiles.js';
-import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=9';
+import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=10';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=5';
 import {makeEventideShards} from './render/cores/aether/eventideArt.js?v=2';
 import {createRendLabels} from './render/cores/aether/rend.js';
@@ -63,10 +65,10 @@ import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
-import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=8';
-import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=4';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=12';
-import { voidWeapons } from './data/voidWeapons.js?v=7';
+import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=9';
+import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=5';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=13';
+import { voidWeapons } from './data/voidWeapons.js?v=8';
 import { companions } from './data/companions.js?v=3';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, grantCompanion, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=3';
 
@@ -130,9 +132,20 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.18";
+const GAME_VERSION="0.8.19";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.19",
+    "date": "2026-12-31",
+    "title": "Corvus",
+    "changes": [
+      "Clear World 4 to unlock Corvus, the Shadow core. Aether follows after World 5.",
+      "Strike with the outer edge of Reaping Crescent, siphon HP and time Raven’s Veil to counter incoming hits. Build a flock for Retribution or spend it on Nevermore.",
+      "Choose Dread Reaper or Raven Matriarch, equip Funeral Eclipse and turn Side Cannons into Phantom Scythes.",
+      "Practice Corvus in Core Training and study its attacks, evolutions and exclusive perks in the Codex."
+    ]
+  },
   {
     "version": "0.8.18",
     "date": "2026-12-31",
@@ -230,16 +243,6 @@ const PATCH_NOTES = [
       "All eight cores now show damage, status effects and durations in Core Loadout and the Codex. Fixed damage includes a comparison with the core’s base ATK.",
       "Void Weapons show the damage, timing and bonuses for the selected refinement rank.",
       "Blood Dividend uses its original red crystal shards in the inventory, in combat and in its Codex demo."
-    ]
-  },
-  {
-    "version": "0.8.9",
-    "date": "2026-12-31",
-    "title": "Faster Codex navigation",
-    "changes": [
-      "The Codex now opens over a still menu background and reuses the Perks page when you return.",
-      "Choose a core to jump straight to its perks. Press Perks again to return to the top.",
-      "Crimson’s ability and evolution icons now load together so the game can skip drawing them when you open the Codex."
     ]
   }
 ];
@@ -639,7 +642,7 @@ function getPriorityTarget(origin,maxRange=Infinity,excluded=[]){
     if(!e||e.hp<=0||e.inactive||excluded.includes(e))continue;
     const d=dist(origin,e);
     if(d>maxRange)continue;
-    if(e.isMiniBoss||e.isFinalBoss||e.isBoss||e.role==='miniboss'||e.role==='boss'){if(d<objectiveDistance){objectiveDistance=d;objective=e;}}else if(d<best){best=d;target=e;}
+    if(e.isMiniBoss||e.isFinalBoss||e.isBoss||e.role==='miniboss'||e.role==='boss'){if(d<objectiveDistance){objectiveDistance=d;objective=e;}}else if(d<=best){best=d;target=e;}
   }
   return objective||target;
 }
@@ -905,6 +908,7 @@ function castExclusive(key){
   const count=equippedExclusives().size;
   if(count<tier.at)return;
   const enhanced=count>=tier.enhance;
+  if(core.id==='corvus'){dashEffect(core.id,player,enhanced?70:48,enhanced);return;}
   const targets=[];
   liveTargets(player,CORE_TARGET_RANGE,t=>targets.push(t));
   targets.sort((a,b)=>dist(a,player)-dist(b,player));
@@ -1198,6 +1202,7 @@ function tickReaction(t,dt){
 // Uses the shared room-local effect list so fields follow camera shifts,
 // freeze in menus and expire on room changes.
 function advanceField(f,dt,previousLife){
+  if(f.corvus)return stepCorvusField(f,dt,previousLife);
   const ends=previousLife>0&&f.life<=0;
   switch(f.type){
     case 'afterburn':
@@ -1302,7 +1307,7 @@ function generalHitBonus(t,crit){
 
 function stackForge(t,tag,shot){
   if(!((shot&&!shot.iceShard&&!shot.natureDroneShot&&!shot.elementalSummon&&(!tag||tag.startsWith('ELEMENTAL AUTO')))||
-    tag==='LIGHTNING'||tag==='VINE STRIKE'||tag==='CRIMSON REAVER'||tag==='AETHER TWIN BEAM'))return;
+    tag==='LIGHTNING'||tag==='VINE STRIKE'||tag==='REAPING CRESCENT'||tag==='CRIMSON REAVER'||tag==='AETHER TWIN BEAM'))return;
   t.forgeHits=(t.forgeHits||0)+1;
   if(t.forgeHits>=4){
     t.forgeHits=0;
@@ -1346,9 +1351,9 @@ function trackDamage(value,tag,shot){
   let key='Basic';
   if(tag.startsWith('COMPANION '))key='Companion';
   else if(shot?.natureDroneShot||shot?.elementalSummon||/MINI-CORE|WILD GARDEN|WORLDTREE|SPECTRAL BLADE/.test(tag))key='Summons';
-  else if(shot?.omega||shot?.fromVoidWeapon||/BARRAGE|EVENTIDE ARRAY|PREDATORY BLOOM|DAWN FEATHER|PRISMATIC DETONATION|GLACIAL SHATTER|RETURN BOLT|STILLPOINT SPEAR|SEED TURRET|OVERLOAD CIRCUIT|FORGE BLAST|KEYSTONE|OMEGA ECHO/.test(tag))key='Weapon';
+  else if(shot?.omega||shot?.fromVoidWeapon||/EXECUTION SCYTHE|SHADOW CRESCENT|BARRAGE|EVENTIDE ARRAY|PREDATORY BLOOM|DAWN FEATHER|PRISMATIC DETONATION|GLACIAL SHATTER|RETURN BOLT|STILLPOINT SPEAR|SEED TURRET|OVERLOAD CIRCUIT|FORGE BLAST|KEYSTONE|OMEGA ECHO/.test(tag))key='Weapon';
   else if(/BURN|BLEED|ERUPTION|FRACTURE|REACTION|SUPERCONDUCT|THERMAL SHOCK|WILDFIRE|OVERGROWTH|^CATACLYSM|INSTABILITY|LUMOX|SUPERNOVA|SCORCHED GROUND/.test(tag)||shot?.iceShard)key='Reactions';
-  else if(tag&&!/^(LIGHTNING|CHAIN LIGHTNING|VINE STRIKE|TWIN VINE|CRIMSON REAVER|AETHER TWIN BEAM|ELEMENTAL AUTO ATTACK|ELEMENTAL SPLASH)/.test(tag))key='Abilities';
+  else if(tag&&!/^(REAPING CRESCENT|PHANTOM SCYTHE|LIGHTNING|CHAIN LIGHTNING|VINE STRIKE|TWIN VINE|CRIMSON REAVER|AETHER TWIN BEAM|ELEMENTAL AUTO ATTACK|ELEMENTAL SPLASH)/.test(tag))key='Abilities';
   totals[key]=(totals[key]||0)+value;
 }
 
@@ -1627,6 +1632,300 @@ function applyElementalAutoSplash(primary,elementName,damage){
 }
 
 
+// Timers advance on the simulation clock. Delayed attacks are ordinary
+// checkpoint fields, with target references restored by the room loader.
+function crowCap(){return player.path==='Raven Matriarch'?7:5;}
+function scytheReach(){return core.range*(player.sovereign>0?1.4:1);}
+function corvusField(type,origin,life,radius,options={}){
+  return field(type,origin,life,radius,{corvus:true,...options});
+}
+function scytheHit(t,power,tag,crit=false,hit=applyDamage){
+  if(!(t?.hp>0)||t.inactive)return 0;
+  const available=t.hp+Math.max(0,t.shieldHp||0);
+  const dealt=hit(t,player.damage*power*(1+(player.scytheBonus||0)),core.color,crit,tag);
+  return Math.min(available,dealt||0);
+}
+function gainCrow(count=1){
+  if(player.sovereign>0){
+    diveCrows(nearestTarget(CORE_TARGET_RANGE),count,1);
+    return;
+  }
+  player.crows=Math.min(crowCap(),player.crows+count);
+}
+function rememberWound(amount){
+  // Store the fraction at hit time so later hull upgrades and healing
+  // cannot change the value of an earlier wound.
+  const progress=player.grudge+amount*20/player.maxHp;
+  const whole=Math.floor(progress+1e-9);
+  player.grudge=Math.max(0,progress-whole);
+  if(whole)gainCrow(whole);
+}
+function diveCrows(target,count,power){
+  if(!target)return;
+  for(let i=0;i<count;i++){
+    const a=player.orbitTime*2+i*2*Math.PI/count;
+    const start={x:player.x+Math.cos(a)*40,y:player.y+Math.sin(a)*28};
+    corvusField('crowDive',start,.25+.024*i,16,{target,power,side:i%2?1:-1});
+  }
+}
+function retribution(target){
+  const count=player.crows;
+  const matriarch=player.path==='Raven Matriarch';
+  player.crows=matriarch&&player.ascension>=15?2:0;
+  if(matriarch)player.murderTime=.57;
+  diveCrows(target,count,.6);
+  corvusField('retribution',target,.44,player.paleMoon?152:112,{target});
+  if(player.mourningBell)addEnergy(12);
+  restoreHull(player.maxHp*.05);
+  notify('RETRIBUTION');
+}
+function castRavenVeil(){
+  const owned=equippedExclusives().size;
+  player.skillActive=owned>=4?2.3:1.5;
+  player.veilWindow=.5;
+  player.reversal=owned>=7;
+  player.counterFlash=0;
+  // The training arena never deals hull damage. Simulate an incoming
+  // strike so the counter can be practised without leaving Flight School.
+  if(drill)perfectCounter();
+}
+function perfectCounter(){
+  player.veilWindow=0;
+  player.counterFlash=.36;
+  gainCrow(player.reversal?3:2);
+  if(player.nightWatch)player.skillCooldown=Math.max(0,player.skillCooldown-3);
+  liveTargets(player,scytheReach(),t=>scytheHit(t,player.reversal?4:2,'PERFECT COUNTER'));
+  corvusField('counterCut',player,.38,scytheReach());
+  sfx('guard_break');
+  notify('PERFECT COUNTER');
+  updateUI();
+}
+function corvusDash(x,y){
+  const count=equippedExclusives().size;
+  if(player.afterflight&&player.sovereign>0)gainCrow();
+  if(!count)return;
+  dashEffect('corvus',player,56,count>=3);
+  const f=corvusField('featherstep',{x,y},1.2,14,{tx:player.x,ty:player.y,serial:++player.corvusSerial});
+  let crossed=false;
+  liveTargets(player,116,t=>{
+    if(pointSegmentDistance(t.x,t.y,x,y,f.tx,f.ty)<=player.r+(t.r||0))crossed=true;
+  });
+  if(count>=3&&crossed)gainCrow();
+}
+
+// Keep separate budgets for overlapping swings, including delayed phantoms.
+// Only the primary contact can grant an edge crow or Dread Reaper healing.
+function swingBudget(){
+  const veil=player.siphonTime>0,royal=player.sovereign>0;
+  const budget={id:++player.corvusSerial,rate:veil?.15:royal?.1:.06,
+    left:player.maxHp*(veil?.05:royal?.04:.03),life:.55};
+  player.swingHeals.push(budget);
+  return budget;
+}
+function siphonStrike(budget,damage,phantom=false){
+  if(!budget||damage<=0||budget.left<=0)return;
+  restoreHull(damage*budget.rate*(phantom?.3:1),budget);
+}
+function edgePower(base,outer){
+  return outer?base*1.25+(player.path==='Dread Reaper'?.45:0):base;
+}
+function slashArc(origin,swing,kind,hit=applyDamage){
+  const {radius,angle,full,power,sign}=swing;
+  const phantom=kind==='phantom',primary=kind==='primary';
+  const half=full?Math.PI:Math.PI*.42;
+  const tag=primary?'REAPING CRESCENT':phantom?'PHANTOM SCYTHE':kind==='echo'?'REAPING CRESCENT':'SHADOW SLASH';
+  let damage=0,edges=0;
+  liveTargets(origin,radius,t=>{
+    const d=dist(origin,t);
+    if(d>radius)return;
+    const a=Math.atan2(t.y-origin.y,t.x-origin.x);
+    if(!full&&Math.cos(a-angle)<Math.cos(half))return;
+    const outer=d>=radius*.8;
+    const amount=edgePower(power,outer)*(phantom?.25:kind==='shadow'?.8:1);
+    const dealt=scytheHit(t,amount,tag,primary,hit);
+    damage+=dealt;
+    if(outer&&dealt>0)edges++;
+    if(primary&&full&&player.blackTide&&t!==blackHole&&!t.isBoss&&!t.isMiniBoss&&d>0){
+      const pull=Math.min(24,Math.max(0,radius*.84-d));
+      t.x+=Math.cos(a)*pull;
+      t.y+=Math.sin(a)*pull;
+    }
+  });
+  corvusField('reapingArc',origin,phantom?.26:.36,radius,{angle,half,sign,kind,slot:swing.slot});
+  if(primary||phantom)siphonStrike(player.swingHeals.find(b=>b.id===swing.budget),damage,phantom);
+  if(primary&&edges){
+    if(player.path==='Dread Reaper')restoreHull(player.maxHp*.01*edges);
+    if(player.pinion)addEnergy(2);
+    if(swing.third)gainCrow();
+  }
+}
+function reapCrescent(target,angle,hit,echo=false){
+  const step=(player.swingCount+(echo?2:0))%3;
+  const third=step===2;
+  const swing={radius:scytheReach(),angle,full:third||player.sovereign>0,sign:step===1?-1:1,
+    power:[.95,1.05,1.65][step],third};
+  if(echo){
+    slashArc(player,swing,'echo',hit);
+    return;
+  }
+  player.lastSlashPower=swing.power;
+  player.wingTime=.38;
+  if(target){
+    if(player.crows===crowCap())retribution(target);
+    player.swingCount++;
+  }
+  const budget=swingBudget();
+  swing.budget=budget.id;
+  player.orbitBudget=budget.id;
+  slashArc(player,swing,'primary');
+  if(!target)return;
+  if(third&&player.path==='Dread Reaper'&&player.ascension>=15)
+    corvusField('repeatCut',player,.32,swing.radius,{...swing,kind:'shadow'});
+  if(third&&player.voidWeaponPassive==='funeral-eclipse')
+    corvusField('shadowCrescent',player,.84,swing.radius+60,{angle,serial:++player.corvusSerial});
+  if(player.sovereign>0)return;
+  for(let i=0;i<2*player.sideCannons;i++){
+    const offset=(i%2?1:-1)*(i<2?.42:.86);
+    corvusField('repeatCut',player,third?.14:.085+i*.055,swing.radius,
+      {...swing,kind:'phantom',angle:angle+offset,slot:i,sign:i%2?1:-1});
+  }
+}
+
+function castNevermore(){
+  const owned=equippedExclusives().size;
+  player.sovereign=owned>=8?10:8;
+  player.lastOmen=owned>=11;
+  player.orbitPhase=0;
+  player.huntTimers=[.15,.65];
+  player.royalPower=1+ultLevel*.18;
+  const power=(4.5+.9*player.crows)*player.royalPower;
+  player.crows=0;
+  liveTargets(player,364,t=>applyDamage(t,player.damage*power,core.color,false,'NEVERMORE'));
+  corvusField('ravenRise',player,.78,364);
+  if(player.sunless)gainCrow(2);
+  notify('NEVERMORE · RAVEN SOVEREIGN');
+}
+function endNevermore(){
+  player.sovereign=0;
+  liveTargets(player,364,t=>scytheHit(t,3*player.royalPower,'NEVERMORE FINISH'));
+  corvusField('greatScythe',player,.62,364);
+  if(player.lastOmen)corvusField('lastOmen',player,.28,364);
+  if(player.requiem)gainCrow(2);
+  sfx('guard_break');
+}
+function orbitScythes(dt){
+  const count=player.sideCannons*2;
+  if(!count)return;
+  const budget=player.swingHeals.find(b=>b.id===player.orbitBudget);
+  player.orbitPhase+=dt*3.4;
+  let damage=0;
+  for(let i=0;i<count;i++){
+    const angle=player.orbitPhase+Math.PI*2*i/count;
+    const blade={x:player.x+Math.cos(angle)*148,y:player.y+Math.sin(angle)*148};
+    liveTargets(blade,34,t=>{
+      const contacts=t.phantomContacts??=[];
+      if(contacts[i]>player.orbitTime)return;
+      contacts[i]=player.orbitTime+.48;
+      damage+=scytheHit(t,(player.lastSlashPower||.95)*.25,'PHANTOM SCYTHE');
+    });
+  }
+  siphonStrike(budget,damage,true);
+}
+function tickCorvus(dt){
+  player.orbitTime+=dt;
+  for(const key of ['veilWindow','counterFlash','wingTime','murderTime','siphonTime'])
+    if(player[key]>0)player[key]=player[key]<=dt+1e-9?0:player[key]-dt;
+  if(player.skillActive>0&&player.skillActive<=dt+1e-9){
+    player.skillActive=Math.min(player.skillActive,dt);
+    player.siphonTime=5;
+    if(player.vigil)areaStrike(player,260,1.2,'VIGIL');
+  }
+  for(const budget of player.swingHeals)budget.life-=dt;
+  while(player.swingHeals[0]?.life<=0&&player.swingHeals[0].id!==player.orbitBudget)player.swingHeals.shift();
+  if(!(player.sovereign>0))return;
+  orbitScythes(dt);
+  if(player.ascension>=20){
+    let prior=null;
+    for(let i=0;i<2;i++){
+      if((player.huntTimers[i]-=dt)>0)continue;
+      const target=getPriorityTarget(player,364,[prior])||nearestTarget(364);
+      if(!target)continue;
+      prior=target;
+      player.huntTimers[i]=1.2;
+      scytheHit(target,1,'SOVEREIGN SCYTHE');
+      corvusField('hunterCut',target,.34,54,{side:i?1:-1});
+    }
+  }
+  player.sovereign-=dt;
+  if(player.sovereign<=1e-8)endNevermore();
+}
+
+// Sweep the complete distance crossed this frame, including a reversal.
+// A target may be hit once on each leg, even at the turnaround point.
+function advanceCrescent(f,previousLife){
+  const progress=life=>Math.max(0,Math.min(2,2*(1-life/f.max)));
+  const from=progress(previousLife),to=progress(f.life);
+  const distance=u=>f.radius*(1-Math.abs(u-1));
+  const dx=Math.cos(f.angle),dy=Math.sin(f.angle);
+  for(let leg=0;leg<=1;leg++){
+    const lo=Math.max(leg,from),hi=Math.min(leg+1,to);
+    if(hi<=lo)continue;
+    const ax=f.x+distance(lo)*dx,ay=f.y+distance(lo)*dy;
+    const bx=f.x+distance(hi)*dx,by=f.y+distance(hi)*dy;
+    const key=leg?'crescentBack':'crescentOut';
+    liveTargets(f,f.radius+25,t=>{
+      if(t[key]===f.serial||pointSegmentDistance(t.x,t.y,ax,ay,bx,by)>25+(t.r||0))return;
+      t[key]=f.serial;
+      applyDamage(t,player.damage*.9,core.color,false,'SHADOW CRESCENT');
+    });
+  }
+}
+function stepCorvusField(f,dt,previousLife){
+  const ends=previousLife>0&&f.life<=0;
+  if(f.type==='shadowCrescent')advanceCrescent(f,previousLife);
+  if(f.type==='featherstep'){
+    liveTargets(f,110,t=>{
+      if(t.featherSerial===f.serial||pointSegmentDistance(t.x,t.y,f.x,f.y,f.tx,f.ty)>f.radius+(t.r||0))return;
+      t.featherSerial=f.serial;
+      applyDamage(t,player.damage*.65,core.color,false,'FEATHERSTEP');
+    });
+  }
+  if(f.type==='retribution'&&f.target?.hp>0){f.x=f.target.x;f.y=f.target.y;}
+  if(!ends)return;
+  switch(f.type){
+    case 'repeatCut': {
+      if(f.kind==='phantom'&&player.homingProjectiles&&!f.full){
+        const target=nearestTarget(f.radius);
+        if(target)f.angle=Math.atan2(target.y-player.y,target.x-player.x);
+      }
+      slashArc(f.kind==='phantom'?player:f,f,f.kind);
+      break;
+    }
+    case 'crowDive': {
+      const t=f.target?.hp>0&&!f.target.inactive?f.target:nearestTarget(CORE_TARGET_RANGE);
+      if(!t)break;
+      const bonus=player.blackRain&&t.hp<t.maxHp*.5?.35:0;
+      applyDamage(t,player.damage*(f.power+bonus),core.color,false,'CROW DIVE');
+      if(player.path==='Raven Matriarch'&&player.ascension>=15)areaStrike(t,52,.30,'SHADOW BURST');
+      break;
+    }
+    case 'retribution':
+      liveTargets(f,f.radius,t=>scytheHit(t,player.paleMoon?3:2.2,'RETRIBUTION'));
+      corvusField('greatScythe',f,.48,f.radius);
+      if(player.ascension>=5)corvusField('shadowField',f,3,f.radius);
+      if(player.voidWeaponPassive==='funeral-eclipse')corvusField('execution',f,.16,f.radius);
+      break;
+    case 'execution':
+      liveTargets(f,f.radius,t=>scytheHit(t,t.hp<t.maxHp*.25?3.6:1.8,'EXECUTION SCYTHE'));
+      corvusField('hunterCut',f,.4,f.radius,{side:-1});
+      break;
+    case 'lastOmen':
+      diveCrows(nearestTarget(CORE_TARGET_RANGE),5,1);
+      break;
+  }
+}
+
+
 function configureVoidWeaponAutoAttack(target){
   if(!player?.voidWeaponPassive||!target)return;
   const effect=player.voidWeaponPassive;
@@ -1659,6 +1958,7 @@ function shoot(){
   const attack={
     player,
     blackHole,
+    reapCrescent,
     enemies,
     addEnergy,
     core,
@@ -1696,7 +1996,7 @@ function shoot(){
     if(player.spindleCount>=6){
       player.spindleCount=0;
       const start=bullets.length,beam=player.aetherBeamQueue?.length||0;
-      executeAutoAttack({...attack,addEnergy:()=>{},applyDamage:(t,n,color,crit,tag='')=>
+      executeAutoAttack({...attack,omegaEcho:true,addEnergy:()=>{},applyDamage:(t,n,color,crit,tag='')=>
         applyDamage(t,n,color,crit,'OMEGA ECHO '+tag)});
       for(let i=start;i<bullets.length;i++)bullets[i].omega=true;
       for(let i=beam;i<(player.aetherBeamQueue?.length||0);i++)player.aetherBeamQueue[i].omega=true;
@@ -1860,6 +2160,9 @@ function rainbowCoreColor(offset=0){
 
 function coreTrail(){
   if(!player||!core)return;
+  if(core.id==='corvus'&&state==='playing'&&!combatVisuals.reduced&&combatVisuals.speed>.08&&Math.random()<.22){
+    corvusField('corvusTrail',player,.47,28,{angle:rand(-1,1),ascended:false});
+  }
   const color=core.id==='elemental'?rainbowCoreColor(rand(0,100)):(core.color||'#72f6ff');
   pushParticle({x:player.x+rand(-3,3),y:player.y+rand(-3,3),vx:rand(-12,12),vy:rand(-12,12),life:core.id==='nova'?.32:core.id==='remielle'?.26:.22,max:core.id==='nova'?.32:core.id==='remielle'?.26:.22,color,size:core.id==='ember'?3:2});
 }
@@ -2131,7 +2434,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
 
 
 function coreSkillCooldown(){
-  return Math.max(5,(core?.id==='vengeance'?16:core?.id==='ember'?14:core?.id==='frost'?16:core?.id==='remielle'?13:core?.id==='elemental'?Math.max(7,16-(player?.elementalCooldownBonus||0)):core?.id==='nova'?13:11)-(player?.skillLevel||0)*1.5)*cooldownFactor()*(player?.voidWeaponPassive&&player.voidWeaponRefinementLevel>=2?.96:1)
+  return Math.max(5,(core?.id==='corvus'?12:core?.id==='vengeance'?16:core?.id==='ember'?14:core?.id==='frost'?16:core?.id==='remielle'?13:core?.id==='elemental'?Math.max(7,16-(player?.elementalCooldownBonus||0)):core?.id==='nova'?13:11)-(player?.skillLevel||0)*1.5)*cooldownFactor()*(player?.voidWeaponPassive&&player.voidWeaponRefinementLevel>=2?.96:1)
 }
 
 function useCoreSkill(){
@@ -2179,7 +2482,8 @@ function useCoreSkill(){
   if(player.voidWeaponPassive==='general-axiom-engine')player.axiomTime=3;
   combatVisuals.cast(core.id,player);
   playCoreSound(core.id,'skill');
-  if(core.id==='vengeance'){
+  if(core.id==='corvus')castRavenVeil();
+  else if(core.id==='vengeance'){
     const bloodCost=Math.round(player.hp*.30);
     if(player.voidWeaponPassive==='blood-dividend'){
       const rank=player.voidWeaponRank||1;
@@ -2340,6 +2644,7 @@ function enemyMoveFactor(e,dt){
   if(e.aetherFieldSlowTimer>0)e.aetherFieldSlowTimer=Math.max(0,e.aetherFieldSlowTimer-dt);
   if(e.frozen>0||e.stunned>0||e.vineBound>0)return 0;
   if(e.slow>0)return .55;
+  if(core?.id==='corvus'&&skillFx.some(f=>f.type==='shadowField'&&f.life>0&&dist(e,f)<=f.radius+(e.r||0)))return .7;
   if(e.aetherFieldSlowTimer>0)return .8;
   return survival?.event?.haste??(survival?.event?.kind==='rush'?1.2:1);
 }
@@ -2348,6 +2653,7 @@ function enemyMoveFactor(e,dt){
 function updateCoreSkill(dt){
   if(!player||!core)return;
   tickPerkTimers(player,dt);
+  if(core.id==='corvus')tickCorvus(dt);
   tickAscendedFields(dt);
   clampVengeanceShields();
   player.frostEmergencyCooldown=Math.max(0,(player.frostEmergencyCooldown||0)-dt);
@@ -2784,7 +3090,7 @@ function castUltimate(){
   if(!trainingAction("ultimate"))return;
   if(state!=='playing'||!player||!core)return;
   if(!ultimateCinematic&&recastAbility(true))return;
-  if(energy<100||blackSunActive()){indicateUnavailable(hud.ultimateHud);return;}
+  if(energy<100||blackSunActive()||player.sovereign>0){indicateUnavailable(hud.ultimateHud);return;}
   if(ultimateCinematic)return;
   movement.fire=null;
   ultimateCinematic={timer:1.7,duration:1.7};
@@ -2804,7 +3110,8 @@ function resolveUltimateCast(){
   drill?.record("ultimate");
   combatVisuals.cast(core.id,player,true,ultRange);
   const fxColor=core.id==='ember'?'#ff9c65':core.id==='frost'?'#8cecff':core.id==='remielle'?'#ff9ed8':'#c18aff';
-  if(core.id==='ember'){
+  if(core.id==='corvus')castNevermore();
+  else if(core.id==='ember'){
     const dmg=(50+lv*18)*energyPower*(1+lv*.14);
     for(let i=0;i<enemies.length;i++){
       const e=enemies[i];
@@ -3130,9 +3437,15 @@ function clampVengeanceShields(){
   player.vengeanceShieldCap=Math.max(0,player.vengeanceShieldHp||0);
 }
 
-function restoreHull(amount){
+function restoreHull(amount,budget=null){
   if(!player||!Number.isFinite(Number(amount)))return 0;
-  const baseValue=Math.max(0,Number(amount)),healingCompanion=activeCompanion(),value=baseValue*(healingCompanion?.id==='solace'?healingCompanion.passive.incomingHealingMultiplier:1);
+  const healingCompanion=activeCompanion();
+  let value=Math.max(0,Number(amount))*(healingCompanion?.id==='solace'?healingCompanion.passive.incomingHealingMultiplier:1);
+  // Siphon caps include healing amplification and any overheal effects.
+  if(budget){
+    value=Math.min(budget.left,value);
+    budget.left-=value;
+  }
   if(player.vengeanceBloodConversion&&core?.id==='vengeance'){
     const granted=grantVengeanceShield(value,'vengeanceHealingShield');
     if(granted>0){
@@ -3169,12 +3482,13 @@ function hasAetherEventideSingularity(){
   return !!((skillFx||[]).some(fx=>(fx.type==='aetherWell'&&fx.weaponEnhanced||fx.type==='aetherCollapse'&&fx.weaponEnhanced)&&fx.life>0));
 }
 
-function damagePlayer(d){
+function damagePlayer(d,enemyHit=true){
   if(drill||(survival&&state!=='playing'))return;
   if(blackSunActive())return;
   if(player.inv>0)return;
   const incomingDamage=relicProtection(Math.max(0,Number(d)||0));
   if(incomingDamage<=0)return;
+  if(core.id==='corvus'&&enemyHit&&player.veilWindow>0){perfectCounter();return;}
   const healthBefore=player.hp;
   beginCompanionIncomingDamage(incomingDamage);
   if(core?.id==='nova'&&player?.voidWeaponPassive==='eventide-array'&&hasAetherEventideSingularity()){
@@ -3221,6 +3535,12 @@ function damagePlayer(d){
   }
   if(d>0)d=Math.max(.5,d*(1-Math.min(.7,((player.armor||0)+companionDefenseBonus())/100))*(1-Math.min(.24,(player.aegisCircuit||0)*.08))*(core?.id==='nature'&&player.natureEvergreenCovenant?1-Math.min(.20,natureDrones.filter(drone=>drone.hp>0).length*.04):1));
   if(d>0)d=absorbCompanionShields(d);
+  if(d>0&&core.id==='corvus'){
+    if(player.path==='Raven Matriarch')d*=1-.02*player.crows;
+    const beforeVeil=d;
+    if(player.skillActive>0)d*=.30;
+    if(enemyHit)rememberWound(player.skillActive>0?beforeVeil:Math.min(player.hp,d));
+  }
   if(core?.id==='vengeance'&&(player.vengeanceHealingShield||0)>0&&d>0){
     const absorbed=Math.min(d,player.vengeanceHealingShield);
     recordCombatMetric('damageReceived',absorbed);
@@ -3309,6 +3629,11 @@ function killEnemy(e){
   }
   sfx('kill',(e.x-player.x)/CORE_TARGET_RANGE);
   addEnergy(survival?killEnergy(player):3+(player.energyOnKill||0));
+  if(core.id==='corvus'&&player.carrionCall){
+    const state=relicState();
+    state.carrion=((state.carrion||0)+1)%5;
+    if(!state.carrion)gainCrow();
+  }
   addShards(Math.floor(rand(3,7)+(player.shardBonus||0)));
   if(e.isMiniBoss){
     const bonusShards=55+room*2;
@@ -3382,7 +3707,7 @@ persist();
 
 const DEV_MODE_PASSWORD_SHA256='4a1c5ba9bab4ffbd545fc0e59e31ffa673a1c7dd06e6bccccc432245d922ba14';
 let developerMode=false;
-const CORE_UNLOCK_REQUIREMENTS={remielle:{worldIndex:2,label:'WORLD 3'},nature:{worldIndex:0,label:'WORLD 1'},elemental:{worldIndex:1,label:'WORLD 2'},vengeance:{worldIndex:2,label:'WORLD 3'},nova:{worldIndex:2,label:'WORLD 3'}};
+const CORE_UNLOCK_REQUIREMENTS={remielle:{worldIndex:2,label:'WORLD 3'},nature:{worldIndex:0,label:'WORLD 1'},elemental:{worldIndex:1,label:'WORLD 2'},vengeance:{worldIndex:2,label:'WORLD 3'},corvus:{worldIndex:3,label:'WORLD 4'},nova:{worldIndex:4,label:'WORLD 5'}};
 let currentWorld=Math.max(0,Math.min(worlds.length-1,saveData.lastWorld||0)),settingsReturn='paused',pausedPageNodes=null,pausedOverlayVisible=false,pausedModalClassName='';
 
 
@@ -4035,6 +4360,7 @@ function beginDrill(index){
  }else if(drill.pattern){
   const attack=drill.id==='attack';
   const skill=drill.id==='skill'||drill.id==='combo';
+  if(id==='corvus'&&drill.id==='ultimate')player.crows=5;
   const radius=skill&&id==='ember'?66:skill&&id==='nova'?116:155;
   const range=Math.min(W*.32,H*.32,attack?208:radius);
   if(skill&&id==='nature')player.hp-=20;
@@ -4477,7 +4803,7 @@ function tickEncounter(dt){
  if(outcome==='active'){
   if(event.kind==='storm'||event.kind==='gauntlet'||event.kind==='ring'){
    advanceHazard(event,player,movement,dt,()=>{
-    damagePlayer(pressure(roomTime).baseDamage*1.15);
+    damagePlayer(pressure(roomTime).baseDamage*1.15,false);
     burst(player.x,player.y,'#ff8166',12);
    });
   }
@@ -4751,7 +5077,7 @@ function setWorldHardMode(index,enabled){
 }
 
 function nativeElementForCore(id){
-  return elements.find(e=>e.name===({ember:'FIRE',frost:'FROST',nova:'AETHER',remielle:'LUMINE',nature:'NATURE',flash:'LIGHTNING','elemental':'PRISM',vengeance:'BLOOD'}[id]||'AETHER'))||elements[2]
+  return elements.find(e=>e.name===({ember:'FIRE',frost:'FROST',nova:'AETHER',remielle:'LUMINE',nature:'NATURE',flash:'LIGHTNING','elemental':'PRISM',vengeance:'BLOOD',corvus:'SHADOW'}[id]||'AETHER'))||elements[2]
 }
 
 function randomCargoDock(exclude){
@@ -5327,6 +5653,10 @@ function enterRoom(){
     player.vengeanceShieldCap=0;
     player.vengeanceShieldDuration=0;
     player.skillActive=0;
+    if(core?.id==='corvus'){
+      player.sovereign=player.veilWindow=player.counterFlash=player.siphonTime=player.wingTime=player.murderTime=0;
+      player.swingHeals=[];
+    }
     player.skillShield=0;
     player.skillShieldHp=0;
     player.skillShieldMax=0;
@@ -5946,7 +6276,7 @@ function tickRoomHazard(dt){
   event.left=Math.max(0,event.duration-roomTime);
   if(!event.left){completeObjectiveRoom();return;}
   advanceHazard(event,player,movement,dt,()=>{
-    damagePlayer((8+room*.65+currentWorld*2)*(hardModeActive()?1.35:1));
+    damagePlayer((8+room*.65+currentWorld*2)*(hardModeActive()?1.35:1),false);
     burst(player.x,player.y,'#ff8166',12);
   });
 }
@@ -6606,7 +6936,7 @@ function applyCoreEvolution(lv){
     player.maxHp+=7;
     player.hp=Math.min(player.maxHp,player.hp+7);
     growthDesc='Growth · +0.8 ATK, +7 Max HP (restore 7 HP).';
-  }else if(id==='vengeance'){
+  }else if(id==='vengeance'||id==='corvus'){
     player.damage+=1;
     player.maxHp+=7;
     player.hp=Math.min(player.maxHp,player.hp+7);
@@ -6855,6 +7185,7 @@ function makeRunPerk(p){
 }
 
 
+const phantomDescription='Phantom Scythes · Gain 2 per rank. Each mirrors 25% of the slash and siphons at 30% efficiency within the same cap. During Nevermore they orbit instead.';
 function createGeneralPerks(){
   return [
     ...newPerks.filter(p=>!perkOwner(p.title)).map(makeRunPerk),
@@ -6866,7 +7197,7 @@ function createGeneralPerks(){
       cost:70,
       maxRank:1,
       rank:()=>player?.homingProjectiles||0,
-      desc:'Basic attacks and side cannon shots home in on enemies.',
+      desc:core?.id==='corvus'?'Redirect Phantom Scythes from Side Cannons toward nearby targets.':'Basic attacks and side cannon shots home in on enemies.',
       action:()=>{player.homingProjectiles=1;build.push('Homing Guidance')}
     },
     {
@@ -7041,7 +7372,7 @@ function levelPerks(){
       title:'SIDE CANNONS',
       glyph:'⊣',
       color:core?.id==='nova'?'#fff0a6':'#72f6ff',
-      desc:core.id==='nova'?'Add 1 piercing beam per rank, up to 4 beams.':core.id==='remielle'?'Add 2 light lances per rank.':'Add 2 side cannons per rank. They fire with your basic attack.',
+      desc:core.id==='corvus'?phantomDescription:core.id==='nova'?'Add 1 piercing beam per rank, up to 4 beams.':core.id==='remielle'?'Add 2 light lances per rank.':'Add 2 side cannons per rank. They fire with your basic attack.',
       action:()=>player.sideCannons=Math.min(2,(player.sideCannons||0)+1)
     },
     {
@@ -7543,7 +7874,8 @@ function performDash(){
   player.y=Math.max(12,Math.min(H-12,player.y+dy*86));
   if(!drill){
     interceptShots(ox,oy);
-    castDashForm();
+    if(core.id==='corvus')corvusDash(ox,oy);
+    else castDashForm();
   }
   if(player.voidWeaponPassive==='general-chrono-spindle'){
     if(core.id==='nature')player.natureDroneChargeTimer=Math.max(0,(player.natureDroneChargeTimer||0)-1.5);
@@ -7670,6 +8002,10 @@ function applyCoreDefaults(o,loadout=saveData){
   core=o;
   element=nativeElementForCore(o.id);
   player.core=o;
+  if(o.id==='corvus')Object.assign(player,{
+    crows:0,grudge:0,swingCount:0,veilWindow:0,siphonTime:0,sovereign:0,
+    orbitTime:0,orbitPhase:0,swingHeals:[],corvusSerial:0
+  });
   player.element=element;
   for(const perk of newPerks)player[perk.field]=0;
   for(const perk of coreRelics)player[perk.field]=0;
@@ -7950,6 +8286,7 @@ function showCoreSelection(previewCoreId=null){
     const id=c.id,map={
       ember:['FIRE','Large'],
       frost:['FROST','Small'],
+      corvus:['SHADOW','Medium'],
       nova:['AETHER','Medium'],
       flash:['LIGHTNING','Small'],
       remielle:['LUMINE','Small'],
@@ -8848,6 +9185,7 @@ function preparePerkCodex(){
   // here, with current evolutions drawn separately from the core guide.
   const subtitles={
     ember:'Ignitions, fireball combos and Ring of Fire pulses.',
+    corvus:'Outer-edge cuts, timed counters and diving crows.',
     frost:'Chill stacks, ice arrows, shatters and emergency wards.',
     flash:'Chained bolts, critical strikes and Static Shock.',
     nature:'Roots, healing and attack drones.',
@@ -9548,7 +9886,7 @@ function showOrbitalBuild(){
       ['CRIT CHANCE',Math.round((player?.critChance||0)*100)+'%','#ff9ed8'],
       ['CRIT DAMAGE',Math.round(((player?.critDamage||1)+(player.voidWeaponPassive&&player.voidWeaponRefinementLevel>=3?.05:0))*100)+'%','#ff9ed8'],
       ['ATK SPEED',(player?.fireRate||0).toFixed(2)+'/s','#72f6ff'],
-      [core?.id==='nova'?'BEAMS':'PROJECTILES',String(core?.id==='nova'?2+Math.min(2,player.sideCannons||0):player?.shots||1),'#72f6ff'],
+      core?.id==='corvus'?['PHANTOM SCYTHES',String(2*(player.sideCannons||0)),core.color]:[core?.id==='nova'?'BEAMS':'PROJECTILES',String(core?.id==='nova'?2+Math.min(2,player.sideCannons||0):player?.shots||1),'#72f6ff'],
       ['PROJECTILE SPEED',Math.round(player?.shotSpeed||0),'#72f6ff'],
       ['MOVEMENT SPEED',Math.round(player?.speed||0),'#72f6ff'],
       ['BASE DEF',(core?.armor??0)+(core?.id==='vengeance'?30:0),'#8cecff'],
@@ -9991,7 +10329,7 @@ function forgeOptions(){
   add('ultimate','ULTIMATE MASTERY','✹','#c29aff',ultLevel,5,40,coreTactics[core.id].qRank,()=>{ultLevel=getUltimateMasteryRank(ultLevel+1);build.push('Ultimate Mastery '+ultLevel)});
   add('piercing','PIERCING PHOTONS','↠','#9deaff',player.pierce||0,4,35,'Shots pierce one additional enemy per rank.',()=>{player.pierce=Math.min(4,(player.pierce||0)+1);build.push('Piercing Photons')});
   add('siphon','VOID SIPHON','♥','#ff79b8',Math.floor((player.lifeSiphon||0)/2),5,35,'Kills restore 2 HP per rank, at most once every 0.5s.',()=>{player.lifeSiphon=(player.lifeSiphon||0)+2;build.push('Void Siphon')});
-  add('sidecannons','SIDE CANNONS','⊣','#72f6ff',player.sideCannons||0,2,50,'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.',()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')});
+  add('sidecannons','SIDE CANNONS','⊣','#72f6ff',player.sideCannons||0,2,50,core?.id==='corvus'?phantomDescription:'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.',()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')});
   add('missiles','MISSILE SALVO','➤','#d2a0ff',player.autoMissiles||0,3,55,'Launch homing missiles more frequently.',()=>{
     player.autoMissiles=Math.min(3,(player.autoMissiles||0)+1);
     player.autoMissileTimer=Math.min(player.autoMissileTimer||4,1);
@@ -10047,7 +10385,7 @@ function perkRankMarkup(showMilestones=true){
     ['Ultimate Mastery',ultLevel,'✹',coreTactics[core.id].qRank],
     ['Piercing Photons',core?.id==='nova'?0:player.pierce||0,'↠','Shots pierce additional enemies.'],
     ['Void Siphon',Math.floor((player.lifeSiphon||0)/2),'♥','Kills restore 2 HP per rank, at most once every 0.5s.'],
-    ['Side Cannons',player.sideCannons||0,'⊣','Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.'],
+    ['Side Cannons',player.sideCannons||0,'⊣',core?.id==='corvus'?phantomDescription:'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.'],
     ['Missile Salvo',player.autoMissiles||0,'➤','Fire homing missiles every 5s, 3.8s or 2.8s by rank.'],
     ['Ricochet Circuit',player.ricochet||0,'↗','Attacks bounce for 65% damage. Each rank adds a bounce.'],
     ['Chain Lightning',player.chainLightning||0,'ϟ','Hits chain for 55% damage. Each rank adds a target.'],
@@ -10150,7 +10488,7 @@ function marketItems(sold=[]){
       cost:65,
       rank:()=>marketRank('sidecannons'),
       maxRank:2,
-      desc:'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.',
+      desc:core?.id==='corvus'?phantomDescription:'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.',
       buy:()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')}
     },
     {
@@ -10587,6 +10925,13 @@ let lastStatusMarkup;
 function renderStatusHud(){
   const host=hud.statusHud;
   const effects=[];
+  if(core?.id==='corvus'){
+    const full=player.crows===crowCap();
+    effects.push({icon:'☾',label:full?'Retribution ready':'Grudge',value:player.crows+'/'+crowCap(),permanent:true,type:'buff',color:full?'#f2e5ff':core.color});
+    for(const [label,time] of [['Perfect Counter',player.veilWindow],['Raven’s Veil',player.skillActive],['Siphon 15%',player.siphonTime],['Nevermore',player.sovereign]]){
+      if(time>0)effects.push({icon:'✦',label,time,type:'buff',color:core.color});
+    }
+  }
   if(core?.id==='elemental'&&(player.elementalEmpowerTimer||0)>0)effects.unshift({icon:'◈',label:'Elemental Convergence',time:player.elementalEmpowerTimer,type:'buff',color:'#ff71cd',className:'elemental-convergence'});
   if(core?.id==='nova'&&player?.voidWeaponPassive==='eventide-array'&&hasAetherEventideSingularity()){
     const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));
@@ -12747,6 +13092,12 @@ function includeAttackEffects(){
     return;
   }
   for(const fx of skillFx){
+    if(fx.corvus){
+      combatPixels.include(fx.x,fx.y,fx.radius+72);
+      if(fx.target)combatPixels.include(fx.target.x,fx.target.y,72);
+      if(fx.type==='featherstep')combatPixels.include(fx.tx,fx.ty,48);
+      continue;
+    }
     if(fx.ascended&&fx.type!=='bladeSlash'){combatPixels.include(fx.x,fx.y,fx.radius+26);continue;}
     switch(fx.type){
       // Gravity fields and the last freeze are already in the cast pass.
@@ -12858,6 +13209,7 @@ function drawNatureBeam(ctx,fx){
 
 function drawSkillEffects(ctx){
   for(const fx of skillFx){
+    if(fx.corvus){drawCorvusEffect(ctx,fx,reducedMotion.matches);continue;}
     if(fx.ascended){drawAscendedField(ctx,fx);continue;}
     if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches);continue;}
     if(fx.type==='lightLance'){drawPrismFlight(ctx,fx,combatVisuals);continue;}
@@ -13288,6 +13640,7 @@ function drawPilot(){
     }
     if(!enlarged)drawCrest(ctx,core?.id,tier,bodyRadius,combatVisuals.reduced?0:combatVisuals.time);
     if(useSprite&&!enlarged)combatVisuals.drawBody(ctx,playerSprite,core,bodyRadius,dash>0);
+    if(core?.id==='corvus')drawCorvusPose(ctx,player,tier,bodyRadius,combatVisuals.reduced?0:combatVisuals.time,dash,Math.atan2(movement.headingY,movement.headingX));
     ctx.rotate(aim);
     if(!useSprite&&core?.id==='elemental'){
       const grad=ctx.createLinearGradient(-orbSize,-orbSize,orbSize,orbSize);
@@ -13413,7 +13766,7 @@ function drawPilot(){
       ctx.globalAlpha=1;
       ctx.restore();
     }
-    const aimStarColor=core?.id==='ember'?'#ffcf78':core?.id==='frost'?'#aaf3ff':core?.id==='nova'?'#f2e6a8':core?.id==='nature'?'#a7ffb4':core?.id==='elemental'?'#ffffff':core?.id==='vengeance'?'#ff9aaa':core?.id==='flash'?'#fff2a8':'#ffbde9';
+    const aimStarColor=core?.id==='corvus'?'#c794ff':core?.id==='ember'?'#ffcf78':core?.id==='frost'?'#aaf3ff':core?.id==='nova'?'#f2e6a8':core?.id==='nature'?'#a7ffb4':core?.id==='elemental'?'#ffffff':core?.id==='vengeance'?'#ff9aaa':core?.id==='flash'?'#fff2a8':'#ffbde9';
     const tip=useSprite||core?.id==='nova'?bodyRadius+(tier?7:1):orbSize+5,p=.8+.2*Math.sin(performance.now()*.012);
     ctx.save();
     ctx.translate(tip,0);
@@ -14550,7 +14903,7 @@ function setAbilityMeter(button,action,available,fraction){
 
 function renderUltimateMeter(){
   // Drone hits and the cast sequence can change availability between vitals updates.
-  const casting=!!ultimateCinematic, active=blackSunActive();
+  const casting=!!ultimateCinematic, active=blackSunActive()||player?.sovereign>0;
   const recast=!casting&&recastField(true);
   hud.ultimateHud.classList.toggle('can-recast',!!recast);
   const ready=setAbilityMeter(hud.ultimateHud,'ultimate',energy>=100&&!casting&&!active,energy/100);
@@ -15490,7 +15843,7 @@ function updateHazardsAndDrops(dt){
     if(hazardHitCooldown<=0&&Math.hypot(player.x-h.x,player.y-h.y)<player.r+h.r+2){
       const rawDamage=Math.max(10,Math.round(player.maxHp*(roomType==='cargo'?.19:.15)));
       hazardHitCooldown=.85;
-      damagePlayer(rawDamage);
+      damagePlayer(rawDamage,false);
       burst(h.x,h.y,'#ffb17a',9);
       notify(`ENVIRONMENTAL IMPACT · ${rawDamage} DAMAGE`);
       if(player.hp<=0)break;

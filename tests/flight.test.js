@@ -98,7 +98,7 @@ test('touch targets and station courses stop without overshooting or drifting', 
 test('every core has a distinct WASD response at base and upgraded speed', () => {
   const expected = {
     flash: [.30, 25], ember: [.33, 28], vengeance: [.36, 32], remielle: [.38, 35],
-    elemental: [.40, 38], nature: [.43, 42], frost: [.46, 46], nova: [.50, 50]
+    elemental: [.40, 38], nature: [.43, 42], frost: [.46, 46], corvus: [.41, 40], nova: [.50, 50]
   };
   for (const {id: coreId} of cores) {
     const [rise, glide] = expected[coreId];
