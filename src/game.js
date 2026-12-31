@@ -63,7 +63,7 @@ import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
-import {createDrill,drills} from './modes/training.js?v=4';
+import {createDrill,drills} from './modes/training.js?v=5';
 import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=4';
 import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=12';
 import { voidWeapons } from './data/voidWeapons.js?v=7';
@@ -130,9 +130,20 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.11";
+const GAME_VERSION="0.8.12";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.12",
+    "date": "2026-12-31",
+    "title": "Portrait combat controls",
+    "changes": [
+      "Steer with the left joystick and tap Dash, Skill or Ultimate with your right thumb. Rings show recharge progress, and training uses the same button names.",
+      "HP, shield, XP and Void Shards share a compact bottom bar. Tap Stats to open the live combat report.",
+      "Tap the radar to enlarge it and see a marker key. Tap it again or touch the arena to return to the objective.",
+      "Portrait Survival shows paired boss bars side by side and places market offers below the objective."
+    ]
+  },
   {
     "version": "0.8.11",
     "date": "2026-12-31",
@@ -222,15 +233,6 @@ const PATCH_NOTES = [
     "changes": [
       "Ember sheds its pointed wings, tail and metal crown. The dark glass opens around a brighter flame, with both fire rings still swirling around it.",
       "Ember starts with a small flame in the same open glass cup as its evolutions. The plume grows taller at level 5 and splits in two at level 10. At level 15 the fire curls into a spiral. At level 20 it spreads into a white-gold crown of flame."
-    ]
-  },
-  {
-    "version": "0.8.2",
-    "date": "2026-12-30",
-    "title": "Ember rekindled",
-    "changes": [
-      "Ember now carries a flickering white-hot flame in a shell of dark volcanic glass and gold. Both fire rings keep their original paths and spin in opposite directions.",
-      "Cinderheart sprouts a pair of winglets. The wings spread at level 10 and rise above a long phoenix tail at level 15. Inferno Crown adds a floating sunstone crown and a full fan of feathers at level 20."
     ]
   }
 ];
@@ -13475,6 +13477,8 @@ const hud = Object.fromEntries([
   'pauseBtn',
   'radar',
   'minimap',
+  'radarToggle',
+  'closeStats',
   'roomHud',
   'roomTitle',
   'roomDetails',
@@ -13496,8 +13500,10 @@ const hud = Object.fromEntries([
   'ultimatePct',
   'skillHud',
   'skillStatus',
+  'skillCharges',
   'dashHud',
   'dashStatus',
+  'dashCharges',
   'statusHud',
   'combatStatsToggle',
   'combatStatsPanel',
@@ -13527,7 +13533,14 @@ function setHudWidth(node, percentage){
   if(node.style.width !== width)node.style.width = width;
 }
 
+function setRadarExpanded(open){
+  hud.radar.classList.toggle('expanded',open);
+  hud.radarToggle.setAttribute('aria-expanded',String(open));
+  hud.radarToggle.setAttribute('aria-label',open?'Reduce radar':'Expand radar');
+}
+
 function setCombatStatsOpen(open){
+  if(open)setRadarExpanded(false);
   hud.combatStatsPanel.hidden = !open;
   hud.combatStatsToggle.setAttribute('aria-expanded', String(open));
   const label = (open ? 'Close' : 'Open') + ' room combat statistics (T)';
@@ -13544,7 +13557,22 @@ function toggleCombatStats(){
 
 function setupCombatHudHandlers(){
   touchPrompts.addEventListener('change',syncTouchHud);
-  hud.combatStatsToggle.addEventListener('click', toggleCombatStats);
+  hud.combatStatsToggle.addEventListener('click',toggleCombatStats);
+  hud.closeStats.addEventListener('click',()=>{
+    setCombatStatsOpen(false);
+    hud.combatStatsToggle.focus({preventScroll:true});
+  });
+  hud.radarToggle.addEventListener('click',()=>{
+    const expand=!hud.radar.classList.contains('expanded');
+    if(expand)setCombatStatsOpen(false);
+    setRadarExpanded(expand);
+    sfx('ui');
+  });
+  // Keep taps on the arena available for steering and manual fire.
+  c.addEventListener('pointerdown',()=>{
+    if(hud.radar.classList.contains('expanded'))setRadarExpanded(false);
+  });
+  portraitScreen.addEventListener('change',()=>setRadarExpanded(false));
   setCombatStatsOpen(false);
 }
 
@@ -13752,14 +13780,16 @@ function renderDrillHud(){
   const progress=drill.goal>1?'  '+drill.count+'/'+drill.goal:'';
   setHudText(hud.roomTitle,'TRAINING  '+step+' / '+drills.length);
   setHudText(hud.roomDetails,drill.title+progress);
+  const touchHint=drill.portrait&&portraitScreen.matches?drill.portrait:drill.touch;
   const hint=drill.id==='attack'&&saveData.attackMode==='lmb'
   ?(touch?'Tap a drone to fire. Hold to keep shooting.':'Left-click a drone to fire. Hold to keep shooting.')
-  :key+(touch?drill.touch:drill.hint);
+  :key+(touch?touchHint:drill.hint);
   setHudText(hud.roomObjective,complete?'COMPLETE':hint);
   hud.roomHud.classList.toggle('task-done',complete);
   renderTaskMeter(drill.index+drill.count/drill.goal,drills.length);
 }
 
+const portraitScreen=matchMedia('(orientation:portrait)');
 const touchPrompts=matchMedia('(pointer:coarse), (any-pointer:coarse)');
 function touchFlight(){
   return touchPrompts.matches||globalThis.navigator?.maxTouchPoints>0;
@@ -13769,6 +13799,8 @@ function syncTouchHud(){
   hud.dashHud.querySelector('b').innerHTML=icon('speed','')+'<span>'+(touch?'DASH':'SPACE')+'</span>';
   const visible=touch&&c.tabIndex===0;
   hud.flightStick.hidden=!visible;
+  hud.flightStick.parentElement?.classList.toggle('touch-combat',visible&&state==='playing');
+  setRadarExpanded(false);
   hud.flightStick.classList.toggle('navigating',state==='station'||state==='portal');
   if(!visible&&movement.stickId!=null)movement.releaseStick();
 }
@@ -13865,6 +13897,14 @@ function renderUltimateMeter(){
   setHudTitle(hud.ultimateHud,`${coreDetails[core?.id]?.ultimateName||'Ultimate'} · ${Math.floor(energy)}/100 energy · Q to cast${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);
 }
 
+// Portrait controls flank the icon with the two charge pips so the
+// cooldown stays centered, including double-digit recharge times.
+function setChargeStatus(counter,status,pips,text){
+  const split=pips&&portraitScreen.matches&&touchFlight();
+  setHudText(counter,split?pips:'');
+  setHudText(status,pips&&!split?pips+' '+text:text);
+}
+
 function renderAbilities(){
   const eTier=player.ascension>=15?3:player.ascension>=5?1:0;
   const qTier=player.ascension>=20?4:0;
@@ -13882,7 +13922,9 @@ function renderAbilities(){
   const pips='◆'.repeat(charges)+'◇'.repeat(cap-charges);
   const cooldown=dashCooldown>0?Math.max(.1,dashCooldown).toFixed(1)+'s':'';
   const dashReady=setAbilityMeter(hud.dashHud,'dash',charges>0,charges>=cap?1:1-dashCooldown/dashCooldownDuration());
-  setHudText(hud.dashStatus,!trainingAction('dash')?'—':(cap>1?pips+' ':'')+(dashReady&&charges>=cap?'READY':cooldown||'WAIT'));
+  const dashEnabled=trainingAction('dash');
+  setChargeStatus(hud.dashCharges,hud.dashStatus,cap>1&&dashEnabled?pips:'',
+    !dashEnabled?'—':dashReady&&charges>=cap?'READY':cooldown||'WAIT');
   setHudTitle(hud.dashHud,`Space · Dash through shots to clear them and gain 4 energy once per dash · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
 
   const recast=recastField(false);
@@ -13893,14 +13935,14 @@ function renderAbilities(){
     const time=Math.max(.1,timer*(player.voidWeaponPassive&&player.voidWeaponRefinementLevel>=2?.96:1)/(player.natureSeedling?1.2:1)).toFixed(1)+'s';
     const pips='◆'.repeat(count)+'◇'.repeat(Math.max(0,max-count));
     setAbilityMeter(hud.skillHud,'skill',count>0,count>=max?1:1-timer/12);
-    setHudText(hud.skillStatus,pips+' '+(count<max?time:'READY'));
+    setChargeStatus(hud.skillCharges,hud.skillStatus,pips,count<max?time:'READY');
     setHudTitle(hud.skillHud,`${coreDetails.nature.skillName} · E · ${count}/${max} charges · ${count<max?time+' until next charge':'Fully charged'} · ${natureDrones.filter(d=>d.hp>0).length}/${player.natureDroneCap||2} drones`);
   }else{
     const cd=Math.max(0,player.skillCooldown||0);
     const duration=core?.id==='vengeance'?16*cooldownFactor()*(player.voidWeaponPassive&&player.voidWeaponRefinementLevel>=2?.96:1):coreSkillCooldown();
     const ready=setAbilityMeter(hud.skillHud,'skill',cd<=0,1-cd/duration);
     const status=!trainingAction('skill')?'—':ready?'READY':Math.max(.1,cd).toFixed(1)+'s';
-    setHudText(hud.skillStatus,recast||status);
+    setChargeStatus(hud.skillCharges,hud.skillStatus,'',recast||status);
     setHudTitle(hud.skillHud,recast?'E · LAUNCH EARLY':`${coreDetails[core?.id]?.skillName||'Core skill'} · E · ${cd>0?status+' cooldown':'Ready'} · Rank ${player.skillLevel||0}`);
   }
 }

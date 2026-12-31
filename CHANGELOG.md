@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.12 — 2026-12-31 — Portrait combat controls
+
+- Steer with the left joystick and tap Dash, Skill or Ultimate with your right thumb. Rings show recharge progress, and training uses the same button names.
+- HP, shield, XP and Void Shards share a compact bottom bar. Tap Stats to open the live combat report.
+- Tap the radar to enlarge it and see a marker key. Tap it again or touch the arena to return to the objective.
+- Portrait Survival shows paired boss bars side by side and places market offers below the objective.
+
 ## v0.8.11 — 2026-12-31 — On-demand graphics
 
 - Menus release their previews and scenery when you leave. The Codex stops its demos and rebuilds the Perks page on each visit.

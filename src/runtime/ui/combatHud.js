@@ -5,6 +5,8 @@ const hud = Object.fromEntries([
   'pauseBtn',
   'radar',
   'minimap',
+  'radarToggle',
+  'closeStats',
   'roomHud',
   'roomTitle',
   'roomDetails',
@@ -26,8 +28,10 @@ const hud = Object.fromEntries([
   'ultimatePct',
   'skillHud',
   'skillStatus',
+  'skillCharges',
   'dashHud',
   'dashStatus',
+  'dashCharges',
   'statusHud',
   'combatStatsToggle',
   'combatStatsPanel',
@@ -57,7 +61,14 @@ function setHudWidth(node, percentage){
   if(node.style.width !== width)node.style.width = width;
 }
 
+function setRadarExpanded(open){
+  hud.radar.classList.toggle('expanded',open);
+  hud.radarToggle.setAttribute('aria-expanded',String(open));
+  hud.radarToggle.setAttribute('aria-label',open?'Reduce radar':'Expand radar');
+}
+
 function setCombatStatsOpen(open){
+  if(open)setRadarExpanded(false);
   hud.combatStatsPanel.hidden = !open;
   hud.combatStatsToggle.setAttribute('aria-expanded', String(open));
   const label = (open ? 'Close' : 'Open') + ' room combat statistics (T)';
@@ -74,7 +85,22 @@ function toggleCombatStats(){
 
 function setupCombatHudHandlers(){
   touchPrompts.addEventListener('change',syncTouchHud);
-  hud.combatStatsToggle.addEventListener('click', toggleCombatStats);
+  hud.combatStatsToggle.addEventListener('click',toggleCombatStats);
+  hud.closeStats.addEventListener('click',()=>{
+    setCombatStatsOpen(false);
+    hud.combatStatsToggle.focus({preventScroll:true});
+  });
+  hud.radarToggle.addEventListener('click',()=>{
+    const expand=!hud.radar.classList.contains('expanded');
+    if(expand)setCombatStatsOpen(false);
+    setRadarExpanded(expand);
+    sfx('ui');
+  });
+  // Keep taps on the arena available for steering and manual fire.
+  c.addEventListener('pointerdown',()=>{
+    if(hud.radar.classList.contains('expanded'))setRadarExpanded(false);
+  });
+  portraitScreen.addEventListener('change',()=>setRadarExpanded(false));
   setCombatStatsOpen(false);
 }
 
@@ -282,14 +308,16 @@ function renderDrillHud(){
   const progress=drill.goal>1?'  '+drill.count+'/'+drill.goal:'';
   setHudText(hud.roomTitle,'TRAINING  '+step+' / '+drills.length);
   setHudText(hud.roomDetails,drill.title+progress);
+  const touchHint=drill.portrait&&portraitScreen.matches?drill.portrait:drill.touch;
   const hint=drill.id==='attack'&&saveData.attackMode==='lmb'
   ?(touch?'Tap a drone to fire. Hold to keep shooting.':'Left-click a drone to fire. Hold to keep shooting.')
-  :key+(touch?drill.touch:drill.hint);
+  :key+(touch?touchHint:drill.hint);
   setHudText(hud.roomObjective,complete?'COMPLETE':hint);
   hud.roomHud.classList.toggle('task-done',complete);
   renderTaskMeter(drill.index+drill.count/drill.goal,drills.length);
 }
 
+const portraitScreen=matchMedia('(orientation:portrait)');
 const touchPrompts=matchMedia('(pointer:coarse), (any-pointer:coarse)');
 function touchFlight(){
   return touchPrompts.matches||globalThis.navigator?.maxTouchPoints>0;
@@ -299,6 +327,8 @@ function syncTouchHud(){
   hud.dashHud.querySelector('b').innerHTML=icon('speed','')+'<span>'+(touch?'DASH':'SPACE')+'</span>';
   const visible=touch&&c.tabIndex===0;
   hud.flightStick.hidden=!visible;
+  hud.flightStick.parentElement?.classList.toggle('touch-combat',visible&&state==='playing');
+  setRadarExpanded(false);
   hud.flightStick.classList.toggle('navigating',state==='station'||state==='portal');
   if(!visible&&movement.stickId!=null)movement.releaseStick();
 }
@@ -395,6 +425,14 @@ function renderUltimateMeter(){
   setHudTitle(hud.ultimateHud,`${coreDetails[core?.id]?.ultimateName||'Ultimate'} · ${Math.floor(energy)}/100 energy · Q to cast${core?.id==='remielle'?' · Void Burst '+(player.voidflares||0)+'/'+(player.maxVoidflares||3):''}`);
 }
 
+// Portrait controls flank the icon with the two charge pips so the
+// cooldown stays centered, including double-digit recharge times.
+function setChargeStatus(counter,status,pips,text){
+  const split=pips&&portraitScreen.matches&&touchFlight();
+  setHudText(counter,split?pips:'');
+  setHudText(status,pips&&!split?pips+' '+text:text);
+}
+
 function renderAbilities(){
   const eTier=player.ascension>=15?3:player.ascension>=5?1:0;
   const qTier=player.ascension>=20?4:0;
@@ -412,7 +450,9 @@ function renderAbilities(){
   const pips='◆'.repeat(charges)+'◇'.repeat(cap-charges);
   const cooldown=dashCooldown>0?Math.max(.1,dashCooldown).toFixed(1)+'s':'';
   const dashReady=setAbilityMeter(hud.dashHud,'dash',charges>0,charges>=cap?1:1-dashCooldown/dashCooldownDuration());
-  setHudText(hud.dashStatus,!trainingAction('dash')?'—':(cap>1?pips+' ':'')+(dashReady&&charges>=cap?'READY':cooldown||'WAIT'));
+  const dashEnabled=trainingAction('dash');
+  setChargeStatus(hud.dashCharges,hud.dashStatus,cap>1&&dashEnabled?pips:'',
+    !dashEnabled?'—':dashReady&&charges>=cap?'READY':cooldown||'WAIT');
   setHudTitle(hud.dashHud,`Space · Dash through shots to clear them and gain 4 energy once per dash · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
 
   const recast=recastField(false);
@@ -423,14 +463,14 @@ function renderAbilities(){
     const time=Math.max(.1,timer*(player.voidWeaponPassive&&player.voidWeaponRefinementLevel>=2?.96:1)/(player.natureSeedling?1.2:1)).toFixed(1)+'s';
     const pips='◆'.repeat(count)+'◇'.repeat(Math.max(0,max-count));
     setAbilityMeter(hud.skillHud,'skill',count>0,count>=max?1:1-timer/12);
-    setHudText(hud.skillStatus,pips+' '+(count<max?time:'READY'));
+    setChargeStatus(hud.skillCharges,hud.skillStatus,pips,count<max?time:'READY');
     setHudTitle(hud.skillHud,`${coreDetails.nature.skillName} · E · ${count}/${max} charges · ${count<max?time+' until next charge':'Fully charged'} · ${natureDrones.filter(d=>d.hp>0).length}/${player.natureDroneCap||2} drones`);
   }else{
     const cd=Math.max(0,player.skillCooldown||0);
     const duration=core?.id==='vengeance'?16*cooldownFactor()*(player.voidWeaponPassive&&player.voidWeaponRefinementLevel>=2?.96:1):coreSkillCooldown();
     const ready=setAbilityMeter(hud.skillHud,'skill',cd<=0,1-cd/duration);
     const status=!trainingAction('skill')?'—':ready?'READY':Math.max(.1,cd).toFixed(1)+'s';
-    setHudText(hud.skillStatus,recast||status);
+    setChargeStatus(hud.skillCharges,hud.skillStatus,'',recast||status);
     setHudTitle(hud.skillHud,recast?'E · LAUNCH EARLY':`${coreDetails[core?.id]?.skillName||'Core skill'} · E · ${cd>0?status+' cooldown':'Ready'} · Rank ${player.skillLevel||0}`);
   }
 }
