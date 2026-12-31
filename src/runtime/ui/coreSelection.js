@@ -65,18 +65,8 @@ function showCoreSelection(previewCoreId=null){
  </div>`;
   const desc=$('coreHoloDescription');
   const statsFor=c=>{
-    const id=c.id,map={
-      ember:['FIRE','Large'],
-      frost:['FROST','Small'],
-      corvus:['SHADOW','Medium'],
-      nova:['AETHER','Medium'],
-      flash:['LIGHTNING','Small'],
-      remielle:['LUMINE','Small'],
-      nature:['NATURE','Medium'],
-      elemental:['SPECTRUM','Medium'],
-      vengeance:['BLOOD','Large']
-    };
-    const [element,size]=map[id];
+    const id=c.id,element=coreDetails[id].element;
+    const size=({ember:'Large',vengeance:'Large',frost:'Small',flash:'Small',remielle:'Small'})[id]||'Medium';
     return [(BASE_ATK*c.dmg).toFixed(1),c.maxHp,c.armor??(id==='vengeance'?30:0),element,c.fireRate.toFixed(2)+'/s',size];
   };
 
@@ -106,7 +96,7 @@ function showCoreSelection(previewCoreId=null){
     $('coreHoloAttack').textContent=vals[0];
     $('coreHoloSpeed').textContent=vals[1];
     $('coreHoloHull').textContent=vals[2];
-    $('coreHoloElement').textContent=vals[3];
+    $('coreHoloElement').innerHTML=elementLabel(vals[3]);
     $('coreHoloFireRate').textContent=vals[4];
     $('coreHoloSize').textContent=vals[5];
     // Each slot keeps the equipment name, active bonus and the inventory action together.

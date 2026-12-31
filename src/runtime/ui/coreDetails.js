@@ -9,7 +9,7 @@ function showCoreDetails(id){
     ['ATK',(BASE_ATK*c.dmg).toFixed(1)],['ATK SPEED',c.fireRate.toFixed(2)+'/s'],
     ['MOVE SPEED','×'+c.speed.toFixed(2)],['MAX HP',c.maxHp],
     ['DEF',(c.armor??0)+(id==='vengeance'?30:0)],['CRIT CHANCE',Math.round((c.critChance??.12)*100)+'%'],
-    ['ELEMENT',data.element]
+    ['ELEMENT',elementLabel(data.element)]
   ];
   const statMarkup=statRows.map(([k,v])=>`<div class="core-stat"><span>${k}</span><b>${v}</b></div>`).join('');
   const abilities=coreIconInfo[id].a.map(([key,name,desc,label])=>({key,name,desc,label:label||name.split(' · ')[0]}));

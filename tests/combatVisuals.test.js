@@ -1341,24 +1341,33 @@ test('Blood Dividend splits its trail on connected hits without needing the visi
  assert.ok(ops.some(([op])=>op==='quadraticCurveTo'));
 });
 
-test('Reaping Crescent flashes the entire damage circle immediately in both motion settings',()=>{
+test('Reaping Crescent sweeps an open slash in either direction, with a still reduced-motion pose',()=>{
  for(const sign of [1,-1])for(const radius of [200,280])for(const reduced of [false,true]){
-  const f={type:'reapingArc',kind:'primary',x:414,y:300,radius,edge:160,angle:.31,sign,half:Math.PI,max:.2};
-  const trace=u=>{
+  const f={type:'reapingArc',kind:'primary',x:414,y:300,radius,edge:160,angle:.31,sign,half:Math.PI,max:.32};
+  const trace=(u,third=false)=>{
    const {g,ops}=combatFixture();
    g.globalAlpha=1;
-   drawCorvusEffect(g,{...f,life:f.max*(1-u)},reduced);
+   drawCorvusEffect(g,{...f,third,life:f.max*(1-u)},reduced);
    assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
-   for(const r of [160,radius]){
-    const arc=ops.find(([op,x,y,size])=>op==='arc'&&size===r);
-    assert.ok(arc);
-    assert.ok(Math.abs((arc[5]-arc[4])*sign-2*Math.PI)<1e-8);
+   const arcs=ops.filter(([op])=>op==='arc');
+   assert.equal(arcs[0][3],radius);
+   for(const arc of arcs){
+    const span=(arc[5]-arc[4])*sign;
+    assert.ok(span>0&&span<Math.PI);
     assert.equal(arc[6],sign<0);
    }
-   assert.ok(!ops.some(([op])=>op==='drawImage'||op==='bezierCurveTo'));
-   return g.globalAlpha;
+   assert.ok(!ops.some(([op])=>op==='drawImage'));
+   assert.equal(arcs.some(arc=>arc[3]===160),third);
+   return {angle:arcs[0][5],alpha:g.globalAlpha};
   };
-  assert.ok(trace(0)>trace(.85));
+  const start=trace(0),middle=trace(.42),end=trace(.85);
+  if(reduced)assert.equal(start.angle,end.angle);
+  else{
+   assert.ok((middle.angle-start.angle)*sign>0);
+   assert.ok(Math.abs(end.angle-f.angle-sign*Math.PI)<1e-8);
+  }
+  assert.ok(start.alpha>end.alpha);
+  trace(.55,true);
  }
 });
 

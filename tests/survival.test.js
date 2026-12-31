@@ -104,7 +104,7 @@ const progression=runtimeSource('progression');
 const fragment=progression.slice(progression.indexOf('function restoreAscension'),progression.indexOf('function showCoreEvolution'))+runtimeSource('survivalRun');
 function arena(){
  const noop=()=>{},store=new Map([['void_orb_save_v1','original campaign']]);
- const env={...rules,saveData:{coreCurrency:8,campaignCheckpoint:{room:4}},persist:()=>true,
+ const env={...rules,developerMode:false,saveData:{coreCurrency:8,campaignCheckpoint:{room:4}},persist:()=>true,
   syncCoreRelics,activePrismSummons,store,worlds,fleetSlots,Set,
   localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},
   window:{addEventListener:noop},performance:{now:()=>1200},movement:{clear:noop},$:()=>({}),

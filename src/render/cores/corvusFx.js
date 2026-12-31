@@ -1,7 +1,6 @@
 import {crow,quill} from './corvusArt.js?v=4';
 import {stamp,clamp,ease,goldenAngle} from '../effects/castPrimitives.js';
 import {shine} from '../effects/elementFx.js?v=3';
-import {facet as cut} from './gemArt.js';
 
 const {sin,cos,PI}=Math;
 const tau=2*PI,lilac='#c794ff',white='#f2e5ff';
@@ -126,40 +125,54 @@ export function drawCorvusCast(g,s,p,v,cinematic,e,q,scale){
  }
 }
 
-// A narrow pulse tracks the actual outer radius. Both the primary and
-// delayed cuts use the same edge, with less light for overlapping echoes.
-function flashArc(g,r,start,end,width){
- ribbon(g,r,start,end,width*2.1,'#7328e54d');
- ribbon(g,r,start,end,width,'#9748f7bd');
- ribbon(g,r,start,end,width*.42,'#d7a6ff');
- arc(g,r,start,end,white,1.8);
+// All contacts resolve on the swing frame. The moving wake only shows
+// the direction of the cut. A pointed tip and tail keep it open at all times.
+function slash(g,r,a,b,w,detail){
+ const span=b-a,steps=Math.ceil(Math.abs(span)*9)+4;
+ function layer(radius,width,color){
+  g.beginPath();g.arc(0,0,radius,a,b,b<a);
+  for(let i=steps-1;i>=0;i--){
+   const t=i/steps,theta=a+span*t;
+   const depth=width*4*t*(1-t)*(.42+1.06*t);
+   g.lineTo(cos(theta)*(radius-depth),sin(theta)*(radius-depth));
+  }
+  g.fillStyle=color;g.fill();
+ }
+ layer(r,w*1.65,'#6822de65');
+ layer(r,w,'#9742f6e6');
+ layer(r,w*.55,'#c38bff');
+ layer(r,w*.22,white);
+ if(!detail)return;
+ arc(g,r-w*1.35,a+span*.22,b-span*.17,'#b07affd4',1.7);
+ arc(g,r-w*.8,a+span*.44,b-span*.06,'#f1d8ffec',1.2);
 }
 
 function reap(g,f,u,reduced){
  const ghost=f.kind!=='primary',r=f.radius;
- // The complete damage area lights up on contact. Only the glints move.
- const start=f.angle-f.sign*f.half,end=f.angle+f.sign*f.half;
- const width=(ghost?4:f.third?11:7)*(1-u*.7);
- g.globalAlpha*=(ghost?.42:1)*(reduced?.64:1)*(1-u*u);
- flashArc(g,r,start,end,width);
- if(ghost)return;
- arc(g,f.edge??r*.8,start,end,'#c396ff91',1.2);
- if(reduced)return;
- const count=f.third?3:2;
- for(let i=0;i<count;i++){
-  const head=f.angle+f.sign*(tau*i/count+ease(u)*1.5);
-  const tail=head-f.sign*1.15;
-  arc(g,r-width*1.7,tail,head,'#d79bffac',1.4);
-  shine(g,r*cos(head),r*sin(head),width,white);
+ const start=f.angle-f.sign*f.half,span=2*f.sign*f.half;
+ const head=reduced?.73:1-.87*(1-clamp(u/.84))**1.55;
+ const tail=reduced?.27:Math.max(0,head-.45,clamp((u-.6)/.4));
+ const a=start+span*tail,b=start+span*head;
+ const w=(ghost?8:f.third?23:16)*(1-.42*u);
+ g.globalAlpha*=(ghost?.44:1)*(reduced?.76:1)*(1-u*u);
+ slash(g,r,a,b,w,!ghost&&!reduced);
+ if(!ghost&&f.third){
+  const lag=(b-a)*.19;
+  slash(g,Math.min(f.edge??r*.8,r-w*2),a-lag,b-2*lag,w*.46,false);
  }
 }
 
-function counter(g,r,u,reduced){
- const h=reduced?.6:1-u;
- cut(g,'#7f2ce46b',-r,0,0,-17*h,r,0,0,17*h);
- cut(g,lilac,-r,0,0,-6*h,r,0,0,6*h);
- cut(g,white,-r,0,0,-2.8*h,r,0,0,2.8*h);
- if(!reduced)for(const s of [-1,1])shine(g,s*r*.67,0,9*h,lilac);
+// The counter and the finisher cut through the center on a shallower arc.
+function crossCut(g,r,u,reduced,side,width){
+ const head=reduced?1:.34+.66*ease(clamp(u/.55));
+ const tail=reduced?0:clamp((u-.46)/.54);
+ const bend=1.6*r;
+ g.save();
+ g.rotate(-side*.45);
+ g.scale(side,1);
+ g.translate(0,bend);
+ slash(g,bend,-PI*.5-.64+tail*1.28,-PI*.5-.64+head*1.28,width*(1-u*.4),!reduced);
+ g.restore();
 }
 
 function dive(g,f,u,reduced){
@@ -203,31 +216,20 @@ function eclipse(g,f,u,reduced){
  }
 }
 
-function execute(g,f,u,reduced){
- const r=f.radius,large=f.type==='greatScythe';
- const a=(f.side||1)*(-.46+(reduced?0:.22*u));
- const width=(large?12:7)*(1-.68*u);
- g.rotate(a);
- if(large){
-  flashArc(g,r,0,PI,width*.7);
-  flashArc(g,r,PI,tau,width*.7);
- }
- cut(g,'#9350f766',-r,0,0,-width*1.6,r,0,0,width*1.6);
- cut(g,lilac,-r,0,0,-width*.62,r,0,0,width*.62);
- cut(g,white,-r,0,0,-width*.25,r,0,0,width*.25);
- if(!reduced)shine(g,0,0,width*1.5,white);
-}
-
 export function drawCorvusEffect(g,f,reduced){
  const u=clamp(1-f.life/f.max),r=f.radius;
  g.save();g.translate(f.x,f.y);
  g.globalAlpha*=Math.min(1,(1-u)*3.2);
  switch(f.type){
   case 'reapingArc':reap(g,f,u,reduced);break;
-  case 'counterCut':counter(g,r,u,reduced);break;
+  case 'counterCut':crossCut(g,r,u,reduced,1,22);break;
   case 'crowDive':dive(g,f,u,reduced);break;
   case 'retribution':case 'shadowField':case 'ravenRise':eclipse(g,f,u,reduced);break;
-  case 'hunterCut':case 'greatScythe':execute(g,f,u,reduced);break;
+  case 'hunterCut':crossCut(g,r,u,reduced,f.side||1,11);break;
+  case 'greatScythe':
+   crossCut(g,r,u,reduced,1,25);
+   if(reduced||u>.13)crossCut(g,r,reduced?u:(u-.13)/.87,reduced,-1,16);
+   break;
   case 'featherstep':
    for(let i=0;i<11;i++){
     const x=(f.tx-f.x)*i/10,y=(f.ty-f.y)*i/10;
@@ -238,7 +240,7 @@ export function drawCorvusEffect(g,f,reduced){
   case 'shadowCrescent':
    g.rotate(f.angle);g.translate((1-Math.abs(2*u-1))*r,0);
    if(u>.5)g.scale(-1,1);
-   flashArc(g,35,-1.44,1.44,6);
+   slash(g,35,-1.44,1.44,9,!reduced);
    shine(g,35,0,6,lilac);
    break;
   case 'corvusTrail':

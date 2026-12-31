@@ -43,7 +43,7 @@ function showOrbitalBuild(){
   if(statGrid){
     const rows=[
       ['CORE',core?.name||'Unbound',core?.color||'#72f6ff'],
-      ['ELEMENT',element?.name||'None',element?.color||'#72f6ff'],
+      ['ELEMENT',elementLabel(element?.name),element?.color||'#72f6ff'],
       ['BASE ATK',(BASE_ATK*(core?.dmg??1)).toFixed(1),'#ffe38a'],
       ['ATK BONUS',((Math.max(0,((player?.damage||0)/Math.max(1,BASE_ATK*(core?.dmg??1)))-1))*100).toFixed(1)+'%','#ffe38a'],
       ['CRIT CHANCE',Math.round((player?.critChance||0)*100)+'%','#ff9ed8'],

@@ -38,7 +38,7 @@ function page(saveData={},entries=notes){
   get(){return this.html;}
  });
  modal.querySelector=selector=>selector===':scope > .deck-scroll'?modal.lastElementChild:modal.heading;
- const env={$,saveData,worlds:[1,2,3,4],GAME_VERSION:version,PATCH_NOTES:entries,
+ const env={$,saveData,developerMode:false,worlds:[1,2,3,4],GAME_VERSION:version,PATCH_NOTES:entries,
   SAVE_KEY:'test',coreMedia:{},icon:()=>'',clearToast:noop,syncScreenGraphics:noop,showWorldSelect:noop,showCredits:noop,
   startTraining:noop,clockText:String,survivalData:{checkpoint:{time:13}},
   hud:{combatStatsPanel:{hidden:true}},localStorage:{setItem:(_,s)=>writes.push(JSON.parse(s))},

@@ -64,7 +64,7 @@ function perfectCounter(sourceId){
   if(player.nightWatch)player.skillCooldown=Math.max(0,player.skillCooldown-3);
   const radius=scytheReach(),power=player.reversal?4:2;
   liveTargets(player,radius,t=>scytheHit(t,power,'PERFECT COUNTER'));
-  corvusField('counterCut',player,.2,radius);
+  corvusField('counterCut',player,.3,radius);
   // A ranged counter follows the shooter alone. The local sweep already
   // covers any hull touching it, including a large boss at the boundary.
   if(sourceId){
@@ -73,7 +73,7 @@ function perfectCounter(sourceId){
       const distance=dist(player,shooter);
       if(distance>radius+(shooter.r||0)&&distance<=CORE_TARGET_RANGE){
         scytheHit(shooter,power,'PERFECT COUNTER');
-        corvusField('hunterCut',shooter,.18,56,{side:shooter.x<player.x?-1:1});
+        corvusField('hunterCut',shooter,.25,56,{side:shooter.x<player.x?-1:1});
       }
     }
   }
@@ -134,7 +134,7 @@ function slashArc(origin,swing,kind,hit=applyDamage){
       t.y+=(t.y-origin.y)*pull/d;
     }
   });
-  corvusField('reapingArc',origin,phantom?.14:.2,radius,{angle,half,sign,kind,third,edge:scytheEdge()});
+  corvusField('reapingArc',origin,phantom?.21:third?.38:.32,radius,{angle,half,sign,kind,third,edge:scytheEdge()});
   if(primary||phantom)siphonStrike(player.swingHeals.find(b=>b.id===swing.budget),damage,phantom);
   if(primary&&edges){
     if(player.path==='Dread Reaper')restoreHull(player.maxHp*.01*Math.min(3,edges));
@@ -192,7 +192,7 @@ function castNevermore(){
 function endNevermore(radius){
   player.sovereign=0;
   liveTargets(player,radius,t=>scytheHit(t,3*player.royalPower,'NEVERMORE FINISH'));
-  corvusField('greatScythe',player,.24,radius);
+  corvusField('greatScythe',player,.38,radius);
   if(player.lastOmen)corvusField('lastOmen',player,.28,radius);
   if(player.requiem)gainCrow(2);
   sfx('guard_break');
@@ -238,7 +238,7 @@ function tickCorvus(dt){
       prior=target;
       player.huntTimers[i]=1.2;
       scytheHit(target,1,'SOVEREIGN SCYTHE');
-      corvusField('hunterCut',target,.18,54,{side:i?1:-1});
+      corvusField('hunterCut',target,.25,54,{side:i?1:-1});
     }
   }
   player.sovereign-=dt;
@@ -301,13 +301,13 @@ function stepCorvusField(f,dt,previousLife){
     }
     case 'retribution':
       liveTargets(f,f.radius,t=>scytheHit(t,player.paleMoon?3:2.2,'RETRIBUTION'));
-      corvusField('greatScythe',f,.24,f.radius);
+      corvusField('greatScythe',f,.38,f.radius);
       if(player.ascension>=5)corvusField('shadowField',f,3,f.radius);
       if(player.voidWeaponPassive==='funeral-eclipse')corvusField('execution',f,.16,f.radius);
       break;
     case 'execution':
       liveTargets(f,f.radius,t=>scytheHit(t,t.hp<t.maxHp*.25?3.6:1.8,'EXECUTION SCYTHE'));
-      corvusField('hunterCut',f,.18,f.radius,{side:-1});
+      corvusField('hunterCut',f,.25,f.radius,{side:-1});
       break;
     case 'lastOmen':
       diveCrows(nearestTarget(CORE_TARGET_RANGE),5,1);

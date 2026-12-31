@@ -1,6 +1,6 @@
 import {drawDaybreakCast,drawFinaleWings} from './cores/auralis/auralisWings.js?v=8';
 import {drawDaybreakGuard} from './cores/auralis/daybreakFx.js?v=8';
-import {drawCorvusCast} from './cores/corvusFx.js?v=4';
+import {drawCorvusCast} from './cores/corvusFx.js?v=5';
 import {drawFrostCast} from './cores/frostFx.js?v=3';
 import {drawBloom,drawAccents,frostRadius} from './effects/castArts.js?v=9';
 import {makeRifts} from './cores/aether/aetherRifts.js';

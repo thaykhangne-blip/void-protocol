@@ -6,6 +6,7 @@ catch{survivalData=readSurvival(null);survivalSaved=false;}
 
 function storeSurvival(data){
  survivalData=data;
+ if(developerMode)return true;
  try{
   localStorage.setItem(survivalKey,JSON.stringify(data));
   survivalSaved=true;

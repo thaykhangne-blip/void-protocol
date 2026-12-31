@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {runtimeFile} from './runtimeSource.js';
-import {cores} from '../src/data/cores.js';
+import {elementLabel} from '../src/ui/elementSymbols.js';
+import {cores,elements} from '../src/data/cores.js';
 import {ascensions} from '../src/data/ascension.js';
 import {coreTactics} from '../src/data/coreTactics.js';
 import {coreDetails,coreIconInfo} from '../src/data/coreGuide.js';
@@ -18,7 +19,7 @@ import {voidWeapons} from '../src/data/voidWeapons.js';
 import {BASE_ATK,getVoidWeapon,getOwnedVoidWeapons,MAX_VOID_WEAPON_REFINEMENT} from '../src/systems/voidWeapons.js';
 
 function guide(){
-  const a={cores,voidWeapons,getVoidWeapon,ascensions,coreTactics,coreDetails,coreIconInfo,BASE_ATK,PERKCODEXDATA,PERK_MAX_RANK,perkOwner,dashForms,
+  const a={elementLabel,cores,voidWeapons,getVoidWeapon,ascensions,coreTactics,coreDetails,coreIconInfo,BASE_ATK,PERKCODEXDATA,PERK_MAX_RANK,perkOwner,dashForms,
     developerMode:true,perkIcon:()=>'',saveData:{coreUpgrades:{atk:2}},reducedMotion:{matches:false}};
   runInNewContext([runtimeFile('progression/upgrades'),runtimeFile('ui/coreCodex'),
     'Object.assign(globalThis,{codexClips,coreUpgradeDefs})'].join('\n'),a);
@@ -59,7 +60,7 @@ test('each move and signature pairs a still with an on-demand GIF and matching c
       assert.equal(copy.replace(/<[^>]+>/g,''),effect);
       assert.ok(html.includes(tip)&&html.includes(name));
       assert.doesNotMatch(html,/undefined|NaN|<video|\.mp4|\.gif|posters\.webp/);
-      const revision=id==='corvus'?'?v=5':file==='blood-dividend'?'?v=2':'';
+      const revision=id==='corvus'?'?v=6':file==='blood-dividend'?'?v=2':'';
       assert.ok(html.includes('src="assets/codex/'+file+'.webp'+revision+'"'));
       assert.ok(html.includes('data-demo="'+file+'"'));
       checkDemo(file);
@@ -119,7 +120,7 @@ test('Corvus plays the World 4 revision of every demo while retaining its evolut
     const play=button(file);
     a.bindCodexDemo(play);
     play.onclick();
-    assert.equal(images.at(-1).src,'assets/codex/'+file+'.gif?v=5');
+    assert.equal(images.at(-1).src,'assets/codex/'+file+'.gif?v=6');
   }
   a.stopCodexVideo();
   assert.ok(a.codexEvolution('corvus').includes('assets/codex/corvus-forms.webp?v=2'));
@@ -283,7 +284,7 @@ test('registry demos respect discovery and a filter change releases the previous
   for(const [i,w] of voidWeapons.entries()){
     checkDemo(w.id);
     cards[i].play.onclick();
-    const revision=w.id==='funeral-eclipse'?'?v=5':w.id==='blood-dividend'?'?v=2':'';
+    const revision=w.id==='funeral-eclipse'?'?v=6':w.id==='blood-dividend'?'?v=2':'';
     assert.equal(images[i].src,'assets/codex/'+w.id+'.gif'+revision);
     if(i>0)assert.ok(images[i-1].removed);
   }
@@ -307,6 +308,7 @@ test('companion records hide unrecruited kits and identify the equipped companio
   const original=structuredClone(a.saveData);
   a.showCompanionCodex();
   assert.equal((modal.innerHTML.match(/is-discovered/g)||[]).length,1);
+  assert.ok(modal.innerHTML.includes(elementLabel(c.element)));
   for(const text of [c.name,c.epithet,c.visual,c.basicAttack.name,c.passive.name,c.signature.name,'Owned ×2','Currently equipped']){
     assert.ok(modal.innerHTML.includes(text),text);
   }
@@ -369,4 +371,19 @@ test('all core summaries separate the status line and fixed damage uses starting
   assert.match(coreDetails.vengeance.normal,/\nBleed: Deals 35% ATK per second for 3s/);
   assert.match(coreDetails.nature.skill,/\nSupport drone: .*3 HP every 1.5s/);
   assert.match(coreDetails.vengeance.skill,/39% of Max HP for 12s/);
+});
+
+test('each core and companion element has a distinct symbol with a readable label',()=>{
+  const a=guide(),art=new Set();
+  for(const c of cores)assert.ok(a.guideIdentity(c).includes(elementLabel(coreDetails[c.id].element)));
+  for(const name of [...elements.map(e=>e.name),...companions.map(c=>c.element)]){
+    const label=elementLabel(name);
+    assert.match(label,/<svg aria-hidden="true"/);
+    assert.ok(label.includes('</svg>'+name.toUpperCase()+'</span>'));
+    const shape=label.match(/<path .*?d="([^"]+)"/)[1];
+    assert.ok(!art.has(shape),name);
+    art.add(shape);
+  }
+  assert.equal(elementLabel('PRISM').replace('PRISM','SPECTRUM'),elementLabel('SPECTRUM'));
+  assert.equal(elementLabel('<script>'),'None');
 });
