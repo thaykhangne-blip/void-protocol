@@ -58,6 +58,8 @@ function showWorldSelect(){
   <div class="chart-bar">
    <button type="button" id="worldHoloBack" aria-label="Back to main menu">←</button>
    <h2>CAMPAIGN MAP</h2>
+   <div class="chart-route" aria-hidden="true">${worlds.map((w,i)=>
+     `<span class="${saveData.bestRooms[i]>=w.rooms?'cleared':''}">${String(i+1).padStart(2,'0')}</span>`).join('')}</div>
    <button type="button" id="worldTraining">${icon('target','⌖')} TRAINING</button>
   </div>
   <div class="chart-field" id="worldHoloTrack" role="group" aria-label="Campaign destinations">
@@ -77,6 +79,7 @@ function showWorldSelect(){
    <div class="chart-status">
     <div class="chart-stats"><span>ROOMS CLEARED <b id="worldHoloBest"></b></span>
     <button type="button" id="worldDifficultyToggle" aria-pressed="false" disabled><i></i><span class="difficulty-toggle-label">NORMAL</span></button></div>
+    <div class="chart-progress" aria-hidden="true"></div>
     <button type="button" id="worldHoloDeploy"></button>
    </div>
   </div>
@@ -99,6 +102,10 @@ function showWorldSelect(){
     difficultyToggle.title=hardUnlocked?'Switch between Normal and Hard difficulty':'Clear all five sectors to unlock Hard difficulty';
     difficultyToggle.querySelector('span').textContent=hard?'HARD':'NORMAL';
     $('worldHoloBest').textContent=(saveData.bestRooms[selected]||0)+' / '+w.rooms;
+    modal.querySelectorAll('.chart-route span').forEach((point,i)=>point.classList.toggle('here',selected===i));
+    const meter=modal.querySelector('.chart-progress');
+    meter.style.setProperty('--rooms',w.rooms);
+    meter.style.setProperty('--cleared',Math.min(100,100*(saveData.bestRooms[selected]||0)/w.rooms)+'%');
     const launch=$('worldHoloDeploy');
     launch.disabled=!unlocked;
     launch.innerHTML=unlocked?'ENTER SECTOR <span>→</span>':icon('lock','⌁')+' CLEAR '+worlds[selected-1].name;

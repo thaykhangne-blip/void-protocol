@@ -77,12 +77,12 @@
 #modal.star-chart .chart-deck{
  position:relative;display:flex;align-items:center;justify-content:space-between;
  gap:3cqw;padding:clamp(15px,3.3cqh,34px) var(--gutter) clamp(17px,4.2cqh,50px);
- background:linear-gradient(90deg,#071325eb,#0a1830c9,#071325eb);
+ background:linear-gradient(105deg,#081327f0,#0a162bdf,#091325f5);
  border-top:1px solid #96bce052;box-shadow:0 -8px 24px #0002;
 }
 #modal.star-chart .chart-deck::before{
  content:"";position:absolute;left:var(--gutter);top:-2px;width:82px;height:3px;
- background:var(--world-accent);box-shadow:0 0 14px var(--world-accent);
+ background:var(--brass);box-shadow:0 0 14px var(--brass);
 }
 #modal.star-chart .chart-meta,#modal.star-chart .chart-stats{
  display:flex;align-items:center;gap:12px;font:normal clamp(12px,1.06cqw,18px) var(--display);
@@ -93,7 +93,7 @@
 #modal.star-chart .chart-heading{display:flex;align-items:center;gap:12px;margin:7px 0 3px}
 #overlay #modal.star-chart #worldHoloName{
  font:normal clamp(27px,2.8cqw,48px)/1 var(--display);letter-spacing:.045em;
- margin:0;color:#f7fbff;text-shadow:none;
+ margin:0;color:#fff5dc;text-shadow:none;
 }
 #overlay #modal.star-chart :is(#worldHoloPrev,#worldHoloNext){
  color:var(--brass)!important;font:30px/1 system-ui!important;height:34px;width:28px;

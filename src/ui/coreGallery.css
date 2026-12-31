@@ -35,9 +35,10 @@
  --gap:clamp(10px,2.25cqh,28px);
  --label:clamp(12px,1.02cqw,18px);
  --caption:clamp(11px,.96cqw,17px);
- height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr);
  color:#eff6ff;font:normal var(--label)/1.25 var(--font-ui);
- background:radial-gradient(ellipse 40% 66% at 28% 40%,var(--glow),transparent 85%);
+ background:linear-gradient(180deg,#0b1529c2,transparent 50%,#050d1ccc),
+  radial-gradient(ellipse 40% 66% at 28% 40%,var(--glow),transparent 85%);
 }
 #overlay #modal.core-gallery button{
  display:flex;align-items:center;justify-content:center;gap:6px;

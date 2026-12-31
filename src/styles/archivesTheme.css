@@ -1,0 +1,285 @@
+/* Shared Codex library. The same top navigation and star chart persist
+   across sections. Only the active collection is mounted. */
+#overlay #modal .archive {
+ --space:clamp(16px,3.2cqw,72px);--title:#fff4db;--ink:#f0d793;
+ --body:clamp(15px,1.14cqw,19px);--label:clamp(12px,1cqw,16px);
+ --wash:linear-gradient(100deg,#90b7f015,#7f98c205);
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100%;min-width:0;text-align:left;
+ font:var(--body)/1.45 var(--font-ui);color:#d4e1f4;overflow-wrap:anywhere;
+ background:linear-gradient(90deg,#071022f5,#081126a6 49%,#081022f0),
+  linear-gradient(180deg,#0b1730be,transparent 64%,#060d1eed),
+  url('../assets/pixel/star-chart.webp') center/cover,#050b1a;
+}
+#modal .archive [hidden]{display:none!important}
+#modal .archive :is(button,summary){cursor:pointer;touch-action:manipulation}
+#modal .archive button{
+ display:flex;align-items:center;justify-content:center;gap:8px;
+ color:var(--fog);padding:0;margin:0;letter-spacing:.02em;background:none;
+ backdrop-filter:none!important;box-shadow:none!important;border:0;border-radius:0;
+ font:var(--label)/1.24 var(--display);text-transform:uppercase;
+}
+#overlay #modal .archive button:disabled{opacity:.42;cursor:default}
+#overlay #modal .archive p{
+ color:#cfdef1!important;font:inherit!important;text-align:left;
+ margin:6px 0!important;max-width:none!important;
+}
+#overlay #modal .archive :is(h2,h3,h4){
+ margin:0!important;letter-spacing:.045em;text-align:left;color:var(--title)!important;
+ text-transform:uppercase;font:clamp(18px,1.6cqw,28px)/1.2 var(--display)!important;
+}
+#overlay #modal .archive h2{font-size:clamp(23px,2.05cqw,36px)!important}
+#modal .archive small,#overlay #modal .archive h4{
+ font:var(--label)/1.35 var(--display)!important;color:var(--ink)!important;
+ letter-spacing:.055em;text-transform:uppercase;
+}
+#modal .archive-bar,#modal .archive-title,.archive-totals,.perk-controls{
+ display:flex;align-items:center;gap:clamp(10px,1.9cqw,40px);
+}
+#modal .archive-bar{
+ padding:clamp(12px,2.65cqh,32px) var(--space);border-bottom:1px solid var(--line);
+ background:linear-gradient(105deg,#15253c70,transparent);justify-content:space-between;
+}
+#modal .archive-bar h2{display:flex;align-items:center;gap:15px}
+#modal .archive-bar h2::before{
+ content:"";width:.38em;height:.38em;background:var(--gold);transform:rotate(45deg);flex:none;
+ box-shadow:0 0 0 3px #131e33,0 0 0 4px #d5bb86,0 0 14px #edc9726b;
+}
+#modal .archive-title{margin:0 0 9px;justify-content:space-between}
+#modal .archive-title::before{content:"";order:1;flex:1;height:1px;background:linear-gradient(90deg,var(--ink),transparent);opacity:.48}
+#modal .archive-title small{order:2;flex:none}
+#modal .archive-split{display:grid;grid-template-columns:clamp(184px,18cqw,312px) minmax(0,1fr);min-height:0}
+#modal .archive-nav,#modal .archive-scroll,#modal .registry-choices,#modal .record-copy,#modal .registry-details{
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8098b977 transparent;
+ min-height:0;min-width:0;scroll-padding-block:10px;
+}
+#modal .archive-nav{
+ display:flex;flex-direction:column;padding-block:2cqh;gap:clamp(4px,.9cqh,12px);
+ border-right:1px solid var(--line);background:#07102377;
+}
+#overlay #modal .archive-nav button{
+ position:relative;flex:none;gap:14px;min-height:clamp(44px,7cqh,76px);
+ padding:6px 10px 6px var(--space);justify-content:start;
+ font-size:clamp(14px,1.2cqw,19px);text-align:left;
+}
+#modal .archive-nav button::before{
+ content:"";width:.5em;height:.5em;background:#12213a;border:1px solid #839aba;transform:rotate(45deg);flex:none;
+}
+#modal .archive-nav button[aria-pressed=true]::before{
+ background:#fff1c5;box-shadow:0 0 0 3px #0c1526,0 0 0 4px var(--gold),0 0 15px #ffcc65;
+}
+#modal .archive-nav button[data-codex-jump]::before{
+ width:clamp(32px,4.8cqh,58px);height:auto;aspect-ratio:1;transform:none;border-radius:50%;
+ background:url('../assets/codex/roster.webp') var(--portrait) 0/800% 100% no-repeat,#162139;
+ border-color:#8facce69;
+}
+#modal .archive-nav button[data-shared]::before{margin:0 calc(clamp(16px,2.4cqh,29px) - .25em)}
+#overlay #modal .archive button[aria-pressed=true]{
+ color:var(--gold)!important;background:linear-gradient(90deg,transparent,#e1c28525 35%,transparent);
+}
+#modal .archive-nav button:hover{background:var(--wash)}
+#modal .archive-scroll{padding:clamp(16px,3.4cqh,50px) var(--space) 5cqh}
+#modal .perk-controls input{
+ width:clamp(212px,24cqw,440px);color:white;border:1px solid #92add054;
+ font:16px var(--font-ui);background:#080f21b5;padding:0 14px;min-height:42px;border-radius:3px;
+}
+#modal .perk-controls input::placeholder{color:#b4c5d9}
+#modal .perk-controls input:focus-visible{outline:1px solid var(--gold)}
+#modal .perk-controls button{min-height:42px;border:1px solid #a795f274;padding:0 14px;color:#cabdff}
+#modal .perk-controls button[aria-pressed=true]{border-color:var(--gold)}
+.perk-chapter{scroll-margin-top:12px;padding-bottom:36px}
+.perk-list,.perk-thresholds,.log-entries,.record-stats{display:grid;gap:10px}
+.perk-chapter:not(:has(~.perk-chapter:not([hidden]))){min-height:100%}
+.perk-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,324px),1fr));margin-top:18px}
+.perk-thresholds{grid-template-columns:repeat(auto-fit,minmax(min(100%,246px),1fr));margin-top:18px}
+.perk-item,.perk-thresholds>div,.memo,#overlay #modal .transmission,.report{
+ min-width:0;background:linear-gradient(105deg,#142540e8,#0d192dda);
+ border:1px solid #9abadd26;padding:clamp(12px,1.25cqw,22px);
+}
+.perk-item{display:flex;flex-direction:column;gap:3px}
+.perk-item>div,.perk-thresholds strong{
+ display:flex;align-items:center;gap:11px;color:var(--title);font:clamp(14px,1.15cqw,19px)/1.25 var(--display)
+}
+#modal .perk-item .pixel-icon{--icon-size:31px;flex:none}
+#modal .perk-item b{font-weight:400}
+#modal .perk-item small{margin-top:auto;color:var(--fog)!important;font-size:12px!important}
+#modal .perk-item.rare{border-top-color:#b099fa88;background:linear-gradient(110deg,#241f43eb,#0e1a2fe0)}
+#modal .perk-item.rare small{color:#c7baff!important}
+.perk-thresholds>div,.perk-item.evolution{border-top:2px solid var(--ink)}
+.perk-thresholds b{color:var(--ink)}
+/* Flight log */
+#overlay #modal .logbook .archive-nav button{align-items:start;flex-direction:column;padding:14px 5px 14px calc(var(--space) + 14px);gap:8px}
+#modal .logbook .archive-nav button::before{position:absolute;left:calc(var(--space) - 12px);top:1.28em}
+#modal .logbook .archive-nav button b{font-size:13px;font-weight:400;opacity:.85}
+.log-entries{margin-top:18px}
+.report{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2cqw}
+.report i{
+ width:clamp(64px,6.6cqw,125px);aspect-ratio:1;background:url('../assets/pixel/worlds.webp') 0 0/200% 200% no-repeat;
+ filter:drop-shadow(0 0 11px color-mix(in srgb,var(--ink) 26%,transparent));
+}
+.report:last-child i{background:url('../assets/pixel/hollow-sun.webp') center/contain no-repeat}
+.report-progress{font:var(--label) var(--display);color:var(--title);text-transform:uppercase}
+.report-progress>div{display:flex;gap:3px;margin-top:10px}
+.report-progress b{height:5px;flex:1;background:#334462}
+.report-progress b.found{background:var(--ink);box-shadow:0 0 10px color-mix(in srgb,var(--ink) 35%,transparent)}
+#modal .report h3,#modal .memo h3{margin-top:6px!important}
+#overlay #modal .transmission{
+ display:grid;grid-template-columns:1fr auto;text-align:left;gap:6px 15px;border-left:2px solid var(--ink);
+}
+#modal .transmission b{font:clamp(15px,1.36cqw,22px)/1.3 var(--display);color:var(--title)}
+#modal .transmission span{grid-column:2;grid-row:1/3;color:var(--gold)}
+#overlay #modal .transmission:is(:hover,:focus-visible){background:#1e3047;border-color:var(--gold)}
+.memo summary{color:var(--gold);padding:12px 0 4px;text-transform:uppercase;font:var(--label) var(--display)}
+#overlay #modal .memo details p{max-width:76ch!important;white-space:pre-line;line-height:1.65!important}
+/* Weapons and companions. Keep a stable index while changing records. */
+.archive-totals{color:var(--fog);font:var(--label)/1.35 var(--display);text-transform:uppercase}
+.archive-totals b{display:inline-block;color:var(--title);font-weight:400;margin-left:5px}
+.registry-layout{display:grid;grid-template-columns:clamp(244px,28cqw,510px) 1fr;min-height:0}
+.registry-index{display:flex;flex-direction:column;padding:2cqh 1.2cqw;gap:15px;min-height:0;min-width:0;background:#060f209e;border-right:1px solid var(--line)}
+.archive-switch{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+#overlay #modal .archive-switch button{
+ flex:1;min-height:44px;gap:4px;font-size:clamp(11px,.91cqw,16px);
+}
+#modal .archive-switch button b{font-weight:400;color:var(--gold)}
+#modal .archive-switch button[aria-pressed=true]{border-bottom:2px solid var(--gold)}
+.registry-choices{
+ display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fit,minmax(min(29%,103px),1fr));align-content:start;
+ gap:12px 7px;padding:6px;
+}
+#modal .registry-choices button{min-height:0;flex-direction:column;justify-content:start;gap:9px;position:relative;padding:5px 1px}
+#modal .registry-choices b{font:clamp(11px,.89cqw,15px)/1.25 var(--display)}
+#modal .registry-choices button>span{
+ display:grid;place-items:center;width:min(85%,10cqh);aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(ellipse at 50% 80%,color-mix(in srgb,var(--ink) 25%,#091428),#071025);
+ border:1px solid color-mix(in srgb,var(--ink) 46%,#283044);
+}
+#modal .registry-choices button>span>.pixel-icon{--icon-size:73%}
+#overlay #modal .registry-choices button[aria-pressed=true]{background:none}
+#modal .registry-choices button:is(:hover,[aria-pressed=true])>span{
+ outline:1px solid #fff1b8;outline-offset:3px;box-shadow:0 0 16px color-mix(in srgb,var(--ink) 40%,transparent)
+}
+#modal .registry-choices button[aria-pressed=true]::after{
+ content:"";position:absolute;top:-1px;width:7px;height:7px;transform:rotate(45deg);background:var(--gold);
+}
+#modal .registry-details{display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.registry-lead{padding:2cqh 2cqw 1cqh;color:var(--fog);text-align:center}
+.registry-pages{min-width:0;min-height:0}
+.record{
+ --shine:color-mix(in srgb,var(--tint) 60%,white);
+ display:grid;grid-template-columns:minmax(0,1fr) 49%;height:100%;min-height:0;
+ padding:1cqh 2.4cqw 3cqh 1cqw;gap:1.5cqw;
+ background:radial-gradient(ellipse at 25% 43%,color-mix(in srgb,var(--tint) 18%,transparent),transparent 52%);
+}
+.record-display{
+ display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4cqh;
+ padding:2cqh 0;min-width:0;overflow:hidden;
+}
+.record-art{
+ position:relative;display:grid;place-items:center;width:min(70%,46cqh);aspect-ratio:1;flex:none;
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--tint) 26%,transparent),transparent);
+}
+.record-art .guide-orbit{width:128%}
+#modal .record-art>.pixel-icon{--icon-size:73%;position:absolute;filter:drop-shadow(0 0 16px color-mix(in srgb,var(--tint) 35%,transparent))}
+#modal .is-undiscovered .record-art>.pixel-icon{--icon-size:42%}
+.record-title{text-align:center}
+#overlay #modal .archive .record-title h3{font-size:clamp(22px,2.35cqw,44px)!important;text-align:center;margin-top:10px!important}
+#modal .record-copy{
+ align-self:safe center;max-height:100%;padding:12px 14px;display:flex;flex-direction:column;
+ background:linear-gradient(90deg,transparent,#0c172c99,transparent);
+}
+#modal .record-copy>*{flex:none}
+#modal .record-copy strong{font:clamp(19px,1.6cqw,27px) var(--display);color:var(--title)}
+#overlay #modal .archive .record-copy h4{margin-top:1.5cqh!important;letter-spacing:.025em}
+.record-rank,.record-footer,.record-lock{display:flex;justify-content:space-between;align-items:center;
+ gap:6px 16px;color:var(--gold);text-transform:uppercase;font:var(--label)/1.4 var(--display);padding:12px 0;border-block:1px solid var(--line)}
+.record-rank b{font-size:19px}
+.record-stats{grid-template-columns:repeat(3,1fr);padding:14px 9px;background:var(--wash)}
+.record-stats span{color:var(--fog);font:var(--label) var(--display)}
+.record-stats b{display:block;color:white;margin-top:6px;font-size:1.2em}
+.record-effect{white-space:pre-line}
+#modal .record-copy .guide-screen{margin-top:2cqh;--tint:var(--gold)}
+.record-footer{margin-top:2cqh;flex-wrap:wrap}
+.record-lock{justify-content:center;color:var(--fog);text-align:center}
+@media(prefers-reduced-motion:no-preference){
+ .record-art>.pixel-icon{animation:guideDrift 4s ease-in-out infinite alternate}
+ .record-copy,.logbook section{animation:guideEnter .2s ease-out}
+}
+@container arena (max-width:970px) or (max-height:540px){
+ #overlay #modal .archive{--space:18px;--label:12px;--body:14px}
+ #modal .archive-bar{padding-block:10px}
+ #overlay #modal .archive h2{font-size:19px!important}
+ .archive-totals{gap:12px}
+ .archive-totals b{display:block;margin-left:0}
+ .registry-layout{display:flex;flex-direction:column;min-width:0}
+ .registry-index{flex:none;padding:0;border-right:0;border-bottom:1px solid var(--line);gap:0}
+ .archive-switch{justify-content:center}
+ #overlay #modal .archive-switch button{min-height:38px;max-width:160px}
+ .registry-choices{display:flex;overflow-x:auto;scrollbar-width:none;justify-content:safe center;padding:6px 10px;gap:10px}
+ #modal .registry-choices button{flex:none;width:86px;gap:7px}
+ #modal .registry-choices button>span{width:48px}
+ #modal .registry-details{flex:1}
+ #modal .record{padding:0 10px 10px}
+ .registry-lead{padding:8px 15px}
+ #modal .record-copy{padding:5px 12px}
+}
+@container arena (max-width:740px) or (max-height:540px){
+ #modal .archive-split{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
+ #modal .archive-nav{flex-direction:row;padding:0;gap:0;border-right:0;border-bottom:1px solid var(--line);scrollbar-width:none}
+ #overlay #modal .archive-nav button{align-items:center;padding:6px 10px;min-height:44px;gap:5px;font-size:12px}
+ #overlay #modal .archive-nav button[aria-pressed=true]{box-shadow:inset 0 -2px var(--gold)!important}
+ #modal .archive-nav button[data-shared]::before{margin:0 5px 0 0}
+ #modal .archive-nav button[data-codex-jump]::before{width:28px}
+ #overlay #modal .logbook .archive-nav button{flex:1;align-items:center;padding:6px 3px;text-align:center;font-size:clamp(10px,2.9cqw,13px)}
+ #modal .logbook .archive-nav button::before{display:none}
+ .report{grid-template-columns:auto 1fr;gap:6px 12px}
+ .report-progress{grid-column:2}
+ #modal .archive-bar{flex-wrap:wrap}
+ #modal .archive-bar>small{font-size:11px!important}
+ #overlay #modal .transmission{grid-template-columns:1fr}
+ #modal .transmission span{grid-area:auto;margin-top:6px}
+}
+@container arena (max-width:620px) or (max-height:540px){
+ #overlay #modal .archive h2{font-size:17px!important}
+ #modal .archive-bar{gap:10px;padding:11px 15px}
+ #modal .archive-bar h2{gap:10px}
+ #modal .perk-controls{flex:1;gap:7px}
+ #modal .perk-controls input{width:100%;min-width:143px;height:40px;min-height:40px;font-size:14px}
+ #modal .perk-controls button{flex:none;min-height:40px;font-size:11px;padding:0 8px}
+ .archive-totals{font-size:11px;justify-content:space-between;flex:auto}
+ .archive-totals b{color:var(--gold)}
+ #modal .registry-details{display:block;overflow:auto}
+ #modal .registry-choices button{width:70px}
+ .registry-lead{text-align:left;padding:10px 18px}
+ #modal .record{display:block;height:auto}
+ .record-display{flex-direction:row;gap:6cqw;padding:12px 4cqw;justify-content:start}
+ .record-art{width:min(25cqw,115px)}
+ .record-title{text-align:left;min-width:0}
+ #overlay #modal .archive .record-title h3{font-size:20px!important;text-align:left}
+ #modal .record-copy{overflow:visible;max-height:none;padding:8px 9px 18px}
+ .perk-list,.perk-thresholds{grid-template-columns:1fr}
+ #modal .archive-title small{font-size:11px!important}
+ #overlay #modal .archive p{line-height:1.45!important}
+}
+@container arena (max-height:540px){
+ #modal .registry-choices button{width:52px}
+ #modal .registry-choices button>span{width:38px}
+ #modal .registry-choices b,.logbook .archive-nav button b{display:none}
+ .record-display{padding:4px 0;gap:32px}
+ .record-art{width:68px}
+ #modal .registry-index{flex-direction:row}
+ #modal .archive-switch{flex:none}
+ #overlay #modal .archive-switch button{flex:none;padding:0 7px;flex-direction:column;white-space:nowrap}
+ #modal .record-copy .guide-screen{max-width:385px}
+ #modal .perk-book h2{flex:none}
+ #modal .perk-controls{max-width:50%}
+}
+@container arena (max-width:500px){
+ .archive-totals{width:100%}
+ #modal .perk-controls input{font-size:16px}
+ #modal .archive-bar{display:grid;grid-template-columns:1fr}
+ #modal .perk-controls{max-width:100%}
+ #modal .archive-nav button[data-codex-jump]{flex-direction:column}
+ #modal .archive-nav button[data-shared]{flex-direction:column;gap:13px}
+ #modal .registry-choices button>span{width:44px}
+ #modal .registry-choices b{font-size:10px}
+ .registry-lead{font-size:13px}
+}

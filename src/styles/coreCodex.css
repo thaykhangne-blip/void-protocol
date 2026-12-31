@@ -1,14 +1,3 @@
-/* The five section names need separate rows at narrow UI scales. */
-@container arena (max-width:600px){
- #overlay #modal.unified-codex-modal>.unified-codex-tabs{
-  display:grid;grid-template-columns:36px repeat(6,minmax(0,1fr));gap:4px;padding:7px 8px!important;
- }
- #overlay #modal .unified-codex-tabs button[data-unified-codex-tab]{
-  grid-column:span 2;letter-spacing:0;font-size:11px!important;min-height:34px;padding:5px 2px!important;
- }
- #overlay #modal .unified-codex-tabs button[data-unified-codex-tab]:nth-last-child(-n+2){grid-column:span 3}
- #overlay #modal .unified-codex-tabs button.unified-codex-back{grid-row:span 2;height:100%!important}
-}
 .guide-screen{
  aspect-ratio:16/9;display:grid;place-items:center;min-width:0;width:100%;overflow:hidden;
  border-radius:6px;outline:1px solid var(--line);background:#030814;position:relative;
@@ -22,7 +11,6 @@
  display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;
 }
 #modal .guide-screen .guide-play:focus-visible{outline:2px solid white}
-#modal .void-weapon-codex-card .guide-screen{--tint:var(--weapon-accent);margin:12px 0;outline-color:#314762}
 #modal .guide-play span{
  position:relative;z-index:1;
  display:block;margin:12px;padding:9px 13px;border-radius:4px;background:#071325ec;
@@ -32,7 +20,7 @@
 .guide-caption{font:13px/1.4 var(--font-ui);color:#a3bad4;margin-top:9px}
 
 /* Separate status, duration and refinement lines in all descriptions. */
-#overlay #modal :is(#guideEffect,#coreHoloDescription,.equipment-passive p,.void-weapon-codex-passive p,#orbitalVoidWeaponPanel p),
+#overlay #modal :is(#guideEffect,#coreHoloDescription,.equipment-passive p,#orbitalVoidWeaponPanel p),
 #coreGlobalTooltip p,.core-hover-tip p{
  white-space:pre-line;
  overflow-wrap:anywhere;
@@ -50,24 +38,24 @@
 
 /* Core archive. The shell keeps the roster and navigation outside the
    reading pane so a player can compare the same page across all cores. */
-.screen>#overlay:has(>#modal.core-codex-modal){padding:0!important}
-.screen>#overlay>#modal.modal.core-codex-modal{
+.screen>#overlay:has(>#modal.unified-codex-modal){padding:0!important}
+.screen>#overlay>#modal.modal.unified-codex-modal{
  --gold:#f4d596;--fog:#b4c5db;--line:#bbd6f52e;
  width:100%!important;height:100%!important;max-height:none!important;
  border:0!important;clip-path:none!important;border-radius:0!important;
  background:#070e1f!important;box-shadow:none!important;
 }
-#overlay #modal.core-codex-modal>.unified-codex-content{
+#overlay #modal.unified-codex-modal>.unified-codex-content{
  padding:0!important;overflow:hidden!important;display:block;min-width:0;width:100%;
 }
-#overlay #modal.core-codex-modal>.unified-codex-tabs{
+#overlay #modal.unified-codex-modal>.unified-codex-tabs{
  display:flex;justify-content:center;align-items:center;gap:clamp(10px,3.4cqw,70px);
  padding:0 max(18px,3cqw)!important;
  background:linear-gradient(110deg,#14253b,#0d192c 53%,#0a1122)!important;
  border-bottom:1px solid var(--line)!important;box-shadow:none;
 }
-#overlay #modal.core-codex-modal>.unified-codex-tabs::before{display:none}
-#overlay #modal.core-codex-modal .unified-codex-tabs button,
+#overlay #modal.unified-codex-modal>.unified-codex-tabs::before{display:none}
+#overlay #modal.unified-codex-modal .unified-codex-tabs button,
 #overlay #modal.core-codex-modal .core-guide button{
  display:flex;align-items:center;justify-content:center;position:relative;min-width:0;
  backdrop-filter:none!important;text-shadow:none!important;
@@ -75,28 +63,28 @@
  letter-spacing:0;color:var(--fog)!important;font:15px/1.1 var(--display)!important;
  text-align:center;margin:0;padding:0;cursor:pointer;touch-action:manipulation;
 }
-#overlay #modal.core-codex-modal .unified-codex-tabs button{
+#overlay #modal.unified-codex-modal .unified-codex-tabs button{
  flex:0 0 auto!important;width:auto!important;white-space:nowrap;
  min-height:clamp(50px,7.6cqh,70px);padding:0 4px!important;font-size:clamp(13px,1.15cqw,18px)!important;
  letter-spacing:.055em;color:#a8bbd2!important;
 }
-#overlay #modal.core-codex-modal .unified-codex-tabs .unified-codex-back{
+#overlay #modal.unified-codex-modal .unified-codex-tabs .unified-codex-back{
  position:absolute!important;left:2.5cqw!important;top:50%!important;transform:translateY(-50%)!important;
  width:44px!important;min-height:44px;font-size:25px!important;border:1px solid var(--line)!important;
 }
-#modal.core-codex-modal .unified-codex-back::after{
+#modal.unified-codex-modal .unified-codex-back::after{
  content:"Codex";width:max-content;white-space:nowrap;font:19px var(--display);letter-spacing:.08em;position:absolute;left:calc(100% + 15px);
  text-transform:uppercase;color:#faf2df;pointer-events:none;
 }
-#overlay #modal.core-codex-modal .unified-codex-tabs button[aria-current]{
+#overlay #modal.unified-codex-modal .unified-codex-tabs button[aria-current]{
  color:var(--gold)!important;background:linear-gradient(0deg,#ffe3a316,transparent 72%)!important;
 }
-#modal.core-codex-modal [aria-current]::after{
+#modal.unified-codex-modal [aria-current]::after{
  content:"";position:absolute;inset:auto -6px 0;height:3px;background:var(--gold);
  box-shadow:0 0 14px #ffd88766;
 }
-#overlay #modal.core-codex-modal button:is(:hover,:focus-visible){color:white!important}
-#overlay #modal.core-codex-modal :is(button,summary,[tabindex]):focus-visible{outline:2px solid #fff;outline-offset:-2px}
+#overlay #modal.unified-codex-modal button:is(:hover,:focus-visible){color:white!important}
+#overlay #modal.unified-codex-modal :is(button,summary,[tabindex]):focus-visible{outline:2px solid #fff;outline-offset:-2px}
 
 .core-guide{
  --shine:color-mix(in srgb,var(--tint) 65%,white);
@@ -350,13 +338,13 @@
  .guide-body{padding:1cqh var(--gutter) 1.8cqh}
  #overlay #modal.core-codex-modal .core-guide .guide-roster button{--size:clamp(50px,min(7cqw,9cqh),72px);gap:5px}
  .guide-roster{padding-block:10px}
- #modal.core-codex-modal .unified-codex-back::after{display:none}
+ #modal.unified-codex-modal .unified-codex-back::after{display:none}
 }
 @container arena (max-width:760px) or (max-height:600px){
- #overlay #modal.core-codex-modal>.unified-codex-tabs{gap:1.4cqw;padding:0 10px!important}
- #overlay #modal.core-codex-modal .unified-codex-tabs button{min-height:44px;padding-inline:2px!important;font-size:12px!important}
- #overlay #modal.core-codex-modal .unified-codex-tabs .unified-codex-back{top:auto!important;left:auto!important;position:relative!important;transform:none!important}
- #modal.core-codex-modal .unified-codex-back::after{display:none}
+ #overlay #modal.unified-codex-modal>.unified-codex-tabs{gap:1.4cqw;padding:0 10px!important}
+ #overlay #modal.unified-codex-modal .unified-codex-tabs button{min-height:44px;padding-inline:2px!important;font-size:12px!important}
+ #overlay #modal.unified-codex-modal .unified-codex-tabs .unified-codex-back{top:auto!important;left:auto!important;position:relative!important;transform:none!important}
+ #modal.unified-codex-modal .unified-codex-back::after{display:none}
  #overlay #modal.core-codex-modal .core-guide .guide-roster button{--size:46px;gap:5px;font-size:10px!important}
  .guide-roster{gap:12px;justify-content:safe center;padding-inline:12px}
  #overlay #modal.core-codex-modal .core-guide .guide-reading h2{font-size:25px!important}
@@ -415,10 +403,10 @@
  .guide-forms button:not(:last-child)::before{top:calc(50% - 11px)}
 }
 @container arena (max-width:500px){
- #overlay #modal.core-codex-modal>.unified-codex-tabs{justify-content:safe center;padding:0 5px!important;gap:1.5cqw;overflow-x:auto;scrollbar-width:none}
- #overlay #modal.core-codex-modal .unified-codex-tabs button{flex:none;font-size:clamp(10px,3cqw,14px)!important;letter-spacing:0}
- #overlay #modal.core-codex-modal .unified-codex-tabs button.unified-codex-back{flex:0 0 34px!important;min-height:38px;height:38px!important}
- #overlay #modal.core-codex-modal .unified-codex-tabs button[data-unified-codex-tab]{flex:1 0 auto!important}
+ #overlay #modal.unified-codex-modal>.unified-codex-tabs{justify-content:safe center;padding:0 5px!important;gap:1.5cqw;overflow-x:auto;scrollbar-width:none}
+ #overlay #modal.unified-codex-modal .unified-codex-tabs button{flex:none;font-size:clamp(10px,3cqw,14px)!important;letter-spacing:0}
+ #overlay #modal.unified-codex-modal .unified-codex-tabs button.unified-codex-back{flex:0 0 34px!important;min-height:38px;height:38px!important}
+ #overlay #modal.unified-codex-modal .unified-codex-tabs button[data-unified-codex-tab]{flex:1 0 auto!important}
  #modal .guide-pages button svg{display:none}
  .guide-roster{gap:14px}
  #overlay #modal.core-codex-modal .core-guide .guide-roster button{--size:48px}
