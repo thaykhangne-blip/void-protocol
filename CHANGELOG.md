@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.25 — 2026-12-31 — The wings of Corvus
+
+- Silver-edged violet slashes shed small crystal splinters. Three diamond marks under the target track your combo. White marks indicate the outer damage zone.
+- Raven’s Veil opens on a perfect counter. The cut curves toward the shooter. Inward sparks show when your siphon is stronger.
+- Watch the flock converge on Retribution’s mark and the crowned raven spread its wings over Nevermore’s eclipse.
+- Featherstep traces the dash path. Funeral Eclipse’s bright center follows the returning crescent on both passes. The Codex has new footage for all six moves.
+
 ## v0.8.24 — 2026-12-31 — Corvus slashes and element symbols
 
 - Reaping Crescent alternates sweeping violet slashes. A second trail follows the third swing. Every enemy in range takes damage immediately. Watch the new cuts and finishers in the Codex.

@@ -269,17 +269,42 @@ function ravenHead(g){
  cut(g,ice,0,6,2.3,10,0,16,-2.3,10);
 }
 
+// The Sovereign's wrists lead the wingbeat. The long tips follow, spread
+// on the downstroke and come together again as the wrists lift.
+function sovereignWing(g,t){
+ const beat=sin(t),wrist=-15-4*beat;
+ const lift=sin(t-.56);
+ for(let i=0;i<7;i++){
+  const x=65-i*2.8-i*i*.69,y=-26+12*i-.75*i*i-(11-i)*lift;
+  feather(g,24-i*2.8,wrist+3+i*1.65,x,y,5.4+.16*i,6+i,i===0||i===5);
+ }
+ cut(g,ink,4,2,16,wrist-2,25,wrist-3,43,wrist+2,55,wrist,31,0,17,6);
+ cut(g,'#8848ec',5,1,17,wrist-1,26,wrist-3,48,wrist+2,25,wrist+2);
+ cut(g,ice,7,-1,17,wrist-1,26,wrist-3,21,wrist,16,wrist+3);
+ for(let i=0;i<4;i++){
+  feather(g,19-i*3,wrist+3+i*2,48-i*6-i*i*.86,wrist+7+i*7-lift*2,5.4,7,i===2);
+ }
+ // Inlaid amethyst coverts along the shoulder.
+ cut(g,ink,4,2,16,wrist+2,26,wrist,43,wrist+3,25,-4,19,-6,12,4);
+ cut(g,'#5326a4',7,0,17,wrist+3,39,wrist+3,24,-7,20,-9,14,-2);
+ cut(g,blue,9,0,17,wrist+2,26,wrist,20,wrist+4);
+ cut(g,mist,13,-4,20,wrist+5,30,wrist+4,21,wrist+7);
+ cut(g,ice,17,wrist+9,20,wrist+4,23,wrist+5,20,wrist+7);
+ cut(g,lilac,28,wrist+7,32,wrist+4,42,wrist+3);
+}
+
 export function crow(g,x,y,w,t,angle=0){
  g.save();g.translate(x,y);g.rotate(angle);g.scale(w/128,w/128);
  const beat=sin(t),large=w>=90;
  for(const s of [-1,1]){
   g.save();g.scale(s,1);
-  g.rotate(-beat*(large?.08:.17));
-  flightWing(g,beat,large);
+  if(large)sovereignWing(g,t);
+  else{g.rotate(-beat*.17);flightWing(g,beat,false);}
   g.restore();
  }
  if(large){
-  for(let i=-1;i<=1;i++)quill(g,4*i,9,-i*.34,13-Math.abs(i)*4,2.2,true);
+  for(let i=-2;i<=2;i++)quill(g,3*i,5,-i*.22,21-Math.abs(i)*4,3.5,i===0);
+  g.scale(.82,.9);
   ravenHead(g);
  }else{
   cut(g,lilac,-12,5,-9,-16,3,-21,19,-7,7,-4,0,24);
@@ -292,13 +317,20 @@ export function crow(g,x,y,w,t,angle=0){
 export function drawCorvusImpact(g,u){
  g.save();g.translate(40,40);g.globalAlpha*=1-u;
  halo(g,0,0,35,violet);
- for(let i=0;i<7;i++){
-  const a=i*2*PI/7+u*.48,r=3+u*26;
-  quill(g,cos(a)*r,sin(a)*r,a-PI/2,14*(1-u)+3,3,i%2===0);
+ // The impact strip is baked once. A dark incision behind the light
+ // spine keeps contact readable on both pale shields and dark hulls.
+ g.rotate(-.68);
+ const reach=5+30*(1-(1-u)**3);
+ for(const side of [-1,1]){
+  g.save();g.scale(side,side);
+  cut(g,ink,-3,-5,reach,-9*u,2,6);
+  cut(g,lilac,-3,-4,reach,-9*u,2,4);
+  cut(g,ice,0,-2,reach,-9*u,0,2);
+  quill(g,reach*.36,3+u*16,.54+u,14-8*u,3.6,true);
+  quill(g,-reach*.5,4+u*9,.93+u,12-5*u,3);
+  g.restore();
  }
- g.rotate(-.58);
- cut(g,ice,-32*u,0,0,-4*(1-u),32*u,0,0,4*(1-u));
- glint(g,0,0,13*(1-u),lilac);
+ glint(g,0,0,10*(1-u),ice);
  g.restore();
 }
 

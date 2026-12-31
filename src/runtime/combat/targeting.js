@@ -128,11 +128,13 @@ function drawPrimaryTargetIndicator(target){
     const next=player.swingCount%3+1;
     const edge=dist(player,target)>=scytheEdge();
     for(let i=0;i<3;i++){
-      const x=(i-1)*8;
-      ctx.fillStyle='#0d071b';
-      ctx.fillRect(x-4,radius+3,8,6);
-      ctx.fillStyle=i>=next?'#503569':edge?'#f2e5ff':accent;
-      ctx.fillRect(x-3,radius+4,6,4);
+      const x=(i-1)*9,y=Math.round(radius)+(i===1?9:7);
+      ctx.beginPath();
+      ctx.moveTo(x,y-4);ctx.lineTo(x+3.5,y);ctx.lineTo(x,y+4);ctx.lineTo(x-3.5,y);
+      ctx.closePath();
+      ctx.lineWidth=3;ctx.strokeStyle='#0d071b';ctx.stroke();
+      ctx.fillStyle=i>=next?'#634277':edge?'#f2e5ff':accent;
+      ctx.fill();
     }
   }
   ctx.restore();
