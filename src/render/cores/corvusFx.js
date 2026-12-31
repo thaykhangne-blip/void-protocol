@@ -1,7 +1,7 @@
-import {crow,quill} from './corvusArt.js?v=7';
+import {crow,quill} from './corvusArt.js?v=8';
 import {facet} from './gemArt.js';
 import {stamp,clamp,ease,goldenAngle} from '../effects/castPrimitives.js';
-import {shine} from '../effects/elementFx.js?v=5';
+import {shine} from '../effects/elementFx.js?v=6';
 
 const {sin,cos,PI}=Math;
 const tau=2*PI,ink='#10091c',plum='#391665',violet='#8741e9',lilac='#c794ff',white='#f2e5ff';
@@ -375,41 +375,6 @@ function rise(g,r,u,reduced){
  }
 }
 
-function featherstep(g,f,u,reduced){
- const dx=f.tx-f.x,dy=f.ty-f.y,len=Math.hypot(dx,dy);
- g.save();g.rotate(Math.atan2(dy,dx));
- // The damaging path stays anchored to both endpoints after the
- // pilot moves on. Show the narrow seam for its entire lifetime.
- const ripple=reduced?0:sin(PI*u);
- // The rift owns the first few pixels while open. Let the feather trail
- // reach all the way back to the origin as the rift closes.
- const gap=reduced?0:Math.min(len*.18,14)*clamp((.6-u)/.3);
- g.translate(gap,0);
- g.scale(len>0?(len-gap)/len:1,1);
- const h=2*Math.min(f.radius,len*.22)*(.65+.35*ripple);
- facet(g,'#211046bf',0,-3,len*.48,-h*.4,len,0,len*.48,h*.4,0,3);
- facet(g,'#c998ffd9',0,-1,len*.48,-2,len,0,len*.48,2,0,1);
- for(const side of [-1,1]){
-  g.save();g.scale(1,side);
-  g.beginPath();g.moveTo(0,0);
-  g.quadraticCurveTo(.5*len,h,len,0);
-  g.quadraticCurveTo(.5*len,h*.38,0,0);
-  g.fillStyle='#5222b176';g.fill();
-  g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(.5*len,h,len,0);
-  g.strokeStyle='#da9bffcb';g.lineWidth=1.4;g.stroke();
-  for(let i=0;i<3;i++){
-   const x=len*(.27+i*.28),y=h*(i===1?.5:.33);
-   quill(g,x,y,1.04+.12*i-ripple*.43,Math.min(len*.17,14+i*2),3.2,i===1);
-   if(!reduced)shine(g,x,y,1.5+1.1*cos(u*tau+i),white);
-  }
-  g.restore();
- }
- const x=len*(reduced?.5:.5-.39*cos(u*tau));
- shard(g,x,0,PI/2,8,3,true);
- if(!reduced)shine(g,x,0,4*ripple,white);
- g.restore();
-}
-
 function returningCrescent(g,f,u,reduced){
  // Place the luminous seam directly over the damaging projectile,
  // including the exact turnaround frame.
@@ -429,10 +394,11 @@ function returningCrescent(g,f,u,reduced){
 }
 
 export function drawCorvusEffect(g,f,reduced){
+ if(f.type==='featherstep')return;
  const u=clamp(1-f.life/f.max),r=f.radius;
  g.save();g.translate(f.x,f.y);
  // Persistent hazards keep their boundary until the last tenth of a second.
- const persistent=f.type==='shadowField'||f.type==='featherstep';
+ const persistent=f.type==='shadowField';
  g.globalAlpha*=Math.min(1,persistent?Math.max(0,f.life*10):(1-u)*3.2);
  switch(f.type){
   case 'reapingArc':reap(g,f,u,reduced);break;
@@ -446,7 +412,6 @@ export function drawCorvusEffect(g,f,reduced){
    crossCut(g,r,u,reduced,1,25);
    if(reduced||u>.13)crossCut(g,r,reduced?u:(u-.13)/.87,reduced,-1,16);
    break;
-  case 'featherstep':featherstep(g,f,u,reduced);break;
   case 'shadowCrescent':returningCrescent(g,f,u,reduced);break;
   case 'corvusTrail':
    if(reduced)quill(g,0,0,f.angle,12,3);

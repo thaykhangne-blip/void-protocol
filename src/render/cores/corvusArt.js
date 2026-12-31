@@ -515,24 +515,20 @@ export function drawCorvusRift(g,fade,v,phase=0){
  v.glow(g,'corvus',0,0,32,32,.67);
 }
 
-// The dash starts with a downstroke and folds into a narrow glide. The
-// silhouette stays behind the pilot so the bright heart remains visible.
-export function drawCorvusPose(g,p,tier,r,time,dash,heading){
+// Only attacks, counters and Raven Matriarch spread the extra wings.
+export function drawCorvusPose(g,p,tier,r,time){
  const matriarch=p.path==='Raven Matriarch';
  const beat=p.wingTime>0?sin(p.wingTime/.38*PI):0;
  const open=p.counterFlash>0?1:beat;
- if(!(dash>0||open||matriarch))return;
- const glide=dash>0?Math.min(1,dash/.17):0;
- const flare=sin(PI*glide);
- const span=dash>0?1.02+.44*glide+.7*flare:1+.88*open+(matriarch?.42:.04*tier);
- const tilt=dash>0?1.12-.42*flare:(matriarch?.36:.63)-.69*open;
+ if(!open&&!matriarch)return;
+ const span=1+.88*open+(matriarch?.42:.04*tier);
+ const tilt=(matriarch?.36:.63)-.69*open;
  g.save();g.scale(r/64,r/64);
- if(dash>0)g.rotate(heading+PI/2);
- if(!matriarch)g.globalAlpha*=Math.min(1,4*(glide||open));
+ if(!matriarch)g.globalAlpha*=Math.min(1,4*open);
  for(const s of [-1,1]){
   g.save();g.scale(s*span,1.42+.24*open);
   g.rotate(tilt);
-  flightWing(g,dash>0?glide*2-1:open+.15*cos(time*4),true);
+  flightWing(g,open+.15*cos(time*4),true);
   g.restore();
  }
  g.restore();

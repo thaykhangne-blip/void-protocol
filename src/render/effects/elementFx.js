@@ -1,6 +1,6 @@
 // Lightweight geometry shared by casts, projectiles and weapon reactions.
 // All coordinates are local to the live impact, beam or pilot.
-import {drawCorvusRift} from '../cores/corvusArt.js?v=7';
+import {drawCorvusRift} from '../cores/corvusArt.js?v=8';
 
 const {cos,sin,PI}=Math;
 const turn=2*PI;

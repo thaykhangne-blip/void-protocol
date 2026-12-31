@@ -129,9 +129,9 @@ function drawPilot(){
       ctx.arc(0,0,player.r+4+pulse*2,0,Math.PI*2);
       ctx.stroke();
     }
-    // The folded dash wings signal Corvus's brief invulnerability.
-    const inFlight=core?.id==='corvus'&&dash>0;
-    ctx.globalAlpha=!inFlight&&!portals.length&&player.inv>0&&Math.floor(performance.now()/75)%2===0?.4:1;
+    // Keep Corvus visible while the rift opens at takeoff.
+    const riftDash=core?.id==='corvus'&&dash>0;
+    ctx.globalAlpha=!riftDash&&!portals.length&&player.inv>0&&Math.floor(performance.now()/75)%2===0?.4:1;
     if(!playerSprite&&core?.id==='frost'){
       ctx.strokeStyle='#8cecff';
       ctx.globalAlpha=.8;
@@ -184,8 +184,8 @@ function drawPilot(){
       combatVisuals.glow(ctx,'flash',0,0,halo,halo,combatVisuals.reduced ? .33 : .32+.07*Math.sin(combatVisuals.time*6));
     }
     if(!enlarged)drawCrest(ctx,core?.id,tier,bodyRadius,combatVisuals.reduced?0:combatVisuals.time);
-    if(core?.id==='corvus')drawCorvusPose(ctx,player,tier,bodyRadius,combatVisuals.reduced?0:combatVisuals.time,combatVisuals.reduced?0:dash,Math.atan2(movement.headingY,movement.headingX));
-    if(useSprite&&!enlarged)combatVisuals.drawBody(ctx,playerSprite,core,bodyRadius,dash>0);
+    if(core?.id==='corvus')drawCorvusPose(ctx,player,tier,bodyRadius,combatVisuals.reduced?0:combatVisuals.time);
+    if(useSprite&&!enlarged)combatVisuals.drawBody(ctx,playerSprite,core,bodyRadius,dash>0&&!riftDash);
     ctx.rotate(aim);
     if(!useSprite&&core?.id==='elemental'){
       const grad=ctx.createLinearGradient(-orbSize,-orbSize,orbSize,orbSize);

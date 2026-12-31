@@ -433,9 +433,9 @@ function includeAttackEffects(){
   }
   for(const fx of skillFx){
     if(fx.corvus){
+      if(fx.type==='featherstep')continue;
       combatPixels.include(fx.x,fx.y,fx.radius+72);
       if(fx.target)combatPixels.include(fx.target.x,fx.target.y,72);
-      if(fx.type==='featherstep')combatPixels.include(fx.tx,fx.ty,48);
       continue;
     }
     if(fx.ascended&&fx.type!=='bladeSlash'){combatPixels.include(fx.x,fx.y,fx.radius+26);continue;}
