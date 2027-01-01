@@ -1689,3 +1689,15 @@ test('Crimson Surge grants the missing-HP bonus and fires three reduced-power ho
  assert.equal(volley.length,3);
  for(const b of volley)near(b.damage,20*.75);
 });
+
+test('boss curse markers count down with combat time and expire cleanly',()=>{
+ const a=arena('frost',{slow:1.9,bound:1,burn:.1,frozen:.25});
+ a.updateCoreSkill(.5);
+ assert.equal(a.player.slow,1.4);
+ assert.equal(a.player.bound,.5);
+ assert.equal(a.player.burn,0);
+ assert.equal(a.player.frozen,0);
+ a.updateCoreSkill(2);
+ assert.equal(a.player.bound,0);
+ assert.equal(a.player.slow,0);
+});

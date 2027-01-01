@@ -30,12 +30,14 @@ function hideModal(){
   overlay.addEventListener('animationend',onEnd);
 }
 
+let statusPauseTime=null;
 function pauseGame(){
   movement.clear();
   if(state==='paused'){restorePausedPage();return;}
   if(player&&core&&['playing','portal','station'].includes(state))saveRunCheckpoint();
   const nonPausable=['start','training-menu','tutorialcomplete','worldselect','settings','dead','menu','codex','storyarchive','cutscene','worldcomplete'];
   if(!player||nonPausable.includes(state))return;
+  statusPauseTime=performance.now();
   pausedFrom=state;
   const overlay=$('overlay'),modal=$('modal');
   pausedOverlayVisible=!overlay.classList.contains('hidden')&&!overlay.classList.contains('closing');
@@ -46,6 +48,9 @@ function pauseGame(){
 }
 
 function restorePausedPage(){
+  if(statusPauseTime!==null)resumeStatusClocks(enemies,blackHole,statusPauseTime,performance.now());
+  statusPauseTime=null;
+  statusSampleTime=-Infinity;
   returnBuildPanelHome();
   state=pausedFrom;
   const overlay=$('overlay'),modal=$('modal');
@@ -69,7 +74,7 @@ function showPauseMenu(){
   returnBuildPanelHome();
   showModal('RUN PAUSED',world().name,'',[
     {glyph:menuIcon('play'),color:'#72f6ff',title:'RESUME RUN',action:resumeGame},
-    {glyph:'◈',color:'#ff9ed8',title:'CURRENT BUILD',desc:pathSummary(),action:showOrbitalBuild},
+    {glyph:'◈',color:'#ff9ed8',title:'ORBITAL BUILD',desc:'Status effects, combat stats and perks',action:showOrbitalBuild},
     {glyph:menuIcon('settings'),color:'#c29aff',title:'SETTINGS',action:()=>showSettings('paused')},
     {
       glyph:'↻',

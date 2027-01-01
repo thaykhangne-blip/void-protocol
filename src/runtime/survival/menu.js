@@ -47,7 +47,7 @@ function pauseSurvival(){
  const summary='WAVE '+survival.wave+' · '+clockText(roomTime)+' · '+metricFormat.format(survivalScore(survival,roomTime))+' PTS · '+survivalFragments(survival)+' NEXUS FRAGMENTS';
  showModal('SURVIVAL PAUSED',summary,'',[
   {glyph:menuIcon('play'),title:'RESUME RUN',action:resumeGame},
-  {glyph:'◈',title:'CURRENT BUILD',desc:pathSummary(),action:showOrbitalBuild},
+  {glyph:'◈',title:'ORBITAL BUILD',desc:'Status effects, combat stats and perks',action:showOrbitalBuild},
   {glyph:menuIcon('settings'),title:'SETTINGS',action:()=>showSettings('paused')},
   {glyph:'↻',title:'RESTART SURVIVAL',action:()=>confirmInGame('RESTART SURVIVAL?','Deploying a core replaces this Survival run.','CHOOSE CORE',()=>{
    saveSurvival();startSurvival();

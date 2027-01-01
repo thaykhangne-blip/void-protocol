@@ -22,6 +22,7 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=8';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
+import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks} from './ui/coreStatuses.js?v=1';
 import {elementLabel} from './ui/elementSymbols.js?v=2';
 import {createIconSet} from './ui/icons.js?v=57';
 import { createGameAudio } from './audio/audio.js?v=5';
@@ -133,9 +134,20 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.33";
+const GAME_VERSION="0.8.34";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.34",
+    "date": "2027-01-01",
+    "title": "Combat status icons",
+    "changes": [
+      "All nine cores have distinct icons for buffs, debuffs and combat resources. The flight HUD shows up to six effects and counts any extras.",
+      "Pause and open Orbital Build in Campaign, Survival or Flight School to see every active effect. Your core and enemy debuffs have separate sections with descriptions, timers, stacks and target counts.",
+      "Open Core effect guide to learn what your core’s inactive effects do.",
+      "Pausing preserves Thunderfield weakness, Sonic Mark and Death Mark. Boss curse indicators now expire on combat time."
+    ]
+  },
   {
     "version": "0.8.33",
     "date": "2027-01-01",
@@ -230,16 +242,6 @@ const PATCH_NOTES = [
       "Raven’s Veil opens on a perfect counter. The cut curves toward the shooter. Inward sparks show when your siphon is stronger.",
       "Watch the flock converge on Retribution’s mark and the crowned raven spread its wings over Nevermore’s eclipse.",
       "Featherstep traces the dash path. Funeral Eclipse’s bright center follows the returning crescent on both passes. The Codex has new footage for all six moves."
-    ]
-  },
-  {
-    "version": "0.8.24",
-    "date": "2026-12-31",
-    "title": "Corvus slashes and element symbols",
-    "changes": [
-      "Reaping Crescent alternates sweeping violet slashes. A second trail follows the third swing. Every enemy in range takes damage immediately. Watch the new cuts and finishers in the Codex.",
-      "Each core and companion element has a distinct symbol. Look for it in your loadout, the Codex, Flight School and combat stats.",
-      "Developer mode unlocks all worlds, Hard Mode, cores, companions, weapons and story records. Upgrades and deliveries are free. Max All sets weapons and core upgrades to their highest ranks. Exit or reload to restore your regular save."
     ]
   }
 ];
@@ -2740,6 +2742,11 @@ function enemyMoveFactor(e,dt){
 function updateCoreSkill(dt){
   if(!player||!core)return;
   tickPerkTimers(player,dt);
+  // Boss curse markers share the simulation clock, so they freeze on pause.
+  if(player.burn>0)player.burn=Math.max(0,player.burn-dt);
+  if(player.frozen>0)player.frozen=Math.max(0,player.frozen-dt);
+  if(player.slow>0)player.slow=Math.max(0,player.slow-dt);
+  if(player.bound>0)player.bound=Math.max(0,player.bound-dt);
   if(core.id==='corvus')tickCorvus(dt);
   tickAscendedFields(dt);
   clampVengeanceShields();
@@ -4578,8 +4585,10 @@ function finishTraining(){
 }
 
 function pauseTraining(){
+ returnBuildPanelHome();
  showModal(trainingTitle(),'PAUSED',drill.title,[
   {glyph:menuIcon('play'),title:'RESUME',action:resumeGame},
+  {glyph:'◈',title:'ORBITAL BUILD',action:showOrbitalBuild},
   {glyph:'↻',title:'RETRY TASK',action:()=>{
    endUltimateCinematic();beginDrill(drill.index);hideModal();last=performance.now();
   }},
@@ -5044,7 +5053,7 @@ function pauseSurvival(){
  const summary='WAVE '+survival.wave+' · '+clockText(roomTime)+' · '+metricFormat.format(survivalScore(survival,roomTime))+' PTS · '+survivalFragments(survival)+' NEXUS FRAGMENTS';
  showModal('SURVIVAL PAUSED',summary,'',[
   {glyph:menuIcon('play'),title:'RESUME RUN',action:resumeGame},
-  {glyph:'◈',title:'CURRENT BUILD',desc:pathSummary(),action:showOrbitalBuild},
+  {glyph:'◈',title:'ORBITAL BUILD',desc:'Status effects, combat stats and perks',action:showOrbitalBuild},
   {glyph:menuIcon('settings'),title:'SETTINGS',action:()=>showSettings('paused')},
   {glyph:'↻',title:'RESTART SURVIVAL',action:()=>confirmInGame('RESTART SURVIVAL?','Deploying a core replaces this Survival run.','CHOOSE CORE',()=>{
    saveSurvival();startSurvival();
@@ -9971,14 +9980,15 @@ function showOrbitalBuild(){
   if(state!=='paused')return;
   const modal=$('modal');
   modal.className='modal build-modal';
-  const pane=renderDeck(menuHeading('RUN PAUSED','CURRENT BUILD','codex','buildBack','pause menu'));
+  const pane=renderDeck(menuHeading('RUN PAUSED','ORBITAL BUILD','codex','buildBack','pause menu'));
   const spec=ascensions[core.id],path=spec.paths.find(([name])=>name===player.path);
   const active=[];
   if(player.ascension>=5)active.push(spec.awakening[1]);
   if(path)active.push(path[1]);
   if(path&&player.ascension>=15)active.push(path[2]);
   if(player.ascension>=20)active.push(spec.final[1]);
-  pane.innerHTML='<section class="path-summary"><strong>'+pathSummary()+'</strong><p>'+active.join(' ')+'</p>'+exclusiveBuildMarkup()+runReport()+'</section>';
+  pane.innerHTML=statusPanel(core,readCombatStatuses(statusPauseTime??performance.now()))+
+   '<section class="path-summary"><strong>'+pathSummary()+'</strong><p>'+active.join(' ')+'</p>'+exclusiveBuildMarkup()+runReport()+'</section>';
   $('buildBack').onclick=()=>{returnBuildPanelHome();showPauseMenu()};
   if(buildPanelNode){
     pane.appendChild(buildPanelNode);
@@ -10080,7 +10090,7 @@ function showFlightManual(returnState='paused'){
     ['void','Portals',touch?'Tap':'WASD',touch?'Tap a portal or steer into it.':'Fly into a portal or click to steer there.'],
     ['attack','Room Stats',touch?'Stats':'T','See damage dealt, damage taken and healing.'],
     ['void','Radar',touch?'Tap':'M',touch?'Tap to enlarge the map. Tap again to shrink it.':'Expand or collapse the map. Esc closes the map or stats.'],
-    ['settings','Pause',touch?'Ⅱ':'Esc / P','Resume, check Current Build or change settings.']
+    ['settings','Pause',touch?'Ⅱ':'Esc / P','Resume, check Orbital Build or change settings.']
   ];
   renderDeck(menuHeading('SETTINGS','FLIGHT MANUAL','codex','manualBack','settings'),
   '<div class="manual-keys">'+commands.map(([art,label,key,hint,action])=>
@@ -10122,12 +10132,14 @@ function hideModal(){
   overlay.addEventListener('animationend',onEnd);
 }
 
+let statusPauseTime=null;
 function pauseGame(){
   movement.clear();
   if(state==='paused'){restorePausedPage();return;}
   if(player&&core&&['playing','portal','station'].includes(state))saveRunCheckpoint();
   const nonPausable=['start','training-menu','tutorialcomplete','worldselect','settings','dead','menu','codex','storyarchive','cutscene','worldcomplete'];
   if(!player||nonPausable.includes(state))return;
+  statusPauseTime=performance.now();
   pausedFrom=state;
   const overlay=$('overlay'),modal=$('modal');
   pausedOverlayVisible=!overlay.classList.contains('hidden')&&!overlay.classList.contains('closing');
@@ -10138,6 +10150,9 @@ function pauseGame(){
 }
 
 function restorePausedPage(){
+  if(statusPauseTime!==null)resumeStatusClocks(enemies,blackHole,statusPauseTime,performance.now());
+  statusPauseTime=null;
+  statusSampleTime=-Infinity;
   returnBuildPanelHome();
   state=pausedFrom;
   const overlay=$('overlay'),modal=$('modal');
@@ -10161,7 +10176,7 @@ function showPauseMenu(){
   returnBuildPanelHome();
   showModal('RUN PAUSED',world().name,'',[
     {glyph:menuIcon('play'),color:'#72f6ff',title:'RESUME RUN',action:resumeGame},
-    {glyph:'◈',color:'#ff9ed8',title:'CURRENT BUILD',desc:pathSummary(),action:showOrbitalBuild},
+    {glyph:'◈',color:'#ff9ed8',title:'ORBITAL BUILD',desc:'Status effects, combat stats and perks',action:showOrbitalBuild},
     {glyph:menuIcon('settings'),color:'#c29aff',title:'SETTINGS',action:()=>showSettings('paused')},
     {
       glyph:'↻',
@@ -11087,45 +11102,21 @@ function drawEvolutionSignals(g){
 }
 
 
-let lastStatusMarkup;
+let statusSampleTime=-Infinity;
+function readCombatStatuses(now){
+ const corvus=core.id==='corvus';
+ return coreStatuses({core,player,enemies,blackHole,skillFx,natureDrones,elementalSummons,featherTraps,level,energy,now,
+  companion:activeCompanion(),companionState:companionCombatState,
+  drainRate:corvus?corvusLifestealRate():0,
+  healing:corvus?corvusHealingMultiplier()*companionHealingMultiplier():1});
+}
+
 function renderStatusHud(){
-  const host=hud.statusHud;
-  const effects=[];
-  if(core?.id==='corvus'){
-    const full=player.crows===crowCap();
-    if(player.sovereign>0)effects.push({icon:'☾',label:'Crow dive',value:'100% ATK',permanent:true,type:'buff',color:core.color});
-    else effects.push({icon:'☾',label:full?'Retribution ready':'Grudge',value:player.crows+'/'+crowCap(),permanent:true,type:'buff',color:full?'#f2e5ff':core.color});
-    for(const [label,time] of [['Perfect Counter',player.veilWindow],['Raven’s Veil',player.skillActive],['Next Siphon ×2',player.siphonTime],['Siphon cooldown',player.reapCooldown],['Nevermore',player.sovereign]]){
-      if(time>0)effects.push({icon:'✦',label,time,type:'buff',color:core.color});
-    }
-  }
-  if(core?.id==='elemental'&&(player.elementalEmpowerTimer||0)>0)effects.unshift({icon:'◈',label:'Elemental Convergence',time:player.elementalEmpowerTimer,type:'buff',color:'#ff71cd',className:'elemental-convergence'});
-  if(core?.id==='nova'&&player?.voidWeaponPassive==='eventide-array'&&hasAetherEventideSingularity()){
-    const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));
-    const reduction=Math.round([15,20,25,30,35][rank-1]);
-    effects.unshift({icon:'◉',label:'Eventide Aegis · '+reduction+'% DMG Reduction',value:reduction+'%',permanent:true,type:'buff',color:'#fff7cf',className:'eventide-aegis'});
-  }
-  if(core?.id==='remielle')effects.push({icon:'✧',label:'VOID BURST',value:String(player.voidflares||0)+'/'+String(player.maxVoidflares||3),permanent:true,type:'buff',color:'#ff9ed8'});
-  if(player.inv>0)effects.push({icon:'✧',label:'Invulnerable',time:player.inv,type:'buff',color:'#b9f8ff'});
-  if(core?.id==='ember'&&(player.skillActive||0)>0)effects.push({icon:'♨',label:'Ring of Fire',time:player.skillActive,type:'buff',color:'#ff4b2e'});
-  if(core?.id==='frost'&&(player.frostEmpowerTimer||0)>0)effects.push({icon:'✧',label:'Crystal Ascendancy',time:player.frostEmpowerTimer,type:'buff',color:'#a8f4ff'});
-  if(core?.id==='frost'&&(player.frostEmergencyTimer||0)>0)effects.push({icon:'⬡',label:'Emergency Ward',time:player.frostEmergencyTimer,type:'buff',color:'#dffbff'});
-  if(core?.id==='remielle'&&(player.skillActive||0)>0){
-    effects.push({icon:'✧',label:'Prism Flight',time:player.skillActive,type:'buff',color:'#ff9ed8'});
-    if((player.skillShieldHp||0)>0)effects.push({icon:'⬡',label:'Dawn Shield '+Math.ceil(player.skillShieldHp),time:player.skillShield,type:'buff',color:'#ffb7e7'});
-  }
-  if((player.ultHaste||0)>0)effects.push({icon:'ϟ',label:'Overclock',time:player.ultHaste,type:'buff',color:'#c18aff'});
-  const markup=effects.slice(0,6).map(e=>{
-    const permanent=!!e.permanent,display=permanent?(e.value??e.label):(Number.isFinite(e.time)?e.time.toFixed(1)+'s':'');
-    const detail=permanent?e.label:(e.label+': '+(Number.isFinite(e.time)?e.time.toFixed(1)+'s remaining':''));
-    return '<div class="status-chip '+e.type+(e.className?' '+e.className:'')+'" title="Player · '+detail+'"><span class="status-icon" style="color:'+e.color+'">'+perkIcon(e.icon,e.label)+'</span><span class="status-time">'+display+'</span></div>';
-  }).join('');
-  if(markup!==lastStatusMarkup){
-    host.innerHTML=markup;
-    lastStatusMarkup=markup;
-  }
-  const display=effects.length?'grid':'none';
-  if(host.style.display!==display)host.style.display=display;
+ // Read the fleet at the displayed timer precision. Never sample while paused.
+ const now=performance.now();
+ if(now-statusSampleTime<100)return;
+ statusSampleTime=now;
+ paintStatusHud(hud.statusHud,readCombatStatuses(now));
 }
 
 // Scale the player's artwork in local space. The physical radius and all

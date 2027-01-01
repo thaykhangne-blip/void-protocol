@@ -132,8 +132,10 @@ function finishTraining(){
 }
 
 function pauseTraining(){
+ returnBuildPanelHome();
  showModal(trainingTitle(),'PAUSED',drill.title,[
   {glyph:menuIcon('play'),title:'RESUME',action:resumeGame},
+  {glyph:'◈',title:'ORBITAL BUILD',action:showOrbitalBuild},
   {glyph:'↻',title:'RETRY TASK',action:()=>{
    endUltimateCinematic();beginDrill(drill.index);hideModal();last=performance.now();
   }},
