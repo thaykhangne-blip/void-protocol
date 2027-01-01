@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.45-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.46-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -24,11 +24,17 @@ Void Protocol is a browser-based action roguelike. Board a living elemental Core
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.45. Development is ongoing.
+> **Current version:** Beta v0.8.46. Development is ongoing.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.46 — Open mic
+
+- The Explorer and I.G.P.A. trade 56 short exchanges during Campaign and Survival. Their animated portraits stay on the HUD while you fly.
+- Listen for reactions to low HP, repairs, boss kills, new perks, your first kill, kill streaks, Core evolution and a fully charged ultimate.
+- Survival boss defeats now play over the action. To mute banter, open Settings → Combat HUD and turn off In-run banter. Story scenes stay enabled.
 
 ### v0.8.45 — Got a sec?
 
@@ -437,6 +443,8 @@ You play the Explorer, the only person aboard an **Astral Reliquary**. You talk 
 | **Verdant Ruin** | Find out why the flowers sound like you. |
 | **Event Horizon** | Recover the eleven seconds that started it all. |
 | **Pale Terminus** | Destroy the Hollow Sun before it reaches the inhabited belt. Be careful what you bring home. |
+
+The Explorer and I.G.P.A. also react to combat in real time. These short calls never pause the game, require input or count towards archive progress. Toggle **In-run banter** in **Settings → Combat HUD**. With reduced motion, the portraits keep their expressions and stay still.
 
 The Story Archive holds 60 transmissions and ten internal records. Each world has a flashback and a memory that changes with your Core. Recover a log in Room 10 to hear more in Room 18. Clear the sector for a second exhibit. Replay the cutscenes in **Transmissions** and **Internal memos**.
 

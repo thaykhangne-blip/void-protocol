@@ -2,11 +2,7 @@ function killEnemy(e){
   if(survival){
     if(state==='dead')return;
     creditKill(survival,roomTime,e);
-    if(e.isMiniBoss){
-      saveAt=0;
-      const {type,color,pattern,art,titan,pale}=e;
-      (survival.cinematics??=[]).push({type,color,pattern,art,titan,pale,defeated:true});
-    }
+    if(e.isMiniBoss)saveAt=0;
   }
   if(drill){
     drill.record('attack');
@@ -28,6 +24,7 @@ function killEnemy(e){
   }
   addShards(Math.floor(rand(3,7)+(player.shardBonus||0)));
   if(e.isMiniBoss){
+    runBanter.bossDefeated(player);
     const bonusShards=55+room*2;
     addShards(bonusShards);
     gainXP(70+room*7);

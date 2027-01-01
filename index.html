@@ -88,12 +88,12 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
   <link rel="preload" as="image" id="signatureAtlas" href="assets/cores/signatures.webp">
   <link rel="preload" as="image" id="combatAtlas" href="assets/cores/combat.webp?v=4">
   <link rel="preload" as="fetch" crossorigin id="coreSounds" href="assets/cores/cores.mp3">
-  <link rel="preload" as="style" id="gameStyles" href="src/styles.css?v=478">
+  <link rel="preload" as="style" id="gameStyles" href="src/styles.css?v=479">
   <link rel="stylesheet" href="src/ui/starChart.css?v=2">
   <link rel="stylesheet" href="src/ui/coreGallery.css?v=5">
   <link rel="stylesheet" href="src/ui/equipment.css?v=4">
   <link rel="stylesheet" href="src/ui/deliveries.css?v=3">
-  <link rel="modulepreload" href="src/game.js?v=574">
+  <link rel="modulepreload" href="src/game.js?v=575">
 </head><body><div id="voidLoader" role="status" aria-live="polite" aria-label="Loading Void Protocol">
  <div class="void-loader-content">
   <div class="void-loader-mark">VOID PROTOCOL</div>
@@ -126,6 +126,10 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
  <button type="button" id="radarToggle" aria-keyshortcuts="M" aria-label="Expand radar" aria-expanded="false" aria-controls="minimap radarKey"><kbd class="pc-key" aria-hidden="true">M</kbd></button>
  <div id="radarKey"><b>RADAR</b><span>Core</span><span>Objective</span><span>Hostile</span><span>Hazard</span></div>
 </div>
+<aside id="runBanter" class="story-turn" role="status" aria-live="polite" aria-atomic="true" hidden>
+ <div class="story-speaker-avatar" aria-hidden="true"><canvas class="story-speaker-display" width="64" height="64"></canvas></div>
+ <b></b><span></span>
+</aside>
 </div><canvas id="game" width="1600" height="1120" aria-label="Void Protocol game arena. Move with WASD or the joystick. Press Space to dash, E for your core skill or Q for your ultimate. On touchscreens, tap the matching button."></canvas>
 <div id="flightStick" role="group" aria-label="Movement joystick. Drag to steer, release to stop." hidden>
  <span class="stick-compass" aria-hidden="true"></span><span class="stick-thumb" aria-hidden="true"></span>
@@ -176,7 +180,7 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
  stylesheet.onerror=()=>fail('Could not load the interface. Check your connection and retry.');
  stylesheet.onload=()=>{
   setProgress(40,'LOADING GAME','LOADING SECTORS');
-  import('./src/game.js?v=574').catch(error=>{
+  import('./src/game.js?v=575').catch(error=>{
    console.error('Void Protocol startup failed',error);
    fail('Could not start the game. Check your connection and retry.');
   });

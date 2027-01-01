@@ -1,3 +1,18 @@
+const runBanter=createRunBanter();
+const renderBanter=createBanterHud($('runBanter'));
+
+function updateRunBanter(dt){
+  const call=runBanter.tick(dt,{
+    player,build,kills,state,
+    ready:energy>=100&&!player?.sovereign&&!blackSunActive(),
+    finalBoss:blackHole?.isFinalBoss?blackHole:null,
+    enabled:!drill&&saveData.hud.banter,
+    blocked:roomTransition||ultimateCinematic||player?.roomEntry||
+      !hud.combatStatsPanel.hidden||hud.radar.classList.contains('expanded')
+  });
+  renderBanter(call,reducedMotion.matches);
+}
+
 const dismissTooltips=setupTooltipHandlers();
 setupInputHandlers();
 setupCombatHudHandlers();

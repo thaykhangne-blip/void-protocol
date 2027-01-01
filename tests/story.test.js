@@ -336,11 +336,18 @@ test('pickup and boss inserts drain in order, resume status clocks and checkpoin
  assert.equal(calls.length,2);
  const boss={type:'RIME MONARCH',pattern:'monarch',titan:true};
  env.survival={cinematics:[boss,{...boss,defeated:true}]};
- play('arrival');play('defeat');
+ play('arrival');
+ // Pre-banter checkpoints may have a defeat queued. It cannot grab control.
+ let reactions=0;
+ env.player={};
+ env.runBanter={bossDefeated(p){assert.equal(p,env.player);reactions++;}};
  env.playEncounterInsert();
- assert.equal(calls.length,4);
- assert.equal(cleared,4);
- assert.deepEqual(clocks,[1300,1300,1300,1300]);
+ env.playEncounterInsert();
+ assert.equal(reactions,1);
+ assert.equal(env.state,'playing');
+ assert.equal(calls.length,3);
+ assert.equal(cleared,3);
+ assert.deepEqual(clocks,[1300,1300,1300]);
 });
 
 test('live boss rooms wait for the fade, play each insert once, then resume flight',t=>{
@@ -357,7 +364,7 @@ test('live boss rooms wait for the fade, play each insert once, then resume flig
   clearNatureRoomEffects:idle,clearAuralisRoomEffects:idle,xpRequired:()=>30,rand:(x,y)=>(x+y)/2,
   fleetSlots:()=>24,notify:idle,resumeStatusClocks:idle,update(){ticks++;},updateFieldDelivery:idle,
   saveRunCheckpoint(){checkpoints.push({...env.roomObjective});},last:0,canvasDirty:false,
-  hoveredWorldPreview:null,syncScreenGraphics:idle,shouldPaint:()=>false,requestAnimationFrame:idle,
+  hoveredWorldPreview:null,updateRunBanter:idle,syncScreenGraphics:idle,shouldPaint:()=>false,requestAnimationFrame:idle,
   performance:{now:()=>now}});
  const src=runtimeFile('campaign/worlds');
  const rooms=runtimeFile('campaign/rooms'),spawn=runtimeFile('campaign/spawning');

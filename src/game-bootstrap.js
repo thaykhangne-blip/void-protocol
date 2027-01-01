@@ -1,4 +1,4 @@
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=18';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=19';
 import {ascensions,evolutionStep} from './data/ascension.js?v=11';
 import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=24';
 import {coreTactics} from './data/coreTactics.js?v=13';
@@ -51,6 +51,8 @@ import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
 import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=20';
 import { paintStoryShot } from './render/storyCinema.js?v=3';
+import { createRunBanter } from './systems/banter.js?v=1';
+import { createBanterHud } from './ui/banter.js?v=1';
 import { createNarrativeSystem } from './systems/narrative.js?v=10';
 import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltimateMasteryRank } from './abilities/ultimateScaling.js?v=2';
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=4';

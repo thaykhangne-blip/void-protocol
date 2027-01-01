@@ -33,6 +33,7 @@ function showHudSettings(returnState){
       <div class="hud-fields">
         ${toggle('simple','Simplified HUD')}
         <p>Hide extra room details and regular enemy damage numbers. Keep critical hits and incoming damage.</p>
+        ${toggle('banter','In-run banter')}
         ${slider('radar','Radar size',80,120)}
         ${slider('opacity','Control opacity',50,100)}
         ${touch?toggle('leftHanded','Left-handed mode')+slider('stick','Joystick size',80,120):''}
