@@ -1,4 +1,4 @@
-import {evolutionStep} from './ascension.js?v=10';
+import {evolutionStep} from './ascension.js?v=11';
 
 // The gallery, details panel, HUD and Codex share ability names and effects.
 export const coreDetails={
@@ -13,7 +13,7 @@ export const coreDetails={
   },
   corvus:{
     element:'SHADOW',icons:['☾','✦'],
-    normal:'Each Reaping Crescent swing hits every enemy within 200 px for 95%, 105% and 165% ATK in sequence. Hits at 160–200 px deal 25% more damage. Catch a target there on swing three to gain 1 crow.\nRaven’s Brand: Each swing applies 1 stack to every enemy hit. Each stack lowers DEF by 3 for 6s, up to 3 stacks. New hits refresh the duration. DEF can fall below zero.\nSiphon: The third swing also heals for 8% of damage dealt, up to 2% Max HP, once per second. Phantom Scythes share this cap at 30% siphon efficiency.',
+    normal:'Reaping Crescent hits all enemies within 200 px. The primary target takes 95%, 105% and 165% ATK in sequence. Hits at 160–200 px deal 25% more damage. Other enemies take 75% of their swing damage, including any edge bonus. Catch a target there on swing three to gain 1 crow.\nRaven’s Brand: Each swing applies 1 stack to every enemy hit. Each stack lowers DEF by 3 for 6s, up to 3 stacks. New hits refresh the duration. DEF can fall below zero.\nSiphon: The third swing also heals for 8% of damage dealt, up to 2% Max HP, once per second. Phantom Scythes share this cap at 30% siphon efficiency.',
     passiveName:'A Murder of Crows',
     passive:'Corvus can only heal herself. She gains +20% incoming healing. Solace’s Gentle Light multiplies it by 1.25. Bonuses apply after the listed limits.\nLifesteal: Recover 1% of damage dealt to HP and shields, up to 1% Max HP per second across all enemies. Carrion Call and Black Rain each raise both values by 0.25 percentage points, up to 1.5%.\nGain 1 crow per 5% Max HP lost to enemies. Healing preserves Grudge. At 5 crows, your next basic attack triggers Retribution. Crows take turns diving at branded enemies within 440 px, most stacks first. Aim breaks ties.\nDive: Deal 60% ATK plus 10% ATK per stack. Each stack adds 5% ATK splash to nearby enemies and 8 px to its 52 px radius.\nFinisher: Slash around the most branded target for 220% ATK within 112 px. Each stack adds 20% ATK and 16 px. If a target falls, the flock seeks another.',
     skillName:'Raven’s Veil',

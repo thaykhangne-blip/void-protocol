@@ -250,13 +250,15 @@ function slashArc(origin,swing,kind,hit=applyDamage){
   const directional=phantom&&!third;
   const half=directional?Math.PI*.42:Math.PI;
   const tag=primary?'REAPING CRESCENT':phantom?'PHANTOM SCYTHE':kind==='echo'?'REAPING CRESCENT':'SHADOW SLASH';
+  const powerScale=phantom ? .25 : kind==='shadow' ? .8 : 1;
   let damage=0,edgeHit=false;
   liveTargets(origin,radius,t=>{
     const d=dist(origin,t);
     if(d>radius)return;
     if(directional&&Math.cos(Math.atan2(t.y-origin.y,t.x-origin.x)-angle)<Math.cos(half))return;
     const outer=d>=scytheEdge();
-    const amount=edgePower(power,outer)*(phantom?.25:kind==='shadow'?.8:1);
+    // Apply the secondary hit penalty once, including the edge bonus.
+    const amount=edgePower(power,outer)*powerScale*(t===swing.target ? 1 : .75);
     const dealt=scytheHit(t,amount,tag,primary,hit);
     // Only the real basic swing applies Brand, after its damage resolves.
     if(primary&&dealt>0&&t.hp>0)brandTarget(t);
@@ -285,7 +287,8 @@ function slashArc(origin,swing,kind,hit=applyDamage){
 function reapCrescent(target,angle,hit,echo=false){
   const step=(player.swingCount+(echo?2:0))%3;
   const third=step===2;
-  const swing={radius:scytheReach(),angle,sign:step===1?-1:1,
+  // Delayed repeats keep the original target even if the pilot changes aim.
+  const swing={target,radius:scytheReach(),angle,sign:step===1?-1:1,
     power:[.95,1.05,1.65][step],third};
   if(echo){
     slashArc(player,swing,'echo',hit);
