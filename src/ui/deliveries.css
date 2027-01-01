@@ -341,36 +341,43 @@
  --stroke:1px solid #ffde9e;
 }
 #modal :is(.course-button,.course-choice) >span:nth-child(2){
- display:grid;min-width:0;gap:.3em;
+ display:grid;min-width:0;row-gap:clamp(7px,.5em,12px);white-space:normal;
 }
 #modal :is(.course-button,.course-choice) strong{
- font:1.03em/1.2 var(--display);text-transform:uppercase;overflow-wrap:anywhere;
+ font:1.03em/1.48 var(--display);text-transform:uppercase;overflow-wrap:anywhere;text-wrap:balance;
 }
-#modal :is(.course-button,.course-choice) small{font:var(--fine)/1.2 var(--font-ui);color:#bed4ef}
+#modal :is(.course-button,.course-choice) small{font:var(--fine)/1.5 var(--font-ui);color:#bed4ef}
 #modal .course-button b{
  margin-left:auto;white-space:nowrap;color:var(--warm);font:var(--fine) var(--display);text-transform:uppercase;
 }
 #modal .course-button.charged small,#modal .course-choice[aria-pressed=true] small{color:var(--warm)}
-#modal .course-picker{padding:3cqh var(--side) 5cqh;max-width:1700px;margin:auto}
-#modal .course-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+/* The gallery resets heading and paragraph margins. Space the rows here. */
+#modal .course-picker{
+ display:grid;grid-template-columns:minmax(0,1fr);row-gap:clamp(12px,1.6cqh,22px);
+ padding:clamp(16px,3cqh,44px) var(--side) 5cqh;max-width:1700px;margin:auto;
+}
+#modal .course-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
 #overlay #modal.supply-screen .course-heading h3{
- font:clamp(21px,2.65cqw,42px)/1.25 var(--display)!important;text-transform:uppercase;color:#fff!important;
+ font:clamp(21px,2.65cqw,42px)/1.35 var(--display)!important;text-transform:uppercase;color:#fff!important;
 }
 #overlay #modal.supply-screen #clearCourse{
  --surface:#111b30;--stroke:1px solid #a4b8d373;--pad:9px 12px;--ink-color:#ffdab4;font-size:var(--unit);
 }
 #overlay #modal.supply-screen .course-picker p{
- font:var(--unit)/1.48 var(--font-ui)!important;color:#d9e7fb!important;
- max-width:96ch!important;margin:.72em 0 .42em!important;
+ font:var(--unit)/1.75 var(--font-ui)!important;color:#d9e7fb!important;
+ max-width:84ch!important;text-wrap:pretty;
 }
-#modal .course-note{color:var(--warm);line-height:1.4}
+#modal .course-note{color:var(--warm);line-height:1.65}
+#modal .course-picker :is(.course-note,.course-grid:not(:last-child)){margin-bottom:clamp(8px,1.2cqh,18px)}
 #overlay #modal.supply-screen .course-picker h4{
- color:#c7dbfa;font:var(--fine) var(--display);letter-spacing:.13em;text-transform:uppercase;
- margin:2.8cqh 0 1.3cqh!important;
+ color:#c7dbfa;font:var(--fine)/1.5 var(--display);letter-spacing:.13em;text-transform:uppercase;
 }
-#modal .course-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(7px,1.2cqh,16px)}
+#modal .course-grid{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ grid-auto-rows:minmax(clamp(76px,10cqh,130px),auto);gap:clamp(10px,1.4cqh,18px);
+}
 #overlay #modal.supply-screen .course-choice{
- min-height:clamp(70px,11cqh,130px)!important;gap:.8em;
+ --pad:.8em .85em;gap:.8em;
  --surface:linear-gradient(112deg,color-mix(in srgb,var(--tint) 19%,#08152a),#0a142bd9);
 }
 #modal .course-choice .course-ring:not(.charged){color:var(--tint)}
@@ -382,7 +389,7 @@
 @container (max-width:745px) or (aspect-ratio < 1/1){
  #modal.supply-screen .supply-panel{gap:clamp(10px,1.6cqh,22px)}
  #modal .course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- #overlay #modal.supply-screen .course-choice{--pad:.55em;gap:.5em}
+ #overlay #modal.supply-screen .course-choice{--pad:.8em .55em;gap:.65em}
 }
 @container (max-width:530px){
  #overlay #modal.supply-screen .course-choice{flex-direction:column;justify-content:center;text-align:center}
