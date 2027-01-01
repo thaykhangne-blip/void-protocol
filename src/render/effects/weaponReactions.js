@@ -1,7 +1,7 @@
 import {eye,star as garnetStar} from '../cores/crimson/crimsonSigil.js?v=1';
 import {aetherTilt} from '../cores/aether/aetherArt.js?v=9';
-import {dawnBurst} from '../cores/auralis/luminousFeather.js?v=8';
-import {shine,filament,plume,crystal,spectrum} from './elementFx.js?v=6';
+import {dawnBurst} from '../cores/auralis/luminousFeather.js?v=9';
+import {shine,filament,plume,crystal,spectrum} from './elementFx.js?v=7';
 
 const {sin,cos,PI}=Math;
 const turn=2*PI;

@@ -1,6 +1,6 @@
 // Lightweight geometry shared by casts, projectiles and weapon reactions.
 // All coordinates are local to the live impact, beam or pilot.
-import {drawCorvusRift} from '../cores/corvusArt.js?v=8';
+import {drawCorvusRift} from '../cores/corvusArt.js?v=9';
 
 const {cos,sin,PI}=Math;
 const turn=2*PI;
@@ -163,8 +163,8 @@ export function drawDash(g,id,trail,v){
  g.save();
  g.translate(trail.x,trail.y);
  g.shadowBlur=0;
- if(id==='corvus'){
-  drawCorvusRift(g,fade,v,trail.phase);
+ if(id==='corvus'||id==='siren'){
+  drawCorvusRift(g,fade,v,trail.phase,id);
   g.restore();
   return;
  }

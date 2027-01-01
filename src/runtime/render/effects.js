@@ -15,8 +15,30 @@ function drawNatureBeam(ctx,fx){
   combatVisuals.streak(ctx,'nature',x,y,tx,ty,fade);
 }
 
+// A short afterimage follows each real hull into the entrance. Collision and
+// targeting switch to the exit immediately, even with reduced motion enabled.
+function drawSirenTransit(ctx,f){
+  if(reducedMotion.matches||f.life<=f.max*.5)return;
+  const strip=fleetArt.ships.get(f.hull);
+  if(!strip||spriteLost(strip))return;
+  const u=1-(2*f.life/f.max-1)**2;
+  const dx=f.originX-f.x,dy=f.originY-f.y,angle=Math.atan2(dy,dx);
+  const frame=frameNumber(combatVisuals.time,10,false,8);
+  ctx.save();
+  ctx.globalAlpha=.78*(1-u);
+  ctx.translate(f.x+dx*u,f.y+dy*u);
+  ctx.rotate(angle);
+  ctx.scale(1+u,1-.92*u);
+  ctx.rotate(-angle);
+  ctx.imageSmoothingEnabled=false;
+  drawFrame(ctx,strip,frame,-f.size/2,-f.size/2,f.size);
+  ctx.restore();
+}
+
 function drawSkillEffects(ctx){
   for(const fx of skillFx){
+    if(fx.type==='companionSirenTransit'){drawSirenTransit(ctx,fx);continue;}
+    if(fx.type==='companionSirenRift'){drawDash(ctx,'siren',fx,combatVisuals);continue;}
     if(fx.corvus){drawCorvusEffect(ctx,fx,reducedMotion.matches);continue;}
     if(fx.ascended){drawAscendedField(ctx,fx);continue;}
     if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches);continue;}

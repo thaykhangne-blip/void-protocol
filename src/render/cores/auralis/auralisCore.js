@@ -1,4 +1,4 @@
-import {pearl,gold,rim,rose,silk} from './auralisLight.js?v=7';
+import {pearl,gold,rim,rose,silk} from './auralisLight.js?v=8';
 import {facet,glint,halo,ramp} from '../gemArt.js';
 
 const {sin,cos,PI}=Math;

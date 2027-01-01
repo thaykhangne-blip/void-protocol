@@ -33,7 +33,7 @@ function updateHostileShots(dt,bh){
     if(hit===player){
       damagePlayer((b.damage??(12*(1+room*.02+(level-1)*.025)))*(challengeModifier?.enemyDamage||1),true,b.sourceId);
     }else if(hit===convoy){
-      convoy.hp=Math.max(0,convoy.hp-5);
+      convoy.hp=Math.max(0,convoy.hp-5*(b.sirenPower??1));
       if(convoy.hp<=0){failDefense();return true;}
     }else if(hit!==bh){
       hit.hp=Math.max(0,hit.hp-(b.damage??10));

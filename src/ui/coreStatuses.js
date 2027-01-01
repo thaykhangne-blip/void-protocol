@@ -1,4 +1,4 @@
-import {statusIcon} from './statusIcons.js?v=4';
+import {statusIcon} from './statusIcons.js?v=5';
 
 // The HUD, pause panel and inactive guide all use this vocabulary.
 // Values and timers come from the combat objects, never from the guide.
@@ -87,6 +87,9 @@ const catalog={
  iceCrit:['Frozen targets','Gain 12% critical damage per frozen enemy, up to six enemies. Stillpoint doubles this bonus.'],
  heal:['Sanctuary','Solace restores HP over time after your HP falls below the trigger threshold.'],
  echo:['Sonic mark','Echo’s pulse increases damage from your core against this target by 10%.'],
+ delusion:['Delusion','Siren has turned this ship against its fleet. Its attacks deal 150% damage to its allies and cannot hurt you.'],
+ paranoia:['Paranoia','Each stack lowers ATK by 5% for 5s. At 3 stacks, a ship can be Deluded once every 10s. Bosses and Singularities resist conversion.'],
+ falseSignal:['False Orders','Siren disrupts the targeting signal. This boss or Singularity deals 12% less damage.'],
  death:['Death Mark','Ruin increases damage against this target by 25% and improves execution odds.'],
  last:['Last Stand','At or below 35% HP, your core deals 15% more damage per perk rank.'],
  axiom:['Axiom Engine','Your core deals 18% more damage after casting a skill.']
@@ -158,6 +161,9 @@ export function bossBuffEntries(boss,survival,source){
 function scanDebuffs(mark,t,blackHole,fields,now,stormTime){
  if(!t||t.inactive||t.dead||!(t.hp>0))return;
  if(t.ravenBrandTime>0&&t.ravenBrandStacks>0)mark('brand',t.ravenBrandTime,t.ravenBrandStacks);
+ if(t.delusion>0)mark('delusion',t.delusion);
+ if(t.falseSignal>0)mark('falseSignal',t.falseSignal);
+ if(t.paranoia>0)mark('paranoia',t.paranoia,t.paranoiaStacks);
  if(t.burn>0)mark('burn',t.burn,t.burnStacks||1);
  if(t.reignite>0)mark('reignite',t.reignite);
  if(t.heat>0)mark('heat',0,t.heat);

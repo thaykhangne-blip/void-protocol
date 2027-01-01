@@ -1,9 +1,7 @@
 /**
  * Companion definitions.
  *
- * These are stable save-data IDs and initial balance values. Runtime behavior
- * will be wired through src/systems/companions.js in a later implementation
- * pass. Keep mechanics declarative here; do not add DOM or game-loop code.
+ * Stable save IDs and balance values. Combat behavior lives in src/runtime/combat.
  */
 export const companions = [
   {
@@ -173,6 +171,35 @@ export const companions = [
     signature: {
       id: 'perfect-resonance', name: 'Perfect Resonance', duration: 4, damageBonusRatio: 0.15,
       description: 'After Harmonic Burst, your core deals 15% more damage for 4s. Another burst refreshes the timer.'
+    }
+  },
+  {
+    id: 'siren',
+    name: 'Siren',
+    epithet: 'The False Signal',
+    archiveNote: 'V Corp marked the recall as complete. The recall order came from Siren.',
+    rarity: 'legendary',
+    stars: 5,
+    element: 'aether',
+    role: ['manipulation', 'displacement'],
+    color: '#57edff',
+    glyph: '◉',
+    visual: 'A mechanical jellyfish with a magenta lens under a cyan glass bell. Four optical cables trail behind her.',
+    stats: { attack: 0, attackInterval: 2.5, followDistance: 52, targetingRange: 420 },
+    basicAttack: {
+      id: 'false-orders', name: 'False Orders',
+      duration: 4, maxTargets: 3, damageRatio: 1.5, bossReduction: .12,
+      description: 'Every 2.5s, Delude a foe for 4s (2s for elites), favoring ranged ships and elites. Up to 3 turn on allies for 150% damage and cannot hurt you. Bosses and Singularities lose 12% ATK instead.'
+    },
+    passive: {
+      id: 'mass-hysteria', name: 'Mass Hysteria',
+      duration: 5, maxStacks: 3, reduction: .05, conversion: 3, lockout: 10,
+      description: 'Hits from Deluded enemies inflict Paranoia for 5s. Each stack cuts ATK by 5%. At 3 stacks, Delude the victim for 3s, once per target every 10s. Bosses and Singularities resist conversion.'
+    },
+    signature: {
+      id: 'misplaced-reality', name: 'Misplaced Reality',
+      trigger: 3, radius: 140, capacity: 8, distance: 320, duration: 3, cooldown: 16,
+      description: 'When 3 hostiles close within 140 px, send up to 8 through a rift to a distant pack. Delude them for 3s outside the usual cap. Against a lone boss or Singularity, return up to 8 incoming shots instead. Cooldown 16s.'
     }
   },
 ];

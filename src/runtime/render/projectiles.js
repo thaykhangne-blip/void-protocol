@@ -432,6 +432,9 @@ function includeAttackEffects(){
     return;
   }
   for(const fx of skillFx){
+    if(fx.type==='companionSirenRift'){combatPixels.include(fx.x,fx.y,160);continue;}
+    if(fx.type==='companionSirenTransit'){combatPixels.include(fx.x,fx.y,48);continue;}
+    if(fx.type?.startsWith('companionSiren'))continue; // Drawn with the companion in arena coordinates.
     if(fx.corvus){
       if(fx.type==='featherstep')continue;
       combatPixels.include(fx.x,fx.y,fx.radius+72);

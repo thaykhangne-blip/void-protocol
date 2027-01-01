@@ -1,7 +1,7 @@
 // Daybreak Waltz and Radiant Finale. Coordinates describe the right wing in the plane of the
 // arena. The left wing uses the same joints and the opposite handedness.
-import {gild,star,pearl,gold,rim,hourglass} from './auralisLight.js?v=7';
-import {shine} from '../../effects/elementFx.js?v=6';
+import {gild,star,pearl,gold,rim,hourglass} from './auralisLight.js?v=8';
+import {shine} from '../../effects/elementFx.js?v=7';
 
 const {cos,sin,atan2,hypot,PI}=Math;
 

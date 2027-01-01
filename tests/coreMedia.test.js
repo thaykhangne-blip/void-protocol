@@ -287,7 +287,8 @@ test('a corrupt or stalled download only disables that asset',async t=>{
  assert.equal(truncated.sounds,null);
 });
 
-test('catalogs have artwork, locked items stay secret, and failed sheets fall back to glyphs',()=>{
+test('catalogs have artwork, locked items stay secret, and failed sheets fall back to glyphs',t=>{
+ setup(t);
  const image={naturalWidth:320};
  const signatures=new Map(coreSlots.map((id,index)=>[id,{emblem:{image,index}}]));
  signatures.set('corvus',{icon:{width:128,toDataURL:()=>'data:image/png;base64,crow'}});
@@ -297,7 +298,7 @@ test('catalogs have artwork, locked items stay secret, and failed sheets fall ba
   const seen=new Set();
   for(const item of catalog){
    const markup=itemIcon(item);
-   assert.ok(markup.includes(item.signatureCoreId==='corvus'?'pixel-funeral':item.signatureCoreId?'pixel-signatures':sheet),item.id);
+   assert.ok(markup.includes(item.id==='siren'?'pixel-siren':item.signatureCoreId==='corvus'?'pixel-funeral':item.signatureCoreId?'pixel-signatures':sheet),item.id);
    seen.add(markup);
    assert.equal(itemIcon(item,true),icon('lock'));
    assert.equal(fallback.itemIcon(item),item.glyph);
@@ -362,7 +363,7 @@ test('every weapon and companion has a distinct shared menu and orbit tile',asyn
  const {itemIcon,drawIcon,icon}=createIconSet(bank);
  const slots=new Set();
  const funeral=voidWeapons.find(w=>w.id==='funeral-eclipse');
- const layout=[...voidWeapons.filter(w=>w!==funeral),...companions,funeral];
+ const layout=[...voidWeapons.filter(w=>w!==funeral),...companions.filter(c=>c.id!=='siren'),funeral,companions.find(c=>c.id==='siren')];
  for(const [i,item] of layout.entries()){
   const html=itemIcon(item);
   assert.match(html,/pixel-equipment/);

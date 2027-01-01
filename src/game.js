@@ -1,6 +1,6 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=19';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=20';
 import {ascensions,evolutionStep} from './data/ascension.js?v=11';
 import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=24';
 import {coreTactics} from './data/coreTactics.js?v=13';
@@ -10,39 +10,39 @@ import {drawParticleBatches} from './render/effects/particles.js?v=2';
 import {createStarChart} from './ui/starChart.js?v=4';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js?v=2';
 import {loadSun,releaseSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=3';
-import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=12';
-import {drawCorvusEffect,drawRavenBrand} from './render/cores/corvusFx.js?v=11';
-import {drawCorvusPose} from './render/cores/corvusArt.js?v=8';
-import {drawFrostWard} from './render/cores/frostFx.js?v=7';
-import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=13';
-import {drawDash} from './render/effects/elementFx.js?v=6';
+import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=13';
+import {drawCorvusEffect,drawRavenBrand} from './render/cores/corvusFx.js?v=12';
+import {drawCorvusPose} from './render/cores/corvusArt.js?v=9';
+import {drawFrostWard} from './render/cores/frostFx.js?v=8';
+import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=14';
+import {drawDash} from './render/effects/elementFx.js?v=7';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard,drawBloodHost} from './render/cores/crimson/crimsonFx.js?v=7';
 import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=8';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
-import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=5';
+import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=6';
 import {elementLabel} from './ui/elementSymbols.js?v=2';
-import {createIconSet} from './ui/icons.js?v=59';
-import { createGameAudio } from './audio/audio.js?v=5';
-import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=11';
+import {createIconSet} from './ui/icons.js?v=60';
+import { createGameAudio } from './audio/audio.js?v=6';
+import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=12';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
-import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=54';
-import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=44';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=41';
-import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=25';
+import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=55';
+import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=45';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=42';
+import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=26';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
 import {paintFieldUnit,buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=6';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/titanArt.js?v=4';
 import {titans,campaignTitan,advanceTitan} from './modes/titans.js?v=4';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=8';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=52';
-import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=53';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=53';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=54';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
-import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=5';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=45';
+import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects, drawSirenFallback} from './render/entities/companionSprites.js?v=6';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=46';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=17';
 import { cores, elements } from './data/cores.js?v=16';
@@ -74,11 +74,11 @@ import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survi
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=11';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
 import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=19';
-import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=16';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=23';
+import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=17';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=24';
 import { voidWeapons } from './data/voidWeapons.js?v=9';
-import { companions } from './data/companions.js?v=4';
-import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, MAX_COMPANION_COPIES, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=4';
+import { companions } from './data/companions.js?v=5';
+import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, MAX_COMPANION_COPIES, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=5';
 
 window.__voidLoaderMedia?.(0);
 const coreMedia = await preloadCoreMedia({
@@ -140,9 +140,19 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.48";
+const GAME_VERSION="0.8.49";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.49",
+    "date": "2027-01-01",
+    "title": "The False Signal",
+    "changes": [
+      "Recruit Siren, a Legendary Aether companion, through Mystery Deliveries. You can chart a course for her and read her file in Codex → Companions.",
+      "False Orders turns enemies against their fleet. Their attacks spread Paranoia, lowering ATK and drawing more ships into the fight.",
+      "Misplaced Reality sends nearby packs through paired cyan rifts. Bosses and Singularities resist control, so Siren weakens them and sends incoming shots back instead."
+    ]
+  },
   {
     "version": "0.8.48",
     "date": "2027-01-01",
@@ -230,17 +240,6 @@ const PATCH_NOTES = [
       "Choose one of 12 Legendary Void Weapons or four companions in Mystery Deliveries. Each Legendary has a 50% chance to be your pick. After a miss, the gold ring lights up and your next Legendary is guaranteed.",
       "Getting your pick returns the odds to 50%. Changing targets keeps the guarantee. Clearing a charged course asks for confirmation.",
       "Each pull in a ten-pull updates the course immediately. The overall Legendary rate and 60-pull limit are unchanged."
-    ]
-  },
-  {
-    "version": "0.8.39",
-    "date": "2027-01-01",
-    "title": "Area Occupied",
-    "changes": [
-      "You’re the only cleaner aboard an Astral Reliquary. Board one of nine elemental Cores and follow a familiar knock through five worlds. The Explorer has a few choice words for V Corp.",
-      "Watch five flashbacks, boss arrivals and aftermaths, and ten evidence recoveries. Skip a scene with Esc or the on-screen button. Reduced motion shows a still frame.",
-      "Revisit 60 transmissions and ten records in the Story Archive. Existing unlocks carry over. Open Internal memos to replay an object’s recovery.",
-      "Survival bosses get entrance and defeat cutscenes too. Combat waits for you to return."
     ]
   }
 ];
@@ -3621,7 +3620,7 @@ function enemyContactDamage(e){
   const rawDamage=Math.max(8,Math.round((e.damage||18)*multiplier));
   // Reuse the shared damage pipeline so armor, Aegis Circuit, invulnerability,
   // and Frost/Auralis skill shields all mitigate or absorb the impact.
-  damagePlayer(rawDamage);
+  damagePlayer(rawDamage*(e.sirenPower??1));
 }
 
 // Reservoir applies to damage rewards and Rampage, excluding the HP sacrifice
@@ -4152,6 +4151,11 @@ function bastionShockwave(c){
 function updateCompanionCombat(dt){
   if(drill||!player||state!=='playing'||!saveData?.companionSystemUnlocked)return;
   const c=activeCompanion();
+  if(companionCombatState.companionId==='siren'&&c?.id!=='siren'){
+    // Survival can resume with a different companion equipped.
+    for(const e of enemies)tickSirenTarget(e,Infinity,getCompanion('siren'));
+    if(blackHole)tickSirenTarget(blackHole,Infinity,getCompanion('siren'));
+  }
   if(!c){if(companionCombatState.companionId)resetCompanionCombatRuntime();return;}
   if(companionCombatState.companionId!==c.id){
     companionCombatState=createCompanionCombatState();
@@ -4190,6 +4194,8 @@ function updateCompanionCombat(dt){
         updateUI();
       }
     }else if(companionCombatState.signatureTimer<=0)player.companionSanctuaryHealRemaining=0;
+  }else if(c.id==='siren'){
+    updateSiren(dt,c);
   }else if(c.id==='ruin'){
     updateRuinProjectiles(dt,c);
     companionCombatState.attackTimer-=dt;
@@ -4222,9 +4228,11 @@ function drawCompanionCombat(ctx){
   ctx.translate(-x,-y);
   // Keep the inventory silhouette visible in orbit. The procedural bodies
   // below are also used when the icon sheet fails to load.
-  const size=c.id==='solace'?26:38;
+  const size=c.id==='solace'?26:c.id==='siren'?44:38;
   const breath=reducedMotion.matches?1:1+.07*pulse;
-  if(coreMedia.equipment||coreMedia.icons){
+  if(c.id==='siren'&&!coreMedia.equipment&&!coreMedia.icons){
+    drawSirenFallback(ctx,x,y);
+  }else if(coreMedia.equipment||coreMedia.icons){
     ctx.save();
     ctx.imageSmoothingEnabled=true;
     drawIcon(ctx,c.id,x,y,size*breath);
@@ -4487,6 +4495,240 @@ function drawCompanionCombat(ctx){
   // Draw in arena coordinates after restoring the companion portrait scale.
   drawCompanionEffects(ctx,companionSprites,c.id,player,companionCombatState,skillFx,
   enemies,blackHole,clock,reducedMotion.matches);
+}
+
+
+// False Orders changes who a ship attacks, never who owns it. It still counts
+// toward the objective and takes damage through the normal armor/kill pipeline.
+function sirenActive(e){
+  return e&&e.hp>0&&!e.inactive&&!e.husk&&!e.dead;
+}
+function sirenImmune(e){
+  return e===blackHole||e.isMiniBoss||e.isFinalBoss||e.isBoss||e.titan||e.role==='boss'||e.role==='miniboss';
+}
+function sirenRanged(e){
+  return e.role==='shooter'||e.role==='artillery';
+}
+function sirenSlots(){
+  let count=0;
+  for(const e of enemies)if(e.hp>0&&e.delusion>0&&!e.riftOrder)count++;
+  return count;
+}
+function sirenPower(e,c){
+  // Account for Rend separately. Never rewrite an enemy's base attack stat.
+  e.sirenPower=(e.falseSignal>0?1-c.basicAttack.bossReduction:1)*(1-(e.paranoiaStacks||0)*c.passive.reduction);
+}
+function tickSirenTarget(e,dt,c){
+  if(e.delusion>0){
+    e.delusion=Math.max(0,e.delusion-dt);
+    if(!e.delusion){e.riftOrder=false;e.cd=Math.max(.4,e.cd||0);}
+  }
+  if(e.sirenLock>0)e.sirenLock=Math.max(0,e.sirenLock-dt);
+  if(e.falseSignal>0||e.paranoia>0){
+    if(e.falseSignal>0)e.falseSignal=Math.max(0,e.falseSignal-dt);
+    if(e.paranoia>0){
+      e.paranoia=Math.max(0,e.paranoia-dt);
+      if(!e.paranoia)e.paranoiaStacks=0;
+    }
+    sirenPower(e,c);
+  }
+}
+
+function deludeShip(e,duration,rift=false){
+  if(!sirenActive(e)||sirenImmune(e))return;
+  e.delusion=duration*((e.isElite||e.elite) ? .5 : 1);
+  e.riftOrder=rift;
+  e.turnCd=.12;
+  // Cancel attacks already winding up and detach a latched Leech.
+  e.telegraph=e.chargeWindup=e.chargeTime=e.chargeVx=e.chargeVy=0;
+  if(e.attached){e.attached=false;e.sated=0;}
+  if(e.id)for(const b of enemyShots)if(b.sourceId===e.id)b.life=0;
+}
+
+function sirenSignal(origin,target){
+  skillFx.push({type:'companionSirenSignal',x:origin.x,y:origin.y,tx:target.x,ty:target.y,life:.36,max:.36});
+}
+function issueFalseOrders(c){
+  const full=sirenSlots()>=c.basicAttack.maxTargets;
+  let best=null,score=-Infinity;
+  function consider(e){
+    if(!sirenActive(e)||e.delusion>0)return;
+    const immune=sirenImmune(e);
+    if(full&&!immune)return;
+    const d=dist(player,e);
+    if(!immune&&d>c.stats.targetingRange+(e.r||0))return;
+    // Bosses remain eligible in a long-range duel. Prefer a fresh gunner
+    // over refreshing an existing boss penalty while adds are available.
+    const rank=immune?-d:1000+(sirenRanged(e)?600:0)+(e.isElite||e.elite?600:0)-d;
+    if(rank>score){score=rank;best=e;}
+  }
+  for(const e of enemies)consider(e);
+  consider(blackHole);
+  if(!best)return false;
+  if(sirenImmune(best)){
+    best.falseSignal=c.basicAttack.duration;
+    sirenPower(best,c);
+  }else deludeShip(best,c.basicAttack.duration);
+  sirenSignal(companionWorldPosition(),best);
+  sfx('companion_siren_signal');
+  return true;
+}
+
+function sirenHit(target,damage,reflected=false){
+  const c=getCompanion('siren');
+  applyDamage(target,damage,reflected?c.color:'#ff81d9',false,reflected?'COMPANION RETURN SIGNAL':'COMPANION FALSE ORDERS');
+  if(!sirenActive(target)||reflected)return;
+  const passive=c.passive;
+  target.paranoia=passive.duration;
+  target.paranoiaStacks=Math.min(passive.maxStacks,(target.paranoiaStacks||0)+1);
+  sirenPower(target,c);
+  if(target.paranoiaStacks<passive.maxStacks||target.delusion>0||target.sirenLock>0||
+     sirenImmune(target)||sirenSlots()>=c.basicAttack.maxTargets)return;
+  target.sirenLock=passive.lockout;
+  deludeShip(target,passive.conversion);
+  sirenSignal(companionWorldPosition(),target);
+}
+
+// Turned fire has its own projectile list, so it cannot hit the pilot,
+// drones or the convoy, even after the firing ship recovers or dies.
+function sirenBolt(origin,target,damage,reflected=false){
+  const angle=Math.atan2(target.y-origin.y,target.x-origin.x);
+  companionCombatState.projectiles.push({x:origin.x,y:origin.y,target,angle,damage,reflected,life:3});
+}
+function advanceSirenBolts(dt,combat){
+  for(const p of combat.projectiles){
+    p.life-=dt;
+    const t=p.target;
+    if(!sirenActive(t)||p.life<=0){p.life=0;continue;}
+    const dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy),step=dt*(p.reflected?480:330);
+    p.angle=Math.atan2(dy,dx);
+    if(d<=step+(t.r||0)+3){
+      sirenHit(t,p.damage,p.reflected);
+      p.life=0;
+    }else{
+      p.x+=dx*step/d;p.y+=dy*step/d;
+    }
+  }
+  compactEffectsByLife(combat.projectiles);
+}
+
+function advanceDeludedShip(e,dt,moveFactor,fireStep){
+  // Prefer unturned ships. If the whole pack is Deluded they fight each other.
+  let target=null,score=Infinity;
+  function consider(t){
+    if(t===e||!sirenActive(t))return;
+    const rank=dist(t,e)+(t.delusion>0?220:0);
+    if(rank<score){score=rank;target=t;}
+  }
+  for(const t of enemies)consider(t);
+  consider(blackHole);
+  if(!target)return;
+  const ranged=sirenRanged(e),reach=(e.r||0)+(target.r||0)+(ranged?260:6);
+  const d=dist(e,target)||1;
+  e.turnCd=Math.max(0,e.turnCd-fireStep);
+  if(d>reach){
+    if(e.rooted>0)return;
+    const step=Math.min(d-reach,e.speed*moveFactor*dt)/d;
+    e.x+=(target.x-e.x)*step;e.y+=(target.y-e.y)*step;
+    return;
+  }
+  if(e.turnCd>0)return;
+  e.turnCd=e.role==='artillery'?2.42:ranged?1.94:1.5;
+  const damage=e.damage*(e.sirenPower??1)*getCompanion('siren').basicAttack.damageRatio;
+  if(ranged)sirenBolt(e,target,damage*(e.role==='artillery'?1.15:1));
+  else{
+    skillFx.push({type:'companionSirenStrike',x:e.x,y:e.y,tx:target.x,ty:target.y,life:.2,max:.2});
+    sirenHit(target,damage);
+  }
+}
+
+function sirenExit(s){
+  // Only search for a formation on a cast. Stay in view even on a small
+  // arena where no point is 320 px away. Avoid depositing a pack on escorts.
+  const pad=Math.min(65,W/5,H/5);
+  const clamp=(v,max)=>Math.max(pad,Math.min(max-pad,v));
+  let exit=null,best=-Infinity;
+  function consider(x,y,pack){
+    const p={x:clamp(x,W),y:clamp(y,H)};
+    const d=dist(player,p);
+    if(pack&&d<s.distance)return;
+    let score=d;
+    if(pack){
+      score=1e5-d;
+      for(const t of enemies)if(sirenActive(t)&&dist(t,p)<105)score+=1e4;
+    }
+    if(defenseShip&&dist(defenseShip,p)<165)score-=1e7;
+    if(score>best){best=score;exit=p;}
+  }
+  for(const e of enemies)if(sirenActive(e)&&dist(e,player)>=s.distance)consider(e.x,e.y,true);
+  for(const x of [pad,W-pad])for(const y of [pad,H-pad])consider(x,y,false);
+  return exit;
+}
+function castSirenRift(c){
+  const s=c.signature;
+  let group,ships=0;
+  for(const e of enemies){
+    if(e.hp<=0||sirenImmune(e))continue;
+    ships++;
+    if(!sirenActive(e)||e.delusion>0||dist(player,e)>s.radius)continue;
+    (group??=[]).push(e);
+  }
+  if(!group||group.length<s.trigger){
+    if(ships)return false;
+    // Only return ordinary incoming projectiles with a live source.
+    // Jets, hazards, telegraphs and homing attacks never enter this list.
+    let returned=0;
+    for(const b of enemyShots){
+      if(b.life<=0||b.homing||dist(b,player)>s.radius||
+         (player.x-b.x)*b.vx+(player.y-b.y)*b.vy<=0)continue;
+      const source=b.sourceId==='singularity'?blackHole:enemies.find(e=>e.id&&e.id===b.sourceId);
+      if(!sirenActive(source)||!sirenImmune(source))continue;
+      b.life=0;
+      sirenBolt(b,source,b.damage??12,true);
+      if(++returned===s.capacity)break;
+    }
+    if(!returned)return false;
+  }else{
+    // Protect the flanks first when more than eight ships surround Corvus.
+    const swing=core.id==='corvus'&&skillFx.find(f=>f.type==='reapingArc'&&f.life>0);
+    function priority(e){
+      const angle=Math.atan2(e.y-player.y,e.x-player.x);
+      const inReach=swing&&Math.cos(angle-swing.angle)>=Math.cos(swing.half);
+      return dist(e,player)+(inReach?s.radius:0);
+    }
+    group.sort((a,b)=>priority(a)-priority(b));
+    group.length=Math.min(s.capacity,group.length);
+    const exit=sirenExit(s);
+    skillFx.push({type:'companionSirenRift',...exit,phase:Math.PI,life:.65,max:.65});
+    for(const [i,e] of group.entries()){
+      const a=i*Math.PI*2/group.length,spread=group.length>5?42:28;
+      const x=exit.x+Math.cos(a)*spread,y=exit.y+Math.sin(a)*spread;
+      skillFx.push({type:'companionSirenTransit',x:e.x,y:e.y,tx:x,ty:y,
+        hull:e.type,size:e.span??Math.round(e.r*3.1),
+        originX:player.x,originY:player.y,destinationX:exit.x,destinationY:exit.y,life:.38,max:.38});
+      e.x=x;e.y=y;
+      deludeShip(e,s.duration,true);
+      e.turnCd=.28;
+    }
+  }
+  skillFx.push({type:'companionSirenRift',x:player.x,y:player.y,life:.65,max:.65});
+  sfx('companion_siren_rift');
+  return true;
+}
+
+function updateSiren(dt,c){
+  const combat=companionCombatState;
+  for(const e of enemies)tickSirenTarget(e,dt,c);
+  if(blackHole)tickSirenTarget(blackHole,dt,c);
+  advanceSirenBolts(dt,combat);
+  // Resolve a group before a simultaneous basic can remove its third ship.
+  combat.attackTimer-=dt;
+  if(player.veilWindow>0)return;
+  if(!combat.signatureCooldown&&castSirenRift(c)){
+    combat.signatureCooldown=c.signature.cooldown;
+    combat.signatureTimer=.65;
+  }
+  if(combat.attackTimer<=0)combat.attackTimer=issueFalseOrders(c)?c.stats.attackInterval:.15;
 }
 
 
@@ -6405,7 +6647,7 @@ function applyWorldBossDebuff(bh){
     const angle=Math.atan2(player.y-bh.y,player.x-bh.x);
     for(let i=0;i<3;i++){
       const a=angle+(i-1)*.32;
-      enemyShots.push({sourceId:'singularity',x:bh.x+Math.cos(a)*bh.r,y:bh.y+Math.sin(a)*bh.r,vx:Math.cos(a)*235,vy:Math.sin(a)*235,r:6,life:4,color:'#d6a0ff',homing:true,turnRate:2.2,damage:18+currentWorld*4});
+      enemyShots.push({sourceId:'singularity',x:bh.x+Math.cos(a)*bh.r,y:bh.y+Math.sin(a)*bh.r,vx:Math.cos(a)*235,vy:Math.sin(a)*235,r:6,life:4,color:'#d6a0ff',homing:true,turnRate:2.2,damage:(18+currentWorld*4)*(bh.sirenPower??1)});
     }
     burst(bh.x,bh.y,'#d6a0ff',12);
     notify('BOSS CURSE · HOMING MISSILES');
@@ -9687,6 +9929,7 @@ function showCompanionCodex(){
     const moves=[['Basic attack',c.basicAttack],['Passive',c.passive],['Signature',c.signature]];
     return [c.rarity+' · '+'★'.repeat(c.stars)+' · '+roles,`
       <strong>${c.epithet}</strong> · ${elementLabel(c.element)}<p>${c.visual}</p>
+      ${c.archiveNote?'<p><i>'+c.archiveNote+'</i></p>':''}
       ${moves.map(([label,move])=>`<h4>${label} · ${move.name}</h4><p>${highlightEffectNumbers(move.description)}</p>`).join('')}
       <div class="record-footer"><span>Owned ×${safe.companionInventory[c.id]}</span><span>${safe.equippedCompanionId===c.id?'Currently equipped':'Available'}</span></div>`];
   }
@@ -13773,6 +14016,9 @@ function includeAttackEffects(){
     return;
   }
   for(const fx of skillFx){
+    if(fx.type==='companionSirenRift'){combatPixels.include(fx.x,fx.y,160);continue;}
+    if(fx.type==='companionSirenTransit'){combatPixels.include(fx.x,fx.y,48);continue;}
+    if(fx.type?.startsWith('companionSiren'))continue; // Drawn with the companion in arena coordinates.
     if(fx.corvus){
       if(fx.type==='featherstep')continue;
       combatPixels.include(fx.x,fx.y,fx.radius+72);
@@ -13891,8 +14137,30 @@ function drawNatureBeam(ctx,fx){
   combatVisuals.streak(ctx,'nature',x,y,tx,ty,fade);
 }
 
+// A short afterimage follows each real hull into the entrance. Collision and
+// targeting switch to the exit immediately, even with reduced motion enabled.
+function drawSirenTransit(ctx,f){
+  if(reducedMotion.matches||f.life<=f.max*.5)return;
+  const strip=fleetArt.ships.get(f.hull);
+  if(!strip||spriteLost(strip))return;
+  const u=1-(2*f.life/f.max-1)**2;
+  const dx=f.originX-f.x,dy=f.originY-f.y,angle=Math.atan2(dy,dx);
+  const frame=frameNumber(combatVisuals.time,10,false,8);
+  ctx.save();
+  ctx.globalAlpha=.78*(1-u);
+  ctx.translate(f.x+dx*u,f.y+dy*u);
+  ctx.rotate(angle);
+  ctx.scale(1+u,1-.92*u);
+  ctx.rotate(-angle);
+  ctx.imageSmoothingEnabled=false;
+  drawFrame(ctx,strip,frame,-f.size/2,-f.size/2,f.size);
+  ctx.restore();
+}
+
 function drawSkillEffects(ctx){
   for(const fx of skillFx){
+    if(fx.type==='companionSirenTransit'){drawSirenTransit(ctx,fx);continue;}
+    if(fx.type==='companionSirenRift'){drawDash(ctx,'siren',fx,combatVisuals);continue;}
     if(fx.corvus){drawCorvusEffect(ctx,fx,reducedMotion.matches);continue;}
     if(fx.ascended){drawAscendedField(ctx,fx);continue;}
     if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches);continue;}
@@ -16096,6 +16364,7 @@ function updateCollapse(dt){
 
 function updateSingularity(dt,bh){
   bh.age=(bh.age||0)+dt;
+  const attackScale=aetherRendAttackMultiplier(bh)*(bh.sirenPower??1);
   if(bh.vineBound>0)bh.vineBound=Math.max(0,bh.vineBound-dt);
   if(bh.slow>0)bh.slow=Math.max(0,bh.slow-dt);
   tickVoidBurst(bh,dt);
@@ -16107,7 +16376,7 @@ function updateSingularity(dt,bh){
   if(bh.lumineTimer>0){bh.lumineTimer=Math.max(0,bh.lumineTimer-dt);if(bh.lumineTimer===0)bh.lumineStacks=0;}
   if(bh.hollowSun){
     const jet=bh.jet,windingUp=jet&&jet.age<jet.warning,shotsBefore=enemyShots.length;
-    advanceHollowSun(bh,player,dt,enemyShots,aetherRendAttackMultiplier(bh),d=>damagePlayer(d,true,'singularity'),message=>{
+    advanceHollowSun(bh,player,dt,enemyShots,attackScale,d=>damagePlayer(d,true,'singularity'),message=>{
       sfx(bh.jet!==jet?'boss_aim':'boss_phase');
       notify(message);
     });
@@ -16221,14 +16490,14 @@ function updateSingularity(dt,bh){
       bh.gravityTick-=dt;
       if(bh.gravityTick<=0){
         bh.gravityTick=bh.isFinalBoss?.8:bh.elite?1.05:1.4;
-        damagePlayer((bh.isFinalBoss?21:bh.elite?16:10)*aetherRendAttackMultiplier(bh));
+        damagePlayer((bh.isFinalBoss?21:bh.elite?16:10)*attackScale);
         burst(player.x,player.y,bh.elite?'#ff72bd':'#bb85ff',8);
         notify(bh.elite?'ELITE GRAVITY SURGE':'GRAVITY PULSE');
       }
     }
     if(d<bh.r+player.r+4&&(player.contactInv||0)<=0){
       player.contactInv=1.5;
-      damagePlayer((bh.isFinalBoss?36:22+room*1.2+(level-1)*1.5)*aetherRendAttackMultiplier(bh));
+      damagePlayer((bh.isFinalBoss?36:22+room*1.2+(level-1)*1.5)*attackScale);
     }
     if((roomType==='miniboss')&&bh.hp>0&&!bh.shieldTriggered&&bh.hp<=bh.maxHp*.30){
       bh.shieldTriggered=true;
@@ -16258,7 +16527,7 @@ function updateSingularity(dt,bh){
           vy:Math.sin(aa)*(bh.elite?190:150),
           r:4,
           life:3,
-          damage:(12*(1+room*.02+(level-1)*.025))*aetherRendAttackMultiplier(bh),
+          damage:(12*(1+room*.02+(level-1)*.025))*attackScale,
           color:bh.elite?'#ff72bd':'#bb85ff'
         })
       }
@@ -16282,11 +16551,12 @@ function stepSectorVolley(bh,dt){
     return;
   }
   if((bh.salvo.left-=dt)>0)return;
+  const attackScale=aetherRendAttackMultiplier(bh)*(bh.sirenPower??1);
   const speed=enraged?248:223;
   for(const angle of bh.salvo.angles){
     const x=Math.cos(angle),y=Math.sin(angle);
     enemyShots.push({sourceId:'singularity',x:bh.x+x*bh.r,y:bh.y+y*bh.r,vx:x*speed,vy:y*speed,
-      r:5,life:3,color:'#ff79c6',damage:12*(1+room*.02+(level-1)*.025)*aetherRendAttackMultiplier(bh)});
+      r:5,life:3,color:'#ff79c6',damage:12*(1+room*.02+(level-1)*.025)*attackScale});
   }
   bh.salvo=null;
   bh.stagger=!bh.stagger;
@@ -17074,6 +17344,12 @@ function updateEnemyFleet(dt){
     if(e.attached&&(e.frozen>0||e.stunned>0)){e.attached=false;e.sated=2.2;}
     const moveFactor=enemyMoveFactor(e,dt);
     if(e.frozen<=0&&(e.stunned||0)<=0){
+      // Replace the entire hostile turn, including specialist, convoy and
+      // contact behavior. Stuns and damage over time still tick normally.
+      if(e.delusion>0){
+        if(e.hp>0)advanceDeludedShip(e,dt,moveFactor,fireStep);
+        continue;
+      }
       const firstShot=enemyShots.length;
       if(e.isMiniBoss){
         // Hold position while aiming so the marked lines stay reliable.
@@ -17177,9 +17453,16 @@ function updateEnemyFleet(dt){
         e.y+=((ey/el)*e.speed*moveFactor+(ex/el)*flank*.45)*dt;
       }
       // Store IDs, not enemy objects, so volleys still counter correctly after resume.
-      if(core.id==='corvus')for(let i=firstShot;i<enemyShots.length;i++)enemyShots[i].sourceId=e.id;
+      for(let i=firstShot;i<enemyShots.length;i++){
+        const shot=enemyShots[i];
+        shot.sourceId=e.id;
+        if(e.sirenPower!=null){
+          shot.sirenPower=e.sirenPower;
+          shot.damage*=e.sirenPower;
+        }
+      }
       if(['defense','escort'].includes(roomType)&&defenseShip&&dist(e,defenseShip)<e.r+defenseShip.r){
-        defenseShip.hp=Math.max(0,defenseShip.hp-(e.damage||18)*.42*dt*(challengeModifier?.enemyDamage||1));
+        defenseShip.hp=Math.max(0,defenseShip.hp-(e.damage||18)*(e.sirenPower??1)*.42*dt*(challengeModifier?.enemyDamage||1));
         if(defenseShip.hp<=0){failDefense();return true;}
       }
       if(dist(e,player)<e.r+player.r+2)enemyContactDamage(e)
@@ -17231,7 +17514,7 @@ function updateHostileShots(dt,bh){
     if(hit===player){
       damagePlayer((b.damage??(12*(1+room*.02+(level-1)*.025)))*(challengeModifier?.enemyDamage||1),true,b.sourceId);
     }else if(hit===convoy){
-      convoy.hp=Math.max(0,convoy.hp-5);
+      convoy.hp=Math.max(0,convoy.hp-5*(b.sirenPower??1));
       if(convoy.hp<=0){failDefense();return true;}
     }else if(hit!==bh){
       hit.hp=Math.max(0,hit.hp-(b.damage??10));

@@ -120,7 +120,7 @@ test('companion orbits keep their artwork and effects without drawing nameplates
 });
 
 test('each companion uses its own cached halo, reacts to live casts and respects reduced motion',()=>{
- const types={solace:'SolaceHeal',ruin:'RuinVolley',bastion:'BastionWave',echo:'EchoPulse'};
+ const types={solace:'SolaceHeal',ruin:'RuinVolley',bastion:'BastionWave',echo:'EchoPulse',siren:'SirenSignal'};
  const silhouettes=new Set();
  for(const [id,type] of Object.entries(types)){
   const {g,visuals,calls}=surface();
@@ -142,7 +142,7 @@ test('each companion uses its own cached halo, reacts to live casts and respects
   draw(2,0);
   assert.deepEqual(calls,still);
  }
- assert.equal(silhouettes.size,4);
+ assert.equal(silhouettes.size,5);
 });
 
 test('Echo uses the same pink on the aura arcs and both sonic attacks',()=>{

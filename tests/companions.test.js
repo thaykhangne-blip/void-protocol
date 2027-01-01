@@ -32,8 +32,8 @@ const baseSave = () => ({
 });
 
 test('Companion registry contains four distinct five-star legendary Companions', () => {
-  assert.deepEqual(companions.map(companion => companion.id), ['solace', 'ruin', 'bastion', 'echo']);
-  assert.equal(new Set(companions.map(companion => companion.id)).size, 4);
+  assert.deepEqual(companions.map(companion => companion.id), ['solace', 'ruin', 'bastion', 'echo', 'siren']);
+  assert.equal(new Set(companions.map(companion => companion.id)).size, 5);
   for (const companion of companions) {
     assert.equal(companion.rarity, 'legendary');
     assert.equal(companion.stars, 5);

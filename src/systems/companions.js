@@ -5,7 +5,7 @@ import {
   MAX_EQUIPPED_COMPANIONS,
   COMPANION_UNLOCK_WORLD_ID,
   COMPANION_UNLOCK_ROOM
-} from '../data/companions.js?v=4';
+} from '../data/companions.js?v=5';
 
 export const MAX_COMPANION_COPIES = 5; // Rank I plus four duplicates for future evolution.
 export const COMPANION_DUPLICATE_FRAGMENTS = 50;
@@ -131,6 +131,7 @@ export const COMPANION_COMBAT_DEFAULTS = Object.freeze({
   solace: { attackTimer: 2, signatureCooldown: 0, signatureTimer: 0 },
   ruin: { attackTimer: 1.5, signatureCooldown: 0 },
   bastion: { attackTimer: 1.5, signatureCooldown: 0, barrierTimer: 0 },
+  siren: { attackTimer: 2.5, signatureCooldown: 0 },
   echo: { attackTimer: 3, signatureCooldown: 0, signatureTimer: 0, hitCount: 0 }
 });
 

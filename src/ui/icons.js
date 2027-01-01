@@ -1,9 +1,10 @@
+import {drawSirenFallback} from '../render/entities/companionSprites.js?v=6';
 import {drawCrimsonFrame} from '../render/cores/crimson/crimsonArt.js?v=7';
 import {drawCrimsonEmblem} from '../render/cores/crimson/crimsonShards.js?v=2';
 import {paintSprite,spriteLost} from '../render/spriteCache.js';
-import {paintEvolution} from '../render/evolutionArt.js?v=44';
-import {COMPANION_BY_ID} from '../data/companions.js?v=4';
-import {coreSlots} from '../render/coreMedia.js?v=54';
+import {paintEvolution} from '../render/evolutionArt.js?v=45';
+import {COMPANION_BY_ID} from '../data/companions.js?v=5';
+import {coreSlots} from '../render/coreMedia.js?v=55';
 import {newPerks,coreRelics} from '../data/perks.js?v=14';
 import {voidWeapons} from '../data/voidWeapons.js?v=9';
 
@@ -28,7 +29,7 @@ const icons=[
 // The equipment sheet keeps the original item order, except the old
 // Side Cannons cell belongs to Eventide Array. New shards follow the allies
 // so all existing equipment keeps its original coordinates.
-const equipment=[...items.slice(0,7),'eventide-array',...items.slice(8,33),...icons.slice(0,4),'funeral-eclipse'];
+const equipment=[...items.slice(0,7),'eventide-array',...items.slice(8,33),...icons.slice(0,4),'funeral-eclipse','siren'];
 
 const glyphs=new Map(Object.entries({
  '⚔':'attack','◎':'target','ϟ':'lightning','⚡':'lightning','♥':'heart','⬡':'shield','⬢':'shield',
@@ -158,6 +159,14 @@ export function createIconSet(media){
    if(small)slots.get(name).thumbnail=small;
   });
  }else{
+  // Siren joined after the legacy companion sheet was painted.
+  const doc=globalThis.document;
+  if(media.icons&&doc){
+   const tile=doc.createElement('canvas');
+   tile.width=tile.height=48;
+   paintSprite(tile,g=>drawSirenFallback(g,24,24));
+   standalone('siren','siren',tile);
+  }
   // Preserve original generated icons and effects as offline fallbacks.
   if(slots.has('void'))slots.set('eventide-array',slots.get('void'));
   for(const {id,signatureCoreId,color} of voidWeapons){
