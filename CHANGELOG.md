@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.40 — 2027-01-01 — Chart Course
+
+- Choose one of 12 Legendary Void Weapons or four companions in Mystery Deliveries. Each Legendary has a 50% chance to be your pick. After a miss, the gold ring lights up and your next Legendary is guaranteed.
+- Getting your pick returns the odds to 50%. Changing targets keeps the guarantee. Clearing a charged course asks for confirmation.
+- Each pull in a ten-pull updates the course immediately. The overall Legendary rate and 60-pull limit are unchanged.
+
 ## v0.8.39 — 2027-01-01 — Area Occupied
 
 - You’re the only cleaner aboard an Astral Reliquary. Board one of nine elemental Cores and follow a familiar knock through five worlds. The Explorer has a few choice words for V Corp.

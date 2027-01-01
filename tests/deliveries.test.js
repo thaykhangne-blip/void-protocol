@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {runtimeFile} from './runtimeSource.js';
 import {loadProfile} from '../src/systems/profile.js';
-import {buyDeliveries, deliveryRates} from '../src/systems/deliveries.js';
+import {buyDeliveries, deliveryRates, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, pityLimit} from '../src/systems/deliveries.js';
 import {getCompanion} from '../src/systems/companions.js';
 import {getVoidWeapon, resolveVoidWeaponMilestoneReward} from '../src/systems/voidWeapons.js';
 
@@ -120,4 +120,121 @@ test('an interrupted drop resumes as a notice without rolling or paying twice', 
   assert.equal(resumed.saveData.pendingVoidWeaponRewards.length, 0);
   assert.equal(resumed.saveData.coreCurrency, 5015);
   assert.equal(resumed.state, 'playing');
+});
+
+function charted(id, extra={}) {
+  return {...fresh(), deliveryCourse: chartCourse(null, id), ...extra};
+}
+const rewardId = r => r.weaponId || r.companionId;
+
+test('all 16 course targets have exact 50/50 boundaries and misses exclude the selection', () => {
+  assert.equal(new Set(courseItems.map(i=>i.id)).size,16);
+  for (const item of courseItems) {
+    for (const pity of [0, 59]) {
+      const initial = charted(item.id, {voidWeaponPity:pity});
+      const split = pity ? .5 : .025;
+      const rates = deliveryRates(initial);
+      assert.equal(rates.reduce((n,r)=>n+r[2],0),100);
+      assert.deepEqual(rates[0],['course',item.name,split*100]);
+      const win = buyDeliveries(initial,1,false,rolls(split-.00001));
+      assert.equal(rewardId(win.rewards[0]),item.id);
+      assert.equal(win.rewards[0].courseResult,'win');
+      assert.equal(win.saveData.deliveryCourse.guaranteed,false);
+      for (const branch of [0,.999]) {
+        for (let i=0; i<12; i++) {
+          const miss = buyDeliveries(initial,1,false,rolls(split,branch,i/12));
+          assert.notEqual(rewardId(miss.rewards[0]),item.id);
+          assert.equal(miss.rewards[0].rarity,'legendary');
+          assert.equal(miss.saveData.deliveryCourse.guaranteed,true);
+          assert.equal(miss.saveData.voidWeaponPity,0);
+          assert.equal(miss.rewards[0].courseResult,'miss');
+        }
+      }
+      assert.equal(initial.deliveryCourse.guaranteed,false);
+    }
+  }
+});
+
+test('a miss survives reload, lesser drops, campaign boxes and switching targets', () => {
+  const miss=buyDeliveries(charted('cinder-oath'),1,false,rolls(.025,0,0));
+  let save=loadProfile(()=>JSON.stringify(miss.saveData));
+  for(const roll of [.05,.17,.5])save=buyDeliveries(save,1,false,rolls(roll,0)).saveData;
+  save=resolveVoidWeaponMilestoneReward(save,0,10,()=>.025).saveData;
+  save.deliveryCourse=chartCourse(save.deliveryCourse,'solace');
+  assert.equal(save.voidWeaponPity,3);
+  assert.deepEqual(deliveryPreview(save).map(i=>i.id),['solace']);
+  assert.deepEqual(deliveryRates(save)[0],['course','Solace',5]);
+  const hit=buyDeliveries(save,1,false,rolls(.04999));
+  assert.equal(hit.rewards[0].companionId,'solace');
+  assert.equal(hit.rewards[0].courseResult,'guaranteed');
+  assert.equal(hit.saveData.deliveryCourse.guaranteed,false);
+  assert.equal(hit.saveData.voidWeaponPity,0);
+  assert.deepEqual(deliveryRates(hit.saveData)[0],['course','Solace',2.5]);
+  assert.equal(chartCourse(save.deliveryCourse,null),null);
+});
+
+test('charged companion pity honors the course and saves the existing signature guarantee',()=>{
+  const initial=charted('echo',{voidWeaponPity:59,voidWeaponNextLegendarySignature:true,companionInventory:{echo:5}});
+  assert.ok(deliveryPreview(initial).some(i=>i.id==='echo'));
+  const miss=buyDeliveries(initial,1,false,rolls(.5,.99));
+  assert.equal(getVoidWeapon(miss.rewards[0].weaponId).category,'signature');
+  assert.equal(miss.saveData.voidWeaponNextLegendarySignature,false);
+  const save={...initial,deliveryCourse:miss.saveData.deliveryCourse};
+  assert.deepEqual(deliveryRates(save),[['course','ECHO',100]]);
+  const hit=buyDeliveries(save,1,false,rolls(.999));
+  assert.equal(hit.rewards[0].companionId,'echo');
+  assert.equal(hit.rewards[0].convertedFragments,50);
+  assert.equal(hit.saveData.deliveryCourse.guaranteed,false);
+  assert.equal(hit.saveData.voidWeaponNextLegendarySignature,true);
+  assert.equal(hit.saveData.coreCurrency,4550);
+});
+
+test('one ten-pull can miss, guarantee, win and miss again in sequence',()=>{
+  const save=charted('funeral-eclipse');
+  const draws=[.04,.8,.7, .99, .04, .01, .03,.4,.2];
+  const batch=buyDeliveries(save,10,false,rolls(...draws));
+  assert.deepEqual(batch.rewards.map(r=>r.courseResult).filter(Boolean),['miss','guaranteed','win','miss']);
+  assert.equal(batch.rewards[2].weaponId,'funeral-eclipse');
+  assert.equal(batch.rewards[3].weaponId,'funeral-eclipse');
+  assert.equal(batch.saveData.deliveryCourse.guaranteed,true);
+  assert.equal(batch.saveData.voidWeaponPity,5);
+  const rng=rolls(...draws);
+  let state=save;
+  for(const reward of batch.rewards){
+    const one=buyDeliveries(state,1,false,rng);
+    state=one.saveData;
+    assert.deepEqual(reward,one.rewards[0]);
+  }
+  assert.deepEqual(batch.saveData,{...state,coreCurrency:state.coreCurrency+500});
+});
+
+test('invalid course IDs cannot force items and legacy profiles retain their odds',()=>{
+  const old=fresh();
+  for(const value of [null,{},'solace',{itemId:'missing',guaranteed:true},{itemId:'__proto__'}]){
+    const profile=loadProfile(()=>JSON.stringify({deliveryCourse:value}));
+    assert.equal(profile.deliveryCourse,null);
+    assert.deepEqual(deliveryRates(profile),deliveryRates(old));
+  }
+  assert.equal(chartCourse({itemId:'solace',guaranteed:'false'}).guaranteed,false);
+});
+
+test('the selector lists both catalogs, glows after a miss and clears on a guaranteed hit',()=>{
+ const nodes={supplyDisplay:{style:{setProperty(){}}},supplyPrev:{remove(){this.removed=true;}},supplyNext:{remove(){this.removed=true;}}};
+ const modal={querySelector:id=>nodes[id.slice(1)]};
+ const env={saveData:charted('solace'),courseItems,courseTarget,deliveryPreview,deliveryCost,deliveryRates,
+   chartCourse,pityLimit,developerMode:false,companions:courseItems.filter(i=>!i.category),
+   icon:()=>'',itemIcon:i=>i.id,$:id=>nodes[id]};
+ vm.runInNewContext(runtimeFile('ui/deliveries'),env);
+ assert.equal(env.coursePicker().match(/data-course=/g).length,16);
+ assert.match(env.deliveryPanel(),/50% of your next Legendary/);
+ assert.doesNotMatch(env.deliveryPanel(),/course-ring charged/);
+ env.saveData=buyDeliveries(env.saveData,1,false,rolls(.03,0,0)).saveData;
+ env.setupDeliveryPreview(modal);
+ assert.equal(nodes.supplyPrev.removed,true);
+ assert.match(nodes.supplyDisplay.innerHTML,/supply-sky charged/);
+ assert.match(nodes.supplyDisplay.innerHTML,/COMPANION.*GUARANTEED/);
+ assert.match(env.deliveryPanel(),/course-ring charged/);
+ assert.match(env.coursePicker(),/Guaranteed/);
+ env.saveData=buyDeliveries(env.saveData,1,false,rolls(.03)).saveData;
+ assert.doesNotMatch(env.deliveryPanel(),/course-ring charged/);
 });

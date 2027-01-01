@@ -303,3 +303,96 @@
  #modal .supply-grid:not(.single) .supply-card::before{width:min(56%,11cqh)}
  #modal .supply-grid:not(.single) .supply-new{font-size:9px;padding:2px 4px}
 }
+
+/* The small orbit stays visible beside the odds while browsing other prizes. */
+#modal.supply-screen .supply-panel{gap:clamp(10px,2.5cqh,34px);min-width:0}
+#modal .course-ring{
+ --icon-size:74%;width:clamp(38px,min(5cqw,6.6cqh),72px);aspect-ratio:1;flex:none;
+ display:grid;place-items:center;position:relative;border-radius:50%;color:var(--warm);
+ border:1px solid #97a6c58c;background:radial-gradient(circle,#34506b88,#081327 70%);
+}
+#modal .course-ring::before{
+ content:"";position:absolute;inset:6%;border-radius:50%;
+ border:2px solid transparent;border-block-color:currentColor;transform:rotate(-35deg);
+}
+#modal .course-ring::after{
+ content:"";position:absolute;right:11%;top:11%;width:11%;aspect-ratio:1;
+ transform:rotate(45deg);background:currentColor;
+}
+#modal .course-plus{font:1.7em/1 system-ui}
+#modal .course-ring.charged,#modal .supply-sky.charged .supply-orbit{
+ color:#fff5c7;border-color:#fff2ac;
+ box-shadow:0 0 5px #ffec97,0 0 17px #ffb436ba,inset 0 0 12px #ffb43694;
+}
+@keyframes courseLock{to{transform:rotate(325deg)}}
+#modal .charged .supply-orbit{--shine:#fff2ac}
+#modal .charged .supply-orbit i{box-shadow:0 0 18px 4px #ffc155}
+#modal .course-ring.charged::before{animation:courseLock 6s linear infinite}
+#overlay #modal.supply-screen :is(.course-button,.course-choice){
+ --stroke:1px solid #86a9e54d;--pad:.58em .85em;
+ --surface:linear-gradient(103deg,#233953dc,#0c1931d9);
+ display:flex;justify-content:flex-start;gap:1em;text-align:left;width:100%;
+}
+#overlay #modal.supply-screen :is(.course-button.charged,.course-choice[aria-pressed=true]){
+ --surface:linear-gradient(100deg,#63452bba,#211e29eb);
+ --stroke:1px solid #ffd581b8;
+}
+#overlay #modal.supply-screen :is(.course-button,.course-choice):is(:hover,:focus-visible){
+ --stroke:1px solid #ffde9e;
+}
+#modal :is(.course-button,.course-choice) >span:nth-child(2){
+ display:grid;min-width:0;gap:.3em;
+}
+#modal :is(.course-button,.course-choice) strong{
+ font:1.03em/1.2 var(--display);text-transform:uppercase;overflow-wrap:anywhere;
+}
+#modal :is(.course-button,.course-choice) small{font:var(--fine)/1.2 var(--font-ui);color:#bed4ef}
+#modal .course-button b{
+ margin-left:auto;white-space:nowrap;color:var(--warm);font:var(--fine) var(--display);text-transform:uppercase;
+}
+#modal .course-button.charged small,#modal .course-choice[aria-pressed=true] small{color:var(--warm)}
+#modal .course-picker{padding:3cqh var(--side) 5cqh;max-width:1700px;margin:auto}
+#modal .course-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#overlay #modal.supply-screen .course-heading h3{
+ font:clamp(21px,2.65cqw,42px)/1.25 var(--display)!important;text-transform:uppercase;color:#fff!important;
+}
+#overlay #modal.supply-screen #clearCourse{
+ --surface:#111b30;--stroke:1px solid #a4b8d373;--pad:9px 12px;--ink-color:#ffdab4;font-size:var(--unit);
+}
+#overlay #modal.supply-screen .course-picker p{
+ font:var(--unit)/1.48 var(--font-ui)!important;color:#d9e7fb!important;
+ max-width:96ch!important;margin:.72em 0 .42em!important;
+}
+#modal .course-note{color:var(--warm);line-height:1.4}
+#overlay #modal.supply-screen .course-picker h4{
+ color:#c7dbfa;font:var(--fine) var(--display);letter-spacing:.13em;text-transform:uppercase;
+ margin:2.8cqh 0 1.3cqh!important;
+}
+#modal .course-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(7px,1.2cqh,16px)}
+#overlay #modal.supply-screen .course-choice{
+ min-height:clamp(70px,11cqh,130px)!important;gap:.8em;
+ --surface:linear-gradient(112deg,color-mix(in srgb,var(--tint) 19%,#08152a),#0a142bd9);
+}
+#modal .course-choice .course-ring:not(.charged){color:var(--tint)}
+#modal .course-choice small{letter-spacing:.05em;text-transform:uppercase}
+#modal .course-choice strong{font-size:clamp(12px,1.15cqw,19px)}
+@container (max-width:1050px){
+ #modal .course-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container (max-width:745px) or (aspect-ratio < 1/1){
+ #modal.supply-screen .supply-panel{gap:clamp(10px,1.6cqh,22px)}
+ #modal .course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #overlay #modal.supply-screen .course-choice{--pad:.55em;gap:.5em}
+}
+@container (max-width:530px){
+ #overlay #modal.supply-screen .course-choice{flex-direction:column;justify-content:center;text-align:center}
+ #overlay #modal.supply-screen .course-button{--pad:.6em;gap:.55em}
+ #modal .course-picker .course-ring{width:42px}
+}
+@container (max-height:650px) and (min-width:600px){
+ #modal.supply-screen .supply-panel{gap:8px}
+ #modal.supply-screen .supply-eyebrow{display:none}
+ #overlay #modal.supply-screen .supply-panel h3{margin:0!important;font-size:23px!important}
+ #overlay #modal.supply-screen .course-button{--pad:.35em .7em}
+ #modal .course-ring{width:34px}
+}
