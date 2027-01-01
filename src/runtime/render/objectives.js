@@ -230,6 +230,7 @@ function drawObjectives(wc){
     ctx.fillStyle=wc.accent;
     ctx.fillRect(b.x-bw/2,b.y-b.r-27,bw*Math.max(0,b.hp/b.maxHp),5);
     drawRend(ctx,b,true);
+    if(b.ravenBrandTime>0)drawRavenBrand(ctx,b,true);
     if(b.isFinalBoss&&!b.hollowSun&&(b.bossPhase||1)===2){
       const breakW=bw,breakY=b.y-b.r-19,breakRatio=Math.max(0,Math.min(1,(b.breakHp??b.breakMaxHp)/Math.max(1,b.breakMaxHp)));
       ctx.fillStyle='#262b39';

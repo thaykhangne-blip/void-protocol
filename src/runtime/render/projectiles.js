@@ -436,6 +436,7 @@ function includeAttackEffects(){
       if(fx.type==='featherstep')continue;
       combatPixels.include(fx.x,fx.y,fx.radius+72);
       if(fx.target)combatPixels.include(fx.target.x,fx.target.y,72);
+      else if(fx.type==='crowDive'&&fx.tx!==undefined)combatPixels.include(fx.tx,fx.ty,72);
       continue;
     }
     if(fx.ascended&&fx.type!=='bladeSlash'){combatPixels.include(fx.x,fx.y,fx.radius+26);continue;}

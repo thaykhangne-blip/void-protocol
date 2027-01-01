@@ -1,6 +1,13 @@
-// Standard hits, companion attacks and burn all respect Survival DEF.
+function ravenBrandStacks(target){
+  return target?.ravenBrandTime>0?Math.min(3,target.ravenBrandStacks||0):0;
+}
+
+// Shred effective DEF after Survival's cap. The pilot never changes the
+// stored armor, so wave scaling still works while the mark is active.
+// Unarmored hulls can reach −9 DEF, including in Campaign.
 function enemyDamageFactor(target){
-  return survival?1-Math.min(.30,Math.max(0,target.armor||0)/100):1;
+  const defense=survival?Math.min(30,Math.max(0,target.armor||0)):0;
+  return 1-(defense-3*ravenBrandStacks(target))/100;
 }
 
 function tickEnemyBurn(e,dt){

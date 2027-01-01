@@ -1,4 +1,4 @@
-import {statusIcon} from './statusIcons.js?v=3';
+import {statusIcon} from './statusIcons.js?v=4';
 
 // The HUD, pause panel and inactive guide all use this vocabulary.
 // Values and timers come from the combat objects, never from the guide.
@@ -53,11 +53,12 @@ const catalog={
  lumine:['Lumine','At 4 stacks, Lumox deals burst damage and stores a Void Burst.'],
  finale:['Radiant Finale','Void Bursts deal damage over time. The target takes 50% more Lumox damage.'],
  wave:['Crystal wave','Light Crystal waves leave lingering damage on affected enemies.'],
- flock:['Grudge','Lose 5% of Max HP to enemies to gain a crow. A full flock triggers Retribution on the next swing.'],
+ brand:['Raven’s Brand','Each basic swing applies −3 DEF for 6s, stacking up to 3 times. Hits refresh all stacks. DEF can fall below zero. Retribution prioritizes the most stacks.'],
+ flock:['Grudge','Lose 5% of Max HP to enemies to gain a crow. A full flock triggers Retribution on the next swing. Each Brand stack adds 10% ATK to a dive and 20% ATK and 16 px to the finishing slash.'],
  veil:['Raven’s Veil','Take 40% less damage. Time the opening block to trigger Perfect Counter.'],
  counter:['Perfect Counter','Block the first enemy hit in this window to heal, retaliate and empower Siphon.'],
  siphon:['Empowered Siphon','The next third swing that connects in time heals for twice the normal amount.'],
- nevermore:['Nevermore','Gain 35% attack speed and 40% reach. New crows dive immediately for 100% ATK.'],
+ nevermore:['Nevermore','Release 5 crows (7 as Raven Matriarch) that deal splash damage. The burst and wave trigger one Retribution slash per branded enemy hit. Gain 35% attack speed and 40% reach. New crows dive immediately for 100% ATK.'],
  drain:['Lifesteal','Damage to hostile HP and shields heals Corvus. All targets share the per-second limit.'],
  shadow:['Shadow field','Slows enemies within the field by 30%. Stronger slows take precedence.'],
  mass:['Mass','Devourer increases Black Sun’s collapse damage by 6% per stack, up to 6.'],
@@ -95,7 +96,7 @@ const guide={
  ember:'ring cinder burn heat',frost:'frostE ward storm iceCrit chill frozen icicle fracture',flash:'charge thunder stun surge',
  nature:'drones resonance overdrive root',elemental:'converge summons fireMark iceMark voltMark leafMark exposed',
  vengeance:'defiance blood bloodShield rampage debt bleed',remielle:'flares flight dawn crystals lumine finale wave',
- corvus:'flock veil counter siphon nevermore drain shadow',nova:'horizon sun mass rend'
+ corvus:'brand flock veil counter siphon nevermore drain shadow',nova:'horizon sun mass rend'
 };
 const labels={boss:'Boss buff',buff:'Buff',debuff:'Debuff',meter:'Resource',enemy:'Enemy debuff'};
 const pct=n=>Number(n.toFixed(3))+'%';
@@ -156,6 +157,7 @@ export function bossBuffEntries(boss,survival,source){
 // the same effects across the fleet. Only the combat loop advances timers.
 function scanDebuffs(mark,t,blackHole,fields,now,stormTime){
  if(!t||t.inactive||t.dead||!(t.hp>0))return;
+ if(t.ravenBrandTime>0&&t.ravenBrandStacks>0)mark('brand',t.ravenBrandTime,t.ravenBrandStacks);
  if(t.burn>0)mark('burn',t.burn,t.burnStacks||1);
  if(t.reignite>0)mark('reignite',t.reignite);
  if(t.heat>0)mark('heat',0,t.heat);

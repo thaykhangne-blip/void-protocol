@@ -2,7 +2,7 @@
 const buildAbilitySprites=(cores,atlas,lens,flame)=>buildSprites(cores,atlas,lens,flame,
   {createElement:()=>({getContext:()=>({fillRect(){}})})});
 import {drawCoreLight,drawDash,drawConduit} from '../src/render/effects/elementFx.js';
-import {drawCorvusEffect} from '../src/render/cores/corvusFx.js';
+import {drawCorvusEffect,drawRavenBrand} from '../src/render/cores/corvusFx.js';
 import {drawFrostWard} from '../src/render/cores/frostFx.js';
 import {drawIceField,drawIceStatus,drawIceBurst,frostRadius} from '../src/render/effects/castArts.js';
 import {drawReaction} from '../src/render/effects/weaponReactions.js';
@@ -1513,5 +1513,31 @@ test('the counter arc crosses the shooter bearing at contact range and accepts o
   const bend=ops.find(([op])=>op==='arc')[3];
   if(!distance)assert.ok(Number.isFinite(heading));
   else assert.ok(Math.abs(2*bend*Math.sin(angle-heading)-Math.min(distance,200))<1e-6);
+ }
+});
+
+test('Brand pinions appear above each marked hull and clear on expiry',()=>{
+ for(const well of [false,true])for(let count=0;count<=3;count++){
+  const {g,ops}=combatFixture();
+  g.globalAlpha=1;
+  const t={x:100,y:140,r:14,hp:90,ravenBrandStacks:count,ravenBrandTime:4};
+  drawRavenBrand(g,t,well);
+  assert.equal(ops.filter(([op])=>op==='fill').length,count*4);
+  if(count)assert.deepEqual(ops.find(([op])=>op==='translate'),['translate',100,well?69:101]);
+  ops.length=0;
+  t.ravenBrandTime=0;
+  drawRavenBrand(g,t,well);
+  assert.equal(ops.length,0);
+ }
+});
+
+test('Nevermore crows finish their flight when the opening burst clears the arena',()=>{
+ for(const reduced of [false,true]){
+  const {g,ops}=combatFixture();
+  g.globalAlpha=1;
+  drawCorvusEffect(g,{type:'crowDive',wave:1,x:30,y:80,tx:388,ty:120,target:null,side:1,max:.25,life:.09},reduced);
+  assert.ok(ops.some(([op])=>op==='fill'));
+  assert.ok(ops.some(([op,x])=>op==='translate'&&x>200));
+  for(const [op,...args] of ops)assert.ok(args.every(x=>typeof x==='boolean'||Number.isFinite(x)),op);
  }
 });

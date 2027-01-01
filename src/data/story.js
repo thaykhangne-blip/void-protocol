@@ -1,6 +1,6 @@
 // One flight log in play order. Keep the original transmission IDs so that
 // completed scenes in existing saves stay unlocked in the Story Archive.
-import {worlds} from './worlds.js?v=15';
+import {worlds} from './worlds.js?v=16';
 
 const voice=(speaker,role,text)=>({speaker,role,text});
 const pilot=(text,role='PRIVATE CHANNEL')=>voice('EXPLORER · FIELD OPERATIONS MANAGER',role,text);

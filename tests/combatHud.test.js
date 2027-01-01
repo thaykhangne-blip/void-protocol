@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
 import {advanceHollowSun,positionHollowSun} from '../src/modes/hollowSun.js';
-import {createBossDebuffs,createBossBuffs,bossBuffEntries,statusPanel} from '../src/ui/coreStatuses.js';
+import {createBossDebuffs,createBossBuffs,bossBuffEntries,statusPanel,coreStatuses} from '../src/ui/coreStatuses.js';
 import {coreDetails} from '../src/data/coreGuide.js';
 import {cores} from '../src/data/cores.js';
 import {createDrill,drills} from '../src/modes/training.js';
@@ -623,4 +623,21 @@ test('touch flight follows active game states and leaves mouse-only controls alo
    assert.equal(hud.flightStick.classList.contains('navigating'),state==='station'||state==='portal');
   }
  }
+});
+
+test('Corvus Brand uses one shared icon, stack count and combat timer on the encounter bar and in Orbital Build',()=>{
+ const {game,bossRows:[row]}=createHud();
+ const target=game.blackHole={hp:50,maxHp:60,ravenBrandTime:3.45,ravenBrandStacks:3};
+ game.core=cores.find(c=>c.id==='corvus');
+ game.renderBossStatus();
+ assert.deepEqual(debuffValues(row),{brand:['×3','3.5s']});
+ const rows=coreStatuses({core:game.core,player:game.player,blackHole:target});
+ const pane=statusPanel(game.core,rows);
+ assert.match(pane,/Raven’s Brand/);
+ assert.match(pane,/−3 DEF/);
+ assert.match(pane,/<b>×3<\/b><b>3.5s<\/b>/);
+ assert.ok(pane.includes(row.debuffs.children[0].innerHTML.split('</svg>')[0]+'</svg>'));
+ target.ravenBrandTime=0;
+ game.renderBossStatus();
+ assert.deepEqual(debuffValues(row),{});
 });
