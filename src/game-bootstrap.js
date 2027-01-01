@@ -20,7 +20,7 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=8';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
-import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossDebuffs} from './ui/coreStatuses.js?v=2';
+import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=3';
 import {elementLabel} from './ui/elementSymbols.js?v=2';
 import {createIconSet} from './ui/icons.js?v=57';
 import { createGameAudio } from './audio/audio.js?v=5';

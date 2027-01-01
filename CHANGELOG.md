@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.36 — 2027-01-01 — Boss buff icons
+
+- Mint-edged icons below boss and Singularity health bars show Guard, Aegis, Rage, Survival Rush and both stages of the Hollow Sun’s jets.
+- Timed buffs count down in seconds. The Hollow Sun’s charging icon switches to Twin Jets when the beams start sweeping.
+- Pause and open Orbital Build to see each active boss buff, its owner, its effect and the time or condition that ends it.
+
 ## v0.8.35 — 2027-01-01 — Boss and Singularity debuffs
 
 - Bosses and Singularities now show debuff icons below their health bars. Gold numbers show stacks and white numbers show remaining seconds.

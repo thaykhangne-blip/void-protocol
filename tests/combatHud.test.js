@@ -2,7 +2,8 @@ import {runtimeSource} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
-import {createBossDebuffs} from '../src/ui/coreStatuses.js';
+import {advanceHollowSun,positionHollowSun} from '../src/modes/hollowSun.js';
+import {createBossDebuffs,createBossBuffs,bossBuffEntries,statusPanel} from '../src/ui/coreStatuses.js';
 import {coreDetails} from '../src/data/coreGuide.js';
 import {cores} from '../src/data/cores.js';
 import {createDrill,drills} from '../src/modes/training.js';
@@ -44,7 +45,7 @@ function createHud(coarse=false){
    const attrs=new Map();
    const part={...element(),firstElementChild:{},lastElementChild:{firstElementChild:element()},
     setAttribute:(key,value)=>attrs.set(key,value),getAttribute:key=>attrs.get(key)};
-   if(selector==='.boss-debuffs'){
+   if(selector==='.boss-debuffs'||selector==='.boss-buffs'){
     part.children=[];
     part.appendChild=node=>part.children.push(node);
     part.ownerDocument={createElement:()=>{
@@ -58,7 +59,7 @@ function createHud(coarse=false){
   };
   return host;
  }
- const game={coreDetails,createBossDebuffs,
+ const game={coreDetails,createBossDebuffs,createBossBuffs,bossBuffEntries,
   $:id=>['bossOne','bossTwo'].includes(id)?bossHost():element(),icon:()=>'',abilityIcon:(id,index)=>id+index,matchMedia:query=>query.includes('orientation')?orientation:query==='(pointer:fine)'?finePointer:touchPrompts,
   enemies:[],blackHole:null,roomType:'singularity',roomTime:0,survival:null,performance:{now:()=>1000},
   world:()=>({boss:'ASHEN SINGULARITY'}),
@@ -70,7 +71,10 @@ function createHud(coarse=false){
  game.movement={stickId:null};
  return {game,sounds,orientation,finePointer,touchPrompts,...game.view};
 }
-const debuffValues=row=>Object.fromEntries(row.debuffs.children.map(node=>{
+const debuffValues=row=>effectValues(row.debuffs,'boss-debuff');
+const buffValues=row=>effectValues(row.buffs,'boss-buff');
+const effectValues=(host,kind)=>Object.fromEntries(host.children.map(node=>{
+ assert.equal(node.className,'boss-effect '+kind);
  const digits=node.lastElementChild;
  assert.match(node.innerHTML,/<svg class="effect-glyph"/);
  assert.equal(node.getAttribute('role'),'img');
@@ -221,7 +225,7 @@ test('miniboss HUD ignores inactive wells and wardens, and clears on death or pa
  assert.equal(row.meter.getAttribute('aria-label'),'CRYO WARDEN health');
  assert.equal(row.shield.firstElementChild.textContent,'Shield 80');
  assert.equal(row.shield.lastElementChild.firstElementChild.style.width,'40%');
- assert.equal(row.buffs.textContent,'');
+ assert.deepEqual(buffValues(row),{bossShield:['80','']});
  boss.shieldHp=0;
  game.renderBossStatus();
  assert.equal(row.shield.hidden,true);
@@ -248,11 +252,16 @@ test('a final boss shows guard, break, shield bypass and recovery independently'
  game.renderBossStatus();
  assert.equal(row.guard.hidden,false);
  assert.equal(row.guard.lastElementChild.firstElementChild.style.width,'60%');
- assert.match(row.buffs.textContent,/80%/);
+ assert.deepEqual(buffValues(row),{resistance:['80%',''],bossShield:['500','']});
+ assert.match(game.readBossBuffs()[0].description,/80%/);
+ const panel=statusPanel(game.core,[],game.readBossBuffs());
+ assert.match(panel,/Until broken/);
+ assert.match(panel,/Until depleted/);
  Object.assign(well,{breakStun:3.4,stunned:3.4,breakHp:0});
  game.renderBossStatus();
  assert.equal(row.guard.hidden,true);
- assert.equal(row.buffs.textContent,'');
+ assert.deepEqual(buffValues(row),{});
+ assert.equal(game.readBossBuffs().length,0);
  assert.deepEqual(debuffValues(row),{broken:['','3.4s']});
  assert.match(row.debuffs.children[0].getAttribute('aria-label'),/Guard broken/);
  assert.equal(row.shield.firstElementChild.textContent,'Shield bypassed 500');
@@ -260,6 +269,7 @@ test('a final boss shows guard, break, shield bypass and recovery independently'
  game.renderBossStatus();
  assert.equal(row.guard.hidden,false);
  assert.equal(row.shield.firstElementChild.textContent,'Shield 500');
+ assert.deepEqual(buffValues(row),{resistance:['80%',''],bossShield:['500','']});
  assert.deepEqual(debuffValues(row),{});
 });
 
@@ -267,14 +277,14 @@ test('the Hollow Sun shows jet states in place of a normal phase-two guard',()=>
  const {game,hud,bossRows:[row]}=createHud();
  game.roomType='finalboss';
  game.world=()=>({boss:'THE HOLLOW SUN'});
- const sun=game.blackHole={isFinalBoss:true,hollowSun:true,bossPhase:2,hp:240,maxHp:600,breakMaxHp:200,jet:{age:.5,warning:1.55}};
+ const sun=game.blackHole={isFinalBoss:true,hollowSun:true,bossPhase:2,hp:240,maxHp:600,breakMaxHp:200,jet:{age:.5,warning:1.55,duration:1.65}};
  game.renderBossStatus();
  assert.equal(row.guard.hidden,true);
- assert.equal(row.buffs.textContent,'Charging jets');
+ assert.deepEqual(buffValues(row),{jetCharge:['','1.1s']});
  sun.jet.age=2;
  sun.bossPhase=3;
  game.renderBossStatus();
- assert.equal(row.buffs.textContent,'Twin jets');
+ assert.deepEqual(buffValues(row),{twinJets:['','1.2s']});
  assert.equal(row.phase.textContent,'Phase 3');
  sun.inactive=true;
  game.renderBossStatus();
@@ -291,7 +301,7 @@ test('Survival supports two bosses, a separate spawn countdown and promotion of 
  game.renderBossStatus();
  assert.equal(hud.bossAlert.textContent,'BOSS IN 4s');
  assert.equal(hud.bossAlert.hidden,false);
- assert.equal(first.buffs.textContent,'Rage');
+ assert.deepEqual(buffValues(first),{rage:['+30%',''],bossShield:['40','']});
  assert.deepEqual(debuffValues(first),{burn:['×3','2.4s']});
  game.enemies.push(b);
  game.renderBossStatus();
@@ -303,7 +313,7 @@ test('Survival supports two bosses, a separate spawn countdown and promotion of 
  a.hp=0;
  game.renderBossStatus();
  assert.equal(first.name.textContent,b.type);
- assert.equal(first.buffs.textContent,'');
+ assert.deepEqual(buffValues(first),{});
  assert.deepEqual(debuffValues(first),{burn:['×1','1.1s'],heat:['×3','']});
  assert.deepEqual(debuffValues(second),{});
  assert.equal(first.debuffs.getAttribute('aria-label'),'RIFT REAPER debuffs');
@@ -323,7 +333,7 @@ test('timed, stacked and timestamped boss effects follow their actual combat fie
   flashUltVulnerabilityUntil:2300,aetherRendStacks:6,lumineTimer:1.9,lumineStacks:3};
  game.enemies=[boss];
  game.renderBossStatus();
- assert.equal(row.buffs.textContent,'Rage');
+ assert.deepEqual(buffValues(row),{rage:['+30%','']});
  assert.deepEqual(debuffValues(row),{
   frozen:['','0.5s'],bleed:['×2','1s'],rend:['×6',''],lumine:['×3','1.9s'],
   echo:['','0.8s'],surge:['','1.3s'],fireMark:['','3s']
@@ -398,6 +408,93 @@ test('only live boss encounters get chips, and every simultaneous timed mark sta
  assert.deepEqual(debuffValues(row),{fireMark:['','1s'],iceMark:['','2s'],leafMark:['','3s'],voltMark:['','4s'],
   aetherMark:['','5s'],exposed:['','0.7s'],vulnerable:['','0.2s'],reignite:['','0.5s'],death:['','1.2s']});
  assert.equal(new Set(row.debuffs.children.map(n=>n.innerHTML)).size,9);
+});
+
+test('Hollow Sun countdown switches icons at ignition and clears when the real sweep ends',()=>{
+ const {game,bossRows:[row]}=createHud();
+ game.roomType='finalboss';
+ game.world=()=>({boss:'THE HOLLOW SUN'});
+ const sun=game.blackHole={isFinalBoss:true,hp:600,maxHp:600};
+ positionHollowSun(sun,960,600,{startX:0});
+ sun.jetTimer=0;
+ const pilot={x:100,y:300,r:8};
+ const step=dt=>{
+  advanceHollowSun(sun,pilot,dt,[],1,()=>{},()=>{});
+  game.renderBossStatus();
+ };
+ step(.05);
+ assert.deepEqual(buffValues(row),{jetCharge:['','1.5s']});
+ const charging=row.buffs.children[0];
+ assert.equal(game.readBossBuffs()[0].timer,'1.5s');
+ step(1.5);
+ assert.deepEqual(buffValues(row),{twinJets:['','1.7s']});
+ const firing=row.buffs.children[0];
+ assert.notEqual(firing.innerHTML,charging.innerHTML);
+ step(.65);
+ assert.equal(row.buffs.children[0],firing);
+ assert.deepEqual(buffValues(row),{twinJets:['','1s']});
+ const html=statusPanel(game.core,[],game.readBossBuffs());
+ assert.match(html,/Boss buffs/);
+ assert.match(html,/THE HOLLOW SUN/);
+ assert.match(html,/Twin jets/);
+ assert.match(html,/Two beams sweep/);
+ assert.doesNotMatch(html,/No active effects|Charging jets/);
+ step(1.01);
+ assert.deepEqual(buffValues(row),{});
+ assert.equal(game.readBossBuffs().length,0);
+});
+
+test('timed Aegis tracks live shield HP and duration independently of its recast timer',()=>{
+ const {game,bossRows:[row]}=createHud(true);
+ const well=game.blackHole={hp:100,maxHp:120,shieldHp:38.4,shieldMax:40,singularityShieldActive:4.5,singularityShieldTimer:12};
+ game.renderBossStatus();
+ const shield=row.buffs.children[0];
+ assert.deepEqual(buffValues(row),{bossShield:['39','4.5s']});
+ assert.match(shield.getAttribute('aria-label'),/Aegis · 39 HP · 4.5s remaining/);
+ const panel=statusPanel(game.core,[],game.readBossBuffs());
+ assert.match(panel,/SINGULARITY/);
+ assert.match(panel,/39 HP/);
+ assert.match(panel,/4.5s/);
+ assert.doesNotMatch(panel,/12s/);
+ well.singularityShieldActive=.02;
+ well.shieldHp=1;
+ game.renderBossStatus();
+ assert.equal(row.buffs.children[0],shield);
+ assert.deepEqual(buffValues(row),{bossShield:['1','0.1s']});
+ well.shieldHp=0;
+ game.renderBossStatus();
+ assert.deepEqual(buffValues(row),{});
+ assert.equal(game.readBossBuffs().length,0);
+});
+
+test('Rage and Rush stay attached to their own bosses, including when the second boss takes the first slot',()=>{
+ const {game,bossRows:[first,second]}=createHud();
+ game.survival={nextBoss:210,event:{kind:'rush',left:7.25,haste:1.35}};
+ const a={isMiniBoss:true,type:'SIEGE CRAB',hp:50,maxHp:100};
+ const b={isMiniBoss:true,type:'RIFT REAPER',hp:51,maxHp:100};
+ game.enemies=[{type:'MOB',hp:10,maxHp:100,shieldHp:2},a,b];
+ game.renderBossStatus();
+ assert.deepEqual(buffValues(first),{rage:['+30%',''],rush:['+35%','7.3s']});
+ assert.deepEqual(buffValues(second),{rush:['+35%','7.3s']});
+ assert.equal(first.buffs.getAttribute('aria-label'),'SIEGE CRAB buffs');
+ const rows=Array.from(game.readBossBuffs());
+ assert.deepEqual(rows.map(r=>[r.source,r.id,r.timer]),[
+  ['SIEGE CRAB','rage',''],['SIEGE CRAB','rush','7.3s'],['RIFT REAPER','rush','7.3s']
+ ]);
+ assert.match(rows[0].description,/50% HP/);
+ assert.match(rows[1].description,/moves faster/);
+ game.survival.event.left=0;
+ a.hp=0;
+ b.hp=50;
+ game.renderBossStatus();
+ assert.deepEqual(buffValues(first),{rage:['+30%','']});
+ assert.deepEqual(buffValues(second),{});
+ assert.equal(first.buffs.getAttribute('aria-label'),'RIFT REAPER buffs');
+ assert.equal(game.readBossBuffs()[0].source,'RIFT REAPER');
+ game.drill={id:'attack'};
+ game.renderBossStatus();
+ assert.deepEqual(buffValues(first),{});
+ assert.equal(game.readBossBuffs().length,0);
 });
 
 test('touch controls keep charges separate from timers through rotation',()=>{
