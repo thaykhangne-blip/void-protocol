@@ -129,3 +129,40 @@ test('stun stars share a sprite but orbit independently and leave Flash cages in
  assert.equal(blits.length,12);
  assert.equal(cages,2);
 });
+
+test('live Delusion uses one shared glow, respects reduced motion and releases the name slot on expiry',()=>{
+ const {ctx,blits,sheets,doc}=surfaces();
+ const labels=[],stack=[];
+ Object.assign(ctx,{
+  save(){stack.push(this.globalAlpha);},restore(){this.globalAlpha=stack.pop();},
+  fillText(text){labels.push(text);}
+ });
+ const enemy={type:'scout',x:100,y:160,r:9,hp:15,maxHp:15,delusion:2};
+ const second={...enemy,x:200,riftOrder:true};
+ const env={ctx,document:doc,paintSprite,spriteLost,W:540,H:420,survival:null,drawElementalEffectIcons(){},drawRend(){},
+  combatVisuals:{time:0,reduced:false,drawContact(){}},enemies:[
+   enemy,second,{...enemy,x:300,delusion:0,paranoia:3},{...enemy,x:400,delusion:0,falseSignal:4,isBoss:true},
+   {...enemy,hp:0},{...enemy,inactive:true},{...enemy,x:-50}
+  ]};
+ runInNewContext(runtimeFile('render/assets')+'\n'+runtimeFile('render/enemies'),env);
+ assert.deepEqual([...env.drawEnemyFleet()],[enemy,second]);
+ assert.equal(blits.length,2);
+ assert.equal(labels.length,2);
+ assert.equal(blits[0][0],blits[1][0]);
+ const firstOpacity=blits[0].at(-1);
+ env.combatVisuals.time=.25;
+ env.drawEnemyFleet();
+ assert.notEqual(blits[2].at(-1),firstOpacity);
+ env.combatVisuals.reduced=true;
+ env.drawEnemyFleet();
+ env.combatVisuals.time=10;
+ env.drawEnemyFleet();
+ assert.equal(blits[4].at(-1),blits[6].at(-1));
+ assert.equal(sheets.length,1);
+ enemy.delusion=second.delusion=0;
+ labels.length=blits.length=0;
+ assert.equal(env.drawEnemyFleet(),undefined);
+ assert.equal(blits.length,0);
+ assert.equal(labels.length,4);
+ assert.equal(stack.length,0);
+});

@@ -22,7 +22,7 @@ import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, dra
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
 import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=7';
 import {elementLabel} from './ui/elementSymbols.js?v=2';
-import {createIconSet} from './ui/icons.js?v=61';
+import {createIconSet} from './ui/icons.js?v=62';
 import { createGameAudio } from './audio/audio.js?v=6';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=12';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=3';
@@ -39,7 +39,7 @@ import {dashForms,drawDashEffect} from './systems/dashForms.js?v=8';
 import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=53';
 import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=54';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
-import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects, drawSirenFallback} from './render/entities/companionSprites.js?v=7';
+import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects, drawDelusionTags, drawSirenFallback} from './render/entities/companionSprites.js?v=8';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=46';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=17';

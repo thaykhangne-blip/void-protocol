@@ -24,7 +24,7 @@ import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, dra
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
 import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=7';
 import {elementLabel} from './ui/elementSymbols.js?v=2';
-import {createIconSet} from './ui/icons.js?v=61';
+import {createIconSet} from './ui/icons.js?v=62';
 import { createGameAudio } from './audio/audio.js?v=6';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=12';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=3';
@@ -41,7 +41,7 @@ import {dashForms,drawDashEffect} from './systems/dashForms.js?v=8';
 import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=53';
 import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=54';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
-import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects, drawSirenFallback} from './render/entities/companionSprites.js?v=7';
+import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects, drawDelusionTags, drawSirenFallback} from './render/entities/companionSprites.js?v=8';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=46';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=17';
@@ -140,9 +140,18 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.50";
+const GAME_VERSION="0.8.51";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.51",
+    "date": "2027-01-01",
+    "title": "Siren’s Signal",
+    "changes": [
+      "Enemies under Siren’s Delusion glow cyan. A pink eye and a countdown replace the enemy name until control ends. The timer turns gold in the final second.",
+      "When a rift pulls ships together, the timers spread out above them. Thin lines point back to each ship. Reduced motion keeps the glow steady."
+    ]
+  },
   {
     "version": "0.8.50",
     "date": "2027-01-01",
@@ -230,16 +239,6 @@ const PATCH_NOTES = [
     "changes": [
       "Corvus’s Funeral Eclipse now uses a violet crystal shard with the same faceted style as the other signatures. See it in the shop, loadout, Codex and optional combat orbit.",
       "Free Mystery Deliveries in Developer Mode now save rewards, pity and Chart Course progress to your regular profile before the reveal. Other dev unlocks and run progress stay temporary."
-    ]
-  },
-  {
-    "version": "0.8.41",
-    "date": "2027-01-01",
-    "title": "Last ship out",
-    "changes": [
-      "Corvus now sends one additional crow every second during Nevermore. These dives deal 60% ATK plus 30% splash before Brand bonuses. They can trigger Retribution on new targets. Each enemy still takes one Retribution slash per cast.",
-      "Take a solo clearance contract for V Corp. Hunt monsters, destroy Singularities and escort twelve rescue launches through five sectors. The distress band just picked up a thirteenth.",
-      "Revisit five animated flashbacks, ten recovered records and 60 transmissions in the Story Archive. Existing unlocks carry over."
     ]
   }
 ];
@@ -12560,9 +12559,11 @@ function draw(){
   if(featherTraps.length)combatPixels.include(0,0,Infinity);
   combatPixels.draw(ctx,W,H,drawAbilityLayer);
   drawObjectives(wc);
-  drawEnemyFleet();
+  const deluded=drawEnemyFleet();
   drawProjectiles();
   drawCombatEffects();
+  // Keep the order timer visible above rifts and hits, even on a paused frame.
+  if(deluded)drawDelusionTags(ctx,deluded,enemies,W);
   drawRouteGates();
   const visualRadius=drawPilot();
   drawForeground(visualRadius);
@@ -13386,10 +13387,51 @@ function drawFirstAid(g,x,y,falseKit){
   g.restore();
 }
 
+// Delusion stays behind the hull. Bake the soft light and the two pixel
+// crescents together once, even when a rift turns an entire group.
+function paintDelusionGlow(g){
+  const light=g.createRadialGradient(32,32,0,32,32,32);
+  light.addColorStop(0,'#83ffffc9');
+  light.addColorStop(.34,'#29ffeeba');
+  light.addColorStop(.51,'#03dff479');
+  light.addColorStop(.76,'#3777f43d');
+  light.addColorStop(1,'#106aff00');
+  g.fillStyle=light;
+  g.fillRect(0,0,64,64);
+  for(const side of [-1,1]){
+    for(let dy=-11;dy<=11;dy++){
+      const dx=Math.round(Math.sqrt(16*16-dy*dy));
+      g.fillStyle='#0c689c';
+      g.fillRect(31+side*(dx+1),32+dy,3,1);
+      g.fillStyle=Math.abs(dy)>7?'#4ee7ff':'#bcffff';
+      g.fillRect(31+side*dx,32+dy,2,1);
+    }
+    const x=32+side*20;
+    g.fillStyle='#ff59ce';
+    g.fillRect(x-1,28,2,9);
+    g.fillRect(x-3,31,6,3);
+    g.fillStyle='#fff4ff';
+    g.fillRect(x-1,31,2,3);
+  }
+}
+
 function drawEnemyFleet(){
-  let star,spin;
+  let star,spin,hexGlow,deluded;
   for(const e of enemies){
     if(e.inactive)continue;
+    if(e.delusion>0&&e.hp>0&&!e.dead&&!e.husk&&
+       e.x>=-e.r&&e.x<=W+e.r&&e.y>=-e.r&&e.y<=H+e.r){
+      (deluded??=[]).push(e);
+      hexGlow??=getRenderSprite('siren-delusion',64,64,paintDelusionGlow);
+      if(hexGlow&&!spriteLost(hexGlow)){
+        const radius=2*(e.r+(e.isElite||e.elite?10:7));
+        ctx.save();
+        ctx.globalAlpha*=combatVisuals.reduced?1:.88+.12*Math.sin(combatVisuals.time*5);
+        ctx.imageSmoothingEnabled=false;
+        ctx.drawImage(hexGlow,Math.round(e.x)-radius,Math.round(e.y)-radius,radius*2,radius*2);
+        ctx.restore();
+      }
+    }
     if(e.hp>0&&(e.stunned||0)>0){
       if(core?.id==='flash'){drawShockCage(ctx,e,combatVisuals);continue;}
       // Share one glowing star across the whole group. Only its orbit changes.
@@ -13524,7 +13566,10 @@ function drawEnemyFleet(){
       ctx.fillRect(e.x-47,y-12,94,16);
       ctx.fillStyle=e.hp<=e.maxHp*.5?'#ff97a9':e.color;
       ctx.fillText(e.type,e.x,y,90);
-    }else if(!e.hideLabel&&(!survival||e.isElite))ctx.fillText(e.type.toUpperCase(),e.x,e.y-e.r-(e.isMiniBoss?15:9));
+    }else if(!e.hideLabel&&(!survival||e.isElite)&&!(e.delusion>0)){
+      // Siren's timer occupies this slot until the enemy becomes hostile again.
+      ctx.fillText(e.type.toUpperCase(),e.x,e.y-e.r-(e.isMiniBoss?15:9));
+    }
     if(!e.titan){
       ctx.fillStyle='#111629';
       ctx.fillRect(e.x-(e.isMiniBoss?34:e.r),e.y-e.r-5,e.isMiniBoss?68:e.r*2, e.isMiniBoss?5:2);
@@ -13590,6 +13635,7 @@ function drawEnemyFleet(){
       ctx.fillRect(e.x+2,e.y-e.r-10,3,5)
     }
   }
+  return deluded;
 }
 
 

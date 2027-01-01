@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.51 — 2027-01-01 — Siren’s Signal
+
+- Enemies under Siren’s Delusion glow cyan. A pink eye and a countdown replace the enemy name until control ends. The timer turns gold in the final second.
+- When a rift pulls ships together, the timers spread out above them. Thin lines point back to each ship. Reduced motion keeps the glow steady.
+
 ## v0.8.50 — 2027-01-01 — Open Channel
 
 - Follow the Cleaner’s trail from Dock Nine through all five sectors. The pilot’s calls now explain the job, the return gate and what V-Corp left out of the launch report. Replay the revised conversations in the Story Archive.

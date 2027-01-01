@@ -9,6 +9,7 @@ import {buyDeliveries,chartCourse,deliveryPreview} from '../src/systems/deliveri
 import {loadProfile} from '../src/systems/profile.js';
 import {packArena,unpackArena} from '../src/modes/survival.js';
 import {coreStatuses,statusPanel} from '../src/ui/coreStatuses.js';
+import {drawDelusionTags} from '../src/render/entities/companionSprites.js';
 import {drawDash} from '../src/render/effects/elementFx.js';
 import {createIconSet} from '../src/ui/icons.js';
 
@@ -289,4 +290,41 @@ test('Siren drops naturally, can be charted and appears in the companion Codex o
  for(const move of [siren.basicAttack,siren.passive,siren.signature])assert.ok(modal.innerHTML.includes(move.description));
  assert.match(modal.innerHTML,/Currently equipped/);
  assert.match(modal.innerHTML,/pixel-equipment.*85\.71428[\d]*% 100%/);
+});
+
+test('Delusion timers follow the simulation clock, including the final fraction and elite duration',()=>{
+ const elite=ship('elite',88,120,'tank',{isElite:true}),normal=ship('normal',240,140);
+ const g=battle(elite,normal);
+ for(const e of [elite,normal])g.deludeShip(e,siren.basicAttack.duration);
+ const tags=[],ctx=new Proxy({fillText(text,x,y){tags.push({text,x,y,color:this.fillStyle});}},
+  {get:(o,k)=>o[k]??(()=>{})});
+ const draw=()=>{
+  tags.length=0;
+  drawDelusionTags(ctx,g.enemies,g.enemies,540);
+  return tags.map(tag=>tag.text);
+ };
+ assert.deepEqual(draw(),['2.0s','4.0s']);
+ assert.ok(tags[0].y<elite.y-elite.r-8);
+ assert.deepEqual(draw(),['2.0s','4.0s']);
+ for(const e of g.enemies)g.tickSirenTarget(e,1.96,siren);
+ elite.x+=20;
+ assert.deepEqual(draw(),['0.1s','2.1s']);
+ assert.notEqual(tags[0].color,tags[1].color);
+ assert.equal(tags[0].x-tags[1].x,elite.x-normal.x);
+});
+
+test('a packed eight-ship rift keeps separate, visible countdowns near the center and screen edges',()=>{
+ for(const [cx,cy] of [[270,230],[8,18],[532,18]]){
+  const fleet=Array.from({length:8},(_,i)=>ship(i,cx+i,cy,'tank',{delusion:3,riftOrder:true}));
+  const before=structuredClone(fleet),labels=[];
+  const ctx=new Proxy({fillText(text,x,y){labels.push({text,x,y});}},{get:(o,k)=>o[k]??(()=>{})});
+  drawDelusionTags(ctx,fleet,fleet,540);
+  assert.equal(labels.length,8);
+  for(const [i,{text,x,y}] of labels.entries()){
+   assert.equal(text,'3.0s');
+   assert.ok(x>=29&&x<=525&&y>=8&&y<cy);
+   assert.ok(labels.slice(0,i).every(other=>Math.abs(other.x-x)>=44||Math.abs(other.y-y)>=16));
+  }
+  assert.deepEqual(fleet,before);
+ }
 });
