@@ -1337,7 +1337,7 @@ test('High attack speed cannot outheal sustained hits even with a full crowd on 
   }
   assert.ok(a.player.swingCount>=100);
   // Eight finishers plus the opening drain allowance and eight refills.
-  const limit=(8*2+9)*1.4*1.25;
+  const limit=(8*2+9*1.5)*1.4*1.25;
   assert.ok(a.roomCombatStats.healingReceived>0&&a.roomCombatStats.healingReceived<=limit);
   assert.ok(a.player.hp<=20+limit);
  }
@@ -1554,6 +1554,26 @@ test('Corvus drains only actual HP and shield damage, with a shared, continuousl
  closeValue(a.player.hp,26.56);
 });
 
+test('Carrion Call and Black Rain each raise the shared lifesteal cap and its refill rate',()=>{
+ const call='CORVUS: CARRION CALL',rain='CORVUS: BLACK RAIN';
+ for(const [perks,rate] of [[[],.01],[[call],.0125],[[rain],.0125],[[call,rain],.015]]){
+  const a=corvusArena({maxHp:200,hp:50,damage:20});
+  syncCoreRelics(a.player,perks);
+  a.enemies=Array.from({length:12},(_,i)=>enemy(150+i));
+  const limit=200*rate*1.2;
+  a.fire();
+  closeValue(a.player.hp,50+limit);
+  a.applyDamage(enemy(),500,'#fff',false,'CROW DIVE');
+  closeValue(a.player.hp,50+limit);
+  a.advance(.5);
+  a.fire();
+  closeValue(a.player.hp,50+1.5*limit);
+  a.advance(2);
+  a.applyDamage(enemy(),500,'#fff',false,'CROW DIVE');
+  closeValue(a.player.hp,50+2.5*limit);
+ }
+});
+
 test('Corvus perk bonuses track her build, including Vigil’s strict half-HP threshold',()=>{
  const a=corvusArena({hp:20});
  const perks=['CORVUS: CARRION CALL','CORVUS: BLACK RAIN','CORVUS: VIGIL','CORVUS: MOURNING BELL'];
@@ -1576,9 +1596,9 @@ test('Perfect Counter heals once on the block and still empowers Siphon after a 
  a.useCoreSkill();
  closeValue(a.player.hp,20);
  a.damagePlayer(100);
- closeValue(a.player.hp,20+(2+1)*1.4*1.25);
+ closeValue(a.player.hp,20+(2+1.5)*1.4*1.25);
  a.fire();
- closeValue(a.player.hp,20+(2+1+4)*1.4*1.25);
+ closeValue(a.player.hp,20+(2+1.5+4)*1.4*1.25);
  const b=corvusArena({hp:25});
  b.enemies=[];
  b.useCoreSkill();

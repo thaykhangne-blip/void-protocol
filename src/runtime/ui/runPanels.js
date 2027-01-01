@@ -61,9 +61,10 @@ function showOrbitalBuild(){
       const boost=corvusHealingMultiplier()*companionHealingMultiplier();
       const rate=corvusLifestealRate()*100;
       const percent=value=>Number(value.toFixed(4))+'%';
+      const effective=percent(rate*boost);
       rows.push(['INCOMING HEALING','+'+percent((boost-1)*100),'#83ffc5'],
-        ['LIFESTEAL',percent(rate)+' base · '+percent(rate*boost)+' effective',core.color],
-        ['LIFESTEAL LIMIT',percent(boost)+' Max HP/s',core.color],
+        ['LIFESTEAL',percent(rate)+' base · '+effective+' effective',core.color],
+        ['LIFESTEAL LIMIT',effective+' Max HP/s',core.color],
         ['SIPHON LIMIT',percent((player.siphonTime>0?4:2)*boost)+' Max HP',core.color]);
     }
     if(core?.id==='remielle')rows.push(['VOID BURST',(player?.voidflares||0)+' / '+(player?.maxVoidflares||3),'#ff9ed8']);

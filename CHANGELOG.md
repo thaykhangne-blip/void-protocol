@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.32 — 2027-01-01 — Corvus lifesteal perks
+
+- Carrion Call and Black Rain now raise the lifesteal cap as well as the healing rate. Corvus can recover 1% Max HP per second across all targets, 1.25% with either perk or 1.5% with both.
+- Current Build shows the cap after incoming healing bonuses, including Solace’s Gentle Light. Perfect Counter and Siphon still heal separately.
+
 ## v0.8.31 — 2027-01-01 — Corvus lifesteal and Perfect Counter
 
 - Corvus recovers 1% of damage she deals to enemy HP and shields. Carrion Call and Black Rain each add 0.25 percentage points, up to 1.5%. All targets share a lifesteal limit of 1% Max HP per second.
