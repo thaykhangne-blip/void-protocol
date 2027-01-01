@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.42-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.43-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -18,17 +18,23 @@
 
 ## So, what is Void Protocol?
 
-V Corp hired you to clear monsters and Singularities from five overrun sectors. You asked for backup. They promoted you to a wing.
+V-Corp sent you into orbit to clean up after a power test. Close the Singularities, clock out, go home. Then your ship’s AI finds a tooth in the air intake.
 
-Void Protocol is a browser-based action roguelike. Board a living elemental Core, fight through branching rooms and pick upgrades as the Core evolves. Keep the shipping lanes open long enough to get the survivors home. Try to ignore the thing on the distress band that sounds exactly like you.
+Void Protocol is a browser-based action roguelike. Board a living elemental Core, fight through branching rooms and pick upgrades as the Core evolves. You’re the only person aboard. Somebody else keeps clocking in with your badge.
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.42. Development is ongoing.
+> **Current version:** Beta v0.8.43. Development is ongoing.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.43 — Other duties
+
+- V-Corp sends you out alone to close the Singularities left by its power test. Your ship’s AI, I.G.P.A., has a few questions about the bite marks.
+- The Explorer, V-Corp and I.G.P.A. each have a portrait beside their lines. Your equipped Core stays in the header.
+- Replay the revised campaign in Codex → Story. All 60 transmission unlocks, ten records and saved Core evolutions carry over.
 
 ### v0.8.42 — Funeral Eclipse
 
@@ -293,7 +299,7 @@ Your first exclusive perk unlocks a special dash. Three **different** exclusives
 ## What you can do
 
 - **Practice in Training.** From the main menu or the campaign map, learn the controls in Basic Training with Ember or choose any unlocked core in Core Training. Retry a chapter or switch chapters from Pause. Training leaves your campaign checkpoint untouched.
-- **Explore five sectors.** Each one has its own look, threats, and slice of V Corp’s increasingly indefensible decisions.
+- **Explore five sectors.** Each one has its own look, threats, and slice of V-Corp’s increasingly indefensible decisions.
 - **Choose your core.** Start with Ember, Frost or Flash. Clear Sector 1 for Nature, Sector 2 for Prism, Sector 3 for Crimson and Auralis, Sector 4 for Corvus and Sector 5 for Aether.
 - **Customize your core.** Enable **Settings → Signature Void Weapon** to see your equipped signature Void Weapon orbit its matching core. This is off by default. Stats and passives work either way.
 - **Explore the sector.** Fly beyond the initial view in open encounters. The top-right radar follows your core. Gold arrows point to distant objectives, red dots show hostiles and purple dots warn of debris and comets. The tutorial and key maze keep their boundaries.
@@ -396,19 +402,19 @@ In **Settings → Controls → Basic Attack**, choose **Auto** to fire at target
 | R | Reroll unsold perks inside a Survival market |
 | Esc | Go back or cancel a confirmation |
 
-## The mess V Corp made
+## The mess V-Corp made
 
-Six months ago V Corp switched on the Singularity to extract energy from empty space. The space turned out to be occupied. Now five sectors are overrun, Dock Nine is missing and a lone Cleaner has a contract to exterminate the monsters and collapse the wells they came through.
+Six months ago V-Corp switched on a power plant to draw energy from empty space. Dock Nine disappeared. Now the company has sent one employee to close the Singularities across five sectors. You find out what lives there on the first cleanup.
 
-You play the Explorer, the only person aboard an **Astral Reliquary**. Each ship is a dormant elemental Core. Boarding wakes it. Exposure to each world draws out its true power. Corvus flies as *Ebon Requiem* and Aether as *Astral Meridian*.
+You play the Explorer, the only person aboard an **Astral Reliquary**. You talk to Dispatch at V-Corp and **I.G.P.A.** (Intergalactic Personal Assistant), the AI that runs your ship. Each ship is a dormant elemental Core. Boarding wakes it. Exposure to each world draws out its true power. Corvus flies as *Ebon Requiem* and Aether as *Astral Meridian*.
 
 | Sector | Clearance order |
 | --- | --- |
-| **Ashen Reach** | Break the swarm around Dock Nine. Listen for survivors in the wreckage. |
-| **Cryo Archive** | Escort twelve launches across the ice belt. Find out why thirteen answered roll call. |
-| **Verdant Ruin** | Free the relay from the infestation. Stop the distress calls feeding the swarm. |
-| **Event Horizon** | Break the launch loop before another brood crosses the aperture. |
-| **Pale Terminus** | Keep the convoy ahead of the Hollow Sun and destroy it before it consumes the inhabited belt. |
+| **Ashen Reach** | Close the wells around Dock Nine. Find out what bit the ship. |
+| **Cryo Archive** | Follow a duplicate time card into a frozen laboratory. |
+| **Verdant Ruin** | Find out why the flowers sound like you. |
+| **Event Horizon** | Recover the eleven seconds that started it all. |
+| **Pale Terminus** | Destroy the Hollow Sun before it reaches the inhabited belt. Be careful what you bring home. |
 
 The Story Archive holds 60 transmissions and ten internal records. Each world has a flashback and a memory that changes with your Core. Recover a log in Room 10 to hear more in Room 18. Clear the sector for a second exhibit. Replay the cutscenes in **Transmissions** and **Internal memos**.
 

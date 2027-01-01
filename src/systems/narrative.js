@@ -35,7 +35,7 @@ export function createNarrativeSystem({dialog,getProgress,saveProgress,getPilot=
   onEnd?.(ended.scene);
   ended.onComplete?.();
  }
- // The portrait identifies the pilot, even while another speaker is on air.
+ // Keep the recorded Core available to the header and the cutscene independently of the speaker.
  // Reuse one canvas throughout the call, independent of the selection screen.
  function pilotBadge(pilot){
   if(!pilot)return null;
@@ -100,19 +100,30 @@ export function createNarrativeSystem({dialog,getProgress,saveProgress,getPilot=
   const text=line.byCore?.[session.pilot?.id];
   return text?{...line,text}:line;
  }
+ // The same speaker treatment is used for live calls, replays and cinematic dialogue.
+ function speakerBlock(line,prefix,text){
+  const block=el('div','story-turn');
+  block.dataset.speaker=line.speaker;
+  const avatar=el('div','story-speaker-avatar');
+  avatar.setAttribute('aria-hidden','true');
+  const row=el('div',prefix+'-speaker-row');
+  row.append(el('div',prefix+'-speaker',line.speaker),el('div',prefix+'-role',line.role||'INCOMING TRANSMISSION'));
+  block.append(avatar,row,text);
+  return block;
+ }
  function renderField(){
   const {scene,index}=session,line=currentLine();session.currentLine=line;
-  const frame=el('section','dialogue-field-frame story-frame-entering');frame.style.setProperty('--story-accent',scene.accent||'#72f6ff');
+  const frame=el('section',index===0?'dialogue-field-frame story-frame-entering':'dialogue-field-frame');frame.style.setProperty('--story-accent',scene.accent||'#72f6ff');
   const copy=el('div','dialogue-field-copy');
 
   const showTitle=scene.room==null;
   const pad=n=>String(n).padStart(2,'0');
-  let brand='V CORP // FIELD COMMS';
-  if(scene.flashback)brand='MEMORY // DOCK NINE';
-  else if(scene.contact)brand='V CORP // SURVIVAL';
-  else if(scene.shot==='record')brand='V CORP // ARCHIVE';
+  let brand='V-CORP // FIELD COMMS';
+  if(scene.flashback)brand='MEMORY // PLAYBACK';
+  else if(scene.contact)brand='V-CORP // SURVIVAL';
+  else if(scene.shot==='record')brand='V-CORP // ARCHIVE';
   else if(scene.shot==='arrival')brand='RELIQUARY // CONTACT';
-  else if(showTitle)brand=scene.id?.endsWith('-intro')?'V CORP // CAMPAIGN BRIEFING':'V CORP // MISSION DEBRIEF';
+  else if(showTitle)brand=scene.id?.endsWith('-intro')?'V-CORP // CAMPAIGN BRIEFING':'V-CORP // MISSION DEBRIEF';
   const room=scene.room??scene.encounter;
   const location=room!=null?'ROOM '+pad(room):'SECTOR '+pad((scene.worldIndex??0)+1);
   const counter=(scene.contact?'':location+' · ')+pad(index+1)+'/'+pad(scene.lines.length);
@@ -124,7 +135,6 @@ export function createNarrativeSystem({dialog,getProgress,saveProgress,getPilot=
   if(session.film)frame.append(session.film);
   frame.append(copy);
   if(showTitle){const sceneHeading=el('div','dialogue-field-scene-heading');sceneHeading.append(el('div','dialogue-field-scene-kicker',scene.chapter||'MISSION TRANSMISSION'),el('div','dialogue-field-scene-title',(scene.symbol?scene.symbol+'  ':'')+(scene.title||'BRIEFING')),el('p','dialogue-field-scene-subtitle',scene.subtitle||''));copy.append(sceneHeading);}
-  const speakerRow=el('div','dialogue-field-speaker-row');speakerRow.append(el('div','dialogue-field-speaker',line.speaker),el('div','dialogue-field-role',line.role||'INCOMING TRANSMISSION'));copy.append(speakerRow);
   // Reserve the complete line's height before the first typewriter tick.
   const text=el('p','dialogue-field-line story-line-entering');
   text.dataset.line=line.text;
@@ -133,7 +143,8 @@ export function createNarrativeSystem({dialog,getProgress,saveProgress,getPilot=
   typed.setAttribute('aria-atomic','true');
   typed.setAttribute('aria-busy','true');
   text.append(typed);
-  copy.append(text);
+  const turn=speakerBlock(line,'dialogue-field',text);
+  copy.append(turn);
   const footer=el('div','dialogue-field-footer'),hint=el('span','dialogue-field-hint','ENTER / SPACE'),actions=el('div','dialogue-field-actions');
   const skipButton=el('button','narrative-button narrative-skip','SKIP');skipButton.type='button';skipButton.addEventListener('click',skip);
   const nextButton=el('button','narrative-button narrative-next');
@@ -147,26 +158,38 @@ export function createNarrativeSystem({dialog,getProgress,saveProgress,getPilot=
   // At high zoom, keep the speaker and the first lines visible below the briefing.
   if(copy.scrollHeight>copy.clientHeight){
    copy.tabIndex=0;
-   if(text.offsetTop+64>copy.clientHeight)copy.scrollTop=speakerRow.offsetTop-8;
+   const overflow=turn.offsetTop+turn.offsetHeight+6-copy.clientHeight;
+   if(overflow>0)copy.scrollTop=Math.min(turn.offsetTop-6,overflow);
   }
   session.lineNode=typed;session.hintNode=hint;session.nextButton=nextButton;startTyping();
  }
  function renderCinematic(){
   const {scene,index}=session,line=currentLine();
   const frame=el('section','narrative-frame');frame.style.setProperty('--story-accent',scene.accent||'#72f6ff');
-  const mast=el('div','narrative-masthead');mast.append(el('span','narrative-brand','V CORP  /  INTERNAL NETWORK'),el('span','narrative-classification','AUTHORIZED ASSET ONLY'));frame.append(mast);
+  const mast=el('div','narrative-masthead');mast.append(el('span','narrative-brand','V-CORP  /  INTERNAL NETWORK'),el('span','narrative-classification','AUTHORIZED ASSET ONLY'));frame.append(mast);
   const heading=el('div','narrative-heading'),symbol=session.badge||el('div','narrative-symbol',scene.symbol||'◈'),titles=el('div','narrative-titles');
   if(!session.badge)symbol.setAttribute('aria-hidden','true');
   titles.append(el('div','narrative-kicker',scene.chapter||'RECOVERED TRANSMISSION'),el('h2','narrative-title',scene.title),el('p','narrative-subtitle',scene.subtitle||''));heading.append(symbol,titles);frame.append(heading);
   const pr=el('div','narrative-progress-row');pr.append(el('span','narrative-progress-label','TRANSMISSION'),el('span','narrative-progress-count',String(index+1).padStart(2,'0')+' / '+String(scene.lines.length).padStart(2,'0')));frame.append(pr);
   const bar=el('div','narrative-progress'),fill=el('i','narrative-progress-fill');fill.style.width=((index+1)/scene.lines.length*100)+'%';bar.append(fill);frame.append(bar);
-  const dialogue=el('div','narrative-dialogue'),speaker=el('div','narrative-speaker-row');const speakerName=el('div','narrative-speaker',line.speaker);speakerName.dataset.speakerType=/EXPLORER/i.test(line.speaker||'')?'explorer':/CORE/i.test(line.speaker||'')?'core':/V CORP/i.test(line.speaker||'')?'corporate':'record';speaker.append(speakerName,el('div','narrative-role',line.role||'RECOVERED MESSAGE'));const dialogueLine=el('p','narrative-line story-line-entering',line.text);dialogueLine.setAttribute('aria-live','polite');dialogueLine.setAttribute('aria-atomic','true');dialogue.append(speaker,dialogueLine);frame.append(dialogue);frame.classList.add('narrative-frame-entering');
+  const dialogue=el('div','narrative-dialogue');
+  const dialogueLine=el('p','narrative-line story-line-entering',line.text);
+  dialogueLine.setAttribute('aria-live','polite');
+  dialogueLine.setAttribute('aria-atomic','true');
+  dialogue.append(speakerBlock(line,'narrative',dialogueLine));
+  frame.append(dialogue);
+  frame.classList.add('narrative-frame-entering');
   const footer=el('div','narrative-footer'),hint=el('span','narrative-hint','ESC  SKIP  ·  ENTER  CONTINUE'),actions=el('div','narrative-actions');
   const skipButton=el('button','narrative-button narrative-skip','SKIP SCENE');skipButton.type='button';skipButton.addEventListener('click',skip);
   const nextButton=el('button','narrative-button narrative-next',index===scene.lines.length-1?(scene.cta||'ACKNOWLEDGE BRIEFING →'):'CONTINUE →');nextButton.type='button';nextButton.addEventListener('click',advance);
   actions.append(skipButton,nextButton);footer.append(hint,actions);frame.append(footer);display(frame,nextButton);
  }
- function render(){if(!session)return;if(session.presentation==='field')renderField();else renderCinematic();}
+ function render(){
+  if(!session)return;
+  // Paint the right shot even when reduced motion stops the frame clock.
+  paintPortrait(performance.now()*.001);
+  if(session.presentation==='field')renderField();else renderCinematic();
+ }
  function play(scene,{force=false,markSeen=true,onComplete=()=>{},presentation=scene?.presentation||'cinematic'}={}){
   if(!scene||(!force&&hasSeen(scene.id))){onComplete?.();return false;}
   if(session)finish();
@@ -180,8 +203,6 @@ export function createNarrativeSystem({dialog,getProgress,saveProgress,getPilot=
    film.setAttribute('aria-label',(scene.flashback?'Flashback · ':'')+scene.title);
    session.film=film;
   }
-  // Paint before opening the dialog, including when motion is reduced.
-  paintPortrait(performance.now()*.001);
   onStart?.(scene);
   document.addEventListener('keydown',handleKey,true);
   render();

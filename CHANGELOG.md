@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.43 — 2027-01-01 — Other duties
+
+- V-Corp sends you out alone to close the Singularities left by its power test. Your ship’s AI, I.G.P.A., has a few questions about the bite marks.
+- The Explorer, V-Corp and I.G.P.A. each have a portrait beside their lines. Your equipped Core stays in the header.
+- Replay the revised campaign in Codex → Story. All 60 transmission unlocks, ten records and saved Core evolutions carry over.
+
 ## v0.8.42 — 2027-01-01 — Funeral Eclipse
 
 - Corvus’s Funeral Eclipse now uses a violet crystal shard with the same faceted style as the other signatures. See it in the shop, loadout, Codex and optional combat orbit.
