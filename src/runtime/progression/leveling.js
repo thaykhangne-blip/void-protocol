@@ -79,8 +79,8 @@ function applyCoreEvolution(lv){
   }else if(id==='vengeance'||id==='corvus'){
     player.damage+=1;
     player.maxHp+=7;
-    player.hp=Math.min(player.maxHp,player.hp+7);
-    growthDesc='Growth · +1 ATK, +7 Max HP (restore 7 HP).';
+    if(id==='vengeance')player.hp=Math.min(player.maxHp,player.hp+7);
+    growthDesc=id==='corvus'?'Growth · +1 ATK, +7 Max HP.':'Growth · +1 ATK, +7 Max HP (restore 7 HP).';
   }else if(id==='elemental'){
     player.damage*=1.055;
     player.maxHp+=8;

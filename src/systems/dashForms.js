@@ -25,7 +25,7 @@ export const dashForms={
 // thresholds when showing the next unlock and the full Codex.
 const castForms={
  corvus:[
-  ['Veil of Mourning','Extend Raven’s Veil by 0.8s.','Perfect Reversal grants 1 more crow and doubles the counter to 400% ATK.'],
+  ['Veil of Mourning','Extend Raven’s Veil by 0.6s.','Perfect Reversal grants 1 more crow and doubles the counter to 400% ATK.'],
   ['Endless Night','Extend Nevermore by 2s.','The Last Omen calls a second wave of 5 diving crows for 100% ATK each after the final sweep.']
  ],
  ember:[

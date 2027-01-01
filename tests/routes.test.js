@@ -367,3 +367,15 @@ test('portal openings are staggered, survive reflow and cannot capture a pilot e
   assert.equal(m.course,null);
  }
 });
+
+test('Corvus can choose resources wherever another core would get a repair gate',()=>{
+ for(const step of [3,5,10,15,20]){
+  const options={step,boss:step===3?null:'BOSS'};
+  const original=routeChoices(options);
+  const gates=routeChoices({...options,canRepair:false});
+  assert.equal(original[1].service,'heal');
+  assert.equal(gates[1].service,'event');
+  assert.match(gates[1].benefit,/energy/);
+  assert.deepEqual(gates.map(g=>g.mission),original.map(g=>g.mission));
+ }
+});

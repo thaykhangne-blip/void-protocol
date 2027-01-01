@@ -42,7 +42,7 @@ test('all new upgrades have unique icons, Codex entries, fields and bounded rank
  }
 });
 
-test('all playable cores get three new shared choices and their own new exclusive in both pools',()=>{
+test('all playable cores get only compatible shared and exclusive perks in both pools',()=>{
  for(const core of cores){
   const a=arena(core);
   for(const pool of [a.levelPerks(),a.roomPerks()]){
@@ -50,7 +50,7 @@ test('all playable cores get three new shared choices and their own new exclusiv
    assert.equal(new Set(names).size,names.length,core.id);
    assert.ok(names.every(title=>!rules.perkOwner(title)||rules.perkOwner(title)===core.id));
    for(const title of names)assert.ok(Number.isFinite(a.perkMaxRank(title)),title);
-   assert.equal(names.filter(t=>perks.perkByTitle.has(t)).length,core.id==='corvus'?3:4);
+   assert.equal(names.filter(t=>perks.perkByTitle.has(t)).length,core.id==='corvus'?2:4);
    if(core.id==='corvus')assert.equal(names.filter(t=>rules.perkOwner(t)==='corvus').length,11);
    for(const p of perks.newPerks)assert.equal(names.includes(p.title),rules.supportsPerk(core.id,p.title));
    for(let i=0;i<12;i++){
@@ -74,6 +74,22 @@ test('offers exclude duplicate titles and fill from either remaining pool',()=>{
  assert.ok(!rules.supportsPerk('nova','PIERCING PHOTONS'));
  assert.ok(!rules.supportsPerk('nova','RICOCHET CIRCUIT'));
  assert.ok(rules.supportsPerk('ember','HOMING GUIDANCE'));
+});
+
+test('Corvus cannot roll external healing or buy repairs, but can still raise Max HP',()=>{
+ const a=arena(cores.find(c=>c.id==='corvus'));
+ runInNewContext(runtimeFile('ui/market'),a);
+ const names=new Set(['VOID SIPHON','REPAIR MATRIX','SECOND WIND','HP REPAIR']);
+ for(const title of names){
+  assert.ok(!a.perkAvailable({title}));
+  assert.ok(rules.supportsPerk('ember',title));
+ }
+ for(const pool of [a.levelPerks(),a.roomPerks(),a.marketItems()]){
+  assert.ok(!pool.some(p=>names.has(p.title)));
+  const hull=pool.find(p=>['REACTIVE PLATING','REINFORCED SHELL'].includes(p.title));
+  assert.match(hull.desc,/Max HP/);
+  assert.doesNotMatch(hull.desc,/restore/i);
+ }
 });
 
 test('one acquisition adds one entry, even for self-logging perks, and removes maxed ranks',()=>{

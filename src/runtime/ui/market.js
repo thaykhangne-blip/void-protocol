@@ -14,7 +14,7 @@ function forgeOptions(){
     player.critChance=perkStat(player.critChance||0,.05,.75);
     build.push('Predictive Targeting')
   });
-  add('plating','REACTIVE PLATING','⬡','#83ffc5',perkRank('REACTIVE PLATING'),5,35,'Max HP +18 and restore 18 HP.',()=>{player.maxHp+=18;restoreHull(18);build.push('Reactive Plating')});
+  add('plating','REACTIVE PLATING','⬡','#83ffc5',perkRank('REACTIVE PLATING'),5,35,core.id==='corvus'?'+18 Max HP.':'Max HP +18 and restore 18 HP.',()=>{player.maxHp+=18;restoreHull(18);build.push('Reactive Plating')});
   add('cycle','ACCELERATED CYCLE','»','#72f6ff',perkRank('ACCELERATED CYCLE'),5,35,'Attack speed +15%.',()=>{boostAttackRate(player,1.15);build.push('Accelerated Cycle')});
   add('ultimate','ULTIMATE MASTERY','✹','#c29aff',ultLevel,5,40,coreTactics[core.id].qRank,()=>{ultLevel=getUltimateMasteryRank(ultLevel+1);build.push('Ultimate Mastery '+ultLevel)});
   add('piercing','PIERCING PHOTONS','↠','#9deaff',player.pierce||0,4,35,'Shots pierce one additional enemy per rank.',()=>{player.pierce=Math.min(4,(player.pierce||0)+1);build.push('Piercing Photons')});
@@ -66,8 +66,8 @@ function perkRankMarkup(showMilestones=true){
     ['Overcharged Photons',buildCount('OVERCHARGED PHOTONS'),'✦','ATK +2.2 per rank.'],
     ['Homing Guidance',perkRank('HOMING GUIDANCE'),'◎','Basic attacks and side cannon shots home in on enemies.'],
     ['Predictive Targeting',perkRank('PREDICTIVE TARGETING'),'◎','Critical chance +5% per rank.'],
-    ['Reactive Plating',buildCount('REACTIVE PLATING'),'⬡','Max HP +18 and restore 18 HP per rank.'],
-    ['Reinforced Shell',buildCount('REINFORCED SHELL'),'⬢','Room reward · +10 Max HP and restore 35 HP. Market · +20 Max HP and restore 20 HP.'],
+    ['Reactive Plating',buildCount('REACTIVE PLATING'),'⬡',core.id==='corvus'?'+18 Max HP per rank.':'Max HP +18 and restore 18 HP per rank.'],
+    ['Reinforced Shell',buildCount('REINFORCED SHELL'),'⬢',core.id==='corvus'?'Room reward · +10 Max HP. Market · +20 Max HP.':'Room reward · +10 Max HP and restore 35 HP. Market · +20 Max HP and restore 20 HP.'],
     ['Dense Photons',buildCount('DENSE PHOTONS'),'✦','Gain 3 ATK as a room reward or 2 ATK at the Void Market.'],
     ['Accelerated Cycle',buildCount('ACCELERATED CYCLE'),'»','Attack speed +15% per rank.'],
     ['Rapid Pulsar',buildCount('RAPID PULSAR'),'ϟ','Attack speed +25% as a room reward or +18% at the Void Market.'],
@@ -158,7 +158,7 @@ function marketItems(sold=[]){
     {id:'repair',title:'HP REPAIR',glyph:'✚',color:'#83ffc5',cost:20,desc:'Restore 35 HP.',buy:()=>{restoreHull(35)}},
     {id:'damage',title:'DENSE PHOTONS',glyph:'✦',color:'#ffe38a',cost:35,rank:()=>marketRank('damage'),maxRank:5,desc:'ATK +2.',buy:()=>{player.damage+=2;build.push('Market: Dense photons')}},
     {id:'rate',title:'RAPID PULSAR',glyph:'»',color:'#72f6ff',cost:30,rank:()=>marketRank('rate'),maxRank:5,desc:'Attack speed +18%.',buy:()=>{boostAttackRate(player,1.18);build.push('Market: Rapid pulsar')}},
-    {id:'hull',title:'REINFORCED SHELL',glyph:'⬡',color:'#83ffc5',cost:30,rank:()=>marketRank('hull'),maxRank:5,desc:'Gain 20 Max HP and restore 20 HP.',buy:()=>{player.maxHp+=20;restoreHull(20);build.push('Market: Reinforced shell')}},
+    {id:'hull',title:'REINFORCED SHELL',glyph:'⬡',color:'#83ffc5',cost:30,rank:()=>marketRank('hull'),maxRank:5,desc:core.id==='corvus'?'+20 Max HP.':'Gain 20 Max HP and restore 20 HP.',buy:()=>{player.maxHp+=20;restoreHull(20);build.push('Market: Reinforced shell')}},
     {
       id:'resonance',
       title:'AURALIS: CORE RESONANCE',
@@ -338,7 +338,7 @@ function roomPerks(){
   options.push(
   {title:'DENSE PHOTONS',glyph:'✦',color:'#ffe38a',desc:'ATK +3.',action:()=>player.damage+=3},
   {title:'RAPID PULSAR',glyph:'»',color:'#72f6ff',desc:'Attack speed +25%.',action:()=>boostAttackRate(player,1.25)},
-  {title:'REINFORCED SHELL',glyph:'⬡',color:'#83ffc5',desc:'Restore 35 HP and gain 10 Max HP.',action:()=>{player.maxHp+=10;restoreHull(35)}},
+  {title:'REINFORCED SHELL',glyph:'⬡',color:'#83ffc5',desc:core.id==='corvus'?'+10 Max HP.':'Restore 35 HP and gain 10 Max HP.',action:()=>{player.maxHp+=10;restoreHull(35)}},
   {title:'ARMOR MATRIX',glyph:'▦',color:'#83ffc5',desc:'Gain 8 DEF, up to 70.',action:()=>player.armor=perkStat(player.armor,8,70)},
   {
     title:'PHASE DRIVE',

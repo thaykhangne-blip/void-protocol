@@ -62,10 +62,11 @@ function stop(service){
  return {service,label,icon,benefit,color};
 }
 
-export function routeChoices({step,world=0,previous,boss,hasPerks=true,canForge=()=>true}){
+export function routeChoices({step,world=0,previous,boss,hasPerks=true,canForge=()=>true,canRepair=true}){
+ const recovery=canRepair?'heal':'event';
  if(boss){
   const mission=step===20?'finalboss':'miniboss';
-  return ['shop','heal'].map((service,lane)=>({
+  return ['shop',recovery].map((service,lane)=>({
    lane,mission,...stop(service),destination:boss,desc:step===20?'Defeat the final boss':'Defeat the miniboss and destroy the Singularity'
   }));
  }
@@ -77,7 +78,7 @@ export function routeChoices({step,world=0,previous,boss,hasPerks=true,canForge=
  const choices=pool.slice(offset%pool.length).concat(pool.slice(0,offset%pool.length))
   .filter(name=>name!==previous?.mission);
  const index=step-2-Math.floor((step-1)/5);
- let service=['shop','heal','forge','event','exchange','upgrade'][index%6];
+ let service=['shop',recovery,'forge','event','exchange','upgrade'][index%6];
  if((service==='forge'&&(!hasPerks||!canForge()))||(service==='exchange'&&!hasPerks))service='upgrade';
  return choices.slice(0,3).map((mission,lane)=>{
   const [destination,icon]=missions[mission],risk=lane===2;

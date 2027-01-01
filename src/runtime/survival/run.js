@@ -215,9 +215,9 @@ function openEncounter(){
  event.x=point.x;
  event.y=point.y;
  if(kind==='shop'){
-  const picks=randomPerks(levelPerks(),2);
+  const picks=randomPerks(levelPerks(),core.id==='corvus'?3:2);
   event.stock=picks.map((perk,i)=>({title:perk.title,cost:25+10*i+3*(survival.wave-1),sold:false}));
-  event.stock.push({repair:true,title:'HP REPAIR',cost:15,sold:false});
+  if(core.id!=='corvus')event.stock.push({repair:true,title:'HP REPAIR',cost:15,sold:false});
  }
  survival.event=event;
  survival.notice=null;
@@ -226,6 +226,7 @@ function openEncounter(){
 }
 
 function canBuyRepair(){
+ if(core.id==='corvus')return false;
  if(!player.vengeanceBloodConversion)return player.hp<player.maxHp;
  return (player.vengeanceShieldHp||0)+(player.vengeanceHealingShield||0)<1.5*player.maxHp;
 }

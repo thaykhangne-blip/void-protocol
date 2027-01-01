@@ -128,7 +128,8 @@ function weaponInspector(weapon,equipped,coreId,coreName){
  </div>`;
 }
 
-function companionInspector(item,safe,owned,equipped){
+function companionInspector(item,safe,owned,equipped,coreId){
+  const inactive=coreId==='corvus'&&item?.id==='solace';
   const unlocked=safe.companionSystemUnlocked;
   const skill=(label,ability,glyph)=>`<section class="equipment-skill">
   <span aria-hidden="true">${glyph}</span><div>
@@ -140,12 +141,13 @@ function companionInspector(item,safe,owned,equipped){
   <div><dt>EQUIPPED</dt><dd>${equipped?.name||'NONE'}</dd></div>
   <div><dt>COMPANION SLOT</dt><dd>${unlocked?'ONLINE':'LOCKED'}</dd></div>
  </dl></section>
+ ${inactive?'<p class="equipment-move">Solace is inactive with Corvus. Only Reaping Crescent can heal her.</p>':''}
  ${unlocked?'':'<p class="equipment-move">Clear Sector 1, Room 10 to equip a companion.</p>'}
  ${item?skill('BASIC ATTACK',item.basicAttack,icon('attack','⚔'))+
   skill('PASSIVE',item.passive,icon('star','✧'))+
   skill('SIGNATURE',item.signature,icon('sun','✦')):''}
- <button type="button" class="equipment-primary" data-companion-inventory-action="${item?.id||''}" ${item&&unlocked?'':'disabled'}>
-  ${!unlocked?'LOCKED':!item?'NOT RECRUITED':item===equipped?'UNEQUIP':'EQUIP'}
+ <button type="button" class="equipment-primary" data-companion-inventory-action="${item?.id||''}" ${item&&unlocked&&(!inactive||item===equipped)?'':'disabled'}>
+  ${!unlocked?'LOCKED':!item?'NOT RECRUITED':item===equipped?'UNEQUIP':inactive?'INCOMPATIBLE':'EQUIP'}
  </button>`;
 }
 
@@ -229,7 +231,7 @@ function showEquipmentGallery(kind,coreId){
     }else meta.innerHTML=`<strong>${item.epithet}</strong> · ${elementLabel(item.element)} · ${item.role.map(role=>role.replace(/-/g,' ')).join(' / ')} · ×${safe.companionInventory[item.id]}`;
     const focus=document.activeElement;
     const restoreFocus=details.contains(focus)&&focus.matches(':focus-visible');
-    details.innerHTML=weapons?weaponInspector(item,equipped,coreId,coreName):companionInspector(item,safe,owned,equipped);
+    details.innerHTML=weapons?weaponInspector(item,equipped,coreId,coreName):companionInspector(item,safe,owned,equipped,coreId);
     if(!buttons.length)return;
     buttons.forEach((button,i)=>{
       const entry=items[i],current=!!entry&&entry===equipped;

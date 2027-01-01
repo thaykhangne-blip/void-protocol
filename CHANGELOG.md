@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.30 — 2027-01-01 — Corvus and the third swing
+
+- Corvus heals only on a connecting third swing. Siphon restores 8% of damage dealt, up to 2% Max HP once per second. Phantom Scythes share that limit.
+- Raven’s Veil reduces incoming damage by 40% for 1.2s, or 1.8s with Veil of Mourning. Block the first enemy hit within 0.5s to ready Siphon immediately. Your next third hit within 5s heals for 16% of damage dealt, up to 4% Max HP. Night Watch refunds 1.5s of cooldown.
+- Grudge counts HP actually lost to enemies. Dread Reaper earns 2 crows on a third-swing edge hit. Retribution no longer heals, and Nevermore uses the regular Siphon limits.
+- Solace stays inactive with Corvus. External heals, repairs and level gains cannot refill her HP. Healing-only perks and repair purchases leave her reward pools. Campaign repair gates become anomalies, and Survival markets offer another perk when available.
+
 ## v0.8.29 — 2027-01-01 — Ultimates in motion
 
 - Q animations and cast rings follow your core through movement and dashes. Placed crystals, wells and enemy impacts keep their own positions.

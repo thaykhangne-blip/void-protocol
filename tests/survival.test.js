@@ -692,3 +692,20 @@ test('a failed wallet write can be retried without duplicating or losing a rewar
  assert.ok(a.saveSurvival());
  assert.equal(a.saveData.coreCurrency,10);
 });
+
+test('Corvus gets a third perk in place of a repair and cannot purchase a saved repair',()=>{
+ const a=arena();
+ a.core.id='corvus';
+ a.levelPerks=()=>['FIRST','SECOND','THIRD','FOURTH'].map(title=>({title,action:()=>{}}));
+ a.randomPerks=(list,count)=>list.slice(0,count);
+ a.tickSurvival(.1);
+ const event=a.runState().event;
+ assert.equal(event.stock.length,3);
+ assert.equal(event.stock[2].title,'THIRD');
+ assert.ok(event.stock.every(item=>!item.repair));
+ Object.assign(a.player,{x:event.x,y:event.y});
+ event.stock[2]={repair:true,title:'HP REPAIR',cost:15,sold:false};
+ a.buySurvivalItem(2);
+ assert.equal(a.shards,45);
+ assert.ok(!event.stock[2].sold);
+});
