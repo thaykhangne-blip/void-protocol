@@ -88,6 +88,55 @@ function fixture(t){
  return {dialog,progress,draws,frames,env,system,find,esc};
 }
 
+test('V-Corp briefs a solo Cleaner about Singularities before the first room reveals the monsters',()=>{
+ const briefing=worldIntroScenes[0];
+ const workOrder=[briefing.subtitle,...briefing.lines.map(l=>l.text)].join(' ');
+ assert.match(workOrder,/alone/);
+ assert.match(workOrder,/Singularities/);
+ assert.doesNotMatch(workOrder,/monsters?|swarm|hostiles?|infestation/i);
+ assert.ok(briefing.lines.some(l=>l.speaker==='I.G.P.A.'&&l.text.includes('Intergalactic Personal Assistant')));
+ const discovery=inRunCommsScenes.find(s=>s.worldIndex===0&&s.room===1);
+ assert.ok(discovery.lines.some(l=>l.speaker==='EXPLORER'&&/monsters/i.test(l.text)));
+});
+
+test('all dialogue including evidence, archives and encounter inserts uses the three comms portraits',()=>{
+ const files=corporateMemos.map(m=>m.id);
+ const scenes=[...allStoryScenes,...allStoryScenes.map(s=>withEvidence(s,files)),
+  withEvidence(campaignConvergenceScene,[]),withEvidence(campaignConvergenceScene,files.slice(0,2)),
+  ...corporateMemos.map(loreRecovery)];
+ for(const {id,boss} of worlds){
+  for(const room of [5,10,15,20])scenes.push(bossArrival(id,room,boss));
+  for(const defeated of [false,true])scenes.push(survivalEncounter(id,{type:boss,defeated}));
+ }
+ const voices=new Set(scenes.flatMap(s=>s.lines.map(l=>l.speaker)));
+ assert.deepEqual(voices,new Set(['EXPLORER','V-CORP','I.G.P.A.']));
+ assert.doesNotMatch(JSON.stringify([scenes,corporateMemos]),/\bMara\b/i);
+});
+
+test('the active speaker changes on live and replayed lines, even without a recorded Core',t=>{
+ const {system,find,esc,progress}=fixture(t);
+ const briefing=worldIntroScenes[0];
+ for(const presentation of ['field','cinematic']){
+  const scene={...briefing,presentation};
+  for(const replay of [false,true]){
+   if(replay)system.replay(scene);
+   else system.play(scene,{force:true});
+   for(const line of scene.lines){
+    assert.equal(find('dialogue-field-core-avatar'),undefined);
+    assert.ok(find('story-speaker-avatar'));
+    assert.equal(find('story-turn').dataset.speaker,line.speaker);
+    assert.equal(find(presentation==='field'?'dialogue-field-speaker':'narrative-speaker').textContent,line.speaker);
+    const next=find('narrative-next');
+    if(presentation==='field')next.click();
+    next.click();
+   }
+   assert.equal(find('story-speaker-avatar'),undefined);
+   esc();
+  }
+ }
+ assert.deepEqual(progress.seenScenes,[briefing.id]);
+});
+
 test('all nine pilot portraits appear on opening, survive speaker changes and replay at their recorded evolution',t=>{
  const {dialog,progress,draws,env,system,find,esc}=fixture(t);
  const call=inRunCommsScenes.find(s=>s.room===3);
@@ -149,6 +198,8 @@ test('advancing every transmission reveals the complete text and returns control
   system.play(call,{onComplete:()=>completed++});
   for(const line of call.lines){
    assert.equal(find('dialogue-field-speaker').textContent,line.speaker);
+   assert.equal(find('story-turn').dataset.speaker,line.speaker);
+   assert.ok(find('story-speaker-avatar'));
    const next=find('narrative-next');
    next.click();
    assert.equal(find('dialogue-field-line').firstElementChild.textContent,line.byCore?.nature??line.text);

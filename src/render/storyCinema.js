@@ -154,7 +154,7 @@ function beacon(g,x,y,t){
  g.restore();
 }
 function convoy(g,t){
- // Three columns of rescue launches pass a single outbound escort.
+ // Dock Nine's safety film leaves one Cleaner behind the automated launches.
  oval(g,'#80613d',295,174,143);
  oval(g,'#342a37',294,181,145);
  oval(g,'#121328',291,195,150);
@@ -229,8 +229,9 @@ function relay(g,t){
  for(let i=0;i<6;i++)oval(g,paper,266+10*cos(i*PI/3+t*.1),y+10*sin(i*PI/3+t*.1),5);
  oval(g,gold,266,y,5);oval(g,ink,266,y,2,4);
 }
-function memory(g,kind,t,index){
- const hatch=kind==='door'||kind==='return',home=kind==='return'&&(index===1||index===2);
+function memory(g,scene,t,index){
+ const kind=scene.shot,knock=index>=scene.lines.length-2;
+ const hatch=kind==='door'||kind==='return',home=kind==='return';
  sky(g,kind==='convoy'?gold:'#89afe6',t*.23);
  const light=kind==='stage'?'#cf84ff':home?gold:'#8bd5eb';
  glow(g,light+'9c',237,20,210);
@@ -255,8 +256,13 @@ function memory(g,kind,t,index){
    box(g,'#d58453',161,0,158,114);
    glow(g,'#fff3b8',239,49,103);
    for(let i=0;i<12;i++)box(g,'#602f39',155+i*14,89+sin(i*8)*14,13,40);
-   oval(g,ink,240,60,9);box(g,ink,229,70,22,32);box(g,gold,235,76,10,4);
-   for(const side of [-1,1])box(g,ink,236+side*6,96,8,20);
+   // The Explorer returns alone. The last knock comes from beyond the port.
+   oval(g,paper,240,66,15);
+   for(let i=0;i<9;i++)box(g,gold,205+i*8,96+3*sin(i*10),3,2);
+   if(knock){
+    const y=31+sin(t*2)*3;
+    for(let i=0;i<3;i++)poly(g,ink,245+i*9,y,248+i*9,y-3,218+i*9,y+32);
+   }
   }
   for(const side of [-1,1]){
    g.save();g.translate(240+side*(gap+1),0);g.scale(side,1);
@@ -267,11 +273,11 @@ function memory(g,kind,t,index){
    for(let i=0;i<3;i++)box(g,ink,43,68+i*6,23,3);
    g.restore();
   }
-  for(let i=0;i<3;i++)poly(g,ink,264+i*9,43,267+i*9,40,252+i*8,83);
+  if(!home)for(let i=0;i<3;i++)poly(g,ink,264+i*9,43,267+i*9,40,252+i*8,83);
   const beat=t%4;
-  for(const start of [.18,.56,1.78]){
+  if(!home||knock)for(const start of [.18,.56,1.78]){
    const u=(beat-start)/.7;
-   if(u>0&&u<1){g.globalAlpha=1-u;ring(g,paper,240-gap,63,9+u*43,2);g.globalAlpha=1;}
+   if(u>0&&u<1){g.globalAlpha=1-u;ring(g,paper,240,home?38:63,9+u*43,2);g.globalAlpha=1;}
   }
   box(g,ink,222-gap,52,18,22);box(g,beat>1.7?gold:teal,226-gap,56,9,14);
   if(home)poly(g,'#ffd69477',203,116,277,116,324,156,152,156);
@@ -377,7 +383,7 @@ export function paintStoryShot(canvas,scene,pilot,index,elapsed,portrait,reduced
   case 'boarding':boarding(g,pilot?.color||c,t,portrait);break;
   case 'arrival':case 'defeat':encounter(g,canvas,scene,t,portrait,c,art);break;
   case 'record':exhibit(g,scene,c,t);break;
-  default:memory(g,scene.shot,t,index);
+  default:memory(g,scene,t,index);
  }
  for(let y=1;y<156;y+=3)box(g,'#08072022',0,y,480,1);
  for(const s of [0,1]){

@@ -69,7 +69,7 @@ function showCredits(){
       const popup=document.createElement('div');
       popup.className='credits-easter-egg-backdrop';
       popup.style.cssText='position:fixed!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:16px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:auto!important;z-index:2147483647!important;transform:none!important';
-      popup.innerHTML=`<section class="credits-easter-egg" role="dialog" aria-modal="true" aria-labelledby="vcorpRoastTitle"><div class="credits-easter-egg-tag">UNAUTHORIZED TRANSMISSION · V CORP</div><h3 id="vcorpRoastTitle">TO V CORP MANAGEMENT</h3><p>You cut the night shift. The black hole kept its hours.</p><p>I requested a second Cleaner. You promoted me to a wing.</p><p>I’ve attached an invoice for the entire wing.</p><p class="credits-easter-egg-signoff">TRANSMISSION ENDS · NO EXECUTIVE SUMMARY PROVIDED</p><button type="button" class="btn" data-dismiss-vcorp>CLOSE CHANNEL</button></section>`;
+      popup.innerHTML=`<section class="credits-easter-egg" role="dialog" aria-modal="true" aria-labelledby="vcorpRoastTitle"><div class="credits-easter-egg-tag">UNAUTHORIZED TRANSMISSION · V-CORP</div><h3 id="vcorpRoastTitle">TO V-CORP MANAGEMENT</h3><p>You cut the night shift. The black hole kept its hours.</p><p>You sent me to close Singularities. One of them had teeth.</p><p>I.G.P.A. has itemised the bite marks. Please find our invoice attached.</p><p class="credits-easter-egg-signoff">TRANSMISSION ENDS · NO EXECUTIVE SUMMARY PROVIDED</p><button type="button" class="btn" data-dismiss-vcorp>CLOSE CHANNEL</button></section>`;
       document.body.appendChild(popup);
       const close=()=>{popup.remove();document.removeEventListener('keydown',onKey);sfx('ui')};
       popup.querySelector('[data-dismiss-vcorp]').onclick=close;
@@ -117,7 +117,7 @@ function showStoryArchive(open='reports'){
   const modal=$('modal');
   modal.className='modal story-archive-modal';
   modal.innerHTML=`<div class="archive logbook">
-    <div class="archive-bar"><h2>V Corp story archive</h2><small>Recovered records · Access restricted</small></div>
+    <div class="archive-bar"><h2>V-Corp story archive</h2><small>Recovered records · Access restricted</small></div>
     <div class="archive-split"><div class="archive-nav" role="group" aria-label="Story folders">
       ${folders.map(([key,label,count])=>`<button type="button" data-folder="${key}" aria-pressed="${open===key}">${label} <b>${count}</b></button>`).join('')}
     </div><div class="archive-scroll" tabindex="0" aria-label="Recovered records">

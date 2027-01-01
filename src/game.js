@@ -50,9 +50,9 @@ import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreR
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=6';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=17';
-import { paintStoryShot } from './render/storyCinema.js?v=2';
-import { createNarrativeSystem } from './systems/narrative.js?v=8';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=18';
+import { paintStoryShot } from './render/storyCinema.js?v=3';
+import { createNarrativeSystem } from './systems/narrative.js?v=9';
 import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltimateMasteryRank } from './abilities/ultimateScaling.js?v=2';
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=4';
 import { fireCinderBarrage, guideCinderFireball } from './abilities/autoAttacks/cinder.js';
@@ -135,9 +135,19 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.42";
+const GAME_VERSION="0.8.43";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.43",
+    "date": "2027-01-01",
+    "title": "Other duties",
+    "changes": [
+      "V-Corp sends you out alone to close the Singularities left by its power test. Your ship’s AI, I.G.P.A., has a few questions about the bite marks.",
+      "The Explorer, V-Corp and I.G.P.A. each have a portrait beside their lines. Your equipped Core stays in the header.",
+      "Replay the revised campaign in Codex → Story. All 60 transmission unlocks, ten records and saved Core evolutions carry over."
+    ]
+  },
   {
     "version": "0.8.42",
     "date": "2027-01-01",
@@ -229,21 +239,6 @@ const PATCH_NOTES = [
       "Pause and open Orbital Build in Campaign, Survival or Flight School to see every active effect. Your core and enemy debuffs have separate sections with descriptions, timers, stacks and target counts.",
       "Open Core effect guide to learn what your core’s inactive effects do.",
       "Pausing preserves Thunderfield weakness, Sonic Mark and Death Mark. Boss curse indicators now expire on combat time."
-    ]
-  },
-  {
-    "version": "0.8.33",
-    "date": "2027-01-01",
-    "title": "Nine-core balance review",
-    "changes": [
-      "Ember’s basic Burn deals 60% ATK per second, with an 8 DMG minimum. Expired burns no longer carry their damage into the next Burn.",
-      "Frost’s E arrows deal 190% ATK. Splinters deal 45% of arrow damage, or 50% with Stillpoint. Arrows can now build Chill and trigger Stillpoint on the Singularity.",
-      "Flash starts with 7.8 ATK and 76 HP. Bolts jump up to 3 times for 72% ATK per jump within 200 px. Perks can raise the limit to 5 jumps.",
-      "Nature’s attack drone bolts deal 48% ATK. Verdant Ray deals 200% ATK while both drones are active.",
-      "Prism’s empowered Fire deals 72% ATK per stack per second, with a 9 DMG minimum.",
-      "Crimson’s homing blades deal 75% ATK. Cleave deals 55% of blade damage. Bleed deals 26% ATK per stack per second. Crimson Surge adds 20% damage plus 0.4% for each 1% HP missing. Rampage regenerates 4% Max HP as shield per second.",
-      "Auralis’s Lumox deals 155% ATK plus 12% per stored Void Burst. Prism Flight and every third basic attack strike for 20% ATK.",
-      "Corvus and Aether keep their current abilities and stats."
     ]
   }
 ];
@@ -9369,7 +9364,7 @@ function showCredits(){
       const popup=document.createElement('div');
       popup.className='credits-easter-egg-backdrop';
       popup.style.cssText='position:fixed!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:16px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:auto!important;z-index:2147483647!important;transform:none!important';
-      popup.innerHTML=`<section class="credits-easter-egg" role="dialog" aria-modal="true" aria-labelledby="vcorpRoastTitle"><div class="credits-easter-egg-tag">UNAUTHORIZED TRANSMISSION · V CORP</div><h3 id="vcorpRoastTitle">TO V CORP MANAGEMENT</h3><p>You cut the night shift. The black hole kept its hours.</p><p>I requested a second Cleaner. You promoted me to a wing.</p><p>I’ve attached an invoice for the entire wing.</p><p class="credits-easter-egg-signoff">TRANSMISSION ENDS · NO EXECUTIVE SUMMARY PROVIDED</p><button type="button" class="btn" data-dismiss-vcorp>CLOSE CHANNEL</button></section>`;
+      popup.innerHTML=`<section class="credits-easter-egg" role="dialog" aria-modal="true" aria-labelledby="vcorpRoastTitle"><div class="credits-easter-egg-tag">UNAUTHORIZED TRANSMISSION · V-CORP</div><h3 id="vcorpRoastTitle">TO V-CORP MANAGEMENT</h3><p>You cut the night shift. The black hole kept its hours.</p><p>You sent me to close Singularities. One of them had teeth.</p><p>I.G.P.A. has itemised the bite marks. Please find our invoice attached.</p><p class="credits-easter-egg-signoff">TRANSMISSION ENDS · NO EXECUTIVE SUMMARY PROVIDED</p><button type="button" class="btn" data-dismiss-vcorp>CLOSE CHANNEL</button></section>`;
       document.body.appendChild(popup);
       const close=()=>{popup.remove();document.removeEventListener('keydown',onKey);sfx('ui')};
       popup.querySelector('[data-dismiss-vcorp]').onclick=close;
@@ -9417,7 +9412,7 @@ function showStoryArchive(open='reports'){
   const modal=$('modal');
   modal.className='modal story-archive-modal';
   modal.innerHTML=`<div class="archive logbook">
-    <div class="archive-bar"><h2>V Corp story archive</h2><small>Recovered records · Access restricted</small></div>
+    <div class="archive-bar"><h2>V-Corp story archive</h2><small>Recovered records · Access restricted</small></div>
     <div class="archive-split"><div class="archive-nav" role="group" aria-label="Story folders">
       ${folders.map(([key,label,count])=>`<button type="button" data-folder="${key}" aria-pressed="${open===key}">${label} <b>${count}</b></button>`).join('')}
     </div><div class="archive-scroll" tabindex="0" aria-label="Recovered records">
@@ -10231,7 +10226,7 @@ function completeWorld(){
       ]);
     }else{
       state='worldcomplete';
-      showModal('CAMPAIGN COMPLETE','ALL CLEAR','Five sectors cleared. Twelve rescue launches home. One new vacancy at V Corp. Replay the Explorer’s last call in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a sector and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
+      showModal('CAMPAIGN COMPLETE','ALL CLEAR','Five sectors cleared. One very long commute. Replay the Explorer’s last call with I.G.P.A. in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a sector and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
     }
   };
   const outro=worldOutroScenes[completedIndex];

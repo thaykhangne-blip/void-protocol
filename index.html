@@ -51,9 +51,6 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
 /* Narrative transitions are intentionally subtle and respect reduced-motion settings. */
 .story-frame-entering,.narrative-frame-entering{animation:storyFrameIn .38s cubic-bezier(.2,.7,.2,1) both;}
 .story-line-entering{animation:storyLineIn .32s ease-out both;}
-.narrative-speaker[data-speaker-type="explorer"]{color:#ffe38a;text-shadow:0 0 14px #ffe38a22;}
-.narrative-speaker[data-speaker-type="core"]{color:#8cecff;text-shadow:0 0 14px #72f6ff2a;}
-.narrative-speaker[data-speaker-type="corporate"]{color:#ff9bb6;text-shadow:0 0 14px #ff799022;}
 .narrative-frame,.dialogue-field-frame{isolation:isolate;}
 .narrative-progress-fill{transition:width .28s ease;}
 .narrative-line,.dialogue-field-line{overflow-wrap:anywhere;text-wrap:pretty;}
@@ -87,15 +84,16 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
   <link rel="preload" as="image" id="equipmentAtlas" href="assets/pixel/equipment.webp?v=3">
   <link rel="preload" as="image" id="iconAtlas" href="assets/pixel/icons.webp">
   <link rel="preload" as="image" id="bossAtlas" href="assets/pixel/bosses.webp">
+  <link rel="preload" as="image" href="assets/pixel/comms.webp" fetchpriority="low">
   <link rel="preload" as="image" id="signatureAtlas" href="assets/cores/signatures.webp">
   <link rel="preload" as="image" id="combatAtlas" href="assets/cores/combat.webp?v=4">
   <link rel="preload" as="fetch" crossorigin id="coreSounds" href="assets/cores/cores.mp3">
-  <link rel="preload" as="style" id="gameStyles" href="src/styles.css?v=476">
+  <link rel="preload" as="style" id="gameStyles" href="src/styles.css?v=477">
   <link rel="stylesheet" href="src/ui/starChart.css?v=2">
   <link rel="stylesheet" href="src/ui/coreGallery.css?v=5">
   <link rel="stylesheet" href="src/ui/equipment.css?v=4">
   <link rel="stylesheet" href="src/ui/deliveries.css?v=3">
-  <link rel="modulepreload" href="src/game.js?v=571">
+  <link rel="modulepreload" href="src/game.js?v=572">
 </head><body><div id="voidLoader" role="status" aria-live="polite" aria-label="Loading Void Protocol">
  <div class="void-loader-content">
   <div class="void-loader-mark">VOID PROTOCOL</div>
@@ -178,7 +176,7 @@ html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;ba
  stylesheet.onerror=()=>fail('Could not load the interface. Check your connection and retry.');
  stylesheet.onload=()=>{
   setProgress(40,'LOADING GAME','LOADING SECTORS');
-  import('./src/game.js?v=571').catch(error=>{
+  import('./src/game.js?v=572').catch(error=>{
    console.error('Void Protocol startup failed',error);
    fail('Could not start the game. Check your connection and retry.');
   });
