@@ -376,10 +376,51 @@ function drawFirstAid(g,x,y,falseKit){
   g.restore();
 }
 
+// Delusion stays behind the hull. Bake the soft light and the two pixel
+// crescents together once, even when a rift turns an entire group.
+function paintDelusionGlow(g){
+  const light=g.createRadialGradient(32,32,0,32,32,32);
+  light.addColorStop(0,'#83ffffc9');
+  light.addColorStop(.34,'#29ffeeba');
+  light.addColorStop(.51,'#03dff479');
+  light.addColorStop(.76,'#3777f43d');
+  light.addColorStop(1,'#106aff00');
+  g.fillStyle=light;
+  g.fillRect(0,0,64,64);
+  for(const side of [-1,1]){
+    for(let dy=-11;dy<=11;dy++){
+      const dx=Math.round(Math.sqrt(16*16-dy*dy));
+      g.fillStyle='#0c689c';
+      g.fillRect(31+side*(dx+1),32+dy,3,1);
+      g.fillStyle=Math.abs(dy)>7?'#4ee7ff':'#bcffff';
+      g.fillRect(31+side*dx,32+dy,2,1);
+    }
+    const x=32+side*20;
+    g.fillStyle='#ff59ce';
+    g.fillRect(x-1,28,2,9);
+    g.fillRect(x-3,31,6,3);
+    g.fillStyle='#fff4ff';
+    g.fillRect(x-1,31,2,3);
+  }
+}
+
 function drawEnemyFleet(){
-  let star,spin;
+  let star,spin,hexGlow,deluded;
   for(const e of enemies){
     if(e.inactive)continue;
+    if(e.delusion>0&&e.hp>0&&!e.dead&&!e.husk&&
+       e.x>=-e.r&&e.x<=W+e.r&&e.y>=-e.r&&e.y<=H+e.r){
+      (deluded??=[]).push(e);
+      hexGlow??=getRenderSprite('siren-delusion',64,64,paintDelusionGlow);
+      if(hexGlow&&!spriteLost(hexGlow)){
+        const radius=2*(e.r+(e.isElite||e.elite?10:7));
+        ctx.save();
+        ctx.globalAlpha*=combatVisuals.reduced?1:.88+.12*Math.sin(combatVisuals.time*5);
+        ctx.imageSmoothingEnabled=false;
+        ctx.drawImage(hexGlow,Math.round(e.x)-radius,Math.round(e.y)-radius,radius*2,radius*2);
+        ctx.restore();
+      }
+    }
     if(e.hp>0&&(e.stunned||0)>0){
       if(core?.id==='flash'){drawShockCage(ctx,e,combatVisuals);continue;}
       // Share one glowing star across the whole group. Only its orbit changes.
@@ -514,7 +555,10 @@ function drawEnemyFleet(){
       ctx.fillRect(e.x-47,y-12,94,16);
       ctx.fillStyle=e.hp<=e.maxHp*.5?'#ff97a9':e.color;
       ctx.fillText(e.type,e.x,y,90);
-    }else if(!e.hideLabel&&(!survival||e.isElite))ctx.fillText(e.type.toUpperCase(),e.x,e.y-e.r-(e.isMiniBoss?15:9));
+    }else if(!e.hideLabel&&(!survival||e.isElite)&&!(e.delusion>0)){
+      // Siren's timer occupies this slot until the enemy becomes hostile again.
+      ctx.fillText(e.type.toUpperCase(),e.x,e.y-e.r-(e.isMiniBoss?15:9));
+    }
     if(!e.titan){
       ctx.fillStyle='#111629';
       ctx.fillRect(e.x-(e.isMiniBoss?34:e.r),e.y-e.r-5,e.isMiniBoss?68:e.r*2, e.isMiniBoss?5:2);
@@ -580,4 +624,5 @@ function drawEnemyFleet(){
       ctx.fillRect(e.x+2,e.y-e.r-10,3,5)
     }
   }
+  return deluded;
 }

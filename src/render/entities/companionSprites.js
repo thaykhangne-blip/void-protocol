@@ -299,6 +299,68 @@ function signalTrace(g,x,y,tx,ty,u,color,split){
  g.restore();
 }
 
+// Use arena units, independent of device pixel ratio. A rift can put eight
+// timers shoulder to shoulder, so fan out only the ones that would overlap.
+function delusionTag(e,placed,fleet,width){
+ const r=e.r||10;
+ const high=e.ravenBrandTime>0||e.aetherRendStacks>0||(e.elementalEffects&&Object.values(e.elementalEffects).some(t=>t>0));
+ const status=e.slow>0||e.frozen>0||e.stunned>0||e.burn>0;
+ const gap=high?44:status?34:e.shieldHp>0?28:19;
+ const cx=Math.round(e.x);
+ const top=Math.max(10,Math.round(e.y-r-gap));
+ for(let row=0;row<=3;row++){
+  const y=Math.max(10,top-18*row);
+  const lastRow=row===3||y===10;
+  // Try the center, then alternate left and right. After three rows
+  // or at the upper edge, spread sideways to keep the tethers short.
+  const limit=lastRow?2*Math.ceil(width/23)+1:5;
+  let spare;
+  for(let i=0;i<limit;i++){
+   const dx=Math.ceil(i/2)*(i%2?-23:23);
+   const x=Math.max(24,Math.min(width-24,cx+dx));
+   if(placed.some(p=>Math.abs(x-p.x)<46&&Math.abs(y-p.y)<18))continue;
+   if(!fleet.some(t=>t.hp>0&&!t.inactive&&Math.abs(x-t.x)<t.r+22&&Math.abs(y-t.y)<t.r+10))return {x,y,e};
+   spare??={x,y,e};
+  }
+  if(lastRow)return spare||{x:Math.max(24,Math.min(width-24,cx)),y,e};
+ }
+}
+
+export function drawDelusionTags(g,turned,fleet,width){
+ const placed=[];
+ for(const e of turned)placed.push(delusionTag(e,placed,fleet,width));
+ g.save();
+ g.shadowBlur=0;
+ g.lineWidth=1;
+ g.strokeStyle='#89fffeb8';
+ for(const {x,y,e} of placed){
+  g.beginPath();
+  g.moveTo(x,y+6);
+  const anchor=e.y-(e.r||10)-6;
+  g.lineTo(Math.round(e.x),Math.round(anchor>y?anchor:e.y));
+  g.stroke();
+ }
+ g.font='bold 11px monospace';
+ g.textAlign='center';
+ g.textBaseline='middle';
+ for(const {x,y,e} of placed){
+  // Round live combat time up so a ship never reads 0.0s while protected.
+  const tenths=Math.max(1,Math.ceil(e.delusion*10-1e-7));
+  g.fillStyle='#080e28';
+  g.fillRect(x-22,y-6,44,12);
+  g.fillRect(x-20,y-8,40,16);
+  g.fillStyle='#59f9ff';
+  g.fillRect(x-19,y-8,38,1);
+  g.fillRect(x-22,y-5,1,10);
+  g.fillRect(x+21,y-5,1,10);
+  g.fillStyle='#2c87b5';g.fillRect(x-19,y+7,38,1);
+  signalEye(g,x-13,y-(e.paranoiaStacks?1:0),true,e.paranoiaStacks||0);
+  g.fillStyle=tenths<=10?'#ffdf92':'#ebffff';
+  g.fillText((tenths/10).toFixed(1)+'s',x+7,y-1);
+ }
+ g.restore();
+}
+
 function sirenEffects(g,combat,fxList,enemies,well,reduced){
  for(const fx of fxList){
   if(fx.life<=0||!fx.type?.startsWith('companionSiren'))continue;
@@ -325,8 +387,8 @@ function sirenEffects(g,combat,fxList,enemies,well,reduced){
   g.restore();
  }
  function mark(e){
-  if(!e||e.hp<=0||e.inactive||!(e.delusion>0||e.paranoia>0||e.falseSignal>0))return;
-  signalEye(g,e.x+(e.r||10)+6,e.y-4,e.delusion>0,e.paranoiaStacks||0);
+  if(!e||e.hp<=0||e.inactive||e.dead||e.husk||e.delusion>0||!(e.paranoia>0||e.falseSignal>0))return;
+  signalEye(g,e.x+(e.r||10)+6,e.y-4,false,e.paranoiaStacks||0);
  }
  for(const e of enemies)mark(e);
  mark(well);

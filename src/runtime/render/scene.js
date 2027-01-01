@@ -79,9 +79,11 @@ function draw(){
   if(featherTraps.length)combatPixels.include(0,0,Infinity);
   combatPixels.draw(ctx,W,H,drawAbilityLayer);
   drawObjectives(wc);
-  drawEnemyFleet();
+  const deluded=drawEnemyFleet();
   drawProjectiles();
   drawCombatEffects();
+  // Keep the order timer visible above rifts and hits, even on a paused frame.
+  if(deluded)drawDelusionTags(ctx,deluded,enemies,W);
   drawRouteGates();
   const visualRadius=drawPilot();
   drawForeground(visualRadius);

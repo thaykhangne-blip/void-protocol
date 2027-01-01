@@ -1,4 +1,4 @@
-import {drawSirenFallback} from '../render/entities/companionSprites.js?v=7';
+import {drawSirenFallback} from '../render/entities/companionSprites.js?v=8';
 import {drawCrimsonFrame} from '../render/cores/crimson/crimsonArt.js?v=7';
 import {drawCrimsonEmblem} from '../render/cores/crimson/crimsonShards.js?v=2';
 import {paintSprite,spriteLost} from '../render/spriteCache.js';
