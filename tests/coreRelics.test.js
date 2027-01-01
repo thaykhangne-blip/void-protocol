@@ -1328,7 +1328,8 @@ test('Corvus Nevermore spends crows, extends reach, auto-dives new crows and fin
  assert.equal(a.player.sovereign,0);
  a.advance(.5);
  closeValue(t.hp,1000-144-19*1.25-(2*14+48)*1.03-60);
- closeValue(rear.hp,1000-144-19*.75-(20+3*14+48)*1.03-60);
+ // Six sustained dives land before the Brand expires, two after.
+ closeValue(rear.hp,1000-144-19*.75-(20+3*14+48+6*14)*1.03-60-2*12);
  assert.equal(a.scytheReach(),200);
 });
 
@@ -1953,4 +1954,51 @@ test('a branded kill on Q leaves a local finisher and sends the wave to survivor
  const field=a.skillFx.find(f=>f.type==='shadowField');
  assert.equal(field.x,fallen.x);
  assert.equal(field.radius,128);
+});
+
+test('Nevermore keeps diving for eight or ten seconds with no attacks, hits or stored crows',()=>{
+ for(const [perks,duration] of [[0,8],[8,10]]){
+  const a=corvusArena({},perks);
+  const focus=enemy(540),near=enemy(583);
+  a.enemies=[focus,near];
+  a.castNevermore();
+  a.advance(.55);
+  let hp=focus.hp,other=near.hp;
+  for(let i=0;i<duration;i++){
+   a.advance(.45);
+   closeValue(hp-focus.hp,12);
+   closeValue(other-near.hp,6);
+   hp=focus.hp;other=near.hp;
+   if(i<duration-1)a.advance(.55);
+  }
+  assert.equal(a.player.sovereign,0);
+  a.advance(1.5);
+  closeValue(focus.hp,hp);
+  closeValue(near.hp,other);
+  assert.equal(a.player.crows,0);
+ }
+});
+
+test('Nevermore finds newly branded arrivals without banking dives or repeating finishers',()=>{
+ const a=corvusArena({mourningBell:1});
+ a.energy=0;
+ a.enemies=[];
+ a.castNevermore();
+ a.advance(2.8);
+ const target=enemy(470);
+ a.enemies=[target];
+ a.brandTarget(target);
+ a.advance(.16);
+ assert.equal(a.skillFx.filter(f=>f.type==='crowDive').length,1);
+ a.advance(.7);
+ assert.equal(a.energy,12);
+ closeValue(target.hp,1000-(14+48)*1.03);
+ const well=a.blackHole=enemy(520,230);
+ a.brandTarget(well);
+ a.advance(1);
+ assert.equal(a.energy,12);
+ closeValue(well.hp,1000-(14+48)*1.03);
+ a.advance(1);
+ closeValue(target.hp,1000-(14*2+48)*1.03);
+ assert.equal(a.energy,12);
 });

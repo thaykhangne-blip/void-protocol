@@ -163,7 +163,7 @@ function completeWorld(){
       ]);
     }else{
       state='worldcomplete';
-      showModal('CAMPAIGN COMPLETE','AREA OCCUPIED','The belt has its sunrise back. V Corp has rejected your photograph. Replay the Explorer’s last call in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a sector and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
+      showModal('CAMPAIGN COMPLETE','ALL CLEAR','Five sectors cleared. Twelve rescue launches home. One new vacancy at V Corp. Replay the Explorer’s last call in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a sector and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
     }
   };
   const outro=worldOutroScenes[completedIndex];

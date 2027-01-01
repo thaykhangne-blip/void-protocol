@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.41 — 2027-01-01 — Last ship out
+
+- Corvus now sends one additional crow every second during Nevermore. These dives deal 60% ATK plus 30% splash before Brand bonuses. They can trigger Retribution on new targets. Each enemy still takes one Retribution slash per cast.
+- Take a solo clearance contract for V Corp. Hunt monsters, destroy Singularities and escort twelve rescue launches through five sectors. The distress band just picked up a thirteenth.
+- Revisit five animated flashbacks, ten recovered records and 60 transmissions in the Story Archive. Existing unlocks carry over.
+
 ## v0.8.40 — 2027-01-01 — Chart Course
 
 - Choose one of 12 Legendary Void Weapons or four companions in Mystery Deliveries. Each Legendary has a 50% chance to be your pick. After a miss, the gold ring lights up and your next Legendary is guaranteed.

@@ -331,6 +331,8 @@ function castNevermore(){
   const power=(4.5+.9*player.crows)*player.royalPower;
   player.crows=0;
   const radius=scytheReach(),wave=++player.corvusSerial;
+  player.royalWave=wave;
+  player.royalDiveIn=.7;
   // Acquire before the burst. Draw the flock above the opening wings.
   const flock=crowTargets(null,true);
   liveTargets(player,radius,t=>{
@@ -341,6 +343,24 @@ function castNevermore(){
   diveCrows(flock,crowCap(),.6,'nevermore',wave);
   if(player.sunless)gainCrow(2);
   notify('NEVERMORE · RAVEN SOVEREIGN');
+}
+// Keep the opening wave ID throughout the cast. Later arrivals can earn
+// a finisher, but existing targets cannot repeat it or refund energy again.
+function sustainNevermore(dt){
+  player.royalDiveIn=(player.royalDiveIn??.7)-dt;
+  if(player.royalDiveIn>1e-9)return;
+  const flock=crowTargets(null,true);
+  if(!flock.length){
+    // Retry soon without banking a volley while the room is empty.
+    player.royalDiveIn=.1;
+    return;
+  }
+  // Older mid-cast checkpoints have no stored wave ID.
+  player.royalWave??=++player.corvusSerial;
+  const wave=player.royalWave;
+  const target=flock.find(t=>ravenBrandStacks(t)&&t.royalStrike!==wave)||flock[0];
+  diveCrows([target],1,.6,'nevermore',wave);
+  player.royalDiveIn+=1;
 }
 function endNevermore(radius){
   player.sovereign=0;
@@ -384,6 +404,7 @@ function tickCorvus(dt){
   if(!(player.sovereign>0))return;
   const radius=scytheReach();
   orbitScythes(dt);
+  if(player.sovereign>dt)sustainNevermore(dt);
   if(player.ascension>=20){
     let prior=null;
     for(let i=0;i<2;i++){
