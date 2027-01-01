@@ -1,6 +1,6 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=16';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=17';
 import {ascensions,evolutionStep} from './data/ascension.js?v=11';
 import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=23';
 import {coreTactics} from './data/coreTactics.js?v=12';
@@ -69,7 +69,7 @@ import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survi
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
 import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=18';
-import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=14';
+import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=15';
 import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=22';
 import { voidWeapons } from './data/voidWeapons.js?v=9';
 import { companions } from './data/companions.js?v=4';
@@ -135,9 +135,19 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.39";
+const GAME_VERSION="0.8.40";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.40",
+    "date": "2027-01-01",
+    "title": "Chart Course",
+    "changes": [
+      "Choose one of 12 Legendary Void Weapons or four companions in Mystery Deliveries. Each Legendary has a 50% chance to be your pick. After a miss, the gold ring lights up and your next Legendary is guaranteed.",
+      "Getting your pick returns the odds to 50%. Changing targets keeps the guarantee. Clearing a charged course asks for confirmation.",
+      "Each pull in a ten-pull updates the course immediately. The overall Legendary rate and 60-pull limit are unchanged."
+    ]
+  },
   {
     "version": "0.8.39",
     "date": "2027-01-01",
@@ -235,17 +245,6 @@ const PATCH_NOTES = [
       "A Perfect Counter immediately restores 2% Max HP and resets Siphon. Land the next third swing within 5s to recover 16% of its damage, up to 4% Max HP. Lifesteal and Siphon have separate limits.",
       "Corvus gains +20% incoming healing. Mourning Bell adds 10% and Vigil adds another 10% below half HP. Bonuses apply after the base limits. Current Build shows your effective rates and limits.",
       "Solace’s Gentle Light multiplies Corvus’s self-healing by 1.25. Radiant Pulse, Sanctuary and outside repairs remain inactive for her."
-    ]
-  },
-  {
-    "version": "0.8.30",
-    "date": "2027-01-01",
-    "title": "Corvus and the third swing",
-    "changes": [
-      "Corvus heals only on a connecting third swing. Siphon restores 8% of damage dealt, up to 2% Max HP once per second. Phantom Scythes share that limit.",
-      "Raven’s Veil reduces incoming damage by 40% for 1.2s, or 1.8s with Veil of Mourning. Block the first enemy hit within 0.5s to ready Siphon immediately. Your next third hit within 5s heals for 16% of damage dealt, up to 4% Max HP. Night Watch refunds 1.5s of cooldown.",
-      "Grudge counts HP actually lost to enemies. Dread Reaper earns 2 crows on a third-swing edge hit. Retribution no longer heals, and Nevermore uses the regular Siphon limits.",
-      "Solace stays inactive with Corvus. External heals, repairs and level gains cannot refill her HP. Healing-only perks and repair purchases leave her reward pools. Campaign repair gates become anomalies, and Survival markets offer another perk when available."
     ]
   }
 ];
@@ -8951,7 +8950,7 @@ function deliveryItem(reward){
 }
 
 const deliveryTints={
-  legendary:'#ffda81',signature:'#ffda81',companion:'#ffda81',
+  course:'#fff0bc',other:'#ffda81',legendary:'#ffda81',signature:'#ffda81',companion:'#ffda81',
   unique:'#c398ff',rare:'#73d7ff',fragments:'#84eccf'
 };
 
@@ -8987,9 +8986,82 @@ function pullButton(count){
   </button>`;
 }
 
+function courseRing(item,charged){
+  return `<span class="course-ring${charged?' charged':''}" aria-hidden="true">
+    ${item?itemIcon(item):'<span class="course-plus">+</span>'}
+  </span>`;
+}
+
+function deliveryCourseButton(){
+  const course=saveData.deliveryCourse,target=courseTarget(course);
+  const charged=target&&course.guaranteed;
+  const status=!target?'Choose a Legendary weapon or companion':
+    charged?'Next Legendary guaranteed':'50% of your next Legendary';
+  return `<button type="button" id="openDeliveryCourse" class="course-button${charged?' charged':''}">
+    ${courseRing(target,charged)}
+    <span><strong>${target?target.name:'Chart course'}</strong><small>${status}</small></span>
+    <b>${target?'Change':'Select'} ›</b>
+  </button>`;
+}
+
+function coursePicker(){
+  const course=saveData.deliveryCourse,target=courseTarget(course);
+  const charged=target&&course.guaranteed;
+  function options(items){
+    return items.map(item=>{
+      const selected=item===target;
+      const kind=companions.some(c=>c.id===item.id)?'Companion':item.category==='signature'?'Signature':'Void Weapon';
+      return `<button type="button" class="course-choice" data-course="${item.id}"
+        style="--tint:${item.color||'#ffda81'}" aria-pressed="${selected}">
+        ${courseRing(item,selected&&charged)}
+        <span><small>${selected?(charged?'Guaranteed':'Selected'):kind}</small><strong>${item.name}</strong></span>
+      </button>`;
+    }).join('');
+  }
+  return `<section class="course-picker" aria-labelledby="courseTitle">
+    <div class="course-heading"><h3 id="courseTitle">Chart course</h3>
+      ${target?'<button type="button" id="clearCourse">Clear course</button>':''}
+    </div>
+    <p>Pick one item. Your next Legendary has a 50% chance to be your pick. If you miss, the ring lights up and the following Legendary is guaranteed. Getting your pick resets the chance to 50%.</p>
+    <div class="course-note">${charged?'Guarantee ready · Switching keeps your guarantee.':'Changing your pick keeps your pull count.'}</div>
+    <h4>Void Weapons</h4><div class="course-grid">${options(courseItems.filter(i=>!companions.some(c=>c.id===i.id)))}</div>
+    <h4>Companions</h4><div class="course-grid">${options(courseItems.filter(i=>companions.some(c=>c.id===i.id)))}</div>
+  </section>`;
+}
+
+function openDeliveryCourse(modal,render){
+  const content=modal.querySelector('.supply-content');
+  content.innerHTML=coursePicker();
+  content.scrollTop=0;
+  const close=()=>{
+    render();
+    $('openDeliveryCourse').focus();
+  };
+  const back=$('coreUpgradeBack');
+  back.setAttribute('aria-label','Back to Mystery Deliveries');
+  back.onclick=close;
+  function choose(id){
+    saveData.deliveryCourse=chartCourse(saveData.deliveryCourse,id);
+    persist();
+    sfx('ui');
+    close();
+  }
+  for(const button of content.querySelectorAll('[data-course]')){
+    button.onclick=()=>choose(button.dataset.course);
+  }
+  const clear=$('clearCourse');
+  if(clear)clear.onclick=()=>{
+    if(!saveData.deliveryCourse.guaranteed)return choose(null);
+    confirmInGame('CLEAR COURSE?','Clearing the course will remove your guarantee. You can switch targets for free and keep it.',
+      'CLEAR COURSE',()=>choose(null),close,'KEEP COURSE');
+  };
+  back.focus({preventScroll:true});
+}
+
 function deliveryPanel(){
   const pity=saveData.voidWeaponPity||0,remaining=pityLimit-pity;
-  const guaranteed=saveData.voidWeaponNextLegendarySignature?'Signature weapon':remaining===1?'Legendary weapon':'Legendary reward';
+  const target=courseTarget(saveData.deliveryCourse);
+  const guaranteed=target?'Legendary reward':saveData.voidWeaponNextLegendarySignature?'Signature weapon':remaining===1?'Legendary weapon':'Legendary reward';
   const rates=deliveryRates(saveData).map(([tier,label,rate])=>
     `<div style="--rarity:${deliveryTints[tier]}"><dt>${label}</dt><dd>${rate}%</dd></div>`).join('');
   return `<div class="supply-body">
@@ -9001,6 +9073,7 @@ function deliveryPanel(){
     <section class="supply-panel">
       <div class="supply-eyebrow">VOID WEAPONS &amp; COMPANIONS</div>
       <h3>Mystery Delivery</h3>
+      ${deliveryCourseButton()}
       <div class="supply-guarantee">
         <div><span>${guaranteed} within <strong>${remaining}</strong> ${remaining===1?'pull':'pulls'}</span>
           <span>${pity} / ${pityLimit}</span></div>
@@ -9014,33 +9087,35 @@ function deliveryPanel(){
 
 function setupDeliveryPreview(modal){
   const preview=$('supplyDisplay');
-  const signature=saveData.voidWeaponNextLegendarySignature;
-  const pool=[...voidWeapons,...companions].filter(item=>item.rarity==='legendary'
-    && (!signature||item.category==='signature')
-    && (saveData.voidWeaponPity<pityLimit-1||!companions.includes(item)));
-  let index=pool.findIndex(item=>item.id==='prism-paradox');
+  const course=saveData.deliveryCourse,target=courseTarget(course);
+  const pool=deliveryPreview(saveData);
+  let index=target?pool.indexOf(target):Math.max(0,pool.findIndex(item=>item.id==='prism-paradox'));
   function show(step){
     if(step)sfx('ui');
     index=(index+step+pool.length)%pool.length;
-    const item=pool[index],isCompanion=companions.includes(item);
+    const item=pool[index],isCompanion=companions.some(c=>c.id===item.id);
     const category=isCompanion?'COMPANION':item.category==='signature'?'SIGNATURE WEAPON':'VOID WEAPON';
-    const neighbor=offset=>itemIcon(pool[(index+offset+pool.length)%pool.length]);
+    const satellite=(side,offset)=>pool.length===1?'':`<div class="supply-satellite ${side}">${itemIcon(pool[(index+offset+pool.length)%pool.length])}</div>`;
     preview.style.setProperty('--tint',item.color||'#c598ff');
-    preview.innerHTML=`<div class="supply-sky" aria-hidden="true">
+    const charged=item===target&&course.guaranteed;
+    const position=charged?'GUARANTEED':item===target?'CHARTED':`PREVIEW ${String(index+1).padStart(2,'0')} / ${pool.length}`;
+    preview.innerHTML=`<div class="supply-sky${charged?' charged':''}" aria-hidden="true">
       <div class="supply-orbit"><i></i><i></i><i></i><i></i></div>
       <div class="supply-arc"></div><div class="supply-arc cross"></div>
-      <div class="supply-satellite left">${neighbor(-1)}</div>
-      <div class="supply-satellite right">${neighbor(1)}</div>
+      ${satellite('left',-1)}${satellite('right',1)}
       <div class="supply-prize">${itemIcon(item)}</div>
     </div>
     <div class="supply-name"><div class="supply-stars">★★★★★</div>
       <strong>${item.name}</strong>
-      <span>${category} &nbsp; / &nbsp; PREVIEW ${String(index+1).padStart(2,'0')} / ${pool.length}</span>
+      <span>${category} &nbsp; / &nbsp; ${position}</span>
     </div>`;
   }
   show(0);
-  modal.querySelector('#supplyPrev').onclick=()=>show(-1);
-  modal.querySelector('#supplyNext').onclick=()=>show(1);
+  for(const [id,step] of [['supplyPrev',-1],['supplyNext',1]]){
+    const arrow=modal.querySelector('#'+id);
+    if(pool.length===1)arrow.remove();
+    else arrow.onclick=()=>show(step);
+  }
 }
 
 function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
@@ -9088,6 +9163,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
       return;
     }
     setupDeliveryPreview(modal);
+    $('openDeliveryCourse').onclick=()=>openDeliveryCourse(modal,render);
     const buy=count=>{
       if(state!=='voidShop')return;
       const purchase=buyDeliveries(saveData,count,developerMode);
@@ -9107,7 +9183,8 @@ function deliveryCard(reward,index){
   const name=item?.name||'Nexus Fragments';
   const stars={legendary:5,unique:4,rare:3}[reward.rarity];
   const kind=reward.type==='companion'?'COMPANION':'VOID WEAPON';
-  const detail=item?reward.rarity.toUpperCase()+' '+kind:'+'+reward.amount+' FRAGMENTS';
+  const courseLabel={miss:'COURSE · MISS',win:'COURSE · 50/50 WON',guaranteed:'COURSE · GUARANTEED'}[reward.courseResult];
+  const detail=courseLabel||(item?reward.rarity.toUpperCase()+' '+kind:'+'+reward.amount+' FRAGMENTS');
   return `<article class="supply-card" style="--rarity:${deliveryColor(reward)};--order:${index}">
     ${reward.isNew?'<span class="supply-new">NEW</span>':''}
     <div class="supply-item">${item?itemIcon(item):icon('fragments','✦')}</div>

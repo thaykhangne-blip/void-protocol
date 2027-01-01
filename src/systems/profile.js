@@ -1,5 +1,6 @@
 import {worlds, restoreCampaign} from '../data/worlds.js?v=16';
 import {audioPreferences} from '../audio/audio.js?v=4';
+import {chartCourse} from './deliveries.js?v=15';
 import {normalizeVoidWeaponSave} from './voidWeapons.js?v=22';
 
 export const SAVE_KEY = 'void_orb_save_v1';
@@ -64,6 +65,7 @@ export function loadProfile(read = () => localStorage.getItem(SAVE_KEY)) {
     profile.hardModeByWorld = {};
   }
   const data = normalizeVoidWeaponSave(profile);
+  data.deliveryCourse = chartCourse(data.deliveryCourse);
   Object.assign(data, audioPreferences(data));
   if (data.attackMode !== 'lmb') data.attackMode = 'auto';
   data.hud = hudPreferences(data.hud);

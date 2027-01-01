@@ -6,7 +6,7 @@ function deliveryItem(reward){
 }
 
 const deliveryTints={
-  legendary:'#ffda81',signature:'#ffda81',companion:'#ffda81',
+  course:'#fff0bc',other:'#ffda81',legendary:'#ffda81',signature:'#ffda81',companion:'#ffda81',
   unique:'#c398ff',rare:'#73d7ff',fragments:'#84eccf'
 };
 
@@ -42,9 +42,82 @@ function pullButton(count){
   </button>`;
 }
 
+function courseRing(item,charged){
+  return `<span class="course-ring${charged?' charged':''}" aria-hidden="true">
+    ${item?itemIcon(item):'<span class="course-plus">+</span>'}
+  </span>`;
+}
+
+function deliveryCourseButton(){
+  const course=saveData.deliveryCourse,target=courseTarget(course);
+  const charged=target&&course.guaranteed;
+  const status=!target?'Choose a Legendary weapon or companion':
+    charged?'Next Legendary guaranteed':'50% of your next Legendary';
+  return `<button type="button" id="openDeliveryCourse" class="course-button${charged?' charged':''}">
+    ${courseRing(target,charged)}
+    <span><strong>${target?target.name:'Chart course'}</strong><small>${status}</small></span>
+    <b>${target?'Change':'Select'} ›</b>
+  </button>`;
+}
+
+function coursePicker(){
+  const course=saveData.deliveryCourse,target=courseTarget(course);
+  const charged=target&&course.guaranteed;
+  function options(items){
+    return items.map(item=>{
+      const selected=item===target;
+      const kind=companions.some(c=>c.id===item.id)?'Companion':item.category==='signature'?'Signature':'Void Weapon';
+      return `<button type="button" class="course-choice" data-course="${item.id}"
+        style="--tint:${item.color||'#ffda81'}" aria-pressed="${selected}">
+        ${courseRing(item,selected&&charged)}
+        <span><small>${selected?(charged?'Guaranteed':'Selected'):kind}</small><strong>${item.name}</strong></span>
+      </button>`;
+    }).join('');
+  }
+  return `<section class="course-picker" aria-labelledby="courseTitle">
+    <div class="course-heading"><h3 id="courseTitle">Chart course</h3>
+      ${target?'<button type="button" id="clearCourse">Clear course</button>':''}
+    </div>
+    <p>Pick one item. Your next Legendary has a 50% chance to be your pick. If you miss, the ring lights up and the following Legendary is guaranteed. Getting your pick resets the chance to 50%.</p>
+    <div class="course-note">${charged?'Guarantee ready · Switching keeps your guarantee.':'Changing your pick keeps your pull count.'}</div>
+    <h4>Void Weapons</h4><div class="course-grid">${options(courseItems.filter(i=>!companions.some(c=>c.id===i.id)))}</div>
+    <h4>Companions</h4><div class="course-grid">${options(courseItems.filter(i=>companions.some(c=>c.id===i.id)))}</div>
+  </section>`;
+}
+
+function openDeliveryCourse(modal,render){
+  const content=modal.querySelector('.supply-content');
+  content.innerHTML=coursePicker();
+  content.scrollTop=0;
+  const close=()=>{
+    render();
+    $('openDeliveryCourse').focus();
+  };
+  const back=$('coreUpgradeBack');
+  back.setAttribute('aria-label','Back to Mystery Deliveries');
+  back.onclick=close;
+  function choose(id){
+    saveData.deliveryCourse=chartCourse(saveData.deliveryCourse,id);
+    persist();
+    sfx('ui');
+    close();
+  }
+  for(const button of content.querySelectorAll('[data-course]')){
+    button.onclick=()=>choose(button.dataset.course);
+  }
+  const clear=$('clearCourse');
+  if(clear)clear.onclick=()=>{
+    if(!saveData.deliveryCourse.guaranteed)return choose(null);
+    confirmInGame('CLEAR COURSE?','Clearing the course will remove your guarantee. You can switch targets for free and keep it.',
+      'CLEAR COURSE',()=>choose(null),close,'KEEP COURSE');
+  };
+  back.focus({preventScroll:true});
+}
+
 function deliveryPanel(){
   const pity=saveData.voidWeaponPity||0,remaining=pityLimit-pity;
-  const guaranteed=saveData.voidWeaponNextLegendarySignature?'Signature weapon':remaining===1?'Legendary weapon':'Legendary reward';
+  const target=courseTarget(saveData.deliveryCourse);
+  const guaranteed=target?'Legendary reward':saveData.voidWeaponNextLegendarySignature?'Signature weapon':remaining===1?'Legendary weapon':'Legendary reward';
   const rates=deliveryRates(saveData).map(([tier,label,rate])=>
     `<div style="--rarity:${deliveryTints[tier]}"><dt>${label}</dt><dd>${rate}%</dd></div>`).join('');
   return `<div class="supply-body">
@@ -56,6 +129,7 @@ function deliveryPanel(){
     <section class="supply-panel">
       <div class="supply-eyebrow">VOID WEAPONS &amp; COMPANIONS</div>
       <h3>Mystery Delivery</h3>
+      ${deliveryCourseButton()}
       <div class="supply-guarantee">
         <div><span>${guaranteed} within <strong>${remaining}</strong> ${remaining===1?'pull':'pulls'}</span>
           <span>${pity} / ${pityLimit}</span></div>
@@ -69,33 +143,35 @@ function deliveryPanel(){
 
 function setupDeliveryPreview(modal){
   const preview=$('supplyDisplay');
-  const signature=saveData.voidWeaponNextLegendarySignature;
-  const pool=[...voidWeapons,...companions].filter(item=>item.rarity==='legendary'
-    && (!signature||item.category==='signature')
-    && (saveData.voidWeaponPity<pityLimit-1||!companions.includes(item)));
-  let index=pool.findIndex(item=>item.id==='prism-paradox');
+  const course=saveData.deliveryCourse,target=courseTarget(course);
+  const pool=deliveryPreview(saveData);
+  let index=target?pool.indexOf(target):Math.max(0,pool.findIndex(item=>item.id==='prism-paradox'));
   function show(step){
     if(step)sfx('ui');
     index=(index+step+pool.length)%pool.length;
-    const item=pool[index],isCompanion=companions.includes(item);
+    const item=pool[index],isCompanion=companions.some(c=>c.id===item.id);
     const category=isCompanion?'COMPANION':item.category==='signature'?'SIGNATURE WEAPON':'VOID WEAPON';
-    const neighbor=offset=>itemIcon(pool[(index+offset+pool.length)%pool.length]);
+    const satellite=(side,offset)=>pool.length===1?'':`<div class="supply-satellite ${side}">${itemIcon(pool[(index+offset+pool.length)%pool.length])}</div>`;
     preview.style.setProperty('--tint',item.color||'#c598ff');
-    preview.innerHTML=`<div class="supply-sky" aria-hidden="true">
+    const charged=item===target&&course.guaranteed;
+    const position=charged?'GUARANTEED':item===target?'CHARTED':`PREVIEW ${String(index+1).padStart(2,'0')} / ${pool.length}`;
+    preview.innerHTML=`<div class="supply-sky${charged?' charged':''}" aria-hidden="true">
       <div class="supply-orbit"><i></i><i></i><i></i><i></i></div>
       <div class="supply-arc"></div><div class="supply-arc cross"></div>
-      <div class="supply-satellite left">${neighbor(-1)}</div>
-      <div class="supply-satellite right">${neighbor(1)}</div>
+      ${satellite('left',-1)}${satellite('right',1)}
       <div class="supply-prize">${itemIcon(item)}</div>
     </div>
     <div class="supply-name"><div class="supply-stars">★★★★★</div>
       <strong>${item.name}</strong>
-      <span>${category} &nbsp; / &nbsp; PREVIEW ${String(index+1).padStart(2,'0')} / ${pool.length}</span>
+      <span>${category} &nbsp; / &nbsp; ${position}</span>
     </div>`;
   }
   show(0);
-  modal.querySelector('#supplyPrev').onclick=()=>show(-1);
-  modal.querySelector('#supplyNext').onclick=()=>show(1);
+  for(const [id,step] of [['supplyPrev',-1],['supplyNext',1]]){
+    const arrow=modal.querySelector('#'+id);
+    if(pool.length===1)arrow.remove();
+    else arrow.onclick=()=>show(step);
+  }
 }
 
 function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
@@ -143,6 +219,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
       return;
     }
     setupDeliveryPreview(modal);
+    $('openDeliveryCourse').onclick=()=>openDeliveryCourse(modal,render);
     const buy=count=>{
       if(state!=='voidShop')return;
       const purchase=buyDeliveries(saveData,count,developerMode);
@@ -162,7 +239,8 @@ function deliveryCard(reward,index){
   const name=item?.name||'Nexus Fragments';
   const stars={legendary:5,unique:4,rare:3}[reward.rarity];
   const kind=reward.type==='companion'?'COMPANION':'VOID WEAPON';
-  const detail=item?reward.rarity.toUpperCase()+' '+kind:'+'+reward.amount+' FRAGMENTS';
+  const courseLabel={miss:'COURSE · MISS',win:'COURSE · 50/50 WON',guaranteed:'COURSE · GUARANTEED'}[reward.courseResult];
+  const detail=courseLabel||(item?reward.rarity.toUpperCase()+' '+kind:'+'+reward.amount+' FRAGMENTS');
   return `<article class="supply-card" style="--rarity:${deliveryColor(reward)};--order:${index}">
     ${reward.isNew?'<span class="supply-new">NEW</span>':''}
     <div class="supply-item">${item?itemIcon(item):icon('fragments','✦')}</div>

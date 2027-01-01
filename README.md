@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.39-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.40-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -24,11 +24,17 @@ Void Protocol is a browser-based action roguelike. Board a living elemental Core
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.39. Development is ongoing.
+> **Current version:** Beta v0.8.40. Development is ongoing.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.40 — Chart Course
+
+- Choose one of 12 Legendary Void Weapons or four companions in Mystery Deliveries. Each Legendary has a 50% chance to be your pick. After a miss, the gold ring lights up and your next Legendary is guaranteed.
+- Getting your pick returns the odds to 50%. Changing targets keeps the guarantee. Clearing a charged course asks for confirmation.
+- Each pull in a ten-pull updates the course immediately. The overall Legendary rate and 60-pull limit are unchanged.
 
 ### v0.8.39 — Area Occupied
 
@@ -303,6 +309,8 @@ Campaign starts with simpler jobs. Later routes introduce two-sided ambushes, sh
 The first time you clear each of those milestones in a sector, a Mystery Delivery opens on the map. The reward goes straight to your inventory or fragment balance. The on-screen notice also shows any duplicate conversion.
 
 In **Void Shop → Mystery Deliveries**, you can preview legendary equipment and companions, check your next pull's odds and spend 500 Nexus Fragments on one pull or 4,500 on ten. Shop pulls have their own legendary guarantee. Campaign drops leave it unchanged.
+
+**Chart course** lets you pick a Legendary weapon or companion. Normally each pull has a 5% chance of a Legendary. Half that chance goes to your selection. If a different Legendary arrives, the next one is yours, even on pull 60. Every hit resets the course to 50% with the same item selected. A previously earned signature guarantee stays available until a signature actually drops.
 
 ## Campaign titans
 
