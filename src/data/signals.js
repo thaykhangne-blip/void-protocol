@@ -7,34 +7,41 @@ export const signals=[
  {
   id:'thirteen',title:'The Thirteenth Ship',shot:'convoy',color:'#ffd277',
   brief:'A distress call from a ship missing from the evacuation manifest.',
-  lines:[pilot('I thought there were twelve ships.','worried'),ai('There were.'),pilot('Then who’s on thirteen?','alarmed'),ai('According to the passenger manifest, you.','worried')],
+  lines:[ai('I’ve got a distress call from rescue ship thirteen.','worried'),
+   pilot('Dock Nine only had twelve rescue ships. I counted them out myself.','worried'),
+   ai('I know. Thirteen just sent its passenger list.','worried'),
+   pilot('Who’s aboard?','alarmed'),ai('One passenger. You.','alarmed')],
   choices:[
-   {title:'Investigate',desc:'Hunt a Stalker and a Collector in Room {step} for a rare perk.',hunt:['stalker','collector'],line:ai('Two heat signatures climbing out of your suit. I can still see you in it.','alarmed')},
-   {title:'Destroy it',desc:'Take 85 Void Shards. The distress signal might survive.',shards:85,later:['leech','stalker'],line:pilot('Why’s the signal getting closer?','worried')},
-   {title:'Ignore it',desc:'Leave the channel open. It might call back.',repeat:true,line:ai('I put you on hold. You knew the song.')}
+   {title:'Investigate',desc:'Hunt a Stalker and a Collector in Room {step} for a rare perk.',hunt:['stalker','collector'],line:ai('I can see your suit on their camera. Two things just crawled out of it.','alarmed')},
+   {title:'Destroy it',desc:'Take 85 Void Shards. The distress signal might survive.',shards:85,later:['leech','stalker'],line:pilot('We blew the ship apart. Why’s the distress call getting louder?','worried')},
+   {title:'Ignore it',desc:'Leave the channel open. It might call back.',repeat:true,line:ai('I put the caller on hold. They’re humming along.')}
   ],
-  returnLines:[ai('Thirteen’s calling again. It’s on our internal line.','worried'),pilot('How long was I on hold?'),ai('You turned eighty last week.','alarmed')],
-  leave:pass('Hang up',pilot('Tell me I said happy birthday.')),
+  returnLines:[ai('Ship thirteen’s calling back. This time the signal’s coming from inside our ship.','worried'),pilot('How long did we leave them on hold?'),ai('Two minutes for us. The caller says it was your eightieth birthday last week.','alarmed')],
+  leave:pass('Hang up',pilot('Wish them a happy birthday for me. Then cut the line.')),
   ambush:ai('Thirteen broke into two pieces. Both just requested docking clearance.','alarmed')
  },
  {
   id:'fridge',title:'Break Room B',shot:'signal',color:'#79fbe0',
   brief:'A refrigerator floats past the airlock. Someone is knocking from the freezer.',
-  lines:[ai('Your lunch is still in there.','warm'),pilot('I wrote my name on the lid.'),ai('It wrote back.','worried')],
+  lines:[pilot('Is that the break room fridge floating past us?','worried'),
+   ai('Your lunch is still in the freezer. I can read your name on the lid.','warm'),
+   pilot('What’s that knocking?','worried'),ai('Your lunch wants out.','worried')],
   choices:[
-   {title:'Open the freezer',desc:'Hunt a Mimic and a Parasite in Room {step} for a rare perk.',hunt:['mimic','parasite'],line:pilot('Bro. My lunch has a lunch.','alarmed')},
-   {title:'Drain the battery',desc:'Recover 35 energy. Something inside will thaw in two rooms.',energy:35,later:['mimic'],line:ai('Defrosting. Estimated time remaining, two rooms.')},
+   {title:'Open the freezer',desc:'Hunt a Mimic and a Parasite in Room {step} for a rare perk.',hunt:['mimic','parasite'],line:pilot('Oh, hell. Something in there just swallowed the shelf.','alarmed')},
+   {title:'Drain the battery',desc:'Recover 35 energy. Something inside will thaw in two rooms.',energy:35,later:['mimic'],line:ai('We’ve got the charge. Whatever’s in the freezer is starting to thaw.')},
    pass('Leave it sealed',pilot('Someone else can clean the fridge for once.'))
   ],
-  ambush:pilot('That little pink light. I’ve seen it on the fridge.','worried')
+  ambush:pilot('That thing’s still got the freezer door stuck to its back.','worried')
  },
  {
   id:'payroll',title:'Double Deposit',shot:'signal',color:'#baabff',
   brief:'Two paychecks arrived for the same shift. Both employees used your badge.',
-  lines:[corp('Great news. Payroll has located your missing wages.'),pilot('Six months late. Where were they?'),ai('Orbiting a much larger paycheck.')],
+  lines:[corp('Good news. We’ve processed both of your paychecks.'),
+   pilot('Both? I only worked one shift.'),
+   ai('Same hours, same badge. Two different bank accounts.','worried')],
   choices:[
    {title:'Cash both',desc:'Take 110 Void Shards. Collections arrives in two rooms.',shards:110,later:['collector','warden'],line:corp('We have assigned two representatives to your case.')},
-   {title:'Split it',desc:'Keep 45 Void Shards and send the rest to your double.',shards:45,line:ai('They sent half back. Memo says, “For rent.”','warm')},
+   {title:'Split it',desc:'Keep 45 Void Shards and send the rest to the second account.',shards:45,line:ai('The other account sent you a note. “Thanks. That covers rent.”','warm')},
    pass('Report the error',corp('Thank you. Both salaries have been corrected to zero.'))
   ],
   ambush:ai('Collections is here. They brought a shield for the accountant.')
@@ -42,23 +49,23 @@ export const signals=[
  {
   id:'parcel',title:'Return to Sender',shot:'signal',color:'#ff9ec8',
   brief:'A dented parcel is addressed to your ship. The return address is your childhood bedroom.',
-  lines:[pilot('Is that my old night-light?','warm'),ai('The little moon with the chipped nose?','warm'),pilot('I never told you that.','worried'),ai('You’re telling me now. From inside the box.','alarmed')],
+  lines:[pilot('Who sent us a parcel from my old bedroom? Wait. Is that my night-light?','warm'),ai('The little moon with the chipped nose?','warm'),pilot('I never told you that.','worried'),ai('You’re telling me now. From inside the box.','alarmed')],
   choices:[
    {title:'Switch it on',desc:'Hunt a Leech and a Parasite in Room {step} for a rare perk.',hunt:['leech','parasite'],line:ai('That’s a lot of legs for one little moon.','alarmed')},
-   {title:'Recycle it',desc:'Recover 25 energy and 20 Void Shards.',energy:25,shards:20,line:pilot('Funny. I remember waking up when the light went out.','worried')},
+   {title:'Recycle it',desc:'Recover 25 energy and 20 Void Shards.',energy:25,shards:20,line:pilot('I remember the night that light went out. I was six.','worried')},
    pass('Send it home',ai('Delivered. Twenty-three years ago.','warm'))
   ]
  },
  {
   id:'survey',title:'Exit Interview',shot:'signal',color:'#8ddbff',
   brief:'V-Corp would like feedback about your recent death. Mandatory fields are marked in red.',
-  lines:[corp('On a scale from one to five, how likely are you to die here again?'),pilot('Is zero an option?'),corp('We’re looking for actionable feedback.')],
+  lines:[corp('Our records show you died on this shift. How would you rate the experience?'),pilot('I’m still alive. Is there a box for that?'),corp('We’re looking for actionable feedback.')],
   choices:[
    {title:'One star',desc:'Receive 65 Void Shards. Quality Control follows in two rooms.',shards:65,later:['warden','rammer'],line:ai('I attached the bite marks as supporting documentation.')},
    {title:'Five stars',desc:'Receive a complimentary 40 energy.',energy:40,line:corp('Wonderful. We’ve booked the same experience for next week.')},
    pass('Unsubscribe',pilot('I’ll do it after I die. Apparently I’ll have time.'))
   ],
-  ambush:ai('Quality Control just arrived. Bro, the survey was anonymous.','alarmed')
+  ambush:ai('That’s Quality Control outside. So much for an anonymous survey.','alarmed')
  }
 ];
 

@@ -14,7 +14,7 @@ export function fireNatureAutoAttack(context, locals) {
   if(target||fireNatureRay)sfx('shoot_nature');
   // Nature's base attack fires a vine at its nearest target; side-cannon ranks add extra vines.
   const total=Math.max(1,Math.min(5,player.shots||1));
-  const targets=enemies.filter(e=>e.hp>0&&withinCoreRange(player,e)).sort((a,b)=>dist(player,a)-dist(player,b));
+  const targets=enemies.filter(e=>e.hp>0&&!(e.delusion>0)&&withinCoreRange(player,e)).sort((a,b)=>dist(player,a)-dist(player,b));
   const chosen=[];
   if(target){chosen.push(target);}
   for(const e of targets){if(chosen.length>=total)break;if(!chosen.includes(e))chosen.push(e);}
@@ -40,7 +40,7 @@ export function fireNatureAutoAttack(context, locals) {
    const rayEndX=player.x+rayVx*rayLength,rayEndY=player.y+rayVy*rayLength,rayWidth=19;
    skillFx.push({type:'natureRay',x:player.x,y:player.y,tx:rayEndX,ty:rayEndY,life:.38,max:.38,width:rayWidth,color:'#70e58a'});
    for(const rayTarget of enemies){
-    if(rayTarget.hp>0&&withinCoreRange(player,rayTarget)&&pointSegmentDistance(rayTarget.x,rayTarget.y,player.x,player.y,rayEndX,rayEndY)<=rayTarget.r+rayWidth){
+    if(rayTarget.hp>0&&!(rayTarget.delusion>0)&&withinCoreRange(player,rayTarget)&&pointSegmentDistance(rayTarget.x,rayTarget.y,player.x,player.y,rayEndX,rayEndY)<=rayTarget.r+rayWidth){
      rayTarget.bound=Math.max(rayTarget.bound||0,1);rayTarget.vineBound=Math.max(rayTarget.vineBound||0,1);
      applyDamage(rayTarget,player.damage*2*(player.natureVineDamageMult||1),'#70e58a',true,'VERDANT RAY');
      burst(rayTarget.x,rayTarget.y,'#aaffb2',7);

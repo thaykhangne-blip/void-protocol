@@ -188,8 +188,8 @@ export const companions = [
     stats: { attack: 0, attackInterval: 2.5, followDistance: 52, targetingRange: 420 },
     basicAttack: {
       id: 'false-orders', name: 'False Orders',
-      duration: 4, maxTargets: 3, damageRatio: 1.5, bossReduction: .12,
-      description: 'Every 2.5s, Delude a foe for 4s (2s for elites), favoring ranged ships and elites. Up to 3 turn on allies for 150% damage and cannot hurt you. Bosses and Singularities lose 12% ATK instead.'
+      duration: 4, maxTargets: 3, damageRatio: 1.5, bossVulnerability: .12,
+      description: 'Every 2.5s, Delude a foe for 4s (2s for elites). Up to 3 attack allies for 150% damage. You and Deluded foes can’t hurt each other. Bosses and Singularities take 12% more damage for 4s instead.'
     },
     passive: {
       id: 'mass-hysteria', name: 'Mass Hysteria',

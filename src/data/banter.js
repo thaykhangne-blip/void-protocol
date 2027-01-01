@@ -6,7 +6,7 @@ const ai=(text,expression='calm')=>({speaker:'I.G.P.A.',text,expression});
 export const exchanges={
  low:[
   [ai('Hull critical. Please stop getting hit.','alarmed'),me('Oh, that’s what I was doing wrong.')],
-  [me('How cooked are we?','worried'),ai('The smoke alarm has given up.','dry')],
+  [me('How bad is it?','worried'),ai('The smoke alarm has given up.','dry')],
   [ai('We’re down to our last layer.','worried'),me('That’s my shirt.','alarmed')],
   [me('Can we turn off the red lights?','worried'),ai('That’s daylight through the hull.','alarmed')],
   [ai('I can see your shoes from outside.','alarmed'),me('Okay. Taking evasive action.','worried')],
@@ -15,21 +15,21 @@ export const exchanges={
   [ai('The seat is now load-bearing.','alarmed'),me('Nobody sneeze.','worried')]
  ],
  recovery:[
-  [ai('Hull’s holding again.','warm'),me('You can let go of my seat now.')],
+  [ai('Hull’s holding again.','warm'),me('I think I can unclench my jaw now.')],
   [me('Hey. We made it.','warm'),ai('Deleting a very nice eulogy.','dry')],
-  [ai('We’re back above half.','warm'),me('Look at us. Thriving.','warm')],
+  [ai('We’re back above half.','warm'),me('I’ll take half.','warm')],
   [me('You went quiet there.','worried'),ai('I was counting your breaths.','warm')]
  ],
  // A boss can die just as the 2.45 second collapse begins.
  boss:[
   [me('Boss down.','warm'),ai('One job opening.','dry')],
   [ai('No pulse.'),me('Double-check.','worried')],
-  [me('Did we win?','worried'),ai('It unfollowed us.','dry')],
-  [ai('It’s dead.','warm'),me('Clip that.','warm')],
+  [me('Did we win?','worried'),ai('It’s in pieces.','dry')],
+  [ai('It’s dead.','warm'),me('Did you get that?','warm')],
   [me('Is it over?','worried'),ai('For it, yes.','dry')],
   [ai('It stopped.','worried'),me('Why’s it smiling?','alarmed')],
   [me('That was huge.','alarmed'),ai('It was a baby.','worried')],
-  [ai('Target down.','warm'),me('We take those.','warm')]
+  [ai('Target down.','warm'),me('Nice work.','warm')]
  ],
  perk:[
   [me('Is this one covered by warranty?'),ai('You voided it at launch.','dry')],
@@ -45,11 +45,11 @@ export const exchanges={
   [me('Did you get that?','warm'),ai('Yes. I’ll trim the bit where you flinched.','dry')],
   [ai('First kill confirmed.'),me('Can we call it a cleanup?','worried')],
   [me('One down. How many left?'),ai('I’ll zoom out.','worried')],
-  [ai('That counts as one.','calm'),me('Bro, it had two faces.','alarmed')]
+  [ai('That counts as one.','calm'),me('But it had two faces!','alarmed')]
  ],
  streak:[
   [ai('Running out of room on the kill log.','warm'),me('Make the font smaller.')],
-  [me('I’m kinda good at this.','warm'),ai('I’ve muted that on the company feed.','dry')],
+  [me('I could get used to this.','warm'),ai('I’ve muted that on the company feed.','dry')],
   [ai('You just cleared a week’s quota.','warm'),me('Don’t tell them how long it took.','worried')],
   [me('Why’d they all turn at once?','worried'),ai('They all felt the first one die.','worried')],
   [ai('That was clean.','warm'),me('Almost like it’s my job.','warm')]
@@ -57,7 +57,7 @@ export const exchanges={
  evolution:[
   [ai('The Core just grew again.','warm'),me('So why is the cockpit smaller?','worried')],
   [me('That felt different.','alarmed'),ai('It’s learning how you move.','warm')],
-  [ai('New form online.','warm'),me('Please tell me you got a before pic.','warm')],
+  [ai('New form online.','warm'),me('Did you save a picture of the old one?','warm')],
   [me('Is that a second heartbeat?','worried'),ai('The Core’s. I checked twice.','warm')]
  ],
  ready:[

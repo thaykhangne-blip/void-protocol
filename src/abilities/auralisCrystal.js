@@ -32,7 +32,7 @@ export function trackAuralisTarget(c,dt,enemies,well){
    target=enemies.find(e=>e.id===c.targetId);
    c.targetRef=target;
   }
-  if(target?.hp>0&&!target.inactive&&(c.targetCore||enemies.includes(target)))return target;
+  if(target?.hp>0&&!target.inactive&&!(target.delusion>0)&&(c.targetCore||enemies.includes(target)))return target;
   if(c.vx==null&&target)aim(c,target);
  }
  coast(c,dt);

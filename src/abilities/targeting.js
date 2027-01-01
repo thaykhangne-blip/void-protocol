@@ -14,7 +14,7 @@ export function getPrimaryAttackTarget({ player, core, coreTargetRange, nearestT
   // connect behind the pilot, even if nothing is under the cursor.
   let target=null,limit=maxRange;
   for(const t of [...enemies,blackHole]){
-   if(!t||t.inactive||t.hp<=0)continue;
+   if(!t||t.inactive||t.delusion>0||t.hp<=0)continue;
    const dx=t.x-player.x,dy=t.y-player.y,d=Math.hypot(dx,dy);
    if(d>limit)continue;
    target=t;
@@ -35,7 +35,7 @@ function aimedTarget(player,aim,range,enemies,blackHole){
  let pointed=null,closest=Infinity,first=null,depth=Infinity;
  for(let i=0;i<=enemies.length;i++){
   const e=i===enemies.length?blackHole:enemies[i];
-  if(!e||e.hp<=0||e.inactive)continue;
+  if(!e||e.hp<=0||e.inactive||e.delusion>0)continue;
   const x=e.x-player.x,y=e.y-player.y;
   if(x*x+y*y>range*range)continue;
   const radius=e.r||10;

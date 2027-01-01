@@ -30,7 +30,7 @@ function triggerChainAttack(source,damage){
   const inRange=d=>isFlash?d<=200:d<RICOCHET_LINK_RANGE;
   const chainCount=isFlash?Math.min(5,Math.max(3,3+(player?.flashChainBonus||0)+(criticalCascade?(player?.flashCritChainTargets||0):0))):(player?.chainLightning||0);
   for(let i=0;i<chainCount;i++){
-    const candidates=enemies.filter(o=>o.hp>0&&!hit.has(o)&&withinCoreRange(player,o)&&inRange(dist(o,from)));
+    const candidates=enemies.filter(o=>o.hp>0&&!(o.delusion>0)&&!hit.has(o)&&withinCoreRange(player,o)&&inRange(dist(o,from)));
     if(isFlash&&blackHole&&!blackHole.inactive&&blackHole.hp>0&&!hit.has(blackHole)&&withinCoreRange(player,blackHole)&&inRange(dist(blackHole,from)))candidates.push(blackHole);
     const next=candidates.sort((a,b)=>dist(a,from)-dist(b,from))[0];
     if(!next)break;
@@ -46,12 +46,12 @@ function triggerChainAttack(source,damage){
 
 
 function getPriorityTarget(origin,maxRange=Infinity,excluded=[]){
-  const marked=enemies.find(e=>e.huntMark&&e.hp>0&&!e.inactive&&!excluded.includes(e)&&dist(origin,e)<=maxRange);
+  const marked=enemies.find(e=>e.huntMark&&e.hp>0&&!e.inactive&&!(e.delusion>0)&&!excluded.includes(e)&&dist(origin,e)<=maxRange);
   if(marked)return marked;
   if(blackHole&&blackHole.hp>0&&!blackHole.inactive&&!excluded.includes(blackHole)&&dist(origin,blackHole)<=maxRange)return blackHole;
   let objective=null,objectiveDistance=Infinity,target=null,best=maxRange;
   for(const e of enemies){
-    if(!e||e.hp<=0||e.inactive||excluded.includes(e))continue;
+    if(!e||e.hp<=0||e.inactive||e.delusion>0||excluded.includes(e))continue;
     const d=dist(origin,e);
     if(d>maxRange)continue;
     if(e.isMiniBoss||e.isFinalBoss||e.isBoss||e.role==='miniboss'||e.role==='boss'){if(d<objectiveDistance){objectiveDistance=d;objective=e;}}else if(d<=best){best=d;target=e;}

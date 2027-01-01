@@ -7,7 +7,7 @@ function configureVoidWeaponAutoAttack(target){
   if(effect==='eventide-array'&&player.voidWeaponAutoCount>=[5,5,4,4,3][rank-1]){
     player.voidWeaponAutoCount=0;
     player.voidWeaponChargedAttack=true;
-    player.voidWeaponChargedTarget=target===blackHole?blackHole:(enemies.filter(e=>e.hp>0).sort((a,b)=>dist(player,a)-dist(player,b))[0]||target);
+    player.voidWeaponChargedTarget=target===blackHole?blackHole:(enemies.filter(e=>e.hp>0&&!(e.delusion>0)).sort((a,b)=>dist(player,a)-dist(player,b))[0]||target);
   }else if(effect==='thunderclap-protocol'&&player.voidWeaponAutoCount>=[6,5,4,3,3][rank-1]){
     player.voidWeaponAutoCount=0;
     player.voidWeaponChargedAttack=true;
@@ -81,7 +81,7 @@ function shoot(){
   }
   if(player?.voidWeaponPassive==='eventide-array'&&player.voidWeaponChargedAttack&&core?.id==='nova'&&!skillFx.some(f=>(f.type==='aetherWell'&&f.weaponEnhanced||f.type==='aetherCollapse'&&f.weaponEnhanced)&&f.life>0)){
     const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));
-    const target=player.voidWeaponChargedTarget&&player.voidWeaponChargedTarget.hp>0?player.voidWeaponChargedTarget:enemies.filter(e=>e.hp>0).sort((a,b)=>dist(player,a)-dist(player,b))[0];
+    const target=player.voidWeaponChargedTarget?.hp>0&&!(player.voidWeaponChargedTarget.delusion>0)?player.voidWeaponChargedTarget:enemies.filter(e=>e.hp>0&&!(e.delusion>0)).sort((a,b)=>dist(player,a)-dist(player,b))[0];
     const x=target?.x??player.x,y=target?.y??player.y;
     const radius=[118,132,148,164,184][rank-1]*(1+(player.aetherWellRadiusBonus||0));
     const damage=[2,2.25,2.5,2.75,3][rank-1];
@@ -120,7 +120,7 @@ function shoot(){
       burst(first.x,first.y,'#fff7b0',14);
     }
     for(let n=0;first&&n<maxJumps;n++){
-      const next=enemies.filter(e=>e.hp>0&&!hit.has(e)&&withinCoreRange(player,e)&&dist(e,from)<RICOCHET_LINK_RANGE).sort((a,b)=>dist(a,from)-dist(b,from))[0]||(!hit.has(blackHole)&&blackHole&&!blackHole.inactive&&blackHole.hp>0&&withinCoreRange(player,blackHole)&&dist(blackHole,from)<RICOCHET_LINK_RANGE?blackHole:null);
+      const next=enemies.filter(e=>e.hp>0&&!(e.delusion>0)&&!hit.has(e)&&withinCoreRange(player,e)&&dist(e,from)<RICOCHET_LINK_RANGE).sort((a,b)=>dist(a,from)-dist(b,from))[0]||(!hit.has(blackHole)&&blackHole&&!blackHole.inactive&&blackHole.hp>0&&withinCoreRange(player,blackHole)&&dist(blackHole,from)<RICOCHET_LINK_RANGE?blackHole:null);
       if(!next)break;
       if(coreMedia.signatures)signatures.emit('flash',next,25,from,(n+1)*.065);
       else addLightningArc(from,next);

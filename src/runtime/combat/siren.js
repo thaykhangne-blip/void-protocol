@@ -1,5 +1,5 @@
 // False Orders changes who a ship attacks, never who owns it. It still counts
-// toward the objective and takes damage through the normal armor/kill pipeline.
+// toward the objective. Turned ships can still damage one another.
 function sirenActive(e){
   return e&&e.hp>0&&!e.inactive&&!e.husk&&!e.dead;
 }
@@ -16,7 +16,7 @@ function sirenSlots(){
 }
 function sirenPower(e,c){
   // Account for Rend separately. Never rewrite an enemy's base attack stat.
-  e.sirenPower=(e.falseSignal>0?1-c.basicAttack.bossReduction:1)*(1-(e.paranoiaStacks||0)*c.passive.reduction);
+  e.sirenPower=1-(e.paranoiaStacks||0)*c.passive.reduction;
 }
 function tickSirenTarget(e,dt,c){
   if(e.delusion>0){
@@ -57,9 +57,8 @@ function issueFalseOrders(c){
     if(full&&!immune)return;
     const d=dist(player,e);
     if(!immune&&d>c.stats.targetingRange+(e.r||0))return;
-    // Bosses remain eligible in a long-range duel. Prefer a fresh gunner
-    // over refreshing an existing boss penalty while adds are available.
-    const rank=immune?-d:1000+(sirenRanged(e)?600:0)+(e.isElite||e.elite?600:0)-d;
+    // Expose an unmarked boss first. While the mark lasts, turn its escorts.
+    const rank=immune?(e.falseSignal>0?-d:3000):1000+(sirenRanged(e)?600:0)+(e.isElite||e.elite?600:0)-d;
     if(rank>score){score=rank;best=e;}
   }
   for(const e of enemies)consider(e);
@@ -68,7 +67,11 @@ function issueFalseOrders(c){
   if(sirenImmune(best)){
     best.falseSignal=c.basicAttack.duration;
     sirenPower(best,c);
-  }else deludeShip(best,c.basicAttack.duration);
+  }else{
+    // With no one left to attack, a new order would just stall the room.
+    if(!sirenActive(blackHole)&&!enemies.some(e=>e!==best&&sirenActive(e)))return false;
+    deludeShip(best,c.basicAttack.duration);
+  }
   sirenSignal(companionWorldPosition(),best);
   sfx('companion_siren_signal');
   return true;

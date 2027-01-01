@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
 import {runtimeFile,runtimeSource} from './runtimeSource.js';
+import {getPrimaryAttackTarget as selectPrimaryAttackTarget} from '../src/abilities/targeting.js';
 import {companions,COMPANION_BY_ID} from '../src/data/companions.js';
 import {createCompanionCombatState,getCompanion,normalizeCompanionSave,getOwnedCompanions,equipCompanion} from '../src/systems/companions.js';
 import {buyDeliveries,chartCourse,deliveryPreview} from '../src/systems/deliveries.js';
@@ -23,9 +24,12 @@ function battle(...enemies){
   saveData:{companionSystemUnlocked:true,equippedCompanionId:'siren'},defenseShip:null,challengeModifier:null,
   blackHole:null,dist:(a,b)=>Math.hypot(b.x-a.x,b.y-a.y),hardModeActive:()=>false,enemyMoveFactor:()=>1,
   tickVoidBurst:noop,resolveDefeatedEnemies:noop,enemyContactDamage:()=>assert.fail('Deluded ship hit the pilot'),
-  applyDamage:(e,damage)=>{e.hp-=damage;},aetherRendAttackMultiplier:()=>1,CORE_TARGET_RANGE:440};
+  aetherRendAttackMultiplier:()=>1,selectPrimaryAttackTarget,enemyDefense:()=>0,getCompanionDamageAmplification:()=>1,
+  roomCombatStats:{damageDealt:0,companionDamageDealt:0},trackDamage:noop,generalHitBonus:()=>1,
+  signatures:{hit:()=>true},ascendedHit:noop};
  runInNewContext([runtimeSource('companionRuntime'),runtimeFile('combat/feedback'),runtimeFile('loop/enemies'),
-  runtimeFile('loop/singularity')].join('\n'),game);
+  runtimeFile('loop/singularity'),runtimeFile('combat/targeting'),runtimeFile('combat/damage')].join('\n'),game);
+ game.floatDamage=game.addLightningArc=noop;
  game.enemies=[];game.updateCompanionCombat(0);game.enemies=enemies;
  return game;
 }
@@ -48,6 +52,64 @@ test('False Orders selects ranged elites, replaces their attacks and expires on 
  assert.equal(gun.delusion,0);
 });
 
+test('Delusion protects a turned elite from player hits, burn and Flash links until expiry',()=>{
+ const gun=ship('gun',270,240,'shooter',{isElite:true,huntMark:true,shieldHp:40,burn:3,burnDps:20,burnFx:5,flashLinkedUntil:3});
+ const other=ship('other',350,240,'tank',{flashLinkGroup:['gun']});
+ const g=battle(gun,other);
+ g.updateCompanionCombat(2.5);
+ assert.equal(g.getPrimaryAttackTarget(),other);
+ assert.equal(g.getPrimaryAttackTarget({x:270,y:240}),other);
+ // A shot fired before conversion passes through without spending pierce.
+ runInNewContext(runtimeFile('loop/playerShots'),g);
+ g.lasers=[];
+ const bullet={x:260,y:240,vx:100,vy:0,damage:40,life:1,r:3,pierce:0};
+ g.bullets=[bullet];
+ g.updatePlayerShots(.1,{inactive:true});
+ assert.equal(bullet.x,gun.x);
+ assert.equal(g.bullets[0],bullet);
+ assert.equal(bullet.hitEnemies,undefined);
+ for(const tag of ['AETHER','CROW DIVE','BLEED','PULSE REACTOR','DRONE']){
+  assert.equal(g.applyDamage(gun,100,'',true,tag,true),0);
+ }
+ assert.equal(gun.aetherRendStacks,undefined);
+ assert.equal(gun.shieldHp,40);
+ assert.equal(g.roomCombatStats.damageDealt,0);
+ g.tickEnemyBurn(gun,1);
+ assert.equal(gun.burn,2);
+ g.core.id='flash';g.player.flashLinkTimer=3;
+ g.applyDamage(other,100,'',false,'CHAIN');
+ assert.equal(other.hp,900);
+ assert.equal(gun.hp,1000);
+ assert.equal(g.roomCombatStats.damageDealt,100);
+ g.updateCompanionCombat(2);
+ assert.equal(g.getPrimaryAttackTarget(),gun);
+ g.applyDamage(gun,60,'',false,'CHAIN');
+ assert.equal(gun.shieldHp,0);
+ assert.equal(gun.hp,980);
+ g.tickEnemyBurn(gun,.5);
+ assert.equal(gun.hp,970);
+});
+
+test('rift and passive conversions keep taking fleet damage, and the last ship cannot be locked out',()=>{
+ const a=ship('a',250,240),b=ship('b',260,240);
+ const g=battle(a,b);
+ for(let i=0;i<3;i++)g.sirenHit(a,1);
+ g.deludeShip(b,3,true);
+ assert.equal(a.delusion,3);
+ assert.equal(g.getPrimaryAttackTarget(),null);
+ for(const e of [a,b])assert.equal(g.applyDamage(e,100,'',false,'AREA'),0);
+ g.updateEnemyFleet(.2);
+ // Three Paranoia stacks on A reduce its strike. B has one before returning fire.
+ assert.equal(b.hp,1000-30*.85);
+ assert.equal(a.hp,997-30*.95);
+ g.enemies=[a];
+ g.updateCompanionCombat(3);
+ assert.equal(a.delusion,0);
+ assert.equal(g.getPrimaryAttackTarget(),a);
+ g.applyDamage(a,50,'',false,'AREA');
+ assert.equal(a.hp,947-30*.95);
+});
+
 test('a turned attacker spares drones, escorts and the player, including a latched Leech',()=>{
  const leech=ship('leech',241,240,'leech',{attached:true}),target=ship('t',254,240);
  const g=battle(leech,target);
@@ -57,7 +119,7 @@ test('a turned attacker spares drones, escorts and the player, including a latch
  target.frozen=1;
  g.updateEnemyFleet(.15);
  assert.equal(leech.attached,false);
- assert.equal(target.hp,970);
+ assert.equal(target.hp,1000-30*1.04); // One active Nature drone.
  assert.equal(g.defenseShip.hp,60);
  assert.equal(g.natureDrones[0].hp,12);
 });
@@ -121,39 +183,61 @@ test('the third hostile triggers a rift before the simultaneous basic and a safe
  }
 });
 
-test('bosses resist conversion, take the ATK debuffs and receive at most eight returned shots',()=>{
+test('bosses take extra damage instead of turning, even with escorts, then lose the mark on expiry',()=>{
+ for(const flags of [{isBoss:true},{isMiniBoss:true},{isFinalBoss:true},{titan:true}]){
+  const boss=ship('captain',600,240,'tank',flags),escort=ship('gun',330,240,'shooter');
+  const g=battle(boss,escort);
+  g.updateCompanionCombat(2.5);
+  assert.equal(boss.delusion,undefined);
+  assert.equal(boss.falseSignal,4);
+  const status=coreStatuses(g).find(row=>row.id==='falseSignal');
+  assert.equal(status.timer,'4s');
+  assert.match(status.description,/12% more damage/);
+  g.applyDamage(boss,100,'',false,'AREA');
+  assert.equal(boss.hp,888);
+  g.updateCompanionCombat(2.5);
+  assert.equal(escort.delusion,4);
+  g.updateCompanionCombat(1.5);
+  assert.equal(boss.falseSignal,0);
+  assert.ok(!coreStatuses(g).some(row=>row.id==='falseSignal'));
+  g.applyDamage(boss,100,'',false,'AREA');
+  assert.equal(boss.hp,788);
+ }
+});
+
+test('bosses resist conversion, take Paranoia and receive at most eight returned shots',()=>{
  const boss=ship('captain',590,240,'miniboss',{isMiniBoss:true,isBoss:true});
  const g=battle(boss);
  g.updateCompanionCombat(2.5);
- assert.equal(boss.sirenPower,.88);
+ assert.equal(boss.sirenPower,1);
  for(let i=0;i<3;i++)g.sirenHit(boss,1);
  assert.equal(boss.delusion,undefined);
- assert.equal(boss.sirenPower,.88*.85);
+ assert.equal(boss.sirenPower,.85);
  const shot={x:286,y:240,vx:-100,vy:0,sourceId:boss.id,life:3,damage:10};
  g.enemyShots.push({...shot,homing:true},{...shot,vx:100},...Array.from({length:10},()=>({...shot})));
  g.updateCompanionCombat(.01);
  assert.equal(g.enemyShots.filter(b=>b.life>0).length,4);
  assert.equal(g.companionCombatState.projectiles.length,8);
  g.updateCompanionCombat(1);
- assert.equal(boss.hp,917);
+ assert.ok(Math.abs(boss.hp-(1000-83*1.12))<1e-8);
  assert.equal(boss.paranoiaStacks,3);
  g.saveData.equippedCompanionId=null;
  g.updateCompanionCombat(.1);
  assert.equal(boss.sirenPower,1);
 });
 
-test('a Singularity stays in place, fires weaker volleys and can receive its shots back',()=>{
+test('a Singularity stays in place, fires normal volleys and can receive its shots back',()=>{
  const g=battle();
  const sun=g.blackHole=ship('well',680,240,'singularity',{salvo:{left:.01,angles:[Math.PI]}});
  g.updateCompanionCombat(2.5);
  g.stepSectorVolley(sun,.02);
  const b=g.enemyShots[0];
- assert.equal(b.damage,12*(1+g.room*.02)*.88);
+ assert.equal(b.damage,12*(1+g.room*.02));
  b.x=300;
  g.updateCompanionCombat(.02);
  assert.equal(b.life,0);
  g.updateCompanionCombat(1);
- assert.equal(sun.hp,1000-b.damage);
+ assert.equal(sun.hp,1000-b.damage*1.12);
  assert.equal(sun.x,680);assert.equal(sun.delusion,undefined);
 });
 

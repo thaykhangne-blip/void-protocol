@@ -25,7 +25,7 @@ export function fireFlashAutoAttack(context,{target:first}){
  for(let n=0;n<chainCount;n++){
   let next=null,range=200;
   for(const e of enemies){
-   if(e.hp<=0||e.inactive||hit.has(e)||!withinCoreRange(player,e))continue;
+   if(e.hp<=0||e.inactive||e.delusion>0||hit.has(e)||!withinCoreRange(player,e))continue;
    const distance=dist(e,from);
    if(distance<=range&&(!next||distance<range)){next=e;range=distance;}
   }
@@ -47,7 +47,7 @@ export function fireFlashAutoAttack(context,{target:first}){
  if(player.ricochet>0)triggerRicochetChain(from,from===first?player.damage:chainDamage,'#ffe875','LIGHTNING RICOCHET',hit);
  if(player.sideCannons){
   const count=Math.min(4,2*player.sideCannons);
-  const sides=enemies.filter(e=>e.hp>0&&!e.inactive&&e!==first&&withinCoreRange(player,e)).sort((a,b)=>dist(a,player)-dist(b,player));
+  const sides=enemies.filter(e=>e.hp>0&&!e.inactive&&!(e.delusion>0)&&e!==first&&withinCoreRange(player,e)).sort((a,b)=>dist(a,player)-dist(b,player));
   for(let i=0;i<count&&i<sides.length;i++){
    const side=(i-(count-1)/2)*2,near=sides[i];
    addLightningArc({x:player.x+side*10,y:player.y},near);

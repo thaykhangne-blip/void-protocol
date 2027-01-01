@@ -1,6 +1,6 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=20';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=21';
 import {ascensions,evolutionStep} from './data/ascension.js?v=11';
 import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=24';
 import {coreTactics} from './data/coreTactics.js?v=13';
@@ -22,12 +22,12 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=8';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
-import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=6';
+import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=7';
 import {elementLabel} from './ui/elementSymbols.js?v=2';
-import {createIconSet} from './ui/icons.js?v=60';
+import {createIconSet} from './ui/icons.js?v=61';
 import { createGameAudio } from './audio/audio.js?v=6';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=12';
-import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
+import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=3';
 import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=55';
 import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=45';
 import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=42';
@@ -41,28 +41,28 @@ import {dashForms,drawDashEffect} from './systems/dashForms.js?v=8';
 import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=53';
 import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=54';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
-import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects, drawSirenFallback} from './render/entities/companionSprites.js?v=6';
+import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects, drawSirenFallback} from './render/entities/companionSprites.js?v=7';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=46';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=17';
 import { cores, elements } from './data/cores.js?v=16';
-import {signals,signalOptions,nextSignal,decideSignal,signalEnding} from './data/signals.js?v=1';
+import {signals,signalOptions,nextSignal,decideSignal,signalEnding} from './data/signals.js?v=2';
 import {specialists,patrolPool,claimHusk,phaseOut,moveSpecialist} from './modes/patrols.js?v=1';
 import {enemyArmor,singularityArmor,enemyDefense,ravenBrandStacks,restoreCoreArmor} from './systems/armor.js?v=2';
 import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=14';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=6';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=21';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=22';
 import { paintStoryShot } from './render/storyCinema.js?v=4';
-import { createRunBanter } from './systems/banter.js?v=1';
+import { createRunBanter } from './systems/banter.js?v=2';
 import { createBanterHud } from './ui/banter.js?v=1';
 import { createNarrativeSystem } from './systems/narrative.js?v=10';
 import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltimateMasteryRank } from './abilities/ultimateScaling.js?v=2';
-import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=4';
-import { fireCinderBarrage, guideCinderFireball } from './abilities/autoAttacks/cinder.js';
+import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=5';
+import { fireCinderBarrage, guideCinderFireball } from './abilities/autoAttacks/cinder.js?v=2';
 import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectiles.js';
-import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=11';
+import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=12';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=5';
 import {makeEventideShards} from './render/cores/aether/eventideArt.js?v=2';
 import {createRendLabels} from './render/cores/aether/rend.js';
@@ -74,11 +74,11 @@ import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survi
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=11';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
 import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=19';
-import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=17';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=24';
+import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=18';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=25';
 import { voidWeapons } from './data/voidWeapons.js?v=9';
-import { companions } from './data/companions.js?v=5';
-import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, MAX_COMPANION_COPIES, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=5';
+import { companions } from './data/companions.js?v=6';
+import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, MAX_COMPANION_COPIES, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=6';
 
 window.__voidLoaderMedia?.(0);
 const coreMedia = await preloadCoreMedia({
@@ -140,9 +140,19 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.49";
+const GAME_VERSION="0.8.50";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.50",
+    "date": "2027-01-01",
+    "title": "Open Channel",
+    "changes": [
+      "Follow the Cleaner’s trail from Dock Nine through all five sectors. The pilot’s calls now explain the job, the return gate and what V-Corp left out of the launch report. Replay the revised conversations in the Story Archive.",
+      "Siren’s Delusion protects normal enemies and elites from your damage while they fight their fleet. It lasts 4s from False Orders or 3s from a rift or Mass Hysteria, with half duration for elites. Your shots pass through them.",
+      "Bosses, minibosses and Singularities resist Delusion. False Orders makes them take 12% more damage for 4s. Paranoia still lowers their ATK."
+    ]
+  },
   {
     "version": "0.8.49",
     "date": "2027-01-01",
@@ -230,16 +240,6 @@ const PATCH_NOTES = [
       "Corvus now sends one additional crow every second during Nevermore. These dives deal 60% ATK plus 30% splash before Brand bonuses. They can trigger Retribution on new targets. Each enemy still takes one Retribution slash per cast.",
       "Take a solo clearance contract for V Corp. Hunt monsters, destroy Singularities and escort twelve rescue launches through five sectors. The distress band just picked up a thirteenth.",
       "Revisit five animated flashbacks, ten recovered records and 60 transmissions in the Story Archive. Existing unlocks carry over."
-    ]
-  },
-  {
-    "version": "0.8.40",
-    "date": "2027-01-01",
-    "title": "Chart Course",
-    "changes": [
-      "Choose one of 12 Legendary Void Weapons or four companions in Mystery Deliveries. Each Legendary has a 50% chance to be your pick. After a miss, the gold ring lights up and your next Legendary is guaranteed.",
-      "Getting your pick returns the odds to 50%. Changing targets keeps the guarantee. Clearing a charged course asks for confirmation.",
-      "Each pull in a ten-pull updates the course immediately. The overall Legendary rate and 60-pull limit are unchanged."
     ]
   }
 ];
@@ -427,7 +427,7 @@ function onRelicDash(x,y){
 function nearestRelicTarget(origin,range){
   let next=null;
   for(const e of enemies){
-    if(e===origin||e.hp<=0||e.inactive)continue;
+    if(e===origin||e.hp<=0||e.inactive||e.delusion>0)continue;
     const distance=dist(origin,e);
     if(distance<=range){next=e;range=distance;}
   }
@@ -618,7 +618,7 @@ function triggerChainAttack(source,damage){
   const inRange=d=>isFlash?d<=200:d<RICOCHET_LINK_RANGE;
   const chainCount=isFlash?Math.min(5,Math.max(3,3+(player?.flashChainBonus||0)+(criticalCascade?(player?.flashCritChainTargets||0):0))):(player?.chainLightning||0);
   for(let i=0;i<chainCount;i++){
-    const candidates=enemies.filter(o=>o.hp>0&&!hit.has(o)&&withinCoreRange(player,o)&&inRange(dist(o,from)));
+    const candidates=enemies.filter(o=>o.hp>0&&!(o.delusion>0)&&!hit.has(o)&&withinCoreRange(player,o)&&inRange(dist(o,from)));
     if(isFlash&&blackHole&&!blackHole.inactive&&blackHole.hp>0&&!hit.has(blackHole)&&withinCoreRange(player,blackHole)&&inRange(dist(blackHole,from)))candidates.push(blackHole);
     const next=candidates.sort((a,b)=>dist(a,from)-dist(b,from))[0];
     if(!next)break;
@@ -634,12 +634,12 @@ function triggerChainAttack(source,damage){
 
 
 function getPriorityTarget(origin,maxRange=Infinity,excluded=[]){
-  const marked=enemies.find(e=>e.huntMark&&e.hp>0&&!e.inactive&&!excluded.includes(e)&&dist(origin,e)<=maxRange);
+  const marked=enemies.find(e=>e.huntMark&&e.hp>0&&!e.inactive&&!(e.delusion>0)&&!excluded.includes(e)&&dist(origin,e)<=maxRange);
   if(marked)return marked;
   if(blackHole&&blackHole.hp>0&&!blackHole.inactive&&!excluded.includes(blackHole)&&dist(origin,blackHole)<=maxRange)return blackHole;
   let objective=null,objectiveDistance=Infinity,target=null,best=maxRange;
   for(const e of enemies){
-    if(!e||e.hp<=0||e.inactive||excluded.includes(e))continue;
+    if(!e||e.hp<=0||e.inactive||e.delusion>0||excluded.includes(e))continue;
     const d=dist(origin,e);
     if(d>maxRange)continue;
     if(e.isMiniBoss||e.isFinalBoss||e.isBoss||e.role==='miniboss'||e.role==='boss'){if(d<objectiveDistance){objectiveDistance=d;objective=e;}}else if(d<=best){best=d;target=e;}
@@ -743,7 +743,7 @@ function blackSunActive(){
 // All area hits use the normal damage pipeline and a distinct tag. Only
 // primary attacks can feed their own reactions, never the splash they cause.
 function liveTargets(center,radius,visit){
-  const inside=t=>t&&t.hp>0&&!t.inactive&&dist(t,center)<=radius+(t.r||0);
+  const inside=t=>t&&t.hp>0&&!t.inactive&&!(t.delusion>0)&&dist(t,center)<=radius+(t.r||0);
   for(const t of enemies)if(inside(t))visit(t);
   if(inside(blackHole))visit(blackHole);
 }
@@ -1417,7 +1417,7 @@ function applyLumineBuildup(target,amount=1){
       sfx('dawn_feathers',(target.x-player.x)/CORE_TARGET_RANGE);
       const count=[2,3,4,5,6][rank-1];
       const featherDamage=player.damage*([.75,.90,1.05,1.20,1.35][rank-1]);
-      const featherTargets=enemies.filter(e=>e.hp>0&&!e.inactive&&e!==target&&dist(e,target)<300).sort((a,b)=>dist(a,target)-dist(b,target));
+      const featherTargets=enemies.filter(e=>e.hp>0&&!e.inactive&&!(e.delusion>0)&&e!==target&&dist(e,target)<300).sort((a,b)=>dist(a,target)-dist(b,target));
       for(let n=0;n<count;n++){
         const featherTarget=featherTargets[n%Math.max(1,featherTargets.length)]||target;
         const angle=Math.atan2(featherTarget.y-target.y,featherTarget.x-target.x)+(n-count/2)*.20;
@@ -1465,7 +1465,7 @@ function tickVoidBurst(target,dt){
 function firePhaseFlowAttack(tag='PRISM FLIGHT',origin=null,excludedTargetId=null){
   if(!player||core?.id!=='remielle')return false;
   const source=origin||player;
-  const enemyTarget=enemies.filter(e=>e.hp>0&&e.id!==excludedTargetId&&withinCoreRange(source,e)).sort((a,b)=>dist(source,a)-dist(source,b))[0]||null;
+  const enemyTarget=enemies.filter(e=>e.hp>0&&!(e.delusion>0)&&e.id!==excludedTargetId&&withinCoreRange(source,e)).sort((a,b)=>dist(source,a)-dist(source,b))[0]||null;
   const coreTarget=(blackHole&&!blackHole.inactive&&blackHole.hp>0&&withinCoreRange(source,blackHole))?blackHole:null;
   const target=enemyTarget||coreTarget;
   if(!target)return false;// Prism Flight is a rapid passive-stack applicator; keep its original cadence but sharply reduce per-strike damage.
@@ -1692,7 +1692,7 @@ function tickRavenBrand(t,dt){
 function crowTargets(preferred,includeUnmarked=false){
   const targets=[];
   function consider(t){
-    if(!t||t.inactive||t.dead||!(t.hp>0)||!withinCoreRange(player,t))return;
+    if(!t||t.inactive||t.delusion>0||t.dead||!(t.hp>0)||!withinCoreRange(player,t))return;
     if(includeUnmarked||ravenBrandStacks(t))targets.push(t);
   }
   for(const t of enemies)if(t!==blackHole)consider(t);
@@ -1702,7 +1702,7 @@ function crowTargets(preferred,includeUnmarked=false){
       Number(b===preferred)-Number(a===preferred)||dist(player,a)-dist(player,b));
   }
   if(includeUnmarked)return [];
-  const fallback=preferred?.hp>0&&!preferred.inactive&&!preferred.dead&&withinCoreRange(player,preferred)?
+  const fallback=preferred?.hp>0&&!preferred.inactive&&!(preferred.delusion>0)&&!preferred.dead&&withinCoreRange(player,preferred)?
     preferred:nearestTarget(CORE_TARGET_RANGE);
   return fallback&&!fallback.dead?[fallback]:[];
 }
@@ -2160,7 +2160,7 @@ function configureVoidWeaponAutoAttack(target){
   if(effect==='eventide-array'&&player.voidWeaponAutoCount>=[5,5,4,4,3][rank-1]){
     player.voidWeaponAutoCount=0;
     player.voidWeaponChargedAttack=true;
-    player.voidWeaponChargedTarget=target===blackHole?blackHole:(enemies.filter(e=>e.hp>0).sort((a,b)=>dist(player,a)-dist(player,b))[0]||target);
+    player.voidWeaponChargedTarget=target===blackHole?blackHole:(enemies.filter(e=>e.hp>0&&!(e.delusion>0)).sort((a,b)=>dist(player,a)-dist(player,b))[0]||target);
   }else if(effect==='thunderclap-protocol'&&player.voidWeaponAutoCount>=[6,5,4,3,3][rank-1]){
     player.voidWeaponAutoCount=0;
     player.voidWeaponChargedAttack=true;
@@ -2234,7 +2234,7 @@ function shoot(){
   }
   if(player?.voidWeaponPassive==='eventide-array'&&player.voidWeaponChargedAttack&&core?.id==='nova'&&!skillFx.some(f=>(f.type==='aetherWell'&&f.weaponEnhanced||f.type==='aetherCollapse'&&f.weaponEnhanced)&&f.life>0)){
     const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));
-    const target=player.voidWeaponChargedTarget&&player.voidWeaponChargedTarget.hp>0?player.voidWeaponChargedTarget:enemies.filter(e=>e.hp>0).sort((a,b)=>dist(player,a)-dist(player,b))[0];
+    const target=player.voidWeaponChargedTarget?.hp>0&&!(player.voidWeaponChargedTarget.delusion>0)?player.voidWeaponChargedTarget:enemies.filter(e=>e.hp>0&&!(e.delusion>0)).sort((a,b)=>dist(player,a)-dist(player,b))[0];
     const x=target?.x??player.x,y=target?.y??player.y;
     const radius=[118,132,148,164,184][rank-1]*(1+(player.aetherWellRadiusBonus||0));
     const damage=[2,2.25,2.5,2.75,3][rank-1];
@@ -2273,7 +2273,7 @@ function shoot(){
       burst(first.x,first.y,'#fff7b0',14);
     }
     for(let n=0;first&&n<maxJumps;n++){
-      const next=enemies.filter(e=>e.hp>0&&!hit.has(e)&&withinCoreRange(player,e)&&dist(e,from)<RICOCHET_LINK_RANGE).sort((a,b)=>dist(a,from)-dist(b,from))[0]||(!hit.has(blackHole)&&blackHole&&!blackHole.inactive&&blackHole.hp>0&&withinCoreRange(player,blackHole)&&dist(blackHole,from)<RICOCHET_LINK_RANGE?blackHole:null);
+      const next=enemies.filter(e=>e.hp>0&&!(e.delusion>0)&&!hit.has(e)&&withinCoreRange(player,e)&&dist(e,from)<RICOCHET_LINK_RANGE).sort((a,b)=>dist(a,from)-dist(b,from))[0]||(!hit.has(blackHole)&&blackHole&&!blackHole.inactive&&blackHole.hp>0&&withinCoreRange(player,blackHole)&&dist(blackHole,from)<RICOCHET_LINK_RANGE?blackHole:null);
       if(!next)break;
       if(coreMedia.signatures)signatures.emit('flash',next,25,from,(n+1)*.065);
       else addLightningArc(from,next);
@@ -2403,13 +2403,18 @@ function updateDamageTexts(dt){
 
 
 function enemyDamageFactor(target){
-  return 1-enemyDefense(target)/100;
+  // Direct hits, burn and Flash links each apply this factor once per victim.
+  const exposure=target.falseSignal>0?getCompanion('siren').basicAttack.bossVulnerability:0;
+  return (1-enemyDefense(target)/100)*(1+exposure);
 }
 
 function tickEnemyBurn(e,dt){
   e.burn-=dt;
-  const dot=(e.burnDps||8)*dt*Math.max(1,e.burnStacks||1)*enemyDamageFactor(e)*(1+(player.voidWeaponDamageBonus||0));
+  const dps=(e.burnDps||8)*Math.max(1,e.burnStacks||1);
   if(e.burn<=0){e.burnStacks=0;e.burnDps=0;}
+  // Existing burns keep counting down without banking ticks for later.
+  if(e.delusion>0){e.burnPending=0;return;}
+  const dot=dps*dt*enemyDamageFactor(e)*(1+(player.voidWeaponDamageBonus||0));
   const effective=Math.min(Math.max(0,e.hp),dot);
   trackDamage(effective,'BURN');
   recordCombatMetric('damageDealt',effective);
@@ -2436,6 +2441,9 @@ function applyRend(target,stacks){
 
 function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,projectile=null){
   if(!target||amount<=0)return 0;
+  // Only enemy-on-enemy hits bypass Delusion. Stop before shields, on-hit
+  // effects, damage statistics or lifesteal can register a player hit.
+  if(target.delusion>0&&tag!=='COMPANION FALSE ORDERS')return 0;
   // Concealment breaks lock-on. A projectile or area effect can still connect.
   if(target.inactive&&target.role!=='mimic'&&target.role!=='stalker')return 0;
   const appliesAetherRend=/AETHER|BLACK SUN|SINGULARITY SHARD|EVENTIDE ARRAY/i.test(String(tag||''))||(core?.id==='nova'&&target===blackHole);
@@ -2621,7 +2629,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   if(core?.id==='flash'&&player?.flashLinkTimer>0&&!String(tag).startsWith('LINK SHARE')){
     const group=target.flashLinkGroup||[];
     for(const linked of enemies){
-      if(linked!==target&&linked.hp>0&&linked.flashLinkedUntil>0&&group.includes(linked.id??linked.flashLinkId)){
+      if(linked!==target&&linked.hp>0&&!(linked.delusion>0)&&linked.flashLinkedUntil>0&&group.includes(linked.id??linked.flashLinkId)){
         // Share the original hit. Each hull mitigates its portion once.
         const share=Math.min(linked.hp,impact*.42*enemyDamageFactor(linked));
         trackDamage(share,'LINK SHARE');
@@ -2769,7 +2777,7 @@ function useCoreSkill(){
     notify(type==='support'?'SUPPORT DRONE DEPLOYED':'ATTACK DRONE DEPLOYED');
   }else if(core.id==='flash'){
     const stunDuration=(2.8+lv*.45)*(1+(player.flashStunDurationBonus||0));
-    const targets=enemies.filter(e=>e.hp>0&&!e.inactive).sort((a,b)=>dist(player,a)-dist(player,b));
+    const targets=enemies.filter(e=>e.hp>0&&!e.inactive&&!(e.delusion>0)).sort((a,b)=>dist(player,a)-dist(player,b));
     if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&withinCoreRange(player,blackHole))targets.unshift(blackHole);
     targets.length=Math.min(3,targets.length);
     if(targets.length){
@@ -2973,13 +2981,13 @@ function updateCoreSkill(dt){
     player.flashFieldTick=(player.flashFieldTick||0)-dt;
     if(player.flashFieldTick<=0){
       player.flashFieldTick=.62/(player.flashQSpeed||1);
-      const target=pick(enemies.filter(e=>e.hp>0))||(!blackHole?.inactive&&blackHole?.hp>0?blackHole:null);
+      const target=pick(enemies.filter(e=>e.hp>0&&!(e.delusion>0)))||(!blackHole?.inactive&&blackHole?.hp>0?blackHole:null);
       if(target){
         const strikeDmg=player.damage*(.72+ultLevel*.12)*(player.flashFieldPower||1)*(player.flashQPower||1);
         addLightningArc({x:target.x,y:0},target,'thunder');
         applyDamage(target,strikeDmg,'#ffe875',true,'THUNDERFIELD');
         burst(target.x,target.y,'#fff6a8',9);
-        const nearby=enemies.filter(e=>e!==target&&e.hp>0&&dist(e,target)<155).sort((a,b)=>dist(a,target)-dist(b,target)).slice(0,2);
+        const nearby=enemies.filter(e=>e!==target&&e.hp>0&&!(e.delusion>0)&&dist(e,target)<155).sort((a,b)=>dist(a,target)-dist(b,target)).slice(0,2);
         for(const e of nearby){
           addLightningArc(target,e,'chain');
           applyDamage(e,strikeDmg*.48,'#ffe875',false,'THUNDERFIELD CHAIN');
@@ -3251,11 +3259,11 @@ function updateSkillMissiles(dt){
       if(!target)continue;
     }else{
       target=m.targetCore&&blackHole&&!blackHole.inactive&&blackHole.hp>0?blackHole:
-      m.targetRef?.hp>0?m.targetRef:m.targetId!=null?enemies.find(e=>e.hp>0&&e.id===m.targetId):null;
+      m.targetRef?.hp>0&&!(m.targetRef.delusion>0)?m.targetRef:m.targetId!=null?enemies.find(e=>e.hp>0&&!(e.delusion>0)&&e.id===m.targetId):null;
       if(!target&&!m.targetCore){
         let nearestDistance=Infinity;
         for(const e of enemies){
-          if(e.hp<=0)continue;
+          if(e.hp<=0||e.delusion>0)continue;
           const d=dist(m,e);
           if(d<nearestDistance){nearestDistance=d;target=e;}
         }
@@ -4499,7 +4507,7 @@ function drawCompanionCombat(ctx){
 
 
 // False Orders changes who a ship attacks, never who owns it. It still counts
-// toward the objective and takes damage through the normal armor/kill pipeline.
+// toward the objective. Turned ships can still damage one another.
 function sirenActive(e){
   return e&&e.hp>0&&!e.inactive&&!e.husk&&!e.dead;
 }
@@ -4516,7 +4524,7 @@ function sirenSlots(){
 }
 function sirenPower(e,c){
   // Account for Rend separately. Never rewrite an enemy's base attack stat.
-  e.sirenPower=(e.falseSignal>0?1-c.basicAttack.bossReduction:1)*(1-(e.paranoiaStacks||0)*c.passive.reduction);
+  e.sirenPower=1-(e.paranoiaStacks||0)*c.passive.reduction;
 }
 function tickSirenTarget(e,dt,c){
   if(e.delusion>0){
@@ -4557,9 +4565,8 @@ function issueFalseOrders(c){
     if(full&&!immune)return;
     const d=dist(player,e);
     if(!immune&&d>c.stats.targetingRange+(e.r||0))return;
-    // Bosses remain eligible in a long-range duel. Prefer a fresh gunner
-    // over refreshing an existing boss penalty while adds are available.
-    const rank=immune?-d:1000+(sirenRanged(e)?600:0)+(e.isElite||e.elite?600:0)-d;
+    // Expose an unmarked boss first. While the mark lasts, turn its escorts.
+    const rank=immune?(e.falseSignal>0?-d:3000):1000+(sirenRanged(e)?600:0)+(e.isElite||e.elite?600:0)-d;
     if(rank>score){score=rank;best=e;}
   }
   for(const e of enemies)consider(e);
@@ -4568,7 +4575,11 @@ function issueFalseOrders(c){
   if(sirenImmune(best)){
     best.falseSignal=c.basicAttack.duration;
     sirenPower(best,c);
-  }else deludeShip(best,c.basicAttack.duration);
+  }else{
+    // With no one left to attack, a new order would just stall the room.
+    if(!sirenActive(blackHole)&&!enemies.some(e=>e!==best&&sirenActive(e)))return false;
+    deludeShip(best,c.basicAttack.duration);
+  }
   sirenSignal(companionWorldPosition(),best);
   sfx('companion_siren_signal');
   return true;
@@ -15989,7 +16000,7 @@ function updateAetherBeamQueue(dt){
   // Every beam pierces once per enemy. A hit by one emitter never consumes
   // the next emitter's hit, even if both choose the same enemy.
   for(const t of [...enemies,blackHole]){
-    if(!inAetherBeam(ray,t))continue;
+    if(!inAetherBeam(ray,t)||t.delusion>0)continue;
     applyDamage(t,damage*(t===blackHole||t.isMiniBoss||t.isBoss||t.isFinalBoss?1.65:1),'#f6edac',true,'AETHER TWIN BEAM',false,ray.omega?ray:null);
     if(t!==blackHole&&!t.isMiniBoss&&!t.isFinalBoss&&!t.isBoss&&!['boss','miniboss','warden'].includes(t.role)){
       const knock=Math.min(38,14+damage*.025),d=Math.hypot(t.x-x,t.y-y)||1;
@@ -16150,7 +16161,7 @@ function updateAlliedDrones(dt){
     natureDrones=natureDrones.filter(d=>d.hp>0);
     player.natureDrones=natureDrones;
     const guard=player.path==='Guardian',predator=player.path==='Predator';
-    const focus=predator&&player.ascension>=15?enemies.find(t=>t.hp>0&&(t.rooted>0||t.vineBound>0)&&withinCoreRange(player,t)):null;
+    const focus=predator&&player.ascension>=15?enemies.find(t=>t.hp>0&&!(t.delusion>0)&&(t.rooted>0||t.vineBound>0)&&withinCoreRange(player,t)):null;
     natureDrones.forEach((d,i)=>{
       d.guardTime=Math.max(0,(d.guardTime||0)-dt);
       d.empowerTimer=Math.max(0,(d.empowerTimer||0)-dt);
@@ -16198,7 +16209,7 @@ function updateAlliedDrones(dt){
         }
       }
       else if(d.attackTimer<=0){
-        const inRange=e=>e&&e.hp>0&&!e.inactive&&withinCoreRange(player,e)&&dist(d,e)<=CORE_TARGET_RANGE;
+        const inRange=e=>e&&e.hp>0&&!e.inactive&&!(e.delusion>0)&&withinCoreRange(player,e)&&dist(d,e)<=CORE_TARGET_RANGE;
         const priorityTargets=enemies.filter(e=>inRange(e)&&(e.isMiniBoss||e.isBoss||e.role==='boss'||e.role==='miniboss'));
         const singularityTarget=blackHole&&inRange(blackHole)?blackHole:null;
         const objectiveTargets=[...priorityTargets,...(singularityTarget?[singularityTarget]:[])];
@@ -16248,7 +16259,7 @@ function updateAlliedDrones(dt){
     if(player.voidWeaponPassiveTimer<=0){
       player.voidWeaponPassiveTimer=cadence;
       for(const drone of activeDrones){
-        const target=enemies.filter(e=>e.hp>0&&withinCoreRange(player,e)&&dist(drone,e)<=CORE_TARGET_RANGE).sort((a,b)=>dist(drone,a)-dist(drone,b))[0]||(!blackHole?.inactive&&blackHole&&blackHole.hp>0&&withinCoreRange(player,blackHole)&&dist(drone,blackHole)<=CORE_TARGET_RANGE?blackHole:null);
+        const target=enemies.filter(e=>e.hp>0&&!(e.delusion>0)&&withinCoreRange(player,e)&&dist(drone,e)<=CORE_TARGET_RANGE).sort((a,b)=>dist(drone,a)-dist(drone,b))[0]||(!blackHole?.inactive&&blackHole&&blackHole.hp>0&&withinCoreRange(player,blackHole)&&dist(drone,blackHole)<=CORE_TARGET_RANGE?blackHole:null);
         if(!target)continue;
         skillMissiles.push({x:drone.x,y:drone.y,vx:0,vy:0,speed:340,damage:player.damage*([.60,.72,.84,.96,1.08][rank-1]),life:4,targetId:target.id??null,targetCore:target===blackHole,color:'#70e58a',r:4,voidWeaponSeed:true,voidWeaponSeedSplash:activeDrones.length>=3});
         skillFx.push({type:'natureMuzzle',x:drone.x,y:drone.y,life:.22,max:.22,radius:12,color:'#b5ffc0'});
@@ -16279,7 +16290,7 @@ function updatePrismAllies(dt){
             const hit=new Set();
             for(let n=0;n<3;n++){
               const preferred=n===0&&target&&withinCoreRange(d,target)&&!hit.has(target)?target:null;
-              const next=preferred||(enemies.filter(e=>e.hp>0&&!hit.has(e)&&withinCoreRange(d,e)&&dist(from,e)<RICOCHET_LINK_RANGE).sort((a,b)=>dist(from,a)-dist(from,b))[0]||(!hit.has(blackHole)&&blackHole&&!blackHole.inactive&&blackHole.hp>0&&withinCoreRange(d,blackHole)&&dist(from,blackHole)<RICOCHET_LINK_RANGE?blackHole:null));
+              const next=preferred||(enemies.filter(e=>e.hp>0&&!(e.delusion>0)&&!hit.has(e)&&withinCoreRange(d,e)&&dist(from,e)<RICOCHET_LINK_RANGE).sort((a,b)=>dist(from,a)-dist(from,b))[0]||(!hit.has(blackHole)&&blackHole&&!blackHole.inactive&&blackHole.hp>0&&withinCoreRange(d,blackHole)&&dist(from,blackHole)<RICOCHET_LINK_RANGE?blackHole:null));
               if(!next)break;
               addLightningArc(from,next);
               applyDamage(next,baseDamage*(n===0?1:.58),'#ffe875',true,'MINI-CORE CHAIN LIGHTNING');
@@ -16881,7 +16892,7 @@ function applyFrostArrow(e,b){
     burst(e.x,e.y,'#e8fdff',12);
     const chill=[1,1,2,2,3][rank-1];
     for(const nearby of enemies){
-      if(nearby!==e&&nearby.hp>0&&dist(e,nearby)<=(e.r||10)+45){
+      if(nearby!==e&&nearby.hp>0&&!(nearby.delusion>0)&&dist(e,nearby)<=(e.r||10)+45){
         nearby.frostStacks=(nearby.frostStacks||0)+chill;
         nearby.slow=Math.max(nearby.slow||0,1.5);
         if(nearby.frostStacks>=5){nearby.frostStacks=0;nearby.frozen=Math.max(nearby.frozen||0,1.25);}
@@ -16902,7 +16913,7 @@ function updatePlayerShots(dt,bh){
     beam.tickTimer-=dt;
     while(beam.ticks>0&&beam.tickTimer<=0){
       const x2=beam.x+beam.vx*beam.length,y2=beam.y+beam.vy*beam.length;
-      const beamHits=enemies.filter(e=>e.hp>0&&e!==beam.fromEnemy&&pointSegmentDistance(e.x,e.y,beam.x,beam.y,x2,y2)<=e.r+beam.hitRadius).sort((a,b)=>((a.x-beam.x)*beam.vx+(a.y-beam.y)*beam.vy)-((b.x-beam.x)*beam.vx+(b.y-beam.y)*beam.vy));
+      const beamHits=enemies.filter(e=>e.hp>0&&!(e.delusion>0)&&e!==beam.fromEnemy&&pointSegmentDistance(e.x,e.y,beam.x,beam.y,x2,y2)<=e.r+beam.hitRadius).sort((a,b)=>((a.x-beam.x)*beam.vx+(a.y-beam.y)*beam.vy)-((b.x-beam.x)*beam.vx+(b.y-beam.y)*beam.vy));
       player.novaLaserCritBonus=core?.id==='nova'?beamHits.length*.12:0;
       let pierceIndex=0;
       for(const e of beamHits){
@@ -16913,7 +16924,7 @@ function updatePlayerShots(dt,bh){
           pierceIndex++;
           if(!beam.ricochetChecked&&(beam.ricochetsLeft??(player.ricochet||0))>0){
             beam.ricochetChecked=true;
-            const next=enemies.filter(o=>o!==e&&o.hp>0&&withinCoreRange(player,o)&&dist(e,o)<=RICOCHET_LINK_RANGE).sort((a,b)=>dist(e,a)-dist(e,b))[0];
+            const next=enemies.filter(o=>o!==e&&o.hp>0&&!(o.delusion>0)&&withinCoreRange(player,o)&&dist(e,o)<=RICOCHET_LINK_RANGE).sort((a,b)=>dist(e,a)-dist(e,b))[0];
             if(next){
               const ra=Math.atan2(next.y-e.y,next.x-e.x),vx=Math.cos(ra),vy=Math.sin(ra),length=dist(e,next)+next.r+8;
               lasers.push({
@@ -16955,7 +16966,7 @@ function updatePlayerShots(dt,bh){
     let maxProjectileRadius=0;
     for(const projectile of bullets){if(Number.isFinite(projectile.r))maxProjectileRadius=Math.max(maxProjectileRadius,projectile.r);}
     for(const enemy of enemies){
-      if(enemy.hp<=0)continue;
+      if(enemy.hp<=0||enemy.delusion>0)continue;
       const reach=(enemy.r||0)+maxProjectileRadius,minX=Math.floor((enemy.x-reach)/projectileCollisionCellSize),maxX=Math.floor((enemy.x+reach)/projectileCollisionCellSize),minY=Math.floor((enemy.y-reach)/projectileCollisionCellSize),maxY=Math.floor((enemy.y+reach)/projectileCollisionCellSize);
       for(let gx=minX;gx<=maxX;gx++){
         for(let gy=minY;gy<=maxY;gy++){
@@ -16978,7 +16989,7 @@ function updatePlayerShots(dt,bh){
         }
         const homingTarget=b.homingTarget;
         if(homingTarget&&!b.homingTargetLost){
-          if(homingTarget.hp<=0||homingTarget.inactive){b.homingTargetLost=true;b.homingTarget=null;}else{
+          if(homingTarget.hp<=0||homingTarget.inactive||homingTarget.delusion>0){b.homingTargetLost=true;b.homingTarget=null;}else{
             const speed=Math.hypot(b.vx,b.vy)||player.shotSpeed||300,currentAngle=Math.atan2(b.vy,b.vx),targetAngle=Math.atan2(homingTarget.y-b.y,homingTarget.x-b.x),delta=Math.atan2(Math.sin(targetAngle-currentAngle),Math.cos(targetAngle-currentAngle)),turn=Math.max(-5.5*dt,Math.min(5.5*dt,delta)),angle=currentAngle+turn;
             b.vx=Math.cos(angle)*speed;
             b.vy=Math.sin(angle)*speed;
@@ -17017,7 +17028,7 @@ function updatePlayerShots(dt,bh){
               e.burnPending=0;
               const splashRadius=62;
               for(const nearby of enemies){
-                if(nearby!==e&&nearby.hp>0&&dist(e,nearby)<=splashRadius){
+                if(nearby!==e&&nearby.hp>0&&!(nearby.delusion>0)&&dist(e,nearby)<=splashRadius){
                   applyDamage(nearby,b.damage*.45,'#ff9c65',false,'INFERNAL BARRAGE SPLASH');
                   nearby.burn=Math.max(nearby.burn||0,2);
                   nearby.burnDps=Math.max(nearby.burnDps||0,(player.damage||10)*.24);
@@ -17042,7 +17053,7 @@ function updatePlayerShots(dt,bh){
                 player.vengeanceAutoHitCount=(player.vengeanceAutoHitCount||0)+1;
                 if(player.vengeanceAutoHitCount>=2){
                   player.vengeanceAutoHitCount=0;
-                  const bonusTarget=enemies.filter(o=>o.hp>0&&withinCoreRange(player,o)).sort((a,c)=>dist(player,a)-dist(player,c))[0]||(!blackHole?.inactive&&blackHole&&blackHole.hp>0&&withinCoreRange(player,blackHole)?blackHole:null);
+                  const bonusTarget=enemies.filter(o=>o.hp>0&&!(o.delusion>0)&&withinCoreRange(player,o)).sort((a,c)=>dist(player,a)-dist(player,c))[0]||(!blackHole?.inactive&&blackHole&&blackHole.hp>0&&withinCoreRange(player,blackHole)?blackHole:null);
                   if(bonusTarget){
                     const bonusAngle=Math.atan2(bonusTarget.y-player.y,bonusTarget.x-player.x),bonusCount=(player.bloodlettingTimer||0)>0?3:1;
                     for(let shot=0;shot<bonusCount;shot++){
@@ -17075,7 +17086,7 @@ function updatePlayerShots(dt,bh){
               const impact={type:'vengeanceCrescentImpact',x:e.x,y:e.y,angle:Math.atan2(b.vy,b.vx),life:.30,max:.30,radius:Math.max(24,e.r*1.9),color:'#ff304f'};
               skillFx.push(impact);
               for(const nearby of enemies){
-                if(nearby!==e&&nearby.hp>0&&dist(e,nearby)<=108&&!(b.hitEnemies||[]).includes(nearby)){
+                if(nearby!==e&&nearby.hp>0&&!(nearby.delusion>0)&&dist(e,nearby)<=108&&!(b.hitEnemies||[]).includes(nearby)){
                   (b.hitEnemies||(b.hitEnemies=[])).push(nearby);
                   (impact.cleaves??=[]).push({dx:nearby.x-e.x,dy:nearby.y-e.y});
                   applyBladeBleed(nearby,1);
@@ -17104,7 +17115,7 @@ function updatePlayerShots(dt,bh){
           }
           if((b.ricochetsLeft??(player.ricochet||0))>0){
             const remainingBounces=(b.ricochetsLeft??(player.ricochet||0))-1;
-            const next=enemies.filter(o=>o!==e&&o.hp>0&&!(b.hitEnemies||[]).includes(o)&&withinCoreRange(player,o)&&dist(e,o)<=RICOCHET_LINK_RANGE).sort((a,c)=>dist(e,a)-dist(e,c))[0];
+            const next=enemies.filter(o=>o!==e&&o.hp>0&&!(o.delusion>0)&&!(b.hitEnemies||[]).includes(o)&&withinCoreRange(player,o)&&dist(e,o)<=RICOCHET_LINK_RANGE).sort((a,c)=>dist(e,a)-dist(e,c))[0];
             if(next){
               const ra=Math.atan2(next.y-e.y,next.x-e.x);
               bullets.push({
@@ -17171,7 +17182,7 @@ function updatePlayerShots(dt,bh){
             player.vengeanceAutoHitCount=(player.vengeanceAutoHitCount||0)+1;
             if(player.vengeanceAutoHitCount>=2){
               player.vengeanceAutoHitCount=0;
-              const bonusTarget=enemies.filter(o=>o.hp>0&&withinCoreRange(player,o)).sort((a,c)=>dist(player,a)-dist(player,c))[0]||(!blackHole?.inactive&&blackHole&&blackHole.hp>0&&withinCoreRange(player,blackHole)?blackHole:null);
+              const bonusTarget=enemies.filter(o=>o.hp>0&&!(o.delusion>0)&&withinCoreRange(player,o)).sort((a,c)=>dist(player,a)-dist(player,c))[0]||(!blackHole?.inactive&&blackHole&&blackHole.hp>0&&withinCoreRange(player,blackHole)?blackHole:null);
               if(bonusTarget){
                 const bonusAngle=Math.atan2(bonusTarget.y-player.y,bonusTarget.x-player.x),bonusCount=(player.bloodlettingTimer||0)>0?3:1;
                 for(let shot=0;shot<bonusCount;shot++){
@@ -17345,7 +17356,7 @@ function updateEnemyFleet(dt){
     const moveFactor=enemyMoveFactor(e,dt);
     if(e.frozen<=0&&(e.stunned||0)<=0){
       // Replace the entire hostile turn, including specialist, convoy and
-      // contact behavior. Stuns and damage over time still tick normally.
+      // contact behavior. Status timers still count down while turned.
       if(e.delusion>0){
         if(e.hp>0)advanceDeludedShip(e,dt,moveFactor,fireStep);
         continue;

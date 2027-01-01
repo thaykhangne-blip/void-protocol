@@ -8,7 +8,7 @@ function updateAetherBeamQueue(dt){
   // Every beam pierces once per enemy. A hit by one emitter never consumes
   // the next emitter's hit, even if both choose the same enemy.
   for(const t of [...enemies,blackHole]){
-    if(!inAetherBeam(ray,t))continue;
+    if(!inAetherBeam(ray,t)||t.delusion>0)continue;
     applyDamage(t,damage*(t===blackHole||t.isMiniBoss||t.isBoss||t.isFinalBoss?1.65:1),'#f6edac',true,'AETHER TWIN BEAM',false,ray.omega?ray:null);
     if(t!==blackHole&&!t.isMiniBoss&&!t.isFinalBoss&&!t.isBoss&&!['boss','miniboss','warden'].includes(t.role)){
       const knock=Math.min(38,14+damage*.025),d=Math.hypot(t.x-x,t.y-y)||1;

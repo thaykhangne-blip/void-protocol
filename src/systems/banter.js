@@ -1,4 +1,4 @@
-import {exchanges,perkExchanges} from '../data/banter.js?v=1';
+import {exchanges,perkExchanges} from '../data/banter.js?v=2';
 
 // This clock advances only in flight. No timers, dialogue state, save data or
 // combat objects are written by the radio. A new pilot starts a clean session.

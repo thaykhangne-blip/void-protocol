@@ -106,7 +106,7 @@ function updateEnemyFleet(dt){
     const moveFactor=enemyMoveFactor(e,dt);
     if(e.frozen<=0&&(e.stunned||0)<=0){
       // Replace the entire hostile turn, including specialist, convoy and
-      // contact behavior. Stuns and damage over time still tick normally.
+      // contact behavior. Status timers still count down while turned.
       if(e.delusion>0){
         if(e.hp>0)advanceDeludedShip(e,dt,moveFactor,fireStep);
         continue;

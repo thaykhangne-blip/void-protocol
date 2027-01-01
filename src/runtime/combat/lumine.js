@@ -42,7 +42,7 @@ function applyLumineBuildup(target,amount=1){
       sfx('dawn_feathers',(target.x-player.x)/CORE_TARGET_RANGE);
       const count=[2,3,4,5,6][rank-1];
       const featherDamage=player.damage*([.75,.90,1.05,1.20,1.35][rank-1]);
-      const featherTargets=enemies.filter(e=>e.hp>0&&!e.inactive&&e!==target&&dist(e,target)<300).sort((a,b)=>dist(a,target)-dist(b,target));
+      const featherTargets=enemies.filter(e=>e.hp>0&&!e.inactive&&!(e.delusion>0)&&e!==target&&dist(e,target)<300).sort((a,b)=>dist(a,target)-dist(b,target));
       for(let n=0;n<count;n++){
         const featherTarget=featherTargets[n%Math.max(1,featherTargets.length)]||target;
         const angle=Math.atan2(featherTarget.y-target.y,featherTarget.x-target.x)+(n-count/2)*.20;
@@ -90,7 +90,7 @@ function tickVoidBurst(target,dt){
 function firePhaseFlowAttack(tag='PRISM FLIGHT',origin=null,excludedTargetId=null){
   if(!player||core?.id!=='remielle')return false;
   const source=origin||player;
-  const enemyTarget=enemies.filter(e=>e.hp>0&&e.id!==excludedTargetId&&withinCoreRange(source,e)).sort((a,b)=>dist(source,a)-dist(source,b))[0]||null;
+  const enemyTarget=enemies.filter(e=>e.hp>0&&!(e.delusion>0)&&e.id!==excludedTargetId&&withinCoreRange(source,e)).sort((a,b)=>dist(source,a)-dist(source,b))[0]||null;
   const coreTarget=(blackHole&&!blackHole.inactive&&blackHole.hp>0&&withinCoreRange(source,blackHole))?blackHole:null;
   const target=enemyTarget||coreTarget;
   if(!target)return false;// Prism Flight is a rapid passive-stack applicator; keep its original cadence but sharply reduce per-strike damage.
