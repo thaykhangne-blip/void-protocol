@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.31 — 2027-01-01 — Corvus lifesteal and Perfect Counter
+
+- Corvus recovers 1% of damage she deals to enemy HP and shields. Carrion Call and Black Rain each add 0.25 percentage points, up to 1.5%. All targets share a lifesteal limit of 1% Max HP per second.
+- A Perfect Counter immediately restores 2% Max HP and resets Siphon. Land the next third swing within 5s to recover 16% of its damage, up to 4% Max HP. Lifesteal and Siphon have separate limits.
+- Corvus gains +20% incoming healing. Mourning Bell adds 10% and Vigil adds another 10% below half HP. Bonuses apply after the base limits. Current Build shows your effective rates and limits.
+- Solace’s Gentle Light multiplies Corvus’s self-healing by 1.25. Radiant Pulse, Sanctuary and outside repairs remain inactive for her.
+
 ## v0.8.30 — 2027-01-01 — Corvus and the third swing
 
 - Corvus heals only on a connecting third swing. Siphon restores 8% of damage dealt, up to 2% Max HP once per second. Phantom Scythes share that limit.

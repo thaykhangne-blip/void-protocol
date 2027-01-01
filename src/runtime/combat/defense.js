@@ -64,16 +64,19 @@ function clampVengeanceShields(){
   player.vengeanceShieldCap=Math.max(0,player.vengeanceShieldHp||0);
 }
 
-// General healing includes repairs, level rewards, perks and companions.
-// Corvus can only recover through a connecting third swing in siphonStrike.
-function restoreHull(amount){
-  if(!player||core?.id==='corvus'||!Number.isFinite(Number(amount)))return 0;
+function companionHealingMultiplier(){
   const companion=activeCompanion();
-  const boost=companion?.id==='solace'?companion.passive.incomingHealingMultiplier:1;
-  return applyHullRecovery(Math.max(0,Number(amount))*boost);
+  return companion?.id==='solace'?companion.passive.incomingHealingMultiplier:1;
 }
 
-function applyHullRecovery(value){
+// Direct heals and repairs still cannot reach Corvus. Gentle Light can
+// amplify her own recovery without granting access to outside healing.
+function restoreHull(amount){
+  if(!player||core?.id==='corvus'||!Number.isFinite(Number(amount)))return 0;
+  return applyHullRecovery(Math.max(0,Number(amount))*companionHealingMultiplier());
+}
+
+function applyHullRecovery(value,quiet=false){
   if(player.vengeanceBloodConversion&&core?.id==='vengeance'){
     const granted=grantVengeanceShield(value,'vengeanceHealingShield');
     if(granted>0){
@@ -84,11 +87,11 @@ function applyHullRecovery(value){
     updateUI();
     return granted;
   }
-  const before=player.hp;
-  player.hp=Math.min(player.maxHp,player.hp+value);
+  const before=player.hp,after=before+value;
+  player.hp=Math.min(player.maxHp,after);
   const restored=player.hp-before;
-  excessHealing(value-restored);
-  if(restored>0){
+  if(after>player.maxHp)excessHealing(after-player.maxHp);
+  if(restored>0&&!quiet){
     for(let i=0;i<Math.min(7,Math.max(3,Math.ceil(restored/4)));i++){
       const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.25;
       pushParticle({x:player.x+Math.cos(a)*rand(5,player.r+5),y:player.y+Math.sin(a)*rand(5,player.r+5),vx:Math.cos(a)*rand(8,32),vy:-rand(24,58),life:rand(.65,1.05),max:1.05,color:'#72ff9b',size:3,glyph:'+'});
@@ -96,7 +99,7 @@ function applyHullRecovery(value){
     burst(player.x,player.y,'#72ff9b',Math.min(12,Math.max(4,Math.ceil(restored/3))));
   }
   recordCombatMetric('healingReceived',restored);
-  updateUI();
+  if(!quiet)updateUI();
   return restored;
 }
 

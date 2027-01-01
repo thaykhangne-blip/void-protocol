@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.30-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.31-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -24,11 +24,17 @@ Void Protocol is a browser-based action roguelike built around quick combat, dis
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.30. Development is ongoing.
+> **Current version:** Beta v0.8.31. Development is ongoing.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.31 — Corvus lifesteal and Perfect Counter
+
+Corvus recovers 1% of damage dealt to enemy HP and shields. Carrion Call and Black Rain raise that to 1.5% together. All targets share a lifesteal limit of 1% Max HP per second. A Perfect Counter immediately restores another 2% Max HP and doubles Siphon on the next third swing that connects within 5 seconds.
+
+Corvus gains +20% incoming healing, plus 10% from Mourning Bell and another 10% below half HP with Vigil. Solace’s Gentle Light multiplies the total by 1.25. These bonuses apply after the base limits. Direct heals and repairs remain blocked. Open Current Build to see the active rates and limits.
 
 ### v0.8.30 — Corvus and the third swing
 
