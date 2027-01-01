@@ -1,6 +1,11 @@
 function updateCoreSkill(dt){
   if(!player||!core)return;
   tickPerkTimers(player,dt);
+  // Boss curse markers share the simulation clock, so they freeze on pause.
+  if(player.burn>0)player.burn=Math.max(0,player.burn-dt);
+  if(player.frozen>0)player.frozen=Math.max(0,player.frozen-dt);
+  if(player.slow>0)player.slow=Math.max(0,player.slow-dt);
+  if(player.bound>0)player.bound=Math.max(0,player.bound-dt);
   if(core.id==='corvus')tickCorvus(dt);
   tickAscendedFields(dt);
   clampVengeanceShields();

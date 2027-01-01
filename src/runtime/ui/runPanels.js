@@ -16,14 +16,15 @@ function showOrbitalBuild(){
   if(state!=='paused')return;
   const modal=$('modal');
   modal.className='modal build-modal';
-  const pane=renderDeck(menuHeading('RUN PAUSED','CURRENT BUILD','codex','buildBack','pause menu'));
+  const pane=renderDeck(menuHeading('RUN PAUSED','ORBITAL BUILD','codex','buildBack','pause menu'));
   const spec=ascensions[core.id],path=spec.paths.find(([name])=>name===player.path);
   const active=[];
   if(player.ascension>=5)active.push(spec.awakening[1]);
   if(path)active.push(path[1]);
   if(path&&player.ascension>=15)active.push(path[2]);
   if(player.ascension>=20)active.push(spec.final[1]);
-  pane.innerHTML='<section class="path-summary"><strong>'+pathSummary()+'</strong><p>'+active.join(' ')+'</p>'+exclusiveBuildMarkup()+runReport()+'</section>';
+  pane.innerHTML=statusPanel(core,readCombatStatuses(statusPauseTime??performance.now()))+
+   '<section class="path-summary"><strong>'+pathSummary()+'</strong><p>'+active.join(' ')+'</p>'+exclusiveBuildMarkup()+runReport()+'</section>';
   $('buildBack').onclick=()=>{returnBuildPanelHome();showPauseMenu()};
   if(buildPanelNode){
     pane.appendChild(buildPanelNode);
@@ -125,7 +126,7 @@ function showFlightManual(returnState='paused'){
     ['void','Portals',touch?'Tap':'WASD',touch?'Tap a portal or steer into it.':'Fly into a portal or click to steer there.'],
     ['attack','Room Stats',touch?'Stats':'T','See damage dealt, damage taken and healing.'],
     ['void','Radar',touch?'Tap':'M',touch?'Tap to enlarge the map. Tap again to shrink it.':'Expand or collapse the map. Esc closes the map or stats.'],
-    ['settings','Pause',touch?'Ⅱ':'Esc / P','Resume, check Current Build or change settings.']
+    ['settings','Pause',touch?'Ⅱ':'Esc / P','Resume, check Orbital Build or change settings.']
   ];
   renderDeck(menuHeading('SETTINGS','FLIGHT MANUAL','codex','manualBack','settings'),
   '<div class="manual-keys">'+commands.map(([art,label,key,hint,action])=>

@@ -45,7 +45,7 @@
  transform:translateY(-50%)!important;width:44px!important;
 }
 #overlay #modal.training-results .choices{grid-template-columns:repeat(2,minmax(0,1fr));max-width:720px;margin:auto}
-#overlay #modal:is(.training-pause,.training-results) .choices:has(>:nth-child(5)) .choice:first-child{grid-column:1/-1}
+#overlay #modal:is(.training-pause,.training-results) .choices:has(>:last-child:nth-child(odd)) .choice:first-child{grid-column:1/-1}
 @container arena (min-width:780px){
  #overlay #modal.training-menu .core-guide .guide-heading{display:grid;grid-template-columns:1fr auto;align-items:center}
  #modal.training-menu .guide-element{grid-column:1/-1}

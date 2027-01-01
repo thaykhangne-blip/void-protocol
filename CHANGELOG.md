@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.34 — 2027-01-01 — Combat status icons
+
+- All nine cores have distinct icons for buffs, debuffs and combat resources. The flight HUD shows up to six effects and counts any extras.
+- Pause and open Orbital Build in Campaign, Survival or Flight School to see every active effect. Your core and enemy debuffs have separate sections with descriptions, timers, stacks and target counts.
+- Open Core effect guide to learn what your core’s inactive effects do.
+- Pausing preserves Thunderfield weakness, Sonic Mark and Death Mark. Boss curse indicators now expire on combat time.
+
 ## v0.8.33 — 2027-01-01 — Nine-core balance review
 
 - Ember’s basic Burn deals 60% ATK per second, with an 8 DMG minimum. Expired burns no longer carry their damage into the next Burn.

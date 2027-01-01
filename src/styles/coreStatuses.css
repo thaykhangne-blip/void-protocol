@@ -1,0 +1,107 @@
+/* Shared category signals. The icon identifies the effect, the edge and
+   direction distinguish helpful, harmful and outgoing effects. */
+.screen #statusHud .status-chip,.orbital-effects .effect-card{--signal:#78f5c4}
+.screen #statusHud [data-kind=debuff],.orbital-effects [data-kind=debuff]{--signal:#ff7d92}
+.screen #statusHud [data-kind=enemy],.orbital-effects [data-kind=enemy]{--signal:#ffb77e}
+.screen #statusHud [data-kind=meter],.orbital-effects [data-kind=meter]{--signal:#99cfff}
+.screen #statusHud .status-chip{
+ --effect:var(--signal);position:relative;gap:3px;min-width:0;padding:2px 3px 2px 7px;
+ font-family:Relay,monospace;line-height:1;overflow:visible;
+}
+.screen #statusHud .effect-glyph{flex:none;width:17px;height:17px}
+.screen #statusHud .status-chip::after{
+ content:"";position:absolute;left:2px;top:4px;width:6px;height:5px;background:var(--signal);
+ clip-path:polygon(50% 0,100% 100%,0 100%);pointer-events:none;
+}
+.screen #statusHud :is(.debuff,.enemy)::after{transform:rotate(180deg)}
+.screen #statusHud .meter::after{height:6px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.screen #statusHud .status-time{font:11px/1 Relay,monospace;letter-spacing:-.3px}
+.screen #statusHud .status-chip:has(small:not([hidden])){padding-bottom:7px}
+.screen #statusHud small:not([hidden]){
+ position:absolute;bottom:0;right:1px;color:#fff1bd;font:9px/1 Relay,monospace;
+}
+.screen.touch-combat #statusHud .status-time{font-size:10px}
+.screen.touch-combat #statusHud .effect-glyph{width:15px;height:15px}
+.screen.touch-combat #statusHud .status-chip:has(small:not([hidden])) small{font-size:8px}
+
+/* Orbital Build. Keep the existing deck header and a single scroll surface. */
+#modal.build-modal .orbital-effects{
+ width:100%;margin:0 auto 20px;text-align:left;color:#ecf3ff;
+ font-family:Relay,monospace;line-height:1.4;container:effects / inline-size;
+}
+.orbital-effects .effect-heading,.orbital-effects .effect-group h3,.orbital-effects .effect-guide summary{
+ display:flex;align-items:center;gap:10px;letter-spacing:1.6px;text-transform:uppercase;
+}
+#modal .orbital-effects .effect-heading h3{
+ color:#f8deab;font:normal 20px/1.4 Signal,sans-serif;letter-spacing:1px;margin:0;
+}
+.orbital-effects .effect-heading::after,.orbital-effects .effect-group h3::after{
+ content:"";flex:1;height:1px;background:linear-gradient(90deg,#97aaca59,transparent);
+}
+.orbital-effects .effect-heading span{
+ color:#d0def6;order:1;font:12px/1.4 Relay,monospace;letter-spacing:1px;
+}
+#modal .orbital-effects .effect-group h3{
+ margin:15px 0 8px;font:normal 12px/1.4 Relay,monospace;color:#bdcce6;letter-spacing:1.8px;
+}
+.orbital-effects .effect-group h3 span{color:#ffe4ad;letter-spacing:0}
+.orbital-effects .effect-list{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));gap:9px;
+}
+.orbital-effects .effect-card{
+ display:grid;grid-template-columns:46px 1fr;gap:13px;align-items:start;
+ padding:14px 16px 15px;min-width:0;position:relative;
+ background:linear-gradient(105deg,color-mix(in srgb,var(--signal) 6%,#0c1830),#0a1326ed 85%);
+ border:1px solid #89a7d139;box-shadow:inset 2px 0 var(--signal);clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,0 100%);
+}
+.orbital-effects .effect-card::after{
+ content:"";position:absolute;right:-3px;top:4px;width:17px;height:1px;
+ background:var(--signal);transform:rotate(45deg);
+}
+.orbital-effects .effect-art{
+ align-self:start;display:grid;place-items:center;width:46px;height:46px;margin-top:2px;
+ background:radial-gradient(circle at center,#3552797a,#080f21 73%);
+ border:1px solid #7c98bf63;outline:1px solid #fff1;outline-offset:-4px;
+ clip-path:polygon(0 0,83% 0,100% 17%,100% 100%,17% 100%,0 83%);
+}
+.orbital-effects .effect-glyph{width:30px;height:30px;filter:drop-shadow(0 0 5px currentColor)}
+.orbital-effects .effect-content{min-width:0}
+.orbital-effects .effect-meta{
+ display:flex;align-items:center;gap:3px 8px;flex-wrap:wrap;color:#dae6fd;
+ font:normal 12px/1.15 Relay,monospace;font-variant-numeric:tabular-nums;
+}
+.orbital-effects .effect-meta span{
+ color:var(--signal);margin-right:auto;font-size:10px;letter-spacing:1px;text-transform:uppercase;
+}
+.orbital-effects .effect-meta b{white-space:nowrap;font-weight:normal}
+.orbital-effects .effect-meta b:last-child{color:#ffe2a7}
+#modal .orbital-effects h4{margin:5px 0 4px;color:#fafcff;font:normal 18px/1.15 Signal,sans-serif;letter-spacing:.3px}
+#modal .orbital-effects p{
+ padding:0;margin:0;color:#bccce1;font:14px/1.45 Relay,monospace;letter-spacing:0;
+ text-transform:none;text-align:left;max-width:78ch;overflow-wrap:anywhere;
+}
+#modal .orbital-effects p.effect-empty{margin:10px 0}
+#modal .orbital-effects .effect-guide{
+ margin-top:12px;padding:0;background:#071324bd;border:1px solid #7893b34d;
+}
+.orbital-effects .effect-guide summary{
+ min-height:44px;padding:9px 14px;cursor:pointer;color:#dce9ff;list-style:none;font:12px/1.4 Relay,monospace;
+}
+.orbital-effects .effect-guide summary::-webkit-details-marker{display:none}
+.orbital-effects .effect-guide summary::before{content:"+";font-size:18px;color:#f3d6a1}
+.orbital-effects .effect-guide[open] summary::before{content:"−"}
+.orbital-effects .effect-guide summary span{margin-left:auto;color:#9db2cc;letter-spacing:.5px}
+.orbital-effects .effect-guide summary:is(:hover,:focus-visible){background:#213252;color:#fff2d7}
+.orbital-effects .effect-guide .effect-list{padding:0 10px 10px}
+.orbital-effects .effect-guide .effect-card{--signal:#92a8c6}
+.orbital-effects .effect-guide .effect-meta{display:none}
+#modal .orbital-effects .effect-guide h4{margin-top:0}
+@container effects (max-width:480px){
+ #modal .orbital-effects .effect-heading h3{font-size:16px}
+ .orbital-effects .effect-heading span,.orbital-effects .effect-guide summary{font-size:10px;letter-spacing:.5px}
+ .orbital-effects .effect-card{padding:11px 12px;grid-template-columns:35px 1fr;gap:10px}
+ .orbital-effects .effect-art{width:35px;height:35px}
+ .orbital-effects .effect-glyph{width:24px;height:24px}
+ #modal .orbital-effects p{font-size:13px}
+ #modal .orbital-effects h4{font-size:16px}
+}
