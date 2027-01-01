@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.46-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.47-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -24,11 +24,16 @@ Void Protocol is a browser-based action roguelike. Board a living elemental Core
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.46. Development is ongoing.
+> **Current version:** Beta v0.8.47. Development is ongoing.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.47 — Just the liability
+
+- Revisit the Cleaner’s first shift at Dock Nine and find out how a routine bay inspection landed you a five-sector cleanup job.
+- Replay Clocking In, Meeting Recap and The Rift Colossus in Codex → Story. Existing unlocks and recovered files carry over.
 
 ### v0.8.46 — Open mic
 
@@ -432,7 +437,7 @@ In **Settings → Controls → Basic Attack**, choose **Auto** to fire at target
 
 ## The mess V-Corp made
 
-Six months ago V-Corp switched on a power plant to draw energy from empty space. Dock Nine disappeared. Now the company has sent one employee to close the Singularities across five sectors. You find out what lives there on the first cleanup.
+You spent nine years cleaning Dock Nine. Before a power test, your last job was to check the bay for people and loose tools. Only the launch director could authorise ignition. Six months after the dock disappeared, V-Corp has put your name on the cleanup order for all five sectors.
 
 You play the Explorer, the only person aboard an **Astral Reliquary**. You talk to Dispatch at V-Corp and **I.G.P.A.** (Intergalactic Personal Assistant), the AI that runs your ship. Each ship is a dormant elemental Core. Boarding wakes it. Exposure to each world draws out its true power. Corvus flies as *Ebon Requiem* and Aether as *Astral Meridian*.
 
@@ -441,7 +446,7 @@ You play the Explorer, the only person aboard an **Astral Reliquary**. You talk 
 | **Ashen Reach** | Close the wells around Dock Nine. Find out what bit the ship. |
 | **Cryo Archive** | Follow a duplicate time card into a frozen laboratory. |
 | **Verdant Ruin** | Find out why the flowers sound like you. |
-| **Event Horizon** | Recover the eleven seconds that started it all. |
+| **Event Horizon** | Compare your warning with the launch recap and find out who signed off. |
 | **Pale Terminus** | Destroy the Hollow Sun before it reaches the inhabited belt. Be careful what you bring home. |
 
 The Explorer and I.G.P.A. also react to combat in real time. These short calls never pause the game, require input or count towards archive progress. Toggle **In-run banter** in **Settings → Combat HUD**. With reduced motion, the portraits keep their expressions and stay still.

@@ -46,6 +46,9 @@ const ashen=[
   pilot('Dispatch, there are fucking monsters out here. My contract says “debris”.','angry'),
   ops('Refresh the page.','dry')),
  flashback(0,3,'CLOCKING IN','door',
+  ops('Dock Nine Cleaners do the last sweep. Get everyone out and stow any loose tools.','calm','DOCK NINE · INDUCTION'),
+  pilot('The app only lets me tick “Bay empty”. Everything else is greyed out.','worried','DOCK NINE · FIRST SHIFT'),
+  ops('Good. Only the launch director can authorise a test.','calm','DOCK NINE · INDUCTION'),
   ops('Time clock offline? Tap twice on the hatch. Drag your badge down the seam.','calm','DOCK NINE · INDUCTION'),
   thought('First day at Dock Nine. I got there an hour early and spent fifty minutes practising that knock.','warm',{
    ember:'Ember warms my palm. I remember burning it on the hatch and shaking hands like nothing happened.',
@@ -63,7 +66,7 @@ const ashen=[
  field(0,5,'THE JUGGERNAUT',
   pilot('Juggernaut’s down. Is that a staff badge stuck in its teeth?','worried'),
   ai('Brass. Dock Nine. The dock that disappeared during the test.','calm'),
-  pilot('I worked there. Can you get a name?','worried'),
+  pilot('I cleaned that bay for nine years. Can you read the name?','worried'),
   ai('No. It’s been chewing on it for months.','worried')),
  field(0,8,'QUICK QUESTION',
   pilot('If I kill one and six little ones fall out, am I billing you for seven?','dry'),
@@ -256,13 +259,18 @@ const horizon=[
   ai('Can they move anything else?','worried'),
   pilot('Their hands. They can’t stop clapping.','alarmed')),
  flashback(3,3,'MEETING RECAP','stage',
-  pilot('Control, this is Dock Nine. The pressure gauge is bleeding. Do NOT give them the all clear.','alarmed','LAUNCH DAY · REMOTE SAFETY'),
-  ops('Meeting recap. Dock Nine has given the all clear.','warm','LAUNCH DAY · AUTO-SUMMARY'),
-  ai('Someone approved that summary while you were still talking. Then they threw the switch.','worried','SWITCHBOARD MEMORY'),
+  ops('Dock Nine, record your final sweep after the tone.','calm','LAUNCH DAY · AUTOMATED PROMPT'),
+  pilot('Bay’s empty. Tools stowed. Everyone’s on the shuttle, me included.','calm','DOCK NINE · CLEANER'),
+  pilot('Wait. I just checked the bay camera. The pressure gauge is bleeding. Stop the test!','alarmed','DOCK NINE · CLEANER'),
+  ops('Meeting recap. The Dock Nine Cleaner confirms the bay is empty and approves ignition.','warm','V-CORP · AI RECAP'),
+  ai('Your recording had zero plays when the launch director clicked “Approve and ignite”.','worried','SWITCHBOARD MEMORY'),
   pilot('I spent six months thinking my mic was off.','worried')),
  field(3,5,'THE RIFT COLOSSUS',
-  pilot('I pulled the raw audio out of the Colossus. You heard me. Why approve that recap?','angry'),
-  ops('The launch was sponsored. We’d already said “in eleven seconds” on the livestream.','dry')),
+  ai('The Colossus had V-Corp’s incident report. It says you authorised the test.','worried'),
+  pilot('Me? The only box I could tick was “Bay empty”.','angry'),
+  ops('We copy the name from the AI recap. Whoever’s listed gets the cleanup shift.','calm'),
+  pilot('So I get the director’s pay?','dry'),
+  ops('Just the liability.','dry')),
  field(3,8,'NATURAL RESOURCES',
   ai('I’ve put our four sector maps together. Look at the spacing between the Singularities.','calm'),
   pilot('Hang on. Pull up the bite mark on our hull.','worried'),
@@ -286,7 +294,7 @@ const horizon=[
  field(3,19,'LIVE MIC',
   thought('The Core holds the loop open. This time they get the whole sentence.','angry',{
    ember:'Ember burns through the splice. My voice comes back with a crackle.',
-   frost:'Frost stops the feed between frames. I can see the moment they clicked Approve.',
+   frost:'Frost stops the feed on the director’s screen. The button’s green. On mine it was always grey.',
    flash:'Flash bridges the missing connection. For one second every screen in the belt shows my face.',
    nature:'Roots pull my missing words from the cable. The flower on my radio opens.',
    elemental:'Prism splits the signal. For once the captions say exactly what I said.',
@@ -402,8 +410,8 @@ export const inRunCommsScenes=allStoryScenes.filter(s=>s.room!=null);
 export const corporateMemos=[
  {
   id:'memo-ashen-incident',worldIndex:0,code:'ASH-FIN-001',title:'Your First Shift',
-  summary:'A new hire packet. The job description is a link. The link changes while I’m reading it.',
-  body:'Eliminate the Singularities left by our power test. Your Astral Reliquary seats one. Boarding wakes its elemental Core. Each sector brings it closer to its true form. Your Intergalactic Personal Assistant comes with the ship. Please remember that a thumbs-up reaction counts as a signature.'
+  summary:'Your Dock Nine job description. Maintenance and Sanitation. They’ve edited it since yesterday.',
+  body:'Sweep the bay, secure loose equipment and count heads on the shuttle. As of yesterday, please also eliminate the Singularities in all five sectors. Your Astral Reliquary seats one. Boarding wakes its elemental Core. Each sector brings it closer to its true form. Your Intergalactic Personal Assistant comes with the ship. A thumbs-up counts as a signature.'
  },
  {
   id:'log-ashen-safety',worldIndex:0,unlockRoom:10,code:'ASH-SAFE-014',title:'Attendance Award',
@@ -440,9 +448,9 @@ export const corporateMemos=[
  },
  {
   id:'log-event-core-memory',worldIndex:3,unlockRoom:10,code:'MIR-OPS-104',title:'The Original Feed',
-  summary:'The original audio, still on the stage mic. Someone renamed the file “final_FINAL_use_this_one”.',
-  body:'The Cleaner said, “Do NOT give them the all clear.” The auto-summary marked the launch approved. A producer accepted the recap, then flagged the recording for deletion. Lab results confirm the blood on the pressure gauge matched the Cleaner’s.',
-  reply:'I posted your audio under the recap. They delete it every eleven seconds. I’ve scheduled it to repost in ten.'
+  summary:'Two records of the same launch. The control panel logged one badge. The incident report lists another.',
+  body:'The Cleaner checked “Bay empty” and recorded the words “The pressure gauge is bleeding. Stop the test!” The AI recap credited the Cleaner with approving ignition. The launch director accepted it without playing the recording. Dispatch used the name in the recap to assign cleanup. Lab results confirm the blood on the gauge matched the Cleaner’s.',
+  reply:'I posted the launch log beside your warning. They delete it every eleven seconds. I repost in ten.'
  },
  {
   id:'log-pale-intake',worldIndex:4,unlockRoom:10,code:'PAL-ENG-017',title:'One Employee',

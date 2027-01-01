@@ -105,6 +105,26 @@ test('V-Corp briefs a solo Cleaner about Singularities before the first room rev
  assert.ok(discovery.lines.some(l=>l.speaker==='EXPLORER'&&/monsters/i.test(l.text)));
 });
 
+test('Dock Nine distinguishes the Cleaner’s report from the director’s launch decision without optional files',()=>{
+ const call=id=>withEvidence(allStoryScenes.find(s=>s.id===id),[]).lines;
+ const training=call('w1-comms-room-3-expansion');
+ assert.ok(training.some(l=>l.speaker==='V-CORP'&&/only the launch director/i.test(l.text)));
+ const launch=call('w4-comms-room-3-expansion');
+ const warning=launch.findIndex(l=>l.speaker==='EXPLORER'&&/stop the test/i.test(l.text));
+ const summary=launch.findIndex(l=>l.speaker==='V-CORP'&&/AI RECAP/.test(l.role));
+ const decision=launch.findIndex(l=>l.speaker==='I.G.P.A.'&&/launch director/.test(l.text));
+ assert.ok(warning>=0&&warning<summary&&summary<decision);
+ assert.match(launch[warning].role,/CLEANER/);
+ assert.match(launch[summary].text,/approves ignition/);
+ assert.match(launch[decision].text,/zero plays/);
+ const report=call('w4-comms-room-5');
+ assert.ok(report.some(l=>l.speaker==='EXPLORER'&&l.text.includes('Bay empty')));
+ assert.ok(report.some(l=>l.speaker==='V-CORP'&&/AI recap.*cleanup shift/.test(l.text)));
+ const record=corporateMemos.find(m=>m.id==='log-event-core-memory');
+ assert.ok(record.body.includes('Stop the test!'));
+ assert.match(record.body,/launch director.*without playing/);
+});
+
 test('all dialogue including evidence, archives and encounter inserts uses the three comms portraits',()=>{
  const files=corporateMemos.map(m=>m.id);
  const scenes=[...allStoryScenes,...allStoryScenes.map(s=>withEvidence(s,files)),
@@ -180,6 +200,8 @@ test('the active speaker changes on live and replayed lines, even without a reco
 test('all nine pilot portraits appear on opening, survive speaker changes and replay at their recorded evolution',t=>{
  const {dialog,progress,draws,env,system,find,esc}=fixture(t);
  const call=inRunCommsScenes.find(s=>s.room===3);
+ const memory=call.lines.findIndex(l=>l.byCore);
+ assert.ok(memory>0);
  for(const c of cores){
   env.core=c;
   env.player={evoTier:3,vengeanceCrimsonMomentum:true,vengeanceBloodFrenzy:true,vengeanceRuthlessPursuit:true};
@@ -191,10 +213,12 @@ test('all nine pilot portraits appear on opening, survive speaker changes and re
   assert.equal(find('dialogue-pilot-name').firstElementChild.textContent,c.reliquary.toUpperCase());
   assert.equal(draws.at(-1).id,c.id);
   assert.equal(draws.at(-1).tier,3);
-  const next=find('narrative-next');
-  next.click();next.click();
-  assert.equal(find('dialogue-field-core-avatar'),avatar);
-  assert.equal(find('dialogue-field-line').dataset.line,call.lines[1].byCore[c.id]);
+  for(let i=0;i<memory;i++){
+   const next=find('narrative-next');
+   next.click();next.click();
+   assert.equal(find('dialogue-field-core-avatar'),avatar);
+  }
+  assert.equal(find('dialogue-field-line').dataset.line,call.lines[memory].byCore[c.id]);
   env.reducedMotion.matches=true;
   system.paintPortrait(.5);
   assert.equal(draws.at(-1).reduced,true);
