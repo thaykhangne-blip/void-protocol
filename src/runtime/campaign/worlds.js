@@ -70,7 +70,10 @@ function playEncounterInsert(){
   let scene;
   if(survival){
     if(!survival.cinematics?.length)return;
-    scene=survivalEncounter(currentWorld,survival.cinematics.shift());
+    const contact=survival.cinematics.shift();
+    // Older checkpoints can still have a post-kill cutscene queued.
+    if(contact.defeated){runBanter.bossDefeated(player);return;}
+    scene=survivalEncounter(currentWorld,contact);
   }else if(roomObjective?.recovered){
     const memo=corporateMemos.find(m=>m.id===roomObjective.recovered);
     delete roomObjective.recovered;

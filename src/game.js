@@ -1,6 +1,6 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=18';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=19';
 import {ascensions,evolutionStep} from './data/ascension.js?v=11';
 import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=24';
 import {coreTactics} from './data/coreTactics.js?v=13';
@@ -53,6 +53,8 @@ import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
 import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=20';
 import { paintStoryShot } from './render/storyCinema.js?v=3';
+import { createRunBanter } from './systems/banter.js?v=1';
+import { createBanterHud } from './ui/banter.js?v=1';
 import { createNarrativeSystem } from './systems/narrative.js?v=10';
 import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltimateMasteryRank } from './abilities/ultimateScaling.js?v=2';
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=4';
@@ -136,9 +138,19 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.45";
+const GAME_VERSION="0.8.46";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.46",
+    "date": "2027-01-01",
+    "title": "Open mic",
+    "changes": [
+      "The Explorer and I.G.P.A. trade 56 short exchanges during Campaign and Survival. Their animated portraits stay on the HUD while you fly.",
+      "Listen for reactions to low HP, repairs, boss kills, new perks, your first kill, kill streaks, Core evolution and a fully charged ultimate.",
+      "Survival boss defeats now play over the action. To mute banter, open Settings → Combat HUD and turn off In-run banter. Story scenes stay enabled."
+    ]
+  },
   {
     "version": "0.8.45",
     "date": "2027-01-01",
@@ -229,16 +241,6 @@ const PATCH_NOTES = [
       "Retribution sends crows to enemies with the most stacks first. Each stack adds 10% ATK to the dive, 5% ATK to splash damage and 8 px to the blast radius. The finishing slash grows from 220% to 280% ATK and from 112 to 160 px.",
       "Nevermore sends 5 crows, or 7 as Raven Matriarch, even with no crows stored. They seek enemies within 440 px and deal 60% ATK on impact plus 30% ATK to nearby enemies within 52 px. Raven’s Brand increases both damage and radius.",
       "Each branded enemy hit by the opening burst or crow wave triggers a Retribution slash once per cast. Overlapping slashes and Funeral Eclipse executions each deal damage once per enemy. Mourning Bell restores energy once per cast."
-    ]
-  },
-  {
-    "version": "0.8.36",
-    "date": "2027-01-01",
-    "title": "Boss buff icons",
-    "changes": [
-      "Mint-edged icons below boss and Singularity health bars show Guard, Aegis, Rage, Survival Rush and both stages of the Hollow Sun’s jets.",
-      "Timed buffs count down in seconds. The Hollow Sun’s charging icon switches to Twin Jets when the beams start sweeping.",
-      "Pause and open Orbital Build to see each active boss buff, its owner, its effect and the time or condition that ends it."
     ]
   }
 ];
@@ -3846,11 +3848,7 @@ function killEnemy(e){
   if(survival){
     if(state==='dead')return;
     creditKill(survival,roomTime,e);
-    if(e.isMiniBoss){
-      saveAt=0;
-      const {type,color,pattern,art,titan,pale}=e;
-      (survival.cinematics??=[]).push({type,color,pattern,art,titan,pale,defeated:true});
-    }
+    if(e.isMiniBoss)saveAt=0;
   }
   if(drill){
     drill.record('attack');
@@ -3872,6 +3870,7 @@ function killEnemy(e){
   }
   addShards(Math.floor(rand(3,7)+(player.shardBonus||0)));
   if(e.isMiniBoss){
+    runBanter.bossDefeated(player);
     const bonusShards=55+room*2;
     addShards(bonusShards);
     gainXP(70+room*7);
@@ -5374,7 +5373,10 @@ function playEncounterInsert(){
   let scene;
   if(survival){
     if(!survival.cinematics?.length)return;
-    scene=survivalEncounter(currentWorld,survival.cinematics.shift());
+    const contact=survival.cinematics.shift();
+    // Older checkpoints can still have a post-kill cutscene queued.
+    if(contact.defeated){runBanter.bossDefeated(player);return;}
+    scene=survivalEncounter(currentWorld,contact);
   }else if(roomObjective?.recovered){
     const memo=corporateMemos.find(m=>m.id===roomObjective.recovered);
     delete roomObjective.recovered;
@@ -10689,6 +10691,7 @@ function showHudSettings(returnState){
       <div class="hud-fields">
         ${toggle('simple','Simplified HUD')}
         <p>Hide extra room details and regular enemy damage numbers. Keep critical hits and incoming damage.</p>
+        ${toggle('banter','In-run banter')}
         ${slider('radar','Radar size',80,120)}
         ${slider('opacity','Control opacity',50,100)}
         ${touch?toggle('leftHanded','Left-handed mode')+slider('stick','Joystick size',80,120):''}
@@ -17020,6 +17023,7 @@ function frame(t){
     if(survival&&state==='playing'&&roomTime>=saveAt)saveSurvival();
     if(drill)tickTraining(dt);
   }
+  updateRunBanter(dt);
   syncScreenGraphics();
   if(state==='weapon-inventory'||state==='companion-inventory'){
     const tick=reducedMotion.matches?0:Math.floor(t*.03);
@@ -17194,6 +17198,21 @@ fitGameScreen();
 window.addEventListener('resize',fitGameScreen);
 reducedMotion.addEventListener('change',()=>{canvasDirty=true;});
 
+
+const runBanter=createRunBanter();
+const renderBanter=createBanterHud($('runBanter'));
+
+function updateRunBanter(dt){
+  const call=runBanter.tick(dt,{
+    player,build,kills,state,
+    ready:energy>=100&&!player?.sovereign&&!blackSunActive(),
+    finalBoss:blackHole?.isFinalBoss?blackHole:null,
+    enabled:!drill&&saveData.hud.banter,
+    blocked:roomTransition||ultimateCinematic||player?.roomEntry||
+      !hud.combatStatsPanel.hidden||hud.radar.classList.contains('expanded')
+  });
+  renderBanter(call,reducedMotion.matches);
+}
 
 const dismissTooltips=setupTooltipHandlers();
 setupInputHandlers();

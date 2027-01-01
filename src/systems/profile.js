@@ -36,6 +36,7 @@ export function hudPreferences(value) {
     order: valid ? [...options.order] : actions,
     leftHanded: options.leftHanded === true,
     simple: options.simple === true,
+    banter: options.banter !== false,
     opacity: percent(options.opacity, 50, 100),
     radar: percent(options.radar, 80, 120),
     stick: percent(options.stick, 80, 120)

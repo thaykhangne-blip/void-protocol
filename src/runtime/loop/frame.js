@@ -16,6 +16,7 @@ function frame(t){
     if(survival&&state==='playing'&&roomTime>=saveAt)saveSurvival();
     if(drill)tickTraining(dt);
   }
+  updateRunBanter(dt);
   syncScreenGraphics();
   if(state==='weapon-inventory'||state==='companion-inventory'){
     const tick=reducedMotion.matches?0:Math.floor(t*.03);

@@ -5,7 +5,7 @@ import {loadProfile,hudPreferences} from '../src/systems/profile.js';
 import {runtimeFile} from './runtimeSource.js';
 
 test('old saves get the default layout and invalid touch positions cannot hide an action',()=>{
- const defaults={stick:100,radar:100,opacity:100,simple:false,leftHanded:false,order:['dash','skill','ultimate']};
+ const defaults={stick:100,radar:100,opacity:100,simple:false,banter:true,leftHanded:false,order:['dash','skill','ultimate']};
  assert.deepEqual(loadProfile(()=>null).hud,defaults);
  const profile=loadProfile(()=>JSON.stringify({coreCurrency:64,hud:{
   leftHanded:'false',simple:1,order:['dash','dash','skill'],radar:500,stick:0,opacity:'foo'
@@ -16,7 +16,7 @@ test('old saves get the default layout and invalid touch positions cannot hide a
 });
 
 test('a mirrored layout survives reload and editing a draft cannot reorder the saved controls',()=>{
- const hud={simple:true,leftHanded:true,opacity:60,stick:80,radar:115,order:['ultimate','dash','skill']};
+ const hud={simple:true,banter:false,leftHanded:true,opacity:60,stick:80,radar:115,order:['ultimate','dash','skill']};
  const restored=loadProfile(()=>JSON.stringify({hud})).hud;
  const draft=hudPreferences(restored);
  draft.order.reverse();

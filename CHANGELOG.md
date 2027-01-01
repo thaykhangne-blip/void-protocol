@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.46 — 2027-01-01 — Open mic
+
+- The Explorer and I.G.P.A. trade 56 short exchanges during Campaign and Survival. Their animated portraits stay on the HUD while you fly.
+- Listen for reactions to low HP, repairs, boss kills, new perks, your first kill, kill streaks, Core evolution and a fully charged ultimate.
+- Survival boss defeats now play over the action. To mute banter, open Settings → Combat HUD and turn off In-run banter. Story scenes stay enabled.
+
 ## v0.8.45 — 2027-01-01 — Got a sec?
 
 - A thumbs-up puts you on a solo shift in space. V-Corp keeps editing the job description. I.G.P.A. keeps the screenshots.
