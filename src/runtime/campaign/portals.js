@@ -80,7 +80,7 @@ function showPortals(){
   featherTraps=[];
   blackHole=null;
   enemies=[];
-  openRouteFork();
+  openRouteFork(currentWorld>=0?nextSignal(player,room,pick):null);
 }
 
 function beginCoreCollapse(){

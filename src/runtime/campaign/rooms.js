@@ -309,6 +309,7 @@ function enterRoom(){
   if(finalBossRoom&&currentWorld===terminus.id)positionHollowSun(blackHole,W,H,player.roomEntry);
   player.inv=1.5;
   if(miniBossRoom)spawnMiniBoss();
+  if(!survival&&currentWorld>=0&&player.signalJob?.step===room)deploySignalPatrol();
   // The first playable frame follows the entrance fade. Queue the insert
   // with the objective so a checkpoint can resume on either side of it.
   if(miniBossRoom||finalBossRoom)roomObjective.arrival=finalBossRoom?world().boss:campaignBossName(room);

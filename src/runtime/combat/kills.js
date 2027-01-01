@@ -1,4 +1,13 @@
 function killEnemy(e){
+  if(!drill&&e.role){
+    if(e.huntMark)trackSignalKill(e);
+    if(enemies.some(other=>other.role==='parasite'))claimHusk(e,enemies);
+    if(e.stolen)xpDrops.push({x:e.x,y:e.y,vx:0,vy:0,r:6,value:e.stolen,life:12,pulse:0});
+    if(e.reanimated){burst(e.x,e.y,'#ccff69',9);return;}
+    if(!e.isMiniBoss&&!e.guardianMinion&&core.id!=='corvus'&&Math.random()<.055){
+      xpDrops.push({x:e.x,y:e.y,vx:0,vy:0,r:9,medkit:true,value:0,life:9,pulse:0});
+    }
+  }
   if(survival){
     if(state==='dead')return;
     creditKill(survival,roomTime,e);

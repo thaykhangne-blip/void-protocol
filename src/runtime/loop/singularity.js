@@ -113,7 +113,7 @@ function updateSingularity(dt,bh){
         notify(bh.isFinalBoss?'FINAL BOSS AEGIS · SHIELD REACTIVATED':'SINGULARITY AEGIS · SHIELD REACTIVATED');
       }
     }
-    if(bh.isFinalBoss){const ba=Math.atan2(player.y-bh.y,player.x-bh.x);bh.x+=Math.cos(ba)*18*dt;bh.y+=Math.sin(ba)*18*dt;}
+    if(bh.isFinalBoss&&!bh.salvo){const ba=Math.atan2(player.y-bh.y,player.x-bh.x);bh.x+=Math.cos(ba)*18*dt;bh.y+=Math.sin(ba)*18*dt;}
     const killGrowth=1+Math.min(1.35,(bh.kills||0)*.09);
     const growthTime=Math.min(150,bh.age*killGrowth);
     bh.r=Math.min(bh.baseR+(bh.elite?24:19),bh.baseR+growthTime*(bh.elite?.16:.13));
@@ -143,25 +143,57 @@ function updateSingularity(dt,bh){
       notify('MINIBOSS AEGIS · 50% HP SHIELD');
     }
     bh.spin+=dt;
+    if(bh.isFinalBoss){
+      stepSectorVolley(bh,dt);
+      return;
+    }
     bh.fire-=dt;
     if(bh.fire<=0&&roomTime>1.5){
-      bh.fire=bh.isFinalBoss?.95:bh.elite?1.05:1.65;
-      sfx(bh.isFinalBoss?'boss_volley':'hostile_fire',(bh.x-player.x)/CORE_TARGET_RANGE);
+      bh.fire=bh.elite?1.05:1.65;
+      sfx('hostile_fire',(bh.x-player.x)/CORE_TARGET_RANGE);
       let a=Math.atan2(player.y-bh.y,player.x-bh.x);
-      for(let j=0;j<(bh.isFinalBoss?9:bh.elite?5:3);j++){
-        let aa=a+(j-((bh.isFinalBoss?9:bh.elite?5:3)-1)/2)*(bh.isFinalBoss?.18:.22);
+      for(let j=0;j<(bh.elite?5:3);j++){
+        let aa=a+(j-((bh.elite?5:3)-1)/2)*.22;
         enemyShots.push({
           sourceId:'singularity',
           x:bh.x+Math.cos(aa)*bh.r,
           y:bh.y+Math.sin(aa)*bh.r,
-          vx:Math.cos(aa)*(bh.isFinalBoss?205:bh.elite?190:150),
-          vy:Math.sin(aa)*(bh.isFinalBoss?205:bh.elite?190:150),
-          r:bh.isFinalBoss?5:4,
+          vx:Math.cos(aa)*(bh.elite?190:150),
+          vy:Math.sin(aa)*(bh.elite?190:150),
+          r:4,
           life:3,
           damage:(12*(1+room*.02+(level-1)*.025))*aetherRendAttackMultiplier(bh),
-          color:bh.isFinalBoss?'#ff79c6':bh.elite?'#ff72bd':'#bb85ff'
+          color:bh.elite?'#ff72bd':'#bb85ff'
         })
       }
     }
   }
+}
+
+function stepSectorVolley(bh,dt){
+  if(bh.hp<=0||bh.breakStun>0)return;
+  const enraged=bh.bossPhase===2;
+  if(!bh.salvo){
+    bh.fire-=dt;
+    if(bh.fire>0||roomTime<=1.5)return;
+    // A staggered second fan punishes standing in the previous gap.
+    const aim=Math.atan2(player.y-bh.y,player.x-bh.x);
+    const count=(enraged?11:9)+(bh.stagger?1:0);
+    const angles=Array.from({length:count},(_,i)=>aim+(i-(count-1)/2)*.19);
+    bh.salvo={angles,warning:.66,left:.66};
+    bh.color='#ff79c6';
+    sfx('boss_aim',(bh.x-player.x)/CORE_TARGET_RANGE);
+    return;
+  }
+  if((bh.salvo.left-=dt)>0)return;
+  const speed=enraged?248:223;
+  for(const angle of bh.salvo.angles){
+    const x=Math.cos(angle),y=Math.sin(angle);
+    enemyShots.push({sourceId:'singularity',x:bh.x+x*bh.r,y:bh.y+y*bh.r,vx:x*speed,vy:y*speed,
+      r:5,life:3,color:'#ff79c6',damage:12*(1+room*.02+(level-1)*.025)*aetherRendAttackMultiplier(bh)});
+  }
+  bh.salvo=null;
+  bh.stagger=!bh.stagger;
+  bh.fire=enraged?.12:.26;
+  sfx('boss_volley',(bh.x-player.x)/CORE_TARGET_RANGE);
 }

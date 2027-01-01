@@ -95,8 +95,8 @@ test('each world enemy has its own animated strip and repeated hull flashes reus
    assert.ok([1,titanFrames].includes(strip.width/strip.height));
   }
  }
- assert.equal(fleet.ships.size,35);
- assert.equal(new Set(fleet.ships.values()).size,35);
+ assert.equal(fleet.ships.size,40);
+ assert.equal(new Set(fleet.ships.values()).size,40);
  for(const strip of fleet.ships.values())assert.equal(strip.width,strip.height*8);
  for(const type of titans){
   const strip=fleet[type.pattern];

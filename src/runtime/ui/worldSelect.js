@@ -169,7 +169,9 @@ function completeWorld(){
   const outro=worldOutroScenes[completedIndex];
   const showFinalEvidenceTransmission=()=>{
     if(lastWorld){
-      const finale=withEvidence(campaignConvergenceScene,saveData.storyProgress.recoveredFiles);
+      const progress=saveData.storyProgress;
+      progress.signalEnding=progress.signalLog?.thirteen?.index??null;
+      const finale=signalEnding(withEvidence(campaignConvergenceScene,progress.recoveredFiles),progress.signalEnding);
       narrative.play(finale,{force:true,markSeen:true,onComplete:showWorldResult});
     }else if(campaignInterludes[completedIndex]){
       narrative.play(withEvidence(campaignInterludes[completedIndex],saveData.storyProgress.recoveredFiles),{force:true,markSeen:true,onComplete:showWorldResult});

@@ -82,6 +82,10 @@ function playEncounterInsert(){
   }else if(roomObjective?.arrival){
     scene=bossArrival(currentWorld,room,roomObjective.arrival);
     delete roomObjective.arrival;
+  }else if(roomObjective?.signal?.arrival){
+    const entry=signals.find(s=>s.id===roomObjective.signal.id);
+    roomObjective.signal.arrival=false;
+    scene=signalScene(entry,[entry.ambush]);
   }else return;
   const pausedAt=performance.now();
   movement.clear();

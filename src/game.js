@@ -8,7 +8,7 @@ import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js?v=2';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
 import {createStarChart} from './ui/starChart.js?v=4';
-import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js';
+import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js?v=2';
 import {loadSun,releaseSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=3';
 import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=12';
 import {drawCorvusEffect,drawRavenBrand} from './render/cores/corvusFx.js?v=11';
@@ -33,9 +33,9 @@ import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution }
 import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=41';
 import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=25';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
-import {buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=5';
-import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/titanArt.js';
-import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
+import {paintFieldUnit,buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=6';
+import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/titanArt.js?v=4';
+import {titans,campaignTitan,advanceTitan} from './modes/titans.js?v=4';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=8';
 import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=52';
@@ -46,13 +46,15 @@ import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSpri
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=17';
 import { cores, elements } from './data/cores.js?v=16';
-import {enemyArmor,singularityArmor,enemyDefense,ravenBrandStacks,restoreCoreArmor} from './systems/armor.js?v=1';
+import {signals,signalOptions,nextSignal,decideSignal,signalEnding} from './data/signals.js?v=1';
+import {specialists,patrolPool,claimHusk,phaseOut,moveSpecialist} from './modes/patrols.js?v=1';
+import {enemyArmor,singularityArmor,enemyDefense,ravenBrandStacks,restoreCoreArmor} from './systems/armor.js?v=2';
 import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=14';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=6';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
 import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=21';
-import { paintStoryShot } from './render/storyCinema.js?v=3';
+import { paintStoryShot } from './render/storyCinema.js?v=4';
 import { createRunBanter } from './systems/banter.js?v=1';
 import { createBanterHud } from './ui/banter.js?v=1';
 import { createNarrativeSystem } from './systems/narrative.js?v=10';
@@ -69,7 +71,7 @@ import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.j
 import {layoutStation,drawStation,stationDockAt,nearDock} from './render/world/stationArt.js?v=5';
 import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js?v=6';
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
- nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
+ nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=11';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
 import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=19';
 import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=16';
@@ -138,9 +140,20 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.47";
+const GAME_VERSION="0.8.48";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.48",
+    "date": "2027-01-01",
+    "title": "Night Shift",
+    "changes": [
+      "Leeches drain energy, Mimics pose as first aid, Stalkers cloak, Collectors steal XP and Parasites revive fallen ships. Warden pulses now grant nearby allies +8 DEF for three seconds.",
+      "Watch for flashes on ordinary ships. Only bosses project attack lines. Expect faster volleys, shifting lanes and follow-up attacks at low health.",
+      "Pick up two random transmissions per Campaign sector. Your reply can earn supplies, start a hunt for a rare perk or bring trouble to a later room.",
+      "Open Codex → Enemies for animated portraits, counters, boss patterns and a log of your replies. You can replay a call there without changing your run."
+    ]
+  },
   {
     "version": "0.8.47",
     "date": "2027-01-01",
@@ -228,16 +241,6 @@ const PATCH_NOTES = [
       "Watch five flashbacks, boss arrivals and aftermaths, and ten evidence recoveries. Skip a scene with Esc or the on-screen button. Reduced motion shows a still frame.",
       "Revisit 60 transmissions and ten records in the Story Archive. Existing unlocks carry over. Open Internal memos to replay an object’s recovery.",
       "Survival bosses get entrance and defeat cutscenes too. Combat waits for you to return."
-    ]
-  },
-  {
-    "version": "0.8.38",
-    "date": "2027-01-01",
-    "title": "Corvus swing damage",
-    "changes": [
-      "Reaping Crescent deals full damage to the primary target. Other enemies in the circle take 75% damage, including the edge bonus. Each enemy hit still gains one stack of Raven’s Brand.",
-      "Dread Reaper’s third swing repeats at 80% power on the original target and 60% on other enemies. Phantom Scythes mirror 25% of each target’s swing damage.",
-      "Crow dives, Retribution, Perfect Counter and Nevermore’s bursts keep their damage. Healing rates and caps stay the same. Smaller hits can restore less HP before reaching the cap."
     ]
   }
 ];
@@ -632,6 +635,8 @@ function triggerChainAttack(source,damage){
 
 
 function getPriorityTarget(origin,maxRange=Infinity,excluded=[]){
+  const marked=enemies.find(e=>e.huntMark&&e.hp>0&&!e.inactive&&!excluded.includes(e)&&dist(origin,e)<=maxRange);
+  if(marked)return marked;
   if(blackHole&&blackHole.hp>0&&!blackHole.inactive&&!excluded.includes(blackHole)&&dist(origin,blackHole)<=maxRange)return blackHole;
   let objective=null,objectiveDistance=Infinity,target=null,best=maxRange;
   for(const e of enemies){
@@ -2172,7 +2177,11 @@ function shoot(){
   const manual=saveData.attackMode==='lmb';
   const aim=manual?movement.takeAim():null;
   if(manual&&!aim)return null;
-  const target=getPrimaryAttackTarget(aim);
+  let target=getPrimaryAttackTarget(aim);
+  if(target?.role==='stalker'&&phaseOut(target)){
+    burst(target.x,target.y,target.color,8);
+    target=getPrimaryAttackTarget(aim);
+  }
   if(!target&&!aim)return null;
   const echoAttackTarget=activeCompanion()?.id==='echo'?target:null;
   player.voidWeaponOnPrimaryAttack=configureVoidWeaponAutoAttack;
@@ -2427,7 +2436,9 @@ function applyRend(target,stacks){
 }
 
 function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,projectile=null){
-  if(!target||target.inactive||amount<=0)return 0;
+  if(!target||amount<=0)return 0;
+  // Concealment breaks lock-on. A projectile or area effect can still connect.
+  if(target.inactive&&target.role!=='mimic'&&target.role!=='stalker')return 0;
   const appliesAetherRend=/AETHER|BLACK SUN|SINGULARITY SHARD|EVENTIDE ARRAY/i.test(String(tag||''))||(core?.id==='nova'&&target===blackHole);
   if(appliesAetherRend)applyRend(target,player?.aetherRendPulseBonus&&/GRAVITY|STASIS|BLACK SUN/i.test(String(tag||''))?2:1);
   let multiplier=getCompanionDamageAmplification(target,performance.now());
@@ -3842,6 +3853,15 @@ function damagePlayer(d,enemyHit=true,sourceId){
 
 
 function killEnemy(e){
+  if(!drill&&e.role){
+    if(e.huntMark)trackSignalKill(e);
+    if(enemies.some(other=>other.role==='parasite'))claimHusk(e,enemies);
+    if(e.stolen)xpDrops.push({x:e.x,y:e.y,vx:0,vy:0,r:6,value:e.stolen,life:12,pulse:0});
+    if(e.reanimated){burst(e.x,e.y,'#ccff69',9);return;}
+    if(!e.isMiniBoss&&!e.guardianMinion&&core.id!=='corvus'&&Math.random()<.055){
+      xpDrops.push({x:e.x,y:e.y,vx:0,vy:0,r:9,medkit:true,value:0,life:9,pulse:0});
+    }
+  }
   if(survival){
     if(state==='dead')return;
     creditKill(survival,roomTime,e);
@@ -4946,7 +4966,7 @@ function spawnSurvivalPack(count,threat,boss=false){
   const distance=rand(340,430);
   const pool=worlds[Math.floor(Math.random()*Math.min(4,wave))].enemies;
   const roles=pool.filter(s=>({chaser:1,runner:1,shooter:2,tank:3,hunter:3,rammer:4,artillery:5,warden:6}[s.role]||1)<=wave);
-  const spec=pick(roles);
+  const spec=pick(boss?roles:patrolPool(roles,enemies,wave,'wave'));
   const chief=boss?nextBoss(survival,enemies):null;
   const elite=!boss&&threat.eliteChance>0&&Math.random()<threat.eliteChance;
   const evolutionScale=player.ascension>=15?1+Math.min(boss?.16:.08,Math.max(0,wave-4)*.015):1;
@@ -4961,6 +4981,7 @@ function spawnSurvivalPack(count,threat,boss=false){
    damage:threat.damage*(boss?1.35:spec.damage)*(elite?1.3:1),
    slow:0,burn:0,frozen:0,frostStacks:0,telegraph:0,shieldHp:0,shieldMax:0,
    shieldPulse:rand(1,2),chargeTime:0,chargeWindup:0,chargeVx:0,chargeVy:0};
+  if(e.role==='mimic'){e.inactive=true;e.baitTime=8;}
   e.armor=enemyArmor(e,threat.armor);
   enemies.push(e);
   if(boss){
@@ -5382,6 +5403,10 @@ function playEncounterInsert(){
   }else if(roomObjective?.arrival){
     scene=bossArrival(currentWorld,room,roomObjective.arrival);
     delete roomObjective.arrival;
+  }else if(roomObjective?.signal?.arrival){
+    const entry=signals.find(s=>s.id===roomObjective.signal.id);
+    roomObjective.signal.arrival=false;
+    scene=signalScene(entry,[entry.ambush]);
   }else return;
   const pausedAt=performance.now();
   movement.clear();
@@ -5390,6 +5415,89 @@ function playEncounterInsert(){
     state='playing';
     saveRunCheckpoint();
   }});
+}
+
+
+// The unresolved call lives on the same checkpoint as the fork. Restoring a
+// fork after a purchase or response can never roll a second call or reward.
+function signalScene(entry,lines,title=entry.title){
+  return {id:'signal-'+entry.id,worldIndex:currentWorld,room,title,lines,signalId:entry.id,shot:entry.shot,
+    accent:entry.color,cta:'CONTINUE →',presentation:'field'};
+}
+
+function answerSignal(fork){
+  const call=fork.signal,entry=signals.find(s=>s.id===call.id);
+  const lines=call.returning?entry.returnLines:entry.lines;
+  const options=signalOptions(entry,call.returning);
+  narrative.play(signalScene(entry,lines),{force:true,markSeen:false,onComplete:()=>{
+    state='signal';
+    const summary=call.returning?'Ship thirteen is calling from inside the Reliquary.':entry.brief;
+    showModal('PRIVATE CHANNEL  /  '+(call.returning?'CALLBACK':'UNLISTED SIGNAL'),entry.title,summary,
+      options.map((option,i)=>({
+        title:option.title,desc:option.desc.replace('{step}',room+((room+1)%5===0?2:1)),
+        color:['#83ffc5','#ffb461','#9abde1'][i],glyph:['✦','◈','↗'][i],
+        action:()=>{
+          if(state!=='signal'||player.routeFork!==fork)return;
+          const chosen=decideSignal(player,call,i,room);
+          if(!chosen)return;
+          if(chosen.shards)addShards(chosen.shards);
+          if(chosen.energy)addEnergy(chosen.energy);
+          const log=saveData.storyProgress.signalLog??={};
+          log[entry.id]={index:i,world:currentWorld,room,returning:!!call.returning};
+          delete fork.signal;
+          saveRunCheckpoint();
+          narrative.play(signalScene(entry,[chosen.line]),{force:true,markSeen:false,onComplete:restoreRouteFork});
+        }
+      })));
+    const modal=$('modal');
+    modal.classList.add('signal-choice');
+    modal.style.setProperty('--signal-color',entry.color);
+    const film=document.createElement('canvas');
+    film.className='signal-film';film.width=480;film.height=156;
+    film.setAttribute('aria-hidden','true');
+    modal.querySelector('.choice-summary').before(film);
+    paintStoryShot(film,signalScene(entry,lines),core,lines.length-1,0,null,true);
+    for(const [i,b] of modal.querySelectorAll('[data-i]').entries()){
+      b.setAttribute('aria-keyshortcuts',String(i+1));
+      b.querySelector('.orb').textContent='0'+(i+1);
+    }
+    modal.querySelector('[data-i]')?.focus({preventScroll:true});
+  }});
+}
+
+function deploySignalPatrol(){
+  const job=player.signalJob;
+  delete player.signalJob;
+  const entry=signals.find(s=>s.id===job.id);
+  roomObjective.signal={id:job.id,hunt:job.hunt,left:job.roles.length,arrival:!job.hunt};
+  const center=player.roomEntry;
+  job.roles.forEach((role,i)=>{
+    const spec=specialists.find(e=>e.role===role)||world().enemies.find(e=>e.role===role);
+    const originX=center?.targetX??player.x,originY=center?.targetY??player.y;
+    const pos={x:originX+(i?-1:1)*157,y:originY+(i?114:-114)};
+    const enemy=spawnEnemy(pos,spec);
+    if(!enemy)return;
+    enemy.signalMark=entry.id;
+    if(job.hunt)enemy.huntMark=true;
+  });
+}
+
+function trackSignalKill(enemy){
+  const hunt=roomObjective.signal;
+  if(!hunt?.hunt||hunt.id!==enemy.signalMark||hunt.left<=0)return;
+  hunt.left--;
+  if(hunt.left>0)return;
+  const options=levelPerks().filter(p=>p.rarity==='rare'&&perkAvailable(p));
+  const [reward]=randomPerks(options,1);
+  if(reward){
+    grantPerk(build,reward);
+    hunt.reward=reward.title;
+  }else{
+    addShards(100);
+    hunt.reward='100 VOID SHARDS';
+  }
+  patrolReaction(enemy,hunt.reward);
+  sfx('level');
 }
 
 
@@ -6083,6 +6191,7 @@ function enterRoom(){
   if(finalBossRoom&&currentWorld===terminus.id)positionHollowSun(blackHole,W,H,player.roomEntry);
   player.inv=1.5;
   if(miniBossRoom)spawnMiniBoss();
+  if(!survival&&currentWorld>=0&&player.signalJob?.step===room)deploySignalPatrol();
   // The first playable frame follows the entrance fade. Queue the insert
   // with the objective so a checkpoint can resume on either side of it.
   if(miniBossRoom||finalBossRoom)roomObjective.arrival=finalBossRoom?world().boss:campaignBossName(room);
@@ -6157,18 +6266,18 @@ function enemyApproach(){
   return point;
 }
 
-function spawnEnemy(entry){
+function spawnEnemy(entry,forced=null){
   if(enemies.length>=fleetSlots(blackHole))return false;
   if(currentWorld===-1)return false;
   const {x,y}=entry||enemyApproach();
   const allEnemySpecs=world().enemies;
   let enemyPool;
   {
-    const roleUnlockRoom={chaser:1,runner:1,shooter:1,tank:5,hunter:8,artillery:11,rammer:14,warden:17};
+    const roleUnlockRoom={chaser:1,runner:1,shooter:1,tank:5,hunter:8,artillery:11,rammer:14,warden:9};
     enemyPool=allEnemySpecs.filter(spec=>(roleUnlockRoom[spec.role]??20)<=room);
     if(room>=20)enemyPool=allEnemySpecs;
   }
-  const spec=pick(enemyPool);
+  const spec=forced||pick(patrolPool(enemyPool,enemies,room,'room'));
   const lateStageFactor=currentWorld===-1||room<10?1:1.25+(room-10)*.075+Math.pow((room-10)/10,2)*.25;
   const lateDamageFactor=currentWorld===-1||room<10?1:1.15+(room-10)*.045+Math.pow((room-10)/10,2)*.15;
   const lateSpeedFactor=currentWorld===-1||room<10?1:1.05+(room-10)*.012;
@@ -6226,8 +6335,10 @@ function spawnEnemy(entry){
     enemy.hardShieldActive=0;
     enemy.hardShieldCycle=rand(11,15);
   }
+  if(spec.role==='mimic'){enemy.inactive=true;enemy.baitTime=8;}
   enemy.armor=enemyArmor(enemy);
   enemies.push(enemy);
+  return enemy;
 }
 
 function spawnBossMinion(kind='mini'){
@@ -6440,7 +6551,7 @@ function showPortals(){
   featherTraps=[];
   blackHole=null;
   enemies=[];
-  openRouteFork();
+  openRouteFork(currentWorld>=0?nextSignal(player,room,pick):null);
 }
 
 function beginCoreCollapse(){
@@ -6493,7 +6604,7 @@ function advanceRoomClock(dt){
   if(roomObjective.hazard)tickRoomHazard(dt);
 }
 
-function openRouteFork(){
+function openRouteFork(signal=null){
   if(survival||player.routeFork)return;
   const step=room+1;
   const boss=step===world().rooms?world().boss:
@@ -6508,6 +6619,7 @@ function openRouteFork(){
     canForge:()=>forgeOptions().length>0
   });
   player.routeFork={step,gates,boss,side:player.y>=H/2?-1:1};
+  if(signal)player.routeFork.signal=signal;
   if(player.route?.bonus)addShards(player.route.bonus);
   restoreRouteFork();
   saveRunCheckpoint();
@@ -6517,6 +6629,7 @@ function restoreRouteFork(){
   const fork=player.routeFork;
   movement.clear(true);
   last=performance.now();
+  if(fork.signal){answerSignal(fork);return;}
   if(fork.choice!=null){
     if(fork.gates[fork.choice].service)visitRouteStop(fork);
     else finishPortalRoom();
@@ -9300,6 +9413,7 @@ function showUnifiedCodex(tab='cores'){
   if(tab==='cores')showCoreCodex();
   else if(tab==='weapons')showVoidWeaponCodex();
   else if(tab==='companions')showCompanionCodex();
+  else if(tab==='enemies')showFieldGuide();
   else if(tab==='story')showStoryArchive();
   else showPerkCodex();
 }
@@ -9309,7 +9423,7 @@ function addUnifiedCodexTabs(active){
   if(!modal)return;
   modal.classList.add('unified-codex-modal');
   modal.querySelectorAll('.world-holo-back').forEach(button=>button.remove());
-  const sections=['cores','perks','weapons','companions','story'];
+  const sections=['cores','perks','weapons','companions','enemies','story'];
   const tabs='<nav class="unified-codex-tabs" aria-label="Codex sections">'+sections.map(key=>
     `<button type="button" data-unified-codex-tab="${key}" ${active===key?'aria-current="page"':''}>${key.toUpperCase()}</button>`
   ).join('')+'</nav>';
@@ -9341,7 +9455,7 @@ function addUnifiedCodexTabs(active){
     next.click();
   };
   if(active==='perks')bindPerkBook(content);
-  if(active==='weapons'||active==='companions')bindRegistry(content);
+  if(active==='weapons'||active==='companions'||active==='enemies')bindRegistry(content);
   const tabsNode=modal.querySelector('.unified-codex-tabs');
   tabsNode.insertAdjacentHTML('afterbegin','<button type="button" class="unified-codex-back" aria-label="Back to main menu">←</button>');
   tabsNode.querySelector('.unified-codex-back').onclick=()=>{stopCodexVideo();showMainMenu();};
@@ -9439,7 +9553,7 @@ function showStoryArchive(open='reports'){
   });
   modal.querySelectorAll('[data-replay-scene]').forEach(button=>button.onclick=()=>{
     const scene=scenes.find(item=>item.id===button.dataset.replayScene);
-    if(scene)narrative.replay(withEvidence(scene,progress.recoveredFiles),()=>{
+    if(scene)narrative.replay(signalEnding(withEvidence(scene,progress.recoveredFiles),progress.signalEnding),()=>{
       showStoryArchive('transmissions');
       const replay=[...modal.querySelectorAll('[data-replay-scene]')].find(b=>b.dataset.replayScene===scene.id);
       replay?.focus();
@@ -9449,13 +9563,13 @@ function showStoryArchive(open='reports'){
 
 // Keep discovery, ranks and active bonuses tied to the saved collection.
 // Unknown entries contribute a numbered lock only, including in accessibility labels.
-function registryMarkup(title,items,owned,summary,intro,filters,describe){
+function registryMarkup(title,items,owned,summary,intro,filters,describe,portrait=itemIcon){
   const first=Math.max(0,items.findIndex(item=>owned[item.id]));
   const choices=items.map((item,i)=>{
     const entry=owned[item.id];
     return `<button type="button" data-record="${i}" aria-pressed="${i===first}" style="--ink:${entry?item.color:'#889ab5'}"
       aria-label="${entry?item.name:'Undiscovered '+(i+1)}">
-      <span>${itemIcon(item,!entry)}</span><b>${entry?item.name:'No. '+String(i+1).padStart(2,'0')}</b>
+      <span>${portrait(item,!entry)}</span><b>${entry?item.name:'No. '+String(i+1).padStart(2,'0')}</b>
     </button>`;
   }).join('');
   const cards=items.map((item,i)=>{
@@ -9464,7 +9578,7 @@ function registryMarkup(title,items,owned,summary,intro,filters,describe){
     return `<article class="record ${entry?'is-discovered':'is-undiscovered'}" style="--tint:${entry?item.color:'#91a6c4'}" ${i===first?'':'hidden'}>
       <div class="record-display">
         <div class="record-art" aria-hidden="true"><div class="guide-dial"><i></i><i></i></div>
-          <div class="guide-orbit"></div>${itemIcon(item,!entry)}</div>
+          <div class="guide-orbit"></div>${portrait(item,!entry)}</div>
         <div class="record-title"><small>${tag}</small><h3>${entry?item.name:'Undiscovered'}</h3></div>
       </div>
       <div class="record-copy" tabindex="0">${info}</div>
@@ -9695,6 +9809,113 @@ function showPerkCodex(){
   modal.replaceChildren(perkCodexContent);
   addUnifiedCodexTabs('perks');
   perkCodexContent.scrollTop=0;
+}
+
+function fieldRoster(){
+  const tactics={
+    leech:['An attached Leech drains 4 energy every half second for up to 3 seconds.','Dash to throw it off and stun it.'],
+    mimic:['Imitates a repair kit. A tiny pink light gives it away. It lunges when you get close.','Shoot through it or use area damage. Real kits have a mint light and restore 6% HP.'],
+    collector:['Steals a loose XP drop, then turns and runs. The pink lights mean it’s carrying XP.','Intercept it before the room ends. Destroy it to get the full drop back.'],
+    stalker:['Slips off radar for 0.78s when your primary attack locks on. It circles towards your flank.','Use area attacks during the cloak. It needs 4.2s between phase shifts.'],
+    parasite:['Dives into a nearby wreck. After 1.25s the host gets back up at 55% HP.','Hit the green lights before the shell opens. Raised hulls have no loot and cannot rise again.'],
+    warden:['Pulses every 2.8s. Nearby allies gain an 18% shield and +8 DEF for 3s. The aura never stacks.','Draw the pack outside the violet ring or focus the Warden first.'],
+    chaser:['Flies straight at the nearest target.','Lead it through piercing fire.'],
+    runner:['Closes fast and deals light contact damage.','Cut across its path and keep moving.'],
+    shooter:['Holds firing distance and takes quick shots.','Strafe sideways as it stops.'],
+    tank:['Heavy hull, high contact damage and strong knockback resistance.','Stay outside its reach and stack damage over time.'],
+    hunter:['Weaves across the pursuit path to catch you on a turn.','Fly wide arcs and keep an escape route open.'],
+    artillery:['Locks a distant shot. Its hull lights up before it fires.','Change direction when its lights come on.'],
+    rammer:['Flashes red, locks its heading and charges for 0.48s.','Dodge across the rush. A direct hit deals double contact damage.']
+  };
+  const patrols=Object.keys(tactics).map(role=>{
+    const special=specialists.find(e=>e.role===role);
+    const sector=worlds.findIndex(w=>w.enemies.some(e=>e.role===role));
+    const hull=special||worlds[sector].enemies.find(e=>e.role===role);
+    const [behavior,counter]=tactics[role];
+    return {...hull,id:role,name:role,local:!special,sector,behavior,counter,
+      where:special?'Room '+special.room+'+  ·  Wave '+special.wave+'+':worlds.filter(w=>w.enemies.some(e=>e.role===role)).map(w=>w.name).join(' · ')};
+  });
+  const patterns={
+    serpent:['Fires twin venom fans from the fangs.','Wait for both bursts before crossing.'],
+    seraph:['Six pinions converge on your last position.','Move sideways once the lights lock. Watch the central fan below half HP.'],
+    wyrm:['Breathes three bursts into the same lanes.','Slip between the first pair and hold until the third burst.'],
+    crab:['Fans fire from both claws. A central cannon joins at half HP.','Step beyond the crossing point before weaving back.'],
+    monarch:['A wall of parallel lances tracks your approach.','Move past either end of the wall during the warning.'],
+    oracle:['Three shots leave each petal of the eye.','Take the wide space between clusters. Watch the extra petal at half HP.']
+  };
+  const chiefs=titans.map(e=>{
+    const locations=[];
+    for(const w of worlds)for(const n of [5,10,15]){
+      const b=campaignTitan(w.id,n);
+      if(b?.pattern===e.pattern)locations.push(w.name+' '+n+(b.pale?' ('+b.type+')':''));
+    }
+    return {...e,name:e.type,behavior:patterns[e.pattern][0],counter:patterns[e.pattern][1],where:locations.join(' · ')+' · Survival'};
+  });
+  const bosses=chiefs.concat([
+    {name:'Captains',art:0,where:'Room 5 · Sectors 1–4',behavior:'The Juggernaut, Cryo Warden, Executioner and Colossus alternate a fan with a split volley.',counter:'Dodge the center shot. The gap between the two groups closes at half HP.'},
+    {name:'Dread Warden',art:7,where:'Survival',behavior:'Locks a fan onto your position. The fan widens as waves advance.',counter:'Move across the outer lane before the first volley.'},
+    {name:'Solar Tyrant',art:4,where:'Survival',behavior:'Launches a full circle of fire.',counter:'Pull away to widen the gaps. Save a dash for the follow-up.'},
+    {name:'Rift Reaper',art:5,where:'Survival',behavior:'Splits its shots across two angled fans.',counter:'Use the middle until half HP. Then watch for the center shot.'},
+    {name:'Sector wells',art:6,where:'Room 20 · Sectors 1–4',behavior:'Alternates offset fans. After the shield goes up the next volley comes faster.',counter:'Break its guard. Step out of the marked fan and wait for the next lock.'},
+    {name:'Hollow Sun',sun:true,where:'Pale Terminus · Room 20',behavior:'Twin jets alternate their sweep. Each phase shortens the gap between attacks.',counter:'Clear the yellow sectors, then cross the rotating ring through either opening.'}
+  ]).map((e,i)=>({color:'#ffe68d',...e,id:'boss'+i,isBoss:true}));
+  return {patrols,bosses,signals:signals.map(s=>({...s,signal:true,name:s.title}))};
+}
+
+function showFieldGuide(group='patrols',focus=0){
+  state='codex';
+  const modal=$('modal'),groups=fieldRoster(),items=groups[group];
+  const log=saveData.storyProgress?.signalLog||{};
+  const intro={
+    patrols:'Watch the hull lights. Only bosses project attack lanes.',
+    bosses:'Below half HP, watch for a fast follow-up. Each volley locks its own lanes.',
+    signals:'Two calls per sector. Gold marks identify hunt targets. Destroy both before clearing the room.'
+  };
+  const index=items.map((e,i)=>({...e,slot:i}));
+  const buttons=Object.keys(groups).map(key=>'<button data-field="'+key+'" aria-pressed="'+(group===key)+'">'+key+'</button>').join('');
+  function describe(e){
+    if(e.signal){
+      const last=log[e.id],option=last&&signalOptions(e,last.returning)[last.index];
+      return [option?'Signal recovered':'Unanswered', '<p>'+e.brief+'</p><h4>Last response</h4>'+
+        (option?'<p>'+option.title+'</p><p class="record-effect">'+option.line.text+'</p><button class="field-replay" data-call="'+e.slot+'">Replay call →</button>':
+        '<p>Listen for this signal between Campaign rooms. Your decision will appear here.</p>')];
+    }
+    const def=e.sun||e.name==='Sector wells'?14:enemyArmor(e);
+    return [e.isBoss?'Boss pattern':'Fleet recognition','<div class="record-rank"><b>'+def+' DEF</b><span>Base defense</span></div>'+
+      '<p>'+e.behavior+'</p><h4>Counter</h4><p class="record-effect">'+e.counter+'</p><h4>Contact</h4><p>'+e.where+'</p>'];
+  }
+  $('overlay').classList.remove('hidden','closing');
+  modal.className='modal void-weapon-codex-modal field-guide';
+  modal.innerHTML=registryMarkup('Field guide',index,Object.fromEntries(index.map(e=>[e.id,e])),
+    [['Patrols',groups.patrols.length],['Bosses',groups.bosses.length],['Calls',signals.filter(s=>log[s.id]).length+'/'+signals.length]],
+    intro[group],'<div class="archive-switch">'+buttons+'</div>',describe,
+    e=>'<canvas width="1" height="1" aria-hidden="true" data-hull="'+e.slot+'"></canvas>');
+  addUnifiedCodexTabs('enemies');
+  const panel=modal.querySelector('.registry');
+  for(const b of panel.querySelectorAll('[data-field]'))b.onclick=()=>showFieldGuide(b.dataset.field);
+  for(const b of panel.querySelectorAll('[data-call]'))b.onclick=()=>{
+    const e=index[b.dataset.call],last=log[e.id];
+    const lines=last.returning?e.returnLines:e.lines;
+    const response=signalOptions(e,last.returning)[last.index];
+    const selection={speaker:'EXPLORER',role:'LOGGED DECISION',text:response.title+'.',expression:'calm'};
+    const scene=signalScene(e,[...lines,selection,response.line]);
+    scene.worldIndex=last.world;scene.room=last.room;
+    narrative.play(scene,{force:true,markSeen:false,onComplete:()=>showFieldGuide('signals',e.slot)});
+  };
+  for(const canvas of panel.querySelectorAll('[data-hull]'))paintFieldUnit(canvas,index[canvas.dataset.hull],0,coreMedia);
+  if(focus)panel.querySelector('[data-record="'+focus+'"]').click();
+  let pose=0;
+  function animate(time){
+    if(!panel.isConnected||reducedMotion.matches)return;
+    const frame=Math.floor(time/100);
+    if(frame!==pose){
+      const c=panel.querySelector('.record:not([hidden]) canvas');
+      if(c)paintFieldUnit(c,index[c.dataset.hull],frame,coreMedia);
+      pose=frame;
+    }
+    requestAnimationFrame(animate);
+  }
+  if(!reducedMotion.matches)requestAnimationFrame(animate);
 }
 
 
@@ -10234,7 +10455,9 @@ function completeWorld(){
   const outro=worldOutroScenes[completedIndex];
   const showFinalEvidenceTransmission=()=>{
     if(lastWorld){
-      const finale=withEvidence(campaignConvergenceScene,saveData.storyProgress.recoveredFiles);
+      const progress=saveData.storyProgress;
+      progress.signalEnding=progress.signalLog?.thirteen?.index??null;
+      const finale=signalEnding(withEvidence(campaignConvergenceScene,progress.recoveredFiles),progress.signalEnding);
       narrative.play(finale,{force:true,markSeen:true,onComplete:showWorldResult});
     }else if(campaignInterludes[completedIndex]){
       narrative.play(withEvidence(campaignInterludes[completedIndex],saveData.storyProgress.recoveredFiles),{force:true,markSeen:true,onComplete:showWorldResult});
@@ -12075,7 +12298,8 @@ function draw(){
   if(player&&core&&(state==='playing'||state==='collapse')){
     if(drill)drawTraining();
     if(survival||roomObjective.hazard)drawSurvivalEvent(ctx,survival?survival.event:roomObjective.hazard,player,W,H,combatVisuals);
-    for(const e of enemies)if(survival&&!e.titan&&e.isMiniBoss&&e.hp>0)drawBossWarning(ctx,e,combatVisuals);
+    if(blackHole?.isFinalBoss&&blackHole.salvo&&blackHole.hp>0)drawBossWarning(ctx,blackHole,combatVisuals);
+    for(const e of enemies)if(!e.titan&&e.isMiniBoss&&e.hp>0)drawBossWarning(ctx,e,combatVisuals);
     const extent=abilityExtent(core.id,player,combatVisuals,ultimateCinematic,skillFx);
     if(extent)combatPixels.include(player.x,player.y,extent);
   }
@@ -12881,66 +13105,37 @@ function paintStunStar(g,scale){
   g.stroke();
 }
 
-// Use the same locked heading as the shot, even if the gun moves after
-// targeting. The amber countdown closes around the aim point.
-function drawArtilleryAim(g,e){
-  const dx=e.aimX-e.x,dy=e.aimY-e.y;
-  const distance=Math.hypot(dx,dy);
-  if(!Number.isFinite(distance))return;
-  const progress=1-Math.min(1,e.telegraph/.9);
-  const ink=progress>.75?'#ff745d':'#ffbe63';
+// A short local charge cue. No ordinary hostile projects a lane across the room.
+function drawPatrolCue(g,e){
+  const radius=Math.round(e.r)+4;
+  const color=e.husk?'#ccff69':e.stolen?'#ff79c8':e.wardTime>0?'#c0a2ff':e.telegraph>0?'#ffd16a':'#ff647b';
   g.save();
-  g.translate(e.x,e.y);
-  g.rotate(e.aimAngle??Math.atan2(dy,dx));
-  g.strokeStyle='#180c1a';
-  g.lineWidth=3;
-  g.globalAlpha=.8;
-  g.beginPath();g.moveTo(0,0);g.lineTo(distance,0);g.stroke();
-  g.lineWidth=1.5;
-  g.strokeStyle=ink;
-  g.setLineDash([7,5]);
-  g.stroke();
-  g.setLineDash([]);
-  g.translate(distance,0);
-  g.globalAlpha=1;
-  g.lineWidth=2.5;
-  g.beginPath();g.arc(0,0,14,-Math.PI/2,(progress*2-.5)*Math.PI);g.stroke();
-  g.fillStyle='#fff0c2';
-  for(let i=0;i<4;i++){
-    g.fillRect(7,-1,5,2);
-    g.rotate(Math.PI/2);
+  g.translate(Math.round(e.x),Math.round(e.y));
+  for(const side of [-1,1]){
+    g.fillStyle='#101327';
+    g.fillRect(side*radius-3,-5,6,10);
+    g.fillStyle=color;
+    g.fillRect(side*radius-2,-4,4,8);
+    g.fillStyle='#fff8de';
+    g.fillRect(side*radius-1,-3,2,4);
   }
   g.restore();
 }
 
-// The rammer can pass its original target. Mark the remaining travel
-// distance with arrowheads, and fill the middle stripe during windup.
-function drawRushLane(g,e){
-  const speed=Math.hypot(e.chargeVx,e.chargeVy);
-  if(!(speed>0))return;
-  const distance=speed*(e.chargeWindup>0?.48:e.chargeTime);
-  const progress=1-Math.min(1,Math.max(0,e.chargeWindup)/.58);
-  g.save();
-  g.translate(e.x,e.y);
-  g.rotate(Math.atan2(e.chargeVy,e.chargeVx));
-  g.fillStyle='#ff436d';
-  g.globalAlpha=.16+.16*progress;
-  g.fillRect(0,-8,distance,16);
-  g.globalAlpha=.85;
-  g.fillRect(0,-9,distance,1.5);g.fillRect(0,7.5,distance,1.5);
-  g.fillRect(0,-1.5,distance*progress,3);
-  g.strokeStyle='#ffe1de';g.lineWidth=2;
-  g.beginPath();
-  for(let x=distance;x>8;x-=32){
-    g.moveTo(x-5,-5);g.lineTo(x,0);g.lineTo(x-5,5);
-  }
-  g.stroke();
+function drawFirstAid(g,x,y,falseKit){
+  g.save();g.translate(Math.round(x),Math.round(y));
+  g.fillStyle='#082331';g.fillRect(-11,-8,22,17);g.fillRect(-5,-11,10,4);
+  g.fillStyle='#68efd0';g.fillRect(-9,-7,18,14);g.fillRect(-4,-10,8,2);
+  g.fillStyle='#127477';g.fillRect(-8,-6,16,12);
+  g.fillStyle='#e3ffef';g.fillRect(-2,-5,4,10);g.fillRect(-5,-2,10,4);
+  g.fillStyle=falseKit?'#ff4580':'#9dffe4';g.fillRect(6,4,2,2);
   g.restore();
 }
 
 function drawEnemyFleet(){
   let star,spin;
   for(const e of enemies){
+    if(e.inactive)continue;
     if(e.hp>0&&(e.stunned||0)>0){
       if(core?.id==='flash'){drawShockCage(ctx,e,combatVisuals);continue;}
       // Share one glowing star across the whole group. Only its orbit changes.
@@ -12999,14 +13194,14 @@ function drawEnemyFleet(){
       ctx.stroke();
       ctx.restore();
     }
-    if(e.hp>0){
-      if(e.role==='artillery'&&e.telegraph>0)drawArtilleryAim(ctx,e);
-      if(e.role==='rammer'&&(e.chargeWindup>0||e.chargeTime>0))drawRushLane(ctx,e);
-    }
   }
   for(let e of enemies){
     const extent=e.span?e.span/2+24:96;
-    if(!e.telegraph&&!e.chargeWindup&&!e.salvo&&(e.x < -extent||e.x>W+extent||e.y < -extent||e.y>H+extent))continue;
+    if(!e.salvo&&(e.x < -extent||e.x>W+extent||e.y < -extent||e.y>H+extent))continue;
+    if(e.inactive){
+      if(e.role==='mimic')drawFirstAid(ctx,e.x,e.y,true);
+      continue;
+    }
     drawElementalEffectIcons(e);
     if((e.vineBound||0)>0&&e.hp>0){
       ctx.save();
@@ -13053,6 +13248,13 @@ function drawEnemyFleet(){
       ctx.restore()
     }
     combatVisuals.drawContact(ctx,e,drawEnemyCreature);
+    if(e.huntMark){
+      ctx.save();ctx.translate(Math.round(e.x),Math.round(e.y)+e.r+9);
+      ctx.fillStyle='#160f24';ctx.fillRect(-6,-4,12,9);
+      ctx.fillStyle='#ffe46e';ctx.fillRect(-4,-1,8,3);ctx.fillRect(-2,-3,4,7);
+      ctx.restore();
+    }
+    if(e.telegraph>0||e.chargeWindup>0||e.stolen||e.husk||e.wardTime>0)drawPatrolCue(ctx,e);
     ctx.fillStyle='#dce7ff';
     ctx.font=e.isMiniBoss?'12px Relay,monospace':'10px Relay,monospace';
     ctx.textAlign='center';
@@ -13608,6 +13810,7 @@ function includeAttackEffects(){
 function drawProjectiles(){
   for(const h of environmentHazards)drawHazard(ctx,coreMedia.hazards,h,currentWorld,combatVisuals.time,reducedMotion.matches);
   for(const o of xpDrops){
+    if(o.medkit){drawFirstAid(ctx,o.x,o.y,false);continue;}
     const reach=o.r*1.5+1;
     if(o.x < -reach||o.x>W+reach||o.y < -reach||o.y>H+reach)continue;
     ctx.save();
@@ -15250,7 +15453,9 @@ function renderRoomHud(){
   const destination=world();
   const count=enemies.length+(blackHole&&!blackHole.inactive&&blackHole.hp>0?1:0);
   setHudText(hud.roomTitle,destination.name+'  ·  ROOM '+String(room).padStart(2,'0')+' / '+destination.rooms);
-  setHudText(hud.roomDetails,roomTypeName()+(player.route?.risk?'  ·  SURGE':'')+'  ·  '+count+' HOSTILE'+(count===1?'':'S'));
+  const hunt=roomObjective.signal;
+  const detail=hunt?.hunt?(hunt.reward?'★ '+hunt.reward:'★ HUNT '+(2-hunt.left)+'/2'):count+' HOSTILE'+(count===1?'':'S');
+  setHudText(hud.roomDetails,roomTypeName()+(player.route?.risk?'  ·  SURGE':'')+'  ·  '+detail);
   setHudText(hud.roomObjective,roomObjectiveText());
   hud.roomObjective.classList.toggle('critical',roomType==='defense'&&defenseShip?.hp<70);
   switch(roomType){
@@ -15488,7 +15693,7 @@ function renderHud(){
   if(!playing)return;
   if(combatVisuals.time<radarTime||combatVisuals.time-radarTime>=.05){
     radarTime=combatVisuals.time;
-    drawMinimap(radarContext,W,H,camera,player,movement,enemies,blackHole,environmentHazards,
+    drawMinimap(radarContext,W,H,camera,player,movement,enemies.filter(e=>!e.inactive),blackHole,environmentHazards,
     defenseShip,cargoRoute,objectiveNodes,keyNodes,roomType==='lockdown'?keyMaze:null);
   }
   // Ward and companion timers may expire without any other HUD event.
@@ -15864,7 +16069,7 @@ function updateCollapse(dt){
     const speed=360+Math.min(620,d*1.5);
     orb.x+=dx/d*speed*dt;
     orb.y+=dy/d*speed*dt;
-    if(d<player.r+orb.r+8){sfx('xp');gainXP(orb.value);orb.life=0;burst(player.x,player.y,'#ff79b8',4)}
+    if(d<player.r+orb.r+8){sfx('xp');if(orb.medkit)restoreHull(Math.ceil(player.maxHp*.06));else gainXP(orb.value);orb.life=0;burst(player.x,player.y,'#ff79b8',4)}
   }
   compactEffectsByLife(xpDrops);
   for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}
@@ -16004,7 +16209,7 @@ function updateSingularity(dt,bh){
         notify(bh.isFinalBoss?'FINAL BOSS AEGIS · SHIELD REACTIVATED':'SINGULARITY AEGIS · SHIELD REACTIVATED');
       }
     }
-    if(bh.isFinalBoss){const ba=Math.atan2(player.y-bh.y,player.x-bh.x);bh.x+=Math.cos(ba)*18*dt;bh.y+=Math.sin(ba)*18*dt;}
+    if(bh.isFinalBoss&&!bh.salvo){const ba=Math.atan2(player.y-bh.y,player.x-bh.x);bh.x+=Math.cos(ba)*18*dt;bh.y+=Math.sin(ba)*18*dt;}
     const killGrowth=1+Math.min(1.35,(bh.kills||0)*.09);
     const growthTime=Math.min(150,bh.age*killGrowth);
     bh.r=Math.min(bh.baseR+(bh.elite?24:19),bh.baseR+growthTime*(bh.elite?.16:.13));
@@ -16034,27 +16239,59 @@ function updateSingularity(dt,bh){
       notify('MINIBOSS AEGIS · 50% HP SHIELD');
     }
     bh.spin+=dt;
+    if(bh.isFinalBoss){
+      stepSectorVolley(bh,dt);
+      return;
+    }
     bh.fire-=dt;
     if(bh.fire<=0&&roomTime>1.5){
-      bh.fire=bh.isFinalBoss?.95:bh.elite?1.05:1.65;
-      sfx(bh.isFinalBoss?'boss_volley':'hostile_fire',(bh.x-player.x)/CORE_TARGET_RANGE);
+      bh.fire=bh.elite?1.05:1.65;
+      sfx('hostile_fire',(bh.x-player.x)/CORE_TARGET_RANGE);
       let a=Math.atan2(player.y-bh.y,player.x-bh.x);
-      for(let j=0;j<(bh.isFinalBoss?9:bh.elite?5:3);j++){
-        let aa=a+(j-((bh.isFinalBoss?9:bh.elite?5:3)-1)/2)*(bh.isFinalBoss?.18:.22);
+      for(let j=0;j<(bh.elite?5:3);j++){
+        let aa=a+(j-((bh.elite?5:3)-1)/2)*.22;
         enemyShots.push({
           sourceId:'singularity',
           x:bh.x+Math.cos(aa)*bh.r,
           y:bh.y+Math.sin(aa)*bh.r,
-          vx:Math.cos(aa)*(bh.isFinalBoss?205:bh.elite?190:150),
-          vy:Math.sin(aa)*(bh.isFinalBoss?205:bh.elite?190:150),
-          r:bh.isFinalBoss?5:4,
+          vx:Math.cos(aa)*(bh.elite?190:150),
+          vy:Math.sin(aa)*(bh.elite?190:150),
+          r:4,
           life:3,
           damage:(12*(1+room*.02+(level-1)*.025))*aetherRendAttackMultiplier(bh),
-          color:bh.isFinalBoss?'#ff79c6':bh.elite?'#ff72bd':'#bb85ff'
+          color:bh.elite?'#ff72bd':'#bb85ff'
         })
       }
     }
   }
+}
+
+function stepSectorVolley(bh,dt){
+  if(bh.hp<=0||bh.breakStun>0)return;
+  const enraged=bh.bossPhase===2;
+  if(!bh.salvo){
+    bh.fire-=dt;
+    if(bh.fire>0||roomTime<=1.5)return;
+    // A staggered second fan punishes standing in the previous gap.
+    const aim=Math.atan2(player.y-bh.y,player.x-bh.x);
+    const count=(enraged?11:9)+(bh.stagger?1:0);
+    const angles=Array.from({length:count},(_,i)=>aim+(i-(count-1)/2)*.19);
+    bh.salvo={angles,warning:.66,left:.66};
+    bh.color='#ff79c6';
+    sfx('boss_aim',(bh.x-player.x)/CORE_TARGET_RANGE);
+    return;
+  }
+  if((bh.salvo.left-=dt)>0)return;
+  const speed=enraged?248:223;
+  for(const angle of bh.salvo.angles){
+    const x=Math.cos(angle),y=Math.sin(angle);
+    enemyShots.push({sourceId:'singularity',x:bh.x+x*bh.r,y:bh.y+y*bh.r,vx:x*speed,vy:y*speed,
+      r:5,life:3,color:'#ff79c6',damage:12*(1+room*.02+(level-1)*.025)*aetherRendAttackMultiplier(bh)});
+  }
+  bh.salvo=null;
+  bh.stagger=!bh.stagger;
+  bh.fire=enraged?.12:.26;
+  sfx('boss_volley',(bh.x-player.x)/CORE_TARGET_RANGE);
 }
 
 
@@ -16345,6 +16582,13 @@ function updateHazardsAndDrops(dt){
   for(const orb of xpDrops){
     orb.pulse+=dt*5;
     orb.life-=dt;
+    if(orb.medkit){
+      if(dist(player,orb)<player.r+orb.r+5){
+        restoreHull(Math.ceil(player.maxHp*.06));orb.life=0;
+        burst(orb.x,orb.y,'#66ffd5',7);sfx('xp');
+      }
+      continue;
+    }
     attractXP(orb,player,dist(player,orb),dt);
     if(dist(player,orb)<player.r+orb.r+4){
       sfx('xp');
@@ -16739,6 +16983,7 @@ function updateEnemyFleet(dt){
     bucket.push(enemy);
   }
   for(let e of enemies){
+    if(e.wardTime>0)e.wardTime=Math.max(0,e.wardTime-dt);
     if(e.impact)stepImpact(e,dt);
     if(e.rooted>0)e.rooted=Math.max(0,e.rooted-dt);
     if(e.hp<=0)continue;
@@ -16825,10 +17070,12 @@ function updateEnemyFleet(dt){
         }
       }
     }
+    // A disabled Leech loses its grip even when its movement clock is stopped.
+    if(e.attached&&(e.frozen>0||e.stunned>0)){e.attached=false;e.sated=2.2;}
     const moveFactor=enemyMoveFactor(e,dt);
     if(e.frozen<=0&&(e.stunned||0)<=0){
       const firstShot=enemyShots.length;
-      if((survival||e.titan)&&e.isMiniBoss){
+      if(e.isMiniBoss){
         // Hold position while aiming so the marked lines stay reliable.
         if(!e.salvo){
           e.x+=ex/el*e.speed*moveFactor*dt;
@@ -16836,32 +17083,18 @@ function updateEnemyFleet(dt){
         }
         const aiming=!!e.salvo,shotsBefore=enemyShots.length;
         if(e.titan)advanceTitan(e,dt,targetX,targetY,volley,enemyShots,survival?e.damage:14+room*.45);
-        else advanceBoss(e,dt,volley,Math.atan2(ey,ex),enemyShots);
+        else{
+          if(!survival&&!aiming)e.pattern=e.crossfire?'fork':'fan';
+          const wave=volley||{tempo:1,speed:1.1,shots:5};
+          advanceBoss(e,dt,wave,Math.atan2(ey,ex),enemyShots,survival?e.damage:14+room*.45);
+          if(!survival&&enemyShots.length>shotsBefore)e.crossfire=!e.crossfire;
+        }
         if(!aiming&&e.salvo)sfx('boss_aim',(e.x-player.x)/CORE_TARGET_RANGE);
         if(enemyShots.length>shotsBefore)sfx('boss_volley',(e.x-player.x)/CORE_TARGET_RANGE);
       }
-      else if(e.role==='miniboss'){
-        e.x+=ex/el*e.speed*moveFactor*dt;
-        e.y+=ey/el*e.speed*moveFactor*dt;
-        e.cd-=fireStep;
-        if(e.cd<=0){
-          e.cd=1.65;
-          sfx('boss_volley',(e.x-player.x)/CORE_TARGET_RANGE);
-          const aim=Math.atan2(targetY-e.y,targetX-e.x),count=5;
-          for(let k=0;k<count;k++){
-            const angle=aim+(k-(count-1)/2)*.22,dx=Math.cos(angle),dy=Math.sin(angle);
-            enemyShots.push({
-              x:e.x+dx*e.r,
-              y:e.y+dy*e.r,
-              vx:dx*165*shotSpeed,
-              vy:dy*165*shotSpeed,
-              r:4,
-              life:3,
-              color:e.color,
-              damage:14+room*.45
-            });
-          }
-        }
+      else if(['leech','mimic','stalker','parasite','collector'].includes(e.role)){
+        moveSpecialist(e,dt,e.speed*moveFactor,player,dash,xpDrops,patrolReaction);
+        if(e.inactive||e.attached||e.husk||e.sated>0)continue;
       }
       else if(e.role==='artillery'){
         if(el>235){e.x+=ex/el*e.speed*moveFactor*dt;e.y+=ey/el*e.speed*moveFactor*dt}else if(el<175){e.x-=ex/el*e.speed*moveFactor*dt;e.y-=ey/el*e.speed*moveFactor*dt}
@@ -16871,7 +17104,7 @@ function updateEnemyFleet(dt){
             sfx('hostile_fire',(e.x-player.x)/CORE_TARGET_RANGE);
             const aa=e.aimAngle??Math.atan2(targetY-e.y,targetX-e.x);
             enemyShots.push({x:e.x,y:e.y,vx:Math.cos(aa)*145*shotSpeed,vy:Math.sin(aa)*145*shotSpeed,r:5,life:4,color:e.color,damage:e.damage*1.15});
-            e.cd=2.8;
+            e.cd=2.42;
           }
         }else{
           e.cd-=fireStep;
@@ -16898,7 +17131,7 @@ function updateEnemyFleet(dt){
             e.chargeX=targetX;
             e.chargeY=targetY;
             const ca=Math.atan2(e.chargeY-e.y,e.chargeX-e.x);
-            const chargeSpeed=e.speed*3.25;
+            const chargeSpeed=e.speed*3.6;
             e.chargeVx=Math.cos(ca)*chargeSpeed;
             e.chargeVy=Math.sin(ca)*chargeSpeed;
             e.cd=2.8;
@@ -16909,7 +17142,7 @@ function updateEnemyFleet(dt){
         if(el>175){e.x+=ex/el*e.speed*moveFactor*dt;e.y+=ey/el*e.speed*moveFactor*dt}else if(el<125){e.x-=ex/el*e.speed*moveFactor*dt;e.y-=ey/el*e.speed*moveFactor*dt}
         e.cd-=fireStep;
         if(e.cd<=0){
-          e.cd=2.2;
+          e.cd=1.94;
           sfx('hostile_fire',(e.x-player.x)/CORE_TARGET_RANGE);
           enemyShots.push({x:e.x,y:e.y,vx:ex/el*115*shotSpeed,vy:ey/el*115*shotSpeed,r:3,life:3,color:'#ff9d83',damage:e.damage});
         }
@@ -16926,9 +17159,10 @@ function updateEnemyFleet(dt){
               const bucket=wardenAuraGrid.get(gx+','+gy);
               if(!bucket)continue;
               for(const ally of bucket){
-                if(ally===e||ally.hp<=0||ally.isMiniBoss)continue;
+                if(ally===e||ally.hp<=0||ally.isMiniBoss||ally.inactive)continue;
                 const dx=ally.x-e.x,dy=ally.y-e.y;
                 if(Math.abs(dx)>=112||Math.abs(dy)>=112||dx*dx+dy*dy>=auraRadiusSq)continue;
+                ally.wardTime=3;
                 ally.shieldMax=Math.max(ally.shieldMax||0,ally.maxHp*.18);
                 ally.shieldHp=Math.min(ally.shieldMax,Math.max(ally.shieldHp||0,ally.maxHp*.18));
               }
@@ -16953,6 +17187,12 @@ function updateEnemyFleet(dt){
   }
   resolveDefeatedEnemies();
   if(['horde','ambush'].includes(roomType)&&roomObjective.kills>=roomObjective.target){completeObjectiveRoom();return true}
+}
+
+function patrolReaction(e,text,drain=0){
+  if(drain)energy=Math.max(0,energy+drain);
+  burst(e.x,e.y,e.color,6);
+  damageTexts.push({x:e.x,y:e.y-e.r-20,vx:0,vy:-22,life:.84,max:.84,text,color:e.color,crit:false});
 }
 
 

@@ -3,6 +3,7 @@ function showUnifiedCodex(tab='cores'){
   if(tab==='cores')showCoreCodex();
   else if(tab==='weapons')showVoidWeaponCodex();
   else if(tab==='companions')showCompanionCodex();
+  else if(tab==='enemies')showFieldGuide();
   else if(tab==='story')showStoryArchive();
   else showPerkCodex();
 }
@@ -12,7 +13,7 @@ function addUnifiedCodexTabs(active){
   if(!modal)return;
   modal.classList.add('unified-codex-modal');
   modal.querySelectorAll('.world-holo-back').forEach(button=>button.remove());
-  const sections=['cores','perks','weapons','companions','story'];
+  const sections=['cores','perks','weapons','companions','enemies','story'];
   const tabs='<nav class="unified-codex-tabs" aria-label="Codex sections">'+sections.map(key=>
     `<button type="button" data-unified-codex-tab="${key}" ${active===key?'aria-current="page"':''}>${key.toUpperCase()}</button>`
   ).join('')+'</nav>';
@@ -44,7 +45,7 @@ function addUnifiedCodexTabs(active){
     next.click();
   };
   if(active==='perks')bindPerkBook(content);
-  if(active==='weapons'||active==='companions')bindRegistry(content);
+  if(active==='weapons'||active==='companions'||active==='enemies')bindRegistry(content);
   const tabsNode=modal.querySelector('.unified-codex-tabs');
   tabsNode.insertAdjacentHTML('afterbegin','<button type="button" class="unified-codex-back" aria-label="Back to main menu">←</button>');
   tabsNode.querySelector('.unified-codex-back').onclick=()=>{stopCodexVideo();showMainMenu();};
@@ -142,7 +143,7 @@ function showStoryArchive(open='reports'){
   });
   modal.querySelectorAll('[data-replay-scene]').forEach(button=>button.onclick=()=>{
     const scene=scenes.find(item=>item.id===button.dataset.replayScene);
-    if(scene)narrative.replay(withEvidence(scene,progress.recoveredFiles),()=>{
+    if(scene)narrative.replay(signalEnding(withEvidence(scene,progress.recoveredFiles),progress.signalEnding),()=>{
       showStoryArchive('transmissions');
       const replay=[...modal.querySelectorAll('[data-replay-scene]')].find(b=>b.dataset.replayScene===scene.id);
       replay?.focus();
@@ -152,13 +153,13 @@ function showStoryArchive(open='reports'){
 
 // Keep discovery, ranks and active bonuses tied to the saved collection.
 // Unknown entries contribute a numbered lock only, including in accessibility labels.
-function registryMarkup(title,items,owned,summary,intro,filters,describe){
+function registryMarkup(title,items,owned,summary,intro,filters,describe,portrait=itemIcon){
   const first=Math.max(0,items.findIndex(item=>owned[item.id]));
   const choices=items.map((item,i)=>{
     const entry=owned[item.id];
     return `<button type="button" data-record="${i}" aria-pressed="${i===first}" style="--ink:${entry?item.color:'#889ab5'}"
       aria-label="${entry?item.name:'Undiscovered '+(i+1)}">
-      <span>${itemIcon(item,!entry)}</span><b>${entry?item.name:'No. '+String(i+1).padStart(2,'0')}</b>
+      <span>${portrait(item,!entry)}</span><b>${entry?item.name:'No. '+String(i+1).padStart(2,'0')}</b>
     </button>`;
   }).join('');
   const cards=items.map((item,i)=>{
@@ -167,7 +168,7 @@ function registryMarkup(title,items,owned,summary,intro,filters,describe){
     return `<article class="record ${entry?'is-discovered':'is-undiscovered'}" style="--tint:${entry?item.color:'#91a6c4'}" ${i===first?'':'hidden'}>
       <div class="record-display">
         <div class="record-art" aria-hidden="true"><div class="guide-dial"><i></i><i></i></div>
-          <div class="guide-orbit"></div>${itemIcon(item,!entry)}</div>
+          <div class="guide-orbit"></div>${portrait(item,!entry)}</div>
         <div class="record-title"><small>${tag}</small><h3>${entry?item.name:'Undiscovered'}</h3></div>
       </div>
       <div class="record-copy" tabindex="0">${info}</div>
@@ -398,4 +399,111 @@ function showPerkCodex(){
   modal.replaceChildren(perkCodexContent);
   addUnifiedCodexTabs('perks');
   perkCodexContent.scrollTop=0;
+}
+
+function fieldRoster(){
+  const tactics={
+    leech:['An attached Leech drains 4 energy every half second for up to 3 seconds.','Dash to throw it off and stun it.'],
+    mimic:['Imitates a repair kit. A tiny pink light gives it away. It lunges when you get close.','Shoot through it or use area damage. Real kits have a mint light and restore 6% HP.'],
+    collector:['Steals a loose XP drop, then turns and runs. The pink lights mean it’s carrying XP.','Intercept it before the room ends. Destroy it to get the full drop back.'],
+    stalker:['Slips off radar for 0.78s when your primary attack locks on. It circles towards your flank.','Use area attacks during the cloak. It needs 4.2s between phase shifts.'],
+    parasite:['Dives into a nearby wreck. After 1.25s the host gets back up at 55% HP.','Hit the green lights before the shell opens. Raised hulls have no loot and cannot rise again.'],
+    warden:['Pulses every 2.8s. Nearby allies gain an 18% shield and +8 DEF for 3s. The aura never stacks.','Draw the pack outside the violet ring or focus the Warden first.'],
+    chaser:['Flies straight at the nearest target.','Lead it through piercing fire.'],
+    runner:['Closes fast and deals light contact damage.','Cut across its path and keep moving.'],
+    shooter:['Holds firing distance and takes quick shots.','Strafe sideways as it stops.'],
+    tank:['Heavy hull, high contact damage and strong knockback resistance.','Stay outside its reach and stack damage over time.'],
+    hunter:['Weaves across the pursuit path to catch you on a turn.','Fly wide arcs and keep an escape route open.'],
+    artillery:['Locks a distant shot. Its hull lights up before it fires.','Change direction when its lights come on.'],
+    rammer:['Flashes red, locks its heading and charges for 0.48s.','Dodge across the rush. A direct hit deals double contact damage.']
+  };
+  const patrols=Object.keys(tactics).map(role=>{
+    const special=specialists.find(e=>e.role===role);
+    const sector=worlds.findIndex(w=>w.enemies.some(e=>e.role===role));
+    const hull=special||worlds[sector].enemies.find(e=>e.role===role);
+    const [behavior,counter]=tactics[role];
+    return {...hull,id:role,name:role,local:!special,sector,behavior,counter,
+      where:special?'Room '+special.room+'+  ·  Wave '+special.wave+'+':worlds.filter(w=>w.enemies.some(e=>e.role===role)).map(w=>w.name).join(' · ')};
+  });
+  const patterns={
+    serpent:['Fires twin venom fans from the fangs.','Wait for both bursts before crossing.'],
+    seraph:['Six pinions converge on your last position.','Move sideways once the lights lock. Watch the central fan below half HP.'],
+    wyrm:['Breathes three bursts into the same lanes.','Slip between the first pair and hold until the third burst.'],
+    crab:['Fans fire from both claws. A central cannon joins at half HP.','Step beyond the crossing point before weaving back.'],
+    monarch:['A wall of parallel lances tracks your approach.','Move past either end of the wall during the warning.'],
+    oracle:['Three shots leave each petal of the eye.','Take the wide space between clusters. Watch the extra petal at half HP.']
+  };
+  const chiefs=titans.map(e=>{
+    const locations=[];
+    for(const w of worlds)for(const n of [5,10,15]){
+      const b=campaignTitan(w.id,n);
+      if(b?.pattern===e.pattern)locations.push(w.name+' '+n+(b.pale?' ('+b.type+')':''));
+    }
+    return {...e,name:e.type,behavior:patterns[e.pattern][0],counter:patterns[e.pattern][1],where:locations.join(' · ')+' · Survival'};
+  });
+  const bosses=chiefs.concat([
+    {name:'Captains',art:0,where:'Room 5 · Sectors 1–4',behavior:'The Juggernaut, Cryo Warden, Executioner and Colossus alternate a fan with a split volley.',counter:'Dodge the center shot. The gap between the two groups closes at half HP.'},
+    {name:'Dread Warden',art:7,where:'Survival',behavior:'Locks a fan onto your position. The fan widens as waves advance.',counter:'Move across the outer lane before the first volley.'},
+    {name:'Solar Tyrant',art:4,where:'Survival',behavior:'Launches a full circle of fire.',counter:'Pull away to widen the gaps. Save a dash for the follow-up.'},
+    {name:'Rift Reaper',art:5,where:'Survival',behavior:'Splits its shots across two angled fans.',counter:'Use the middle until half HP. Then watch for the center shot.'},
+    {name:'Sector wells',art:6,where:'Room 20 · Sectors 1–4',behavior:'Alternates offset fans. After the shield goes up the next volley comes faster.',counter:'Break its guard. Step out of the marked fan and wait for the next lock.'},
+    {name:'Hollow Sun',sun:true,where:'Pale Terminus · Room 20',behavior:'Twin jets alternate their sweep. Each phase shortens the gap between attacks.',counter:'Clear the yellow sectors, then cross the rotating ring through either opening.'}
+  ]).map((e,i)=>({color:'#ffe68d',...e,id:'boss'+i,isBoss:true}));
+  return {patrols,bosses,signals:signals.map(s=>({...s,signal:true,name:s.title}))};
+}
+
+function showFieldGuide(group='patrols',focus=0){
+  state='codex';
+  const modal=$('modal'),groups=fieldRoster(),items=groups[group];
+  const log=saveData.storyProgress?.signalLog||{};
+  const intro={
+    patrols:'Watch the hull lights. Only bosses project attack lanes.',
+    bosses:'Below half HP, watch for a fast follow-up. Each volley locks its own lanes.',
+    signals:'Two calls per sector. Gold marks identify hunt targets. Destroy both before clearing the room.'
+  };
+  const index=items.map((e,i)=>({...e,slot:i}));
+  const buttons=Object.keys(groups).map(key=>'<button data-field="'+key+'" aria-pressed="'+(group===key)+'">'+key+'</button>').join('');
+  function describe(e){
+    if(e.signal){
+      const last=log[e.id],option=last&&signalOptions(e,last.returning)[last.index];
+      return [option?'Signal recovered':'Unanswered', '<p>'+e.brief+'</p><h4>Last response</h4>'+
+        (option?'<p>'+option.title+'</p><p class="record-effect">'+option.line.text+'</p><button class="field-replay" data-call="'+e.slot+'">Replay call →</button>':
+        '<p>Listen for this signal between Campaign rooms. Your decision will appear here.</p>')];
+    }
+    const def=e.sun||e.name==='Sector wells'?14:enemyArmor(e);
+    return [e.isBoss?'Boss pattern':'Fleet recognition','<div class="record-rank"><b>'+def+' DEF</b><span>Base defense</span></div>'+
+      '<p>'+e.behavior+'</p><h4>Counter</h4><p class="record-effect">'+e.counter+'</p><h4>Contact</h4><p>'+e.where+'</p>'];
+  }
+  $('overlay').classList.remove('hidden','closing');
+  modal.className='modal void-weapon-codex-modal field-guide';
+  modal.innerHTML=registryMarkup('Field guide',index,Object.fromEntries(index.map(e=>[e.id,e])),
+    [['Patrols',groups.patrols.length],['Bosses',groups.bosses.length],['Calls',signals.filter(s=>log[s.id]).length+'/'+signals.length]],
+    intro[group],'<div class="archive-switch">'+buttons+'</div>',describe,
+    e=>'<canvas width="1" height="1" aria-hidden="true" data-hull="'+e.slot+'"></canvas>');
+  addUnifiedCodexTabs('enemies');
+  const panel=modal.querySelector('.registry');
+  for(const b of panel.querySelectorAll('[data-field]'))b.onclick=()=>showFieldGuide(b.dataset.field);
+  for(const b of panel.querySelectorAll('[data-call]'))b.onclick=()=>{
+    const e=index[b.dataset.call],last=log[e.id];
+    const lines=last.returning?e.returnLines:e.lines;
+    const response=signalOptions(e,last.returning)[last.index];
+    const selection={speaker:'EXPLORER',role:'LOGGED DECISION',text:response.title+'.',expression:'calm'};
+    const scene=signalScene(e,[...lines,selection,response.line]);
+    scene.worldIndex=last.world;scene.room=last.room;
+    narrative.play(scene,{force:true,markSeen:false,onComplete:()=>showFieldGuide('signals',e.slot)});
+  };
+  for(const canvas of panel.querySelectorAll('[data-hull]'))paintFieldUnit(canvas,index[canvas.dataset.hull],0,coreMedia);
+  if(focus)panel.querySelector('[data-record="'+focus+'"]').click();
+  let pose=0;
+  function animate(time){
+    if(!panel.isConnected||reducedMotion.matches)return;
+    const frame=Math.floor(time/100);
+    if(frame!==pose){
+      const c=panel.querySelector('.record:not([hidden]) canvas');
+      if(c)paintFieldUnit(c,index[c.dataset.hull],frame,coreMedia);
+      pose=frame;
+    }
+    requestAnimationFrame(animate);
+  }
+  if(!reducedMotion.matches)requestAnimationFrame(animate);
 }

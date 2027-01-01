@@ -288,7 +288,9 @@ function renderRoomHud(){
   const destination=world();
   const count=enemies.length+(blackHole&&!blackHole.inactive&&blackHole.hp>0?1:0);
   setHudText(hud.roomTitle,destination.name+'  ·  ROOM '+String(room).padStart(2,'0')+' / '+destination.rooms);
-  setHudText(hud.roomDetails,roomTypeName()+(player.route?.risk?'  ·  SURGE':'')+'  ·  '+count+' HOSTILE'+(count===1?'':'S'));
+  const hunt=roomObjective.signal;
+  const detail=hunt?.hunt?(hunt.reward?'★ '+hunt.reward:'★ HUNT '+(2-hunt.left)+'/2'):count+' HOSTILE'+(count===1?'':'S');
+  setHudText(hud.roomDetails,roomTypeName()+(player.route?.risk?'  ·  SURGE':'')+'  ·  '+detail);
   setHudText(hud.roomObjective,roomObjectiveText());
   hud.roomObjective.classList.toggle('critical',roomType==='defense'&&defenseShip?.hp<70);
   switch(roomType){
@@ -526,7 +528,7 @@ function renderHud(){
   if(!playing)return;
   if(combatVisuals.time<radarTime||combatVisuals.time-radarTime>=.05){
     radarTime=combatVisuals.time;
-    drawMinimap(radarContext,W,H,camera,player,movement,enemies,blackHole,environmentHazards,
+    drawMinimap(radarContext,W,H,camera,player,movement,enemies.filter(e=>!e.inactive),blackHole,environmentHazards,
     defenseShip,cargoRoute,objectiveNodes,keyNodes,roomType==='lockdown'?keyMaze:null);
   }
   // Ward and companion timers may expire without any other HUD event.

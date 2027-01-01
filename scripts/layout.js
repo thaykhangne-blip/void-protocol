@@ -29,6 +29,7 @@ export const runtime = {
   survivalMenu: ['survival/menu'],
   campaign: [
     'campaign/worlds',
+    'campaign/signals',
     'campaign/checkpoints',
     'campaign/deliveries',
     'campaign/start',

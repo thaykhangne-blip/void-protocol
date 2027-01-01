@@ -31,7 +31,9 @@ function applyRend(target,stacks){
 }
 
 function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,projectile=null){
-  if(!target||target.inactive||amount<=0)return 0;
+  if(!target||amount<=0)return 0;
+  // Concealment breaks lock-on. A projectile or area effect can still connect.
+  if(target.inactive&&target.role!=='mimic'&&target.role!=='stalker')return 0;
   const appliesAetherRend=/AETHER|BLACK SUN|SINGULARITY SHARD|EVENTIDE ARRAY/i.test(String(tag||''))||(core?.id==='nova'&&target===blackHole);
   if(appliesAetherRend)applyRend(target,player?.aetherRendPulseBonus&&/GRAVITY|STASIS|BLACK SUN/i.test(String(tag||''))?2:1);
   let multiplier=getCompanionDamageAmplification(target,performance.now());

@@ -12,7 +12,7 @@ export function positionHollowSun(sun,width,height,entry){
 }
 
 function ejectRing(sun,shots,scale){
- const count=10+sun.bossPhase*4,speed=135+sun.bossPhase*22;
+ const count=10+sun.bossPhase*4,speed=141+sun.bossPhase*25;
  // Two opposing gaps rotate by one eighth of a turn per volley.
  for(let i=0;i<count;i++){
   if(i%(count/2)===0)continue;
@@ -21,7 +21,7 @@ function ejectRing(sun,shots,scale){
    r:5,life:4,damage:20*scale,color:'#ffeb89'});
  }
  sun.spin+=Math.PI/4;
- sun.fire=3.8-.36*sun.bossPhase;
+ sun.fire=3.45-.39*sun.bossPhase;
 }
 
 export function advanceHollowSun(sun,pilot,dt,shots,scale,hurt,signal){
@@ -67,7 +67,7 @@ export function advanceHollowSun(sun,pilot,dt,shots,scale,hurt,signal){
  }
  if(progress===1){
   sun.jet=null;
-  sun.jetTimer=5.4-phase*.7;
+  sun.jetTimer=4.98-phase*.74;
   sun.fire=Math.max(.65,sun.fire);
  }
 }

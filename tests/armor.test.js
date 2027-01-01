@@ -1,3 +1,4 @@
+import {patrolPool} from '../src/modes/patrols.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
@@ -28,7 +29,7 @@ test('every Core gets base DEF plus upgrades once on launch, legacy resume and s
 });
 
 test('all five sectors spawn armored fleets, with tougher elites and role-specific DEF',()=>{
- const game={enemyArmor,blackHole:null,fleetSlots:()=>40,saveData:{},room:20,level:1,
+ const game={patrolPool,enemyArmor,blackHole:null,fleetSlots:()=>40,saveData:{},room:20,level:1,
   rand:lo=>lo,hardModeActive:()=>false,challengeModifier:null};
  runInNewContext(runtimeFile('campaign/spawning'),game);
  const values={runner:1,chaser:2,shooter:3,hunter:4,artillery:5,rammer:6,warden:10,tank:12};

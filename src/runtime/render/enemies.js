@@ -349,66 +349,37 @@ function paintStunStar(g,scale){
   g.stroke();
 }
 
-// Use the same locked heading as the shot, even if the gun moves after
-// targeting. The amber countdown closes around the aim point.
-function drawArtilleryAim(g,e){
-  const dx=e.aimX-e.x,dy=e.aimY-e.y;
-  const distance=Math.hypot(dx,dy);
-  if(!Number.isFinite(distance))return;
-  const progress=1-Math.min(1,e.telegraph/.9);
-  const ink=progress>.75?'#ff745d':'#ffbe63';
+// A short local charge cue. No ordinary hostile projects a lane across the room.
+function drawPatrolCue(g,e){
+  const radius=Math.round(e.r)+4;
+  const color=e.husk?'#ccff69':e.stolen?'#ff79c8':e.wardTime>0?'#c0a2ff':e.telegraph>0?'#ffd16a':'#ff647b';
   g.save();
-  g.translate(e.x,e.y);
-  g.rotate(e.aimAngle??Math.atan2(dy,dx));
-  g.strokeStyle='#180c1a';
-  g.lineWidth=3;
-  g.globalAlpha=.8;
-  g.beginPath();g.moveTo(0,0);g.lineTo(distance,0);g.stroke();
-  g.lineWidth=1.5;
-  g.strokeStyle=ink;
-  g.setLineDash([7,5]);
-  g.stroke();
-  g.setLineDash([]);
-  g.translate(distance,0);
-  g.globalAlpha=1;
-  g.lineWidth=2.5;
-  g.beginPath();g.arc(0,0,14,-Math.PI/2,(progress*2-.5)*Math.PI);g.stroke();
-  g.fillStyle='#fff0c2';
-  for(let i=0;i<4;i++){
-    g.fillRect(7,-1,5,2);
-    g.rotate(Math.PI/2);
+  g.translate(Math.round(e.x),Math.round(e.y));
+  for(const side of [-1,1]){
+    g.fillStyle='#101327';
+    g.fillRect(side*radius-3,-5,6,10);
+    g.fillStyle=color;
+    g.fillRect(side*radius-2,-4,4,8);
+    g.fillStyle='#fff8de';
+    g.fillRect(side*radius-1,-3,2,4);
   }
   g.restore();
 }
 
-// The rammer can pass its original target. Mark the remaining travel
-// distance with arrowheads, and fill the middle stripe during windup.
-function drawRushLane(g,e){
-  const speed=Math.hypot(e.chargeVx,e.chargeVy);
-  if(!(speed>0))return;
-  const distance=speed*(e.chargeWindup>0?.48:e.chargeTime);
-  const progress=1-Math.min(1,Math.max(0,e.chargeWindup)/.58);
-  g.save();
-  g.translate(e.x,e.y);
-  g.rotate(Math.atan2(e.chargeVy,e.chargeVx));
-  g.fillStyle='#ff436d';
-  g.globalAlpha=.16+.16*progress;
-  g.fillRect(0,-8,distance,16);
-  g.globalAlpha=.85;
-  g.fillRect(0,-9,distance,1.5);g.fillRect(0,7.5,distance,1.5);
-  g.fillRect(0,-1.5,distance*progress,3);
-  g.strokeStyle='#ffe1de';g.lineWidth=2;
-  g.beginPath();
-  for(let x=distance;x>8;x-=32){
-    g.moveTo(x-5,-5);g.lineTo(x,0);g.lineTo(x-5,5);
-  }
-  g.stroke();
+function drawFirstAid(g,x,y,falseKit){
+  g.save();g.translate(Math.round(x),Math.round(y));
+  g.fillStyle='#082331';g.fillRect(-11,-8,22,17);g.fillRect(-5,-11,10,4);
+  g.fillStyle='#68efd0';g.fillRect(-9,-7,18,14);g.fillRect(-4,-10,8,2);
+  g.fillStyle='#127477';g.fillRect(-8,-6,16,12);
+  g.fillStyle='#e3ffef';g.fillRect(-2,-5,4,10);g.fillRect(-5,-2,10,4);
+  g.fillStyle=falseKit?'#ff4580':'#9dffe4';g.fillRect(6,4,2,2);
   g.restore();
 }
 
 function drawEnemyFleet(){
   let star,spin;
   for(const e of enemies){
+    if(e.inactive)continue;
     if(e.hp>0&&(e.stunned||0)>0){
       if(core?.id==='flash'){drawShockCage(ctx,e,combatVisuals);continue;}
       // Share one glowing star across the whole group. Only its orbit changes.
@@ -467,14 +438,14 @@ function drawEnemyFleet(){
       ctx.stroke();
       ctx.restore();
     }
-    if(e.hp>0){
-      if(e.role==='artillery'&&e.telegraph>0)drawArtilleryAim(ctx,e);
-      if(e.role==='rammer'&&(e.chargeWindup>0||e.chargeTime>0))drawRushLane(ctx,e);
-    }
   }
   for(let e of enemies){
     const extent=e.span?e.span/2+24:96;
-    if(!e.telegraph&&!e.chargeWindup&&!e.salvo&&(e.x < -extent||e.x>W+extent||e.y < -extent||e.y>H+extent))continue;
+    if(!e.salvo&&(e.x < -extent||e.x>W+extent||e.y < -extent||e.y>H+extent))continue;
+    if(e.inactive){
+      if(e.role==='mimic')drawFirstAid(ctx,e.x,e.y,true);
+      continue;
+    }
     drawElementalEffectIcons(e);
     if((e.vineBound||0)>0&&e.hp>0){
       ctx.save();
@@ -521,6 +492,13 @@ function drawEnemyFleet(){
       ctx.restore()
     }
     combatVisuals.drawContact(ctx,e,drawEnemyCreature);
+    if(e.huntMark){
+      ctx.save();ctx.translate(Math.round(e.x),Math.round(e.y)+e.r+9);
+      ctx.fillStyle='#160f24';ctx.fillRect(-6,-4,12,9);
+      ctx.fillStyle='#ffe46e';ctx.fillRect(-4,-1,8,3);ctx.fillRect(-2,-3,4,7);
+      ctx.restore();
+    }
+    if(e.telegraph>0||e.chargeWindup>0||e.stolen||e.husk||e.wardTime>0)drawPatrolCue(ctx,e);
     ctx.fillStyle='#dce7ff';
     ctx.font=e.isMiniBoss?'12px Relay,monospace':'10px Relay,monospace';
     ctx.textAlign='center';

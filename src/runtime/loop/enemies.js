@@ -14,6 +14,7 @@ function updateEnemyFleet(dt){
     bucket.push(enemy);
   }
   for(let e of enemies){
+    if(e.wardTime>0)e.wardTime=Math.max(0,e.wardTime-dt);
     if(e.impact)stepImpact(e,dt);
     if(e.rooted>0)e.rooted=Math.max(0,e.rooted-dt);
     if(e.hp<=0)continue;
@@ -100,10 +101,12 @@ function updateEnemyFleet(dt){
         }
       }
     }
+    // A disabled Leech loses its grip even when its movement clock is stopped.
+    if(e.attached&&(e.frozen>0||e.stunned>0)){e.attached=false;e.sated=2.2;}
     const moveFactor=enemyMoveFactor(e,dt);
     if(e.frozen<=0&&(e.stunned||0)<=0){
       const firstShot=enemyShots.length;
-      if((survival||e.titan)&&e.isMiniBoss){
+      if(e.isMiniBoss){
         // Hold position while aiming so the marked lines stay reliable.
         if(!e.salvo){
           e.x+=ex/el*e.speed*moveFactor*dt;
@@ -111,32 +114,18 @@ function updateEnemyFleet(dt){
         }
         const aiming=!!e.salvo,shotsBefore=enemyShots.length;
         if(e.titan)advanceTitan(e,dt,targetX,targetY,volley,enemyShots,survival?e.damage:14+room*.45);
-        else advanceBoss(e,dt,volley,Math.atan2(ey,ex),enemyShots);
+        else{
+          if(!survival&&!aiming)e.pattern=e.crossfire?'fork':'fan';
+          const wave=volley||{tempo:1,speed:1.1,shots:5};
+          advanceBoss(e,dt,wave,Math.atan2(ey,ex),enemyShots,survival?e.damage:14+room*.45);
+          if(!survival&&enemyShots.length>shotsBefore)e.crossfire=!e.crossfire;
+        }
         if(!aiming&&e.salvo)sfx('boss_aim',(e.x-player.x)/CORE_TARGET_RANGE);
         if(enemyShots.length>shotsBefore)sfx('boss_volley',(e.x-player.x)/CORE_TARGET_RANGE);
       }
-      else if(e.role==='miniboss'){
-        e.x+=ex/el*e.speed*moveFactor*dt;
-        e.y+=ey/el*e.speed*moveFactor*dt;
-        e.cd-=fireStep;
-        if(e.cd<=0){
-          e.cd=1.65;
-          sfx('boss_volley',(e.x-player.x)/CORE_TARGET_RANGE);
-          const aim=Math.atan2(targetY-e.y,targetX-e.x),count=5;
-          for(let k=0;k<count;k++){
-            const angle=aim+(k-(count-1)/2)*.22,dx=Math.cos(angle),dy=Math.sin(angle);
-            enemyShots.push({
-              x:e.x+dx*e.r,
-              y:e.y+dy*e.r,
-              vx:dx*165*shotSpeed,
-              vy:dy*165*shotSpeed,
-              r:4,
-              life:3,
-              color:e.color,
-              damage:14+room*.45
-            });
-          }
-        }
+      else if(['leech','mimic','stalker','parasite','collector'].includes(e.role)){
+        moveSpecialist(e,dt,e.speed*moveFactor,player,dash,xpDrops,patrolReaction);
+        if(e.inactive||e.attached||e.husk||e.sated>0)continue;
       }
       else if(e.role==='artillery'){
         if(el>235){e.x+=ex/el*e.speed*moveFactor*dt;e.y+=ey/el*e.speed*moveFactor*dt}else if(el<175){e.x-=ex/el*e.speed*moveFactor*dt;e.y-=ey/el*e.speed*moveFactor*dt}
@@ -146,7 +135,7 @@ function updateEnemyFleet(dt){
             sfx('hostile_fire',(e.x-player.x)/CORE_TARGET_RANGE);
             const aa=e.aimAngle??Math.atan2(targetY-e.y,targetX-e.x);
             enemyShots.push({x:e.x,y:e.y,vx:Math.cos(aa)*145*shotSpeed,vy:Math.sin(aa)*145*shotSpeed,r:5,life:4,color:e.color,damage:e.damage*1.15});
-            e.cd=2.8;
+            e.cd=2.42;
           }
         }else{
           e.cd-=fireStep;
@@ -173,7 +162,7 @@ function updateEnemyFleet(dt){
             e.chargeX=targetX;
             e.chargeY=targetY;
             const ca=Math.atan2(e.chargeY-e.y,e.chargeX-e.x);
-            const chargeSpeed=e.speed*3.25;
+            const chargeSpeed=e.speed*3.6;
             e.chargeVx=Math.cos(ca)*chargeSpeed;
             e.chargeVy=Math.sin(ca)*chargeSpeed;
             e.cd=2.8;
@@ -184,7 +173,7 @@ function updateEnemyFleet(dt){
         if(el>175){e.x+=ex/el*e.speed*moveFactor*dt;e.y+=ey/el*e.speed*moveFactor*dt}else if(el<125){e.x-=ex/el*e.speed*moveFactor*dt;e.y-=ey/el*e.speed*moveFactor*dt}
         e.cd-=fireStep;
         if(e.cd<=0){
-          e.cd=2.2;
+          e.cd=1.94;
           sfx('hostile_fire',(e.x-player.x)/CORE_TARGET_RANGE);
           enemyShots.push({x:e.x,y:e.y,vx:ex/el*115*shotSpeed,vy:ey/el*115*shotSpeed,r:3,life:3,color:'#ff9d83',damage:e.damage});
         }
@@ -201,9 +190,10 @@ function updateEnemyFleet(dt){
               const bucket=wardenAuraGrid.get(gx+','+gy);
               if(!bucket)continue;
               for(const ally of bucket){
-                if(ally===e||ally.hp<=0||ally.isMiniBoss)continue;
+                if(ally===e||ally.hp<=0||ally.isMiniBoss||ally.inactive)continue;
                 const dx=ally.x-e.x,dy=ally.y-e.y;
                 if(Math.abs(dx)>=112||Math.abs(dy)>=112||dx*dx+dy*dy>=auraRadiusSq)continue;
+                ally.wardTime=3;
                 ally.shieldMax=Math.max(ally.shieldMax||0,ally.maxHp*.18);
                 ally.shieldHp=Math.min(ally.shieldMax,Math.max(ally.shieldHp||0,ally.maxHp*.18));
               }
@@ -228,4 +218,10 @@ function updateEnemyFleet(dt){
   }
   resolveDefeatedEnemies();
   if(['horde','ambush'].includes(roomType)&&roomObjective.kills>=roomObjective.target){completeObjectiveRoom();return true}
+}
+
+function patrolReaction(e,text,drain=0){
+  if(drain)energy=Math.max(0,energy+drain);
+  burst(e.x,e.y,e.color,6);
+  damageTexts.push({x:e.x,y:e.y-e.r-20,vx:0,vy:-22,life:.84,max:.84,text,color:e.color,crit:false});
 }

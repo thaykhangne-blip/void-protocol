@@ -6,7 +6,7 @@ import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js?v=2';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
 import {createStarChart} from './ui/starChart.js?v=4';
-import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js';
+import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js?v=2';
 import {loadSun,releaseSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=3';
 import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=12';
 import {drawCorvusEffect,drawRavenBrand} from './render/cores/corvusFx.js?v=11';
@@ -31,9 +31,9 @@ import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution }
 import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=41';
 import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=25';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
-import {buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=5';
-import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/titanArt.js';
-import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
+import {paintFieldUnit,buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=6';
+import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/titanArt.js?v=4';
+import {titans,campaignTitan,advanceTitan} from './modes/titans.js?v=4';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=8';
 import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=52';
@@ -44,13 +44,15 @@ import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSpri
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=17';
 import { cores, elements } from './data/cores.js?v=16';
-import {enemyArmor,singularityArmor,enemyDefense,ravenBrandStacks,restoreCoreArmor} from './systems/armor.js?v=1';
+import {signals,signalOptions,nextSignal,decideSignal,signalEnding} from './data/signals.js?v=1';
+import {specialists,patrolPool,claimHusk,phaseOut,moveSpecialist} from './modes/patrols.js?v=1';
+import {enemyArmor,singularityArmor,enemyDefense,ravenBrandStacks,restoreCoreArmor} from './systems/armor.js?v=2';
 import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=14';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=6';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
 import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=21';
-import { paintStoryShot } from './render/storyCinema.js?v=3';
+import { paintStoryShot } from './render/storyCinema.js?v=4';
 import { createRunBanter } from './systems/banter.js?v=1';
 import { createBanterHud } from './ui/banter.js?v=1';
 import { createNarrativeSystem } from './systems/narrative.js?v=10';
@@ -67,7 +69,7 @@ import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.j
 import {layoutStation,drawStation,stationDockAt,nearDock} from './render/world/stationArt.js?v=5';
 import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js?v=6';
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
- nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
+ nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=11';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
 import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=19';
 import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=16';

@@ -1,7 +1,8 @@
+import {specialists} from '../../modes/patrols.js?v=1';
 import {paintSprite} from '../spriteCache.js';
 import {ink,joint,steel,edge,silver,white,poly,box,mirror,bolt,core} from './hullPixels.js';
-import {grandFrame} from '../../modes/titans.js?v=3';
-import {grandHulls} from './titanArt.js';
+import {grandFrame} from '../../modes/titans.js?v=4';
+import {grandHulls} from './titanArt.js?v=4';
 
 // Pixel-scale hulls are assembled once at load. Each joint is drawn at its
 // animated position, so small silhouettes and their highlights stay crisp.
@@ -364,11 +365,86 @@ function leviathan(g,t){
 }
 
 export const titanFrames=20;
+// Patrol silhouettes share the original 32-pixel frame grid and eight poses.
+// Each pose moves joints, jaws and light sources independently.
+function specialistHull(g,role,t){
+ const lift=Math.round(2*Math.sin(t)),open=Math.round(1.5+1.5*Math.cos(t));
+ if(role==='leech'){
+  for(let i=4;i>=0;i--){
+   const x=Math.round(Math.sin(t+i*.8)*i*.95),y=2-3*i;
+   core(g,x,y,6-Math.floor(i*.77),ink,'#d92a62');
+   box(g,'#ff9099',x-2,y-2,4,2);
+  }
+  mirror(g,()=>{
+   poly(g,ink,3,-4,11,-7,13,0,9,7,5,13,2,14,5,6);
+   poly(g,'#bc154b',4,-2,10,-5,11,1,7,6,5,4);
+   poly(g,'#ffdb9a',6,4,10,2,4+open,11,2+open,12);
+   box(g,white,7,-2,2,3);
+  });
+  core(g,0,3,4,'#732049','#ff6651');
+ }else if(role==='mimic'){
+  mirror(g,()=>{
+   for(const x of [5,10]){
+    const y=x===5?open:-lift;
+    poly(g,ink,4,-3,13,-7+y,15,6+y,11,3,8,9+y,4,3);
+    poly(g,'#0aa69a',5,0,12,-4+y,13,2+y,10,0,8,6+y);
+   }
+  });
+  box(g,ink,-9,-10,18,21+open);
+  box(g,'#008585',-8,-9,16,9);
+  box(g,'#78efd4',-7,-8,14,7);
+  box(g,white,-1,-8,2,6);box(g,white,-3,-6,6,2);
+  box(g,'#ad114d',-7,0,14,6+open);
+  box(g,'#21a9a6',-8,6+open,16,4);
+  for(let x=-6;x<=6;x+=4){
+   poly(g,white,x-1,-1,x+2,-1,x,4);
+   poly(g,'#ffdeaf',x,7+open,x+3,7+open,x+1,3+open);
+  }
+ }else if(role==='collector'){
+  mirror(g,()=>{
+   poly(g,ink,3,-4,13,-12,15,5,11,12,4,6);
+   poly(g,'#a45220',6,-4,12,-9,13,4,10,8,6,4);
+   box(g,'#ffad37',9,-5+lift,3,9);box(g,'#fff788',9,-5+lift,2,4);
+   box(g,steel,3,6,4,3+open);box(g,'#ffc659',4,9+open,4,2);
+  });
+  bolt(g,0,-2,8,'#fffadd');
+  box(g,'#a23574',-5,-7,10,10);
+  core(g,0,-2,4,'#ff7acf','#fff4ff');
+  box(g,'#ffd256',-4,5,8,2);
+ }else if(role==='stalker'){
+  mirror(g,()=>{
+   const w=12+lift;
+   poly(g,ink,1,-6,w,-14,w-2,-1,15,9,5,5,1,14);
+   poly(g,'#513c9c',3,-5,w-2,-10,w-4,0,12,6,5,2,2,9);
+   poly(g,'#c591ff',4,-4,w-2,-10,7,-2,12,5,5,0);
+   box(g,'#79faff',w-1,-14,2,3);
+   box(g,'#8661ff',12,7+lift,2,2);
+  });
+  poly(g,'#846df6',0,-12,5,-2,0,14,-5,-2);
+  poly(g,'#161634',0,-9,4,-1,0,9,-4,-1);
+  box(g,'#65fff7',-4,-1,8,2);box(g,white,-1,-3,2,6);
+ }else{
+  mirror(g,()=>{
+   for(let i=0;i<3;i++){
+    const y=-9+i*7,a=i===1?lift:-lift;
+    poly(g,ink,3,y,10,y-3,15,y+3+a,11,y+8+a,9,y+1,4,y+5);
+    poly(g,'#7bb32f',4,y+1,10,y-1,14,y+3+a,12,y+5+a,9,y+1,4,y+4);
+    box(g,'#e6ffad',10,y+1+a,2,3);
+   }
+  });
+  poly(g,ink,0,-15,8,-4,6,6,0,14,-6,6,-8,-4);
+  core(g,0,-2,7,'#407048','#b3fc54');
+  core(g,0,-2,3+Math.floor(open*.5),'#8d125f','#ff78b5');
+  box(g,'#e9ff9b',-1,6,2,4);
+ }
+}
+
 export function buildFleetArt(worlds,schedule){
  const ships=new Map();
  for(const world of worlds)for(const enemy of world.enemies){
   ships.set(enemy.type,sheet(32,8,(g,t)=>drone(g,enemy.role,world.id,t)));
  }
+ for(const spec of specialists)ships.set(spec.type,sheet(32,8,(g,t)=>specialistHull(g,spec.role,t)));
  const fleet={ships};
  // Only an encountered boss needs its large strip. Start with one valid
  // pose, then finish the animation a frame at a time while idle.
@@ -448,4 +524,66 @@ export function flashHull(ctx,image,frame,x,y,size,alpha){
  ctx.save();ctx.globalAlpha*=alpha;
  ctx.drawImage(entry.mask,x,y,size,size);
  ctx.restore();
+}
+
+// Paint just the selected pose for the Codex. Opening a guide never allocates
+// the flight atlas or starts background work on unrelated titan frames.
+export function paintFieldUnit(canvas,item,pose,media){
+ const boss=item.titan&&(grandHulls[item.pattern]||{wyrm:wyvern,crab:leviathan}[item.pattern]);
+ const side=boss?(grandHulls[item.pattern]?grandFrame:160):item.art!=null?64:32;
+ if(canvas.width!==side){canvas.width=canvas.height=side;}
+ const g=canvas.getContext('2d'),t=tau*pose/(boss?20:8);
+ g.clearRect(0,0,side,side);g.save();g.translate(side/2,side/2);
+ if(boss)boss(g,t);
+ else if(item.art!=null&&media.bosses){
+  g.drawImage(media.bosses[item.art],(pose%8)*64,0,64,64,-32,-32,64,64);
+ }else if(item.signal||item.sun){
+  const light=item.color;
+  if(item.sun){
+   for(let i=0;i<12;i++){
+    const a=i*tau/12+t/6;
+    box(g,i%2?light:white,Math.cos(a)*13-1,Math.sin(a)*13-1,2,2);
+   }
+   core(g,0,0,11,'#974b24',light);core(g,0,0,8,ink,ink);
+   box(g,ink,-6,-4,12,8);
+   box(g,light,-2,-15,4,7);box(g,light,-2,8,4,7);
+  }else if(item.id==='fridge'){
+   box(g,ink,-10,-14,20,28);box(g,'#2e6881',-9,-13,18,26);
+   box(g,'#bce7ef',-8,-12,15,9);box(g,ink,-9,-3,17,2);
+   box(g,light,-8,0,15,12);box(g,edge,-6,1,2,7);
+   box(g,ink,0,3,5,4);box(g,'#ff72b0',1,4,3,1);
+   box(g,'#ff455e',-5,-3,pose%8<3?6:2,1);
+  }else if(item.id==='payroll'){
+   for(const s of [-1,1]){
+    const x=5*s,y=s*Math.round(3*Math.cos(t));
+    box(g,ink,x-7,y-9,14,18);box(g,light,x-6,y-8,12,16);
+    box(g,'#43357b',x-5,y-7,10,14);box(g,light,x-3,y-4,6,2);
+    box(g,white,x-1,y-5,2,10);box(g,light,x-3,y+3,6,2);
+   }
+  }else if(item.id==='parcel'){
+   box(g,ink,-13,-10,26,21);box(g,'#ad4676',-12,-9,24,19);
+   box(g,light,-11,-8,22,6);box(g,'#57274f',-12,-2,24,2);
+   box(g,'#fcce91',-2,-9,4,19);box(g,white,3,2,6,4);
+   box(g,white,-2,-13+Math.round(Math.cos(t)),4,2);
+  }else if(item.id==='survey'){
+   box(g,ink,-10,-12,20,25);box(g,light,-9,-11,18,23);
+   box(g,'#23446e',-8,-10,16,20);box(g,white,-5,-13,10,4);
+   for(let i=0;i<3;i++){box(g,i<=pose%4?'#fff584':edge,-6,-6+5*i,3,3);box(g,light,-1,-5+5*i,7,1);}
+  }else{
+   const rise=Math.round(Math.sin(t));
+   mirror(g,()=>{
+    for(let i=1;i<=3;i++){
+     const x=i*4,y=-6+2*i+rise;
+     if(i===3&&pose%8<2)continue;
+     box(g,edge,x-1,y,3,12-2*i);
+     box(g,light,x-1,y-1,2,10-2*i);
+    }
+   });
+   core(g,0,0,4,ink,light);
+   box(g,light,-2,4,4,6);box(g,white,-5,10,10,2);
+   box(g,light,-7,12,14,2);
+  }
+ }else if(item.local)drone(g,item.role,item.sector,t);
+ else specialistHull(g,item.role,t);
+ g.restore();
 }

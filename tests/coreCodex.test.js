@@ -1,3 +1,4 @@
+import {signalEnding} from '../src/data/signals.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -321,7 +322,7 @@ test('Story only lists recovered documents and returns to Transmissions after a 
   const recovery={dataset:{replayMemo:memo.id},focus(){this.focused=true;}};
   const modal={classList:{remove(){}},querySelectorAll:s=>s==='[data-replay-scene]'?[replay]:s==='[data-replay-memo]'?[recovery]:[]};
   const storyProgress={seenScenes:[scene.id],recoveredFiles:[memo.id]};
-  Object.assign(a,{state:'start',$:()=>modal,allStoryScenes,corporateMemos,worlds,loreRecovery,withEvidence,
+  Object.assign(a,{state:'start',$:()=>modal,allStoryScenes,corporateMemos,signalEnding,worlds,loreRecovery,withEvidence,
     saveData:{storyProgress},narrative:{replay(s,done){assert.equal(s.id,scene.id);done();}}});
   runInNewContext(runtimeFile('ui/codex'),a);
   a.addUnifiedCodexTabs=()=>{};

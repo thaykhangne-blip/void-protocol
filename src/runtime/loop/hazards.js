@@ -33,6 +33,13 @@ function updateHazardsAndDrops(dt){
   for(const orb of xpDrops){
     orb.pulse+=dt*5;
     orb.life-=dt;
+    if(orb.medkit){
+      if(dist(player,orb)<player.r+orb.r+5){
+        restoreHull(Math.ceil(player.maxHp*.06));orb.life=0;
+        burst(orb.x,orb.y,'#66ffd5',7);sfx('xp');
+      }
+      continue;
+    }
     attractXP(orb,player,dist(player,orb),dt);
     if(dist(player,orb)<player.r+orb.r+4){
       sfx('xp');

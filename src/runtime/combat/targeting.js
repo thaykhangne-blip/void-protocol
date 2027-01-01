@@ -46,6 +46,8 @@ function triggerChainAttack(source,damage){
 
 
 function getPriorityTarget(origin,maxRange=Infinity,excluded=[]){
+  const marked=enemies.find(e=>e.huntMark&&e.hp>0&&!e.inactive&&!excluded.includes(e)&&dist(origin,e)<=maxRange);
+  if(marked)return marked;
   if(blackHole&&blackHole.hp>0&&!blackHole.inactive&&!excluded.includes(blackHole)&&dist(origin,blackHole)<=maxRange)return blackHole;
   let objective=null,objectiveDistance=Infinity,target=null,best=maxRange;
   for(const e of enemies){
