@@ -45,13 +45,14 @@ import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './
 import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=45';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=16';
-import { cores, elements } from './data/cores.js?v=14';
+import { cores, elements } from './data/cores.js?v=15';
 import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=14';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=6';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence } from './data/story.js?v=15';
-import { createNarrativeSystem } from './systems/narrative.js?v=7';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=16';
+import { paintStoryShot } from './render/storyCinema.js?v=1';
+import { createNarrativeSystem } from './systems/narrative.js?v=8';
 import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltimateMasteryRank } from './abilities/ultimateScaling.js?v=2';
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=4';
 import { fireCinderBarrage, guideCinderFireball } from './abilities/autoAttacks/cinder.js';
@@ -134,9 +135,20 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.38";
+const GAME_VERSION="0.8.39";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.39",
+    "date": "2027-01-01",
+    "title": "Area Occupied",
+    "changes": [
+      "You’re the only cleaner aboard an Astral Reliquary. Board one of nine elemental Cores and follow a familiar knock through five worlds. The Explorer has a few choice words for V Corp.",
+      "Watch five flashbacks, boss arrivals and aftermaths, and ten evidence recoveries. Skip a scene with Esc or the on-screen button. Reduced motion shows a still frame.",
+      "Revisit 60 transmissions and ten records in the Story Archive. Existing unlocks carry over. Open Internal memos to replay an object’s recovery.",
+      "Survival bosses get entrance and defeat cutscenes too. Combat waits for you to return."
+    ]
+  },
   {
     "version": "0.8.38",
     "date": "2027-01-01",
@@ -234,16 +246,6 @@ const PATCH_NOTES = [
       "Raven’s Veil reduces incoming damage by 40% for 1.2s, or 1.8s with Veil of Mourning. Block the first enemy hit within 0.5s to ready Siphon immediately. Your next third hit within 5s heals for 16% of damage dealt, up to 4% Max HP. Night Watch refunds 1.5s of cooldown.",
       "Grudge counts HP actually lost to enemies. Dread Reaper earns 2 crows on a third-swing edge hit. Retribution no longer heals, and Nevermore uses the regular Siphon limits.",
       "Solace stays inactive with Corvus. External heals, repairs and level gains cannot refill her HP. Healing-only perks and repair purchases leave her reward pools. Campaign repair gates become anomalies, and Survival markets offer another perk when available."
-    ]
-  },
-  {
-    "version": "0.8.29",
-    "date": "2027-01-01",
-    "title": "Ultimates in motion",
-    "changes": [
-      "Q animations and cast rings follow your core through movement and dashes. Placed crystals, wells and enemy impacts keep their own positions.",
-      "Auralis keeps her wings until the last Finale crystal is spent. Crimson carries a winged eye while Sanguine Rampage restores shields.",
-      "Companions now use the same element names and symbols as cores. Ruin shares Shadow with Corvus, Solace shares Lumine with Auralis, Bastion uses Nature and Echo shares Spectrum with Prism."
     ]
   }
 ];
@@ -3837,7 +3839,11 @@ function killEnemy(e){
   if(survival){
     if(state==='dead')return;
     creditKill(survival,roomTime,e);
-    if(e.isMiniBoss)saveAt=0;
+    if(e.isMiniBoss){
+      saveAt=0;
+      const {type,color,pattern,art,titan,pale}=e;
+      (survival.cinematics??=[]).push({type,color,pattern,art,titan,pale,defeated:true});
+    }
   }
   if(drill){
     drill.record('attack');
@@ -4952,7 +4958,10 @@ function spawnSurvivalPack(count,threat,boss=false){
    slow:0,burn:0,frozen:0,frostStacks:0,telegraph:0,shieldHp:0,shieldMax:0,
    shieldPulse:rand(1,2),chargeTime:0,chargeWindup:0,chargeVx:0,chargeVy:0};
   enemies.push(e);
-  if(boss)sfx('portal');
+  if(boss){
+   (survival.cinematics??=[]).push({...chief,defeated:false});
+   sfx('portal');
+  }
   burst(e.x,e.y,e.color,boss?26:5);
  }
 }
@@ -5298,6 +5307,11 @@ const narrative=createNarrativeSystem({
     return {...pilot,tier:Math.max(0,Math.min(4,Math.trunc(tier)||0))};
   },
   paintPilot:(canvas,pilot,time)=>paintEvolution(canvas,coreMedia,pilot.id,pilot.tier,time,reducedMotion.matches),
+  paintShot:(canvas,scene,pilot,index,elapsed,portrait)=>{
+    paintStoryShot(canvas,scene,pilot,index,elapsed,portrait,reducedMotion.matches,{
+      fleet:fleetArt,media:coreMedia,sun:sunTexture
+    });
+  },
   onStart:()=>{
     // Retire the selector or archive immediately so it cannot show through the briefing.
     $('overlay').classList.remove('closing');
@@ -5343,6 +5357,31 @@ function randomCargoDock(exclude){
 function createCargoRoute(delivered=0,total=3){
   const from=randomCargoDock(),to=randomCargoDock(from),swap=Math.random()<.5;
   return{from:swap?to:from,to:swap?from:to,fromLabel:swap?'B':'A',toLabel:swap?'A':'B',picked:false,delivered,total};
+}
+
+// Insert only between simulation frames. A kill can trigger a perk draft,
+// so wait for that screen to close before starting the aftermath.
+function playEncounterInsert(){
+  let scene;
+  if(survival){
+    if(!survival.cinematics?.length)return;
+    scene=survivalEncounter(currentWorld,survival.cinematics.shift());
+  }else if(roomObjective?.recovered){
+    const memo=corporateMemos.find(m=>m.id===roomObjective.recovered);
+    delete roomObjective.recovered;
+    if(!memo)return;
+    scene=loreRecovery(memo);
+  }else if(roomObjective?.arrival){
+    scene=bossArrival(currentWorld,room,roomObjective.arrival);
+    delete roomObjective.arrival;
+  }else return;
+  const pausedAt=performance.now();
+  movement.clear();
+  narrative.play(scene,{force:true,markSeen:false,onComplete:()=>{
+    resumeStatusClocks(enemies,blackHole,pausedAt,performance.now());
+    state='playing';
+    saveRunCheckpoint();
+  }});
 }
 
 
@@ -5855,12 +5894,13 @@ function enterRoom(){
   // Room transitions must always release Aether's Black Sun auto-attack lock from the previous room.
   shootCd=0;
   if(player){player.voidWeaponOnPrimaryAttack=null;player.aetherBeamQueue=[];}
+  let recovered;
   if(currentWorld>=0&&room===10){
     const evidence=corporateMemos.find(entry=>entry.worldIndex===currentWorld&&entry.unlockRoom===10);
     if(evidence&&!saveData.storyProgress.recoveredFiles.includes(evidence.id)){
       saveData.storyProgress.recoveredFiles.push(evidence.id);
       persist();
-      if(typeof toast==='function')toast('CLASSIFIED RECORD RECOVERED');
+      recovered=evidence.id;
     }
   }
   companionCombatState.projectiles=[];
@@ -6031,6 +6071,10 @@ function enterRoom(){
   if(finalBossRoom&&currentWorld===terminus.id)positionHollowSun(blackHole,W,H,player.roomEntry);
   player.inv=1.5;
   if(miniBossRoom)spawnMiniBoss();
+  // The first playable frame follows the entrance fade. Queue the insert
+  // with the objective so a checkpoint can resume on either side of it.
+  if(miniBossRoom||finalBossRoom)roomObjective.arrival=finalBossRoom?world().boss:campaignBossName(room);
+  if(recovered)roomObjective.recovered=recovered;
   if(miniBossRoom||finalBossRoom)sfx('boss_incoming');
   if(finalBossRoom)notify(`FINAL BOSS · ${world().boss}`);
   else if(miniBossRoom)notify('DEFEAT THE MINIBOSS AND DESTROY THE SINGULARITY');
@@ -8510,7 +8554,7 @@ function showCoreSelection(previewCoreId=null){
   modal.innerHTML=`<div class="gallery-shell">
   <div class="gallery-header">
    <button type="button" id="coreHoloBack" class="gallery-back" aria-label="Back to ${survival?'Survival':'campaign map'}">←</button>
-   <h2>CORE LOADOUT</h2>
+   <h2>ASTRAL RELIQUARIES</h2>
    <div class="gallery-sector">${!survival&&currentWorld>=0?'<span>SECTOR '+String(currentWorld+1).padStart(2,'0')+'</span>':''}<b>${location}</b></div>
   </div>
   ${galleryRoster('coreHolo','Choose core','core',cores.map((c,i)=>`<button type="button" class="gallery-tile" data-holo-core="${i}" style="--tint:${c.color}" aria-label="${c.name}${isCoreUnlocked(c.id)?'':', locked'}">
@@ -8567,7 +8611,7 @@ function showCoreSelection(previewCoreId=null){
     const iconInfo=coreIconInfo[c.id]||coreIconInfo.ember;
     $('coreHoloAbilities').innerHTML='<h4>ABILITIES</h4>'+iconStrip(iconInfo.a,true);
     $('coreHoloEvolutions').innerHTML='<h4>EVOLUTIONS</h4>'+iconStrip(iconInfo.e);
-    $('coreHoloKicker').textContent='CORE '+String(selected+1).padStart(2,'0')+' / '+String(cores.length).padStart(2,'0')+(unlocked?'':' · LOCKED');
+    $('coreHoloKicker').textContent=c.reliquary.toUpperCase()+(unlocked?'':' · LOCKED');
     $('coreHoloName').textContent=c.name.toUpperCase();
     $('coreHoloAttack').textContent=vals[0];
     $('coreHoloSpeed').textContent=vals[1];
@@ -8596,7 +8640,7 @@ function showCoreSelection(previewCoreId=null){
     if(available)$('manageCoreCompanion').onclick=()=>showCompanionInventory(c.id);
     const deploy=$('coreHoloDeploy');
     deploy.disabled=!unlocked;
-    deploy.innerHTML=unlocked?'DEPLOY <span>→</span>':'CORE LOCKED <span>⌁</span>';
+    deploy.innerHTML=unlocked?'BOARD CORE <span>→</span>':'CORE LOCKED <span>⌁</span>';
     $('coreHoloPrev').disabled=selected===0;
     $('coreHoloNext').disabled=selected===cores.length-1;
     const nodes=modal.querySelectorAll('[data-holo-core]');
@@ -9218,7 +9262,7 @@ function showCredits(){
       const popup=document.createElement('div');
       popup.className='credits-easter-egg-backdrop';
       popup.style.cssText='position:fixed!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:16px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:auto!important;z-index:2147483647!important;transform:none!important';
-      popup.innerHTML=`<section class="credits-easter-egg" role="dialog" aria-modal="true" aria-labelledby="vcorpRoastTitle"><div class="credits-easter-egg-tag">UNAUTHORIZED TRANSMISSION · V CORP</div><h3 id="vcorpRoastTitle">TO V CORP MANAGEMENT</h3><p>You cut the night shift. The black hole kept its hours.</p><p>We asked for two engineers and a new coolant pump. You sent a wellness survey and a pizza.</p><p>The pump took the survey. It’s still leaking.</p><p class="credits-easter-egg-signoff">TRANSMISSION ENDS · NO EXECUTIVE SUMMARY PROVIDED</p><button type="button" class="btn" data-dismiss-vcorp>CLOSE CHANNEL</button></section>`;
+      popup.innerHTML=`<section class="credits-easter-egg" role="dialog" aria-modal="true" aria-labelledby="vcorpRoastTitle"><div class="credits-easter-egg-tag">UNAUTHORIZED TRANSMISSION · V CORP</div><h3 id="vcorpRoastTitle">TO V CORP MANAGEMENT</h3><p>You cut the night shift. The black hole kept its hours.</p><p>I asked for a second mop. You sent a picture of a second mop.</p><p>I’ve attached a picture of a clean universe. We’re even.</p><p class="credits-easter-egg-signoff">TRANSMISSION ENDS · NO EXECUTIVE SUMMARY PROVIDED</p><button type="button" class="btn" data-dismiss-vcorp>CLOSE CHANNEL</button></section>`;
       document.body.appendChild(popup);
       const close=()=>{popup.remove();document.removeEventListener('keydown',onKey);sfx('ui')};
       popup.querySelector('[data-dismiss-vcorp]').onclick=close;
@@ -9255,7 +9299,8 @@ function showStoryArchive(open='reports'){
     <small>${esc(s.chapter)}</small><b>${esc(s.title)}</b><span>▶ Replay transmission</span></button>`).join('');
   const documents=memos.map(m=>`<article class="memo">
     <small>${esc(m.code)} · Internal</small><h3>${esc(m.title)}</h3><p>${esc(m.summary)}</p>
-    <details><summary>Open document</summary><p>${esc(m.body)}</p></details></article>`).join('');
+    <details><summary>Open document</summary><p>${esc(m.body)}</p></details>
+    <button type="button" data-replay-memo="${esc(m.id)}">▶ Replay recovery</button></article>`).join('');
   const folders=[
     ['reports','Sector reports',worlds.length,reports],
     ['transmissions','Transmissions',scenes.length+' / '+allStoryScenes.length,transmissions||'<p>Start a Campaign run to unlock your first briefing.</p>'],
@@ -9280,6 +9325,14 @@ function showStoryArchive(open='reports'){
     for(const section of modal.querySelectorAll('[data-archive]'))section.hidden=section.dataset.archive!==b.dataset.folder;
     modal.querySelector('.archive-scroll').scrollTop=0;
   };
+  modal.querySelectorAll('[data-replay-memo]').forEach(button=>button.onclick=()=>{
+    const memo=memos.find(item=>item.id===button.dataset.replayMemo);
+    if(memo)narrative.replay(loreRecovery(memo),()=>{
+      showStoryArchive('memos');
+      const replay=[...modal.querySelectorAll('[data-replay-memo]')].find(b=>b.dataset.replayMemo===memo.id);
+      replay?.focus();
+    });
+  });
   modal.querySelectorAll('[data-replay-scene]').forEach(button=>button.onclick=()=>{
     const scene=scenes.find(item=>item.id===button.dataset.replayScene);
     if(scene)narrative.replay(withEvidence(scene,progress.recoveredFiles),()=>{
@@ -10058,9 +10111,8 @@ function completeWorld(){
   const lastWorld=completedIndex===worlds.length-1;
   saveData.unlockedWorlds=Math.min(worlds.length,Math.max(saveData.unlockedWorlds,completedIndex+2));
   if(allWorldsCleared())saveData.hardModeUnlocked=true;
-  for(const memo of corporateMemos.filter(entry=>entry.worldIndex===completedIndex)){
-    if(!saveData.storyProgress.recoveredFiles.includes(memo.id))saveData.storyProgress.recoveredFiles.push(memo.id);
-  }
+  const recovered=corporateMemos.filter(m=>m.worldIndex===completedIndex&&!saveData.storyProgress.recoveredFiles.includes(m.id));
+  for(const memo of recovered)saveData.storyProgress.recoveredFiles.push(memo.id);
   persist();
   const showWorldResult=()=>{
     if(!lastWorld){
@@ -10072,7 +10124,7 @@ function completeWorld(){
       ]);
     }else{
       state='worldcomplete';
-      showModal('CAMPAIGN COMPLETE','THE VOID IS QUIET','The Hollow Sun is gone. The inhabited belt has seen its first sunrise in six months. Replay the crew’s last transmission in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a sector and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
+      showModal('CAMPAIGN COMPLETE','AREA OCCUPIED','The belt has its sunrise back. V Corp has rejected your photograph. Replay the Explorer’s last call in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a sector and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
     }
   };
   const outro=worldOutroScenes[completedIndex];
@@ -10084,7 +10136,12 @@ function completeWorld(){
       narrative.play(withEvidence(campaignInterludes[completedIndex],saveData.storyProgress.recoveredFiles),{force:true,markSeen:true,onComplete:showWorldResult});
     }else showWorldResult();
   };
-  if(outro)narrative.play(outro,{force:true,markSeen:true,onComplete:showFinalEvidenceTransmission});else showFinalEvidenceTransmission();
+  const showRecovered=()=>{
+    const memo=recovered.shift();
+    if(memo)narrative.play(loreRecovery(memo),{force:true,markSeen:false,onComplete:showRecovered});
+    else showFinalEvidenceTransmission();
+  };
+  if(outro)narrative.play(outro,{force:true,markSeen:true,onComplete:showRecovered});else showRecovered();
 }
 
 
@@ -11867,7 +11924,7 @@ function draw(){
   const skyTime=reducedMotion.matches?0:briefing?performance.now()*.001:combatVisuals.time;
   // Every loaded sky has an opaque, overscanned first layer. Only clear
   // the arena ourselves while the atlas is loading or unavailable.
-  if(!scenery.draw(ctx,W,H,!briefing&&survival?'survival':wc.id,viewX,viewY,skyTime,reducedMotion.matches)){
+  if(!scenery.draw(ctx,W,H,survival&&graphicsScreen==='flight'?'survival':wc.id,viewX,viewY,skyTime,reducedMotion.matches)){
     ctx.fillStyle='#050916';
     ctx.fillRect(0,0,W,H);
   }
@@ -16812,6 +16869,7 @@ let portraitFrame=-1,portraitTier=0;
 function frame(t){
   const dt=Math.max(0,Math.min(.033,(t-last)/1000||0));
   last=t;
+  if(state==='playing'&&!roomTransition&&!ultimateCinematic&&!drill)playEncounterInsert();
   const active=shouldSimulate(state,roomTransition,ultimateCinematic);
   if(active){
     if(!player?.routeFork||state==='portal'||state==='station'||state==='portalTransition'){

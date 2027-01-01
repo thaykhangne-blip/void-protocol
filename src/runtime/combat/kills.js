@@ -2,7 +2,11 @@ function killEnemy(e){
   if(survival){
     if(state==='dead')return;
     creditKill(survival,roomTime,e);
-    if(e.isMiniBoss)saveAt=0;
+    if(e.isMiniBoss){
+      saveAt=0;
+      const {type,color,pattern,art,titan,pale}=e;
+      (survival.cinematics??=[]).push({type,color,pattern,art,titan,pale,defeated:true});
+    }
   }
   if(drill){
     drill.record('attack');

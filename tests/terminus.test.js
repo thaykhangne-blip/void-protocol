@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
 import {restoreCampaign,worlds,terminus} from '../src/data/worlds.js';
-import {campaignInterludes,campaignConvergenceScene,worldOutroScenes,corporateMemos,withEvidence} from '../src/data/story.js';
+import {campaignInterludes,campaignConvergenceScene,worldOutroScenes,corporateMemos,loreRecovery,withEvidence} from '../src/data/story.js';
 import {positionHollowSun,advanceHollowSun} from '../src/modes/hollowSun.js';
 import {drawJets,drawHollowSun} from '../src/render/world/hollowSunArt.js';
 import {campaignTitan} from '../src/modes/titans.js';
@@ -22,12 +22,12 @@ test('legacy clear opens Pale Terminus and keeps Hard mode without granting a ne
  assert.equal(new Set([5,10,15].map(n=>campaignTitan(4,n).type)).size,3);
 });
 
-test('the reunion leads to Pale Terminus and only its clear plays the new ending',()=>{
+test('sector clears show newly recovered evidence once and only Pale Terminus closes the campaign',()=>{
  const src=runtimeSource;
  const campaign=src('campaign'),menus=src('menus');
- const saveData=restoreCampaign({bestRooms:[20,20,20,0],storyProgress:{recoveredFiles:[]}});
+ const saveData=restoreCampaign({bestRooms:[20,20,20,0],storyProgress:{recoveredFiles:['log-event-core-memory','log-pale-intake']}});
  const calls=[],results=[];
- const env={worlds,worldOutroScenes,corporateMemos,withEvidence,campaignInterludes,campaignConvergenceScene,
+ const env={worlds,worldOutroScenes,corporateMemos,loreRecovery,withEvidence,campaignInterludes,campaignConvergenceScene,
   currentWorld:3,saveData,state:'playing',persist(){},showWorldSelect(){},showMainMenu(){},
   beginSelectedWorld(n){env.currentWorld=n;},
   showModal(title,heading,desc,buttons){results.push({title,buttons});},
@@ -45,7 +45,10 @@ test('the reunion leads to Pale Terminus and only its clear plays the new ending
  env.completeWorld();
  assert.equal(results[1].title,'CAMPAIGN COMPLETE');
  assert.equal(saveData.hardModeUnlocked,true);
- assert.deepEqual(calls,['world-4-outro','campaign-convergence-final','world-5-outro','campaign-pale-dawn']);
+ assert.deepEqual(calls,['world-4-outro','recovered-memo-project-mirror','campaign-convergence-final',
+  'world-5-outro','recovered-memo-pale-closure','campaign-pale-dawn']);
+ env.completeWorld();
+ assert.deepEqual(calls.slice(6),['world-5-outro','campaign-pale-dawn']);
  assert.equal(saveData.storyProgress.recoveredFiles.filter(id=>id.includes('pale')).length,2);
 });
 

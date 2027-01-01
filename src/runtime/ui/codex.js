@@ -69,7 +69,7 @@ function showCredits(){
       const popup=document.createElement('div');
       popup.className='credits-easter-egg-backdrop';
       popup.style.cssText='position:fixed!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:16px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:auto!important;z-index:2147483647!important;transform:none!important';
-      popup.innerHTML=`<section class="credits-easter-egg" role="dialog" aria-modal="true" aria-labelledby="vcorpRoastTitle"><div class="credits-easter-egg-tag">UNAUTHORIZED TRANSMISSION · V CORP</div><h3 id="vcorpRoastTitle">TO V CORP MANAGEMENT</h3><p>You cut the night shift. The black hole kept its hours.</p><p>We asked for two engineers and a new coolant pump. You sent a wellness survey and a pizza.</p><p>The pump took the survey. It’s still leaking.</p><p class="credits-easter-egg-signoff">TRANSMISSION ENDS · NO EXECUTIVE SUMMARY PROVIDED</p><button type="button" class="btn" data-dismiss-vcorp>CLOSE CHANNEL</button></section>`;
+      popup.innerHTML=`<section class="credits-easter-egg" role="dialog" aria-modal="true" aria-labelledby="vcorpRoastTitle"><div class="credits-easter-egg-tag">UNAUTHORIZED TRANSMISSION · V CORP</div><h3 id="vcorpRoastTitle">TO V CORP MANAGEMENT</h3><p>You cut the night shift. The black hole kept its hours.</p><p>I asked for a second mop. You sent a picture of a second mop.</p><p>I’ve attached a picture of a clean universe. We’re even.</p><p class="credits-easter-egg-signoff">TRANSMISSION ENDS · NO EXECUTIVE SUMMARY PROVIDED</p><button type="button" class="btn" data-dismiss-vcorp>CLOSE CHANNEL</button></section>`;
       document.body.appendChild(popup);
       const close=()=>{popup.remove();document.removeEventListener('keydown',onKey);sfx('ui')};
       popup.querySelector('[data-dismiss-vcorp]').onclick=close;
@@ -106,7 +106,8 @@ function showStoryArchive(open='reports'){
     <small>${esc(s.chapter)}</small><b>${esc(s.title)}</b><span>▶ Replay transmission</span></button>`).join('');
   const documents=memos.map(m=>`<article class="memo">
     <small>${esc(m.code)} · Internal</small><h3>${esc(m.title)}</h3><p>${esc(m.summary)}</p>
-    <details><summary>Open document</summary><p>${esc(m.body)}</p></details></article>`).join('');
+    <details><summary>Open document</summary><p>${esc(m.body)}</p></details>
+    <button type="button" data-replay-memo="${esc(m.id)}">▶ Replay recovery</button></article>`).join('');
   const folders=[
     ['reports','Sector reports',worlds.length,reports],
     ['transmissions','Transmissions',scenes.length+' / '+allStoryScenes.length,transmissions||'<p>Start a Campaign run to unlock your first briefing.</p>'],
@@ -131,6 +132,14 @@ function showStoryArchive(open='reports'){
     for(const section of modal.querySelectorAll('[data-archive]'))section.hidden=section.dataset.archive!==b.dataset.folder;
     modal.querySelector('.archive-scroll').scrollTop=0;
   };
+  modal.querySelectorAll('[data-replay-memo]').forEach(button=>button.onclick=()=>{
+    const memo=memos.find(item=>item.id===button.dataset.replayMemo);
+    if(memo)narrative.replay(loreRecovery(memo),()=>{
+      showStoryArchive('memos');
+      const replay=[...modal.querySelectorAll('[data-replay-memo]')].find(b=>b.dataset.replayMemo===memo.id);
+      replay?.focus();
+    });
+  });
   modal.querySelectorAll('[data-replay-scene]').forEach(button=>button.onclick=()=>{
     const scene=scenes.find(item=>item.id===button.dataset.replayScene);
     if(scene)narrative.replay(withEvidence(scene,progress.recoveredFiles),()=>{

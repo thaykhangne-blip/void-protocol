@@ -1,11 +1,15 @@
-import {runtimeSource} from './runtimeSource.js';
+import {runtimeSource,runtimeFile} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
 import {cores} from '../src/data/cores.js';
-import {worlds} from '../src/data/worlds.js';
+import {campaignRules} from '../src/modes/routes.js';
+import {campaignTitan} from '../src/modes/titans.js';
+import {positionHollowSun} from '../src/modes/hollowSun.js';
+import {shouldSimulate} from '../src/systems/framePolicy.js';
+import {worlds,terminus} from '../src/data/worlds.js';
 import {allStoryScenes,worldIntroScenes,worldOutroScenes,inRunCommsScenes,campaignInterludes,
- campaignConvergenceScene,corporateMemos,withEvidence} from '../src/data/story.js';
+ campaignConvergenceScene,corporateMemos,withEvidence,bossArrival,loreRecovery,survivalEncounter} from '../src/data/story.js';
 import {createNarrativeSystem} from '../src/systems/narrative.js';
 import {evolutionTier} from '../src/render/evolutionArt.js';
 
@@ -61,11 +65,15 @@ function fixture(t){
    addEventListener(k,fn){events[k]=fn;},click(){events.click();}};
  }
  globalThis.document={createElement:node,addEventListener(k,fn){listeners[k]=fn;},removeEventListener(k){delete listeners[k];}};
- const dialog=node('dialog'),progress={seenScenes:[],recoveredFiles:[]},draws=[];
+ const dialog=node('dialog'),progress={seenScenes:[],recoveredFiles:[]},draws=[],frames=[];
  const env={
   createNarrativeSystem,evolutionTier,cores,core:null,player:null,saveData:{storyProgress:progress},
   $:id=>id==='storyDialog'?dialog:node('div'),performance:{now:()=>1},sfx(){},persist(){},
-  coreMedia:{},reducedMotion:{matches:false},
+  coreMedia:{art:new Map()},fleetArt:{},sunTexture(){},
+  paintStoryShot(canvas,scene,pilot,index,elapsed,portrait,reduced){
+   frames.push({canvas,scene,pilot,index,elapsed,portrait,reduced});
+  },
+  reducedMotion:{matches:false},
   paintEvolution(canvas,media,id,tier,time,reduced){draws.push({canvas,id,tier,time,reduced});}
  };
  const source=runtimeSource('campaign');
@@ -77,10 +85,10 @@ function fixture(t){
   if(n.className?.split(' ').includes(cls))return n;
   for(const child of n.children){const result=find(cls,child);if(result)return result;}
  }
- return {dialog,progress,draws,env,system,find,esc};
+ return {dialog,progress,draws,frames,env,system,find,esc};
 }
 
-test('all eight pilot portraits appear on opening, survive speaker changes and replay at their recorded evolution',t=>{
+test('all nine pilot portraits appear on opening, survive speaker changes and replay at their recorded evolution',t=>{
  const {dialog,progress,draws,env,system,find,esc}=fixture(t);
  const call=inRunCommsScenes.find(s=>s.room===3);
  for(const c of cores){
@@ -91,6 +99,7 @@ test('all eight pilot portraits appear on opening, survive speaker changes and r
   const avatar=find('dialogue-field-core-avatar');
   assert.ok(avatar['aria-label'].includes(c.name));
   assert.equal(avatar.firstElementChild,draws.at(-1).canvas);
+  assert.equal(find('dialogue-pilot-name').firstElementChild.textContent,c.reliquary.toUpperCase());
   assert.equal(draws.at(-1).id,c.id);
   assert.equal(draws.at(-1).tier,3);
   const next=find('narrative-next');
@@ -148,4 +157,151 @@ test('advancing every transmission reveals the complete text and returns control
   assert.equal(dialog.open,false);
   assert.equal(completed,1);
  }
+});
+
+test('nine Reliquaries, five memories, twenty boss encounters and ten recovered objects',()=>{
+ assert.equal(new Set(cores.map(c=>c.reliquary)).size,9);
+ const memories=allStoryScenes.filter(s=>s.flashback);
+ assert.deepEqual(memories.map(s=>s.worldIndex),worlds.map(w=>w.id));
+ assert.equal(new Set(memories.map(s=>s.shot)).size,worlds.length);
+ for(const {id:w,boss} of worlds){
+  assert.equal(worldIntroScenes[w].shot,'boarding');
+  for(const n of [5,10,15,20]){
+   const arrival=bossArrival(w,n,boss);
+   assert.equal(arrival.shot,'arrival');
+   assert.ok(arrival.lines[0].text);
+   const after=n===20?worldOutroScenes[w]:inRunCommsScenes.find(s=>s.worldIndex===w&&s.room===n);
+   assert.equal(after.shot,'defeat');
+   assert.equal(after.encounter||after.room,arrival.encounter);
+  }
+ }
+ assert.equal(corporateMemos.length,10);
+ for(const memo of corporateMemos){
+  const shot=loreRecovery(memo);
+  assert.equal(shot.shot,'record');
+  assert.equal(shot.lines[0].text,memo.summary);
+  assert.equal(shot.worldIndex,memo.worldIndex);
+  assert.equal(shot.clue,memo.unlockRoom===10);
+ }
+});
+
+test('a flashback keeps one stage across lines, releases it on skip and leaves ordinary calls untouched',t=>{
+ const {system,find,env,esc,frames}=fixture(t);
+ env.core=cores[0];env.player={};
+ let resumed=0;
+ system.play(allStoryScenes.find(s=>s.flashback),{onComplete(){resumed++;}});
+ const film=find('story-cinema');
+ assert.equal(frames[0].canvas,film);
+ assert.equal(frames[0].elapsed,0);
+ assert.ok(frames[0].portrait);
+ assert.equal(film.width,480);
+ assert.equal(film.height,156);
+ assert.match(film['aria-label'],/Flashback/);
+ const next=find('narrative-next');
+ next.click();next.click();
+ assert.equal(find('story-cinema'),film);
+ env.reducedMotion.matches=true;
+ system.paintPortrait(performance.now()*.001+1);
+ assert.equal(frames.at(-1).index,1);
+ assert.equal(frames.at(-1).reduced,true);
+ const count=frames.length;
+ esc();
+ system.paintPortrait(2);
+ assert.equal(frames.length,count);
+ assert.equal(find('story-cinema'),undefined);
+ assert.equal(resumed,1);
+ system.play(inRunCommsScenes[0]);
+ assert.equal(find('story-cinema'),undefined);
+});
+
+test('pickup and boss inserts drain in order, resume status clocks and checkpoint only on return',()=>{
+ const calls=[],clocks=[];
+ let saved=0,cleared=0,resume,time=0;
+ const env={currentWorld:0,room:10,roomObjective:{arrival:'STEEL BASILISK',recovered:'log-ashen-safety'},
+  survival:null,corporateMemos,bossArrival,loreRecovery,survivalEncounter,state:'playing',enemies:[],blackHole:null,
+  movement:{clear(){cleared++;}},performance:{now:()=>time},saveRunCheckpoint(){saved++;},
+  resumeStatusClocks(_enemies,_hole,start,end){clocks.push(end-start);},
+  narrative:{play(scene,opts){
+   assert.ok(opts.force);
+   assert.equal(opts.markSeen,false);
+   calls.push(scene);resume=opts.onComplete;env.state='cutscene';
+  }}};
+ const fn=runtimeSource('campaign').match(/function playEncounterInsert\(\)\{[\s\S]*?\n\}/)[0];
+ runInNewContext(fn,env);
+ function play(shot){
+  env.playEncounterInsert();
+  assert.equal(env.state,'cutscene');
+  assert.equal(calls.at(-1).shot,shot);
+  assert.equal(saved,calls.length-1);
+  time+=1300;resume();
+  assert.equal(env.state,'playing');
+  assert.equal(saved,calls.length);
+ }
+ play('record');
+ assert.equal(env.roomObjective.arrival,'STEEL BASILISK');
+ play('arrival');
+ assert.equal(calls[1].title,'STEEL BASILISK');
+ env.playEncounterInsert();
+ assert.equal(calls.length,2);
+ const boss={type:'RIME MONARCH',pattern:'monarch',titan:true};
+ env.survival={cinematics:[boss,{...boss,defeated:true}]};
+ play('arrival');play('defeat');
+ env.playEncounterInsert();
+ assert.equal(calls.length,4);
+ assert.equal(cleared,4);
+ assert.deepEqual(clocks,[1300,1300,1300,1300]);
+});
+
+test('live boss rooms wait for the fade, play each insert once, then resume flight',t=>{
+ const {env,system,find,esc,progress}=fixture(t);
+ let ticks=0,now=0;
+ const checkpoints=[];
+ const idle=()=>{};
+ Object.assign(env,{worlds,terminus,corporateMemos,bossArrival,loreRecovery,survivalEncounter,
+  campaignRules,campaignTitan,positionHollowSun,shouldSimulate,roomPlan:[],narrative:system,
+  camera:{},movement:{clear:idle},combatVisuals:{reset:idle,advance:idle},signatures:{reset:idle,advance:idle},
+  core:cores.find(c=>c.id==='corvus'),player:{r:10,hp:108},W:1000,H:700,companionCombatState:{},
+  survival:null,drill:null,ultimateCinematic:null,station:null,level:4,run:1,cleared:4,
+  blackHole:null,randomCoreEdge:()=>({edge:'left'}),clearRoomProjectiles:idle,clearFlashRoomEffects:idle,
+  clearNatureRoomEffects:idle,clearAuralisRoomEffects:idle,xpRequired:()=>30,rand:(x,y)=>(x+y)/2,
+  fleetSlots:()=>24,notify:idle,resumeStatusClocks:idle,update(){ticks++;},updateFieldDelivery:idle,
+  saveRunCheckpoint(){checkpoints.push({...env.roomObjective});},last:0,canvasDirty:false,
+  hoveredWorldPreview:null,syncScreenGraphics:idle,shouldPaint:()=>false,requestAnimationFrame:idle,
+  performance:{now:()=>now}});
+ const src=runtimeFile('campaign/worlds');
+ const rooms=runtimeFile('campaign/rooms'),spawn=runtimeFile('campaign/spawning');
+ runInNewContext([src.slice(src.indexOf('function world()')),
+  rooms.slice(rooms.indexOf('function enterRoom()'),rooms.indexOf('function createKeyMaze()')),
+  spawn.slice(spawn.indexOf('function campaignBossName(')),runtimeFile('loop/frame')].join('\n'),env);
+ const step=()=>env.frame(now+=33);
+ for(const {id} of worlds){
+  for(const room of [5,10,15,20,10]){
+   const firstLog=room===10&&!progress.recoveredFiles.some(key=>corporateMemos.some(m=>m.id===key&&m.worldIndex===id));
+   Object.assign(env,{state:'playing',currentWorld:id,room,roomTransition:{phase:'in'}});
+   env.enterRoom();
+   const name=room===20?worlds[id].boss:env.enemies[0].type;
+   step();
+   assert.equal(system.sceneId,undefined);
+   env.roomTransition=null;
+   const before=ticks;
+   step();
+   if(firstLog){
+    assert.equal(system.sceneId,'recovered-'+progress.recoveredFiles.at(-1));
+    esc();
+    assert.equal(checkpoints.at(-1).arrival,name);
+    step();
+   }
+   assert.equal(system.sceneId,'arrival-'+id+'-'+room);
+   assert.equal(find('story-cinema')['aria-label'],name);
+   step();
+   assert.equal(ticks,before);
+   esc();
+   assert.equal(checkpoints.at(-1).arrival,undefined);
+   step();
+   assert.equal(ticks,before+1);
+   assert.equal(system.sceneId,undefined);
+  }
+ }
+ assert.equal(progress.recoveredFiles.length,5);
+ assert.equal(checkpoints.length,30);
 });

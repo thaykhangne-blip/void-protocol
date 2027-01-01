@@ -55,7 +55,7 @@ function draw(){
   const skyTime=reducedMotion.matches?0:briefing?performance.now()*.001:combatVisuals.time;
   // Every loaded sky has an opaque, overscanned first layer. Only clear
   // the arena ourselves while the atlas is loading or unavailable.
-  if(!scenery.draw(ctx,W,H,!briefing&&survival?'survival':wc.id,viewX,viewY,skyTime,reducedMotion.matches)){
+  if(!scenery.draw(ctx,W,H,survival&&graphicsScreen==='flight'?'survival':wc.id,viewX,viewY,skyTime,reducedMotion.matches)){
     ctx.fillStyle='#050916';
     ctx.fillRect(0,0,W,H);
   }

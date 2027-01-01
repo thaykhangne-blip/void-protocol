@@ -12,6 +12,11 @@ const narrative=createNarrativeSystem({
     return {...pilot,tier:Math.max(0,Math.min(4,Math.trunc(tier)||0))};
   },
   paintPilot:(canvas,pilot,time)=>paintEvolution(canvas,coreMedia,pilot.id,pilot.tier,time,reducedMotion.matches),
+  paintShot:(canvas,scene,pilot,index,elapsed,portrait)=>{
+    paintStoryShot(canvas,scene,pilot,index,elapsed,portrait,reducedMotion.matches,{
+      fleet:fleetArt,media:coreMedia,sun:sunTexture
+    });
+  },
   onStart:()=>{
     // Retire the selector or archive immediately so it cannot show through the briefing.
     $('overlay').classList.remove('closing');
@@ -57,4 +62,29 @@ function randomCargoDock(exclude){
 function createCargoRoute(delivered=0,total=3){
   const from=randomCargoDock(),to=randomCargoDock(from),swap=Math.random()<.5;
   return{from:swap?to:from,to:swap?from:to,fromLabel:swap?'B':'A',toLabel:swap?'A':'B',picked:false,delivered,total};
+}
+
+// Insert only between simulation frames. A kill can trigger a perk draft,
+// so wait for that screen to close before starting the aftermath.
+function playEncounterInsert(){
+  let scene;
+  if(survival){
+    if(!survival.cinematics?.length)return;
+    scene=survivalEncounter(currentWorld,survival.cinematics.shift());
+  }else if(roomObjective?.recovered){
+    const memo=corporateMemos.find(m=>m.id===roomObjective.recovered);
+    delete roomObjective.recovered;
+    if(!memo)return;
+    scene=loreRecovery(memo);
+  }else if(roomObjective?.arrival){
+    scene=bossArrival(currentWorld,room,roomObjective.arrival);
+    delete roomObjective.arrival;
+  }else return;
+  const pausedAt=performance.now();
+  movement.clear();
+  narrative.play(scene,{force:true,markSeen:false,onComplete:()=>{
+    resumeStatusClocks(enemies,blackHole,pausedAt,performance.now());
+    state='playing';
+    saveRunCheckpoint();
+  }});
 }

@@ -162,3 +162,24 @@
  .dialogue-field-core-avatar{width:36px}
  .dialogue-field-header{padding-block:4px}
 }
+
+/* Keep the panoramic shot out of the text scroller and the actions visible. */
+#storyDialog .story-cinema{
+ position:static;
+ transform:none;
+ pointer-events:none;
+ aspect-ratio:480/156;
+ display:block;
+ width:100%!important;
+ height:min(32.5cqi,28dvh)!important;
+ flex:none;
+ object-fit:contain;
+ background:#050616;
+ image-rendering:pixelated;
+ border-bottom:1px solid color-mix(in srgb,var(--story-accent) 42%,transparent);
+}
+@media(max-height:490px){
+ #storyDialog .story-cinema{height:21dvh!important}
+ .dialogue-field-frame:has(.story-cinema) .dialogue-field-scene-heading{padding:6px 0}
+ .dialogue-field-frame:has(.story-cinema) .dialogue-field-speaker-row{margin-top:6px}
+}

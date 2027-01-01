@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.38-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.39-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -18,17 +18,24 @@
 
 ## So, what is Void Protocol?
 
-You’re a little living core of light dropped into a universe that has very clearly gone wrong. Fight through hostile rooms, break singularities, dodge things that should probably not have tentacles, and grab upgrades that turn a desperate run into a build that might actually survive.
+V Corp hired you to clean up after a failed energy demonstration. They’ve issued you a mop, a folding yellow sign and a spaceship that grows around your ribs. The stain is visible from five worlds.
 
-Void Protocol is a browser-based action roguelike built around quick combat, distinct playable cores, elemental abilities, room-to-room choices, and increasingly nasty bosses. Between fights, there’s another problem waiting for you: V Corp, the company responsible for this mess, is determined to manage the disaster with budget cuts, corporate slogans, and the occasional wellness initiative.
+Void Protocol is a browser-based action roguelike. Board a living elemental Core, fight through branching rooms and pick upgrades as the Core evolves. Between fights, take calls from a remarkably calm dispatcher who would like to know how many square metres of sky are missing.
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.38. Development is ongoing.
+> **Current version:** Beta v0.8.39. Development is ongoing.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.39 — Area Occupied
+
+- You’re the only cleaner aboard an Astral Reliquary. Board one of nine elemental Cores and follow a familiar knock through five worlds. The Explorer has a few choice words for V Corp.
+- Watch five flashbacks, boss arrivals and aftermaths, and ten evidence recoveries. Skip a scene with Esc or the on-screen button. Reduced motion shows a still frame.
+- Revisit 60 transmissions and ten records in the Story Archive. Existing unlocks carry over. Open Internal memos to replay an object’s recovery.
+- Survival bosses get entrance and defeat cutscenes too. Combat waits for you to return.
 
 ### v0.8.38 — Corvus swing damage
 
@@ -372,21 +379,21 @@ In **Settings → Controls → Basic Attack**, choose **Auto** to fire at target
 
 ## The mess V Corp made
 
-V Corp invested its future in the Singularity Core, a supposedly limitless energy source that would make operating costs practically disappear. The launch went catastrophically wrong. Instead of owning the mistake, the company starts cutting the very people, tools, and support needed to contain it.
+Six months ago V Corp promised to power a city with a glass of water. They switched on the Singularity. Dock Nine vanished. Today the company has finally sent someone to clean up.
 
-You play the Explorer, a field operations manager sent to clean up the fallout across five increasingly hostile sectors. Someone on the other end of a coolant pipe is tapping out a signal. You know the rhythm. You can’t remember the answer.
+You play the Explorer, the only person aboard an **Astral Reliquary**. Each ship is a dormant elemental Core. Climbing into its single seat wakes it. Exposure to each world draws out a different expression of its power. Corvus answers to *Ebon Requiem*. Aether answers to *Astral Meridian*. Something in the pipes answers to a knock you used to do before opening a washroom door.
 
-| Sector | What's going wrong |
+| Sector | Work order |
 | --- | --- |
-| **Ashen Reach** | Emergency budget cuts leave the Explorer alone aboard a ship meant for a four-person crew. Efficiency, apparently. |
-| **Cryo Archive** | Employees who warned about the Core are put into cryogenic storage, while somehow still counting toward headcount. |
-| **Verdant Ruin** | Trained staff are replaced with a cheaper autonomous ecosystem. It grows out of control. Naturally. |
-| **Event Horizon** | Leadership keeps pouring money into a failed investment and demands one last demonstration instead of admitting defeat. |
-| **Pale Terminus** | V Corp’s disposal well has swallowed two moons. The crew reunites to destroy it before the inhabited belt goes in next. |
+| **Ashen Reach** | Wipe the stain off the sky. Stop if the glass starts talking. |
+| **Cryo Archive** | Defrost the freezer. Check the drip tray for missing infrastructure. |
+| **Verdant Ruin** | Change the filters. The garden has been taking messages for six months. |
+| **Event Horizon** | Get the cleaner out of the launch footage. The applause is still going. |
+| **Pale Terminus** | Empty the disposal well before it swallows another moon. |
 
-The story pokes fun at corporate jargon, wellness theatre, engagement surveys, and the magical accounting that makes a disaster look acceptable on a dashboard. Underneath the jokes is something less silly: people cannot keep compensating forever for missing staff, broken equipment, impossible deadlines, and leaders who refuse to take responsibility.
+The Story Archive holds 60 transmissions and ten internal records. Each world has a flashback and a memory that changes with your Core. Recover a log in Room 10 to hear more in Room 18. Clear the sector for a second exhibit. Replay the cutscenes in **Transmissions** and **Internal memos**.
 
-The Story Archive stores 60 transmissions and ten internal records in campaign order. Reach room 10 to uncover a classified log, then listen for its impact in room 18. Each sector also has a moment that changes with your chosen core.
+The story mixes corporate satire, cosmic horror and dark comedy. The Explorer swears. Dispatch would like to remind you that this call is recorded.
 
 ## Running the game
 

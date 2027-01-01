@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.39 — 2027-01-01 — Area Occupied
+
+- You’re the only cleaner aboard an Astral Reliquary. Board one of nine elemental Cores and follow a familiar knock through five worlds. The Explorer has a few choice words for V Corp.
+- Watch five flashbacks, boss arrivals and aftermaths, and ten evidence recoveries. Skip a scene with Esc or the on-screen button. Reduced motion shows a still frame.
+- Revisit 60 transmissions and ten records in the Story Archive. Existing unlocks carry over. Open Internal memos to replay an object’s recovery.
+- Survival bosses get entrance and defeat cutscenes too. Combat waits for you to return.
+
 ## v0.8.38 — 2027-01-01 — Corvus swing damage
 
 - Reaping Crescent deals full damage to the primary target. Other enemies in the circle take 75% damage, including the edge bonus. Each enemy hit still gains one stack of Raven’s Brand.

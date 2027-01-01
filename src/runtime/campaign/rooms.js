@@ -131,12 +131,13 @@ function enterRoom(){
   // Room transitions must always release Aether's Black Sun auto-attack lock from the previous room.
   shootCd=0;
   if(player){player.voidWeaponOnPrimaryAttack=null;player.aetherBeamQueue=[];}
+  let recovered;
   if(currentWorld>=0&&room===10){
     const evidence=corporateMemos.find(entry=>entry.worldIndex===currentWorld&&entry.unlockRoom===10);
     if(evidence&&!saveData.storyProgress.recoveredFiles.includes(evidence.id)){
       saveData.storyProgress.recoveredFiles.push(evidence.id);
       persist();
-      if(typeof toast==='function')toast('CLASSIFIED RECORD RECOVERED');
+      recovered=evidence.id;
     }
   }
   companionCombatState.projectiles=[];
@@ -307,6 +308,10 @@ function enterRoom(){
   if(finalBossRoom&&currentWorld===terminus.id)positionHollowSun(blackHole,W,H,player.roomEntry);
   player.inv=1.5;
   if(miniBossRoom)spawnMiniBoss();
+  // The first playable frame follows the entrance fade. Queue the insert
+  // with the objective so a checkpoint can resume on either side of it.
+  if(miniBossRoom||finalBossRoom)roomObjective.arrival=finalBossRoom?world().boss:campaignBossName(room);
+  if(recovered)roomObjective.recovered=recovered;
   if(miniBossRoom||finalBossRoom)sfx('boss_incoming');
   if(finalBossRoom)notify(`FINAL BOSS · ${world().boss}`);
   else if(miniBossRoom)notify('DEFEAT THE MINIBOSS AND DESTROY THE SINGULARITY');
