@@ -1,8 +1,8 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=13';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=14';
 import {ascensions,evolutionStep} from './data/ascension.js?v=9';
-import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=19';
+import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=20';
 import {coreTactics} from './data/coreTactics.js?v=10';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js?v=2';
@@ -23,7 +23,7 @@ import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=8';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
 import {elementLabel} from './ui/elementSymbols.js?v=2';
-import {createIconSet} from './ui/icons.js?v=55';
+import {createIconSet} from './ui/icons.js?v=56';
 import { createGameAudio } from './audio/audio.js?v=5';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=11';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
@@ -43,13 +43,13 @@ import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=5';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=45';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
-import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=13';
+import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=14';
 import { cores, elements } from './data/cores.js?v=11';
-import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=12';
+import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=13';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=6';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence } from './data/story.js?v=12';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence } from './data/story.js?v=13';
 import { createNarrativeSystem } from './systems/narrative.js?v=7';
 import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltimateMasteryRank } from './abilities/ultimateScaling.js?v=2';
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=4';
@@ -66,9 +66,9 @@ import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
-import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=14';
-import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=11';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=19';
+import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=15';
+import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=12';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=20';
 import { voidWeapons } from './data/voidWeapons.js?v=8';
 import { companions } from './data/companions.js?v=4';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, MAX_COMPANION_COPIES, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=4';
@@ -133,9 +133,18 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.31";
+const GAME_VERSION="0.8.32";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.32",
+    "date": "2027-01-01",
+    "title": "Corvus lifesteal perks",
+    "changes": [
+      "Carrion Call and Black Rain now raise the lifesteal cap as well as the healing rate. Corvus can recover 1% Max HP per second across all targets, 1.25% with either perk or 1.5% with both.",
+      "Current Build shows the cap after incoming healing bonuses, including Solace’s Gentle Light. Perfect Counter and Siphon still heal separately."
+    ]
+  },
   {
     "version": "0.8.31",
     "date": "2027-01-01",
@@ -225,17 +234,6 @@ const PATCH_NOTES = [
     "changes": [
       "Every Corvus swing hits all enemies within 200 px, including those behind you. The edge bonus starts at 160 px and Nevermore extends your reach to 280 px. Raven’s Veil can still counter a shooter up to 440 px away.",
       "A brief violet flash marks each swing and finishing strike. Corvus no longer carries visible scythes in combat."
-    ]
-  },
-  {
-    "version": "0.8.22",
-    "date": "2026-12-31",
-    "title": "Corvus counters and Funeral Eclipse",
-    "changes": [
-      "The marks under your target show the next swing. They turn white at the scythe’s edge. Nevermore extends the bonus zone from 208–260 px to 208–364 px.",
-      "Raven’s Veil counters the attacker up to 440 px away. Retribution redirects its crows and finisher if the marked enemy falls.",
-      "Dread Reaper’s bonus healing applies to the first three edge hits per main swing.",
-      "Funeral Eclipse now appears as a split violet shard in the loadout, Codex and combat orbit."
     ]
   }
 ];
@@ -1760,14 +1758,15 @@ function recoverCorvus(amount,quiet=false){
   if(light>1&&restored>base)recordCombatMetric('companionHealing',restored-base);
 }
 
-// Lifesteal has a separate allowance of 1% Max HP, replenished over
-// one second of simulation time. All hits, including volleys, share it.
+// All targets share one second of lifesteal. Store the remaining fraction
+// so changing the rate or Max HP never grants a fresh allowance.
 function corvusLifesteal(damage){
   if(!(damage>0)||!(player.hp>0)||!(player.maxHp>0))return;
   const ready=player.drainReady??1;
   if(ready<=0)return;
-  const cap=player.maxHp*.01;
-  const heal=Math.min(ready*cap,damage*corvusLifestealRate());
+  const rate=corvusLifestealRate();
+  const cap=player.maxHp*rate;
+  const heal=Math.min(ready*cap,damage*rate);
   player.drainReady=Math.max(0,ready-heal/cap);
   // A single feedback burst covers a volley. HP and metrics update on every hit.
   const quiet=player.orbitTime<player.nextDrainFx;
@@ -10010,9 +10009,10 @@ function showOrbitalBuild(){
       const boost=corvusHealingMultiplier()*companionHealingMultiplier();
       const rate=corvusLifestealRate()*100;
       const percent=value=>Number(value.toFixed(4))+'%';
+      const effective=percent(rate*boost);
       rows.push(['INCOMING HEALING','+'+percent((boost-1)*100),'#83ffc5'],
-        ['LIFESTEAL',percent(rate)+' base · '+percent(rate*boost)+' effective',core.color],
-        ['LIFESTEAL LIMIT',percent(boost)+' Max HP/s',core.color],
+        ['LIFESTEAL',percent(rate)+' base · '+effective+' effective',core.color],
+        ['LIFESTEAL LIMIT',effective+' Max HP/s',core.color],
         ['SIPHON LIMIT',percent((player.siphonTime>0?4:2)*boost)+' Max HP',core.color]);
     }
     if(core?.id==='remielle')rows.push(['VOID BURST',(player?.voidflares||0)+' / '+(player?.maxVoidflares||3),'#ff9ed8']);

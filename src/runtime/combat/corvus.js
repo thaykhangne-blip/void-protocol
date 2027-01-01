@@ -118,14 +118,15 @@ function recoverCorvus(amount,quiet=false){
   if(light>1&&restored>base)recordCombatMetric('companionHealing',restored-base);
 }
 
-// Lifesteal has a separate allowance of 1% Max HP, replenished over
-// one second of simulation time. All hits, including volleys, share it.
+// All targets share one second of lifesteal. Store the remaining fraction
+// so changing the rate or Max HP never grants a fresh allowance.
 function corvusLifesteal(damage){
   if(!(damage>0)||!(player.hp>0)||!(player.maxHp>0))return;
   const ready=player.drainReady??1;
   if(ready<=0)return;
-  const cap=player.maxHp*.01;
-  const heal=Math.min(ready*cap,damage*corvusLifestealRate());
+  const rate=corvusLifestealRate();
+  const cap=player.maxHp*rate;
+  const heal=Math.min(ready*cap,damage*rate);
   player.drainReady=Math.max(0,ready-heal/cap);
   // A single feedback burst covers a volley. HP and metrics update on every hit.
   const quiet=player.orbitTime<player.nextDrainFx;
