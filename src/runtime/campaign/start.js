@@ -139,6 +139,8 @@ function start(resumeSavedRun=false){
       }
       enemies=Array.isArray(ws.enemies)?JSON.parse(JSON.stringify(ws.enemies)):[];
       enemies=restoreFleet(enemies,blackHole);
+      for(const enemy of enemies)enemy.armor??=enemyArmor(enemy);
+      if(blackHole&&!blackHole.inactive)blackHole.armor??=singularityArmor(blackHole);
       if(Array.isArray(ws.fields))skillFx=ws.fields.map(f=>({
         ...f,target:f.targetIndex===-2?blackHole:enemies[f.targetIndex],
         capturedEnemies:f.type==='aetherBlackSun'?new Set(f.capturedEnemies||[]):undefined

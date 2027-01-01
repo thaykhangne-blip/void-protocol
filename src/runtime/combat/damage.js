@@ -1,13 +1,5 @@
-function ravenBrandStacks(target){
-  return target?.ravenBrandTime>0?Math.min(3,target.ravenBrandStacks||0):0;
-}
-
-// Shred effective DEF after Survival's cap. The pilot never changes the
-// stored armor, so wave scaling still works while the mark is active.
-// Unarmored hulls can reach −9 DEF, including in Campaign.
 function enemyDamageFactor(target){
-  const defense=survival?Math.min(30,Math.max(0,target.armor||0)):0;
-  return 1-(defense-3*ravenBrandStacks(target))/100;
+  return 1-enemyDefense(target)/100;
 }
 
 function tickEnemyBurn(e,dt){
@@ -102,7 +94,6 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   const prismThreshold=[3,3,2,2,2][Math.max(1,Math.min(5,player?.voidWeaponRank||1))-1];
   const prismDetonation=!(target.detonationCd>0)&&player?.voidWeaponPassive==='prism-paradox'&&prismEffectCount>=prismThreshold&&!/PRISMATIC DETONATION|THERMAL SHOCK|SUPERCONDUCT|WILDFIRE|OVERGROWTH|^CATACLYSM|REACTION ECHO/.test(tag);
   if(prismDetonation)target.detonationCd=2.5;
-  multiplier*=enemyDamageFactor(target);
   const finisher=player?.vengeanceRuthlessPursuit&&tag==='CRIMSON REAVER'&&target.bleedDuration>0&&target.hp<target.maxHp*.3;
   const crit=!!forceCrit||!!finisher||(allowCrit&&Math.random()<(player?.critChance??.12));
   target.lastHitWasCrit=crit;
@@ -162,7 +153,8 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
     if(player.path==='Oblivion'&&/COLLAPSE|SINGULARITY DETONATION/.test(tag))multiplier*=1.2;
   }
   if(target.exposed>0)multiplier*=1.2;
-  const dealt=amount*multiplier*(crit?critDamageMultiplier:1);
+  const impact=amount*multiplier*(crit?critDamageMultiplier:1);
+  const dealt=impact*enemyDamageFactor(target);
   let remaining=dealt;
   if(target===blackHole&&target.isFinalBoss&&!target.hollowSun&&(target.bossPhase||1)===2&&(target.breakStun||0)<=0){
     target.breakHp=Math.max(0,(target.breakHp??target.breakMaxHp)-amount*(crit?(player?.critDamage??1.8):1));
@@ -224,7 +216,8 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
     const group=target.flashLinkGroup||[];
     for(const linked of enemies){
       if(linked!==target&&linked.hp>0&&linked.flashLinkedUntil>0&&group.includes(linked.id??linked.flashLinkId)){
-        const share=Math.min(linked.hp,dealt*.42);
+        // Share the original hit. Each hull mitigates its portion once.
+        const share=Math.min(linked.hp,impact*.42*enemyDamageFactor(linked));
         trackDamage(share,'LINK SHARE');
         recordCombatMetric('damageDealt',share);
         linked.hp-=share;

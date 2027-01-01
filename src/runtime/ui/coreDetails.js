@@ -8,7 +8,7 @@ function showCoreDetails(id){
   const statRows=[
     ['ATK',(BASE_ATK*c.dmg).toFixed(1)],['ATK SPEED',c.fireRate.toFixed(2)+'/s'],
     ['MOVE SPEED','×'+c.speed.toFixed(2)],['MAX HP',c.maxHp],
-    ['DEF',(c.armor??0)+(id==='vengeance'?30:0)],['CRIT CHANCE',Math.round((c.critChance??.12)*100)+'%'],
+    ['DEF',c.armor],['CRIT CHANCE',Math.round((c.critChance??.12)*100)+'%'],
     ['ELEMENT',elementLabel(data.element)]
   ];
   const statMarkup=statRows.map(([k,v])=>`<div class="core-stat"><span>${k}</span><b>${v}</b></div>`).join('');

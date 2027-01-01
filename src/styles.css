@@ -444,6 +444,16 @@ html,body{width:100%!important;height:100%!important;min-height:0!important;marg
  border:1px solid color-mix(in srgb,var(--speaker-color) 72%,#263956);
  box-shadow:0 0 14px color-mix(in srgb,var(--speaker-color) 12%,transparent);
 }
+#storyDialog .story-speaker-display{
+ position:static;
+ display:block;
+ transform:none;
+ aspect-ratio:1;
+ width:100%!important;
+ height:100%!important;
+ image-rendering:pixelated;
+ pointer-events:none;
+}
 .story-turn :is(.dialogue-field-speaker,.narrative-speaker){color:var(--speaker-color)}
 .dialogue-field-copy .story-turn{margin:16px 0}
 .dialogue-field-speaker-row{flex-wrap:wrap}
@@ -3582,6 +3592,7 @@ button.global-back-button { transition: opacity .18s ease; }
  position:static;transform:none;width:min(500px,var(--boss-width));
 }
 #bossStatus>div{
+ container:boss-card / inline-size;
  --hull:#ff806f;--edge:#f34b79;
  padding:7px 14px 8px;background:linear-gradient(105deg,#211729ef,#081426f5 68%);
  border-block:1px solid #815063;clip-path:var(--cut);
@@ -3598,7 +3609,10 @@ button.global-back-button { transition: opacity .18s ease; }
  transform:rotate(45deg);background:var(--hull);box-shadow:0 0 7px var(--hull);
 }
 .boss-heading span,.boss-percent,.boss-defenses b{white-space:nowrap}
+.boss-phase:empty{display:none}
 .boss-phase{color:#ffda91;text-transform:uppercase;font-size:.88em}
+.boss-armor{color:#94eaff;font-variant-numeric:tabular-nums}
+.boss-armor.shredded{color:#dfafff}
 .boss-hp{margin-left:auto;color:#e0eaf9}
 .boss-percent{color:#ffb6ae;font:normal 1em var(--display)}
 .boss-track,.boss-defenses span{position:relative;overflow:hidden}
@@ -3675,11 +3689,13 @@ button.global-back-button { transition: opacity .18s ease; }
   grid-area:3/1/4/-1;justify-self:center;width:min(480px,100% - 24px);
  }
 }
-@container arena (max-width:520px){
+@container boss-card (max-width:456px){
  .boss-heading{display:grid;grid-template-columns:1fr auto;gap:1px 4px}
- .boss-hp{grid-column:1;grid-row:2;margin-left:0}
+ .boss-heading strong{grid-area:1/1}
+ .boss-hp{grid-column:1;grid-row:2;margin-left:0;white-space:normal}
  .boss-percent{grid-column:2;grid-row:1;text-align:right}
- .boss-phase{grid-column:2;grid-row:2;text-align:right}
+ .boss-armor{grid-column:2;grid-row:2;text-align:right}
+ .boss-phase{grid-column:1/-1;grid-row:3}
  .boss-heading strong::before{display:none}
  .boss-defenses{flex-wrap:wrap;gap:0}
  .boss-defenses span{flex-basis:100%}
@@ -3913,6 +3929,31 @@ button.global-back-button { transition: opacity .18s ease; }
   .run-report>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px}
   .run-report{font-size:13px;padding:10px}
 }
+
+#orbitalCurrentStats .enemy-defense-panel{
+ grid-column:1 / -1;
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));
+ gap:5px 10px;
+ margin-top:8px;
+}
+#orbitalCurrentStats .enemy-defense-panel h3{
+ grid-column:1 / -1;
+ color:#a7bdd2;
+ font:12px/1.4 var(--display);
+ margin:4px 0;
+}
+.enemy-defense-panel>div{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ padding:7px 10px;
+ background:#101e33;
+ font:14px/1.3 var(--font-ui);
+}
+.enemy-defense-panel b{color:#94eaff;white-space:nowrap}
+.enemy-defense-panel b.shredded{color:#dfafff}
 
 /* src/styles/survival.css */
 /* Survival sits directly below Campaign, regardless of either save slot. */
@@ -4378,14 +4419,7 @@ button.global-back-button { transition: opacity .18s ease; }
 .screen:is(.touch-combat,.desktop-combat) #encounterHud :is(#taskMeter,#bossAlert){order:3;margin-top:2px}
 .screen:is(.touch-combat,.desktop-combat) #encounterHud #bossStatus{grid-area:2/1/3/-1;width:100%}
 :is(.touch-combat,.desktop-combat) #bossStatus:has(#bossTwo:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}
-:is(.touch-combat,.desktop-combat) #bossStatus:has(#bossTwo:not([hidden]))>div{padding-inline:7px;container:boss-card / inline-size}
-@container boss-card (max-width:264px){
- .boss-heading{display:grid;grid-template-columns:1fr auto;gap:2px 4px}
- .boss-heading strong{grid-area:1/1}
- .boss-percent{grid-area:1/2;text-align:right}
- .boss-hp{grid-area:2/1;margin:0}
- .boss-phase{grid-area:2/2;text-align:right}
-}
+:is(.touch-combat,.desktop-combat) #bossStatus:has(#bossTwo:not([hidden]))>div{padding-inline:7px}
 :is(.touch-combat,.desktop-combat) #bossStatus:has(#bossTwo:not([hidden])) .boss-heading strong{font-size:1em}
 .screen:is(.touch-combat,.desktop-combat) #encounterHud #fieldMarket:not([hidden]){
  grid-area:3/1/4/-1;position:static;transform:none;width:100%;

@@ -182,7 +182,7 @@ function guideOverview(c){
   const weapon=coreSignature(c.id);
   const stats=[
     ['hp','Max HP',c.maxHp],['attack','ATK',(BASE_ATK*c.dmg).toFixed(1)],
-    ['armor','DEF',(c.armor??0)+(c.id==='vengeance'?30:0)],
+    ['armor','DEF',c.armor],
     ['crit','Crit chance',Math.round((c.critChance??.12)*100)+'%'],
     ['rate','Attack speed',c.fireRate.toFixed(2)+'/s'],['speed','Move speed','×'+c.speed.toFixed(2)]
   ];

@@ -1,3 +1,4 @@
+import {enemyArmor,singularityArmor} from '../src/systems/armor.js';
 import {runtimeSource} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -77,7 +78,7 @@ const campaign=read('campaign');
 const section=(a,b)=>campaign.slice(campaign.indexOf('function '+a+'('),campaign.indexOf('function '+b+'('));
 function arena(){
  const noop=()=>{};
- const env={...rules,worlds,terminus,routeChoices,campaignRules,layoutRoutes,campaignTitan,fleetSlots,mazeCellSize,
+ const env={...rules,enemyArmor,singularityArmor,worlds,terminus,routeChoices,campaignRules,layoutRoutes,campaignTitan,fleetSlots,mazeCellSize,
   c:{getAttribute:()=>'',setAttribute:noop},window:{},performance:{now:()=>100},$:()=>({}),
   W:1280,H:720,state:'playing',survival:null,currentWorld:0,room:1,run:1,level:1,cleared:0,
   roomType:'singularity',roomTime:18,player:{x:500,y:300,hp:85,maxHp:100},core:{id:'ember'},

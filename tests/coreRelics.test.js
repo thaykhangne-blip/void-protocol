@@ -1,3 +1,4 @@
+import {enemyDefense,ravenBrandStacks} from '../src/systems/armor.js';
 import {getCompanion,createCompanionCombatState} from '../src/systems/companions.js';
 import {cores} from '../src/data/cores.js';
 import {evolutionStep,ascensions} from '../src/data/ascension.js';
@@ -38,7 +39,7 @@ const engine=[
 const enemy=(x=140,y=100)=>({hp:1000,maxHp:1000,x,y,r:8,type:'drone',damage:5});
 function arena(id,upgrades={}){
  const noop=()=>{},one=()=>1;
- const a={evolutionStep,ascensions,PERK_MAX_RANK,normalizeRelicLabel,perkOwner,dashForms,lasers:[],enemyShots:[],core:{id,range:id==='corvus'?cores.find(c=>c.id===id).range:440},player:{x:100,y:100,r:8,damage:20,hp:100,maxHp:100,armor:0,skillCooldown:0,critChance:0,
+ const a={enemyDefense,ravenBrandStacks,evolutionStep,ascensions,PERK_MAX_RANK,normalizeRelicLabel,perkOwner,dashForms,lasers:[],enemyShots:[],core:{id,range:id==='corvus'?cores.find(c=>c.id===id).range:440},player:{x:100,y:100,r:8,damage:20,hp:100,maxHp:100,armor:0,skillCooldown:0,critChance:0,
   dashCharges:1,inv:0,shots:1,...upgrades},enemies:[enemy()],blackHole:null,build:[],state:'playing',roomType:'horde',
   roomObjective:{kills:0,target:10},roomCombatStats:{},stageXpCap:100,stageXpEarned:0,room:1,level:1,
   W:800,H:600,roomKills:0,kills:0,xpDrops:[],energy:0,shards:0,survival:null,drill:null,element:null,
@@ -277,19 +278,30 @@ test('Blood Frenzy speeds up only the Bleed ticks below half health',()=>{
  assert.equal(t.bleedDuration,2.375);
 });
 
-test('Survival DEF reduces actual damage once before shields and leaves campaign damage alone',()=>{
+test('Campaign and Survival apply DEF once before shields and to companion attacks',()=>{
  const a=arena('ember'),t=a.enemies[0];
  t.armor=15;
- assert.equal(a.applyDamage(t,100,'#fff',false),100);
+ assert.equal(a.applyDamage(t,100,'#fff',false),85);
  a.survival={wave:7};
  t.shieldHp=20;
  assert.equal(a.applyDamage(t,100,'#fff',false),85);
  assert.equal(t.shieldHp,0);
- assert.equal(t.hp,835);
+ assert.equal(t.hp,850);
  assert.equal(a.applyDamage(t,100,'#fff',false,'COMPANION ECHO · SONIC PULSE'),85);
- assert.equal(t.hp,750);
+ assert.equal(t.hp,765);
  t.armor=100;
  assert.equal(a.applyDamage(t,100,'#fff',false),70);
+});
+
+test('Flash shares the original hit and each linked hull mitigates its own portion once',()=>{
+ const a=arena('flash',{flashLinkTimer:2});
+ const first=Object.assign(a.enemies[0],{armor:10,flashLinkGroup:['second']});
+ const second=Object.assign(enemy(),{id:'second',flashLinkedUntil:1,armor:20});
+ a.enemies.push(second);
+ a.addLightningArc=()=>{};
+ a.applyDamage(first,100,'#fff',false);
+ near(first.hp,910);
+ near(second.hp,1000-42*.8);
 });
 
 test('burn ticks and their floating damage use the same Survival mitigation as direct hits',()=>{
@@ -1793,9 +1805,14 @@ test('Brand shreds current effective DEF before shields without mutating armor o
  closeValue(a.applyDamage(t,100,'#fff',false,'COMPANION ECHO · SONIC PULSE'),79);
  closeValue(t.shieldHp,21);
  a.survival=null;
+ closeValue(a.enemyDamageFactor(t),.79);
+ t.armor=2;
+ closeValue(a.enemyDamageFactor(t),1.07);
+ t.armor=0;
  closeValue(a.enemyDamageFactor(t),1.09);
  a.advance(6);
  closeValue(a.enemyDamageFactor(t),1);
+ t.armor=30;
  a.survival={wave:4};
  closeValue(a.enemyDamageFactor(t),.70);
  assert.equal(t.armor,30);

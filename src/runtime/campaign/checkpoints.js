@@ -77,6 +77,7 @@ function restoreRunPlayer(snapshot,perks){
   player.relicState={...snapshot.relicState};
   syncCoreRelics(player,perks);
   player.core=core;
+  restoreCoreArmor(player,core);
   player.element=element;
   applyVoidWeaponStats(player,getVoidWeaponBonuses(saveData,core.id),{restoring:true});
 }

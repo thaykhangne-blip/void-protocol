@@ -81,7 +81,8 @@ function spawnEnemy(entry){
     enemy.hardShieldActive=0;
     enemy.hardShieldCycle=rand(11,15);
   }
-  enemies.push(enemy)
+  enemy.armor=enemyArmor(enemy);
+  enemies.push(enemy);
 }
 
 function spawnBossMinion(kind='mini'){
@@ -121,6 +122,7 @@ function spawnBossMinion(kind='mini'){
     guardian.hardShieldActive=0;
     guardian.hardShieldCycle=rand(11,15);
   }
+  guardian.armor=enemyArmor(guardian);
   enemies.push(guardian);
   burst(x,y,worldColors[Math.max(0,currentWorld)]||'#d5a0ff',9);
   sfx('portal');
@@ -206,5 +208,6 @@ function spawnMiniBoss(){
     miniBoss.damage*=1.35;
     miniBoss.speed*=1.12;
   }
+  miniBoss.armor=enemyArmor(miniBoss);
   enemies.push(miniBoss);
 }

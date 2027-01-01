@@ -267,6 +267,7 @@ function enterRoom(){
       debuffTimer:5,
       variant:(room===5?0:room===10?1:2)
     };
+    blackHole.armor=singularityArmor(blackHole);
   }else{
     blackHole={x:-1000,y:-1000,r:1,baseR:1,hp:Infinity,maxHp:Infinity,spin:0,elite:false,isFinalBoss:false,inactive:true,fire:Infinity,gravityTick:Infinity,age:0,kills:0,dangerRadius:0};
   }

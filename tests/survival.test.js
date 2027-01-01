@@ -1,3 +1,4 @@
+import {enemyArmor,restoreCoreArmor} from '../src/systems/armor.js';
 import {runtimeSource} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -104,7 +105,7 @@ const progression=runtimeSource('progression');
 const fragment=progression.slice(progression.indexOf('function restoreAscension'),progression.indexOf('function showCoreEvolution'))+runtimeSource('survivalRun');
 function arena(){
  const noop=()=>{},store=new Map([['void_orb_save_v1','original campaign']]);
- const env={...rules,developerMode:false,saveData:{coreCurrency:8,campaignCheckpoint:{room:4}},persist:()=>true,
+ const env={...rules,enemyArmor,restoreCoreArmor,developerMode:false,saveData:{coreCurrency:8,campaignCheckpoint:{room:4}},persist:()=>true,
   syncCoreRelics,activePrismSummons,store,worlds,fleetSlots,Set,
   localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},
   window:{addEventListener:noop},performance:{now:()=>1200},movement:{clear:noop},$:()=>({}),
@@ -479,7 +480,8 @@ test('wave growth preserves missing HP and Rend when resuming a pre-DEF enemy',(
  const initial=rules.pressure(180);
  a.spawnSurvivalPack(1,initial);
  const e=a.enemies[0];
- assert.equal(e.armor,15);
+ assert.equal(e.armor,enemyArmor(e,15));
+ assert.ok(e.armor>15);
  e.hp=e.maxHp*.4;
  e.aetherBaseDamage=e.damage;
  e.damage*=.75;
@@ -496,7 +498,7 @@ test('wave growth preserves missing HP and Rend when resuming a pre-DEF enemy',(
   const live=a.enemies[0],p=rules.pressure(t);
   assert.equal(live.hp,hp);
   assert.equal(live.maxHp,maxHp);
-  assert.equal(live.armor,p.armor);
+  assert.equal(live.armor,enemyArmor(live,p.armor));
   assert.ok(Math.abs(live.damage-damage*p.damage/initial.damage)<1e-8);
   assert.ok(Math.abs(live.aetherBaseDamage-aetherBaseDamage*p.damage/initial.damage)<1e-8);
  }

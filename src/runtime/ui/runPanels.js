@@ -12,6 +12,34 @@ function returnBuildPanelHome(){
   $('orbitalEarnedPerks')?.remove();
 }
 
+// One entry per type and effective DEF, so branded enemies stay distinct.
+function enemyDefensePanel(){
+  const groups=new Map();
+  const add=(target,name)=>{
+    if(!target||target.hp<=0||target.dead||target.inactive)return;
+    const def=enemyDefense(target),key=name+'|'+def;
+    if(!groups.has(key))groups.set(key,{name,def,count:0,branded:def<target.armor});
+    groups.get(key).count++;
+  };
+  if(blackHole&&!survival&&!drill)add(blackHole,bossDisplayName(blackHole));
+  for(const enemy of enemies)add(enemy,(enemy.isElite?'Elite ':'')+enemy.type);
+  if(!groups.size)return null;
+  const panel=document.createElement('section');
+  panel.className='enemy-defense-panel';
+  const heading=document.createElement('h3');
+  heading.textContent='ENEMY DEF';
+  panel.append(heading);
+  for(const {name,def,count,branded} of groups.values()){
+    const row=document.createElement('div'),label=document.createElement('span'),value=document.createElement('b');
+    label.textContent=name+(count>1?' ×'+count:'');
+    value.textContent=def+' DEF';
+    if(branded)value.className='shredded';
+    row.append(label,value);
+    panel.append(row);
+  }
+  return panel;
+}
+
 function showOrbitalBuild(){
   if(state!=='paused')return;
   const modal=$('modal');
@@ -53,7 +81,8 @@ function showOrbitalBuild(){
       core?.id==='corvus'?['PHANTOM SCYTHES',String(2*(player.sideCannons||0)),core.color]:[core?.id==='nova'?'BEAMS':'PROJECTILES',String(core?.id==='nova'?2+Math.min(2,player.sideCannons||0):player?.shots||1),'#72f6ff'],
       ['PROJECTILE SPEED',Math.round(player?.shotSpeed||0),'#72f6ff'],
       ['MOVEMENT SPEED',Math.round(player?.speed||0),'#72f6ff'],
-      ['BASE DEF',(core?.armor??0)+(core?.id==='vengeance'?30:0),'#8cecff'],
+      ['BASE DEF',core.armor,'#8cecff'],
+      ['TOTAL DEF',Number(((player.armor||0)+companionDefenseBonus()).toFixed(1)),'#8cecff'],
       ['DAMAGE REDUCTION (DEF)',Math.round(Math.min(.7,((player?.armor||0)+companionDefenseBonus())/100)*100)+'%','#8cecff'],
       ['HP',Math.ceil(player?.hp||0)+' / '+Math.ceil(player?.maxHp||0),'#ff789d'],
       ['ULTIMATE MASTERY',(ultLevel||0)+' / 5','#c29aff']
@@ -71,7 +100,8 @@ function showOrbitalBuild(){
     if(core?.id==='remielle')rows.push(['VOID BURST',(player?.voidflares||0)+' / '+(player?.maxVoidflares||3),'#ff9ed8']);
     const weaponBonus=getVoidWeaponBonuses(saveData,core?.id||'');
     statGrid.innerHTML=rows.map(([label,value,color])=>'<div style="min-width:0;padding:9px 11px;background:linear-gradient(145deg,#111b2d,#0c1424);border:1px solid #263550;border-radius:7px"><div style="font-size:9px;letter-spacing:1px;color:#8799b7;margin-bottom:5px">'+label+'</div><strong style="font-size:13px;color:'+color+';overflow-wrap:anywhere;white-space:normal">'+value+'</strong></div>').join('');
-    let weaponPanel=statGrid.querySelector('#orbitalVoidWeaponPanel');
+    const defensePanel=enemyDefensePanel();
+    if(defensePanel)statGrid.appendChild(defensePanel);
     if(weaponBonus.weapon){
       const accent=weaponBonus.weapon.color||'#72f6ff';
       const passive=weaponBonus.signaturePassive;
