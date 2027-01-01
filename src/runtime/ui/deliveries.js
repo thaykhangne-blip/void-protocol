@@ -38,7 +38,7 @@ function pullButton(count){
   return `<button type="button" class="supply-action ${multi?'multi':''}"
     id="${multi?'buyMysteryTen':'buyMysteryOne'}" ${!developerMode&&saveData.coreCurrency<cost?'disabled':''}>
     ${multi&&!developerMode?'<span class="saving">10% OFF</span>':''}
-    <strong>PULL ×${count}</strong><span>${developerMode?'FREE · SAVES':icon('fragments','✦')+' '+cost.toLocaleString('en-US')}</span>
+    <strong>PULL ×${count}</strong><span>${developerMode?'FREE':icon('fragments','✦')+' '+cost.toLocaleString('en-US')}</span>
   </button>`;
 }
 
@@ -249,7 +249,7 @@ function deliveryCard(reward,index){
   const name=item?.name||'Nexus Fragments';
   const stars={legendary:5,unique:4,rare:3}[reward.rarity];
   const kind=reward.type==='companion'?'COMPANION':'VOID WEAPON';
-  const courseLabel={miss:'COURSE · MISS',win:'COURSE · 50/50 WON',guaranteed:'COURSE · GUARANTEED'}[reward.courseResult];
+  const courseLabel={miss:'COURSE · MISS',guaranteed:'COURSE · GUARANTEED'}[reward.courseResult];
   const detail=courseLabel||(item?reward.rarity.toUpperCase()+' '+kind:'+'+reward.amount+' FRAGMENTS');
   return `<article class="supply-card" style="--rarity:${deliveryColor(reward)};--order:${index}">
     ${reward.isNew?'<span class="supply-new">NEW</span>':''}
