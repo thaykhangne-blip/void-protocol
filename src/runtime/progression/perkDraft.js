@@ -1,4 +1,4 @@
-const phantomDescription='Phantom Scythes · Gain 2 per rank. Each mirrors 25% of the slash. On swing three, they share its healing cap at 30% siphon efficiency. During Nevermore they orbit instead.';
+const phantomDescription='Phantom Scythes · Gain 2 per rank. Each mirrors 25% of the slash damage for that target. On swing three, they share its healing cap at 30% siphon efficiency. During Nevermore they orbit instead.';
 function createGeneralPerks(){
   return [
     ...newPerks.filter(p=>!perkOwner(p.title)).map(makeRunPerk),

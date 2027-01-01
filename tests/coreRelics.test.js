@@ -1036,19 +1036,19 @@ test('Every Corvus swing hits the whole circle once, with one crow for multiple 
  a.enemies=[front,edge,outer,rear,side,far];
  assert.equal(a.fire(),1);
  assert.equal(front.hp,981);
- assert.equal(rear.hp,front.hp);
- assert.equal(edge.hp,1000-19*1.25);
+ assert.equal(rear.hp,1000-19*.75);
+ assert.equal(edge.hp,1000-19*1.25*.75);
  assert.equal(side.hp,edge.hp);
  a.fire();
  const two=19+21*1.03,three=two+33*1.06;
  closeValue(front.hp,1000-two);
- closeValue(rear.hp,1000-two);
- closeValue(side.hp,1000-two*1.25);
+ closeValue(rear.hp,1000-two*.75);
+ closeValue(side.hp,1000-two*1.25*.75);
  assert.equal(a.player.crows,0);
  a.fire();
- closeValue(rear.hp,1000-three);
+ closeValue(rear.hp,1000-three*.75);
  closeValue(front.hp,1000-three);
- closeValue(outer.hp,1000-three*1.25);
+ closeValue(outer.hp,1000-three*1.25*.75);
  assert.equal(edge.hp,outer.hp);
  assert.equal(side.hp,edge.hp);
  assert.equal(far.hp,1000);
@@ -1056,6 +1056,35 @@ test('Every Corvus swing hits the whole circle once, with one crow for multiple 
  assert.deepEqual(Array.from(slashes,f=>f.sign),[1,-1,1]);
  assert.ok(slashes.every(f=>f.half===Math.PI&&f.radius===200&&f.max>=.3&&f.max<=.4));
  assert.equal(a.player.crows,1);
+});
+
+test('Dread Reaper repeats at 80% on the original target and 60% on others after aim changes',()=>{
+ const a=corvusArena({swingCount:2,path:'Dread Reaper',ascension:15});
+ const first=enemy(265),next=enemy(280);
+ a.enemies=[next,first];
+ const edge=20*(1.65*1.25+.45);
+ a.reapCrescent(first,0,a.applyDamage);
+ closeValue(first.hp,1000-edge);
+ closeValue(next.hp,1000-edge*.75);
+ a.reapCrescent(next,0,a.applyDamage);
+ const before=[first.hp,next.hp];
+ a.advance(.34);
+ closeValue(before[0]-first.hp,edge*.80*1.06);
+ closeValue(before[1]-next.hp,edge*.60*1.06);
+ for(const t of [first,next])assert.equal(t.ravenBrandStacks,2);
+});
+
+test('Corvus mirrors use each target’s slash damage and never apply an extra Brand',()=>{
+ const a=corvusArena({sideCannons:1});
+ const first=enemy(140),other=enemy(188);
+ a.enemies=[first,other];
+ a.fire();
+ a.reapCrescent(first,0,a.applyDamage,true);
+ a.advance(.2);
+ const total=19*(1+(1+2*.25)*1.03);
+ closeValue(first.hp,1000-total);
+ closeValue(other.hp,1000-total*.75);
+ for(const t of [first,other])assert.equal(t.ravenBrandStacks,1);
 });
 
 test('Corvus phantoms only siphon with a connecting third swing and share its cap',()=>{
@@ -1082,7 +1111,7 @@ test('Corvus phantoms only siphon with a connecting third swing and share its ca
   const before=a.player.hp;
   a.fire();
   a.advance(.6);
-  closeValue(a.player.hp,before+2.4+2*16.5*1.25*(1+phantoms*1.03)*.012);
+  closeValue(a.player.hp,before+2.4+1.75*16.5*1.25*(1+phantoms*1.03)*.012);
   assert.equal(a.player.swingHeals.length,0);
   assert.equal(a.player.crows,1);
  }
@@ -1259,7 +1288,7 @@ test('Corvus Raven Matriarch shields at seven crows, retains two and splashes wi
  // Seven dives split 4/3. Every dive splashes both hulls for 30% ATK,
  // with 5% ATK of Brand splash on the neighboring hull only.
  closeValue(a.enemies[0].hp,1000-19-(48+7*6+4*14+3)*1.03);
- closeValue(a.enemies[1].hp,1000-19-(48+7*6+3*14+4)*1.03);
+ closeValue(a.enemies[1].hp,1000-19*.75-(48+7*6+3*14+4)*1.03);
 });
 
 test('Corvus Funeral Eclipse returns once per target and doubles its execution below 25% HP',()=>{
@@ -1274,7 +1303,7 @@ test('Corvus Funeral Eclipse returns once per target and doubles its execution b
  b.fire();
  b.advance(.7);
  closeValue(b.enemies[0].hp,1000-19-(3*14+2+48+36)*1.03);
- closeValue(b.enemies[1].hp,300-19-(2*14+3+48+72)*1.03);
+ closeValue(b.enemies[1].hp,300-19*.75-(2*14+3+48+72)*1.03);
 });
 
 test('Corvus Nevermore spends crows, extends reach, auto-dives new crows and finishes once after eight seconds',()=>{
@@ -1287,19 +1316,19 @@ test('Corvus Nevermore spends crows, extends reach, auto-dives new crows and fin
  assert.equal(a.player.crows,0);
  closeValue(t.hp,1000-90-54);
  closeValue(a.fire(),1/1.35);
- closeValue(rear.hp,1000-144-19);
+ closeValue(rear.hp,1000-144-19*.75);
  closeValue(a.player.hp,51.2);
  a.gainCrow();
  assert.equal(a.player.crows,0);
  a.advance(.5);
  // The wave divides 3/2. This swing branded both before impact.
- closeValue(rear.hp,1000-144-19-(20+3*14)*1.03);
+ closeValue(rear.hp,1000-144-19*.75-(20+3*14)*1.03);
  closeValue(t.hp,1000-144-19*1.25-2*14*1.03);
  a.advance(7.5);
  assert.equal(a.player.sovereign,0);
  a.advance(.5);
  closeValue(t.hp,1000-144-19*1.25-(2*14+48)*1.03-60);
- closeValue(rear.hp,1000-144-19-(20+3*14+48)*1.03-60);
+ closeValue(rear.hp,1000-144-19*.75-(20+3*14+48)*1.03-60);
  assert.equal(a.scytheReach(),200);
 });
 
@@ -1475,7 +1504,7 @@ test('Nevermore keeps the 160 px edge and restores the 200 px limit after the fi
  a.resolveUltimateCast();
  const before=a.enemies.map(t=>t.hp);
  a.fire();
- assert.deepEqual(a.enemies.map((t,i)=>before[i]-t.hp),[33,41.25,41.25,0]);
+ assert.deepEqual(a.enemies.map((t,i)=>before[i]-t.hp),[33,41.25*.75,41.25*.75,0]);
  assert.equal(a.skillFx.find(f=>f.type==='reapingArc').edge,160);
  assert.equal(a.skillFx.filter(f=>f.type==='crowDive'&&f.wave).length,5);
  assert.equal(a.skillFx.filter(f=>f.type==='crowDive'&&!f.wave).length,1);
@@ -1491,7 +1520,9 @@ test('Dread Reaper grants two crows and one capped heal regardless of crowd size
  a.enemies=Array.from({length:12},(_,i)=>enemy(262+3*i));
  a.fire();
  closeValue(a.player.hp,30+2.4+1.2);
- for(const t of a.enemies)closeValue(t.hp,1000-20*(1.65*1.25+.45));
+ const edge=20*(1.65*1.25+.45);
+ closeValue(a.enemies[0].hp,1000-edge);
+ for(const t of a.enemies.slice(1))closeValue(t.hp,1000-edge*.75);
  assert.equal(a.player.crows,2);
 });
 
@@ -1499,19 +1530,23 @@ test('auto and manual Corvus swings hit rear ships and objectives once, with one
  for(const attackMode of ['auto','lmb']){
   const a=corvusArena({hp:30});
   Object.assign(a,{selectPrimaryAttackTarget,executeAutoAttack,saveData:{attackMode},shootCd:0,pick:items=>items[0]});
-  a.movement.takeAim=()=>({x:600,y:100});
+  a.movement.takeAim=()=>({x:-100,y:100});
   const near=enemy(50),edge=enemy(-100),far=enemy(-101),inactive={...enemy(80),inactive:true};
   a.blackHole=enemy(100,150);
   a.enemies=[near,edge,far,inactive];
   a.shoot();
-  assert.equal(near.hp,981);
-  assert.equal(edge.hp,1000-19*1.25);
-  assert.equal(a.blackHole.hp,981);
+  // Automatic fire prioritizes the Singularity. Manual aim picks the edge ship.
+  const manual=attackMode==='lmb';
+  const edgeDamage=19*1.25*(manual ? 1 : .75),wellDamage=19*(manual ? .75 : 1);
+  assert.equal(near.hp,1000-19*.75);
+  assert.equal(edge.hp,1000-edgeDamage);
+  assert.equal(a.blackHole.hp,1000-wellDamage);
+  for(const t of [near,edge,a.blackHole])assert.equal(t.ravenBrandStacks,1);
   assert.equal(inactive.hp,1000);
   assert.equal(far.hp,1000);
   assert.equal(a.energy,1);
   assert.equal(a.player.swingCount,1);
-  closeValue(a.player.hp,30+19*(2+1.25)*.012);
+  closeValue(a.player.hp,30+(19*.75+edgeDamage+wellDamage)*.012);
   a.enemies=[far,inactive];
   a.blackHole.inactive=true;
   a.shoot();
@@ -1571,7 +1606,8 @@ test('Carrion Call and Black Rain each raise the shared lifesteal cap and its re
   a.enemies=Array.from({length:12},(_,i)=>enemy(150+i));
   const limit=200*rate*1.2;
   a.fire();
-  closeValue(a.player.hp,50+limit);
+  // The reduced hits leave room for the following dive in the same second.
+  closeValue(a.player.hp,50+19*(1+11*.75)*rate*1.2);
   a.applyDamage(enemy(),500,'#fff',false,'CROW DIVE');
   closeValue(a.player.hp,50+limit);
   a.advance(.5);

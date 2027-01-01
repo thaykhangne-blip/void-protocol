@@ -19,7 +19,7 @@ export const coreTactics={
     weapon:'Line up enemies on the third swing and keep them between you and the returning crescent.',
     style:'“Every wound is remembered.” ★★★★☆ · Sustain DPS / Counterattacker. Stay 160–200 px away to land the outer edge. Close in to counter a telegraphed hit.',
     basic:'Reaping Crescent',passive:'A Murder of Crows',
-    normal:'Each swing adds a violet feather above the target, up to three. White diamonds below it track your edge combo. Swing three adds Siphon.',
+    normal:'Aim for full damage. Other enemies take 75% and still gain a violet feather. White diamonds track the combo. Swing three adds Siphon.',
     trigger:'Brand a cluster before filling your flock. Retribution strikes the most branded enemy first. Aim to choose between tied targets.',
     skill:'Block just before impact to heal immediately, then land the third swing within 5s for double Siphon.',
     ultimate:'Stack Raven’s Brand before casting. Even with an empty flock, your wave triggers Retribution on each branded enemy it hits.',

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.38 — 2027-01-01 — Corvus swing damage
+
+- Reaping Crescent deals full damage to the primary target. Other enemies in the circle take 75% damage, including the edge bonus. Each enemy hit still gains one stack of Raven’s Brand.
+- Dread Reaper’s third swing repeats at 80% power on the original target and 60% on other enemies. Phantom Scythes mirror 25% of each target’s swing damage.
+- Crow dives, Retribution, Perfect Counter and Nevermore’s bursts keep their damage. Healing rates and caps stay the same. Smaller hits can restore less HP before reaching the cap.
+
 ## v0.8.37 — 2027-01-01 — Raven’s Brand and Nevermore
 
 - Each Corvus basic swing applies one stack of Raven’s Brand to every enemy hit. Each stack lowers DEF by 3 for 6s, up to 3 stacks. Basic hits refresh the timer. DEF can fall below zero.

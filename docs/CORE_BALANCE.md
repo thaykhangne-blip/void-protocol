@@ -2,6 +2,21 @@
 
 The goal was to narrow single-target damage gaps while keeping a reason to pick a specialist. The unarmed Singularity test went from **18.2–33.9 DPS** to **19.8–26.7 DPS**. It measures an opening rotation with a guaranteed ultimate. The six-ship test rewards area attacks, especially when every ship stands in reach of one swing.
 
+## Corvus swing adjustment in v0.8.38
+
+Reaping Crescent deals 75% damage to secondary targets, including any edge bonus. Dread Reaper repeats the third swing at 80% power on the original target and 60% on other enemies. This preserves full damage against a lone boss and leaves the crow wave and Brand interactions intact.
+
+| Six-seed mean | v0.8.37 | v0.8.38 |
+| --- | ---: | ---: |
+| Singularity DPS with E and Q | 26.8 | 26.8 |
+| Six-ship pack DPS | 136.6 | 115.2 |
+| Spread formation DPS | 98.9 | 84.4 |
+| Upgraded pack DPS | 324.1 | 282.7 |
+| Wave kills | 44.5 | 38.8 |
+| Pressure survival (seconds) | 24.0 | 24.0 |
+
+The other eight cores produced the same results in both versions. Lifesteal and Siphon still use damage dealt, so smaller hits can reduce healing before the cap.
+
 ## Corvus follow-up in v0.8.37
 
 Raven’s Brand and the Nevermore wave move Corvus to first place against a tightly packed group. Each branded target triggers its own slash, but an enemy inside several slashes takes damage from only one per cast. Healing limits are unchanged.

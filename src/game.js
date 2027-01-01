@@ -1,9 +1,9 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
 import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=16';
-import {ascensions,evolutionStep} from './data/ascension.js?v=10';
-import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=22';
-import {coreTactics} from './data/coreTactics.js?v=11';
+import {ascensions,evolutionStep} from './data/ascension.js?v=11';
+import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=23';
+import {coreTactics} from './data/coreTactics.js?v=12';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js?v=2';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
@@ -45,7 +45,7 @@ import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './
 import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=45';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=16';
-import { cores, elements } from './data/cores.js?v=13';
+import { cores, elements } from './data/cores.js?v=14';
 import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=14';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=6';
 import { pointSegmentDistance } from './utils/geometry.js';
@@ -67,7 +67,7 @@ import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
-import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=17';
+import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=18';
 import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=14';
 import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=22';
 import { voidWeapons } from './data/voidWeapons.js?v=9';
@@ -134,9 +134,19 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.37";
+const GAME_VERSION="0.8.38";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.38",
+    "date": "2027-01-01",
+    "title": "Corvus swing damage",
+    "changes": [
+      "Reaping Crescent deals full damage to the primary target. Other enemies in the circle take 75% damage, including the edge bonus. Each enemy hit still gains one stack of Raven’s Brand.",
+      "Dread Reaper’s third swing repeats at 80% power on the original target and 60% on other enemies. Phantom Scythes mirror 25% of each target’s swing damage.",
+      "Crow dives, Retribution, Perfect Counter and Nevermore’s bursts keep their damage. Healing rates and caps stay the same. Smaller hits can restore less HP before reaching the cap."
+    ]
+  },
   {
     "version": "0.8.37",
     "date": "2027-01-01",
@@ -234,15 +244,6 @@ const PATCH_NOTES = [
       "Q animations and cast rings follow your core through movement and dashes. Placed crystals, wells and enemy impacts keep their own positions.",
       "Auralis keeps her wings until the last Finale crystal is spent. Crimson carries a winged eye while Sanguine Rampage restores shields.",
       "Companions now use the same element names and symbols as cores. Ruin shares Shadow with Corvus, Solace shares Lumine with Auralis, Bastion uses Nature and Echo shares Spectrum with Prism."
-    ]
-  },
-  {
-    "version": "0.8.28",
-    "date": "2027-01-01",
-    "title": "Rift dash",
-    "changes": [
-      "Corvus now leaves only the violet rift when dashing. Removed the feather trail, landing burst and extra dash wings from combat and the Codex demo.",
-      "For 1.2s, Featherstep still deals 65% ATK once to each enemy that crosses your dash path. The crow bonus and scythe slash are unchanged."
     ]
   }
 ];
@@ -1900,13 +1901,15 @@ function slashArc(origin,swing,kind,hit=applyDamage){
   const directional=phantom&&!third;
   const half=directional?Math.PI*.42:Math.PI;
   const tag=primary?'REAPING CRESCENT':phantom?'PHANTOM SCYTHE':kind==='echo'?'REAPING CRESCENT':'SHADOW SLASH';
+  const powerScale=phantom ? .25 : kind==='shadow' ? .8 : 1;
   let damage=0,edgeHit=false;
   liveTargets(origin,radius,t=>{
     const d=dist(origin,t);
     if(d>radius)return;
     if(directional&&Math.cos(Math.atan2(t.y-origin.y,t.x-origin.x)-angle)<Math.cos(half))return;
     const outer=d>=scytheEdge();
-    const amount=edgePower(power,outer)*(phantom?.25:kind==='shadow'?.8:1);
+    // Apply the secondary hit penalty once, including the edge bonus.
+    const amount=edgePower(power,outer)*powerScale*(t===swing.target ? 1 : .75);
     const dealt=scytheHit(t,amount,tag,primary,hit);
     // Only the real basic swing applies Brand, after its damage resolves.
     if(primary&&dealt>0&&t.hp>0)brandTarget(t);
@@ -1935,7 +1938,8 @@ function slashArc(origin,swing,kind,hit=applyDamage){
 function reapCrescent(target,angle,hit,echo=false){
   const step=(player.swingCount+(echo?2:0))%3;
   const third=step===2;
-  const swing={radius:scytheReach(),angle,sign:step===1?-1:1,
+  // Delayed repeats keep the original target even if the pilot changes aim.
+  const swing={target,radius:scytheReach(),angle,sign:step===1?-1:1,
     power:[.95,1.05,1.65][step],third};
   if(echo){
     slashArc(player,swing,'echo',hit);
@@ -7437,7 +7441,7 @@ function makeRunPerk(p){
 }
 
 
-const phantomDescription='Phantom Scythes · Gain 2 per rank. Each mirrors 25% of the slash. On swing three, they share its healing cap at 30% siphon efficiency. During Nevermore they orbit instead.';
+const phantomDescription='Phantom Scythes · Gain 2 per rank. Each mirrors 25% of the slash damage for that target. On swing three, they share its healing cap at 30% siphon efficiency. During Nevermore they orbit instead.';
 function createGeneralPerks(){
   return [
     ...newPerks.filter(p=>!perkOwner(p.title)).map(makeRunPerk),
