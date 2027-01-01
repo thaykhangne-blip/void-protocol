@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.45 — 2027-01-01 — Got a sec?
+
+- A thumbs-up puts you on a solo shift in space. V-Corp keeps editing the job description. I.G.P.A. keeps the screenshots.
+- Find new dialogue across all five sectors, from the first bite out of your hull to the last message from Dispatch. Your Core changes what you remember. The records you recover change what you can prove.
+- Replay unlocked calls and recovered files in Codex → Story. Existing progress carries over.
+
 ## v0.8.44 — 2027-01-01 — Mandatory smiling
 
 - V-Corp has authorized six facial expressions. Watch the Explorer’s visor, the dispatch mask and I.G.P.A.’s face react as each line comes in. Reduced motion keeps each expression still.

@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.44-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.45-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -18,17 +18,23 @@
 
 ## So, what is Void Protocol?
 
-V-Corp sent you into orbit to clean up after a power test. Close the Singularities, clock out, go home. Then your ship’s AI finds a tooth in the air intake.
+Your manager sends “hey, got a sec?” You react with a thumbs-up. Six hours later you’re in orbit, cleaning up after V-Corp’s power test. Your ship’s AI just found a tooth in the air intake.
 
 Void Protocol is a browser-based action roguelike. Board a living elemental Core, fight through branching rooms and pick upgrades as the Core evolves. You’re the only person aboard. Somebody else keeps clocking in with your badge.
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.44. Development is ongoing.
+> **Current version:** Beta v0.8.45. Development is ongoing.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.45 — Got a sec?
+
+- A thumbs-up puts you on a solo shift in space. V-Corp keeps editing the job description. I.G.P.A. keeps the screenshots.
+- Find new dialogue across all five sectors, from the first bite out of your hull to the last message from Dispatch. Your Core changes what you remember. The records you recover change what you can prove.
+- Replay unlocked calls and recovered files in Codex → Story. Existing progress carries over.
 
 ### v0.8.44 — Mandatory smiling
 
@@ -434,7 +440,7 @@ You play the Explorer, the only person aboard an **Astral Reliquary**. You talk 
 
 The Story Archive holds 60 transmissions and ten internal records. Each world has a flashback and a memory that changes with your Core. Recover a log in Room 10 to hear more in Room 18. Clear the sector for a second exhibit. Replay the cutscenes in **Transmissions** and **Internal memos**.
 
-The story mixes corporate satire, cosmic horror and dark comedy. The Explorer swears. Dispatch would like to remind you that this call is recorded.
+The story mixes corporate satire, cosmic horror and dark comedy. The Explorer swears. Dispatch would like to remind you that this call is recorded. I.G.P.A. recommends keeping your own copy.
 
 ## Running the game
 
