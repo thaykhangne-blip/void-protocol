@@ -51,7 +51,7 @@ import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreR
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=6';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=20';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=21';
 import { paintStoryShot } from './render/storyCinema.js?v=3';
 import { createRunBanter } from './systems/banter.js?v=1';
 import { createBanterHud } from './ui/banter.js?v=1';
@@ -138,9 +138,18 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.46";
+const GAME_VERSION="0.8.47";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.47",
+    "date": "2027-01-01",
+    "title": "Just the liability",
+    "changes": [
+      "Revisit the Cleaner’s first shift at Dock Nine and find out how a routine bay inspection landed you a five-sector cleanup job.",
+      "Replay Clocking In, Meeting Recap and The Rift Colossus in Codex → Story. Existing unlocks and recovered files carry over."
+    ]
+  },
   {
     "version": "0.8.46",
     "date": "2027-01-01",
@@ -229,18 +238,6 @@ const PATCH_NOTES = [
       "Reaping Crescent deals full damage to the primary target. Other enemies in the circle take 75% damage, including the edge bonus. Each enemy hit still gains one stack of Raven’s Brand.",
       "Dread Reaper’s third swing repeats at 80% power on the original target and 60% on other enemies. Phantom Scythes mirror 25% of each target’s swing damage.",
       "Crow dives, Retribution, Perfect Counter and Nevermore’s bursts keep their damage. Healing rates and caps stay the same. Smaller hits can restore less HP before reaching the cap."
-    ]
-  },
-  {
-    "version": "0.8.37",
-    "date": "2027-01-01",
-    "title": "Raven’s Brand and Nevermore",
-    "changes": [
-      "Each Corvus basic swing applies one stack of Raven’s Brand to every enemy hit. Each stack lowers DEF by 3 for 6s, up to 3 stacks. Basic hits refresh the timer. DEF can fall below zero.",
-      "Violet feathers above enemies show their stacks. Boss and Singularity bars show the count and time remaining. Pause and open Orbital Build for details.",
-      "Retribution sends crows to enemies with the most stacks first. Each stack adds 10% ATK to the dive, 5% ATK to splash damage and 8 px to the blast radius. The finishing slash grows from 220% to 280% ATK and from 112 to 160 px.",
-      "Nevermore sends 5 crows, or 7 as Raven Matriarch, even with no crows stored. They seek enemies within 440 px and deal 60% ATK on impact plus 30% ATK to nearby enemies within 52 px. Raven’s Brand increases both damage and radius.",
-      "Each branded enemy hit by the opening burst or crow wave triggers a Retribution slash once per cast. Overlapping slashes and Funeral Eclipse executions each deal damage once per enemy. Mourning Bell restores energy once per cast."
     ]
   }
 ];

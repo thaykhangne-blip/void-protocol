@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.47 — 2027-01-01 — Just the liability
+
+- Revisit the Cleaner’s first shift at Dock Nine and find out how a routine bay inspection landed you a five-sector cleanup job.
+- Replay Clocking In, Meeting Recap and The Rift Colossus in Codex → Story. Existing unlocks and recovered files carry over.
+
 ## v0.8.46 — 2027-01-01 — Open mic
 
 - The Explorer and I.G.P.A. trade 56 short exchanges during Campaign and Survival. Their animated portraits stay on the HUD while you fly.
