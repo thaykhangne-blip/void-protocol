@@ -58,13 +58,35 @@
 .boss-shield{color:#82edff}
 .broken .boss-shield{color:#a0afc8}
 .boss-guard{color:#ffda85}
-.boss-effects{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;text-align:center;font-size:.94em}
-.boss-effects span{margin-top:5px;padding:1px 6px;overflow-wrap:anywhere}
-.boss-buffs{color:#ffe197;background:#f5ac2824}
+.boss-effects{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 7px;text-align:center;font-size:.94em}
+.boss-buffs{margin-top:5px;padding:2px 6px;overflow-wrap:anywhere;color:#ffe197;background:#f5ac2824}
 .boss-buffs::before{content:"▲ ";font-size:.75em}
-.boss-debuffs{color:#b8e4ff;background:#57acff24}
-.boss-debuffs::before{content:"▼ ";font-size:.75em}
-.boss-effects span:empty,.boss-phase:empty{display:none}
+.boss-buffs:empty,.boss-debuffs:empty,.boss-phase:empty,.boss-debuff :is(b,small):empty{display:none}
+/* One compact readout per debuff. Stack and time stay together when two
+   targets share the available width, including on a portrait phone. */
+.boss-debuffs{
+ display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;
+ gap:3px;min-width:0;margin-top:5px;
+}
+.boss-debuff{
+ display:flex;align-items:center;justify-content:center;gap:4px;min-height:27px;
+ padding:2px 5px;background:linear-gradient(115deg,#263451,#101a30);
+ border:1px solid #4c6385;border-left:2px solid #ffb77e;
+ clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,0 100%);
+}
+.boss-debuff .effect-glyph{width:18px;height:18px;flex:none}
+.boss-debuff span{display:grid;justify-items:center;white-space:nowrap}
+.boss-debuff :is(b,small){
+ font:11px/1.05 Relay,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.3px;
+}
+.boss-debuff b{color:#ffda9c;font-weight:bold}
+.boss-debuff small{color:#edf6ff;min-width:4ch}
+@container boss-card (max-width:300px){
+ .boss-debuffs{gap:2px}
+ .boss-debuff{padding:1px 3px;gap:2px;min-height:24px}
+ .boss-debuff .effect-glyph{width:15px;height:15px}
+ .boss-debuff :is(b,small){font-size:10px}
+}
 @container arena (max-width:940px){
  #encounterHud:has(#bossStatus:not([hidden])){--boss-width:calc(100% - 400px)}
  .screen #bossStatus:not([hidden])~#roomHud{max-width:178px}
@@ -75,7 +97,7 @@
  .boss-heading{gap:.45em;flex-wrap:wrap;row-gap:2px;margin-bottom:3px}
  .boss-heading strong{font-size:1.1em;letter-spacing:.02em}
  .boss-track{height:6px}
- .boss-effects span{margin-top:3px}
+ .boss-effects>:is(.boss-buffs,.boss-debuffs){margin-top:3px}
 }
 @container arena (max-width:740px){
  #encounterHud:has(#bossStatus:not([hidden])){

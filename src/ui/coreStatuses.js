@@ -1,4 +1,4 @@
-import {statusIcon} from './statusIcons.js?v=1';
+import {statusIcon} from './statusIcons.js?v=2';
 
 // The HUD, pause panel and inactive guide all use this vocabulary.
 // Values and timers come from the combat objects, never from the guide.
@@ -15,6 +15,10 @@ const catalog={
  fracture:['Fracture','Hits on chilled or frozen targets build stacks toward a shattering strike.'],
  charge:['Arc Conductor','Move to build charge. At 100, your next bolt discharges for extra area damage.'],
  thunder:['Thunderfield','Lightning repeatedly strikes a target and chains to nearby enemies.'],
+ broken:['Guard broken','The Singularity loses its 80% damage resistance. Hits bypass its shield until guard recovers.'],
+ vulnerable:['Vulnerable','Aether and Prism deal 20% more damage to this target.'],
+ aetherMark:['Aether mark','Counts as a separate element for bonuses against marked targets.'],
+ reignite:['Supernova','After an eruption, the target explodes twice more over one second.'],
  stun:['Stunned','Interrupts movement and attacks. Static Shock also makes the target take more damage.'],
  surge:['Thunderfield weakness','Chain lightning makes this target take 25% more ultimate damage for 6s.'],
  link:['Linked','Damage to a linked target spreads to other members of the link.'],
@@ -113,6 +117,48 @@ function entry(id,kind,time,value='',name,description){
   timer:time>0?seconds(time)+'s':'',targets:0};
 }
 
+// The encounter HUD reads one target at a time. Orbital Build aggregates
+// the same effects across the fleet. Only the combat loop advances timers.
+function scanDebuffs(t,blackHole,fields,now,stormTime,mark){
+ if(!t||t.inactive||t.dead||!(t.hp>0))return;
+ if(t.burn>0)mark('burn',t.burn,t.burnStacks||1);
+ if(t.reignite>0)mark('reignite',t.reignite);
+ if(t.heat>0)mark('heat',0,t.heat);
+ if(t.frostStacks>0)mark('chill',0,t.frostStacks);
+ if(t.frostQMarked)mark('icicle',stormTime);
+ if(t.frozen>0)mark('frozen',t.frozen);
+ if(t.fracture>0)mark('fracture',0,t.fracture);
+ if(t===blackHole&&t.isFinalBoss&&!t.hollowSun&&t.bossPhase===2&&t.breakStun>0)mark('broken',t.breakStun);
+ else if(t.stunned>0)mark('stun',t.stunned);
+ if(t.flashLinkedUntil>0)mark('link',t.flashLinkedUntil);
+ if(t.flashUltVulnerabilityUntil>now)mark('surge',(t.flashUltVulnerabilityUntil-now)/1000);
+ // Wells tick vineBound and slow. Only mobile targets tick the other two timers.
+ const bound=t===blackHole?t.vineBound:Math.max(t.vineBound||0,t.rooted||0);
+ if(bound>0)mark('root',bound);
+ if(t.bleedDuration>0)mark('bleed',t.bleedDuration,t.bleedStacks||1);
+ if(t.lumineTimer>0&&t.lumineStacks>0)mark('lumine',t.lumineTimer,t.lumineStacks);
+ if(t.voidflareDotTimer>0)mark('finale',t.voidflareDotTimer);
+ if(t.lightCrystalWaveDotTimer>0)mark('wave',t.lightCrystalWaveDotTimer);
+ if(t.aetherRendStacks>0)mark('rend',0,t.aetherRendStacks);
+ if(t.novaVuln>0)mark('vulnerable',t.novaVuln);
+ if(t.exposed>0)mark('exposed',t.exposed);
+ if(t.elementalEffects){
+  const m=t.elementalEffects;
+  mark('fireMark',m.FIRE);mark('iceMark',m.FROST);mark('voltMark',m.LIGHTNING);mark('leafMark',m.NATURE);mark('aetherMark',m.AETHER);
+ }
+ if(t.companionDeathMarkUntil>now)mark('death',(t.companionDeathMarkUntil-now)/1000);
+ if(t.echoMarkUntil>now)mark('echo',(t.echoMarkUntil-now)/1000);
+ if(!(t.frozen>0)){
+  const slow=t===blackHole?t.slow:Math.max(t.slow||0,t.aetherFieldSlowTimer||0);
+  if(slow>0)mark('slow',slow);
+  if(fields?.length&&t!==blackHole){
+   let remaining=0;
+   for(const f of fields)if(f.type==='shadowField'&&f.life>0&&Math.hypot(t.x-f.x,t.y-f.y)<=f.radius+(t.r||0))remaining=Math.max(remaining,f.life);
+   if(remaining)mark('shadow',remaining);
+  }
+ }
+}
+
 // Merge by effect, not by ship. Preserve the range instead of mixing the
 // longest timer and largest stack count into one imaginary enemy.
 function enemyEffects(enemies,blackHole,fields,now,stormTime){
@@ -128,39 +174,7 @@ function enemyEffects(enemies,blackHole,fields,now,stormTime){
   if(time>0){g.min=Math.min(g.min,time);g.max=Math.max(g.max,time);}
   if(stacks>0){g.low=Math.min(g.low,stacks);g.high=Math.max(g.high,stacks);}
  }
- function scan(t){
-  if(!t||t.inactive||t.dead||!(t.hp>0))return;
-  if(t.burn>0)mark('burn',t.burn,t.burnStacks||1);
-  if(t.heat>0)mark('heat',0,t.heat);
-  if(t.frostStacks>0)mark('chill',0,t.frostStacks);
-  if(t.frostQMarked)mark('icicle',stormTime);
-  if(t.frozen>0)mark('frozen',t.frozen);
-  if(t.fracture>0)mark('fracture',0,t.fracture);
-  if(t.stunned>0)mark('stun',t.stunned);
-  if(t.flashLinkedUntil>0)mark('link',t.flashLinkedUntil);
-  if(t.flashUltVulnerabilityUntil>now)mark('surge',(t.flashUltVulnerabilityUntil-now)/1000);
-  if(t.vineBound>0||t.rooted>0)mark('root',Math.max(t.vineBound||0,t.rooted||0));
-  if(t.bleedDuration>0)mark('bleed',t.bleedDuration,t.bleedStacks||1);
-  if(t.lumineTimer>0&&t.lumineStacks>0)mark('lumine',t.lumineTimer,t.lumineStacks);
-  if(t.voidflareDotTimer>0)mark('finale',t.voidflareDotTimer);
-  if(t.lightCrystalWaveDotTimer>0)mark('wave',t.lightCrystalWaveDotTimer);
-  if(t.aetherRendStacks>0)mark('rend',0,t.aetherRendStacks);
-  if(t.exposed>0)mark('exposed',t.exposed);
-  if(t.elementalEffects){
-   const m=t.elementalEffects;
-   mark('fireMark',m.FIRE);mark('iceMark',m.FROST);mark('voltMark',m.LIGHTNING);mark('leafMark',m.NATURE);
-  }
-  if(t.companionDeathMarkUntil>now)mark('death',(t.companionDeathMarkUntil-now)/1000);
-  if(t.echoMarkUntil>now)mark('echo',(t.echoMarkUntil-now)/1000);
-  if(!(t.frozen>0)){
-   if(t.slow>0||t.aetherFieldSlowTimer>0)mark('slow',Math.max(t.slow||0,t.aetherFieldSlowTimer||0));
-   if(fields.length&&t!==blackHole){
-    let remaining=0;
-    for(const f of fields)if(Math.hypot(t.x-f.x,t.y-f.y)<=f.radius+(t.r||0))remaining=Math.max(remaining,f.life);
-    if(remaining)mark('shadow',remaining);
-   }
-  }
- }
+ const scan=t=>scanDebuffs(t,blackHole,fields,now,stormTime,mark);
  for(const t of enemies)if(t!==blackHole)scan(t);
  scan(blackHole);
  for(const g of groups.values()){
@@ -174,7 +188,7 @@ export function coreStatuses({core,player:p,enemies=[],blackHole,skillFx=[],natu
  featherTraps=[],energy=0,companion,companionState={},now=performance.now(),level=1,healing=1,drainRate=.01}){
  if(!core||!p)return [];
  const id=core.id;
- const fields=id==='corvus'?skillFx.filter(f=>f.type==='shadowField'&&f.life>0):[];
+ const fields=id==='corvus'?skillFx.filter(f=>f.type==='shadowField'&&f.life>0):null;
  const targets=enemyEffects(enemies,blackHole,fields,now,p.frostStormTimer);
  const rows=[];
  const timed=(key,time,value,name,description)=>{
@@ -369,4 +383,46 @@ export function paintStatusHud(host,rows){
  }
  const display=slots.length?'grid':'none';
  if(host.style.display!==display)host.style.display=display;
+}
+
+// Each bar owns its icon nodes. Update the visible digits only when their
+// value changes, and keep unaffected icons in place as other effects expire.
+export function createBossDebuffs(host){
+ const chips=new Map();
+ let sample=0;
+ function mark(id,time,stacks=0){
+  if(!(time>0||stacks>0))return;
+  let chip=chips.get(id);
+  if(!chip){
+   const node=host.ownerDocument.createElement('span');
+   node.className='boss-debuff';
+   node.dataset.effect=id;
+   node.setAttribute('role','img');
+   node.innerHTML=statusIcon(id)+'<span><b></b><small></small></span>';
+   host.appendChild(node);
+   const digits=node.lastElementChild;
+   chip={node,count:digits.firstElementChild,timer:digits.lastElementChild};
+   chips.set(id,chip);
+  }
+  chip.sample=sample;
+  const remaining=time>0?seconds(time):0;
+  if(chip.stacks===stacks&&chip.remaining===remaining)return;
+  if(chip.stacks!==stacks)chip.count.textContent=stacks>0?'×'+stacks:'';
+  if(chip.remaining!==remaining)chip.timer.textContent=remaining>0?remaining+'s':'';
+  chip.stacks=stacks;
+  chip.remaining=remaining;
+  const [name,description]=catalog[id];
+  const label=[name,stacks?stacks+(stacks===1?' stack':' stacks'):'',remaining?remaining+'s remaining':''].filter(Boolean).join(' · ');
+  chip.node.setAttribute('aria-label',label);
+  chip.node.title=label+' · '+description;
+ }
+ return function update(target,blackHole,fields,now,stormTime){
+  sample++;
+  if(target)scanDebuffs(target,blackHole,fields,now,stormTime,mark);
+  for(const [id,chip] of chips){
+   if(chip.sample===sample)continue;
+   chip.node.remove();
+   chips.delete(id);
+  }
+ };
 }
