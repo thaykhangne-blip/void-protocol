@@ -129,7 +129,7 @@ function weaponInspector(weapon,equipped,coreId,coreName){
 }
 
 function companionInspector(item,safe,owned,equipped,coreId){
-  const inactive=coreId==='corvus'&&item?.id==='solace';
+  const passiveOnly=coreId==='corvus'&&item?.id==='solace';
   const unlocked=safe.companionSystemUnlocked;
   const skill=(label,ability,glyph)=>`<section class="equipment-skill">
   <span aria-hidden="true">${glyph}</span><div>
@@ -141,13 +141,13 @@ function companionInspector(item,safe,owned,equipped,coreId){
   <div><dt>EQUIPPED</dt><dd>${equipped?.name||'NONE'}</dd></div>
   <div><dt>COMPANION SLOT</dt><dd>${unlocked?'ONLINE':'LOCKED'}</dd></div>
  </dl></section>
- ${inactive?'<p class="equipment-move">Solace is inactive with Corvus. Only Reaping Crescent can heal her.</p>':''}
+ ${passiveOnly?'<p class="equipment-move">Gentle Light boosts Corvus’s self-healing by 25%. Radiant Pulse and Sanctuary are inactive.</p>':''}
  ${unlocked?'':'<p class="equipment-move">Clear Sector 1, Room 10 to equip a companion.</p>'}
  ${item?skill('BASIC ATTACK',item.basicAttack,icon('attack','⚔'))+
   skill('PASSIVE',item.passive,icon('star','✧'))+
   skill('SIGNATURE',item.signature,icon('sun','✦')):''}
- <button type="button" class="equipment-primary" data-companion-inventory-action="${item?.id||''}" ${item&&unlocked&&(!inactive||item===equipped)?'':'disabled'}>
-  ${!unlocked?'LOCKED':!item?'NOT RECRUITED':item===equipped?'UNEQUIP':inactive?'INCOMPATIBLE':'EQUIP'}
+ <button type="button" class="equipment-primary" data-companion-inventory-action="${item?.id||''}" ${item&&unlocked?'':'disabled'}>
+  ${!unlocked?'LOCKED':!item?'NOT RECRUITED':item===equipped?'UNEQUIP':'EQUIP'}
  </button>`;
 }
 

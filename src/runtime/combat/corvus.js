@@ -61,6 +61,7 @@ function perfectCounter(sourceId){
   player.counterFlash=.36;
   player.reapCooldown=0;
   player.siphonTime=5;
+  recoverCorvus(player.maxHp*.02);
   gainCrow(player.reversal?3:2);
   if(player.nightWatch)player.skillCooldown=Math.max(0,player.skillCooldown-1.5);
   const radius=scytheReach(),power=player.reversal?4:2;
@@ -98,6 +99,40 @@ function corvusDash(x,y){
   if(count>=3&&crossed)gainCrow();
 }
 
+function corvusLifestealRate(){
+  return .01+(player.carrionCall ? .0025 : 0)+(player.blackRain ? .0025 : 0);
+}
+
+function corvusHealingMultiplier(){
+  const vigil=player.vigil&&player.hp<player.maxHp*.5;
+  return 1.2+(vigil ? .1 : 0)+(player.mourningBell ? .1 : 0);
+}
+
+// Apply bonuses after the base caps so Gentle Light also helps on a
+// saturated hit. Only credit Solace for extra HP actually restored.
+function recoverCorvus(amount,quiet=false){
+  if(!(amount>0)||!(player.hp>0))return;
+  const base=amount*corvusHealingMultiplier();
+  const light=companionHealingMultiplier();
+  const restored=applyHullRecovery(base*light,quiet);
+  if(light>1&&restored>base)recordCombatMetric('companionHealing',restored-base);
+}
+
+// Lifesteal has a separate allowance of 1% Max HP, replenished over
+// one second of simulation time. All hits, including volleys, share it.
+function corvusLifesteal(damage){
+  if(!(damage>0)||!(player.hp>0)||!(player.maxHp>0))return;
+  const ready=player.drainReady??1;
+  if(ready<=0)return;
+  const cap=player.maxHp*.01;
+  const heal=Math.min(ready*cap,damage*corvusLifestealRate());
+  player.drainReady=Math.max(0,ready-heal/cap);
+  // A single feedback burst covers a volley. HP and metrics update on every hit.
+  const quiet=player.orbitTime<player.nextDrainFx;
+  if(!quiet)player.nextDrainFx=player.orbitTime+.25;
+  recoverCorvus(heal,quiet);
+}
+
 // Only a connecting combo finisher can spend a Perfect Counter. Its
 // delayed phantoms share the same cap, even if another swing starts.
 function finisherBudget(){
@@ -113,7 +148,7 @@ function siphonStrike(budget,damage,phantom=false){
   if(!budget||damage<=0||budget.left<=0)return;
   const heal=Math.min(budget.left,damage*budget.rate*(phantom?.3:1));
   budget.left-=heal;
-  applyHullRecovery(heal);
+  recoverCorvus(heal);
 }
 function edgePower(base,outer){
   return outer?base*1.25+(player.path==='Dread Reaper'?.45:0):base;
@@ -229,6 +264,7 @@ function orbitScythes(dt){
 }
 function tickCorvus(dt){
   player.orbitTime+=dt;
+  player.drainReady=Math.min(1,(player.drainReady??1)+dt);
   for(const key of ['veilWindow','counterFlash','wingTime','murderTime','siphonTime','reapCooldown'])
     if(player[key]>0)player[key]=player[key]<=dt+1e-9?0:player[key]-dt;
   if(player.skillActive>0&&player.skillActive<=dt+1e-9){

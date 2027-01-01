@@ -182,22 +182,23 @@ test('companion loadout preserves each ability and keeps unrecruited slots anony
   }
 });
 
-test('Solace is inactive for Corvus without changing the equipped companion for other cores',()=>{
+test('Corvus can equip Solace for Gentle Light without receiving Radiant Pulse or Sanctuary',()=>{
   const inspector=runInNewContext(runtimeSource('loadout')+'\ncompanionInspector',{companions,icon:()=>''});
   const item=getCompanion('solace');
   const safe={companionSystemUnlocked:true,equippedCompanionId:'solace'};
   const html=inspector(item,safe,[item],null,'corvus');
-  assert.match(html,/Solace is inactive/);
-  assert.match(html,/disabled/);
+  assert.match(html,/Gentle Light boosts Corvus.*25%/);
+  assert.doesNotMatch(html,/disabled|INCOMPATIBLE/);
   assert.match(inspector(item,safe,[item],item,'corvus'),/UNEQUIP/);
   assert.doesNotMatch(inspector(item,safe,[item],item,'ember'),/inactive/);
   const env={core:{id:'corvus'},state:'playing',saveData:safe,drill:null,
     player:{hp:20,maxHp:100},energy:0,getCompanion,createCompanionCombatState,
     companionCombatState:createCompanionCombatState()};
   runInNewContext(runtimeFile('combat/companions'),env);
-  assert.equal(env.activeCompanion(),null);
+  assert.equal(env.activeCompanion(),item);
   env.updateCompanionCombat(3);
   env.companionDamageTakenMultiplier();
+  assert.equal(env.companionCombatState.companionId,'solace');
   assert.equal(env.companionCombatState.signatureTimer,0);
   assert.equal(env.energy,0);
   assert.equal(env.player.hp,20);

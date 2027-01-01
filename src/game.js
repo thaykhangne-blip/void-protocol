@@ -1,9 +1,9 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=12';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=13';
 import {ascensions,evolutionStep} from './data/ascension.js?v=9';
-import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=18';
-import {coreTactics} from './data/coreTactics.js?v=9';
+import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=19';
+import {coreTactics} from './data/coreTactics.js?v=10';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js?v=2';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
@@ -23,7 +23,7 @@ import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=8';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
 import {elementLabel} from './ui/elementSymbols.js?v=2';
-import {createIconSet} from './ui/icons.js?v=54';
+import {createIconSet} from './ui/icons.js?v=55';
 import { createGameAudio } from './audio/audio.js?v=5';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=11';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
@@ -43,13 +43,13 @@ import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=5';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=45';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
-import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=12';
-import { cores, elements } from './data/cores.js?v=10';
-import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=11';
+import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=13';
+import { cores, elements } from './data/cores.js?v=11';
+import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=12';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=6';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence } from './data/story.js?v=11';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence } from './data/story.js?v=12';
 import { createNarrativeSystem } from './systems/narrative.js?v=7';
 import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltimateMasteryRank } from './abilities/ultimateScaling.js?v=2';
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=4';
@@ -66,9 +66,9 @@ import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
-import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=13';
-import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=10';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=18';
+import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=14';
+import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=11';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=19';
 import { voidWeapons } from './data/voidWeapons.js?v=8';
 import { companions } from './data/companions.js?v=4';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, MAX_COMPANION_COPIES, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=4';
@@ -133,9 +133,20 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.30";
+const GAME_VERSION="0.8.31";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.31",
+    "date": "2027-01-01",
+    "title": "Corvus lifesteal and Perfect Counter",
+    "changes": [
+      "Corvus recovers 1% of damage she deals to enemy HP and shields. Carrion Call and Black Rain each add 0.25 percentage points, up to 1.5%. All targets share a lifesteal limit of 1% Max HP per second.",
+      "A Perfect Counter immediately restores 2% Max HP and resets Siphon. Land the next third swing within 5s to recover 16% of its damage, up to 4% Max HP. Lifesteal and Siphon have separate limits.",
+      "Corvus gains +20% incoming healing. Mourning Bell adds 10% and Vigil adds another 10% below half HP. Bonuses apply after the base limits. Current Build shows your effective rates and limits.",
+      "Solace’s Gentle Light multiplies Corvus’s self-healing by 1.25. Radiant Pulse, Sanctuary and outside repairs remain inactive for her."
+    ]
+  },
   {
     "version": "0.8.30",
     "date": "2027-01-01",
@@ -225,15 +236,6 @@ const PATCH_NOTES = [
       "Raven’s Veil counters the attacker up to 440 px away. Retribution redirects its crows and finisher if the marked enemy falls.",
       "Dread Reaper’s bonus healing applies to the first three edge hits per main swing.",
       "Funeral Eclipse now appears as a split violet shard in the loadout, Codex and combat orbit."
-    ]
-  },
-  {
-    "version": "0.8.21",
-    "date": "2026-12-31",
-    "title": "Corvus combat demos",
-    "changes": [
-      "All six Corvus demos and their covers now show World 4’s ships and the layered Event Horizon backdrop.",
-      "The Raven’s Veil demo shows Corvus countering a shot from a Null Acolyte."
     ]
   }
 ];
@@ -1701,6 +1703,7 @@ function perfectCounter(sourceId){
   player.counterFlash=.36;
   player.reapCooldown=0;
   player.siphonTime=5;
+  recoverCorvus(player.maxHp*.02);
   gainCrow(player.reversal?3:2);
   if(player.nightWatch)player.skillCooldown=Math.max(0,player.skillCooldown-1.5);
   const radius=scytheReach(),power=player.reversal?4:2;
@@ -1738,6 +1741,40 @@ function corvusDash(x,y){
   if(count>=3&&crossed)gainCrow();
 }
 
+function corvusLifestealRate(){
+  return .01+(player.carrionCall ? .0025 : 0)+(player.blackRain ? .0025 : 0);
+}
+
+function corvusHealingMultiplier(){
+  const vigil=player.vigil&&player.hp<player.maxHp*.5;
+  return 1.2+(vigil ? .1 : 0)+(player.mourningBell ? .1 : 0);
+}
+
+// Apply bonuses after the base caps so Gentle Light also helps on a
+// saturated hit. Only credit Solace for extra HP actually restored.
+function recoverCorvus(amount,quiet=false){
+  if(!(amount>0)||!(player.hp>0))return;
+  const base=amount*corvusHealingMultiplier();
+  const light=companionHealingMultiplier();
+  const restored=applyHullRecovery(base*light,quiet);
+  if(light>1&&restored>base)recordCombatMetric('companionHealing',restored-base);
+}
+
+// Lifesteal has a separate allowance of 1% Max HP, replenished over
+// one second of simulation time. All hits, including volleys, share it.
+function corvusLifesteal(damage){
+  if(!(damage>0)||!(player.hp>0)||!(player.maxHp>0))return;
+  const ready=player.drainReady??1;
+  if(ready<=0)return;
+  const cap=player.maxHp*.01;
+  const heal=Math.min(ready*cap,damage*corvusLifestealRate());
+  player.drainReady=Math.max(0,ready-heal/cap);
+  // A single feedback burst covers a volley. HP and metrics update on every hit.
+  const quiet=player.orbitTime<player.nextDrainFx;
+  if(!quiet)player.nextDrainFx=player.orbitTime+.25;
+  recoverCorvus(heal,quiet);
+}
+
 // Only a connecting combo finisher can spend a Perfect Counter. Its
 // delayed phantoms share the same cap, even if another swing starts.
 function finisherBudget(){
@@ -1753,7 +1790,7 @@ function siphonStrike(budget,damage,phantom=false){
   if(!budget||damage<=0||budget.left<=0)return;
   const heal=Math.min(budget.left,damage*budget.rate*(phantom?.3:1));
   budget.left-=heal;
-  applyHullRecovery(heal);
+  recoverCorvus(heal);
 }
 function edgePower(base,outer){
   return outer?base*1.25+(player.path==='Dread Reaper'?.45:0):base;
@@ -1869,6 +1906,7 @@ function orbitScythes(dt){
 }
 function tickCorvus(dt){
   player.orbitTime+=dt;
+  player.drainReady=Math.min(1,(player.drainReady??1)+dt);
   for(const key of ['veilWindow','counterFlash','wingTime','murderTime','siphonTime','reapCooldown'])
     if(player[key]>0)player[key]=player[key]<=dt+1e-9?0:player[key]-dt;
   if(player.skillActive>0&&player.skillActive<=dt+1e-9){
@@ -2227,6 +2265,7 @@ function tickEnemyBurn(e,dt){
   trackDamage(effective,'BURN');
   recordCombatMetric('damageDealt',effective);
   e.hp-=dot;
+  if(core?.id==='corvus')corvusLifesteal(effective);
   e.burnPending=(e.burnPending||0)+dot;
   e.burnTick=(e.burnTick||0)-dt;
   if(e.burnTick<=0){floatDamage(e.x,e.y,e.burnPending,'#ff9c65',false,'BURN');e.burnPending=0;e.burnTick=.28;}
@@ -2442,6 +2481,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
     }
   }
   if(applied>0&&!isCompanionDamage){
+    if(core?.id==='corvus')corvusLifesteal(applied);
     if(player.voidWeaponPassive==='general-singularity-forge')stackForge(target,tag,projectile);
     if(projectile?.natureDroneShot&&player.sporeBurst){
       const state=relicState();
@@ -3478,16 +3518,19 @@ function clampVengeanceShields(){
   player.vengeanceShieldCap=Math.max(0,player.vengeanceShieldHp||0);
 }
 
-// General healing includes repairs, level rewards, perks and companions.
-// Corvus can only recover through a connecting third swing in siphonStrike.
-function restoreHull(amount){
-  if(!player||core?.id==='corvus'||!Number.isFinite(Number(amount)))return 0;
+function companionHealingMultiplier(){
   const companion=activeCompanion();
-  const boost=companion?.id==='solace'?companion.passive.incomingHealingMultiplier:1;
-  return applyHullRecovery(Math.max(0,Number(amount))*boost);
+  return companion?.id==='solace'?companion.passive.incomingHealingMultiplier:1;
 }
 
-function applyHullRecovery(value){
+// Direct heals and repairs still cannot reach Corvus. Gentle Light can
+// amplify her own recovery without granting access to outside healing.
+function restoreHull(amount){
+  if(!player||core?.id==='corvus'||!Number.isFinite(Number(amount)))return 0;
+  return applyHullRecovery(Math.max(0,Number(amount))*companionHealingMultiplier());
+}
+
+function applyHullRecovery(value,quiet=false){
   if(player.vengeanceBloodConversion&&core?.id==='vengeance'){
     const granted=grantVengeanceShield(value,'vengeanceHealingShield');
     if(granted>0){
@@ -3498,11 +3541,11 @@ function applyHullRecovery(value){
     updateUI();
     return granted;
   }
-  const before=player.hp;
-  player.hp=Math.min(player.maxHp,player.hp+value);
+  const before=player.hp,after=before+value;
+  player.hp=Math.min(player.maxHp,after);
   const restored=player.hp-before;
-  excessHealing(value-restored);
-  if(restored>0){
+  if(after>player.maxHp)excessHealing(after-player.maxHp);
+  if(restored>0&&!quiet){
     for(let i=0;i<Math.min(7,Math.max(3,Math.ceil(restored/4)));i++){
       const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.25;
       pushParticle({x:player.x+Math.cos(a)*rand(5,player.r+5),y:player.y+Math.sin(a)*rand(5,player.r+5),vx:Math.cos(a)*rand(8,32),vy:-rand(24,58),life:rand(.65,1.05),max:1.05,color:'#72ff9b',size:3,glyph:'+'});
@@ -3510,7 +3553,7 @@ function applyHullRecovery(value){
     burst(player.x,player.y,'#72ff9b',Math.min(12,Math.max(4,Math.ceil(restored/3))));
   }
   recordCombatMetric('healingReceived',restored);
-  updateUI();
+  if(!quiet)updateUI();
   return restored;
 }
 
@@ -3785,8 +3828,6 @@ function resetCompanionCombatRuntime(){
 }
 function activeCompanion(){
   if(drill||!player||!saveData?.companionSystemUnlocked)return null;
-  // Equipment is shared across cores. Leave Solace selected for other runs.
-  if(core?.id==='corvus'&&saveData.equippedCompanionId==='solace')return null;
   return getCompanion(saveData.equippedCompanionId);
 }
 function companionDefenseBonus(){
@@ -3795,7 +3836,7 @@ function companionDefenseBonus(){
 }
 function companionDamageTakenMultiplier(){
   const c=activeCompanion();
-  if(c?.id!=='solace')return 1;
+  if(c?.id!=='solace'||core?.id==='corvus')return 1;
   if(player.hp/Math.max(1,player.maxHp)<c.signature.triggerHpRatio&&(companionCombatState.signatureCooldown||0)<=0){
     companionCombatState.signatureCooldown=c.signature.cooldown;
     companionCombatState.signatureTimer=c.signature.duration;
@@ -3954,6 +3995,8 @@ function updateCompanionCombat(dt){
   player.companionBarrierTimer=Math.max(0,(player.companionBarrierTimer||0)-dt);
   if(player.companionBarrierTimer<=0)player.companionBarrierHp=0;
   if(c.id==='solace'){
+    // Gentle Light is passive. No Radiant Pulse, energy or Sanctuary ticks.
+    if(core?.id==='corvus')return;
     companionCombatState.attackTimer-=dt;
     if(companionCombatState.attackTimer<=0){
       companionCombatState.attackTimer=c.stats.attackInterval;
@@ -5723,6 +5766,8 @@ function enterRoom(){
     if(core?.id==='corvus'){
       player.sovereign=player.veilWindow=player.counterFlash=player.siphonTime=player.reapCooldown=player.wingTime=player.murderTime=0;
       player.swingHeals=[];
+      player.drainReady=1;
+      player.nextDrainFx=0;
     }
     player.skillShield=0;
     player.skillShieldHp=0;
@@ -6749,7 +6794,7 @@ function weaponInspector(weapon,equipped,coreId,coreName){
 }
 
 function companionInspector(item,safe,owned,equipped,coreId){
-  const inactive=coreId==='corvus'&&item?.id==='solace';
+  const passiveOnly=coreId==='corvus'&&item?.id==='solace';
   const unlocked=safe.companionSystemUnlocked;
   const skill=(label,ability,glyph)=>`<section class="equipment-skill">
   <span aria-hidden="true">${glyph}</span><div>
@@ -6761,13 +6806,13 @@ function companionInspector(item,safe,owned,equipped,coreId){
   <div><dt>EQUIPPED</dt><dd>${equipped?.name||'NONE'}</dd></div>
   <div><dt>COMPANION SLOT</dt><dd>${unlocked?'ONLINE':'LOCKED'}</dd></div>
  </dl></section>
- ${inactive?'<p class="equipment-move">Solace is inactive with Corvus. Only Reaping Crescent can heal her.</p>':''}
+ ${passiveOnly?'<p class="equipment-move">Gentle Light boosts Corvus’s self-healing by 25%. Radiant Pulse and Sanctuary are inactive.</p>':''}
  ${unlocked?'':'<p class="equipment-move">Clear Sector 1, Room 10 to equip a companion.</p>'}
  ${item?skill('BASIC ATTACK',item.basicAttack,icon('attack','⚔'))+
   skill('PASSIVE',item.passive,icon('star','✧'))+
   skill('SIGNATURE',item.signature,icon('sun','✦')):''}
- <button type="button" class="equipment-primary" data-companion-inventory-action="${item?.id||''}" ${item&&unlocked&&(!inactive||item===equipped)?'':'disabled'}>
-  ${!unlocked?'LOCKED':!item?'NOT RECRUITED':item===equipped?'UNEQUIP':inactive?'INCOMPATIBLE':'EQUIP'}
+ <button type="button" class="equipment-primary" data-companion-inventory-action="${item?.id||''}" ${item&&unlocked?'':'disabled'}>
+  ${!unlocked?'LOCKED':!item?'NOT RECRUITED':item===equipped?'UNEQUIP':'EQUIP'}
  </button>`;
 }
 
@@ -8076,7 +8121,7 @@ function applyCoreDefaults(o,loadout=saveData){
   element=nativeElementForCore(o.id);
   player.core=o;
   if(o.id==='corvus')Object.assign(player,{
-    crows:0,grudge:0,swingCount:0,veilWindow:0,siphonTime:0,reapCooldown:0,sovereign:0,
+    crows:0,grudge:0,swingCount:0,veilWindow:0,siphonTime:0,reapCooldown:0,drainReady:1,nextDrainFx:0,sovereign:0,
     orbitTime:0,orbitPhase:0,swingHeals:[],corvusSerial:0
   });
   player.element=element;
@@ -8402,10 +8447,10 @@ function showCoreSelection(previewCoreId=null){
     weapon?'MANAGE →':'INVENTORY →',weapon?.color||'#ffe3a7');
     $('manageCoreWeapon').onclick=()=>showVoidWeaponInventory(c.id);
     const companion=getCompanion(saveData.equippedCompanionId),available=!!saveData.companionSystemUnlocked;
-    const inactive=c.id==='corvus'&&companion?.id==='solace';
+    const passiveOnly=c.id==='corvus'&&companion?.id==='solace';
     $('coreCompanionSlot').innerHTML=gear('manageCoreCompanion',companion?itemIcon(companion):icon(available?'star':'lock','◇'),
-    inactive?'COMPANION INACTIVE':companion?'COMPANION EQUIPPED':'COMPANION SLOT',companion?.name||(available?'NO COMPANION':'COMPANION LOCKED'),
-    inactive?'Corvus can only self-heal.':companion?'Joins you in combat.':available?'Choose a companion.':'Clear Sector 1, Room 10 to unlock.',
+    passiveOnly?'PASSIVE ONLY':companion?'COMPANION EQUIPPED':'COMPANION SLOT',companion?.name||(available?'NO COMPANION':'COMPANION LOCKED'),
+    passiveOnly?'Gentle Light · +25% healing':companion?'Joins you in combat.':available?'Choose a companion.':'Clear Sector 1, Room 10 to unlock.',
     companion?'MANAGE →':available?'ROSTER →':'LOCKED',companion?.color||'#a7dfff',!available);
     if(available)$('manageCoreCompanion').onclick=()=>showCompanionInventory(c.id);
     const deploy=$('coreHoloDeploy');
@@ -9961,6 +10006,15 @@ function showOrbitalBuild(){
       ['HP',Math.ceil(player?.hp||0)+' / '+Math.ceil(player?.maxHp||0),'#ff789d'],
       ['ULTIMATE MASTERY',(ultLevel||0)+' / 5','#c29aff']
     ];
+    if(core?.id==='corvus'){
+      const boost=corvusHealingMultiplier()*companionHealingMultiplier();
+      const rate=corvusLifestealRate()*100;
+      const percent=value=>Number(value.toFixed(4))+'%';
+      rows.push(['INCOMING HEALING','+'+percent((boost-1)*100),'#83ffc5'],
+        ['LIFESTEAL',percent(rate)+' base · '+percent(rate*boost)+' effective',core.color],
+        ['LIFESTEAL LIMIT',percent(boost)+' Max HP/s',core.color],
+        ['SIPHON LIMIT',percent((player.siphonTime>0?4:2)*boost)+' Max HP',core.color]);
+    }
     if(core?.id==='remielle')rows.push(['VOID BURST',(player?.voidflares||0)+' / '+(player?.maxVoidflares||3),'#ff9ed8']);
     const weaponBonus=getVoidWeaponBonuses(saveData,core?.id||'');
     statGrid.innerHTML=rows.map(([label,value,color])=>'<div style="min-width:0;padding:9px 11px;background:linear-gradient(145deg,#111b2d,#0c1424);border:1px solid #263550;border-radius:7px"><div style="font-size:9px;letter-spacing:1px;color:#8799b7;margin-bottom:5px">'+label+'</div><strong style="font-size:13px;color:'+color+';overflow-wrap:anywhere;white-space:normal">'+value+'</strong></div>').join('');

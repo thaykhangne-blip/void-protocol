@@ -183,6 +183,8 @@ function enterRoom(){
     if(core?.id==='corvus'){
       player.sovereign=player.veilWindow=player.counterFlash=player.siphonTime=player.reapCooldown=player.wingTime=player.murderTime=0;
       player.swingHeals=[];
+      player.drainReady=1;
+      player.nextDrainFx=0;
     }
     player.skillShield=0;
     player.skillShieldHp=0;

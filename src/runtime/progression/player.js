@@ -115,7 +115,7 @@ function applyCoreDefaults(o,loadout=saveData){
   element=nativeElementForCore(o.id);
   player.core=o;
   if(o.id==='corvus')Object.assign(player,{
-    crows:0,grudge:0,swingCount:0,veilWindow:0,siphonTime:0,reapCooldown:0,sovereign:0,
+    crows:0,grudge:0,swingCount:0,veilWindow:0,siphonTime:0,reapCooldown:0,drainReady:1,nextDrainFx:0,sovereign:0,
     orbitTime:0,orbitPhase:0,swingHeals:[],corvusSerial:0
   });
   player.element=element;

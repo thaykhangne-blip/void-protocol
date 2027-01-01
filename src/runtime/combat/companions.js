@@ -10,8 +10,6 @@ function resetCompanionCombatRuntime(){
 }
 function activeCompanion(){
   if(drill||!player||!saveData?.companionSystemUnlocked)return null;
-  // Equipment is shared across cores. Leave Solace selected for other runs.
-  if(core?.id==='corvus'&&saveData.equippedCompanionId==='solace')return null;
   return getCompanion(saveData.equippedCompanionId);
 }
 function companionDefenseBonus(){
@@ -20,7 +18,7 @@ function companionDefenseBonus(){
 }
 function companionDamageTakenMultiplier(){
   const c=activeCompanion();
-  if(c?.id!=='solace')return 1;
+  if(c?.id!=='solace'||core?.id==='corvus')return 1;
   if(player.hp/Math.max(1,player.maxHp)<c.signature.triggerHpRatio&&(companionCombatState.signatureCooldown||0)<=0){
     companionCombatState.signatureCooldown=c.signature.cooldown;
     companionCombatState.signatureTimer=c.signature.duration;
@@ -179,6 +177,8 @@ function updateCompanionCombat(dt){
   player.companionBarrierTimer=Math.max(0,(player.companionBarrierTimer||0)-dt);
   if(player.companionBarrierTimer<=0)player.companionBarrierHp=0;
   if(c.id==='solace'){
+    // Gentle Light is passive. No Radiant Pulse, energy or Sanctuary ticks.
+    if(core?.id==='corvus')return;
     companionCombatState.attackTimer-=dt;
     if(companionCombatState.attackTimer<=0){
       companionCombatState.attackTimer=c.stats.attackInterval;

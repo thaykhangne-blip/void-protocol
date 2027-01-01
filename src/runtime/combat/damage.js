@@ -11,6 +11,7 @@ function tickEnemyBurn(e,dt){
   trackDamage(effective,'BURN');
   recordCombatMetric('damageDealt',effective);
   e.hp-=dot;
+  if(core?.id==='corvus')corvusLifesteal(effective);
   e.burnPending=(e.burnPending||0)+dot;
   e.burnTick=(e.burnTick||0)-dt;
   if(e.burnTick<=0){floatDamage(e.x,e.y,e.burnPending,'#ff9c65',false,'BURN');e.burnPending=0;e.burnTick=.28;}
@@ -226,6 +227,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
     }
   }
   if(applied>0&&!isCompanionDamage){
+    if(core?.id==='corvus')corvusLifesteal(applied);
     if(player.voidWeaponPassive==='general-singularity-forge')stackForge(target,tag,projectile);
     if(projectile?.natureDroneShot&&player.sporeBurst){
       const state=relicState();

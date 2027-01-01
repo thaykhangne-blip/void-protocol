@@ -4,7 +4,7 @@ import {paintSprite,spriteLost} from '../render/spriteCache.js';
 import {paintEvolution} from '../render/evolutionArt.js?v=44';
 import {COMPANION_BY_ID} from '../data/companions.js?v=4';
 import {coreSlots} from '../render/coreMedia.js?v=54';
-import {newPerks,coreRelics} from '../data/perks.js?v=11';
+import {newPerks,coreRelics} from '../data/perks.js?v=12';
 import {voidWeapons} from '../data/voidWeapons.js?v=8';
 
 // Row-major atlas slots. Use stable IDs so sorting the catalog or adding an
