@@ -1,5 +1,6 @@
 function updateSingularity(dt,bh){
   bh.age=(bh.age||0)+dt;
+  const attackScale=aetherRendAttackMultiplier(bh)*(bh.sirenPower??1);
   if(bh.vineBound>0)bh.vineBound=Math.max(0,bh.vineBound-dt);
   if(bh.slow>0)bh.slow=Math.max(0,bh.slow-dt);
   tickVoidBurst(bh,dt);
@@ -11,7 +12,7 @@ function updateSingularity(dt,bh){
   if(bh.lumineTimer>0){bh.lumineTimer=Math.max(0,bh.lumineTimer-dt);if(bh.lumineTimer===0)bh.lumineStacks=0;}
   if(bh.hollowSun){
     const jet=bh.jet,windingUp=jet&&jet.age<jet.warning,shotsBefore=enemyShots.length;
-    advanceHollowSun(bh,player,dt,enemyShots,aetherRendAttackMultiplier(bh),d=>damagePlayer(d,true,'singularity'),message=>{
+    advanceHollowSun(bh,player,dt,enemyShots,attackScale,d=>damagePlayer(d,true,'singularity'),message=>{
       sfx(bh.jet!==jet?'boss_aim':'boss_phase');
       notify(message);
     });
@@ -125,14 +126,14 @@ function updateSingularity(dt,bh){
       bh.gravityTick-=dt;
       if(bh.gravityTick<=0){
         bh.gravityTick=bh.isFinalBoss?.8:bh.elite?1.05:1.4;
-        damagePlayer((bh.isFinalBoss?21:bh.elite?16:10)*aetherRendAttackMultiplier(bh));
+        damagePlayer((bh.isFinalBoss?21:bh.elite?16:10)*attackScale);
         burst(player.x,player.y,bh.elite?'#ff72bd':'#bb85ff',8);
         notify(bh.elite?'ELITE GRAVITY SURGE':'GRAVITY PULSE');
       }
     }
     if(d<bh.r+player.r+4&&(player.contactInv||0)<=0){
       player.contactInv=1.5;
-      damagePlayer((bh.isFinalBoss?36:22+room*1.2+(level-1)*1.5)*aetherRendAttackMultiplier(bh));
+      damagePlayer((bh.isFinalBoss?36:22+room*1.2+(level-1)*1.5)*attackScale);
     }
     if((roomType==='miniboss')&&bh.hp>0&&!bh.shieldTriggered&&bh.hp<=bh.maxHp*.30){
       bh.shieldTriggered=true;
@@ -162,7 +163,7 @@ function updateSingularity(dt,bh){
           vy:Math.sin(aa)*(bh.elite?190:150),
           r:4,
           life:3,
-          damage:(12*(1+room*.02+(level-1)*.025))*aetherRendAttackMultiplier(bh),
+          damage:(12*(1+room*.02+(level-1)*.025))*attackScale,
           color:bh.elite?'#ff72bd':'#bb85ff'
         })
       }
@@ -186,11 +187,12 @@ function stepSectorVolley(bh,dt){
     return;
   }
   if((bh.salvo.left-=dt)>0)return;
+  const attackScale=aetherRendAttackMultiplier(bh)*(bh.sirenPower??1);
   const speed=enraged?248:223;
   for(const angle of bh.salvo.angles){
     const x=Math.cos(angle),y=Math.sin(angle);
     enemyShots.push({sourceId:'singularity',x:bh.x+x*bh.r,y:bh.y+y*bh.r,vx:x*speed,vy:y*speed,
-      r:5,life:3,color:'#ff79c6',damage:12*(1+room*.02+(level-1)*.025)*aetherRendAttackMultiplier(bh)});
+      r:5,life:3,color:'#ff79c6',damage:12*(1+room*.02+(level-1)*.025)*attackScale});
   }
   bh.salvo=null;
   bh.stagger=!bh.stagger;

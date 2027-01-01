@@ -166,6 +166,11 @@ function bastionShockwave(c){
 function updateCompanionCombat(dt){
   if(drill||!player||state!=='playing'||!saveData?.companionSystemUnlocked)return;
   const c=activeCompanion();
+  if(companionCombatState.companionId==='siren'&&c?.id!=='siren'){
+    // Survival can resume with a different companion equipped.
+    for(const e of enemies)tickSirenTarget(e,Infinity,getCompanion('siren'));
+    if(blackHole)tickSirenTarget(blackHole,Infinity,getCompanion('siren'));
+  }
   if(!c){if(companionCombatState.companionId)resetCompanionCombatRuntime();return;}
   if(companionCombatState.companionId!==c.id){
     companionCombatState=createCompanionCombatState();
@@ -204,6 +209,8 @@ function updateCompanionCombat(dt){
         updateUI();
       }
     }else if(companionCombatState.signatureTimer<=0)player.companionSanctuaryHealRemaining=0;
+  }else if(c.id==='siren'){
+    updateSiren(dt,c);
   }else if(c.id==='ruin'){
     updateRuinProjectiles(dt,c);
     companionCombatState.attackTimer-=dt;
@@ -236,9 +243,11 @@ function drawCompanionCombat(ctx){
   ctx.translate(-x,-y);
   // Keep the inventory silhouette visible in orbit. The procedural bodies
   // below are also used when the icon sheet fails to load.
-  const size=c.id==='solace'?26:38;
+  const size=c.id==='solace'?26:c.id==='siren'?44:38;
   const breath=reducedMotion.matches?1:1+.07*pulse;
-  if(coreMedia.equipment||coreMedia.icons){
+  if(c.id==='siren'&&!coreMedia.equipment&&!coreMedia.icons){
+    drawSirenFallback(ctx,x,y);
+  }else if(coreMedia.equipment||coreMedia.icons){
     ctx.save();
     ctx.imageSmoothingEnabled=true;
     drawIcon(ctx,c.id,x,y,size*breath);

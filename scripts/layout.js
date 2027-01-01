@@ -23,7 +23,7 @@ export const runtime = {
     'combat/kills',
   ],
   profile: ['profile'],
-  companionRuntime: ['combat/companions'],
+  companionRuntime: ['combat/companions','combat/siren'],
   trainingRun: ['training/menu', 'training/run'],
   survivalRun: ['survival/run'],
   survivalMenu: ['survival/menu'],

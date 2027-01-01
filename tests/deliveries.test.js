@@ -127,8 +127,8 @@ function charted(id, extra={}) {
 }
 const rewardId = r => r.weaponId || r.companionId;
 
-test('all 16 course targets have exact 50/50 boundaries and misses exclude the selection', () => {
-  assert.equal(new Set(courseItems.map(i=>i.id)).size,16);
+test('all 17 course targets have exact 50/50 boundaries and misses exclude the selection', () => {
+  assert.equal(new Set(courseItems.map(i=>i.id)).size,17);
   for (const item of courseItems) {
     for (const pity of [0, 59]) {
       const initial = charted(item.id, {voidWeaponPity:pity});
@@ -225,7 +225,7 @@ test('the selector lists both catalogs, glows after a miss and clears on a guara
    chartCourse,pityLimit,developerMode:false,companions:courseItems.filter(i=>!i.category),
    icon:()=>'',itemIcon:i=>i.id,$:id=>nodes[id]};
  vm.runInNewContext(runtimeFile('ui/deliveries'),env);
- assert.equal(env.coursePicker().match(/data-course=/g).length,16);
+ assert.equal(env.coursePicker().match(/data-course=/g).length,17);
  assert.match(env.deliveryPanel(),/50% of your next Legendary/);
  assert.doesNotMatch(env.deliveryPanel(),/course-ring charged/);
  env.saveData=buyDeliveries(env.saveData,1,false,rolls(.03,0,0)).saveData;

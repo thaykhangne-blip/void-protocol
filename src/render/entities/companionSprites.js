@@ -1,4 +1,4 @@
-import {COMPANION_BY_ID} from '../../data/companions.js?v=4';
+import {COMPANION_BY_ID} from '../../data/companions.js?v=5';
 
 const echoPink=COMPANION_BY_ID.echo.color;
 // Render companion abilities from small pixel masks. The sprites are made
@@ -39,6 +39,7 @@ const sources={
  companionSolaceHeal:'solace',companionSanctuary:'solace',
  companionRuinVolley:'ruin',companionJudgment:'ruin',
  companionBastionWave:'bastion',companionBarrierHit:'bastion',
+ companionSirenSignal:'siren',companionSirenRift:'siren',
  companionEchoPulse:'echo',companionEchoBurst:'echo'
 };
 
@@ -92,6 +93,8 @@ export function drawCompanionAura(g,visuals,id,x,y,player,combat,fxList){
    g.lineTo(r*Math.cos(a+tau/6-gap),r*Math.sin(a+tau/6-gap));
   }
   g.stroke();
+ }else if(id==='siren'){
+  signalHalo(g,t,flash,light);
  }else if(id==='echo'){
   // Paired sound arcs propagate from either side of the resonator.
   g.strokeStyle=echoPink;g.lineWidth=1.4;
@@ -143,6 +146,10 @@ export function drawCompanionEffects(g,art,id,player,combat,fxList,enemies,well,
  g.save();
  g.imageSmoothingEnabled=false;
  const t=reduced?0:now/1000;
+ if(id==='siren'){
+  sirenEffects(g,combat,fxList,enemies,well,reduced);
+  g.restore();return;
+ }
  // Persistent buffs travel with the pilot. A shockwave stays at its cast point.
  if(id==='bastion'&&player.companionBarrierHp>0){
   const r=player.r+20;
@@ -219,4 +226,108 @@ export function drawCompanionEffects(g,art,id,player,combat,fxList,enemies,well,
  for(const enemy of enemies)mark(enemy);
  mark(well);
  g.restore();
+}
+
+// Keep the bell and single lens readable if the optional equipment sheet fails.
+export function drawSirenFallback(g,x,y){
+ g.save();g.translate(x,y);
+ g.fillStyle='#14234b';g.strokeStyle='#71faff';g.lineWidth=2;
+ g.beginPath();g.arc(0,1,15,Math.PI,tau);g.lineTo(0,7);g.closePath();g.fill();g.stroke();
+ g.fillStyle='#26dcea';g.fillRect(-7,-10,14,3);
+ g.fillStyle='#fff';g.fillRect(-6,-10,4,2);
+ for(const i of [-2,-1,1,2]){
+  g.beginPath();g.moveTo(i*4,5);
+  g.bezierCurveTo(i*6,10,i*2,12,i*4,19-Math.abs(i)*2);g.stroke();
+ }
+ g.fillStyle='#ff4ea9';g.strokeStyle='#ffe3fc';
+ g.beginPath();g.arc(0,0,5,0,tau);g.fill();g.stroke();
+ g.restore();
+}
+
+// Thin optical filaments sweep out in pairs. An order lights the tips pink.
+function signalHalo(g,t,flash,light){
+ const time=t*2.7;
+ for(const side of [-1,1]){
+  for(let i=0;i<2;i++){
+   const u=(t*.73+i*.5)%1;
+   const a=.25*Math.sin(time)+Math.PI*(side<0?1:0);
+   g.globalAlpha=light*(1-u);
+   g.strokeStyle=flash>.25?'#ff94dd':'#88f9ff';g.lineWidth=1.25;
+   g.beginPath();g.arc(0,-1,11+u*5+flash*4,a-.48,a+.48);g.stroke();
+   const x=Math.round(side*(5+i*4)+Math.sin(time+side+i)*2);
+   const y=Math.round(11+i*3+Math.cos(time+i+side)*2);
+   g.fillStyle='#bcffff';g.fillRect(x,y,1.5,2);
+  }
+ }
+}
+
+function signalEye(g,x,y,magenta,stacks){
+ g.save();g.translate(Math.round(x),Math.round(y));
+ g.fillStyle='#070d28';
+ g.fillRect(-7,-2,14,5);g.fillRect(-4,-4,8,9);
+ g.fillStyle=magenta?'#ff63c4':'#56edff';
+ g.fillRect(-6,0,12,1);g.fillRect(-5,-1,10,3);g.fillRect(-3,-2,6,5);
+ g.fillStyle='#270d46';g.fillRect(-2,-2,4,5);
+ g.fillStyle='#fff';g.fillRect(-1,-2,2,4);
+ for(let i=0;i<stacks;i++){
+  g.fillStyle='#100f32';g.fillRect((1-stacks)*2+4*i-1,4,4,4);
+  g.fillStyle='#c8aaff';g.fillRect((1-stacks)*2+4*i,5,2,2);
+ }
+ g.restore();
+}
+
+function signalTrace(g,x,y,tx,ty,u,color,split){
+ const dx=tx-x,dy=ty-y,d=Math.hypot(dx,dy);
+ if(d<1)return;
+ g.save();g.translate(x,y);g.rotate(Math.atan2(dy,dx));
+ const head=Math.min(1,u*1.5)*d,tail=Math.max(0,(u-.30)/.70)*d;
+ g.globalAlpha=Math.sin(u*Math.PI);
+ g.fillStyle=color;
+ g.fillRect(tail,-1,head-tail,2);
+ if(split){
+  const n=Math.min(72,Math.ceil((head-tail)/3));
+  for(let i=0;i<n;i++){
+   const a=i/n;
+   const h=Math.round(5*Math.sin(Math.PI*a)*Math.sin(14*a-12*u));
+   const x=tail+a*(head-tail);
+   g.fillStyle=i%4?'#afefff':'#db9fff';
+   g.fillRect(x,h,2,1);
+   g.fillStyle='#4f8ced';g.fillRect(x,-h,1,2);
+  }
+ }
+ g.fillStyle='#f7ffff';g.fillRect(head-4,0,6,1);g.fillRect(head-1,-2,2,5);
+ g.restore();
+}
+
+function sirenEffects(g,combat,fxList,enemies,well,reduced){
+ for(const fx of fxList){
+  if(fx.life<=0||!fx.type?.startsWith('companionSiren'))continue;
+  const u=reduced?.45:1-fx.life/fx.max;
+  if(fx.type==='companionSirenSignal'){
+   signalTrace(g,fx.x,fx.y,fx.tx,fx.ty,u,'#58eafa',!reduced);
+  }else if(fx.type==='companionSirenStrike'){
+   signalTrace(g,fx.x,fx.y,fx.tx,fx.ty,u,'#ff65c9',false);
+  }else if(fx.type==='companionSirenTransit'&&!reduced){
+   // Each hull leaves a trace into the entrance and out of the distant tear.
+   if(u<.5)signalTrace(g,fx.x,fx.y,fx.originX,fx.originY,u*2,'#68eeff',true);
+   else signalTrace(g,fx.destinationX,fx.destinationY,fx.tx,fx.ty,u*2-1,'#b9ffff',false);
+  }
+ }
+ for(const p of combat.projectiles){
+  g.save();g.translate(p.x,p.y);g.rotate(p.angle);
+  const tint=p.reflected?'#64ffff':'#ff70cd';
+  g.fillStyle=tint;
+  if(!reduced){
+   g.globalAlpha=.32;g.fillRect(-17,-1,14,2);g.globalAlpha=.68;g.fillRect(-10,-2,9,4);
+  }
+  g.globalAlpha=1;g.fillRect(-5,-2,8,4);g.fillRect(-2,-3,4,6);
+  g.fillStyle='#fff';g.fillRect(-3,-1,6,2);
+  g.restore();
+ }
+ function mark(e){
+  if(!e||e.hp<=0||e.inactive||!(e.delusion>0||e.paranoia>0||e.falseSignal>0))return;
+  signalEye(g,e.x+(e.r||10)+6,e.y-4,e.delusion>0,e.paranoiaStacks||0);
+ }
+ for(const e of enemies)mark(e);
+ mark(well);
 }

@@ -1,11 +1,11 @@
 import {drawCrimsonCrest} from './cores/crimson/crimsonArt.js?v=7';
-import {drawAuralisCrest} from './cores/auralis/auralisCore.js?v=9';
-import {drawCorvusCrest} from './cores/corvusArt.js?v=8';
+import {drawAuralisCrest} from './cores/auralis/auralisCore.js?v=10';
+import {drawCorvusCrest} from './cores/corvusArt.js?v=9';
 import {drawFrostCrest} from './cores/frostArt.js?v=2';
 import {drawEmberCrest} from './cores/ember/emberCrest.js?v=3';
 import {drawNatureCrest} from './cores/natureArt.js?v=2';
 import {facet} from './cores/gemArt.js';
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=45';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=46';
 
 const {sin,cos,PI}=Math;
 const tau=PI*2;

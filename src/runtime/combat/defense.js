@@ -9,7 +9,7 @@ function enemyContactDamage(e){
   const rawDamage=Math.max(8,Math.round((e.damage||18)*multiplier));
   // Reuse the shared damage pipeline so armor, Aegis Circuit, invulnerability,
   // and Frost/Auralis skill shields all mitigate or absorb the impact.
-  damagePlayer(rawDamage);
+  damagePlayer(rawDamage*(e.sirenPower??1));
 }
 
 // Reservoir applies to damage rewards and Rampage, excluding the HP sacrifice

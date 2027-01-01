@@ -383,6 +383,9 @@
 #modal .course-choice .course-ring:not(.charged){color:var(--tint)}
 #modal .course-choice small{letter-spacing:.05em;text-transform:uppercase}
 #modal .course-choice strong{font-size:clamp(12px,1.15cqw,19px)}
+@container (min-width:1200px){
+ #modal .course-picker .course-grid:last-child{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
 @container (max-width:1050px){
  #modal .course-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }

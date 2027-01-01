@@ -1,5 +1,5 @@
 import {aetherTilt} from '../cores/aether/aetherArt.js?v=9';
-import {shine,filament,plume,crystal,spectrum} from './elementFx.js?v=5';
+import {shine,filament,plume,crystal,spectrum} from './elementFx.js?v=6';
 
 const {cos,sin,PI}=Math;
 const turn=2*PI;

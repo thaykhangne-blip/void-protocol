@@ -390,7 +390,7 @@ test('companions share the element names and symbols of their matching cores',()
     assert.ok(!art.has(shape),name);
     art.add(shape);
   }
-  const matches={solace:'remielle',ruin:'corvus',bastion:'nature',echo:'elemental'};
+  const matches={solace:'remielle',ruin:'corvus',bastion:'nature',echo:'elemental',siren:'nova'};
   for(const {id,element} of companions){
     assert.ok(elements.some(e=>e.name.toLowerCase()===element),id);
     assert.equal(elementLabel(element),elementLabel(coreDetails[matches[id]].element),id);

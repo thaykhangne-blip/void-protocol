@@ -438,10 +438,28 @@ function fissure(g,w,h,color){
  g.fillStyle=color;g.fill();
 }
 
+const corvusRift={
+ haze:'#4b239baf',abyss:'#080418',fold:'#5226a695',bank:'#43198f98',
+ shadow:'#0a061e',slate:'#11062ec7',ridge:'#b189ff98',mid:'#26215f',
+ fleck:'#a985e9',stone:'#100927',filament:'#873defc4',streak:'#9852ff',
+ shard:'#ad84ff',core:'#170d35',edge:'#6257b3',glint:'#dec9ff',
+ outer:'#703ae0',inner:'#d144fe',hot:'#ff87ff',white:'#fff9ff',
+ star:'#f2e5ff'
+};
+const sirenRift={
+ haze:'#077d9faf',abyss:'#02081a',fold:'#1169ae95',bank:'#00648398',
+ shadow:'#03122a',slate:'#081e39c7',ridge:'#86efff98',mid:'#144168',
+ fleck:'#7cdeef',stone:'#021128',filament:'#09c4eec4',streak:'#33efff',
+ shard:'#6cfcff',core:'#061734',edge:'#178cba',glint:'#bffbff',
+ outer:'#078ade',inner:'#0adedf',hot:'#70ffff',white:'#f2ffff',
+ star:'#eaffff'
+};
+
 // The origin is fixed in the arena. The seam opens vertically, the
 // horizontal tear follows, then the two edges pull back into the star.
 // No screen-wide flash or per-frame gradient is needed on the pixel layer.
-export function drawCorvusRift(g,fade,v,phase=0){
+export function drawCorvusRift(g,fade,v,phase=0,id='corvus'){
+ const p=id==='siren'?sirenRift:corvusRift;
  const u=1-fade,reduced=v.reduced;
  const open=Math.min(1,u/.16);
  const close=Math.min(1,fade/.47);
@@ -450,12 +468,12 @@ export function drawCorvusRift(g,fade,v,phase=0){
  const width=reduced?28:12+50*bloom;
  const time=reduced?0:v.time*5+phase;
  g.globalAlpha*=Math.min(1,fade*3.6)*(reduced ? .68 : 1);
- v.glow(g,'corvus',0,0,width*2.6,height*1.8,.36);
- v.glow(g,'corvus',0,0,width*2.45,68,.56);
+ v.glow(g,id,0,0,width*2.6,height*1.8,.36);
+ v.glow(g,id,0,0,width*2.45,68,.56);
  // A black fissure with a blue-violet penumbra stays visible on top of
  // bright planets. The pointed ends are always upright, even on diagonals.
- fissure(g,width*1.18,height*1.07,'#4b239baf');
- fissure(g,width,height,'#080418');
+ fissure(g,width*1.18,height*1.07,p.haze);
+ fissure(g,width,height,p.abyss);
  if(!reduced){
   for(const side of [-1,1]){
    g.save();g.scale(side,side);
@@ -470,18 +488,18 @@ export function drawCorvusRift(g,fade,v,phase=0){
      const q=sin(time+edge*2+side+j),h=(j?9:15)*bloom*(1+.14*q);
      const ridge=l*(.41+.11*cos(time*.83+edge*2-side+j));
      // Two torn ridges with short luminous cuts between their folds.
-     cut(g,'#5226a695',0,0,10,h*1.23,16,h*(1.27+q*.22),13,h*.77,l*.63,h*(.91+.2*q),l*.57,h*.47,l*1.07,h*.4,l*.76,0);
-     cut(g,'#43198f98',0,0,3,h*1.56,l*.34,h*(1+.21*q),l*.27,h*.7,l*.69,h*.68,l*.57,h*.25,l*1.15,0);
-     cut(g,'#0a061e',0,-1,0,h,l*.32,h*(1+.13*q),l*.26,h*.65,l*.64,h*.51,l*.49,h*.3,l*1.15,0);
-     cut(g,'#11062ec7',l*.17,h*.44,ridge,h*(.9+.32*q),ridge-5,h*.49,ridge+12,h*.4,ridge+6,h*.23,l,h*.1,l*.3,-1);
-     cut(g,'#b189ff98',ridge-8,h*.67,ridge,h*(.86+.32*q),ridge-2,h*.52);
-     cut(g,'#26215f',l*.19,h*.64,l*.49,h*.47,l*.38,h*.29,l*.79,h*.23,l*.48,h*.09);
-     g.fillStyle='#a985e9';
+     cut(g,p.fold,0,0,10,h*1.23,16,h*(1.27+q*.22),13,h*.77,l*.63,h*(.91+.2*q),l*.57,h*.47,l*1.07,h*.4,l*.76,0);
+     cut(g,p.bank,0,0,3,h*1.56,l*.34,h*(1+.21*q),l*.27,h*.7,l*.69,h*.68,l*.57,h*.25,l*1.15,0);
+     cut(g,p.shadow,0,-1,0,h,l*.32,h*(1+.13*q),l*.26,h*.65,l*.64,h*.51,l*.49,h*.3,l*1.15,0);
+     cut(g,p.slate,l*.17,h*.44,ridge,h*(.9+.32*q),ridge-5,h*.49,ridge+12,h*.4,ridge+6,h*.23,l,h*.1,l*.3,-1);
+     cut(g,p.ridge,ridge-8,h*.67,ridge,h*(.86+.32*q),ridge-2,h*.52);
+     cut(g,p.mid,l*.19,h*.64,l*.49,h*.47,l*.38,h*.29,l*.79,h*.23,l*.48,h*.09);
+     g.fillStyle=p.fleck;
      g.fillRect(ridge-2,h*1.24,1.5,1.5);
-     g.fillStyle='#100927';
+     g.fillStyle=p.stone;
      g.fillRect(ridge+6,h*.85,2.2,2.2);
-     cut(g,'#873defc4',0,0,l*.29,h*.44,l*.23,h*.23,l*.65,h*.09,l*.54,0);
-     cut(g,'#9852ff',0,0,l*.36,h*.21,l*.25,h*.08,l*.71,0);
+     cut(g,p.filament,0,0,l*.29,h*.44,l*.23,h*.23,l*.65,h*.09,l*.54,0);
+     cut(g,p.streak,0,0,l*.36,h*.21,l*.25,h*.08,l*.71,0);
      g.restore();
     }
     g.restore();
@@ -493,26 +511,26 @@ export function drawCorvusRift(g,fade,v,phase=0){
     const x=(22+41*k+5*sin(a))*bloom;
     const y=(i%2?-1:1)*(9+29*(1-k)+7*cos(a))*bloom;
     const s=(i%3?1.3:4.2)*bloom;
-    cut(g,'#ad84ff',x-s,y-s,x+s*.68,y-s*1.5,x+s,y+s,x-s*1.2,y+s*.4);
-    cut(g,'#170d35',x-s,y-s,x+s*.5,y-s*.82,x+s,y+s,x-s*1.2,y+s*.4);
+    cut(g,p.shard,x-s,y-s,x+s*.68,y-s*1.5,x+s,y+s,x-s*1.2,y+s*.4);
+    cut(g,p.core,x-s,y-s,x+s*.5,y-s*.82,x+s,y+s,x-s*1.2,y+s*.4);
     if(i%3===0){
-     cut(g,'#6257b3',x-s,y-s,x+s*.5,y-s*.82,x-.1*s,y+.2*s);
-     g.fillStyle=mist;g.fillRect(x+5,y-1,1.6,1.6);
+     cut(g,p.edge,x-s,y-s,x+s*.5,y-s*.82,x-.1*s,y+.2*s);
+     g.fillStyle=p.glint;g.fillRect(x+5,y-1,1.6,1.6);
     }
    }
    g.restore();
   }
  }
- v.glow(g,'corvus',0,0,width*1.65,18,.46);
- v.glow(g,'corvus',0,0,14,height*1.65,.51);
+ v.glow(g,id,0,0,width*1.65,18,.46);
+ v.glow(g,id,0,0,14,height*1.65,.51);
  const pulse=reduced?1:.98+.06*cos(time*2);
- fissure(g,width*.75,height*.79,'#703ae0');
- fissure(g,width*.54,height*.49,'#d144fe');
- fissure(g,width*.48*pulse,height*.4*pulse,'#ff87ff');
- fissure(g,width*.34*pulse,height*.29*pulse,'#fff9ff');
- cut(g,ice,-width*.49,0,0,-1.1,width*.49,0,0,1.1);
- cut(g,ice,0,-height*.42,1.1,0,0,height*.42,-1.1,0);
- v.glow(g,'corvus',0,0,32,32,.67);
+ fissure(g,width*.75,height*.79,p.outer);
+ fissure(g,width*.54,height*.49,p.inner);
+ fissure(g,width*.48*pulse,height*.4*pulse,p.hot);
+ fissure(g,width*.34*pulse,height*.29*pulse,p.white);
+ cut(g,p.star,-width*.49,0,0,-1.1,width*.49,0,0,1.1);
+ cut(g,p.star,0,-height*.42,1.1,0,0,height*.42,-1.1,0);
+ v.glow(g,id,0,0,32,32,.67);
 }
 
 // Only attacks, counters and Raven Matriarch spread the extra wings.

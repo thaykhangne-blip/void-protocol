@@ -30,6 +30,8 @@ const effects={
  companion_sanctuary:[[220,660,.42,'sine',.04],[440,880,.48,'triangle',.025,.06],[1320,1760,.28,'sine',.012,.16]],
  companion_bastion_wave:[[145,55,.2,'sine',.045],[280,90,.16,'sawtooth',.02,.015]],
  companion_bastion_barrier:[[180,420,.34,'sine',.035],[520,1040,.3,'triangle',.022,.035],[1250,760,.2,'sine',.012,.11]],
+ companion_siren_signal:[[470,1180,.14,'sine',.022],[1430,780,.13,'triangle',.01,.09]],
+ companion_siren_rift:[[170,42,.46,'sine',.047],[90,580,.25,'triangle',.026],[1310,220,.31,'sine',.018,.15]],
  companion_echo_pulse:[[520,180,.18,'sine',.032],[1040,520,.14,'triangle',.018,.025]],
  companion_echo_burst:[[260,70,.42,'sine',.055],[520,1040,.3,'triangle',.03,.035],[1560,780,.24,'sine',.018,.09]],
  aether_black_sun_start:[[190,34,.9,'sine',.065],[420,58,.72,'sawtooth',.025,.04],[980,150,.62,'triangle',.018,.12]],
@@ -43,6 +45,7 @@ const gaps={
  hit:.085,crit:.12,kill:.09,xp:.12,damage:.18,shield:.15,ui:.044,text:.052,ultimate:.15,portal:.13,clear:.5,defeat:.5,
  aether_beam:.115,aether_black_sun_pulse:.72,
  companion_ruin_fire:.42,companion_ruin_hit:.11,companion_solace_heal:.7,companion_sanctuary:2.5,
+ companion_siren_signal:.4,companion_siren_rift:1,
  companion_bastion_wave:.45,companion_bastion_barrier:2.5,companion_echo_pulse:.25,companion_echo_burst:.65
 };
 

@@ -105,6 +105,12 @@ function updateEnemyFleet(dt){
     if(e.attached&&(e.frozen>0||e.stunned>0)){e.attached=false;e.sated=2.2;}
     const moveFactor=enemyMoveFactor(e,dt);
     if(e.frozen<=0&&(e.stunned||0)<=0){
+      // Replace the entire hostile turn, including specialist, convoy and
+      // contact behavior. Stuns and damage over time still tick normally.
+      if(e.delusion>0){
+        if(e.hp>0)advanceDeludedShip(e,dt,moveFactor,fireStep);
+        continue;
+      }
       const firstShot=enemyShots.length;
       if(e.isMiniBoss){
         // Hold position while aiming so the marked lines stay reliable.
@@ -208,9 +214,16 @@ function updateEnemyFleet(dt){
         e.y+=((ey/el)*e.speed*moveFactor+(ex/el)*flank*.45)*dt;
       }
       // Store IDs, not enemy objects, so volleys still counter correctly after resume.
-      if(core.id==='corvus')for(let i=firstShot;i<enemyShots.length;i++)enemyShots[i].sourceId=e.id;
+      for(let i=firstShot;i<enemyShots.length;i++){
+        const shot=enemyShots[i];
+        shot.sourceId=e.id;
+        if(e.sirenPower!=null){
+          shot.sirenPower=e.sirenPower;
+          shot.damage*=e.sirenPower;
+        }
+      }
       if(['defense','escort'].includes(roomType)&&defenseShip&&dist(e,defenseShip)<e.r+defenseShip.r){
-        defenseShip.hp=Math.max(0,defenseShip.hp-(e.damage||18)*.42*dt*(challengeModifier?.enemyDamage||1));
+        defenseShip.hp=Math.max(0,defenseShip.hp-(e.damage||18)*(e.sirenPower??1)*.42*dt*(challengeModifier?.enemyDamage||1));
         if(defenseShip.hp<=0){failDefense();return true;}
       }
       if(dist(e,player)<e.r+player.r+2)enemyContactDamage(e)
