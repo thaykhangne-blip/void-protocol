@@ -1,8 +1,8 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=14';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=15';
 import {ascensions,evolutionStep} from './data/ascension.js?v=9';
-import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=20';
+import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=21';
 import {coreTactics} from './data/coreTactics.js?v=10';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js?v=2';
@@ -23,39 +23,39 @@ import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=8';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
 import {elementLabel} from './ui/elementSymbols.js?v=2';
-import {createIconSet} from './ui/icons.js?v=56';
+import {createIconSet} from './ui/icons.js?v=57';
 import { createGameAudio } from './audio/audio.js?v=5';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=11';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
 import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=54';
 import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=44';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=40';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=41';
 import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=25';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
 import {buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=5';
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/titanArt.js';
 import {campaignTitan,advanceTitan} from './modes/titans.js?v=3';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
-import {dashForms,drawDashEffect} from './systems/dashForms.js?v=7';
+import {dashForms,drawDashEffect} from './systems/dashForms.js?v=8';
 import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=52';
 import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=52';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=5';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=45';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
-import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=14';
-import { cores, elements } from './data/cores.js?v=11';
+import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=15';
+import { cores, elements } from './data/cores.js?v=12';
 import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=13';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=6';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence } from './data/story.js?v=13';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence } from './data/story.js?v=14';
 import { createNarrativeSystem } from './systems/narrative.js?v=7';
 import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltimateMasteryRank } from './abilities/ultimateScaling.js?v=2';
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=4';
 import { fireCinderBarrage, guideCinderFireball } from './abilities/autoAttacks/cinder.js';
 import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectiles.js';
-import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=10';
+import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=11';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=5';
 import {makeEventideShards} from './render/cores/aether/eventideArt.js?v=2';
 import {createRendLabels} from './render/cores/aether/rend.js';
@@ -66,10 +66,10 @@ import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
-import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=15';
-import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=12';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=20';
-import { voidWeapons } from './data/voidWeapons.js?v=8';
+import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=16';
+import {buyDeliveries, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=13';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=21';
+import { voidWeapons } from './data/voidWeapons.js?v=9';
 import { companions } from './data/companions.js?v=4';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, MAX_COMPANION_COPIES, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=4';
 
@@ -133,9 +133,24 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.32";
+const GAME_VERSION="0.8.33";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.33",
+    "date": "2027-01-01",
+    "title": "Nine-core balance review",
+    "changes": [
+      "Ember’s basic Burn deals 60% ATK per second, with an 8 DMG minimum. Expired burns no longer carry their damage into the next Burn.",
+      "Frost’s E arrows deal 190% ATK. Splinters deal 45% of arrow damage, or 50% with Stillpoint. Arrows can now build Chill and trigger Stillpoint on the Singularity.",
+      "Flash starts with 7.8 ATK and 76 HP. Bolts jump up to 3 times for 72% ATK per jump within 200 px. Perks can raise the limit to 5 jumps.",
+      "Nature’s attack drone bolts deal 48% ATK. Verdant Ray deals 200% ATK while both drones are active.",
+      "Prism’s empowered Fire deals 72% ATK per stack per second, with a 9 DMG minimum.",
+      "Crimson’s homing blades deal 75% ATK. Cleave deals 55% of blade damage. Bleed deals 26% ATK per stack per second. Crimson Surge adds 20% damage plus 0.4% for each 1% HP missing. Rampage regenerates 4% Max HP as shield per second.",
+      "Auralis’s Lumox deals 155% ATK plus 12% per stored Void Burst. Prism Flight and every third basic attack strike for 20% ATK.",
+      "Corvus and Aether keep their current abilities and stats."
+    ]
+  },
   {
     "version": "0.8.32",
     "date": "2027-01-01",
@@ -225,15 +240,6 @@ const PATCH_NOTES = [
       "Reaping Crescent alternates sweeping violet slashes. A second trail follows the third swing. Every enemy in range takes damage immediately. Watch the new cuts and finishers in the Codex.",
       "Each core and companion element has a distinct symbol. Look for it in your loadout, the Codex, Flight School and combat stats.",
       "Developer mode unlocks all worlds, Hard Mode, cores, companions, weapons and story records. Upgrades and deliveries are free. Max All sets weapons and core upgrades to their highest ranks. Exit or reload to restore your regular save."
-    ]
-  },
-  {
-    "version": "0.8.23",
-    "date": "2026-12-31",
-    "title": "Corvus at close range",
-    "changes": [
-      "Every Corvus swing hits all enemies within 200 px, including those behind you. The edge bonus starts at 160 px and Nevermore extends your reach to 280 px. Raven’s Veil can still counter a shooter up to 440 px away.",
-      "A brief violet flash marks each swing and finishing strike. Corvus no longer carries visible scythes in combat."
     ]
   }
 ];
@@ -331,7 +337,7 @@ function relicProtection(amount){
 function applyBladeBleed(e,stacks){
   e.bleedStacks=Math.min(3,(e.bleedStacks||0)+stacks);
   e.bleedDuration=3;
-  e.bleedDps=Math.max(e.bleedDps||0,player.damage*.35);
+  e.bleedDps=Math.max(e.bleedDps||0,player.damage*.26);
   if(!(e.bleedTick>0))e.bleedTick=.5;
 }
 
@@ -609,15 +615,16 @@ function triggerChainAttack(source,damage){
   const hit=new Set([source]);
   const isFlash=core?.id==='flash';
   const criticalCascade=isFlash&&!!source?.lastHitWasCrit;
-  const chainCount=isFlash?Math.min(4,Math.max(2,2+(player?.flashChainBonus||0)+(criticalCascade?(player?.flashCritChainTargets||0):0))):(player?.chainLightning||0);
+  const inRange=d=>isFlash?d<=200:d<RICOCHET_LINK_RANGE;
+  const chainCount=isFlash?Math.min(5,Math.max(3,3+(player?.flashChainBonus||0)+(criticalCascade?(player?.flashCritChainTargets||0):0))):(player?.chainLightning||0);
   for(let i=0;i<chainCount;i++){
-    const candidates=enemies.filter(o=>o.hp>0&&!hit.has(o)&&withinCoreRange(player,o)&&dist(o,from)<RICOCHET_LINK_RANGE);
-    if(isFlash&&blackHole&&!blackHole.inactive&&blackHole.hp>0&&!hit.has(blackHole)&&withinCoreRange(player,blackHole)&&dist(blackHole,from)<RICOCHET_LINK_RANGE)candidates.push(blackHole);
+    const candidates=enemies.filter(o=>o.hp>0&&!hit.has(o)&&withinCoreRange(player,o)&&inRange(dist(o,from)));
+    if(isFlash&&blackHole&&!blackHole.inactive&&blackHole.hp>0&&!hit.has(blackHole)&&withinCoreRange(player,blackHole)&&inRange(dist(blackHole,from)))candidates.push(blackHole);
     const next=candidates.sort((a,b)=>dist(a,from)-dist(b,from))[0];
     if(!next)break;
     addLightningArc(from,next);
-    if(isFlash&&enemies.includes(next))next.flashUltVulnerabilityUntil=performance.now()+6000;
-    applyDamage(next,damage*(isFlash?0.58:0.55)*(isFlash?(player?.flashChainPower||1)*(criticalCascade?1+(player?.flashCritChainBonus||0):1):1),'#ffe875',true,'CHAIN');
+    if(isFlash)next.flashUltVulnerabilityUntil=performance.now()+6000;
+    applyDamage(next,damage*(isFlash?0.72:0.55)*(isFlash?(player?.flashChainPower||1)*(criticalCascade?1+(player?.flashCritChainBonus||0):1):1),'#ffe875',true,'CHAIN');
     burst(next.x,next.y,'#ffe875',7);
     hit.add(next);
     from=next;
@@ -751,9 +758,9 @@ function areaStrike(center,radius,power,tag,color=core.color,splash=power){
   burst(center.x,center.y,color,5);
 }
 
-function ignite(t){
+function ignite(t,dps=8){
   t.burn=Math.max(2.4,t.burn||0);
-  t.burnDps=Math.max(t.burnDps||0,8*(player.burnMult||1));
+  t.burnDps=Math.max(t.burnDps||0,dps*(player.burnMult||1));
 }
 
 function heatHit(t,heat,detonate=false,cast=false){
@@ -1381,7 +1388,7 @@ function applyLumineBuildup(target,amount=1){
   if(target.lumineStacks>=4){
     const stored=player.voidflares||0;
     const rank=Math.max(1,Math.min(5,player?.voidWeaponRank||1));
-    const dmg=player.damage*(1.35*(player.luminizeMult||1)+stored*.12)*(target.voidflareDotTimer>0?1.5:1);
+    const dmg=player.damage*(1.55*(player.luminizeMult||1)+stored*.12)*(target.voidflareDotTimer>0?1.5:1);
     applyDamage(target,dmg,'#ffb5e2',true,'LUMOX');
     if(player.coreResonance)echoLumox(target);
     if(player.haloMend&&player.skillShield>0&&player.skillShieldHp<player.skillShieldMax&&!(relicState().haloCd>0)){
@@ -1460,7 +1467,7 @@ function firePhaseFlowAttack(tag='PRISM FLIGHT',origin=null,excludedTargetId=nul
   const coreTarget=(blackHole&&!blackHole.inactive&&blackHole.hp>0&&withinCoreRange(source,blackHole))?blackHole:null;
   const target=enemyTarget||coreTarget;
   if(!target)return false;// Prism Flight is a rapid passive-stack applicator; keep its original cadence but sharply reduce per-strike damage.
-  const rank=player.skillLevel||0,power=player.phaseFlowPower||0,dmg=player.damage*(.14+rank*.025)*(1+power*.18)*(1+(player.remielleSkillRelic||0)*.22);
+  const rank=player.skillLevel||0,power=player.phaseFlowPower||0,dmg=player.damage*(.20+rank*.025)*(1+power*.18)*(1+(player.remielleSkillRelic||0)*.22);
   const hit=(victim,suffix='')=>{
     applyDamage(victim,dmg,'#ff9ed8',true,tag+suffix);
     if(enemies.includes(victim))applyLumineBuildup(victim);
@@ -1570,7 +1577,7 @@ function applyElementalStrike(target,elementName,damage,boosted=false,source='EL
   if(elementName==='FIRE'){
     target.burn=Math.max(target.burn||0,boosted?3.8:2.6);
     target.burnStacks=boosted?2:Math.max(1,target.burnStacks||1);
-    target.burnDps=Math.max(target.burnDps||0,(boosted?Math.max(9,(player?.damage||10)*.9):9)*(player?.burnMult||1)*(player?.elementalBurnPower||1));
+    target.burnDps=Math.max(target.burnDps||0,(boosted?Math.max(9,(player?.damage||10)*.72):9)*(player?.burnMult||1)*(player?.elementalBurnPower||1));
     target.burnFx=0;
     target.burnTick=0;
     target.burnPending=0;
@@ -2259,7 +2266,7 @@ function enemyDamageFactor(target){
 function tickEnemyBurn(e,dt){
   e.burn-=dt;
   const dot=(e.burnDps||8)*dt*Math.max(1,e.burnStacks||1)*enemyDamageFactor(e)*(1+(player.voidWeaponDamageBonus||0));
-  if(e.burn<=0)e.burnStacks=0;
+  if(e.burn<=0){e.burnStacks=0;e.burnDps=0;}
   const effective=Math.min(Math.max(0,e.hp),dot);
   trackDamage(effective,'BURN');
   recordCombatMetric('damageDealt',effective);
@@ -2341,7 +2348,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   if(harvest)multiplier*=1+.18*harvest;
   if(blade&&player.bloodlettingTimer>0){
     const missing=1-Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp)));
-    multiplier*=1.25+.5*missing;
+    multiplier*=1.20+.4*missing;
   }
   let prismEffectNames=player?.voidWeaponPassive==='prism-paradox'?Object.entries(target.elementalEffects||{}).filter(([name,remaining])=>remaining>0).map(([name])=>name):[];
   const prismEffectCount=new Set(prismEffectNames).size;
@@ -2582,7 +2589,7 @@ function useCoreSkill(){
     player.vengeanceShieldDuration=Math.max(player.vengeanceShieldDuration||0,12);
     burst(player.x,player.y,'#ff304f',28);
     burst(player.x,player.y,'#ff9baf',14);
-    notify(`CRIMSON SURGE · -${spent} HP · +${shieldGain} SHIELD · BASIC ATTACK +${Math.round(25+50*(1-player.hp/player.maxHp))}% · 12s`);
+    notify(`CRIMSON SURGE · -${spent} HP · +${shieldGain} SHIELD · BASIC ATTACK +${Math.round(20+40*(1-player.hp/player.maxHp))}% · 12s`);
     updateUI();
   }
   else if(core.id==='elemental'){
@@ -2685,7 +2692,7 @@ function useCoreSkill(){
 
 function shatterCrystalArrow(target,arrow){
   skillFx.push({type:'frostEmpoweredBurst',x:target.x,y:target.y,life:.32,max:.32,radius:34});
-  const damage=player.voidWeaponPassive==='stillpoint'?player.damage*.55:arrow.damage*.65;
+  const damage=arrow.damage*(player.voidWeaponPassive==='stillpoint' ? .50 : .45);
   for(const nearby of enemies){
     if(nearby===target||nearby.hp<=0||dist(target,nearby)>(nearby.r||8)+68)continue;
     applyDamage(nearby,damage,'#baf6ff',false,'CRYSTAL SPLINTER',true);
@@ -3315,7 +3322,7 @@ function resolveUltimateCast(){
     const rites=Math.min(3,player.vengeanceLastRites||0);
     const shieldRequested=player.maxHp*.65*(1+missing)*(1+.20*rites);
     const shieldGain=grantCombatShield(shieldRequested);
-    const regen=player.vengeanceSanguineReservoir?7.8:6.5;
+    const regen=player.vengeanceSanguineReservoir?4.8:4;
     player.vengeanceShieldCap=player.vengeanceShieldHp;
     player.vengeanceShieldDuration=Math.max(player.vengeanceShieldDuration||0,14);
     player.vengeanceUltTimer=14;
@@ -3478,7 +3485,7 @@ function tickCrimsonShields(dt){
     player.vengeanceShieldRegenTimer=(player.vengeanceShieldRegenTimer??1)-elapsed;
     while(player.vengeanceShieldRegenTimer<=1e-8){
       player.vengeanceShieldRegenTimer+=1;
-      grantCombatShield(player.maxHp*.065);
+      grantCombatShield(player.maxHp*.04);
       player.vengeanceShieldCap=player.vengeanceShieldHp;
       burst(player.x+rand(-player.r,player.r),player.y+rand(-player.r,player.r),'#ff526b',3);
       updateUI();
@@ -15417,7 +15424,7 @@ function updateAlliedDrones(dt){
             vx:(target.x-d.x)/Math.max(1,dist(d,target))*420,
             vy:(target.y-d.y)/Math.max(1,dist(d,target))*420,
             // The pilot's damage already includes Verdant Overdrive.
-            damage:player.damage*.38*(focus===target?1.4:1)*(d.empowered?1.25:1)*(1+(player.natureDpsDamageUpgrade||0)*.16)*worldtreeBonus,
+            damage:player.damage*.48*(focus===target?1.4:1)*(d.empowered?1.25:1)*(1+(player.natureDpsDamageUpgrade||0)*.16)*worldtreeBonus,
             r:4.5,
             life:1.8,
             rangeLeft:CORE_TARGET_RANGE,
@@ -16034,6 +16041,30 @@ function updateHazardsAndDrops(dt){
 }
 
 
+function applyFrostArrow(e,b){
+  if(core?.id==='frost'&&player?.voidWeaponPassive==='stillpoint'&&(e.frozen||0)>0&&!b.fromVoidWeapon){
+    const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));
+    const shatterDamage=player.damage*([1,1.25,1.5,1.75,2][rank-1]);
+    applyDamage(e,shatterDamage,'#e8fdff',false,'GLACIAL SHATTER');
+    skillFx.push({type:'frostPulse',x:e.x,y:e.y,life:.32,max:.32,radius:(e.r||10)+35,color:'#8cecff'});
+    burst(e.x,e.y,'#e8fdff',12);
+    const chill=[1,1,2,2,3][rank-1];
+    for(const nearby of enemies){
+      if(nearby!==e&&nearby.hp>0&&dist(e,nearby)<=(e.r||10)+45){
+        nearby.frostStacks=(nearby.frostStacks||0)+chill;
+        nearby.slow=Math.max(nearby.slow||0,1.5);
+        if(nearby.frostStacks>=5){nearby.frostStacks=0;nearby.frozen=Math.max(nearby.frozen||0,1.25);}
+      }
+    }
+    if(blackHole&&blackHole!==e&&!blackHole.inactive&&blackHole.hp>0&&dist(e,blackHole)<=(e.r||10)+45){
+      blackHole.frostStacks=(blackHole.frostStacks||0)+chill;
+      blackHole.slow=Math.max(blackHole.slow||0,1.5);
+      if(blackHole.frostStacks>=5){blackHole.frostStacks=0;blackHole.frozen=Math.max(blackHole.frozen||0,1.25);}
+    }
+  }
+  if(arrowChill(e)){notify('FROZEN · '+(e===blackHole?'SINGULARITY':e.type.toUpperCase()));burst(e.x,e.y,'#c9f8ff',10)}else burst(e.x,e.y,'#8cecff',5);
+}
+
 function updatePlayerShots(dt,bh){
   for(const beam of lasers){
     beam.life-=dt;
@@ -16193,7 +16224,7 @@ function updatePlayerShots(dt,bh){
                         r:2.5,
                         life:2,
                         rangeLeft:CORE_TARGET_RANGE*1.5,
-                        damage:player.damage,
+                        damage:player.damage*.75,
                         color:'#ff304f',
                         type:'crimson',
                         pierce:1,
@@ -16217,7 +16248,7 @@ function updatePlayerShots(dt,bh){
                   (b.hitEnemies||(b.hitEnemies=[])).push(nearby);
                   (impact.cleaves??=[]).push({dx:nearby.x-e.x,dy:nearby.y-e.y});
                   applyBladeBleed(nearby,1);
-                  applyDamage(nearby,b.damage*.85,'#ff526b',true,'CRIMSON REAVER CLEAVE');
+                  applyDamage(nearby,b.damage*.55,'#ff526b',true,'CRIMSON REAVER CLEAVE');
                   burst(nearby.x,nearby.y,'#ff526b',5);
                 }
               }
@@ -16268,7 +16299,9 @@ function updatePlayerShots(dt,bh){
             }
           }
           if((b.pierce||0)>0)b.pierce--;else b.life=0;
-          if(core?.id==='ember'||element?.name==='FIRE'){
+          if(core?.id==='ember'&&b.type==='fire'&&!b.fromVoidWeapon){
+            ignite(e,Math.max(8,player.damage*.60));
+          }else if(core?.id==='ember'||element?.name==='FIRE'){
             e.burn=Math.max(e.burn||0,core?.id==='ember'?2.4:2.1);
             e.burnDps=Math.max(e.burnDps||0,(core?.id==='ember'?8:10)*(player.burnMult||1));
             e.burnFx=0;
@@ -16276,23 +16309,7 @@ function updatePlayerShots(dt,bh){
             e.burnPending=0;
           }
           if(element?.name==='FROST'||core?.id==='frost'){
-            if(core?.id==='frost'&&player?.voidWeaponPassive==='stillpoint'&&(e.frozen||0)>0&&!b.fromVoidWeapon){
-              const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));
-              const shatterDamage=player.damage*([1,1.25,1.5,1.75,2][rank-1]);
-              applyDamage(e,shatterDamage,'#e8fdff',false,'GLACIAL SHATTER');
-              skillFx.push({type:'frostPulse',x:e.x,y:e.y,life:.32,max:.32,radius:(e.r||10)+35,color:'#8cecff'});
-              burst(e.x,e.y,'#e8fdff',12);
-              const chill=[1,1,2,2,3][rank-1];
-              for(const nearby of enemies){
-                if(nearby.hp>0&&dist(e,nearby)<=(e.r||10)+45){
-                  nearby.frostStacks=(nearby.frostStacks||0)+chill;
-                  nearby.slow=Math.max(nearby.slow||0,1.5);
-                  if(nearby.frostStacks>=5){nearby.frostStacks=0;nearby.frozen=Math.max(nearby.frozen||0,1.25);}
-                }
-              }
-              if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&dist(e,blackHole)<=(e.r||10)+45){blackHole.frostStacks=(blackHole.frostStacks||0)+chill;blackHole.slow=Math.max(blackHole.slow||0,1.5);}
-            }
-            if(arrowChill(e)){notify('FROZEN · '+e.type.toUpperCase());burst(e.x,e.y,'#c9f8ff',10)}else burst(e.x,e.y,'#8cecff',5);
+            applyFrostArrow(e,b);
           }
           skillFx.push({type:'autoAttackImpact',x:e.x,y:e.y,life:.22,max:.22,radius:Math.max(10,(e.r||8)+5),color:b.color||'#8cecff'});
           burst(e.x,e.y,b.color||'#8cecff',5);
@@ -16311,9 +16328,10 @@ function updatePlayerShots(dt,bh){
         }else{
           applyDamage(bh,b.damage,b.color,true,b.fromVoidWeapon?'INFERNAL BARRAGE':b.vengeanceBlade?'CRIMSON REAVER':'',!!b.forceCrit,b);
           if(b.frostEmpowered)shatterCrystalArrow(bh,b);
+          if(core?.id==='frost'&&b.type==='ice')applyFrostArrow(bh,b);
           if(core.id==='ember'&&b.type==='fire'&&!b.fromVoidWeapon){
             burningFireball(bh);
-            ignite(bh);
+            ignite(bh,Math.max(8,player.damage*.60));
           }
         }
         if(b.vengeanceBlade){
@@ -16335,7 +16353,7 @@ function updatePlayerShots(dt,bh){
                     r:2.5,
                     life:2,
                     rangeLeft:CORE_TARGET_RANGE*1.5,
-                    damage:player.damage,
+                    damage:player.damage*.75,
                     color:'#ff304f',
                     type:'crimson',
                     pierce:1,

@@ -24,7 +24,7 @@ export function fireProjectileAutoAttack(context, locals) {
    if(parallelPair)laneOffset=(i===0?-.5:.5)*laneGap;
    const px=player.x+Math.cos(angle)*11-Math.sin(angle)*laneOffset;
    const py=player.y+Math.sin(angle)*11+Math.cos(angle)*laneOffset;
-   bullets.push({x:px,y:py,vx:Math.cos(a)*speed*(coreId==='vengeance'?.78:1),vy:Math.sin(a)*speed*(coreId==='vengeance'?.78:1),r:coreId==='vengeance'?13:frostEmpowered?7:4,life:extendedProjectileCore?2.2:1.6,rangeLeft:attackProjectileRange,damage:player.damage*getProjectileDamageMultiplier(total,player.baseShots,player.projectileDamagePenalty??.12)*(frostEmpowered?2.15:1),color:coreId==='vengeance'?'#ff304f':frostEmpowered?'#baf6ff':coreId==='frost'?'#65dfff':element?element.color:(type==='fire'?'#ff743d':'#8cecff'),el:element?.name,type,frostEmpowered,forceCrit:frostEmpowered,pierce:coreId==='vengeance'?Math.max(2,player.pierce||0):(player.pierce||0),hitEnemies:[],vengeanceBlade:coreId==='vengeance'});
+   bullets.push({x:px,y:py,vx:Math.cos(a)*speed*(coreId==='vengeance'?.78:1),vy:Math.sin(a)*speed*(coreId==='vengeance'?.78:1),r:coreId==='vengeance'?13:frostEmpowered?7:4,life:extendedProjectileCore?2.2:1.6,rangeLeft:attackProjectileRange,damage:player.damage*getProjectileDamageMultiplier(total,player.baseShots,player.projectileDamagePenalty??.12)*(frostEmpowered?1.9:1),color:coreId==='vengeance'?'#ff304f':frostEmpowered?'#baf6ff':coreId==='frost'?'#65dfff':element?element.color:(type==='fire'?'#ff743d':'#8cecff'),el:element?.name,type,frostEmpowered,forceCrit:frostEmpowered,pierce:coreId==='vengeance'?Math.max(2,player.pierce||0):(player.pierce||0),hitEnemies:[],vengeanceBlade:coreId==='vengeance'});
   }
   if(player.sideCannons){
    const cannonCount=Math.min(4,2*(player.sideCannons||0));

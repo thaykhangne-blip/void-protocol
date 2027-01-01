@@ -6,7 +6,7 @@ function enemyDamageFactor(target){
 function tickEnemyBurn(e,dt){
   e.burn-=dt;
   const dot=(e.burnDps||8)*dt*Math.max(1,e.burnStacks||1)*enemyDamageFactor(e)*(1+(player.voidWeaponDamageBonus||0));
-  if(e.burn<=0)e.burnStacks=0;
+  if(e.burn<=0){e.burnStacks=0;e.burnDps=0;}
   const effective=Math.min(Math.max(0,e.hp),dot);
   trackDamage(effective,'BURN');
   recordCombatMetric('damageDealt',effective);
@@ -88,7 +88,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   if(harvest)multiplier*=1+.18*harvest;
   if(blade&&player.bloodlettingTimer>0){
     const missing=1-Math.max(0,Math.min(1,player.hp/Math.max(1,player.maxHp)));
-    multiplier*=1.25+.5*missing;
+    multiplier*=1.20+.4*missing;
   }
   let prismEffectNames=player?.voidWeaponPassive==='prism-paradox'?Object.entries(target.elementalEffects||{}).filter(([name,remaining])=>remaining>0).map(([name])=>name):[];
   const prismEffectCount=new Set(prismEffectNames).size;

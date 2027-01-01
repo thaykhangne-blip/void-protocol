@@ -242,10 +242,10 @@ test('Auralis Lumox echoes to the nearest other living target or falls back with
  a.applyLumineBuildup(t,4);
  assert.equal(near.hp,986);
  assert.ok(!near.lumineStacks);
- assert.equal(t.hp,973);
+ assert.equal(t.hp,969);
  near.hp=0;
  a.applyLumineBuildup(t,4);
- assert.equal(t.hp,973-27-2.4-14);
+ closeValue(t.hp,969-31-2.4-14);
  assert.equal(a.player.voidflares,2);
  assert.equal(far.hp,1000);
 });
@@ -271,9 +271,9 @@ test('Blood Frenzy speeds up only the Bleed ticks below half health',()=>{
  assert.equal(t.hp,1000);
  a.player.hp=49;
  a.tickBladeBleed(t,.125);
- assert.equal(t.hp,993);
+ near(t.hp,1000-5.2);
  a.tickBladeBleed(t,.25);
- assert.equal(t.hp,986);
+ near(t.hp,1000-10.4);
  assert.equal(t.bleedDuration,2.375);
 });
 
@@ -331,7 +331,7 @@ test('Snowstorm pulses eight times, keeps the boss opening hit and ends with a g
  near(t.hp,1000-8*pulse-blast);
 });
 
-test('Stillpoint adds its own Permafrost and uses 55% ATK guaranteed crit splinters',()=>{
+test('Stillpoint adds its own Permafrost and raises guaranteed crit splinters from 45% to 50% of arrow damage',()=>{
  for(const equipped of [false,true]){
   const a=arena('frost',{voidWeaponPassive:equipped?'stillpoint':null});
   const secondary=enemy(170);
@@ -339,7 +339,7 @@ test('Stillpoint adds its own Permafrost and uses 55% ATK guaranteed crit splint
   a.hit('ice',{frostEmpowered:true,forceCrit:true,damage:43});
   const crit=1.8+(equipped?.24:.12);
   near(a.enemies[0].hp,1000-43*crit);
-  near(secondary.hp,1000-(equipped?20*.55:43*.65)*crit);
+  near(secondary.hp,1000-43*(equipped?.50:.45)*crit);
   assert.equal(secondary.lastHitWasCrit,true);
  }
 });
@@ -376,9 +376,9 @@ test('Red Harvest uses landed blade and cleave damage, excluding overkill and Bl
  a.enemies.push(other);
  a.hit('crimson',{vengeanceBlade:true});
  near(t.hp,1000-10*1.36);
- near(other.hp,1000-10*.85*1.36);
+ near(other.hp,1000-10*.55*1.36);
  assert.equal(other.bleedStacks,1);
- const firstShield=10*1.85*1.36*.04*1.2;
+ const firstShield=10*1.55*1.36*.04*1.2;
  near(a.player.vengeanceShieldHp,firstShield);
  a.tickBladeBleed(t,.5);
  near(a.player.vengeanceShieldHp,firstShield);
@@ -405,10 +405,10 @@ test('Last Rites boosts Defiance and initial Q shield, Reservoir boosts Q pulses
  a.resolveUltimateCast();
  near(a.player.vengeanceShieldHp,39+65*1.2*1.2);
  a.tickCrimsonShields(1);
- near(a.player.vengeanceShieldHp,39+65*1.2*1.2+7.8);
- a.tickCrimsonShields(2);
+ near(a.player.vengeanceShieldHp,39+65*1.2*1.2+4.8);
+ a.tickCrimsonShields(3);
  near(a.player.vengeanceShieldHp,150);
- a.tickCrimsonShields(11);
+ a.tickCrimsonShields(10);
  near(a.player.vengeanceShieldHp,0);
 });
 
@@ -419,7 +419,7 @@ test('Prism Flight speeds up main and side feathers only while active and uses b
  assert.equal(a.bullets.length,3);
  for(const b of a.bullets)near(Math.hypot(b.vx,b.vy),500);
  a.firePhaseFlowAttack();
- near(a.enemies[0].hp,1000-20*.14*1.36*1.22);
+ near(a.enemies[0].hp,1000-20*.20*1.36*1.22);
  a.player.skillActive=0;
  a.bullets=[];
  a.fire();
@@ -454,7 +454,7 @@ test('Luminous Afterimage counts up to five existing crystals for Void Burst onl
   }
   const before=t.hp;
   a.applyLumineBuildup(t,4);
-  near(t.hp,before-20*1.35);
+  near(t.hp,before-20*1.55);
  }
 });
 
@@ -483,7 +483,7 @@ test('Crystal Ascendancy arrows also crit and shatter on the Singularity',()=>{
   forceCrit:true,frostEmpowered:true}];
  a.projectiles(.01);
  near(a.blackHole.hp,1000-43*1.8);
- near(a.enemies[0].hp,1000-20*.55*1.8);
+ near(a.enemies[0].hp,1000-43*.50*1.8);
  assert.equal(a.blackHole.lastHitWasCrit,true);
 });
 
@@ -494,7 +494,7 @@ test('Swift Current increases strike rate without accelerating the first shot',(
  assert.equal(a.enemies[0].hp,1000);
  a.updateCoreSkill(.002);
  near(a.player.phaseFlowTick,.42/1.24-.001);
- near(a.enemies[0].hp,1000-20*.14);
+ near(a.enemies[0].hp,1000-20*.20);
 });
 
 test('dash intercepts only live shots along its path, granting energy once per dash',()=>{
@@ -1604,4 +1604,88 @@ test('Perfect Counter heals once on the block and still empowers Siphon after a 
  b.useCoreSkill();
  b.damagePlayer(100);
  closeValue(b.player.hp,27.4);
+});
+
+test('Fireball Burn scales on ships and the Singularity, and expired Burn cannot boost a new hit',()=>{
+ for(const damage of [10,20]){
+  const a=arena('ember',{damage});
+  const t=a.enemies[0],bh=a.blackHole=enemy(320);
+  a.hit('fire');
+  a.bullets=[{x:bh.x,y:bh.y,type:'fire',r:6,damage,life:1,vx:0,vy:0}];
+  a.projectiles(.01);
+  for(const target of [t,bh]){
+   near(target.burnDps,Math.max(8,damage*.6));
+   near(target.burn,2.4);
+   a.tickEnemyBurn(target,2.4);
+   a.ignite(target);
+   near(target.burnDps,8);
+  }
+ }
+});
+
+test('Frost arrows apply Chill, Freeze and a single Stillpoint shatter to the Singularity',()=>{
+ const a=arena('frost',{voidWeaponPassive:'stillpoint',fireRate:.6,shotSpeed:400,baseShots:1});
+ a.useCoreSkill();
+ a.fire();
+ near(a.bullets[0].damage,20*1.9);
+ const t=a.blackHole=enemy(310);
+ t.frostStacks=4;
+ const hit=()=>{
+  a.bullets=[{x:t.x,y:t.y,type:'ice',r:6,damage:10,life:1,vx:0,vy:0}];
+  a.projectiles(.01);
+ };
+ a.player.frostEmpowerTimer=0;
+ hit();
+ near(t.hp,990);
+ near(t.frozen,1.25);
+ hit();
+ near(t.hp,990-(10+20)*1.25);
+ assert.equal(t.frostStacks,1);
+});
+
+test('Flash jumps 200 px at most, hits once per target and gains two more jumps with Storm Circuit',()=>{
+ for(const rank of [0,1,2]){
+  const a=arena('flash',{flashChainBonus:rank});
+  a.enemies=[enemy(140),enemy(340),enemy(350),enemy(360),enemy(370),enemy(380),enemy(390)];
+  a.fire();
+  near(a.enemies[0].hp,980);
+  for(const [i,t] of a.enemies.slice(1).entries())near(t.hp,i<3+rank?1000-20*.72:1000);
+ }
+ const a=arena('flash');
+ a.enemies.push(enemy(341));
+ a.fire();
+ near(a.enemies[1].hp,1000);
+});
+
+test('Nature’s third attack with two drones fires the stronger ray and attack drone bolts scale independently',()=>{
+ const a=arena('nature',{natureDroneCharges:2,natureDroneCap:2,natureDroneChargeTimer:0,baseShots:1});
+ a.useCoreSkill();
+ a.useCoreSkill();
+ a.updateAlliedDrones(.3);
+ near(a.bullets.find(b=>b.natureDroneShot).damage,20*.48);
+ const t=a.enemies[0];
+ a.fire();a.fire();a.fire();
+ near(t.hp,1000-20*(3+2)*1.08);
+});
+
+test('Prism empowered Fire keeps its floor and scales both Burn stacks with ATK',()=>{
+ for(const damage of [10,25]){
+  const a=arena('elemental',{damage});
+  const t=a.enemies[0];
+  a.applyElementalStrike(t,'FIRE',damage,true);
+  const before=t.hp;
+  a.tickEnemyBurn(t,1);
+  near(before-t.hp,2*Math.max(9,damage*.72));
+ }
+});
+
+test('Crimson Surge grants the missing-HP bonus and fires three reduced-power homing blades',()=>{
+ const a=arena('vengeance',{shotSpeed:400});
+ a.useCoreSkill();
+ a.hit('crimson',{vengeanceBlade:true});
+ near(a.enemies[0].hp,1000-10*(1.20+.4*.30));
+ a.hit('crimson',{vengeanceBlade:true});
+ const volley=a.bullets.filter(b=>b.vengeanceBonusProjectile);
+ assert.equal(volley.length,3);
+ for(const b of volley)near(b.damage,20*.75);
 });

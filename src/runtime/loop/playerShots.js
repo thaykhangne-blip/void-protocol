@@ -1,3 +1,27 @@
+function applyFrostArrow(e,b){
+  if(core?.id==='frost'&&player?.voidWeaponPassive==='stillpoint'&&(e.frozen||0)>0&&!b.fromVoidWeapon){
+    const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));
+    const shatterDamage=player.damage*([1,1.25,1.5,1.75,2][rank-1]);
+    applyDamage(e,shatterDamage,'#e8fdff',false,'GLACIAL SHATTER');
+    skillFx.push({type:'frostPulse',x:e.x,y:e.y,life:.32,max:.32,radius:(e.r||10)+35,color:'#8cecff'});
+    burst(e.x,e.y,'#e8fdff',12);
+    const chill=[1,1,2,2,3][rank-1];
+    for(const nearby of enemies){
+      if(nearby!==e&&nearby.hp>0&&dist(e,nearby)<=(e.r||10)+45){
+        nearby.frostStacks=(nearby.frostStacks||0)+chill;
+        nearby.slow=Math.max(nearby.slow||0,1.5);
+        if(nearby.frostStacks>=5){nearby.frostStacks=0;nearby.frozen=Math.max(nearby.frozen||0,1.25);}
+      }
+    }
+    if(blackHole&&blackHole!==e&&!blackHole.inactive&&blackHole.hp>0&&dist(e,blackHole)<=(e.r||10)+45){
+      blackHole.frostStacks=(blackHole.frostStacks||0)+chill;
+      blackHole.slow=Math.max(blackHole.slow||0,1.5);
+      if(blackHole.frostStacks>=5){blackHole.frostStacks=0;blackHole.frozen=Math.max(blackHole.frozen||0,1.25);}
+    }
+  }
+  if(arrowChill(e)){notify('FROZEN · '+(e===blackHole?'SINGULARITY':e.type.toUpperCase()));burst(e.x,e.y,'#c9f8ff',10)}else burst(e.x,e.y,'#8cecff',5);
+}
+
 function updatePlayerShots(dt,bh){
   for(const beam of lasers){
     beam.life-=dt;
@@ -157,7 +181,7 @@ function updatePlayerShots(dt,bh){
                         r:2.5,
                         life:2,
                         rangeLeft:CORE_TARGET_RANGE*1.5,
-                        damage:player.damage,
+                        damage:player.damage*.75,
                         color:'#ff304f',
                         type:'crimson',
                         pierce:1,
@@ -181,7 +205,7 @@ function updatePlayerShots(dt,bh){
                   (b.hitEnemies||(b.hitEnemies=[])).push(nearby);
                   (impact.cleaves??=[]).push({dx:nearby.x-e.x,dy:nearby.y-e.y});
                   applyBladeBleed(nearby,1);
-                  applyDamage(nearby,b.damage*.85,'#ff526b',true,'CRIMSON REAVER CLEAVE');
+                  applyDamage(nearby,b.damage*.55,'#ff526b',true,'CRIMSON REAVER CLEAVE');
                   burst(nearby.x,nearby.y,'#ff526b',5);
                 }
               }
@@ -232,7 +256,9 @@ function updatePlayerShots(dt,bh){
             }
           }
           if((b.pierce||0)>0)b.pierce--;else b.life=0;
-          if(core?.id==='ember'||element?.name==='FIRE'){
+          if(core?.id==='ember'&&b.type==='fire'&&!b.fromVoidWeapon){
+            ignite(e,Math.max(8,player.damage*.60));
+          }else if(core?.id==='ember'||element?.name==='FIRE'){
             e.burn=Math.max(e.burn||0,core?.id==='ember'?2.4:2.1);
             e.burnDps=Math.max(e.burnDps||0,(core?.id==='ember'?8:10)*(player.burnMult||1));
             e.burnFx=0;
@@ -240,23 +266,7 @@ function updatePlayerShots(dt,bh){
             e.burnPending=0;
           }
           if(element?.name==='FROST'||core?.id==='frost'){
-            if(core?.id==='frost'&&player?.voidWeaponPassive==='stillpoint'&&(e.frozen||0)>0&&!b.fromVoidWeapon){
-              const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));
-              const shatterDamage=player.damage*([1,1.25,1.5,1.75,2][rank-1]);
-              applyDamage(e,shatterDamage,'#e8fdff',false,'GLACIAL SHATTER');
-              skillFx.push({type:'frostPulse',x:e.x,y:e.y,life:.32,max:.32,radius:(e.r||10)+35,color:'#8cecff'});
-              burst(e.x,e.y,'#e8fdff',12);
-              const chill=[1,1,2,2,3][rank-1];
-              for(const nearby of enemies){
-                if(nearby.hp>0&&dist(e,nearby)<=(e.r||10)+45){
-                  nearby.frostStacks=(nearby.frostStacks||0)+chill;
-                  nearby.slow=Math.max(nearby.slow||0,1.5);
-                  if(nearby.frostStacks>=5){nearby.frostStacks=0;nearby.frozen=Math.max(nearby.frozen||0,1.25);}
-                }
-              }
-              if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&dist(e,blackHole)<=(e.r||10)+45){blackHole.frostStacks=(blackHole.frostStacks||0)+chill;blackHole.slow=Math.max(blackHole.slow||0,1.5);}
-            }
-            if(arrowChill(e)){notify('FROZEN · '+e.type.toUpperCase());burst(e.x,e.y,'#c9f8ff',10)}else burst(e.x,e.y,'#8cecff',5);
+            applyFrostArrow(e,b);
           }
           skillFx.push({type:'autoAttackImpact',x:e.x,y:e.y,life:.22,max:.22,radius:Math.max(10,(e.r||8)+5),color:b.color||'#8cecff'});
           burst(e.x,e.y,b.color||'#8cecff',5);
@@ -275,9 +285,10 @@ function updatePlayerShots(dt,bh){
         }else{
           applyDamage(bh,b.damage,b.color,true,b.fromVoidWeapon?'INFERNAL BARRAGE':b.vengeanceBlade?'CRIMSON REAVER':'',!!b.forceCrit,b);
           if(b.frostEmpowered)shatterCrystalArrow(bh,b);
+          if(core?.id==='frost'&&b.type==='ice')applyFrostArrow(bh,b);
           if(core.id==='ember'&&b.type==='fire'&&!b.fromVoidWeapon){
             burningFireball(bh);
-            ignite(bh);
+            ignite(bh,Math.max(8,player.damage*.60));
           }
         }
         if(b.vengeanceBlade){
@@ -299,7 +310,7 @@ function updatePlayerShots(dt,bh){
                     r:2.5,
                     life:2,
                     rangeLeft:CORE_TARGET_RANGE*1.5,
-                    damage:player.damage,
+                    damage:player.damage*.75,
                     color:'#ff304f',
                     type:'crimson',
                     pierce:1,

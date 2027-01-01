@@ -87,7 +87,7 @@ function applyElementalStrike(target,elementName,damage,boosted=false,source='EL
   if(elementName==='FIRE'){
     target.burn=Math.max(target.burn||0,boosted?3.8:2.6);
     target.burnStacks=boosted?2:Math.max(1,target.burnStacks||1);
-    target.burnDps=Math.max(target.burnDps||0,(boosted?Math.max(9,(player?.damage||10)*.9):9)*(player?.burnMult||1)*(player?.elementalBurnPower||1));
+    target.burnDps=Math.max(target.burnDps||0,(boosted?Math.max(9,(player?.damage||10)*.72):9)*(player?.burnMult||1)*(player?.elementalBurnPower||1));
     target.burnFx=0;
     target.burnTick=0;
     target.burnPending=0;

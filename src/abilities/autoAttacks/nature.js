@@ -42,13 +42,13 @@ export function fireNatureAutoAttack(context, locals) {
    for(const rayTarget of enemies){
     if(rayTarget.hp>0&&withinCoreRange(player,rayTarget)&&pointSegmentDistance(rayTarget.x,rayTarget.y,player.x,player.y,rayEndX,rayEndY)<=rayTarget.r+rayWidth){
      rayTarget.bound=Math.max(rayTarget.bound||0,1);rayTarget.vineBound=Math.max(rayTarget.vineBound||0,1);
-     applyDamage(rayTarget,player.damage*1.6*(player.natureVineDamageMult||1),'#70e58a',true,'VERDANT RAY');
+     applyDamage(rayTarget,player.damage*2*(player.natureVineDamageMult||1),'#70e58a',true,'VERDANT RAY');
      burst(rayTarget.x,rayTarget.y,'#aaffb2',7);
      skillFx.push({type:'vineImpact',x:rayTarget.x,y:rayTarget.y,life:.24,max:.24,radius:(rayTarget.r||10)+10,color:'#b8ffc2'});
     }
    }
    if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&withinCoreRange(player,blackHole)&&pointSegmentDistance(blackHole.x,blackHole.y,player.x,player.y,rayEndX,rayEndY)<=blackHole.r+rayWidth){
-    applyDamage(blackHole,player.damage*1.6*(player.natureVineDamageMult||1),'#70e58a',true,'VERDANT RAY');
+    applyDamage(blackHole,player.damage*2*(player.natureVineDamageMult||1),'#70e58a',true,'VERDANT RAY');
     burst(blackHole.x,blackHole.y,'#aaffb2',9);
    }
   }

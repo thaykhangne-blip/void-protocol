@@ -14,9 +14,9 @@ export const dashForms={
  elemental:{name:'Split Spectrum',color:'#ff99ea',radius:195,
   base:'Hit the nearest foe for 60% ATK, favoring a missing element.',boost:'Hit again for 60% ATK with a different element.'},
  vengeance:{name:'Bloodletting',color:'#ff567e',radius:118,
-  base:'Hit nearby enemies for 50% ATK and apply Bleed for 35% ATK per second for 3s.',boost:'Gain 4 Blood Shield per target already bleeding, up to 12.'},
+  base:'Hit nearby enemies for 50% ATK and apply Bleed for 26% ATK per second for 3s.',boost:'Gain 4 Blood Shield per target already bleeding, up to 12.'},
  remielle:{name:'Dawn Chorus',color:'#ffb9e7',radius:210,
-  base:'Apply 1 Lumine stack to the 2 nearest targets. At 4 stacks, Lumox deals 135% ATK plus 12% ATK per stored Void Burst.',boost:'Apply 2 stacks to up to 3 targets.'},
+  base:'Apply 1 Lumine stack to the 2 nearest targets. At 4 stacks, Lumox deals 155% ATK plus 12% ATK per stored Void Burst.',boost:'Apply 2 stacks to up to 3 targets.'},
  nova:{name:'Periapsis',color:'#ffedb0',radius:146,
   base:'Pull nearby ships inward and apply 1 Rend stack (−5% enemy ATK, +5% DMG taken).',boost:'Apply a second Rend and slow ships for 1.5s.'}
 };

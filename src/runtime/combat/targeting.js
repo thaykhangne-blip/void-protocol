@@ -27,15 +27,16 @@ function triggerChainAttack(source,damage){
   const hit=new Set([source]);
   const isFlash=core?.id==='flash';
   const criticalCascade=isFlash&&!!source?.lastHitWasCrit;
-  const chainCount=isFlash?Math.min(4,Math.max(2,2+(player?.flashChainBonus||0)+(criticalCascade?(player?.flashCritChainTargets||0):0))):(player?.chainLightning||0);
+  const inRange=d=>isFlash?d<=200:d<RICOCHET_LINK_RANGE;
+  const chainCount=isFlash?Math.min(5,Math.max(3,3+(player?.flashChainBonus||0)+(criticalCascade?(player?.flashCritChainTargets||0):0))):(player?.chainLightning||0);
   for(let i=0;i<chainCount;i++){
-    const candidates=enemies.filter(o=>o.hp>0&&!hit.has(o)&&withinCoreRange(player,o)&&dist(o,from)<RICOCHET_LINK_RANGE);
-    if(isFlash&&blackHole&&!blackHole.inactive&&blackHole.hp>0&&!hit.has(blackHole)&&withinCoreRange(player,blackHole)&&dist(blackHole,from)<RICOCHET_LINK_RANGE)candidates.push(blackHole);
+    const candidates=enemies.filter(o=>o.hp>0&&!hit.has(o)&&withinCoreRange(player,o)&&inRange(dist(o,from)));
+    if(isFlash&&blackHole&&!blackHole.inactive&&blackHole.hp>0&&!hit.has(blackHole)&&withinCoreRange(player,blackHole)&&inRange(dist(blackHole,from)))candidates.push(blackHole);
     const next=candidates.sort((a,b)=>dist(a,from)-dist(b,from))[0];
     if(!next)break;
     addLightningArc(from,next);
-    if(isFlash&&enemies.includes(next))next.flashUltVulnerabilityUntil=performance.now()+6000;
-    applyDamage(next,damage*(isFlash?0.58:0.55)*(isFlash?(player?.flashChainPower||1)*(criticalCascade?1+(player?.flashCritChainBonus||0):1):1),'#ffe875',true,'CHAIN');
+    if(isFlash)next.flashUltVulnerabilityUntil=performance.now()+6000;
+    applyDamage(next,damage*(isFlash?0.72:0.55)*(isFlash?(player?.flashChainPower||1)*(criticalCascade?1+(player?.flashCritChainBonus||0):1):1),'#ffe875',true,'CHAIN');
     burst(next.x,next.y,'#ffe875',7);
     hit.add(next);
     from=next;
