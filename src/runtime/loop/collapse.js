@@ -9,7 +9,7 @@ function updateCollapse(dt){
     const speed=360+Math.min(620,d*1.5);
     orb.x+=dx/d*speed*dt;
     orb.y+=dy/d*speed*dt;
-    if(d<player.r+orb.r+8){sfx('xp');gainXP(orb.value);orb.life=0;burst(player.x,player.y,'#ff79b8',4)}
+    if(d<player.r+orb.r+8){sfx('xp');if(orb.medkit)restoreHull(Math.ceil(player.maxHp*.06));else gainXP(orb.value);orb.life=0;burst(player.x,player.y,'#ff79b8',4)}
   }
   compactEffectsByLife(xpDrops);
   for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}

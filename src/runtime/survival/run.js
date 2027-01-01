@@ -182,7 +182,7 @@ function spawnSurvivalPack(count,threat,boss=false){
   const distance=rand(340,430);
   const pool=worlds[Math.floor(Math.random()*Math.min(4,wave))].enemies;
   const roles=pool.filter(s=>({chaser:1,runner:1,shooter:2,tank:3,hunter:3,rammer:4,artillery:5,warden:6}[s.role]||1)<=wave);
-  const spec=pick(roles);
+  const spec=pick(boss?roles:patrolPool(roles,enemies,wave,'wave'));
   const chief=boss?nextBoss(survival,enemies):null;
   const elite=!boss&&threat.eliteChance>0&&Math.random()<threat.eliteChance;
   const evolutionScale=player.ascension>=15?1+Math.min(boss?.16:.08,Math.max(0,wave-4)*.015):1;
@@ -197,6 +197,7 @@ function spawnSurvivalPack(count,threat,boss=false){
    damage:threat.damage*(boss?1.35:spec.damage)*(elite?1.3:1),
    slow:0,burn:0,frozen:0,frostStacks:0,telegraph:0,shieldHp:0,shieldMax:0,
    shieldPulse:rand(1,2),chargeTime:0,chargeWindup:0,chargeVx:0,chargeVy:0};
+  if(e.role==='mimic'){e.inactive=true;e.baitTime=8;}
   e.armor=enemyArmor(e,threat.armor);
   enemies.push(e);
   if(boss){

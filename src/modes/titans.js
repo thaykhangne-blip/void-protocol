@@ -100,7 +100,7 @@ export function advanceTitan(e,dt,targetX,targetY,volley,shots,damage){
  const salvo=e.salvo;
  salvo.left-=dt;
  if(salvo.left>0)return;
- const spec=volleys[e.pattern],speed=spec.speed*(volley?.speed??1);
+ const spec=volleys[e.pattern],speed=spec.speed*(volley?.speed??1)*(enraged?1.14:1.07);
  for(let i=0;i<salvo.angles.length;i++){
   const angle=salvo.angles[i],m=salvo.mounts[i];
   shots.push({x:e.x+m.x,y:e.y+m.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
@@ -109,5 +109,7 @@ export function advanceTitan(e,dt,targetX,targetY,volley,shots,damage){
  salvo.fired++;
  if(salvo.fired<salvo.bursts){salvo.left+=e.pattern==='serpent'?.3:.13;return;}
  e.salvo=null;
- e.cd=spec.delay;
+ // Reacquire between attacks. Each quick follow-up gets a full tell.
+ e.followUp=enraged&&!e.followUp;
+ e.cd=e.followUp?Math.max(.98,spec.delay*.56):spec.delay*.84;
 }

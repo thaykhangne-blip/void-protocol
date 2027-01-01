@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.48 — 2027-01-01 — Night Shift
+
+- Leeches drain energy, Mimics pose as first aid, Stalkers cloak, Collectors steal XP and Parasites revive fallen ships. Warden pulses now grant nearby allies +8 DEF for three seconds.
+- Watch for flashes on ordinary ships. Only bosses project attack lines. Expect faster volleys, shifting lanes and follow-up attacks at low health.
+- Pick up two random transmissions per Campaign sector. Your reply can earn supplies, start a hunt for a rare perk or bring trouble to a later room.
+- Open Codex → Enemies for animated portraits, counters, boss patterns and a log of your replies. You can replay a call there without changing your run.
+
 ## v0.8.47 — 2027-01-01 — Just the liability
 
 - Revisit the Cleaner’s first shift at Dock Nine and find out how a routine bay inspection landed you a five-sector cleanup job.

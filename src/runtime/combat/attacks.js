@@ -23,7 +23,11 @@ function shoot(){
   const manual=saveData.attackMode==='lmb';
   const aim=manual?movement.takeAim():null;
   if(manual&&!aim)return null;
-  const target=getPrimaryAttackTarget(aim);
+  let target=getPrimaryAttackTarget(aim);
+  if(target?.role==='stalker'&&phaseOut(target)){
+    burst(target.x,target.y,target.color,8);
+    target=getPrimaryAttackTarget(aim);
+  }
   if(!target&&!aim)return null;
   const echoAttackTarget=activeCompanion()?.id==='echo'?target:null;
   player.voidWeaponOnPrimaryAttack=configureVoidWeaponAutoAttack;

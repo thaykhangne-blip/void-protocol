@@ -5713,6 +5713,24 @@ button.global-back-button { transition: opacity .18s ease; }
  .registry-lead{font-size:13px}
 }
 
+#modal.field-guide .registry-choices button>span{position:relative}
+#modal.field-guide canvas[data-hull]{width:86%!important;height:86%!important;aspect-ratio:1;image-rendering:pixelated;pointer-events:none}
+#modal.field-guide .record-art canvas{position:absolute;filter:drop-shadow(0 4px 12px color-mix(in srgb,var(--tint) 34%,transparent))}
+#modal.field-guide .archive-switch button{font-size:clamp(10px,.95cqw,15px);padding-inline:2px}
+#overlay #modal.field-guide .field-replay{margin:15px 0 0;min-height:40px;color:var(--gold);border:1px solid #bead7788}
+#overlay #modal.signal-choice .orb{font:24px var(--display);border:1px solid currentColor;background:#091427}
+#overlay #modal.signal-choice .choice{border-top:2px solid var(--signal-color)!important}
+#overlay #modal.signal-choice .deck-heading h2{color:var(--signal-color)!important}
+#overlay #modal.signal-choice .choice:focus-visible{outline:2px solid #fff4db;outline-offset:-4px}
+
+#modal.signal-choice .signal-film{
+ position:static;display:block;transform:none;width:min(100%,760px)!important;height:auto!important;
+ aspect-ratio:480/156;margin:1cqh auto 3cqh;border:1px solid color-mix(in srgb,var(--signal-color) 48%,#1d334d);
+ box-shadow:0 8px 32px #02071788;pointer-events:none
+}
+#overlay #modal.signal-choice .deck-scroll .choices{padding-block:1.5cqh}
+@media(max-height:610px),(max-width:650px){#modal.signal-choice .signal-film{display:none}}
+
 /* src/styles/selectionTheme.css */
 /* The campaign and loadout share the Codex's navigation bar and gold
    focus indicators. Keep the world canvas and loadout animation intact. */

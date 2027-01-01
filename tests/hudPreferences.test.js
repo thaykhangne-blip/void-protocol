@@ -35,22 +35,15 @@ test('nearby hits use separate rows and rapid ticks still total on a single labe
  assert.ok(rows[1]-rows[0]>=15&&rows[2]-rows[1]>=15);
 });
 
-test('attack indicators follow the locked heading and the remaining rammer velocity',()=>{
- const rotations=[],segments=[];
- const noop=()=>{};
- const g={save:noop,restore:noop,beginPath:noop,moveTo:noop,lineTo:noop,arc:noop,setLineDash:noop,
-  stroke:noop,translate:noop,rotate:a=>rotations.push(a),fillRect:(x,y,w)=>segments.push(w)};
+test('ordinary wind-ups stay on the hull with no projected paths',()=>{
+ const segments=[];
+ const g={save(){},restore(){},translate(){},fillRect:(...rect)=>segments.push(rect)};
  const env={};
  runInNewContext(runtimeFile('render/enemies'),env);
- env.drawArtilleryAim(g,{x:100,y:50,aimX:160,aimY:80,aimAngle:0,telegraph:.2});
- assert.equal(rotations[0],0);
- rotations.length=segments.length=0;
- const enemy={x:45,y:0,chargeVx:0,chargeVy:-200,chargeWindup:.29,chargeTime:0};
- env.drawRushLane(g,enemy);
- assert.equal(rotations[0],-Math.PI/2);
- assert.equal(segments[0],96);
- assert.equal(segments[3],48);
- segments.length=0;
- env.drawRushLane(g,{...enemy,chargeWindup:0,chargeTime:.1});
- assert.equal(segments[0],20);
+ for(const e of [{telegraph:.4},{chargeWindup:.32}]){
+  env.drawPatrolCue(g,{x:45,y:20,r:8,...e});
+  assert.ok(segments.length>0&&segments.every(([x,y,w,h])=>Math.abs(x)+w<=21&&Math.abs(y)+h<=15));
+ }
+ assert.equal(env.drawRushLane,undefined);
+ assert.equal(env.drawArtilleryAim,undefined);
 });

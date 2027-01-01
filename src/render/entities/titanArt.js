@@ -1,7 +1,7 @@
 // Jointed, hard-edged pixel art. All joint transforms are baked into the
 // frame strips, including the moving highlights on the scales and feathers.
 import {ink,joint,steel,edge,silver,white,poly,box,mirror,bolt,core} from './hullPixels.js';
-import {fangs,pinions} from '../../modes/titans.js?v=2';
+import {fangs,pinions} from '../../modes/titans.js?v=4';
 
 const tau=Math.PI*2;
 const jade=['#103141','#185159','#25847d','#4fe5ab','#c9ffab'];

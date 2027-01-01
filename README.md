@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.47-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.48-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -24,11 +24,18 @@ Void Protocol is a browser-based action roguelike. Board a living elemental Core
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.47. Development is ongoing.
+> **Current version:** Beta v0.8.48. Development is ongoing.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.48 — Night Shift
+
+- Leeches drain energy, Mimics pose as first aid, Stalkers cloak, Collectors steal XP and Parasites revive fallen ships. Warden pulses now grant nearby allies +8 DEF for three seconds.
+- Watch for flashes on ordinary ships. Only bosses project attack lines. Expect faster volleys, shifting lanes and follow-up attacks at low health.
+- Pick up two random transmissions per Campaign sector. Your reply can earn supplies, start a hunt for a rare perk or bring trouble to a later room.
+- Open Codex → Enemies for animated portraits, counters, boss patterns and a log of your replies. You can replay a call there without changing your run.
 
 ### v0.8.47 — Just the liability
 
@@ -352,6 +359,21 @@ In **Void Shop → Mystery Deliveries**, you can preview legendary equipment and
 
 **Chart course** lets you pick a Legendary weapon or companion. Normally each pull has a 5% chance of a Legendary. Half that chance goes to your selection. If a different Legendary arrives, the next one is yours, even on pull 60. Every hit resets the course to 50% with the same item selected. A previously earned signature guarantee stays available until a signature actually drops.
 
+## Enemy patrols and signals
+
+Open **Codex → Enemies** for **Patrols**, **Bosses** and **Signals**. Rammers and artillery flash before they strike. Only bosses draw attack lines.
+
+| Threat | How to fight it |
+| --- | --- |
+| Wire Leech | Dash to shake it off and stun it before it drains your energy. |
+| First Aid Mimic | Check the light. Pink means teeth. A mint light marks a real kit that repairs 6% of max HP. Corvus gets no kit drops. |
+| Phase Stalker | A direct lock makes it cloak and circle around you. Catch it with an area attack or fire when it reappears. |
+| XP Collector | Chase it down to recover the XP it stole. |
+| Husk Parasite | Destroy it while it incubates. After 1.25 seconds it becomes the fallen ship at 55% HP. |
+| Warden | Take it out first to stop nearby allies gaining shields and +8 DEF. |
+
+Two different calls from a pool of five interrupt the quiet between rooms each Campaign sector. A hunt marks two targets in gold. Defeat both to earn a rare perk, or 100 Void Shards if no eligible rare perk remains. Other replies can bring an ambush later. If you ignore **The Thirteenth Ship**, it may call back.
+
 ## Campaign titans
 
 | Sector | Room 10 | Room 15 |
@@ -486,7 +508,7 @@ The code is split into separate files rather than packed into one enormous HTML 
 
 ## Where development stands
 
-The current beta is **v0.8.4**. Combat, enemy behaviour, room objectives, core balance, visuals, progression, and story are all still being worked on. Expect rough edges. If something is broken, unfair, confusing, or unexpectedly hilarious, a clear bug report with steps to reproduce it is useful.
+The current beta is **v0.8.48**. Combat, enemy behaviour, room objectives, core balance, visuals, progression, and story are all still being worked on. Expect rough edges. If something is broken, unfair, confusing, or unexpectedly hilarious, a clear bug report with steps to reproduce it is useful.
 
 - [Report a bug or suggest a feature](https://github.com/thaykhangne-blip/void-protocol/issues)
 - [Browse the source](https://github.com/thaykhangne-blip/void-protocol)

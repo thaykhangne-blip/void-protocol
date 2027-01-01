@@ -1,7 +1,7 @@
 // Pixel theatre for the campaign. One 480 × 156 surface per open call.
 // The existing portrait clock also drives the shot, including archive replays.
-import {campaignTitan} from '../modes/titans.js?v=3';
-import {buildFleetArt,paleHull} from './entities/enemyArt.js?v=5';
+import {campaignTitan} from '../modes/titans.js?v=4';
+import {buildFleetArt,paleHull,paintFieldUnit} from './entities/enemyArt.js?v=6';
 import {drawHollowSun} from './world/hollowSunArt.js?v=3';
 
 const {sin,cos,round,PI}=Math,ink='#06081b',gold='#ffd178',paper='#fff5d3',teal='#82fff0';
@@ -316,6 +316,7 @@ function memory(g,scene,t,index){
 }
 
 // Five pairs of recovered objects on the Reliquary's inspection table.
+const signalArt=new WeakMap();
 function exhibit(g,scene,c,t){
  const open=ease(t/.92),id=scene.worldIndex*2+(scene.clue?0:1);
  sky(g,c,t*.15);struts(g,c,t);
@@ -332,7 +333,19 @@ function exhibit(g,scene,c,t){
   box(g,c,59*cos(a),59*sin(a),3,3);
  }
  g.rotate(.1*sin(t*1.6));
- switch(id){
+ if(scene.shot==='signal'){
+  let asset=signalArt.get(scene);
+  if(!asset){
+   const tile=document.createElement('canvas');tile.width=tile.height=1;
+   asset={tile,pose:-1};signalArt.set(scene,asset);
+  }
+  const pose=Math.floor(t*8);
+  if(asset.pose!==pose){
+   paintFieldUnit(asset.tile,{signal:true,color:c,id:scene.signalId},pose);
+   asset.pose=pose;
+  }
+  g.drawImage(asset.tile,-45,-45,90,90);
+ }else switch(id){
   case 0:
    ring(g,gold,0,-14,18,7);box(g,'#935137',-26,-9,52,35);box(g,gold,-24,-9,48,30);
    box(g,ink,-18,-4,36,10);box(g,'#ff4858',-15,-1,30,4);oval(g,ink,0,13,4);break;
@@ -382,7 +395,7 @@ export function paintStoryShot(canvas,scene,pilot,index,elapsed,portrait,reduced
  switch(scene.shot){
   case 'boarding':boarding(g,pilot?.color||c,t,portrait);break;
   case 'arrival':case 'defeat':encounter(g,canvas,scene,t,portrait,c,art);break;
-  case 'record':exhibit(g,scene,c,t);break;
+  case 'signal':case 'record':exhibit(g,scene,c,t);break;
   default:memory(g,scene,t,index);
  }
  for(let y=1;y<156;y+=3)box(g,'#08072022',0,y,480,1);

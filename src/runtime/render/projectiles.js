@@ -469,6 +469,7 @@ function includeAttackEffects(){
 function drawProjectiles(){
   for(const h of environmentHazards)drawHazard(ctx,coreMedia.hazards,h,currentWorld,combatVisuals.time,reducedMotion.matches);
   for(const o of xpDrops){
+    if(o.medkit){drawFirstAid(ctx,o.x,o.y,false);continue;}
     const reach=o.r*1.5+1;
     if(o.x < -reach||o.x>W+reach||o.y < -reach||o.y>H+reach)continue;
     ctx.save();

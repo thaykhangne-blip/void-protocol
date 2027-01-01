@@ -12,18 +12,18 @@ function enemyApproach(){
   return point;
 }
 
-function spawnEnemy(entry){
+function spawnEnemy(entry,forced=null){
   if(enemies.length>=fleetSlots(blackHole))return false;
   if(currentWorld===-1)return false;
   const {x,y}=entry||enemyApproach();
   const allEnemySpecs=world().enemies;
   let enemyPool;
   {
-    const roleUnlockRoom={chaser:1,runner:1,shooter:1,tank:5,hunter:8,artillery:11,rammer:14,warden:17};
+    const roleUnlockRoom={chaser:1,runner:1,shooter:1,tank:5,hunter:8,artillery:11,rammer:14,warden:9};
     enemyPool=allEnemySpecs.filter(spec=>(roleUnlockRoom[spec.role]??20)<=room);
     if(room>=20)enemyPool=allEnemySpecs;
   }
-  const spec=pick(enemyPool);
+  const spec=forced||pick(patrolPool(enemyPool,enemies,room,'room'));
   const lateStageFactor=currentWorld===-1||room<10?1:1.25+(room-10)*.075+Math.pow((room-10)/10,2)*.25;
   const lateDamageFactor=currentWorld===-1||room<10?1:1.15+(room-10)*.045+Math.pow((room-10)/10,2)*.15;
   const lateSpeedFactor=currentWorld===-1||room<10?1:1.05+(room-10)*.012;
@@ -81,8 +81,10 @@ function spawnEnemy(entry){
     enemy.hardShieldActive=0;
     enemy.hardShieldCycle=rand(11,15);
   }
+  if(spec.role==='mimic'){enemy.inactive=true;enemy.baitTime=8;}
   enemy.armor=enemyArmor(enemy);
   enemies.push(enemy);
+  return enemy;
 }
 
 function spawnBossMinion(kind='mini'){

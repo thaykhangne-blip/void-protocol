@@ -1,4 +1,5 @@
 import {runtimeSource} from './runtimeSource.js';
+import {signalEnding} from '../src/data/signals.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
@@ -27,7 +28,7 @@ test('sector clears show newly recovered evidence once and only Pale Terminus cl
  const campaign=src('campaign'),menus=src('menus');
  const saveData=restoreCampaign({bestRooms:[20,20,20,0],storyProgress:{recoveredFiles:['log-event-core-memory','log-pale-intake']}});
  const calls=[],results=[];
- const env={worlds,worldOutroScenes,corporateMemos,loreRecovery,withEvidence,campaignInterludes,campaignConvergenceScene,
+ const env={worlds,worldOutroScenes,corporateMemos,signalEnding,loreRecovery,withEvidence,campaignInterludes,campaignConvergenceScene,
   currentWorld:3,saveData,state:'playing',persist(){},showWorldSelect(){},showMainMenu(){},
   beginSelectedWorld(n){env.currentWorld=n;},
   showModal(title,heading,desc,buttons){results.push({title,buttons});},

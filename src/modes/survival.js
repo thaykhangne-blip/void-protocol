@@ -1,4 +1,4 @@
-import {titans} from './titans.js?v=2';
+import {titans} from './titans.js?v=4';
 
 // Survival has its own clock and local save. Nothing in this module advances
 // the campaign's room plan, story, delivery counters or world unlocks.
@@ -106,7 +106,7 @@ export function nextBoss(run,enemies,random=Math.random){
 
 // Lock every lane before firing. The warning and collision paths use
 // the exact same angles, including if a checkpoint interrupts the wind-up.
-export function advanceBoss(e,dt,volley,aim,shots){
+export function advanceBoss(e,dt,volley,aim,shots,damage=e.damage){
  const enraged=e.hp<=e.maxHp*.5;
  if(!e.salvo){
   e.cd-=dt*volley.tempo*(enraged?1.3:1);
@@ -127,14 +127,16 @@ export function advanceBoss(e,dt,volley,aim,shots){
  }
  e.salvo.left-=dt;
  if(e.salvo.left>0)return;
- const speed=(e.pattern==='fork'?204:165)*volley.speed;
+ const speed=(e.pattern==='fork'?214:178)*volley.speed;
  for(const angle of e.salvo.angles){
   const dx=Math.cos(angle),dy=Math.sin(angle);
   shots.push({x:e.x+dx*e.r,y:e.y+dy*e.r,vx:dx*speed,vy:dy*speed,
-   r:4,life:3,color:e.color,damage:e.damage});
+   r:4,life:3,color:e.color,damage});
  }
  e.salvo=null;
- e.cd=enraged?.65:.94;
+ // Alternate a short follow-up and a full recovery below half HP.
+ e.followUp=enraged&&!e.followUp;
+ e.cd=e.followUp?.32:.81;
 }
 
 export function creditKill(run,seconds,enemy){

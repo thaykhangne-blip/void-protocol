@@ -7,7 +7,7 @@ function advanceRoomClock(dt){
   if(roomObjective.hazard)tickRoomHazard(dt);
 }
 
-function openRouteFork(){
+function openRouteFork(signal=null){
   if(survival||player.routeFork)return;
   const step=room+1;
   const boss=step===world().rooms?world().boss:
@@ -22,6 +22,7 @@ function openRouteFork(){
     canForge:()=>forgeOptions().length>0
   });
   player.routeFork={step,gates,boss,side:player.y>=H/2?-1:1};
+  if(signal)player.routeFork.signal=signal;
   if(player.route?.bonus)addShards(player.route.bonus);
   restoreRouteFork();
   saveRunCheckpoint();
@@ -31,6 +32,7 @@ function restoreRouteFork(){
   const fork=player.routeFork;
   movement.clear(true);
   last=performance.now();
+  if(fork.signal){answerSignal(fork);return;}
   if(fork.choice!=null){
     if(fork.gates[fork.choice].service)visitRouteStop(fork);
     else finishPortalRoom();

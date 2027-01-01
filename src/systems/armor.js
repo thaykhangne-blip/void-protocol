@@ -1,6 +1,6 @@
 // One point of DEF removes one percent of incoming damage. Wave pressure
 // fills the space between each hull's starting DEF and the enemy cap.
-const base={runner:1,chaser:2,shooter:3,hunter:4,artillery:5,rammer:6,warden:10,tank:12,miniboss:12,boss:12};
+const base={leech:2,mimic:5,collector:7,stalker:4,parasite:3,runner:1,chaser:2,shooter:3,hunter:4,artillery:5,rammer:6,warden:10,tank:12,miniboss:12,boss:12};
 const cap=30;
 export function enemyArmor(enemy,pressure=0){
  const start=enemy.isBoss||enemy.isMiniBoss?12:enemy.guardianMinion?8:(base[enemy.role]??2)+(enemy.isElite?3:0);
@@ -17,7 +17,7 @@ export function ravenBrandStacks(target){
 
 // Apply Brand after the cap, without modifying the target's saved armor.
 export function enemyDefense(target){
- return Math.min(cap,Math.max(0,target.armor||0))-3*ravenBrandStacks(target);
+ return Math.min(cap,Math.max(0,target.armor||0)+(target.wardTime>0?8:0))-3*ravenBrandStacks(target);
 }
 
 // Older runs already include Frost's 18 and Crimson's 30. Keep all earned
