@@ -22,7 +22,7 @@ import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, dra
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
 import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=5';
 import {elementLabel} from './ui/elementSymbols.js?v=2';
-import {createIconSet} from './ui/icons.js?v=58';
+import {createIconSet} from './ui/icons.js?v=59';
 import { createGameAudio } from './audio/audio.js?v=5';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=11';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';

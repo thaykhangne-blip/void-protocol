@@ -80,7 +80,7 @@ function showMainMenu(){
   modal.className='modal main-menu-modal';
   modal.innerHTML=`
   <div class="launch-menu">
-   <div class="launch-kicker">${developerMode?'DEV MODE · TEMPORARY SAVE':'A COSMIC ROGUELIKE'}</div>
+   <div class="launch-kicker">${developerMode?'DEV MODE · PULLS SAVED':'A COSMIC ROGUELIKE'}</div>
    <h2 aria-label="Void Protocol">${titleMark}</h2>
    <div class="launch-progress">
     <span><b>${saveData.unlockedWorlds} / ${worlds.length}</b> SECTORS</span>

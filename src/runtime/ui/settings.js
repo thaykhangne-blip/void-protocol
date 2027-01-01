@@ -25,7 +25,7 @@ function showSettings(returnState='paused'){
  <div class="setting-row"><div><b>COMBAT HUD</b><br><span>Layout and visibility</span></div><button class="btn" id="hudOpen">EDIT</button></div>
  <div class="setting-row"><div><b>FLIGHT MANUAL</b><br><span>Controls and radar</span></div><button class="btn" id="manualOpen">OPEN</button></div>
  <h3>ADVANCED</h3>
- <div class="setting-row"><div><b>DEVELOPER MODE</b><br><span>${developerMode?'Everything unlocked. Progress is temporary. Exit to return to the title and restore your save.':'Password required. Play with all content unlocked until reload.'}</span></div><button class="btn" id="developerModeToggle">${developerMode?'ON · EXIT':'OFF · ENABLE'}</button></div>
+ <div class="setting-row"><div><b>DEVELOPER MODE</b><br><span>${developerMode?'Free pulls and guarantees carry over to your regular save. All other changes expire on exit.':'Password required. Unlock everything until reload. Free pulls update your regular save.'}</span></div><button class="btn" id="developerModeToggle">${developerMode?'ON · EXIT':'OFF · ENABLE'}</button></div>
  ${developerMode?'<div class="setting-row"><div><b>MAX RANKS</b><br><span>Max out Void Weapons and core upgrades for this session.</span></div><button class="btn" id="maxDeveloperRanks">MAX ALL</button></div>':''}
  <div class="setting-row" id="developerPasswordPanel" style="display:none;flex-direction:column;align-items:stretch;gap:8px">
   <label for="developerPassword" style="font-size:11px;color:var(--muted)">DEVELOPER PASSWORD</label>

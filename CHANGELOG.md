@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.42 — 2027-01-01 — Funeral Eclipse
+
+- Corvus’s Funeral Eclipse now uses a violet crystal shard with the same faceted style as the other signatures. See it in the shop, loadout, Codex and optional combat orbit.
+- Free Mystery Deliveries in Developer Mode now save rewards, pity and Chart Course progress to your regular profile before the reveal. Other dev unlocks and run progress stay temporary.
+
 ## v0.8.41 — 2027-01-01 — Last ship out
 
 - Corvus now sends one additional crow every second during Nevermore. These dives deal 60% ATK plus 30% splash before Brand bonuses. They can trigger Retribution on new targets. Each enemy still takes one Retribution slash per cast.

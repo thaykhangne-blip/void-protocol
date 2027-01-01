@@ -38,7 +38,7 @@ function pullButton(count){
   return `<button type="button" class="supply-action ${multi?'multi':''}"
     id="${multi?'buyMysteryTen':'buyMysteryOne'}" ${!developerMode&&saveData.coreCurrency<cost?'disabled':''}>
     ${multi&&!developerMode?'<span class="saving">10% OFF</span>':''}
-    <strong>PULL ×${count}</strong><span>${developerMode?'FREE · DEV MODE':icon('fragments','✦')+' '+cost.toLocaleString('en-US')}</span>
+    <strong>PULL ×${count}</strong><span>${developerMode?'FREE · SAVES':icon('fragments','✦')+' '+cost.toLocaleString('en-US')}</span>
   </button>`;
 }
 
@@ -131,7 +131,7 @@ function deliveryPanel(){
       <h3>Mystery Delivery</h3>
       ${deliveryCourseButton()}
       <div class="supply-guarantee">
-        <div><span>${guaranteed} within <strong>${remaining}</strong> ${remaining===1?'pull':'pulls'}</span>
+        <div><span id="pullStatus" role="status">${guaranteed} within <strong>${remaining}</strong> ${remaining===1?'pull':'pulls'}</span>
           <span>${pity} / ${pityLimit}</span></div>
         <progress aria-label="Pulls toward the next guaranteed reward" value="${pity}" max="${pityLimit}"></progress>
       </div>
@@ -222,7 +222,17 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
     $('openDeliveryCourse').onclick=()=>openDeliveryCourse(modal,render);
     const buy=count=>{
       if(state!=='voidShop')return;
-      const purchase=buyDeliveries(saveData,count,developerMode);
+      if(developerMode){
+        const rewards=buyDeveloperDeliveries(count);
+        if(!rewards){
+          $('pullStatus').textContent='Save unavailable. Pull canceled.';
+          sfx('unavailable');
+          return;
+        }
+        showDeliveryResults(rewards,render);
+        return;
+      }
+      const purchase=buyDeliveries(saveData,count);
       if(!purchase)return;
       saveData=purchase.saveData;
       persist();

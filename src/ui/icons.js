@@ -26,8 +26,9 @@ const icons=[
  'launch','skull','cube','wing','crown','magnet'
 ];
 // The equipment sheet keeps the original item order, except the old
-// Side Cannons cell belongs to Eventide Array. The last four are allies.
-const equipment=[...items.slice(0,7),'eventide-array',...items.slice(8,33),...icons.slice(0,4)];
+// Side Cannons cell belongs to Eventide Array. New shards follow the allies
+// so all existing equipment keeps its original coordinates.
+const equipment=[...items.slice(0,7),'eventide-array',...items.slice(8,33),...icons.slice(0,4),'funeral-eclipse'];
 
 const glyphs=new Map(Object.entries({
  '⚔':'attack','◎':'target','ϟ':'lightning','⚡':'lightning','♥':'heart','⬡':'shield','⬢':'shield',
@@ -172,11 +173,6 @@ export function createIconSet(media){
    const tile=effect?.emblem;
    if(tile)register(id,'signatures',tile.image,tile.index,4,color);
   }
- }
- // Funeral Eclipse has a separate, hand-drawn icon instead of a legacy atlas cell.
- if(!slots.has('funeral-eclipse')&&media.signatures?.has('corvus')){
-  const art=media.signatures.get('corvus').icon;
-  if(art)standalone('funeral-eclipse','funeral',art);
  }
  function icon(name,fallback='✦'){
   return slots.get(name)?.markup??fallback;
