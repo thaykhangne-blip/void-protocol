@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.40-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.41-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -18,17 +18,23 @@
 
 ## So, what is Void Protocol?
 
-V Corp hired you to clean up after a failed energy demonstration. They’ve issued you a mop, a folding yellow sign and a spaceship that grows around your ribs. The stain is visible from five worlds.
+V Corp hired you to clear monsters and Singularities from five overrun sectors. You asked for backup. They promoted you to a wing.
 
-Void Protocol is a browser-based action roguelike. Board a living elemental Core, fight through branching rooms and pick upgrades as the Core evolves. Between fights, take calls from a remarkably calm dispatcher who would like to know how many square metres of sky are missing.
+Void Protocol is a browser-based action roguelike. Board a living elemental Core, fight through branching rooms and pick upgrades as the Core evolves. Keep the shipping lanes open long enough to get the survivors home. Try to ignore the thing on the distress band that sounds exactly like you.
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.40. Development is ongoing.
+> **Current version:** Beta v0.8.41. Development is ongoing.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.41 — Last ship out
+
+- Corvus now sends one additional crow every second during Nevermore. These dives deal 60% ATK plus 30% splash before Brand bonuses. They can trigger Retribution on new targets. Each enemy still takes one Retribution slash per cast.
+- Take a solo clearance contract for V Corp. Hunt monsters, destroy Singularities and escort twelve rescue launches through five sectors. The distress band just picked up a thirteenth.
+- Revisit five animated flashbacks, ten recovered records and 60 transmissions in the Story Archive. Existing unlocks carry over.
 
 ### v0.8.40 — Chart Course
 
@@ -387,17 +393,17 @@ In **Settings → Controls → Basic Attack**, choose **Auto** to fire at target
 
 ## The mess V Corp made
 
-Six months ago V Corp promised to power a city with a glass of water. They switched on the Singularity. Dock Nine vanished. Today the company has finally sent someone to clean up.
+Six months ago V Corp switched on the Singularity to extract energy from empty space. The space turned out to be occupied. Now five sectors are overrun, Dock Nine is missing and a lone Cleaner has a contract to exterminate the monsters and collapse the wells they came through.
 
-You play the Explorer, the only person aboard an **Astral Reliquary**. Each ship is a dormant elemental Core. Climbing into its single seat wakes it. Exposure to each world draws out a different expression of its power. Corvus answers to *Ebon Requiem*. Aether answers to *Astral Meridian*. Something in the pipes answers to a knock you used to do before opening a washroom door.
+You play the Explorer, the only person aboard an **Astral Reliquary**. Each ship is a dormant elemental Core. Boarding wakes it. Exposure to each world draws out its true power. Corvus flies as *Ebon Requiem* and Aether as *Astral Meridian*.
 
-| Sector | Work order |
+| Sector | Clearance order |
 | --- | --- |
-| **Ashen Reach** | Wipe the stain off the sky. Stop if the glass starts talking. |
-| **Cryo Archive** | Defrost the freezer. Check the drip tray for missing infrastructure. |
-| **Verdant Ruin** | Change the filters. The garden has been taking messages for six months. |
-| **Event Horizon** | Get the cleaner out of the launch footage. The applause is still going. |
-| **Pale Terminus** | Empty the disposal well before it swallows another moon. |
+| **Ashen Reach** | Break the swarm around Dock Nine. Listen for survivors in the wreckage. |
+| **Cryo Archive** | Escort twelve launches across the ice belt. Find out why thirteen answered roll call. |
+| **Verdant Ruin** | Free the relay from the infestation. Stop the distress calls feeding the swarm. |
+| **Event Horizon** | Break the launch loop before another brood crosses the aperture. |
+| **Pale Terminus** | Keep the convoy ahead of the Hollow Sun and destroy it before it consumes the inhabited belt. |
 
 The Story Archive holds 60 transmissions and ten internal records. Each world has a flashback and a memory that changes with your Core. Recover a log in Room 10 to hear more in Room 18. Clear the sector for a second exhibit. Replay the cutscenes in **Transmissions** and **Internal memos**.
 

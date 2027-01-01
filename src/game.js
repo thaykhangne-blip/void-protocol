@@ -1,9 +1,9 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=17';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=18';
 import {ascensions,evolutionStep} from './data/ascension.js?v=11';
-import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=23';
-import {coreTactics} from './data/coreTactics.js?v=12';
+import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=24';
+import {coreTactics} from './data/coreTactics.js?v=13';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js?v=2';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
@@ -22,7 +22,7 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=8';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
-import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=4';
+import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=5';
 import {elementLabel} from './ui/elementSymbols.js?v=2';
 import {createIconSet} from './ui/icons.js?v=58';
 import { createGameAudio } from './audio/audio.js?v=5';
@@ -44,14 +44,14 @@ import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects} from './render/entities/companionSprites.js?v=5';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=45';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
-import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=16';
+import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=17';
 import { cores, elements } from './data/cores.js?v=15';
 import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=14';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=6';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=16';
-import { paintStoryShot } from './render/storyCinema.js?v=1';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=17';
+import { paintStoryShot } from './render/storyCinema.js?v=2';
 import { createNarrativeSystem } from './systems/narrative.js?v=8';
 import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltimateMasteryRank } from './abilities/ultimateScaling.js?v=2';
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=4';
@@ -68,9 +68,9 @@ import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=10';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
-import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=18';
-import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=15';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=22';
+import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=19';
+import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=16';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=23';
 import { voidWeapons } from './data/voidWeapons.js?v=9';
 import { companions } from './data/companions.js?v=4';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, MAX_COMPANION_COPIES, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=4';
@@ -135,9 +135,19 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.40";
+const GAME_VERSION="0.8.41";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.41",
+    "date": "2027-01-01",
+    "title": "Last ship out",
+    "changes": [
+      "Corvus now sends one additional crow every second during Nevermore. These dives deal 60% ATK plus 30% splash before Brand bonuses. They can trigger Retribution on new targets. Each enemy still takes one Retribution slash per cast.",
+      "Take a solo clearance contract for V Corp. Hunt monsters, destroy Singularities and escort twelve rescue launches through five sectors. The distress band just picked up a thirteenth.",
+      "Revisit five animated flashbacks, ten recovered records and 60 transmissions in the Story Archive. Existing unlocks carry over."
+    ]
+  },
   {
     "version": "0.8.40",
     "date": "2027-01-01",
@@ -234,17 +244,6 @@ const PATCH_NOTES = [
     "changes": [
       "Carrion Call and Black Rain now raise the lifesteal cap as well as the healing rate. Corvus can recover 1% Max HP per second across all targets, 1.25% with either perk or 1.5% with both.",
       "Current Build shows the cap after incoming healing bonuses, including Solace’s Gentle Light. Perfect Counter and Siphon still heal separately."
-    ]
-  },
-  {
-    "version": "0.8.31",
-    "date": "2027-01-01",
-    "title": "Corvus lifesteal and Perfect Counter",
-    "changes": [
-      "Corvus recovers 1% of damage she deals to enemy HP and shields. Carrion Call and Black Rain each add 0.25 percentage points, up to 1.5%. All targets share a lifesteal limit of 1% Max HP per second.",
-      "A Perfect Counter immediately restores 2% Max HP and resets Siphon. Land the next third swing within 5s to recover 16% of its damage, up to 4% Max HP. Lifesteal and Siphon have separate limits.",
-      "Corvus gains +20% incoming healing. Mourning Bell adds 10% and Vigil adds another 10% below half HP. Bonuses apply after the base limits. Current Build shows your effective rates and limits.",
-      "Solace’s Gentle Light multiplies Corvus’s self-healing by 1.25. Radiant Pulse, Sanctuary and outside repairs remain inactive for her."
     ]
   }
 ];
@@ -1983,6 +1982,8 @@ function castNevermore(){
   const power=(4.5+.9*player.crows)*player.royalPower;
   player.crows=0;
   const radius=scytheReach(),wave=++player.corvusSerial;
+  player.royalWave=wave;
+  player.royalDiveIn=.7;
   // Acquire before the burst. Draw the flock above the opening wings.
   const flock=crowTargets(null,true);
   liveTargets(player,radius,t=>{
@@ -1993,6 +1994,24 @@ function castNevermore(){
   diveCrows(flock,crowCap(),.6,'nevermore',wave);
   if(player.sunless)gainCrow(2);
   notify('NEVERMORE · RAVEN SOVEREIGN');
+}
+// Keep the opening wave ID throughout the cast. Later arrivals can earn
+// a finisher, but existing targets cannot repeat it or refund energy again.
+function sustainNevermore(dt){
+  player.royalDiveIn=(player.royalDiveIn??.7)-dt;
+  if(player.royalDiveIn>1e-9)return;
+  const flock=crowTargets(null,true);
+  if(!flock.length){
+    // Retry soon without banking a volley while the room is empty.
+    player.royalDiveIn=.1;
+    return;
+  }
+  // Older mid-cast checkpoints have no stored wave ID.
+  player.royalWave??=++player.corvusSerial;
+  const wave=player.royalWave;
+  const target=flock.find(t=>ravenBrandStacks(t)&&t.royalStrike!==wave)||flock[0];
+  diveCrows([target],1,.6,'nevermore',wave);
+  player.royalDiveIn+=1;
 }
 function endNevermore(radius){
   player.sovereign=0;
@@ -2036,6 +2055,7 @@ function tickCorvus(dt){
   if(!(player.sovereign>0))return;
   const radius=scytheReach();
   orbitScythes(dt);
+  if(player.sovereign>dt)sustainNevermore(dt);
   if(player.ascension>=20){
     let prior=null;
     for(let i=0;i<2;i++){
@@ -9339,7 +9359,7 @@ function showCredits(){
       const popup=document.createElement('div');
       popup.className='credits-easter-egg-backdrop';
       popup.style.cssText='position:fixed!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:16px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:auto!important;z-index:2147483647!important;transform:none!important';
-      popup.innerHTML=`<section class="credits-easter-egg" role="dialog" aria-modal="true" aria-labelledby="vcorpRoastTitle"><div class="credits-easter-egg-tag">UNAUTHORIZED TRANSMISSION · V CORP</div><h3 id="vcorpRoastTitle">TO V CORP MANAGEMENT</h3><p>You cut the night shift. The black hole kept its hours.</p><p>I asked for a second mop. You sent a picture of a second mop.</p><p>I’ve attached a picture of a clean universe. We’re even.</p><p class="credits-easter-egg-signoff">TRANSMISSION ENDS · NO EXECUTIVE SUMMARY PROVIDED</p><button type="button" class="btn" data-dismiss-vcorp>CLOSE CHANNEL</button></section>`;
+      popup.innerHTML=`<section class="credits-easter-egg" role="dialog" aria-modal="true" aria-labelledby="vcorpRoastTitle"><div class="credits-easter-egg-tag">UNAUTHORIZED TRANSMISSION · V CORP</div><h3 id="vcorpRoastTitle">TO V CORP MANAGEMENT</h3><p>You cut the night shift. The black hole kept its hours.</p><p>I requested a second Cleaner. You promoted me to a wing.</p><p>I’ve attached an invoice for the entire wing.</p><p class="credits-easter-egg-signoff">TRANSMISSION ENDS · NO EXECUTIVE SUMMARY PROVIDED</p><button type="button" class="btn" data-dismiss-vcorp>CLOSE CHANNEL</button></section>`;
       document.body.appendChild(popup);
       const close=()=>{popup.remove();document.removeEventListener('keydown',onKey);sfx('ui')};
       popup.querySelector('[data-dismiss-vcorp]').onclick=close;
@@ -10201,7 +10221,7 @@ function completeWorld(){
       ]);
     }else{
       state='worldcomplete';
-      showModal('CAMPAIGN COMPLETE','AREA OCCUPIED','The belt has its sunrise back. V Corp has rejected your photograph. Replay the Explorer’s last call in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a sector and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
+      showModal('CAMPAIGN COMPLETE','ALL CLEAR','Five sectors cleared. Twelve rescue launches home. One new vacancy at V Corp. Replay the Explorer’s last call in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a sector and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
     }
   };
   const outro=worldOutroScenes[completedIndex];

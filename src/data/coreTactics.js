@@ -22,7 +22,7 @@ export const coreTactics={
     normal:'Aim for full damage. Other enemies take 75% and still gain a violet feather. White diamonds track the combo. Swing three adds Siphon.',
     trigger:'Brand a cluster before filling your flock. Retribution strikes the most branded enemy first. Aim to choose between tied targets.',
     skill:'Block just before impact to heal immediately, then land the third swing within 5s for double Siphon.',
-    ultimate:'Stack Raven’s Brand before casting. Even with an empty flock, your wave triggers Retribution on each branded enemy it hits.',
+    ultimate:'Brand a group before casting. Keep marking new enemies as the flock dives every second. Each can trigger Retribution once per cast.',
     dash:'The rift marks takeoff. Featherstep damages pursuers along your path. With 3 exclusive perks, dash through an enemy to gain a crow.',
     paths:['Land the third swing at the outer edge for two crows. During Nevermore both dive immediately.','Hold the flock for protection, then release seven dives in a cluster.'],
     eRank:'Each rank shortens the cooldown by 1.5s.',

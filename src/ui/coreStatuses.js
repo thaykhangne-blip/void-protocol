@@ -58,7 +58,7 @@ const catalog={
  veil:['Raven’s Veil','Take 40% less damage. Time the opening block to trigger Perfect Counter.'],
  counter:['Perfect Counter','Block the first enemy hit in this window to heal, retaliate and empower Siphon.'],
  siphon:['Empowered Siphon','The next third swing that connects in time heals for twice the normal amount.'],
- nevermore:['Nevermore','Release 5 crows (7 as Raven Matriarch) that deal splash damage. The burst and wave trigger one Retribution slash per branded enemy hit. Gain 35% attack speed and 40% reach. New crows dive immediately for 100% ATK.'],
+ nevermore:['Nevermore','Release 5 crows (7 as Raven Matriarch) that deal splash damage, then one more every second. Each branded enemy can trigger one Retribution slash per cast. Gain 35% attack speed and 40% reach. New crows dive immediately for 100% ATK.'],
  drain:['Lifesteal','Damage to hostile HP and shields heals Corvus. All targets share the per-second limit.'],
  shadow:['Shadow field','Slows enemies within the field by 30%. Stronger slows take precedence.'],
  mass:['Mass','Devourer increases Black Sun’s collapse damage by 6% per stack, up to 6.'],

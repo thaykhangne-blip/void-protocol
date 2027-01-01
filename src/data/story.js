@@ -1,5 +1,5 @@
 // Fictional campaign dialogue for Void Protocol. Archive IDs are part of the save format.
-import {worlds} from './worlds.js?v=16';
+import {worlds} from './worlds.js?v=17';
 
 const voice=(speaker,role,text)=>({speaker,role,text});
 const pilot=(text,role='RELIQUARY · OPEN MIC')=>voice('EXPLORER',role,text);
@@ -7,7 +7,7 @@ const thought=(text,byCore)=>({...pilot(text,'PRIVATE CHANNEL'),byCore});
 const ops=text=>voice('V CORP','REMOTE DISPATCH',text);
 const care=text=>voice('V CORP','AUTOMATED CARE',text);
 const board=text=>voice('V CORP','PUBLIC BROADCAST',text);
-const core=(text,role='DISPOSAL LINE')=>voice('THE SINGULARITY',role,text);
+const core=(text,role='INTERCEPT · SINGULARITY')=>voice('THE SINGULARITY',role,text);
 const mara=text=>voice('MARA','DOCK NINE · RADIO',text);
 const garden=text=>voice('THE GARDEN','VERDANT · ROOT RELAY',text);
 const belt=text=>voice('BELT RADIO','OPEN FREQUENCY',text);
@@ -18,7 +18,7 @@ function scene(worldIndex,id,chapter,title,subtitle,lines,cta,shot){
  return {id,worldIndex,presentation:'field',chapter,title,symbol,accent,subtitle,lines,cta,shot};
 }
 function intro(w,subtitle,lines){
- return scene(w,'world-'+(w+1)+'-intro','CLEANUP ORDER '+pad(w+1)+' · V CORP',worlds[w].name,subtitle,lines,'LAUNCH →','boarding');
+ return scene(w,'world-'+(w+1)+'-intro','SECTOR CLEARANCE '+pad(w+1)+' · V CORP',worlds[w].name,subtitle,lines,'LAUNCH →','boarding');
 }
 function field(w,room,title,...lines){
  const suffix=[3,8,13,18].includes(room)?'-expansion':'';
@@ -30,358 +30,355 @@ function flashback(w,room,title,shot,...lines){
  return {...field(w,room,title,...lines),shot,flashback:true};
 }
 function outro(w,title,subtitle,lines){
- return {...scene(w,'world-'+(w+1)+'-outro','CLEANUP REPORT '+pad(w+1),title,subtitle,lines,'OPEN CHANNEL →','defeat'),encounter:20};
+ return {...scene(w,'world-'+(w+1)+'-outro','AFTER ACTION '+pad(w+1),title,subtitle,lines,'OPEN CHANNEL →','defeat'),encounter:20};
 }
 function transit(w,title,subtitle,lines){
  return scene(w,'campaign-interlude-'+(w+1),'TRANSIT · '+worlds[w].name,title,subtitle,lines,'END CALL →');
 }
 
 const ashen=[
- intro(0,'Six months after V Corp switched on the Singularity. One person aboard. One stain on the sky.',[
-  ops('Welcome aboard your Astral Reliquary. Please confirm that you are alone.'),
-  pilot('One seat. One person. One mop. I had to put the mop between my knees.'),
-  ops('The vessel you’ve boarded is a dormant elemental Core. Your presence wakes it. Exposure to each world will draw out its true power.'),
-  pilot('Before the launch I cleaned the toilets on Dock Nine. What exactly am I cleaning today?'),
-  ops('Look out of the window.'),
-  pilot('Which bit?'),
-  ops('Yes.')
+ intro(0,'Six months since V Corp switched on the Singularity. Five sectors overrun. One Cleaner on the payroll.',[
+  ops('Explorer, confirm boarding. How many aboard the Astral Reliquary?'),
+  pilot('Just me. Where’s the rest of the clearance wing?'),
+  ops('You’ve been promoted. You are the wing.'),
+  pilot('Right. Kill the monsters, break the Singularities, get the shipping lanes open. Anything else?'),
+  ops('Boarding the elemental Core wakes it. Exposure to each world draws out its true power. Please remain inside while it grows.'),
+  pilot('I’d bloody well better. We’ve just left the dock.')
  ]),
- field(0,1,'SURFACE AREA',
-  pilot('I’m trying to put the size of the spill on the form. How many square metres in a missing constellation?'),
-  ops('For areas over ten square metres, please request a second mop.')),
- flashback(0,3,'THE COURTESY KNOCK','door',
-  voice('MARA','DOCK NINE · BEFORE LAUNCH','Two taps and a scrape of your key. You do that on every door?'),
-  thought('Mara was soldering the handle back on my mug. I can still smell the burnt tea.',{
-   ember:'Ember warms the old solder on my mug. I’m back in the washroom, watching Mara work.',
-   frost:'Frost traces a hairline crack in the mug. I remember Mara holding it up to the light.',
-   flash:'A little arc jumps the handle of my mug. Same blue spark as Mara’s iron.',
-   nature:'Tea leaves uncurl in the bottom of my mug. I remember the night Mara fixed the handle.',
-   elemental:'Prism splits the light on the solder. Mara gave me a rainbow for the price of a teabag.',
-   vengeance:'Crimson pulses against my wrist. I remember how Mara steadied my hand while the solder cooled.',
-   remielle:'In the pink light of Auralis I can see Mara’s thumbprint in the solder.',
-   corvus:'A shadow feather skims the rim of my mug. For a second it’s the curl of smoke off Mara’s iron.',
-   nova:'Aether holds a bead of tea above the crack. I remember Mara catching the first drop on her sleeve.'
+ field(0,1,'PIECEWORK',
+  pilot('First pack down. One of the little bastards split into six.'),
+  ops('We pay per original organism.'),
+  pilot('Of course you do.')),
+ flashback(0,3,'KNOCK BEFORE ENTRY','door',
+  voice('MARA','DOCK NINE · CLEARANCE SCHOOL','Radio’s dead. You’ve got a sealed hatch and something breathing on the other side. Show me.'),
+  thought('I remember my first assignment. Mara locked me outside the training bay.',{
+   ember:'Ember brings back the heat of the hatch. Mara had set the training bay on fire again.',
+   frost:'Frost seals the glass. I used to write CHEAT in the ice where Mara could see it.',
+   flash:'A spark jumps to my glove. Mara made me do the drill with a dead suit battery.',
+   nature:'A root taps my wrist twice. Mara’s old signal. I can feel the dents in my first suit.',
+   elemental:'Prism shows me three hatches. Mara painted two of them on the wall. I tried both.',
+   vengeance:'Crimson finds the little scar across my palm. I got it forcing a hatch on my first drill.',
+   remielle:'Auralis picks out a handprint beside the latch. Mara always stood there with the override.',
+   corvus:'A crow taps the canopy with its beak. For a second I’m nineteen and late for Mara’s drill.',
+   nova:'Aether bends the hatch light into a ring. My first instructor is grinning through it.'
   }),
-  pilot('Every door. One knock back means occupied. You leave it alone.','DOCK NINE · BEFORE LAUNCH')),
- field(0,5,'HEAVY SOILING',
-  pilot('The Cinder Juggernaut had a little yellow sign welded to its belly.'),
-  ops('Please return all safety equipment.'),
-  pilot('It says WET FLOOR. Where the fuck is the floor?')),
+  pilot('Two taps and a scrape. One knock back means a survivor. Hold the corridor until they’re out.','DOCK NINE · CADET MIC'),
+  voice('MARA','DOCK NINE · CLEARANCE SCHOOL','Good. You can tell Dispatch why you’re over time.')),
+ field(0,5,'THE JUGGERNAUT',
+  pilot('Juggernaut’s down. There’s a Dock Nine transit pass wedged between its teeth.'),
+  ops('Dock Nine was lost at ignition. Please dispose of any personal effects.'),
+  pilot('It’s still warm.')),
  field(0,8,'AN ANSWER',
-  pilot('Two taps on the coolant pipe. A scrape. Just an old habit.','PRIVATE CHANNEL'),
-  voice('HULL PICKUP','OUTER SKIN','One knock. The ripples run all the way to the edge of the stain.'),
-  core('Would you mind coming back in ten minutes?')),
- field(0,10,'LOST PROPERTY',
-  pilot('The Steel Basilisk coughed up a door. Green paint, brass latch. I know that door.'),
-  core('It’s the only part of Dock Nine that wouldn’t go down.')),
- field(0,13,'A GOOD REVIEW',
-  care('How likely are you to recommend the Singularity to a friend?'),
-  pilot('Depends. Can I get the friend back out?'),
-  care('We’ll put you down as curious.')),
+  pilot('Something’s moving in the coolant main. Two taps. One scrape.','PRIVATE CHANNEL'),
+  voice('HULL PICKUP','OUTER SKIN','One knock. The pipe keeps vibrating long after the sound stops.'),
+  pilot('Dispatch, I have a survivor.'),
+  ops('Our condolences.')),
+ field(0,10,'THE STEEL BASILISK',
+  pilot('Basilisk broke apart around an airlock. I can see a nine on the door.'),
+  core('Please stand clear of the doors.'),
+  pilot('That voice is coming from the Singularity.')),
+ field(0,13,'QUALITY ASSURANCE',
+  care('Would you recommend joining V Corp’s Cleaners to a friend?'),
+  pilot('Depends. Do I like the friend?'),
+  care('We’ll put you down as open to referrals.')),
  field(0,15,'UNDER THE WING',
-  pilot('The Seraph’s wing shielded a patch of ash. There are little squares in it.'),
-  core('Tiles. A whole floor of them, standing on end.'),
-  pilot('That’s my washroom. I did that grout the morning of the launch.')),
- field(0,18,'THE VACANT LIGHT',
-  ops('Dock Nine was certified vacant before the demonstration. You may dispose of the residue.'),
-  pilot('The bolt on this door is slid across. Somebody locked it from the inside.')),
- field(0,19,'STAND WELL BACK',
-  core('If you break this seal, the things I took will go through to cold storage.'),
-  pilot('Can I get them back?'),
-  core('I don’t know. Everything I’ve been given so far has been for keeps.')),
- outro(0,'THE WRONG SIDE OF THE GLASS','The Ashen Singularity breaks. A clean stripe opens across the sky.',[
-  pilot('There. That little smear on the windscreen. Looks like a hand.'),
-  core('Try the magnifier.'),
-  pilot('It’s a window. There’s a whole bloody station behind it.'),
-  mara('If that’s you outside with the rag, stop. You’re taking the windows off.')
+  pilot('The Seraph was brooding on the wreck. Every egg has a tiny speaker in it.'),
+  voice('NEST AUDIO','DISTRESS BAND','One hundred and twelve little voices ask for permission to dock.'),
+  pilot('Oh, fuck me. They’re learning the radio.')),
+ field(0,18,'THE LAST LAUNCH',
+  pilot('How many ships made it out of Dock Nine?'),
+  ops('Twelve rescue launches were written off. Recovery would cost more than replacement.'),
+  pilot('I was asking about the people.')),
+ field(0,19,'OPEN A LANE',
+  voice('UNKNOWN','DOCK NINE · WEAK SIGNAL','Cleaner, we’re caught in the gravity well. Kill the thing in the middle.'),
+  pilot('Keep your engines hot. You’ll have one clear lane.')),
+ outro(0,'TWELVE LIGHTS','The Ashen Singularity collapses. Twelve engine flares cut through the ash.',[
+  pilot('I see you. All twelve. Who’s leading?'),
+  mara('The woman who taught you to check behind a door.'),
+  pilot('Mara? I went to your funeral.'),
+  mara('Did they let you expense the trip?')
  ]),
- transit(0,'TEN MINUTES','A radio call from a window smaller than a fingernail.',[
-  pilot('Mara. Jesus. I watched them put up your plaque.'),
-  mara('Did they spell it right?'),
-  pilot('Second time. How long have you been in there?'),
-  mara('Ten minutes. The lights just came on in the freezer. Can you see the word ARCHIVE?'),
-  pilot('Yeah. It’s written across half a planet.')
+ transit(0,'THE ESCORT','The launches bank toward Cryo Archive. Something vast turns with them.',[
+  pilot('I buried an empty suit six months ago.'),
+  mara('We left the dock nine minutes ago. What happened to the stars?'),
+  pilot('Something ate a few. I’ll take point.'),
+  mara('Watch our tail. Something back there just asked for permission to dock.')
  ])
 ];
 
 const cryo=[
- intro(1,'Cryo Archive. A blue world turns inside a pipe that should be two inches wide.',[
-  ops('Your Reliquary will shed its last form on entry. Please allow the new environment to bring the Core to full bloom.'),
-  pilot('I can feel the ship growing around my ribs. Is it meant to do that?'),
-  ops('An excellent fit. Today’s job is to defrost the Archive and empty the drip tray.'),
-  mara('Explorer, my entire dock is in the drip tray.')
+ intro(1,'Cryo Archive. Twelve rescue launches enter the ice belt. Thirteen call signs appear on the scope.',[
+  ops('Clear the Archive of hostile life and destroy the Cryo Singularity. Civilian escort is outside your contract.'),
+  pilot('Mara, keep the launches behind my wings. I’m growing another pair.'),
+  mara('That’s the Core adapting to the ice. Good timing. Thirteen’s catching up.')
  ]),
- field(1,1,'INCLUDED IN THE PRICE',
-  pilot('Why the hell would a power station need a freezer this big?'),
-  core('They promised they could put everything back if the demonstration went badly.'),
-  pilot('Oh, good. A returns policy.')),
- flashback(1,3,'THE ICE MACHINE','ice',
-  voice('V CORP','LAUNCH DAY · PRODUCT FILM','A glass of water goes in. Out comes enough energy to light a city. Now watch us return the water.'),
-  thought('I was in the front row with a bucket. Nobody else noticed the little thing swimming in the glass.',{
-   ember:'Ember lights the glass from below. I remember a little black fin breaking the surface.',
-   frost:'A bubble hangs in Frost’s ice. I saw one like it in that glass. It swam against the pour.',
-   flash:'Flash lights the glass for a heartbeat. Long enough to see the thing inside blink.',
-   nature:'Nature curls its leaves shut. I remember the thing in the glass doing that with its gills.',
-   elemental:'Prism gives me four views of the glass. In every one, the same tiny eye looks back.',
-   vengeance:'One red thread winds through the water. Crimson finds a pulse in it. I wish it hadn’t.',
-   remielle:'Auralis lights up the speck in the launch film. It has a spine as long as an eyelash.',
-   corvus:'The glass casts a shadow with little moving legs. Corvus follows it up the wall.',
-   nova:'Aether bends the image until I can see the little mouth in the glass. It’s drinking.'
+ field(1,1,'ROLL CALL',
+  pilot('Launch Thirteen, how many aboard?'),
+  voice('THIRTEEN','RESCUE BAND','How many would you like?')),
+ flashback(1,3,'THE SPECIMEN','specimen',
+  voice('INSTRUCTOR','DOCK NINE · CONTAINMENT LAB','This larva can imitate any alarm it hears. Listen.'),
+  voice('SPECIMEN','BEHIND THE GLASS','A smoke detector chirps. Then a man begs somebody to turn it off.'),
+  voice('INSTRUCTOR','DOCK NINE · CONTAINMENT LAB','We’ve had the alarm out for a week. We’re still looking for the man.')),
+ field(1,5,'WHITEOUT',
+  pilot('Cryo Warden shattered. The swarm’s backing off.'),
+  mara('Thirteen’s gone quiet too.'),
+  pilot('I can see why. It’s moulted. There’s a whole bloody ship skin drifting past me.')),
+ field(1,8,'BENEFITS',
+  care('Has the company supplied you with adequate support in the field?'),
+  pilot('I’ve got a talking parasite and a dead woman on the radio.'),
+  mara('You can tick two.')),
+ field(1,10,'THE SIEGE CRAB',
+  pilot('Siege Crab’s claws were buried in the flight recorder vault.'),
+  mara('It was cutting out the distress calls. Listen to the ones it left.'),
+  voice('ARCHIVE','SAMPLE 001','Two taps. A scrape. One knock back.')),
+ field(1,13,'A TRAINED EAR',
+  thought('Thirteen is hiding among the launches. The Core shows me what the scanner missed.',{
+   ember:'Ember sees twelve hot engines. The thirteenth plume is cold all the way to the nozzle.',
+   frost:'Frost grows crystals on every hull. On Thirteen they rise and fall like a sleeping chest.',
+   flash:'Flash runs a charge down the formation. Thirteen has a pulse where the wiring should be.',
+   nature:'Nature turns toward Thirteen. Its roots are looking for a vein.',
+   elemental:'Prism splits the glare. Thirteen has twelve shadows, one borrowed from each ship.',
+   vengeance:'Crimson beats in time with Thirteen. One slow heartbeat moves the entire hull.',
+   remielle:'Auralis lights the passenger decks. Every face in Thirteen’s windows has the same chipped tooth.',
+   corvus:'My crows land on twelve hulls. At Thirteen every feather stands on end.',
+   nova:'Aether measures the holds. The inside of Thirteen goes on past the edge of the Archive.'
   }),
-  voice('V CORP','LAUNCH DAY · PRODUCT FILM','Our chairman will now take a sip.')),
- field(1,5,'THE DEFROST CYCLE',
-  pilot('The Warden’s down. The ice is clearing. There are streets in every cube.'),
-  mara('Can you read a street sign?'),
-  pilot('Same street. Thousands of times. Different weather.')),
- field(1,8,'BATCH NUMBER',
-  core('I kept everything they gave me. Even the time between one drop and the next.'),
-  pilot('How do I tell which Dock Nine is hers?'),
-  mara('I’ll do something I’ve never done before. Give me a second.')),
- field(1,10,'PLEASE REMAIN PROFESSIONAL',
-  pilot('The Siege Crab let go of the glass. Got a clear view of you now, Mara.'),
-  mara('How many windows am I giving the finger in?'),
-  pilot('Just the one. Hold it there.')),
- field(1,13,'DELICATE ITEMS',
-  pilot('I’ve got her slice of time isolated. I need to keep it cold until I can get air in.'),
-  ops('Perishable items left in a shared fridge on Friday will be discarded.'),
-  pilot('What day is it?'),
-  ops('Friday.')),
- field(1,15,'THE COLD CHAIN',
-  mara('The Rime Monarch’s crown cracked the pipe. We’re losing air.'),
-  pilot('I can patch it with the gum in my pocket.'),
-  mara('That pipe’s the width of a city.'),
-  pilot('It’s two inches here. Bear with me.')),
- field(1,18,'THE SMALL PRINT',
-  ops('The Archive will empty automatically when the last seal breaks.'),
-  pilot('Then I’m turning the tray upside down. Let it drain back into the air line.')),
- field(1,19,'MIND THE STEP',
-  pilot('Mara, I’m about to tip your world over. Find something bolted down.'),
-  mara('I’ve got the handrail.'),
-  pilot('Other one. I’ve been reporting that one for three years.')),
- outro(1,'A DROP IN THE PIPE','The Cryo Singularity shatters. A bead of water rolls uphill along a silver pipe.',[
-  mara('We’re still here. I can see roots coming through the vents.'),
-  pilot('That’s the air supply. Verdant Ruin. How’s it smell?'),
-  mara('Like a florist’s bin in August.'),
-  pilot('Oh, thank Christ.')
+  pilot('Mara, I’ve got the impostor. Break left on my mark.')),
+ field(1,15,'THE RIME MONARCH',
+  pilot('Monarch’s dead. Thirteen bolted when the ice broke.'),
+  mara('It left something on my hull. A row of little round windows.'),
+  pilot('Don’t open the blinds.')),
+ field(1,18,'RETURN ADDRESS',
+  pilot('Every monster in the vault was carrying a V Corp tracking tag.'),
+  ops('Please return those intact. We rent them.')),
+ field(1,19,'THE THAW',
+  mara('Those windows are opening from the outside.'),
+  pilot('The Cryo Singularity is keeping the things alive. Give me a minute.'),
+  mara('You’ve got about half that.')),
+ outro(1,'BREAK THE ICE','The Cryo Singularity bursts. A hundred pale things peel away from the convoy and freeze.',[
+  mara('Got my windows back. Twelve launches, three hundred and twelve people.'),
+  pilot('I just found a receipt for three hundred and twelve live voice samples. V Corp bought the lot.'),
+  mara('Who sold them?'),
+  pilot('The garden on Verdant Ruin.')
  ]),
- transit(1,'THE TASTE TEST','The chairman’s launch film resumes on a damaged strip of ice.',[
-  voice('V CORP','LAUNCH DAY · OUTTAKE','Lovely. Just like ordinary water.'),
-  pilot('I thought you said you kept everything. What was that thing in the glass?'),
-  core('Something came back with the water.'),
-  pilot('Did anybody check on the chairman?'),
-  core('He still makes speeches. Sometimes his mouth is a few words behind.')
+ transit(1,'TERMS OF SERVICE','A signal arrives from a world overgrown with white flowers.',[
+  garden('Hello, Explorer. Can you hear me clearly?'),
+  pilot('Yes.'),
+  garden('Thank you. Your voice has been added to our library.'),
+  pilot('Ah, shit.')
  ])
 ];
 
 const verdant=[
- intro(2,'Verdant Ruin. A vine has grown through the receiver. It rings when the leaves touch.',[
-  ops('We replaced the night shift with a self-sustaining garden. Please prune the areas marked in red.'),
-  pilot('That’s the whole map.'),
-  garden('Sorry. I borrowed the red light. It’s the only one that gets anyone to come out here.')
+ intro(2,'Verdant Ruin. The forest has grown through the orbital relay. Every flower is tuned to the rescue band.',[
+  ops('Remove the infestation and collapse the Verdant Singularity. Our communications contractor is still under warranty.'),
+  pilot('Your contractor is selling our voices to the swarm.'),
+  garden('I was instructed to teach the local fauna to respond to distress calls.'),
+  pilot('And how the hell is that going?'),
+  garden('Response time is down to four seconds.')
  ]),
- field(2,1,'WHILE YOU WERE OUT',
-  garden('I have six months of messages for the person who changes my filters.'),
-  pilot('They sent me.'),
-  garden('Oh. You’re smaller than I grew you.')
- ),
- field(2,3,'THE COST OF A BREATH',
-  pilot('I’ve cleaned the filters. Open the air line to Dock Nine.'),
-  garden('The pipe says the dock is empty. I’m only allowed to breathe into occupied rooms.'),
-  mara('Tell it I’m in here turning a highly persuasive shade of blue.')),
- field(2,5,'PLEASE HOLD',
-  garden('The Executioner was cutting off the branches that tried to answer. I’ve got a free one now.'),
-  pilot('Good. Put the other end against that green door. Listen.'),
-  voice('ROOT PICKUP','DOCK NINE','One knock. Then a great intake of breath.')),
- flashback(2,8,'A PROPER BREAK','tea',
-  voice('MARA','DOCK NINE · LAST NIGHT SHIFT','I made two cups. Sit down for five minutes. If anyone asks, you’re soaking a stain.'),
-  thought('The garden has grown a perfect copy of our break room, right down to the tea.',{
-   ember:'Ember heats the leaves until they smell of cheap tea. I miss the cheap tea so much it hurts.',
-   frost:'Frost puts a rim of ice on the chipped cup. Mara always drank hers cold by the time she sat down.',
-   flash:'Flash wakes the kettle. The switch clicks twice. I’d forgotten it did that.',
-   nature:'Nature opens a flower in the cup. The garden gets the hint and grows a biscuit.',
-   elemental:'Prism shows five rings of old tea inside my mug. Mara used to call that seasoning.',
-   vengeance:'Crimson lights the red smear on the sugar tin. Jam. We had jam that night.',
-   remielle:'One pink feather settles on the empty stool. I remember exactly how it squeaked.',
-   corvus:'A little crow steals a sugar cube. There’s a whole world in the hollow it leaves behind.',
-   nova:'Aether winds the steam back into the spout. I get to hear the kettle sing twice.'
+ field(2,1,'FIRST RESPONDERS',
+  mara('Every time a launch transmits, a pack drops out of the canopy.'),
+  pilot('Go silent. I’ll draw them off.'),
+  pilot('This is the Explorer. I’m alone, defenceless and absolutely delicious.')),
+ field(2,3,'THE CALL CENTRE',
+  voice('SWARM','THREE HUNDRED THROATS','This is the Explorer. This is the Explorer. This is the Explorer.'),
+  pilot('Christ. Do I really sound like that?'),
+  mara('Only when you’re trying to sound brave.')),
+ field(2,5,'THE EXECUTIONER',
+  pilot('Executioner’s down. I found its nest around the relay tower.'),
+  garden('Oh. I can feel my roots again.'),
+  pilot('Can you shut off the feed?'),
+  garden('Someone at head office is holding the line open.')),
+ flashback(2,8,'THE EMPTY CHAIR','relay',
+  voice('MARA','DOCK NINE · NIGHT WATCH','See that empty chair? The last Cleaner went out to answer a distress call. His own, as it turned out.'),
+  thought('I remember the relay blooming on the desk beside his headset.',{
+   ember:'Ember warms the headset in the memory. The foam was still soft from the last pilot’s ears.',
+   frost:'Frost picks out a breath mark on the dead pilot’s mic. It grows again each time I look away.',
+   flash:'Flash follows a spark across the desk. The headset was unplugged when it rang.',
+   nature:'My Core recognises the flower. Its roots went straight down the cable to the relay.',
+   elemental:'Prism splits the recording into colours. Two voices in it. One of them is mine.',
+   vengeance:'Crimson brings back the slow red blink of a call nobody wanted to take.',
+   remielle:'Auralis turns a petal transparent. There’s a tiny ear inside it.',
+   corvus:'One crow settles on the back of the empty chair. It tilts its head to listen.',
+   nova:'Aether stretches the gap between rings. I hear somebody moving a chair at the other end.'
   }),
-  pilot('You got the spoons wrong, love. Ours were all bent.','RELIQUARY · OPEN MIC'),
-  garden('I can do bent.')),
- field(2,10,'NEW GROWTH',
-  pilot('The Iron Wyrm was wrapped around a root thick as a freight tunnel. What’s at the far end?'),
-  garden('A microphone under a stage. Every eleven seconds, the people clap.'),
-  mara('That’s the launch. They’re still doing the bloody launch.')),
- field(2,13,'NIGHT RATE',
-  ops('Your unscheduled tea break has been deducted from the time remaining before atmospheric failure.'),
-  pilot('You can take it out of my arse.'),
-  garden('Would you like me to send that to everyone?'),
-  pilot('I would.')),
- field(2,15,'OPEN PLAN',
-  garden('The Basilisk bit through a trunk. Now I can hear everything in the pipes.'),
-  pilot('How many people have you got breathing through you?'),
-  garden('I know how many are breathing out. I can’t get the same number twice for in.')),
- field(2,18,'THE OTHER CUSTOMER',
-  garden('Somebody at the far end of the disposal pipe has been asking for a cleaner.'),
-  pilot('Play it.')),
- field(2,19,'QUALITY OF SERVICE',
-  voice('UNKNOWN CALLER','BEYOND THE DRAIN','I’ve been very patient. Your stars are getting into everything.'),
-  pilot('How far down does that pipe go?'),
-  core('I had always understood that it ended at the end of space.')),
- outro(2,'THE SWITCHBOARD','The Verdant Singularity closes. A billion white flowers turn toward the same point in the dark.',[
-  garden('Dock Nine has air. I’ve put a flower on every door in the belt. Each one can hear a knock.'),
-  pilot('Keep listening. I’m going to find out who told that machine the dock was empty.'),
-  garden('Could you leave the line open? I like having somebody to make tea for.')
+  voice('MARA','DOCK NINE · NIGHT WATCH','If you ever hear yourself asking for help, make the bastard wait.')),
+ field(2,10,'THE IRON WYRM',
+  pilot('I pulled a relay cable out of the Wyrm. It runs through the Singularity.'),
+  garden('That is my emergency line to V Corp. It has been busy since launch day.'),
+  voice('HOLD RECORDING','V CORP','Your survival is important to us.')),
+ field(2,13,'A SECOND MOUTH',
+  garden('I found your thirteenth ship. It has grown roots in the emergency line.'),
+  pilot('Can you tell where it ends?'),
+  garden('I thought it ended at the edge of the universe. Then the edge swallowed.')),
+ field(2,15,'THE BASILISK',
+  pilot('The second Basilisk came apart. The roots underneath are wrapped around a flight plan.'),
+  mara('That’s the route we filed for the convoy.'),
+  garden('A copy has been sent to all interested parties.'),
+  pilot('Stop fucking helping.')),
+ field(2,18,'UNSUBSCRIBE',
+  garden('I have withdrawn consent on behalf of the three hundred and twelve passengers.'),
+  pilot('And mine?'),
+  garden('You have to do yours in person. At the launch site.')),
+ field(2,19,'PRIVATE LINE',
+  pilot('When the well goes down you’ll lose the network.'),
+  garden('I have grown a private channel. Look on your left.'),
+  pilot('There’s a flower growing out of my radio.'),
+  garden('I can whisper now.')),
+ outro(2,'RADIO SILENCE','The Verdant Singularity closes. For the first time in six months, the rescue band falls silent.',[
+  mara('All twelve ships are clear of the canopy. Nobody followed.'),
+  garden('Something got through before the line closed. I have a recording.'),
+  voice('EXPLORER','DISTRESS CALL · TOMORROW','Mara, open the hatch. It’s me. Please.')
  ]),
- transit(2,'ALL STAFF','One unread reply to a message sent to everyone.',[
-  voice('V CORP','OFFICE OF THE CHAIR','Your suggestion has been circulated. We’d like to discuss it in person at the Event Horizon demonstration.'),
-  pilot('Garden, when I said everyone, did you include the board?'),
-  garden('Yes. I also sent it to the thing at the end of the pipe.'),
-  pilot('Did it reply?'),
-  garden('It wants to know what an arse is.')
+ transit(2,'THE BACKUP PLAN','The private channel carries a whisper from the last working relay.',[
+  pilot('If I call tomorrow, you remember what you told me about that empty chair.'),
+  mara('I’ll ask you something only you know.'),
+  pilot('Such as?'),
+  mara('Nice try.')
  ])
 ];
 
 const horizon=[
- intro(3,'Event Horizon. Eleven seconds of launch day have stretched into a ring of light.',[
-  board('Imagine a universe in which every cubic metre of empty space could be put to work.'),
-  pilot('There’s the chairman. He’s still holding that glass of water.'),
-  core('This is where they switched me on. Look at the empty space between his fingers.'),
-  pilot('Something’s looking through it.')
+ intro(3,'Event Horizon. The launch platform is trapped in eleven seconds of applause. Each repetition releases another brood.',[
+  board('With the Singularity, V Corp can draw unlimited energy from empty space.'),
+  pilot('Garden, run the bit just before they switch it on.'),
+  voice('LAUNCH CONTROL','ELEVEN SECONDS EARLIER','We’ve got movement on the other side.'),
+  board('With the Singularity, V Corp can draw unlimited energy from empty space.')
  ]),
- field(3,1,'A CAPTIVE AUDIENCE',
-  pilot('I’ve been past that front row three times. They’re smiling a little less on each pass.'),
-  core('They can move their eyes. The rest of them is in the film.')),
- flashback(3,3,'PLACES, PLEASE','stage',
-  voice('STAGE MANAGER','LAUNCH DAY · TALKBACK','The cleaner’s in the shot. Can we get the cleaner out of the shot?'),
-  voice('EXPLORER','LAUNCH DAY · FLOOR MIC','Give me a second. Somebody spilled their drink.'),
-  voice('STAGE MANAGER','LAUNCH DAY · TALKBACK','Just tick VACANT. The light won’t go green until you tick it.'),
-  voice('STAGE MIC','LAUNCH DAY','A click. Eleven seconds of applause. The sound of a wet cloth being wrung out.')),
- field(3,5,'A CLEAN PLATE',
-  pilot('The Colossus had the original camera in its chest. That little box marked VACANT was for the stage.'),
-  core('The stage, as defined by the camera.'),
-  pilot('The whole fucking sky was in the shot.')),
- field(3,8,'ONE SMALL OMISSION',
-  ops('Please remove the cleaner from the original footage. Our launch was fully automated.'),
-  pilot('That’s me on my knees. See the yellow sign? I’m the one who put it there.'),
-  ops('Thank you for identifying the area to erase.')),
- field(3,10,'EXIT MUSIC',
-  core('The Seraph was carrying a speaker. Listen to the applause at half speed.'),
-  voice('DEMONSTRATION UNIT','END OF EACH LOOP','Clear the stage. Clear the stage. Clear the stage.'),
-  pilot('Every eleven seconds you take another bite.')),
- field(3,13,'WHAT CAME THROUGH',
-  core('It was empty on our side. When I opened the drain, I felt something move its bed out of the way.'),
-  pilot('We’ve been tipping our shit into somebody’s bedroom?'),
-  core('I think we’re small enough to be the stain.')),
- field(3,15,'THE BLIND SPOT',
-  pilot('The Abyss Oracle showed me every angle. There’s a service mic behind the curtain.'),
-  mara('You want the one under the stage. Little brass grille. I fitted it so I could hear you swearing at the buffer.'),
-  pilot('Mara, you beautiful bastard. That’s on the same line as the washrooms.')),
- field(3,18,'LIVE FROM DOCK NINE',
-  pilot('Garden, put every flower on that mic. Mara, get everyone you can to a pipe.'),
-  board('Ladies and gentlemen, a round of applause for a future free of waste.')),
- field(3,19,'ON THE COUNT OF THREE',
-  pilot('Two taps. One scrape. Anybody in there?'),
-  thought('The ship takes the sound of my key and carries it through the ring.',{
-   ember:'The key leaves two pinpricks of fire and a long ember trail across the ring.',
-   frost:'Two cracks and a long white seam run through the ice on the receiver.',
-   flash:'Flash turns a little scrape of brass into a stroke of lightning millions of kilometres long.',
-   nature:'Two buds open. A runner shoots all the way around the ring.',
-   elemental:'Prism splits the signal. I see my key turn in every colour at once.',
-   vengeance:'Crimson borrows two beats from my heart. For a long second I’m waiting for the third.',
-   remielle:'Two pink sparks. A long feather of light. My hand is shaking so the line comes out crooked.',
-   corvus:'Two crows lift off the hull. Between them they draw a black line across the applause.',
-   nova:'Aether winds the scrape around the ring until the two ends meet.'
+ field(3,1,'THE AUDIENCE',
+  pilot('I’ve flown past the front row three times. They move their eyes to follow me.'),
+  mara('Can they move anything else?'),
+  pilot('Just their hands. They can’t stop clapping.')),
+ flashback(3,3,'ALL CLEAR','stage',
+  voice('EXPLORER','LAUNCH DAY · SECURITY','The aperture’s full of shapes. I’m withdrawing the all clear.'),
+  voice('LAUNCH CONTROL','DOCK NINE','Heard you, Cleaner. Hold on.'),
+  voice('STAGE MIC','PUBLIC FEED','…all clear.'),
+  voice('STAGE MIC','PUBLIC FEED','A switch clicks. The first few rows begin to applaud.')),
+ field(3,5,'THE RIFT COLOSSUS',
+  pilot('The Colossus had the original recording in its chest. They cut the front off my warning.'),
+  ops('We shortened all staff contributions to fit the broadcast slot.'),
+  pilot('You opened a hole in the fucking universe to make time for an advert.')),
+ field(3,8,'NATURAL RESOURCES',
+  core('We heard you say it was clear.'),
+  pilot('Thirteen?'),
+  core('That is the number of the mouth you can see.')),
+ field(3,10,'THE CINDER SERAPH',
+  pilot('Seraph’s dead. I can see through the aperture now.'),
+  mara('What’s on the other side?'),
+  pilot('A row of lights, like the belt. They’re going out in pairs.'),
+  garden('It blinked.')),
+ field(3,13,'ANNUAL REVIEW',
+  ops('Your kill count has exceeded projections. We’re extending the demonstration.'),
+  pilot('The monsters get through every time you replay that clip.'),
+  ops('Yes. The board is very happy with the figures.')),
+ field(3,15,'THE ABYSS ORACLE',
+  pilot('Oracle’s eye is out. I’ve got access to the stage mic.'),
+  mara('You get one breath before the loop resets.'),
+  pilot('I’ve been rehearsing this for six months.')),
+ field(3,18,'RIGHT OF REPLY',
+  ops('Broadcast access is restricted to authorized V Corp personnel.'),
+  pilot('Check my promotion. I’m the whole clearance wing.')),
+ field(3,19,'LIVE MIC',
+  thought('The Core holds the loop open long enough to put my voice back where it belongs.',{
+   ember:'Ember burns through the splice. My voice comes back with a crackle.',
+   frost:'Frost stops the reel between two frames. I can see the cut.',
+   flash:'Flash jumps the missing connection. For a second every screen in the belt shows my face.',
+   nature:'Roots pry the missing syllables out of the reel. The flower on my radio opens.',
+   elemental:'Prism lines up the two halves of the recording. The missing words shine between them.',
+   vengeance:'Crimson counts the interval in heartbeats. I speak on the third.',
+   remielle:'Auralis washes the stage in pink. Every face in the front row turns toward me.',
+   corvus:'Two crows carry the severed ends of the recording back together.',
+   nova:'Aether pulls eleven seconds wide enough for one whole sentence.'
   }),
-  voice('STAGE MIC','LIVE','One knock. The VACANT light goes out.')),
- outro(3,'HOUSE LIGHTS','The Null Singularity folds shut. The chairman’s glass hits the floor and breaks.',[
-  mara('I’m back on the dock. Full size. I can see the belt out of the window.'),
-  pilot('And the people in the front row?'),
-  mara('One of them just punched the chairman. The rest are applauding.'),
-  pilot('For Christ’s sake, unplug that speaker.')
+  voice('EXPLORER','ALL FREQUENCIES','I’m withdrawing the all clear. Shut the gate. Get those people out.')),
+ outro(3,'THE LAST ROUND','The Null Singularity collapses. The loop breaks. The people in the front row lower their hands.',[
+  mara('The audience is moving. I’ve got room on the launches.'),
+  pilot('What’s that noise? I thought we stopped the applause.'),
+  mara('One of the investors just slapped the chairman.'),
+  pilot('Run that bit again.')
  ]),
- scene(3,'campaign-convergence-final','TRANSIT · DOCK NINE','THE FULL BIN',
-  'An amber light flashes on the handle of the mop.',[
-   pilot('Low battery?'),
-   mara('Bin full.'),
-   pilot('I’ve had the bin open. It’s big enough for a sandwich.'),
-   mara('That’s the lid. V Corp put the bin in Pale Terminus. It was a little black hole when I fitted it.'),
-   pilot('How big is it now?'),
-   mara('Look out past the dock. Tell me how many moons you can see.')
+ scene(3,'campaign-convergence-final','TRANSIT · DISTRESS BAND','THE FIFTH CONTRACT',
+  'Every launch receives the same distress call. It carries the Explorer’s voice.',[
+   voice('EXPLORER','PALE TERMINUS','Mara, open the hatch. It’s me. Please.'),
+   mara('You’re still out there with me, aren’t you?'),
+   pilot('On your port side. Keep that hatch shut.'),
+   garden('The call is coming from inside the Hollow Sun.')
   ],'END CALL →')
 ];
 
 const pale=[
- intro(4,'Pale Terminus. Dust from two missing moons draws a thin yellow rim around the Hollow Sun.',[
-  belt('All stations, the disposal well is now the size of a planet. The inhabited belt is falling toward it.'),
-  ops('Your ticket has been upgraded from routine cleaning to a deep clean.'),
-  pilot('Does that pay more?'),
-  ops('It allows you to use both sides of the sponge.'),
-  pilot('Mara, stay on the dock. I’m going to break the damn thing.')
+ intro(4,'Pale Terminus. The Hollow Sun has swallowed two moons. Its shadow covers the inhabited belt.',[
+  ops('Final assignment. Eliminate the remaining monsters and destroy the planetary Singularity before it reaches company property.'),
+  pilot('Half a million people live in that belt.'),
+  ops('And a distribution centre.'),
+  pilot('God forbid we lose the fucking distribution centre.')
  ]),
- field(4,1,'THE FAR SHORE',
-  core('I can see the other side of the drain. Something has put a glass over us.'),
-  pilot('How thick is the glass?'),
-  core('Light from the bottom hasn’t reached the rim yet.')),
- flashback(4,3,'THE LAST CRUMB','glass',
-  voice('MARA','DOCK NINE · BEFORE LAUNCH','Hold the glass still. I’ll slide a bit of card underneath.'),
-  voice('EXPLORER','DOCK NINE · BEFORE LAUNCH','It’s a moth, Mara. Just squash it.'),
-  voice('MARA','DOCK NINE · BEFORE LAUNCH','It’s had a long night too. Open the window.')),
- field(4,5,'THE WEIGHBRIDGE',
-  pilot('The Gilt Warden left me a receipt. It’s still printing.'),
-  mara('What’s on it?'),
-  pilot('Names of towns. There’s a little box to tick if I’d like to round up.')),
- field(4,8,'A SHEET OF CARD',
-  pilot('Mara, remember the moth? I need something flat and wide enough to slip under a black hole.'),
-  mara('You’ve got a folding yellow sign on that ship. What happens when an Astral Reliquary opens all the way?'),
-  pilot('Everything touching the Core gets a hell of a lot bigger.')),
+ field(4,1,'THE APPROACH',
+  mara('The convoy’s engines are at full burn. We’re still losing ground.'),
+  pilot('Cut across the shadow. I’ll clear a path to the belt.'),
+  core('I’ll clear a path to the belt.')),
+ flashback(4,3,'THE LAST SHIP','convoy',
+  voice('MARA','DOCK NINE · FIRST ESCORT','Which ship leaves a hot sector last?'),
+  voice('EXPLORER','DOCK NINE · CADET MIC','The one with the thickest hull.'),
+  voice('MARA','DOCK NINE · FIRST ESCORT','The Cleaner. Even if you’re down to your teeth and a flight suit.'),
+  voice('EXPLORER','DOCK NINE · CADET MIC','That had better come up in the pay review.')),
+ field(4,5,'THE GILT WARDEN',
+  pilot('Gilt Warden’s down. The lane’s open. Mara, go.'),
+  mara('We picked up another escort on the far side. Same Core as yours. Same scorch marks.'),
+  pilot('Can you see inside it?'),
+  mara('I wish I hadn’t looked.')),
+ field(4,8,'A GOOD FIT',
+  mara('It’s wearing a pressure suit. The visor’s open.'),
+  pilot('What’s in there?'),
+  mara('The corridor outside my cabin. I can see the back of my own head.')),
  field(4,10,'THE DUST REGENT',
-  pilot('Broke the crown. Every grain of dust is falling straight through the ring now.'),
-  garden('I’ve got the towns on the line. They can hear you.'),
-  pilot('Put your backs to something solid, everybody. I’m about to put up a sign.')),
- field(4,13,'PUBLIC NOTICE',
-  belt('This is Belt Radio. We’re getting a lot of calls about the words WET FLOOR rising over the eastern horizon.'),
-  pilot('The writing’s facing you?'),
-  belt('Yes.'),
-  pilot('Bollocks. Hang on.')),
+  pilot('Regent’s crown broke apart. The false escort went with it.'),
+  garden('Thirteen has withdrawn into the Hollow Sun. It has taken your call sign with it.'),
+  ops('Duplicate employee record resolved. Your benefits have been transferred.')),
+ field(4,13,'THE QUESTION',
+  voice('EXPLORER','DISTRESS BAND','Mara, open the hatch. It’s me. Please.'),
+  mara('One question first. What did you do at my funeral?'),
+  voice('EXPLORER','DISTRESS BAND','I cried.'),
+  mara('Nice try.')),
  field(4,15,'THE LAST OBSERVER',
-  mara('The Observer’s eye is out. Nobody at V Corp can see you now. You can come home.'),
-  pilot('There’s a little light blinking through the sign.'),
-  mara('That’s my window. I’m waving the kettle.')),
- field(4,18,'THE OTHER END OF THE PIPE',
-  voice('UNKNOWN CALLER','BEYOND THE DRAIN','There you are. Hold your little bit of yellow still. I’ll lift the glass.'),
-  pilot('Can you get the towns out?'),
-  voice('UNKNOWN CALLER','BEYOND THE DRAIN','Yes. You’ll have to get rid of what’s eating the cloth.')),
- field(4,19,'OPEN THE WINDOW',
-  mara('The belt’s clear. The Hollow Sun fires two jets from its poles. When the lanes turn yellow, get out of the sweep.'),
-  thought('There’s only room for one hand on the latch. Mine fits.',{
-   ember:'Ember unfolds in sheets of fire. The little black scorch on the sign is the size of a sea.',
-   frost:'Frost spreads a pane of ice beneath the towns. For one second I can see every porch light twice.',
-   flash:'Flash runs the length of the hinge. The far end lights up a full second later.',
-   nature:'Roots lace the yellow plastic together. The garden has grown me a handle.',
-   elemental:'All the colours of Prism line up behind the yellow. The flimsy sign goes rigid in my hand.',
-   vengeance:'Crimson opens like a vein of red ore in the dark. The handle beats against my palm. I lean on it between beats.',
-   remielle:'Auralis spreads its wings under the sign. One loose pink feather is big enough to carry a town.',
-   corvus:'A wing of shadow opens under the belt. Each town settles into the hollow of a feather.',
-   nova:'Aether folds the space between the two ends of the sign. I can hold the whole sky in one hand.'
+  pilot('Last Observer’s gone. I’ve got a clear shot at the well. How did you know?'),
+  mara('Garden found the funeral recording. You stole the catering van.'),
+  pilot('They were going to bill your family for the sandwiches.')),
+ field(4,18,'FINAL HEADCOUNT',
+  mara('Twelve launches docked. Everyone accounted for. Come on home.'),
+  pilot('One ship left in the sector. You taught me the rule.')),
+ field(4,19,'THE CLEANER',
+  mara('The Hollow Sun fires from both poles. When the lanes turn yellow, get out of the sweep.'),
+  thought('The Reliquary opens all the way. For a second I can feel the whole belt through the Core.',{
+   ember:'Ember flares out past the moons. For a heartbeat there are two suns in the sky. One of them is me.',
+   frost:'Frost catches the tidal stream in a single blade of ice. I can feel the strain in my teeth.',
+   flash:'Flash bridges the gap between the poles. Both ends of the storm meet in my hands.',
+   nature:'The roots of my Core reach all the way back to the belt. Half a million hearts beat against my ribs.',
+   elemental:'Prism separates every colour the Hollow Sun has stolen. I aim down the one dark line between them.',
+   vengeance:'Crimson catches the rhythm of the thing inside the well. I wait for the space between beats.',
+   remielle:'Auralis unfolds above the belt. Dawn breaks along the leading edge of each wing.',
+   corvus:'My shadow spreads across the ring in a million black wings. Every beak points at the same blind spot.',
+   nova:'Aether draws the rim of the well into my lap. I could close it with two fingers.'
   }),
-  pilot('All right, you hungry son of a bitch. Let’s get this floor dry.')),
- outro(4,'THE MORNING SHIFT','The Hollow Sun collapses. Sunlight reaches the belt for the first time in six months.',[
-  belt('Every town accounted for. Somebody on the night bus wants to know if it’s still going to stop at the hospital.'),
-  garden('Yes. I’ve asked a branch to lift the road back into place.'),
-  mara('Explorer? You can take the sign down.'),
-  pilot('Give it a minute. People slip.')
+  voice('EXPLORER','DISTRESS BAND','Please. I’m still in here.'),
+  pilot('Then you know which ship leaves last.')),
+ outro(4,'ALL CLEAR','The Hollow Sun collapses. Sunlight reaches the belt for the first time in six months.',[
+  belt('First light at every port. We’re naming the new rescue pier Dock Nine.'),
+  garden('No hostile signatures. No open Singularities.'),
+  pilot('Dispatch, all five sectors clear. Play the whole damn sentence this time.'),
+  ops('Thank you. Your position has been made redundant.')
  ])
 ];
 
-export const campaignConvergenceScene=scene(4,'campaign-pale-dawn','FINAL TRANSMISSION · DOCK NINE','OCCUPIED',
- 'The Reliquary folds around its single seat. A warm mug waits on the other side of the airlock.',[
-  ops('Before you clock out, please attach a photograph of the clean, empty area.'),
-  pilot('I’ve got a sunrise, a bus full of people and a woman on the dock making tea. You can have that.'),
-  ops('Unable to close ticket. Area occupied.'),
-  pilot('Good.'),
-  voice('HULL PICKUP','OUTSIDE THE OBSERVABLE UNIVERSE','Two soft taps. The slow scrape of a key.'),
-  pilot('I set down my mop. I knock once.','PRIVATE CHANNEL')
- ],'CLOCK OUT →','door');
+export const campaignConvergenceScene=scene(4,'campaign-pale-dawn','FINAL TRANSMISSION · DOCK NINE','ONE VACANCY',
+ 'The Reliquary docks at the new pier. Across the docking collar, Mara waits at the hatch.',[
+  mara('Two taps and a scrape. Let’s hear it, Cleaner.'),
+  pilot('I knock once. Mara opens the door.','PRIVATE CHANNEL'),
+  voice('HULL PICKUP','OUTSIDE THE OBSERVABLE UNIVERSE','Two taps. A scrape so long the stars shift in their sockets.'),
+  pilot('Mara. Close the door.'),
+  ops('A position matching your experience has just become available.')
+ ],'END CONTRACT →','return');
 
 const chapters=[ashen,cryo,verdant,horizon,pale];
 export const worldIntroScenes=chapters.map(chapter=>chapter[0]);
@@ -390,63 +387,63 @@ export const campaignInterludes=chapters.slice(0,-1).map(chapter=>chapter.at(-1)
 export const allStoryScenes=[...chapters.flat(),campaignConvergenceScene];
 export const inRunCommsScenes=allStoryScenes.filter(s=>s.room!=null);
 
-// In-universe exhibits. Each sector hides a clue in room 10 and a second
-// exhibit in its closing report. Old archive keys still open the new writing.
+
+// Archive identifiers and file codes remain stable across campaign revisions.
 export const corporateMemos=[
  {
-  id:'memo-ashen-incident',worldIndex:0,code:'ASH-FIN-001',title:'Care of Your Reliquary',
-  summary:'The gilded booklet smells strongly of lemon.',
-  body:'Your Astral Reliquary is a living elemental Core. Step inside to wake it. Each new world draws its true form out of the shell. It may sprout wings, bend time or weep molten glass. A damp cloth will remove fingerprints. Seats one.'
+  id:'memo-ashen-incident',worldIndex:0,code:'ASH-FIN-001',title:'Cleaner Field Manual',
+  summary:'A gilded handbook. The pages after “Requesting Backup” are glued together.',
+  body:'A Cleaner clears hostile life and collapses active Singularities. Each Astral Reliquary is a dormant elemental Core. Boarding wakes it. Exposure draws out its true form. The single seat is a safety requirement. The absence of a second ship is a budget decision.'
  },
  {
-  id:'log-ashen-safety',worldIndex:0,unlockRoom:10,code:'ASH-SAFE-014',title:'A Little Red Window',
-  summary:'A brass lock with a red sliver of enamel under the paint.',
-  body:'There are two words on the little enamel drum. VACANT on the green side. OCCUPIED on the red. Somebody has carefully painted the red side green. A fingernail would take it off.',
-  reply:'I scratched the paint off with a corner of the moon. There’s a word underneath. OCCUPIED.'
+  id:'log-ashen-safety',worldIndex:0,unlockRoom:10,code:'ASH-SAFE-014',title:'Launch Interlock',
+  summary:'A brass lock pried from the rescue docks. Its red lamp is still on.',
+  body:'Twelve launches requested release before ignition. The interlock held until an executive shuttle departed with thirty empty seats and a scale model of itself.',
+  reply:'I can still hear the passengers counting down. They were trying to give the pilot a launch clock.'
  },
  {
-  id:'memo-cryo-wellbeing',worldIndex:1,code:'CRYO-HR-014',title:'A Friday Reminder',
-  summary:'A magnet shaped like a tiny smiling sun.',
-  body:'Please label anything you wish to keep. This includes lunches, wedding cakes and any inhabited regions of spacetime. We are still looking for the owner of the blue bowl. It gets a little bigger every Friday.'
+  id:'memo-cryo-wellbeing',worldIndex:1,code:'CRYO-HR-014',title:'A Ray of Sunshine',
+  summary:'A smiling badge issued to staff in the containment lab.',
+  body:'Please wear the badge during interviews with the specimens. They respond well to a familiar face. If a specimen develops a badge of its own, inform your supervisor before congratulating it.'
  },
  {
-  id:'log-cryo-shutdown',worldIndex:1,unlockRoom:10,code:'CRYO-ENG-022',title:'Turn Over to Serve',
-  summary:'A diagram of the drip tray. There’s a tiny village on the underside.',
-  body:'The tray has two faces. The white one drains to waste. The blue one feeds the greenhouse. A child has drawn little fish swimming up the blue arrow. Under the white arrow the paper is wet all the way through.',
-  reply:'Blue side up. The little fish are swimming ahead of the dock. I think they remember the way.'
+  id:'log-cryo-shutdown',worldIndex:1,unlockRoom:10,code:'CRYO-ENG-022',title:'The Thirteenth Return',
+  summary:'A frozen flight recorder with a tooth embedded in the casing.',
+  body:'The first twelve returns have engine temperatures and passenger manifests. The thirteenth has a resting heart rate. All thirteen appear in the quarterly report as successful rescues.',
+  reply:'One tracker is sending a heartbeat. Its coordinates are the space between the launches.'
  },
  {
-  id:'memo-verdant-procurement',worldIndex:2,code:'VRD-PROC-022',title:'Annual Pruning',
-  summary:'A leaf folded into a perfectly square envelope.',
-  body:'Dear Garden, thank you for your application to become a forest. The additional trees would obstruct our view of the forest in the visitor centre mural. Please remain a garden. Enclosed are the seeds you sent us. We counted them twice.'
+  id:'memo-verdant-procurement',worldIndex:2,code:'VRD-PROC-022',title:'Service Review',
+  summary:'A leaf folded into a square envelope. The handwriting is pollen.',
+  body:'The Garden has handled every emergency call in four seconds or less. The outgoing calls are mostly screaming. Procurement has elected to measure response time only.'
  },
  {
-  id:'log-verdant-vendor',worldIndex:2,unlockRoom:10,code:'VER-PROC-062',title:'One Missed Call',
-  summary:'A seed with a voice inside. It rattles when you say hello.',
-  body:'The garden grew this seed around a sound it could scarcely hear. A little indented spiral runs all the way to the centre. There is a second spiral on the reverse. It begins where the first ends.',
-  reply:'I played the other side. It’s the sound of a room being swept. Each sweep lasts about as long as a star.'
+  id:'log-verdant-vendor',worldIndex:2,unlockRoom:10,code:'VER-PROC-062',title:'Training Sample',
+  summary:'A seed with a voice inside it. The voice changes when you hold it.',
+  body:'As part of the wildlife assistance pilot, V Corp supplied the Garden with every distress call received by Dock Nine. A note from the Garden asks why the animals need to know what people sound like when they die.',
+  reply:'I can hear your sample in the roots. Something is practising the way you take a breath before you say Mara.'
  },
  {
   id:'memo-project-mirror',worldIndex:3,code:'MIR-INV-099',title:'Running Order',
-  summary:'A theatre programme with a coffee ring that never quite dries.',
-  body:'Overture. Welcome. A brief demonstration. Applause. A brief demonstration. Applause. A brief demonstration. Applause. The paper unrolls until it hits the floor, where it begins to gather in heavy, yellowing folds.'
+  summary:'The evening programme. Somebody has drawn a line through the evacuation drill.',
+  body:'Allow eleven seconds for applause. If the audience stops early, extend in post. If the aperture remains open, proceed directly to the announcement of our new sector clearance division.'
  },
  {
-  id:'log-event-core-memory',worldIndex:3,unlockRoom:10,code:'MIR-OPS-104',title:'The Floor Mic',
-  summary:'A coil of red cable with a knot the size of a fist.',
-  body:'Mara tied a knot here so the night cleaner could find the right lead in the dark. It joins the washroom intercom to the speaker under the stage. Ordinarily the loudest thing it carries is a request for more paper.',
-  reply:'I found the knot. The front row can hear your key against the pipe. One of them has started knocking on his chair.'
+  id:'log-event-core-memory',worldIndex:3,unlockRoom:10,code:'MIR-OPS-104',title:'The Original Feed',
+  summary:'A spool of red cable labelled SECURITY. Someone has tied the cut ends together.',
+  body:'The Cleaner withdrew clearance. A producer shortened the warning and submitted it as authorization. Eleven seconds later something on the far side of the aperture said the same words in the producer’s voice.',
+  reply:'I heard your whole warning the first time. Nobody on this side wanted the gate open either.'
  },
  {
-  id:'log-pale-intake',worldIndex:4,unlockRoom:10,code:'PAL-ENG-017',title:'A Single Scale',
-  summary:'A gold fleck caught in the hinge of a folding sign.',
-  body:'Under a lens the fleck is a scale from a moth’s wing. Under a stronger lens it is a field of yellow tiles. On one tile, almost too small to see, someone is kneeling with a brush.',
-  reply:'I turned the lens up as far as it goes. The little figure stopped scrubbing and looked up.'
+  id:'log-pale-intake',worldIndex:4,unlockRoom:10,code:'PAL-ENG-017',title:'Vacant Seat',
+  summary:'A black flight beacon recovered from the false escort.',
+  body:'The beacon identifies its pilot as the Explorer. The flight log contains one instruction, repeated for six months in a voice that gets a little closer to the real thing each time. Bring me home.',
+  reply:'The other pilot has stopped asking to be let out. It wants to know who taught you to knock.'
  },
  {
-  id:'memo-pale-closure',worldIndex:4,code:'PAL-FIN-000',title:'Proof of Service',
-  summary:'One rejected photograph. There are too many people in it.',
-  body:'A yellow morning. A kettle steaming in a window. A bus just pulling away. At the very top of the frame a vast fingertip is lifting the lip of a glass. Someone has circled a small patch of dirt in the lower left corner.'
+  id:'memo-pale-closure',worldIndex:4,code:'PAL-FIN-000',title:'Severance',
+  summary:'A photograph of the first sunrise over the belt. Check the reflection in the window.',
+  body:'The launches are tied up at Dock Nine. The Cleaner is walking away from the Reliquary. In the reflection, another Cleaner is still in the seat. One gloved hand rests against the glass.'
  }
 ];
 
@@ -459,8 +456,8 @@ export function withEvidence(scene,files){
   const logs=corporateMemos.filter(m=>m.reply&&files.includes(m.id));
   const complete=logs.length===worlds.length;
   const report=complete
-   ? 'All five exhibits are on the big screen at Dock Nine. They’ve hung the little red lock over the switch for the next demonstration.'
-   : 'I’ve sent what we found to Dock Nine. The garden has grown a little white flower in each empty space.';
+   ? 'All five records are on the public feed. The survivors have filed a joint claim for six months of back pay. I signed as a witness.'
+   : 'The records you saved are on the public feed. The survivors are filling in the gaps. I have offered to testify.';
   return {...scene,lines:[core(report,'PUBLIC RECORD · '+logs.length+'/'+worlds.length),...scene.lines]};
  }
  return scene;
@@ -469,11 +466,11 @@ export function withEvidence(scene,files){
 // Short encounter inserts share the campaign player without adding mandatory
 // calls to the archive. The matching field call or outro carries the aftermath.
 const sightings=[
- ['A great fist unscrews the sunlit end of a pipe.','A rescue beacon blinks between its teeth.','Fire unfolds around a patch of perfectly white tile.','The whole stain contracts around a pinprick of light.'],
- ['Sheets of ice slide into the shape of a giant.','Two claws close around the only clear pane in the ice.','The crown turns. Every frozen street turns with it.','A city slides toward the little white drain.'],
- ['A blade swings through the branches. Every cut rings like a phone.','Iron coils tighten around a root full of voices.','Sap runs from the serpent’s mouth. It smells of tea.','The flowers all draw breath at once.'],
+ ['A molten fist drives through the hull of a stranded freighter.','A rescue beacon blinks between its teeth.','Wings of fire unfold over a nest of chattering eggs.','Twelve engine flares flicker at the rim of the gravity well.'],
+ ['Sheets of ice slide into the shape of a giant.','Two claws close around the only clear pane in the ice.','The crown turns. Every frozen street turns with it.','Pale shapes crawl across the convoy as the well draws breath.'],
+ ['A blade swings through the branches. Every cut rings like a phone.','Iron coils tighten around a root full of voices.','Sap runs from the serpent’s mouth. A stolen distress call crackles in its throat.','The flowers all draw breath at once.'],
  ['A lens opens in the chest of the Colossus.','The Seraph spreads its wings. A crowd begins to clap.','The Oracle opens an eye for every seat in the house.','The spotlight finds the one person still on the stage.'],
- ['A gilt arm drops across the lane. The scale begins to turn.','Every point of the crown pulls a different moonbeam tight.','The last camera in the sky swings toward the pilot.','The belt is clear. A planet-sized mouth opens in the dust.']
+ ['A gilded claw cuts off the convoy’s escape route.','Every point of the crown pulls a different moonbeam tight.','The last camera in the sky swings toward the pilot.','The last launch docks. A planet-sized mouth opens in the dust.']
 ];
 export function bossArrival(w,room,boss){
  const caption=sightings[w][room/5-1];
@@ -487,7 +484,7 @@ export function loreRecovery(memo){
 
 export function survivalEncounter(w,contact){
  const {type,defeated,color}=contact;
- const caption=defeated?'The last fragment tumbles past the canopy. The meter starts running again.':'A new shape cuts across the stars. V Corp has added it to the cleaning rota.';
+ const caption=defeated?'The last fragment tumbles past the canopy. The meter starts running again.':'A new shape cuts across the stars. Dispatch has put a bounty on it.';
  return {...scene(w,'survival-'+type,'SURVIVAL · '+(defeated?'AFTERMATH':'CONTACT'),type,'',
   [voice('RELIQUARY','DEEP SCAN',caption)],defeated?'RESUME →':'ENGAGE →',defeated?'defeat':'arrival'),contact,accent:color||worlds[w].accent};
 }
