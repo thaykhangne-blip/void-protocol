@@ -239,17 +239,22 @@ test('the selector lists both catalogs, glows after a miss and clears on a guara
  assert.doesNotMatch(env.deliveryPanel(),/course-ring charged/);
 });
 
-test('free pull buttons show only FREE and course wins use ordinary item labels',()=>{
+test('free pulls show FREE and only guaranteed rewards get a special course label',()=>{
   const ui={developerMode:true,deliveryCost,getCompanion,getVoidWeapon,itemIcon:()=>''};
   vm.runInNewContext(runtimeFile('ui/deliveries'),ui);
   for(const count of [1,10]){
     assert.ok(ui.pullButton(count).includes('<strong>PULL ×'+count+'</strong><span>FREE</span>'));
   }
   for(const id of ['funeral-eclipse','solace']){
-    const [reward]=buyDeliveries(charted(id),1,true,rolls(0)).rewards;
-    assert.equal(reward.courseResult,'win');
-    const card=ui.deliveryCard(reward,0);
-    assert.equal(card,ui.deliveryCard({...reward,courseResult:undefined},0));
-    assert.match(card,/<span>LEGENDARY (VOID WEAPON|COMPANION)<\/span>/);
+    const win=buyDeliveries(charted(id),1,true,rolls(0));
+    const miss=buyDeliveries(charted(id),1,true,rolls(.03,0,0));
+    const hit=buyDeliveries(miss.saveData,1,true,rolls(.03));
+    for(const reward of [win.rewards[0],miss.rewards[0]]){
+      const card=ui.deliveryCard(reward,0);
+      assert.equal(card,ui.deliveryCard({...reward,courseResult:undefined},0));
+      assert.match(card,/<span>LEGENDARY (VOID WEAPON|COMPANION)<\/span>/);
+    }
+    assert.equal(hit.rewards[0].courseResult,'guaranteed');
+    assert.match(ui.deliveryCard(hit.rewards[0],0),/<span>GUARANTEED<\/span>/);
   }
 });
