@@ -1,5 +1,5 @@
-/* Launch screen */
-:where(button,input,[tabindex]):focus-visible{
+/* The dialog receives focus on entry. Keep the ring on individual controls. */
+:where(button,input,[tabindex]:not(#modal)):focus-visible{
  outline:2px solid #b1f8ff!important;
  outline-offset:3px;
 }

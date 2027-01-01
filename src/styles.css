@@ -2143,8 +2143,8 @@ button.global-back-button { transition: opacity .18s ease; }
 @media(max-width:700px){.bottom{top:8px!important;right:8px!important;}}
 
 /* src/styles/typography.css */
-/* Launch screen */
-:where(button,input,[tabindex]):focus-visible{
+/* The dialog receives focus on entry. Keep the ring on individual controls. */
+:where(button,input,[tabindex]:not(#modal)):focus-visible{
  outline:2px solid #b1f8ff!important;
  outline-offset:3px;
 }
