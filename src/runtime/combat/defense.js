@@ -64,15 +64,16 @@ function clampVengeanceShields(){
   player.vengeanceShieldCap=Math.max(0,player.vengeanceShieldHp||0);
 }
 
-function restoreHull(amount,budget=null){
-  if(!player||!Number.isFinite(Number(amount)))return 0;
-  const healingCompanion=activeCompanion();
-  let value=Math.max(0,Number(amount))*(healingCompanion?.id==='solace'?healingCompanion.passive.incomingHealingMultiplier:1);
-  // Siphon caps include healing amplification and any overheal effects.
-  if(budget){
-    value=Math.min(budget.left,value);
-    budget.left-=value;
-  }
+// General healing includes repairs, level rewards, perks and companions.
+// Corvus can only recover through a connecting third swing in siphonStrike.
+function restoreHull(amount){
+  if(!player||core?.id==='corvus'||!Number.isFinite(Number(amount)))return 0;
+  const companion=activeCompanion();
+  const boost=companion?.id==='solace'?companion.passive.incomingHealingMultiplier:1;
+  return applyHullRecovery(Math.max(0,Number(amount))*boost);
+}
+
+function applyHullRecovery(value){
   if(player.vengeanceBloodConversion&&core?.id==='vengeance'){
     const granted=grantVengeanceShield(value,'vengeanceHealingShield');
     if(granted>0){
@@ -164,9 +165,8 @@ function damagePlayer(d,enemyHit=true,sourceId){
   if(d>0)d=absorbCompanionShields(d);
   if(d>0&&core.id==='corvus'){
     if(player.path==='Raven Matriarch')d*=1-.02*player.crows;
-    const beforeVeil=d;
-    if(player.skillActive>0)d*=.30;
-    if(enemyHit)rememberWound(player.skillActive>0?beforeVeil:Math.min(player.hp,d));
+    if(player.skillActive>0)d*=.6;
+    if(enemyHit)rememberWound(Math.min(player.hp,d));
   }
   if(core?.id==='vengeance'&&(player.vengeanceHealingShield||0)>0&&d>0){
     const absorbed=Math.min(d,player.vengeanceHealingShield);
@@ -203,7 +203,7 @@ function damagePlayer(d,enemyHit=true,sourceId){
         burst(player.x,player.y,'#ff9c65',16);
         notify('LAST SPARK · RING OF FIRE READY');
       }
-      const rescue=secondWindHeal(player);
+      const rescue=core.id==='corvus'?0:secondWindHeal(player);
       if(rescue){restoreHull(rescue);burst(player.x,player.y,'#83ffc5',12);}
     }
     if(core?.id==='frost'&&player.hp>0&&player.hp<=player.maxHp*.5&&(player.frostEmergencyCooldown||0)<=0&&(player.frostEmergencyTimer||0)<=0){

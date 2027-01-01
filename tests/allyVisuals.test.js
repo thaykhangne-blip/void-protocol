@@ -104,7 +104,7 @@ test('companion orbits keep their artwork and effects without drawing nameplates
   const {g,visuals,calls}=surface();
   const layers=[];
   const game={
-   state:'playing',player:{x:0,y:0},saveData:{companionSystemUnlocked:true,equippedCompanionId:companion.id},
+   state:'playing',core:{id:'ember'},player:{x:0,y:0},saveData:{companionSystemUnlocked:true,equippedCompanionId:companion.id},
    drill:null,getCompanion:id=>companions.find(c=>c.id===id),performance:{now:()=>500},
    reducedMotion:{matches:false},combatVisuals:visuals,coreMedia:{equipment:true},
    companionCombatState:{},companionSprites:{},skillFx:[],enemies:[],blackHole:null,

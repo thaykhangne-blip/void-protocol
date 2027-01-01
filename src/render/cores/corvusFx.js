@@ -74,8 +74,8 @@ function veil(g,p,t,reduced){
  g.restore();
 }
 
-// After the ward closes, two small motes travel inwards for the remaining
-// siphon buff. Keep the normal attack and incoming projectiles visible.
+// A pair of inward motes marks the empowered third swing earned by
+// a Perfect Counter. Spent charges stop drawing immediately.
 function siphon(g,p,t,reduced){
  const phase=reduced?.6:(5-p.siphonTime)%1;
  g.save();g.globalAlpha*=Math.min(1,p.siphonTime*4);
@@ -175,7 +175,7 @@ export function drawCorvusCast(g,s,p,v,cinematic,e,q,scale){
  }
  if(cinematic||royal||q<1)sovereign(g,time,scale,charge,cinematic,p,q,reduced);
  if(p.skillActive>0)veil(g,p,time,reduced);
- else if(p.siphonTime>0)siphon(g,p,time,reduced);
+ if(p.siphonTime>0)siphon(g,p,time,reduced);
  const count=2*(p.sideCannons||0);
  if(royal||p.murderTime>0)for(let i=0;i<count;i++){
   const side=i%2?1:-1,a=p.orbitPhase+tau*i/count;

@@ -30,7 +30,7 @@ function killEnemy(e){
     notify(`${survival?e.type:'MINIBOSS'} DEFEATED · +${bonusShards} VOID SHARDS · BONUS XP`);
     supernovaBurst(e.x,e.y,e.r||22,e.color||'#fff',true);
   }
-  if(player.lifeSiphon&&!(player.siphonCd>0)&&
+  if(core.id!=='corvus'&&player.lifeSiphon&&!(player.siphonCd>0)&&
   (player.hp<player.maxHp||player.vengeanceBloodConversion)){
     restoreHull(player.lifeSiphon);
     player.siphonCd=.5;

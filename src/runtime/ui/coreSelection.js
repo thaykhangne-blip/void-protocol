@@ -111,9 +111,10 @@ function showCoreSelection(previewCoreId=null){
     weapon?'MANAGE →':'INVENTORY →',weapon?.color||'#ffe3a7');
     $('manageCoreWeapon').onclick=()=>showVoidWeaponInventory(c.id);
     const companion=getCompanion(saveData.equippedCompanionId),available=!!saveData.companionSystemUnlocked;
+    const inactive=c.id==='corvus'&&companion?.id==='solace';
     $('coreCompanionSlot').innerHTML=gear('manageCoreCompanion',companion?itemIcon(companion):icon(available?'star':'lock','◇'),
-    companion?'COMPANION EQUIPPED':'COMPANION SLOT',companion?.name||(available?'NO COMPANION':'COMPANION LOCKED'),
-    companion?'Joins you in combat.':available?'Choose a companion.':'Clear Sector 1, Room 10 to unlock.',
+    inactive?'COMPANION INACTIVE':companion?'COMPANION EQUIPPED':'COMPANION SLOT',companion?.name||(available?'NO COMPANION':'COMPANION LOCKED'),
+    inactive?'Corvus can only self-heal.':companion?'Joins you in combat.':available?'Choose a companion.':'Clear Sector 1, Room 10 to unlock.',
     companion?'MANAGE →':available?'ROSTER →':'LOCKED',companion?.color||'#a7dfff',!available);
     if(available)$('manageCoreCompanion').onclick=()=>showCompanionInventory(c.id);
     const deploy=$('coreHoloDeploy');

@@ -1,4 +1,4 @@
-const phantomDescription='Phantom Scythes · Gain 2 per rank. Each mirrors 25% of the slash and siphons at 30% efficiency within the same cap. During Nevermore they orbit instead.';
+const phantomDescription='Phantom Scythes · Gain 2 per rank. Each mirrors 25% of the slash. On swing three, they share its healing cap at 30% siphon efficiency. During Nevermore they orbit instead.';
 function createGeneralPerks(){
   return [
     ...newPerks.filter(p=>!perkOwner(p.title)).map(makeRunPerk),
@@ -169,7 +169,7 @@ function levelPerks(){
         player.critChance=perkStat(player.critChance||0,.05,.75)
       }
     },
-    {title:'REACTIVE PLATING',glyph:'⬡',color:'#83ffc5',desc:'+18 Max HP and restore 18 HP.',action:()=>{player.maxHp+=18;restoreHull(18)}},
+    {title:'REACTIVE PLATING',glyph:'⬡',color:'#83ffc5',desc:core.id==='corvus'?'+18 Max HP.':'+18 Max HP and restore 18 HP.',action:()=>{player.maxHp+=18;restoreHull(18)}},
     {title:'ACCELERATED CYCLE',glyph:'»',color:'#c29aff',desc:'Attack speed +15%.',action:()=>boostAttackRate(player,1.15)},
     {title:'KINETIC DRIVE',glyph:'➤',color:'#ff8fcb',desc:'Movement speed +10% and attack speed +8%.',action:()=>{player.speed*=1.1;boostAttackRate(player,1.08)}},
     {
@@ -623,7 +623,7 @@ function levelPerks(){
   }
   options.push(...createGeneralPerks().map(({id,cost,rank,maxRank,...perk})=>perk));
   if(player.sideCannons>=2){for(let i=options.length-1;i>=0;i--)if(options[i].title==='SIDE CANNONS')options.splice(i,1)}
-  return options;
+  return options.filter(p=>supportsPerk(core.id,p.title));
 }
 
 function showLevelUp(){

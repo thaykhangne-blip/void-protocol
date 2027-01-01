@@ -20,7 +20,7 @@ export const perkByTitle=new Map(newPerks.map(p=>[p.title,p]));
 // description shared by the Codex, offers, market and active build.
 const coreRelicData=[
  ['CORVUS: PINION', 'pinion', '☾', 'An outer-edge hit restores 2 energy, once per swing.'],
- ['CORVUS: NIGHT WATCH', 'nightWatch', '◷', 'A Perfect Counter refunds 3s of Raven’s Veil cooldown.'],
+ ['CORVUS: NIGHT WATCH', 'nightWatch', '◷', 'A Perfect Counter refunds 1.5s of Raven’s Veil cooldown.'],
  ['CORVUS: BLACK TIDE', 'blackTide', '☾', 'A full-circle basic swing draws enemies 24 px toward its outer edge.'],
  ['CORVUS: CARRION CALL', 'carrionCall', '✦', 'Every fifth enemy defeated by Corvus grants a crow.'],
  ['CORVUS: MOURNING BELL', 'mourningBell', '◈', 'Retribution restores 12 energy.'],

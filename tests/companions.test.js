@@ -1,4 +1,4 @@
-import {runtimeSource} from './runtimeSource.js';
+import {runtimeSource,runtimeFile} from './runtimeSource.js';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
@@ -179,5 +179,34 @@ test('companion loadout preserves each ability and keeps unrecruited slots anony
       assert.ok(html.includes(ability.name) && html.includes(ability.description));
       assert.ok(!hidden.includes(ability.name));
     }
+  }
+});
+
+test('Solace is inactive for Corvus without changing the equipped companion for other cores',()=>{
+  const inspector=runInNewContext(runtimeSource('loadout')+'\ncompanionInspector',{companions,icon:()=>''});
+  const item=getCompanion('solace');
+  const safe={companionSystemUnlocked:true,equippedCompanionId:'solace'};
+  const html=inspector(item,safe,[item],null,'corvus');
+  assert.match(html,/Solace is inactive/);
+  assert.match(html,/disabled/);
+  assert.match(inspector(item,safe,[item],item,'corvus'),/UNEQUIP/);
+  assert.doesNotMatch(inspector(item,safe,[item],item,'ember'),/inactive/);
+  const env={core:{id:'corvus'},state:'playing',saveData:safe,drill:null,
+    player:{hp:20,maxHp:100},energy:0,getCompanion,createCompanionCombatState,
+    companionCombatState:createCompanionCombatState()};
+  runInNewContext(runtimeFile('combat/companions'),env);
+  assert.equal(env.activeCompanion(),null);
+  env.updateCompanionCombat(3);
+  env.companionDamageTakenMultiplier();
+  assert.equal(env.companionCombatState.signatureTimer,0);
+  assert.equal(env.energy,0);
+  assert.equal(env.player.hp,20);
+  assert.equal(safe.equippedCompanionId,'solace');
+  env.core.id='ember';
+  assert.equal(env.activeCompanion(),item);
+  env.core.id='corvus';
+  for(const c of companions.filter(c=>c.id!==item.id)){
+    safe.equippedCompanionId=c.id;
+    assert.equal(env.activeCompanion().id,c.id);
   }
 });

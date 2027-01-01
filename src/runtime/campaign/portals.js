@@ -9,7 +9,7 @@ function finishPortalRoom(){
 
 function finishPortalRoomNow(){
   if(player.routeFork)commitRoute();
-  if(player&&(player.repairMatrix||0)>0){
+  if(core?.id!=='corvus'&&player&&(player.repairMatrix||0)>0){
     const restored=Math.min(Math.max(0,player.maxHp-player.hp),8*Math.min(3,player.repairMatrix));
     if(restored>0){
       player.hp+=restored;

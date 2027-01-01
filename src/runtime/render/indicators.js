@@ -6,7 +6,7 @@ function renderStatusHud(){
     const full=player.crows===crowCap();
     if(player.sovereign>0)effects.push({icon:'☾',label:'Crow dive',value:'100% ATK',permanent:true,type:'buff',color:core.color});
     else effects.push({icon:'☾',label:full?'Retribution ready':'Grudge',value:player.crows+'/'+crowCap(),permanent:true,type:'buff',color:full?'#f2e5ff':core.color});
-    for(const [label,time] of [['Perfect Counter',player.veilWindow],['Raven’s Veil',player.skillActive],['Siphon 15%',player.siphonTime],['Nevermore',player.sovereign]]){
+    for(const [label,time] of [['Perfect Counter',player.veilWindow],['Raven’s Veil',player.skillActive],['Next Siphon ×2',player.siphonTime],['Siphon cooldown',player.reapCooldown],['Nevermore',player.sovereign]]){
       if(time>0)effects.push({icon:'✦',label,time,type:'buff',color:core.color});
     }
   }

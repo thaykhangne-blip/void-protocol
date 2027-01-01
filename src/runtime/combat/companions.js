@@ -9,7 +9,10 @@ function resetCompanionCombatRuntime(){
   }
 }
 function activeCompanion(){
-  return !drill&&player&&saveData?.companionSystemUnlocked?getCompanion(saveData.equippedCompanionId):null;
+  if(drill||!player||!saveData?.companionSystemUnlocked)return null;
+  // Equipment is shared across cores. Leave Solace selected for other runs.
+  if(core?.id==='corvus'&&saveData.equippedCompanionId==='solace')return null;
+  return getCompanion(saveData.equippedCompanionId);
 }
 function companionDefenseBonus(){
   const c=activeCompanion();

@@ -14,7 +14,8 @@ export function perkOwner(title){
 export function supportsPerk(id,title){
  const owner=perkOwner(title);
  if(owner&&id!==owner)return false;
- if(id==='corvus'&&['PIERCING PHOTONS','RICOCHET CIRCUIT','CHAIN LIGHTNING'].includes(title))return false;
+ if(id==='corvus'&&['PIERCING PHOTONS','RICOCHET CIRCUIT','CHAIN LIGHTNING',
+  'HP REPAIR','VOID SIPHON','REPAIR MATRIX','SECOND WIND'].includes(title))return false;
  if((id==='flash'||id==='nova')&&['PIERCING PHOTONS','HOMING GUIDANCE'].includes(title))return false;
  if(id==='nova'&&title==='RICOCHET CIRCUIT')return false;
  if(title==='CHAIN LIGHTNING'&&['elemental','flash','nova'].includes(id))return false;

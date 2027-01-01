@@ -854,7 +854,7 @@ test('both modes apply the 4/7 and 8/11 cast effects for every core, with no ear
    switch(id){
     case 'corvus':
      a.castRavenVeil();
-     assert.equal(a.player.skillActive,2.3);
+     assert.equal(a.player.skillActive,1.8);
      a.perfectCounter();
      assert.equal(a.player.crows,enhanced?3:2);
      assert.equal(t.hp,enhanced?920:960);
@@ -1056,35 +1056,64 @@ test('Every Corvus swing hits the whole circle once, with one crow for multiple 
  assert.equal(a.player.crows,1);
 });
 
-test('Corvus Phantom Scythes stagger, inherit 30% siphoning and share the cap with the primary and Solace',()=>{
+test('Corvus phantoms only siphon with a connecting third swing and share its cap',()=>{
  for(const sideCannons of [1,2]){
-  const a=corvusArena({sideCannons,hp:30});
+  const a=corvusArena({sideCannons,hp:30,damage:10});
   a.fire();
   assert.equal(a.skillFx.filter(f=>f.type==='repeatCut').length,2*sideCannons);
   a.advance(.1);
-  closeValue(a.enemies[0].hp,981-19*.25);
+  closeValue(a.enemies[0].hp,1000-9.5*1.25);
   a.advance(.45);
-  closeValue(a.enemies[0].hp,981-19*.25*2*sideCannons);
-  closeValue(a.player.hp,30+19*.06*(1+.25*.30*2*sideCannons));
+  closeValue(a.enemies[0].hp,1000-9.5*(1+.25*2*sideCannons));
+  a.fire();
+  a.advance(.55);
+  closeValue(a.player.hp,30);
+  a.fire();
+  a.advance(1);
+  closeValue(a.player.hp,30+16.5*.08*(1+.25*.30*2*sideCannons));
   a.player.swingCount=2;
   a.enemies=[enemy(275),enemy(280)];
-  a.activeCompanion=()=>({id:'solace',passive:{incomingHealingMultiplier:1.2}});
   const before=a.player.hp;
   a.fire();
-  a.advance(.5);
-  closeValue(a.player.hp,before+3);
+  a.advance(.6);
+  closeValue(a.player.hp,before+2);
+  assert.equal(a.player.swingHeals.length,0);
   assert.equal(a.player.crows,1);
  }
- const a=corvusArena({hp:50});
+ const a=corvusArena({hp:50,swingCount:2});
  a.enemies[0].hp=1;
  a.fire();
- closeValue(a.player.hp,50.06);
+ closeValue(a.player.hp,50.08);
+});
+
+test('Corvus rejects repairs, level healing, Second Wind and overheal conversion from external sources',()=>{
+ const a=corvusArena({hp:32,secondWind:1,lifeSiphon:10,repairMatrix:3,voidWeaponPassive:'general-eternal-keystone'});
+ a.roomCombatStats={healingReceived:0};
+ a.damagePlayer(5);
+ assert.equal(a.player.hp,27);
+ a.killEnemy(a.enemies[0]);
+ assert.equal(a.player.hp,27);
+ assert.ok(!a.player.siphonCd);
+ assert.equal(a.restoreHull(500),0);
+ assert.ok(!a.player.keystone&&!a.player.secondWindCd);
+ Object.assign(a,{level:4,xp:0,xpNext:1,levelUpsPending:0,coreEvolutionQueue:[],state:'paused'});
+ runInNewContext(runtimeFile('progression/leveling'),a);
+ a.gainXP(1);
+ assert.equal(a.player.hp,27);
+ assert.equal(a.player.maxHp,118);
+ assert.doesNotMatch(a.coreEvolutionQueue[0].growth,/restore/);
+ Object.assign(a,{cleared:0,currentWorld:-1,world:()=>({rooms:20}),enterRoom(){},saveRunCheckpoint(){},hideModal(){}});
+ runInNewContext(runtimeFile('campaign/portals'),a);
+ a.finishPortalRoomNow();
+ assert.equal(a.player.hp,27);
+ assert.equal(a.roomCombatStats.healingReceived,0);
 });
 
 test('Corvus Grudge keeps fractional wounds across healing and ignores non-enemy damage',()=>{
- const a=corvusArena();
+ const a=corvusArena({swingCount:2});
  a.damagePlayer(3);
- a.restoreHull(3);
+ a.fire();
+ closeValue(a.player.hp,99);
  a.player.inv=0;
  a.damagePlayer(10,false);
  assert.equal(a.player.crows,0);
@@ -1095,7 +1124,7 @@ test('Corvus Grudge keeps fractional wounds across healing and ignores non-enemy
  closeValue(a.player.grudge,0);
 });
 
-test('Corvus Veil counters once, charges pre-mitigation Grudge and then empowers siphoning for five seconds',()=>{
+test('Veil blocks once and powers one finisher, and Grudge counts only the HP lost',()=>{
  const a=corvusArena({hp:60});
  a.useCoreSkill();
  assert.equal(a.player.skillCooldown,12);
@@ -1104,32 +1133,86 @@ test('Corvus Veil counters once, charges pre-mitigation Grudge and then empowers
  assert.equal(a.player.hp,60);
  assert.equal(a.enemies[0].hp,960);
  assert.equal(a.player.crows,2);
+ assert.equal(a.player.siphonTime,5);
  a.damagePlayer(10);
- assert.equal(a.player.hp,57);
- assert.equal(a.player.crows,4);
- a.advance(1.01);
+ closeValue(a.player.hp,54);
+ assert.equal(a.player.crows,3);
+ closeValue(a.player.grudge,.2);
+ a.advance(.71);
  assert.equal(a.player.skillActive,0);
- closeValue(a.player.siphonTime,5);
+ closeValue(a.player.siphonTime,4.29);
+ a.fire();a.fire();
+ closeValue(a.player.hp,54);
  a.fire();
- closeValue(a.player.hp,57+19*.15);
- a.enemies.push(enemy(),enemy());
- a.fire();
- closeValue(a.player.hp,57+19*.15+5);
- a.advance(5);
+ closeValue(a.player.hp,58);
  assert.equal(a.player.siphonTime,0);
- const b=corvusArena();
- b.useCoreSkill();
- b.advance(.5);
- b.damagePlayer(10);
- assert.equal(b.player.hp,97);
- assert.equal(b.enemies[0].hp,1000);
+ a.fire();a.fire();a.fire();
+ closeValue(a.player.hp,58);
+ a.advance(1);
+ a.fire();a.fire();a.fire();
+ closeValue(a.player.hp,60);
+});
+
+test('A missed Veil grants no siphon bonus, and an unspent counter expires without refreshing',()=>{
+ const a=corvusArena({hp:60,swingCount:2});
+ a.useCoreSkill();
+ a.advance(.5);
+ a.damagePlayer(10);
+ closeValue(a.player.hp,54);
+ a.advance(.7);
+ assert.equal(a.player.siphonTime,0);
+ a.fire();
+ closeValue(a.player.hp,56);
+ const b=corvusArena({hp:60,swingCount:2});
+ b.useCoreSkill();b.damagePlayer(20);
+ b.enemies=[];
+ b.reapCrescent(null,0,b.applyDamage);
+ assert.equal(b.player.siphonTime,5);
+ b.advance(5);
+ assert.equal(b.player.siphonTime,0);
+ b.enemies=[enemy()];
+ b.fire();
+ closeValue(b.player.hp,62);
+});
+
+test('A perfect counter readies Siphon early and a flurry cannot spend it twice',()=>{
+ const a=corvusArena({hp:20,swingCount:2});
+ a.fire();
+ closeValue(a.player.hp,22);
+ a.advance(.1);
+ assert.ok(a.player.reapCooldown>0);
+ a.useCoreSkill();
+ a.damagePlayer(5);
+ assert.equal(a.player.reapCooldown,0);
+ for(let i=0;i<12;i++)a.fire();
+ closeValue(a.player.hp,26);
+ assert.equal(a.player.siphonTime,0);
+ a.advance(.99);
+ a.fire();a.fire();a.fire();
+ closeValue(a.player.hp,26);
+ a.advance(.01);
+ a.fire();a.fire();a.fire();
+ closeValue(a.player.hp,28);
+});
+
+test('Night Watch leaves a vulnerable interval even with maximum cooldown reduction',()=>{
+ const a=corvusArena({nightWatch:true,skillLevel:3,cooldownReduction:3,
+  voidWeaponPassive:'funeral-eclipse',voidWeaponRefinementLevel:2},7);
+ a.useCoreSkill();a.damagePlayer(25);
+ closeValue(a.player.skillCooldown,3.54);
+ a.advance(1.8);
+ assert.equal(a.player.skillActive,0);
+ a.useCoreSkill();
+ assert.equal(a.player.veilWindow,0);
+ a.damagePlayer(25);
+ closeValue(a.player.hp,75);
 });
 
 test('Corvus Retribution deals 520% plus the triggering swing and leaves a three-second slow at level 5',()=>{
  const a=corvusArena({crows:5,hp:50,ascension:5});
  a.fire();
  assert.equal(a.player.crows,0);
- closeValue(a.player.hp,55+19*.06);
+ closeValue(a.player.hp,50);
  assert.equal(a.skillFx.filter(f=>f.type==='crowDive').length,5);
  a.advance(.55);
  closeValue(a.enemies[0].hp,1000-19-104);
@@ -1144,13 +1227,13 @@ test('Corvus Dread Reaper repeats the third enhanced edge and shares the bonus w
  a.fire();
  const edge=20*(1.65*1.25+.45);
  closeValue(a.enemies[0].hp,1000-edge);
- closeValue(a.player.hp,44);
+ closeValue(a.player.hp,42);
  a.advance(.2);
  closeValue(a.enemies[0].hp,1000-edge*1.5);
  a.advance(.2);
  closeValue(a.enemies[0].hp,1000-edge*2.3);
- assert.equal(a.player.crows,1);
- assert.equal(a.player.hp,44);
+ assert.equal(a.player.crows,2);
+ assert.equal(a.player.hp,42);
 });
 
 test('Corvus Raven Matriarch shields at seven crows, retains two and splashes with every dive',()=>{
@@ -1194,7 +1277,7 @@ test('Corvus Nevermore spends crows, extends reach, auto-dives new crows and fin
  closeValue(t.hp,1000-90-54);
  closeValue(a.fire(),1/1.35);
  closeValue(rear.hp,1000-144-19);
- closeValue(a.player.hp,54);
+ closeValue(a.player.hp,50);
  a.gainCrow();
  assert.equal(a.player.crows,0);
  a.advance(.5);
@@ -1205,6 +1288,41 @@ test('Corvus Nevermore spends crows, extends reach, auto-dives new crows and fin
  closeValue(t.hp,1000-144-19*1.25-60);
  closeValue(rear.hp,1000-144-19-20-60);
  assert.equal(a.scytheReach(),200);
+});
+
+test('Nevermore, Retribution and accelerated phantom attacks cannot multiply siphon healing',()=>{
+ for(const path of ['Dread Reaper','Raven Matriarch']){
+  const a=corvusArena({hp:25,damage:40,path,ascension:15,sideCannons:2,crows:5});
+  a.enemies=Array.from({length:8},(_,i)=>({...enemy(262+3*i),hp:1e6,maxHp:1e6}));
+  for(let i=1;i<=18;i++){
+   if(i===7)a.castNevermore();
+   a.fire();a.advance(.25);
+   // Third strikes land every .75s, so only swings 3, 9 and 15 can siphon.
+   closeValue(a.player.hp,25+2*Math.floor((i+3)/6));
+  }
+  a.advance(1);
+  closeValue(a.player.hp,31);
+ }
+});
+
+test('High attack speed cannot outheal sustained hits even with a full crowd on the edge',()=>{
+ for(const path of ['Dread Reaper','Raven Matriarch']){
+  const a=corvusArena({path,damage:35,fireRate:10,sideCannons:2,ascension:15,armor:0});
+  a.enemies=Array.from({length:8},(_,i)=>({...enemy(262+3*i),hp:1e6,maxHp:1e6}));
+  a.roomCombatStats={healingReceived:0};
+  a.castNevermore();
+  let delay=0;
+  for(let frame=0;frame<400;frame++){
+   if(frame%50===0)a.damagePlayer(10);
+   if(delay<=0)delay+=a.fire();
+   delay-=.02;
+   a.player.inv=Math.max(0,a.player.inv-.02);
+   a.updateCoreSkill(.02);
+  }
+  assert.ok(a.player.swingCount>=100);
+  assert.ok(a.roomCombatStats.healingReceived>0&&a.roomCombatStats.healingReceived<=16);
+  assert.ok(a.player.hp<=36);
+ }
 });
 
 test('Corvus level 20 has two independent hunters and The Last Omen releases five final dives',()=>{
@@ -1341,13 +1459,13 @@ test('Nevermore keeps the 160 px edge and restores the 200 px limit after the fi
  assert.equal(a.scytheReach(),200);
 });
 
-test('Dread Reaper caps bonus healing at three enemies without capping area damage',()=>{
+test('Dread Reaper grants two crows and one capped heal regardless of crowd size',()=>{
  const a=corvusArena({path:'Dread Reaper',hp:30,swingCount:2});
  a.enemies=Array.from({length:12},(_,i)=>enemy(262+3*i));
  a.fire();
- closeValue(a.player.hp,30+3+3);
+ closeValue(a.player.hp,32);
  for(const t of a.enemies)closeValue(t.hp,1000-20*(1.65*1.25+.45));
- assert.equal(a.player.crows,1);
+ assert.equal(a.player.crows,2);
 });
 
 test('auto and manual Corvus swings hit rear ships and objectives once, with one combo step per swing',()=>{
@@ -1366,7 +1484,7 @@ test('auto and manual Corvus swings hit rear ships and objectives once, with one
   assert.equal(far.hp,1000);
   assert.equal(a.energy,1);
   assert.equal(a.player.swingCount,1);
-  closeValue(a.player.hp,33);
+  closeValue(a.player.hp,30);
   a.enemies=[far,inactive];
   a.blackHole.inactive=true;
   a.shoot();
@@ -1374,4 +1492,19 @@ test('auto and manual Corvus swings hit rear ships and objectives once, with one
   assert.equal(a.player.swingCount,1);
   assert.equal(far.hp,1000);
  }
+});
+
+test('Solace amplifies other cores but cannot boost Corvus or convert denied heals to shields',()=>{
+ const solace=()=>({id:'solace',passive:{incomingHealingMultiplier:1.25}});
+ const a=corvusArena({hp:50,damage:10,swingCount:2,voidWeaponPassive:'general-eternal-keystone'});
+ a.activeCompanion=solace;
+ a.fire();
+ closeValue(a.player.hp,50+16.5*.08);
+ a.player.hp=a.player.maxHp;
+ assert.equal(a.restoreHull(80),0);
+ assert.ok(!a.player.keystone);
+ const b=arena('ember',{hp:50});
+ b.activeCompanion=solace;
+ closeValue(b.restoreHull(8),10);
+ closeValue(b.player.hp,60);
 });

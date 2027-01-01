@@ -18,6 +18,7 @@ function openRouteFork(){
     previous:player.route??{mission:roomType},
     boss,
     hasPerks:build.length>0,
+    canRepair:core.id!=='corvus',
     canForge:()=>forgeOptions().length>0
   });
   player.routeFork={step,gates,boss,side:player.y>=H/2?-1:1};

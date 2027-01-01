@@ -44,12 +44,11 @@ function retribution(target){
   diveCrows(target,count,.6);
   corvusField('retribution',target,.44,player.paleMoon?152:112,{target});
   if(player.mourningBell)addEnergy(12);
-  restoreHull(player.maxHp*.05);
   notify('RETRIBUTION');
 }
 function castRavenVeil(){
   const owned=equippedExclusives().size;
-  player.skillActive=owned>=4?2.3:1.5;
+  player.skillActive=owned>=4?1.8:1.2;
   player.veilWindow=.5;
   player.reversal=owned>=7;
   player.counterFlash=0;
@@ -60,8 +59,10 @@ function castRavenVeil(){
 function perfectCounter(sourceId){
   player.veilWindow=0;
   player.counterFlash=.36;
+  player.reapCooldown=0;
+  player.siphonTime=5;
   gainCrow(player.reversal?3:2);
-  if(player.nightWatch)player.skillCooldown=Math.max(0,player.skillCooldown-3);
+  if(player.nightWatch)player.skillCooldown=Math.max(0,player.skillCooldown-1.5);
   const radius=scytheReach(),power=player.reversal?4:2;
   liveTargets(player,radius,t=>scytheHit(t,power,'PERFECT COUNTER'));
   const cut=corvusField('counterCut',player,.3,radius);
@@ -97,18 +98,22 @@ function corvusDash(x,y){
   if(count>=3&&crossed)gainCrow();
 }
 
-// Keep separate budgets for overlapping swings, including delayed phantoms.
-// Only the primary contact can grant an edge crow or Dread Reaper healing.
-function swingBudget(){
-  const veil=player.siphonTime>0,royal=player.sovereign>0;
-  const budget={id:++player.corvusSerial,rate:veil?.15:royal?.1:.06,
-    left:player.maxHp*(veil?.05:royal?.04:.03),life:.55};
+// Only a connecting combo finisher can spend a Perfect Counter. Its
+// delayed phantoms share the same cap, even if another swing starts.
+function finisherBudget(){
+  const empowered=player.siphonTime>0;
+  player.siphonTime=0;
+  player.reapCooldown=1;
+  const budget={id:++player.corvusSerial,rate:empowered?.16:.08,
+    left:player.maxHp*(empowered?.04:.02),life:.55};
   player.swingHeals.push(budget);
   return budget;
 }
 function siphonStrike(budget,damage,phantom=false){
   if(!budget||damage<=0||budget.left<=0)return;
-  restoreHull(damage*budget.rate*(phantom?.3:1),budget);
+  const heal=Math.min(budget.left,damage*budget.rate*(phantom?.3:1));
+  budget.left-=heal;
+  applyHullRecovery(heal);
 }
 function edgePower(base,outer){
   return outer?base*1.25+(player.path==='Dread Reaper'?.45:0):base;
@@ -121,7 +126,7 @@ function slashArc(origin,swing,kind,hit=applyDamage){
   const directional=phantom&&!third;
   const half=directional?Math.PI*.42:Math.PI;
   const tag=primary?'REAPING CRESCENT':phantom?'PHANTOM SCYTHE':kind==='echo'?'REAPING CRESCENT':'SHADOW SLASH';
-  let damage=0,edges=0;
+  let damage=0,edgeHit=false;
   liveTargets(origin,radius,t=>{
     const d=dist(origin,t);
     if(d>radius)return;
@@ -130,7 +135,7 @@ function slashArc(origin,swing,kind,hit=applyDamage){
     const amount=edgePower(power,outer)*(phantom?.25:kind==='shadow'?.8:1);
     const dealt=scytheHit(t,amount,tag,primary,hit);
     damage+=dealt;
-    if(outer&&dealt>0)edges++;
+    if(outer&&dealt>0)edgeHit=true;
     if(primary&&player.blackTide&&t!==blackHole&&!t.isBoss&&!t.isMiniBoss&&d>0){
       const pull=Math.min(24,Math.max(0,radius*.84-d));
       t.x+=(t.x-origin.x)*pull/d;
@@ -138,11 +143,17 @@ function slashArc(origin,swing,kind,hit=applyDamage){
     }
   });
   corvusField('reapingArc',origin,phantom?.21:third?.38:.32,radius,{angle,half,sign,kind,third,edge:scytheEdge()});
-  if(primary||phantom)siphonStrike(player.swingHeals.find(b=>b.id===swing.budget),damage,phantom);
-  if(primary&&edges){
-    if(player.path==='Dread Reaper')restoreHull(player.maxHp*.01*Math.min(3,edges));
+  if(primary&&third&&damage>0&&!(player.reapCooldown>0)){
+    const budget=finisherBudget();
+    swing.budget=budget.id;
+    player.orbitBudget=budget.id;
+    siphonStrike(budget,damage);
+  }else if(phantom&&swing.budget){
+    siphonStrike(player.swingHeals.find(b=>b.id===swing.budget),damage,true);
+  }
+  if(primary&&edgeHit){
     if(player.pinion)addEnergy(2);
-    if(swing.third)gainCrow();
+    if(third)gainCrow(player.path==='Dread Reaper'?2:1);
   }
 }
 function reapCrescent(target,angle,hit,echo=false){
@@ -160,9 +171,7 @@ function reapCrescent(target,angle,hit,echo=false){
     if(player.crows===crowCap())retribution(target);
     player.swingCount++;
   }
-  const budget=swingBudget();
-  swing.budget=budget.id;
-  player.orbitBudget=budget.id;
+  player.orbitBudget=null;
   slashArc(player,swing,'primary');
   if(!target)return;
   if(third&&player.path==='Dread Reaper'&&player.ascension>=15)
@@ -203,7 +212,7 @@ function endNevermore(radius){
 function orbitScythes(dt){
   const count=player.sideCannons*2;
   if(!count)return;
-  const budget=player.swingHeals.find(b=>b.id===player.orbitBudget);
+  const budget=player.orbitBudget&&player.swingHeals.find(b=>b.id===player.orbitBudget);
   player.orbitPhase+=dt*3.4;
   let damage=0;
   for(let i=0;i<count;i++){
@@ -220,15 +229,14 @@ function orbitScythes(dt){
 }
 function tickCorvus(dt){
   player.orbitTime+=dt;
-  for(const key of ['veilWindow','counterFlash','wingTime','murderTime','siphonTime'])
+  for(const key of ['veilWindow','counterFlash','wingTime','murderTime','siphonTime','reapCooldown'])
     if(player[key]>0)player[key]=player[key]<=dt+1e-9?0:player[key]-dt;
   if(player.skillActive>0&&player.skillActive<=dt+1e-9){
     player.skillActive=Math.min(player.skillActive,dt);
-    player.siphonTime=5;
     if(player.vigil)areaStrike(player,core.range,1.2,'VIGIL');
   }
   for(const budget of player.swingHeals)budget.life-=dt;
-  while(player.swingHeals[0]?.life<=0&&player.swingHeals[0].id!==player.orbitBudget)player.swingHeals.shift();
+  while(player.swingHeals[0]?.life<=0)player.swingHeals.shift();
   if(!(player.sovereign>0))return;
   const radius=scytheReach();
   orbitScythes(dt);
