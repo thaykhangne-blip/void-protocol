@@ -1,3 +1,4 @@
+import {enemyDefense} from '../src/systems/armor.js';
 import {runtimeSource} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -59,7 +60,7 @@ function createHud(coarse=false){
   };
   return host;
  }
- const game={coreDetails,createBossDebuffs,createBossBuffs,bossBuffEntries,
+ const game={enemyDefense,coreDetails,createBossDebuffs,createBossBuffs,bossBuffEntries,
   $:id=>['bossOne','bossTwo'].includes(id)?bossHost():element(),icon:()=>'',abilityIcon:(id,index)=>id+index,matchMedia:query=>query.includes('orientation')?orientation:query==='(pointer:fine)'?finePointer:touchPrompts,
   enemies:[],blackHole:null,roomType:'singularity',roomTime:0,survival:null,performance:{now:()=>1000},
   world:()=>({boss:'ASHEN SINGULARITY'}),
@@ -238,6 +239,17 @@ test('miniboss HUD ignores inactive wells and wardens, and clears on death or pa
  boss.hp=0;
  game.renderBossStatus();
  assert.equal(hud.bossStatus.hidden,true);
+});
+
+test('the boss bar shows effective DEF while Brand is active and restores it on expiry',()=>{
+ const {game,bossRows:[row]}=createHud();
+ game.roomType='finalboss';
+ const well=game.blackHole={isFinalBoss:true,hp:800,maxHp:1000,armor:14,ravenBrandStacks:3,ravenBrandTime:1};
+ game.renderBossStatus();
+ assert.equal(row.armor.textContent,'5 DEF');
+ well.ravenBrandTime=0;
+ game.renderBossStatus();
+ assert.equal(row.armor.textContent,'14 DEF');
 });
 
 test('a final boss shows guard, break, shield bypass and recovery independently',()=>{

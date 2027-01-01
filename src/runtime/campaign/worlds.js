@@ -1,5 +1,5 @@
 const narrative=createNarrativeSystem({
-  dialog:$('storyDialog'),
+  dialog:$('storyDialog'),motionReduced:()=>reducedMotion.matches,
   getProgress:()=>saveData.storyProgress,
   saveProgress:()=>persist(),
   getPilot:record=>{

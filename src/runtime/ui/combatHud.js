@@ -150,7 +150,7 @@ function roomObjectiveText(){
 // broken guard lets damage through, so its meter is independent of guard.
 function createBossRow(host){
   host.innerHTML=`
-  <div class="boss-heading"><strong></strong><span class="boss-phase"></span>
+  <div class="boss-heading"><strong></strong><span class="boss-phase"></span><span class="boss-armor"></span>
    <span class="boss-hp"></span><b class="boss-percent"></b></div>
   <div class="boss-track" role="meter" aria-valuemin="0" aria-valuemax="100"><i></i></div>
   <div class="boss-defenses">
@@ -167,6 +167,7 @@ function createBossRow(host){
     host,
     name:select('strong'),
     phase:select('.boss-phase'),
+    armor:select('.boss-armor'),
     hp:select('.boss-hp'),
     percent:select('.boss-percent'),
     meter:select('.boss-track'),
@@ -213,6 +214,9 @@ function renderBossRow(row,boss,now){
     row.debuffs.setAttribute('aria-label',name+' debuffs');
   }
   setHudText(row.phase,final?'Phase '+(boss.bossPhase||1):'');
+  const def=enemyDefense(boss);
+  setHudText(row.armor,def+' DEF');
+  row.armor.classList.toggle('shredded',def<boss.armor);
   setHudText(row.hp,hp+' HP');
   setHudText(row.percent,displayed+'%');
   setHudWidth(row.fill,percent);

@@ -135,7 +135,8 @@ function applyCoreDefaults(o,loadout=saveData){
   player.r=o.r??8;
   player.maxHp=o.maxHp??100;
   player.hp=player.maxHp;
-  player.armor=(o.armor??0)+(o.id==='vengeance'?30:0);
+  player.baseArmor=o.armor;
+  player.armor=player.baseArmor;
   player.critChance=o.critChance??.12;
   player.pierce=o.pierce??0;
   player.critDamage=1.8;

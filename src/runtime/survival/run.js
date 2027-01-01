@@ -70,6 +70,7 @@ function startSurvival(resume=false){
  element=nativeElementForCore(core.id);
  // The saved player already has the loadout and temporary modifiers applied.
  player=Object.assign(newPlayer(),arena.player,{core,element});
+ restoreCoreArmor(player,core);
  natureDrones=player.natureDrones||[];
  Object.assign(camera,arena.camera);
  ({build,level,xp,xpNext,levelUpsPending,coreEvolutionQueue,shards,energy,kills,ultLevel,
@@ -99,11 +100,11 @@ function startSurvival(resume=false){
  elementalSummons=activePrismSummons(elementalSummons,core.id,ultLevel);
  // Earlier saves predate DEF and used the unboosted attack curve.
  // Upgrade once, preserving missing HP and the ratio of Aether's ATK debuff.
- for(const e of enemies)if(e.armor==null){
+ for(const e of enemies){
   const sample=pressure(e.scaledAt??roomTime);
   e.scaledAt??=roomTime;
-  scaleSurvivalAttack(e,sample.damage/sample.baseDamage);
-  e.armor=sample.armor;
+  if(e.armor==null)scaleSurvivalAttack(e,sample.damage/sample.baseDamage);
+  e.armor=enemyArmor(e,sample.armor);
  }
  resumeSurvivalMarks(arena.clock);
  // Portal-era runs stopped the event clock after a single encounter.
@@ -191,11 +192,12 @@ function spawnSurvivalPack(count,threat,boss=false){
    role:boss?'miniboss':spec.role,type:spec.type,
    r:boss?34:elite?15:spec.role==='tank'?13:10,color:elite?'#ffd168':spec.color,
    ...chief,isBoss:boss,
-   hp,maxHp:hp,armor:threat.armor,scaledAt:roomTime,isMiniBoss:boss,isElite:elite,cd:rand(1.1,1.9),
+   hp,maxHp:hp,scaledAt:roomTime,isMiniBoss:boss,isElite:elite,cd:rand(1.1,1.9),
    speed:threat.speed*(chief?.titan ? .74 : boss ? .86 : spec.speed),
    damage:threat.damage*(boss?1.35:spec.damage)*(elite?1.3:1),
    slow:0,burn:0,frozen:0,frostStacks:0,telegraph:0,shieldHp:0,shieldMax:0,
    shieldPulse:rand(1,2),chargeTime:0,chargeWindup:0,chargeVx:0,chargeVy:0};
+  e.armor=enemyArmor(e,threat.armor);
   enemies.push(e);
   if(boss){
    (survival.cinematics??=[]).push({...chief,defeated:false});
@@ -333,7 +335,7 @@ function advanceSurvivalWave(){
    e.speed*=now.speed/before.speed;
    scaleSurvivalAttack(e,now.damage/before.damage);
    // HP is locked at spawn so crossing a wave never heals a wounded enemy.
-   e.armor=now.armor;
+   e.armor=enemyArmor(e,now.armor);
   }
   if(player.repairMatrix)restoreHull(8*Math.min(3,player.repairMatrix));
   addShards(12);

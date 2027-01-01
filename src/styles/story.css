@@ -108,6 +108,16 @@
  border:1px solid color-mix(in srgb,var(--speaker-color) 72%,#263956);
  box-shadow:0 0 14px color-mix(in srgb,var(--speaker-color) 12%,transparent);
 }
+#storyDialog .story-speaker-display{
+ position:static;
+ display:block;
+ transform:none;
+ aspect-ratio:1;
+ width:100%!important;
+ height:100%!important;
+ image-rendering:pixelated;
+ pointer-events:none;
+}
 .story-turn :is(.dialogue-field-speaker,.narrative-speaker){color:var(--speaker-color)}
 .dialogue-field-copy .story-turn{margin:16px 0}
 .dialogue-field-speaker-row{flex-wrap:wrap}

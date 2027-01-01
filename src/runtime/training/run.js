@@ -37,7 +37,7 @@ function beginDrill(index){
   const hp=drill.id==='combo'?240:attack?drill.hp:skill?80:140;
   for(const [i,offset] of trainingTargets(drill).entries()){
    enemies.push({id:'drone-'+i,x:player.x+offset.x*range,y:player.y+offset.y*range,
-    ...tutorialWorld.enemies[0],hideLabel:true,r:13,hp,maxHp:hp,speed:attack?22:10,cd:0,slow:0,burn:0,frozen:0,
+    ...tutorialWorld.enemies[0],armor:enemyArmor(tutorialWorld.enemies[0]),hideLabel:true,r:13,hp,maxHp:hp,speed:attack?22:10,cd:0,slow:0,burn:0,frozen:0,
     rooted:drill.id==='ultimate'&&id==='nature'?6:0});
   }
  }else if(drill.id==='portal'){

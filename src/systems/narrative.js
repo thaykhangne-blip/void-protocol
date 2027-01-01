@@ -1,5 +1,7 @@
+import {paintSpeaker} from '../render/comms.js?v=1';
+
 /* Reusable cinematic and arcade-style dialogue player for campaign story scenes. */
-export function createNarrativeSystem({dialog,getProgress,saveProgress,getPilot=()=>null,paintPilot=()=>{},paintShot,onStart=()=>{},onEnd=()=>{},onSound=()=>{},onType=()=>{}}){
+export function createNarrativeSystem({dialog,getProgress,saveProgress,motionReduced=()=>false,getPilot=()=>null,paintPilot=()=>{},paintShot,onStart=()=>{},onEnd=()=>{},onSound=()=>{},onType=()=>{}}){
  let session=null,typingTimer=null;
  function progress(){const value=getProgress?.()||{};if(!Array.isArray(value.seenScenes))value.seenScenes=[];if(!Array.isArray(value.recoveredFiles))value.recoveredFiles=[];return value;}
  function hasSeen(id){return progress().seenScenes.includes(id);}
@@ -53,7 +55,20 @@ export function createNarrativeSystem({dialog,getProgress,saveProgress,getPilot=
   badge.append(avatar,name);
   return badge;
  }
+ // Use the same clock as the cutscene. Revealing or skipping a line ends
+ // the speaking pose without starting a second timer or animation loop.
+ function updateSpeaker(time){
+  const face=session?.face;
+  if(!face)return;
+  const count=session.presentation==='field'?session.charIndex:Math.floor((time-face.start)/.024);
+  const speaking=session.presentation==='field'?session.typing:count<face.line.text.length;
+  const frame=speaking&&!motionReduced()?1+Math.floor(Math.max(0,count)/4):0;
+  if(face.frame===frame)return;
+  face.frame=frame;
+  paintSpeaker(face.g,face.line,frame);
+ }
  function paintPortrait(time){
+  updateSpeaker(time);
   if(session?.portrait)paintPilot(session.portrait,session.pilot,time);
   if(session?.film){
    const {film,scene,index,pilot,portrait}=session;
@@ -65,6 +80,7 @@ export function createNarrativeSystem({dialog,getProgress,saveProgress,getPilot=
   if(!session||session.presentation!=='field'||!session.typing)return;
   stopTyping();
   session.typing=false;
+  updateSpeaker();
   session.charIndex=session.currentLine.text.length;
   session.lineNode.textContent=session.currentLine.text;
   session.lineNode.classList.remove('is-typing');
@@ -106,6 +122,15 @@ export function createNarrativeSystem({dialog,getProgress,saveProgress,getPilot=
   block.dataset.speaker=line.speaker;
   const avatar=el('div','story-speaker-avatar');
   avatar.setAttribute('aria-hidden','true');
+  avatar.dataset.expression=line.expression;
+  const panel=el('canvas','story-speaker-display');
+  panel.width=panel.height=64;
+  avatar.append(panel);
+  const g=panel.getContext?.('2d');
+  if(g){
+   session.face={g,line,start:performance.now()*.001,frame:0};
+   paintSpeaker(g,line,0);
+  }
   const row=el('div',prefix+'-speaker-row');
   row.append(el('div',prefix+'-speaker',line.speaker),el('div',prefix+'-role',line.role||'INCOMING TRANSMISSION'));
   block.append(avatar,row,text);
@@ -186,6 +211,7 @@ export function createNarrativeSystem({dialog,getProgress,saveProgress,getPilot=
  }
  function render(){
   if(!session)return;
+  session.face=null;
   // Paint the right shot even when reduced motion stops the frame clock.
   paintPortrait(performance.now()*.001);
   if(session.presentation==='field')renderField();else renderCinematic();

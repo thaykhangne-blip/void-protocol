@@ -66,7 +66,7 @@ function showCoreSelection(previewCoreId=null){
   const statsFor=c=>{
     const id=c.id,element=coreDetails[id].element;
     const size=({ember:'Large',vengeance:'Large',frost:'Small',flash:'Small',remielle:'Small'})[id]||'Medium';
-    return [(BASE_ATK*c.dmg).toFixed(1),c.maxHp,c.armor??(id==='vengeance'?30:0),element,c.fireRate.toFixed(2)+'/s',size];
+    return [(BASE_ATK*c.dmg).toFixed(1),c.maxHp,c.armor,element,c.fireRate.toFixed(2)+'/s',size];
   };
 
   function selectCore(index,animate=true){

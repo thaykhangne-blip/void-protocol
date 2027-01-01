@@ -1,3 +1,4 @@
+import {enemyArmor,singularityArmor} from '../src/systems/armor.js';
 import {runtimeSource,runtimeFile} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -58,6 +59,11 @@ function fixture(t){
  function node(tag){
   const events={};
   return {tag,children:[],dataset:{},style:{setProperty(){}},classList:{add(){},remove(){}},
+   getContext(){
+    const clearRect=()=>{this.pixels=[];};
+    const fillRect=(...rect)=>this.pixels.push(rect);
+    return {clearRect,fillRect};
+   },
    setAttribute(k,v){this[k]=v;},removeAttribute(k){delete this[k];},
    get firstElementChild(){return this.children[0];},
    append(...items){this.children.push(...items);},replaceChildren(...items){this.children=items;},
@@ -109,8 +115,42 @@ test('all dialogue including evidence, archives and encounter inserts uses the t
   for(const defeated of [false,true])scenes.push(survivalEncounter(id,{type:boss,defeated}));
  }
  const voices=new Set(scenes.flatMap(s=>s.lines.map(l=>l.speaker)));
+ const moods=new Set(scenes.flatMap(s=>s.lines.map(l=>l.expression)));
+ assert.deepEqual(moods,new Set(['calm','dry','angry','warm','worried','alarmed']));
  assert.deepEqual(voices,new Set(['EXPLORER','V-CORP','I.G.P.A.']));
  assert.doesNotMatch(JSON.stringify([scenes,corporateMemos]),/\bMara\b/i);
+});
+
+test('each display speaks during the reveal, settles on show text and respects reduced motion',t=>{
+ const {system,env,find,esc}=fixture(t);
+ for(const speaker of ['EXPLORER','I.G.P.A.','V-CORP']){
+  const poses=new Set();
+  for(const expression of ['calm','warm','dry','alarmed','worried','angry']){
+   const line={speaker,expression,text:'Hello there.'};
+   const call={...worldIntroScenes[0],lines:[line]};
+   system.play(call,{force:true});
+   const face=find('story-speaker-display');
+   assert.equal(find('story-speaker-avatar').dataset.expression,expression);
+   const rest=JSON.stringify(face.pixels);
+   poses.add(rest);
+   system.paintPortrait(.2);
+   assert.notEqual(JSON.stringify(face.pixels),rest);
+   find('narrative-next').click();
+   assert.equal(JSON.stringify(face.pixels),rest);
+   const still=face.pixels;
+   system.paintPortrait(1);
+   assert.equal(face.pixels,still);
+   esc();
+   env.reducedMotion.matches=true;
+   system.replay(call);
+   const replay=find('story-speaker-display');
+   system.paintPortrait(1);
+   assert.equal(JSON.stringify(replay.pixels),rest);
+   esc();
+   env.reducedMotion.matches=false;
+  }
+  assert.equal(poses.size,6,speaker);
+ }
 });
 
 test('the active speaker changes on live and replayed lines, even without a recorded Core',t=>{
@@ -308,7 +348,7 @@ test('live boss rooms wait for the fade, play each insert once, then resume flig
  let ticks=0,now=0;
  const checkpoints=[];
  const idle=()=>{};
- Object.assign(env,{worlds,terminus,corporateMemos,bossArrival,loreRecovery,survivalEncounter,
+ Object.assign(env,{enemyArmor,singularityArmor,worlds,terminus,corporateMemos,bossArrival,loreRecovery,survivalEncounter,
   campaignRules,campaignTitan,positionHollowSun,shouldSimulate,roomPlan:[],narrative:system,
   camera:{},movement:{clear:idle},combatVisuals:{reset:idle,advance:idle},signatures:{reset:idle,advance:idle},
   core:cores.find(c=>c.id==='corvus'),player:{r:10,hp:108},W:1000,H:700,companionCombatState:{},
@@ -330,6 +370,7 @@ test('live boss rooms wait for the fade, play each insert once, then resume flig
    const firstLog=room===10&&!progress.recoveredFiles.some(key=>corporateMemos.some(m=>m.id===key&&m.worldIndex===id));
    Object.assign(env,{state:'playing',currentWorld:id,room,roomTransition:{phase:'in'}});
    env.enterRoom();
+   assert.equal(room===20?env.blackHole.armor:env.enemies[0].armor,room===20?14:12);
    const name=room===20?worlds[id].boss:env.enemies[0].type;
    step();
    assert.equal(system.sceneId,undefined);

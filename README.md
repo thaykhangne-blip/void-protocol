@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.43-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.44-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -24,11 +24,17 @@ Void Protocol is a browser-based action roguelike. Board a living elemental Core
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.43. Development is ongoing.
+> **Current version:** Beta v0.8.44. Development is ongoing.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.44 — Mandatory smiling
+
+- V-Corp has authorized six facial expressions. Watch the Explorer’s visor, the dispatch mask and I.G.P.A.’s face react as each line comes in. Reduced motion keeps each expression still.
+- All nine Cores and every enemy now have base DEF. Each point reduces incoming damage by 1%, up to 70% for Cores and 30% for enemies.
+- Boss bars show current DEF, including Raven’s Brand. Open Orbital Build while paused to compare your base and total DEF with the enemies in the room.
 
 ### v0.8.43 — Other duties
 
@@ -348,9 +354,19 @@ Pale Terminus is an uninhabitable debris field beyond Event Horizon. The Gilt Wa
 - **Iron Wyrm** breathes three successive bursts down the same lanes.
 - **Siege Crab** fires from both claws, then adds a central cannon at half HP.
 
+## Defense
+
+| Core | Base DEF | Core | Base DEF | Core | Base DEF |
+| --- | ---: | --- | ---: | --- | ---: |
+| Ember | 10 | Frost | 18 | Flash | 4 |
+| Nature | 12 | Prism | 8 | Crimson | 30 |
+| Auralis | 6 | Corvus | 14 | Aether | 5 |
+
+DEF reduces damage before shields absorb the hit. A runner starts at 1 DEF and a tank at 12. A 100 damage hit deals 99 to the runner and 88 to the tank. Corvus can strip 3 DEF per stack of Raven’s Brand, even below zero. At three stacks the same runner takes 108 damage.
+
 ## Survival
 
-Choose **Survival** below Campaign to start an endless run with your unlocked cores and equipment. Waves last 30 seconds. Elite enemies join on wave 2. Packs close in faster, cut across your path and refill faster as you clear them. Starting in wave 2, enemies spawn with faster-growing HP and ATK. Each new wave raises ATK and DEF for surviving enemies without restoring HP. DEF reduces incoming damage by 15% at three minutes and approaches 30% in long runs. Repair Matrix triggers between waves.
+Choose **Survival** below Campaign to start an endless run with your unlocked cores and equipment. Waves last 30 seconds. Elite enemies join on wave 2. Packs close in faster, cut across your path and refill faster as you clear them. Starting in wave 2, enemies spawn with faster-growing HP and ATK. Each new wave raises ATK and DEF for surviving enemies without restoring HP. At three minutes, enemies have gained roughly half the distance between their starting DEF and the 30 DEF cap. Repair Matrix triggers between waves.
 
 The Steel Basilisk arrives at **0:45**. Every other boss slot advances through the six titans, with the Cinder Seraph next at **2:45** if the previous bosses are cleared on time. The remaining slots rotate through the three other bosses. The gap between bosses starts at 60 seconds, drops to 45 seconds at 2:45 and reaches 30 seconds at 5:00. From 3:30, two bosses can fight together. The Dread Warden fires a fan, the Solar Tyrant fires a full circle and the Rift Reaper fires two angled volleys. Move out of the marked lanes before the shots launch. At half health, bosses fire faster and add more shots.
 

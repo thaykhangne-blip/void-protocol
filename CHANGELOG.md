@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.44 — 2027-01-01 — Mandatory smiling
+
+- V-Corp has authorized six facial expressions. Watch the Explorer’s visor, the dispatch mask and I.G.P.A.’s face react as each line comes in. Reduced motion keeps each expression still.
+- All nine Cores and every enemy now have base DEF. Each point reduces incoming damage by 1%, up to 70% for Cores and 30% for enemies.
+- Boss bars show current DEF, including Raven’s Brand. Open Orbital Build while paused to compare your base and total DEF with the enemies in the room.
+
 ## v0.8.43 — 2027-01-01 — Other duties
 
 - V-Corp sends you out alone to close the Singularities left by its power test. Your ship’s AI, I.G.P.A., has a few questions about the bite marks.
