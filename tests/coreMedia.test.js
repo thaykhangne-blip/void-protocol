@@ -361,18 +361,9 @@ test('every weapon and companion has a distinct shared menu and orbit tile',asyn
  const bank=await preloadCoreMedia(urls);
  const {itemIcon,drawIcon,icon}=createIconSet(bank);
  const slots=new Set();
- let i=-1;
- for(const item of [...voidWeapons,...companions]){
-  if(item.id==='funeral-eclipse'){
-   assert.match(itemIcon(item),/pixel-funeral/);
-   assert.equal(itemIcon(item,true),icon('lock'));
-   const log=[];
-   assert.ok(drawIcon({drawImage(image){log.push(image);}},item.id,90,90,128));
-   assert.deepEqual(log,[bank.signatures.get('corvus').icon]);
-   slots.add(itemIcon(item));
-   continue;
-  }
-  i++;
+ const funeral=voidWeapons.find(w=>w.id==='funeral-eclipse');
+ const layout=[...voidWeapons.filter(w=>w!==funeral),...companions,funeral];
+ for(const [i,item] of layout.entries()){
   const html=itemIcon(item);
   assert.match(html,/pixel-equipment/);
   if(item.id==='blood-dividend')assert.match(html,/background-position:71\.42857[\d]*% 0%/);
@@ -387,6 +378,24 @@ test('every weapon and companion has a distinct shared menu and orbit tile',asyn
  }
  assert.equal(slots.size,voidWeapons.length+companions.length);
  assert.doesNotMatch(icon('side-cannons'),/pixel-equipment/);
+});
+
+test('Funeral Eclipse uses the same shard on the stand and in orbit, with a generated fallback',async t=>{
+ setup(t);
+ const bank=await preloadCoreMedia(urls);
+ const weapon=voidWeapons.find(w=>w.id==='funeral-eclipse');
+ const small=document.createElement('canvas');
+ const equipment={naturalWidth:1280,ownerDocument:{createElement:()=>small}};
+ const items=createIconSet({equipment,signatures:bank.signatures});
+ assert.match(items.itemIcon(weapon),/pixel-equipment.*background-position:71\.42857[\d]*% 100%/);
+ const calls=[],g={drawImage(...args){calls.push(args);}};
+ items.drawIcon(g,weapon.id,0,0,80);
+ items.drawIcon(g,weapon.id,0,0,24);
+ assert.deepEqual(calls,[[equipment,800,640,160,160,-40,-40,80,80],[small,200,160,40,40,-12,-12,24,24]]);
+ const fallback=createIconSet({signatures:bank.signatures});
+ assert.match(fallback.itemIcon(weapon),/pixel-funeral/);
+ fallback.drawIcon(g,weapon.id,0,0,24);
+ assert.equal(calls.at(-1)[0],bank.signatures.get('corvus').icon);
 });
 
 test('Prism Paradox falls back to the standalone crystal on cards and canvas if the equipment atlas fails', async t=>{

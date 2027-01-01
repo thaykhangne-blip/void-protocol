@@ -24,7 +24,7 @@ import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, dra
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
 import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=5';
 import {elementLabel} from './ui/elementSymbols.js?v=2';
-import {createIconSet} from './ui/icons.js?v=58';
+import {createIconSet} from './ui/icons.js?v=59';
 import { createGameAudio } from './audio/audio.js?v=5';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=11';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=2';
@@ -135,9 +135,18 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.41";
+const GAME_VERSION="0.8.42";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.42",
+    "date": "2027-01-01",
+    "title": "Funeral Eclipse",
+    "changes": [
+      "Corvus’s Funeral Eclipse now uses a violet crystal shard with the same faceted style as the other signatures. See it in the shop, loadout, Codex and optional combat orbit.",
+      "Free Mystery Deliveries in Developer Mode now save rewards, pity and Chart Course progress to your regular profile before the reveal. Other dev unlocks and run progress stay temporary."
+    ]
+  },
   {
     "version": "0.8.41",
     "date": "2027-01-01",
@@ -235,15 +244,6 @@ const PATCH_NOTES = [
       "Crimson’s homing blades deal 75% ATK. Cleave deals 55% of blade damage. Bleed deals 26% ATK per stack per second. Crimson Surge adds 20% damage plus 0.4% for each 1% HP missing. Rampage regenerates 4% Max HP as shield per second.",
       "Auralis’s Lumox deals 155% ATK plus 12% per stored Void Burst. Prism Flight and every third basic attack strike for 20% ATK.",
       "Corvus and Aether keep their current abilities and stats."
-    ]
-  },
-  {
-    "version": "0.8.32",
-    "date": "2027-01-01",
-    "title": "Corvus lifesteal perks",
-    "changes": [
-      "Carrion Call and Black Rain now raise the lifesteal cap as well as the healing rate. Corvus can recover 1% Max HP per second across all targets, 1.25% with either perk or 1.5% with both.",
-      "Current Build shows the cap after incoming healing bonuses, including Solace’s Gentle Light. Perfect Counter and Siphon still heal separately."
     ]
   }
 ];
@@ -8928,7 +8928,7 @@ function showMainMenu(){
   modal.className='modal main-menu-modal';
   modal.innerHTML=`
   <div class="launch-menu">
-   <div class="launch-kicker">${developerMode?'DEV MODE · TEMPORARY SAVE':'A COSMIC ROGUELIKE'}</div>
+   <div class="launch-kicker">${developerMode?'DEV MODE · PULLS SAVED':'A COSMIC ROGUELIKE'}</div>
    <h2 aria-label="Void Protocol">${titleMark}</h2>
    <div class="launch-progress">
     <span><b>${saveData.unlockedWorlds} / ${worlds.length}</b> SECTORS</span>
@@ -9002,7 +9002,7 @@ function pullButton(count){
   return `<button type="button" class="supply-action ${multi?'multi':''}"
     id="${multi?'buyMysteryTen':'buyMysteryOne'}" ${!developerMode&&saveData.coreCurrency<cost?'disabled':''}>
     ${multi&&!developerMode?'<span class="saving">10% OFF</span>':''}
-    <strong>PULL ×${count}</strong><span>${developerMode?'FREE · DEV MODE':icon('fragments','✦')+' '+cost.toLocaleString('en-US')}</span>
+    <strong>PULL ×${count}</strong><span>${developerMode?'FREE · SAVES':icon('fragments','✦')+' '+cost.toLocaleString('en-US')}</span>
   </button>`;
 }
 
@@ -9095,7 +9095,7 @@ function deliveryPanel(){
       <h3>Mystery Delivery</h3>
       ${deliveryCourseButton()}
       <div class="supply-guarantee">
-        <div><span>${guaranteed} within <strong>${remaining}</strong> ${remaining===1?'pull':'pulls'}</span>
+        <div><span id="pullStatus" role="status">${guaranteed} within <strong>${remaining}</strong> ${remaining===1?'pull':'pulls'}</span>
           <span>${pity} / ${pityLimit}</span></div>
         <progress aria-label="Pulls toward the next guaranteed reward" value="${pity}" max="${pityLimit}"></progress>
       </div>
@@ -9186,7 +9186,17 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
     $('openDeliveryCourse').onclick=()=>openDeliveryCourse(modal,render);
     const buy=count=>{
       if(state!=='voidShop')return;
-      const purchase=buyDeliveries(saveData,count,developerMode);
+      if(developerMode){
+        const rewards=buyDeveloperDeliveries(count);
+        if(!rewards){
+          $('pullStatus').textContent='Save unavailable. Pull canceled.';
+          sfx('unavailable');
+          return;
+        }
+        showDeliveryResults(rewards,render);
+        return;
+      }
+      const purchase=buyDeliveries(saveData,count);
       if(!purchase)return;
       saveData=purchase.saveData;
       persist();
@@ -9705,10 +9715,10 @@ function highlightEffectNumbers(value){
 
 function codexDemoUrl(file,extension){
   const url='assets/codex/'+file+'.'+extension;
-  if(file==='corvus-dash')return url+'?v=10';
+  if(file==='corvus-dash'||file==='funeral-eclipse')return url+'?v=10';
   if(file==='corvus-forms')return url+'?v=4';
   if(file==='blood-dividend')return url+'?v=2';
-  if(file==='funeral-eclipse'||file.startsWith('corvus-'))return url+'?v=9';
+  if(file.startsWith('corvus-'))return url+'?v=9';
   return url;
 }
 
@@ -10513,7 +10523,7 @@ function showSettings(returnState='paused'){
  <div class="setting-row"><div><b>COMBAT HUD</b><br><span>Layout and visibility</span></div><button class="btn" id="hudOpen">EDIT</button></div>
  <div class="setting-row"><div><b>FLIGHT MANUAL</b><br><span>Controls and radar</span></div><button class="btn" id="manualOpen">OPEN</button></div>
  <h3>ADVANCED</h3>
- <div class="setting-row"><div><b>DEVELOPER MODE</b><br><span>${developerMode?'Everything unlocked. Progress is temporary. Exit to return to the title and restore your save.':'Password required. Play with all content unlocked until reload.'}</span></div><button class="btn" id="developerModeToggle">${developerMode?'ON · EXIT':'OFF · ENABLE'}</button></div>
+ <div class="setting-row"><div><b>DEVELOPER MODE</b><br><span>${developerMode?'Free pulls and guarantees carry over to your regular save. All other changes expire on exit.':'Password required. Unlock everything until reload. Free pulls update your regular save.'}</span></div><button class="btn" id="developerModeToggle">${developerMode?'ON · EXIT':'OFF · ENABLE'}</button></div>
  ${developerMode?'<div class="setting-row"><div><b>MAX RANKS</b><br><span>Max out Void Weapons and core upgrades for this session.</span></div><button class="btn" id="maxDeveloperRanks">MAX ALL</button></div>':''}
  <div class="setting-row" id="developerPasswordPanel" style="display:none;flex-direction:column;align-items:stretch;gap:8px">
   <label for="developerPassword" style="font-size:11px;color:var(--muted)">DEVELOPER PASSWORD</label>
@@ -17016,9 +17026,33 @@ function frame(t){
 
 
 function persist(){
- if(developerMode)return true;
- try{localStorage.setItem(SAVE_KEY,JSON.stringify(saveData));return true;}
+ return developerMode||writeProfile(saveData);
+}
+
+function writeProfile(profile){
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(profile));return true;}
  catch{return false;}
+}
+
+// Dev inventories already contain every item. Roll once against the real
+// collection so NEW, duplicate conversions and pity match what gets saved.
+function buyDeveloperDeliveries(count){
+ if(!developerMode)return null;
+ let profile;
+ try{profile=JSON.parse(localStorage.getItem(SAVE_KEY));}
+ catch{return null;}
+ if(!Number.isFinite(profile?.coreCurrency))return null;
+ profile.deliveryCourse=saveData.deliveryCourse;
+ const purchase=buyDeliveries(profile,count,true);
+ if(!purchase||!writeProfile(purchase.saveData))return null;
+
+ // Mirror the result without exporting dev unlocks or replacing the loadout.
+ const saved=purchase.saveData;
+ saveData.coreCurrency+=saved.coreCurrency-profile.coreCurrency;
+ saveData.voidWeaponPity=saved.voidWeaponPity;
+ saveData.voidWeaponNextLegendarySignature=saved.voidWeaponNextLegendarySignature;
+ saveData.deliveryCourse=saved.deliveryCourse;
+ return purchase.rewards;
 }
 
 

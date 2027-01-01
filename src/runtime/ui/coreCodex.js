@@ -12,10 +12,10 @@ function highlightEffectNumbers(value){
 
 function codexDemoUrl(file,extension){
   const url='assets/codex/'+file+'.'+extension;
-  if(file==='corvus-dash')return url+'?v=10';
+  if(file==='corvus-dash'||file==='funeral-eclipse')return url+'?v=10';
   if(file==='corvus-forms')return url+'?v=4';
   if(file==='blood-dividend')return url+'?v=2';
-  if(file==='funeral-eclipse'||file.startsWith('corvus-'))return url+'?v=9';
+  if(file.startsWith('corvus-'))return url+'?v=9';
   return url;
 }
 

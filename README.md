@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.41-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.42-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -24,11 +24,16 @@ Void Protocol is a browser-based action roguelike. Board a living elemental Core
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.41. Development is ongoing.
+> **Current version:** Beta v0.8.42. Development is ongoing.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.42 — Funeral Eclipse
+
+- Corvus’s Funeral Eclipse now uses a violet crystal shard with the same faceted style as the other signatures. See it in the shop, loadout, Codex and optional combat orbit.
+- Free Mystery Deliveries in Developer Mode now save rewards, pity and Chart Course progress to your regular profile before the reveal. Other dev unlocks and run progress stay temporary.
 
 ### v0.8.41 — Last ship out
 
@@ -117,7 +122,7 @@ Watch Raven’s Veil fold around Corvus, then spread on a perfect counter. Follo
 
 Corvus sweeps a violet crescent around the core. The third swing leaves a second trail. Every enemy in range takes damage as the swing begins. Each core and companion element now has its own symbol beside its name.
 
-Enable **Developer Mode** in Settings to try every world, Hard Mode, core, companion, Void Weapon and story record. Upgrades and Mystery Deliveries are free. Use **Max All** for max-rank upgrades and weapons. Exit developer mode or reload to return to your regular save. Changes made during the session are temporary.
+Enable **Developer Mode** in Settings to try every world, Hard Mode, core, companion, Void Weapon and story record. Upgrades and Mystery Deliveries are free. Use **Max All** for max-rank upgrades and weapons. Free pulls grant weapons, companions and Nexus Fragments to your regular save. Duplicate conversions use your regular collection. Each pull saves your current Chart Course, guarantees and pity count before the reveal. Other changes last until you exit Developer Mode or reload.
 
 ### v0.8.23 — Corvus at close range
 
