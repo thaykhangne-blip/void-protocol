@@ -1,8 +1,14 @@
-import {statusIcon} from './statusIcons.js?v=2';
+import {statusIcon} from './statusIcons.js?v=3';
 
 // The HUD, pause panel and inactive guide all use this vocabulary.
 // Values and timers come from the combat objects, never from the guide.
 const catalog={
+ resistance:['Guard','Reduces incoming hit damage by 80% during phase two. Break Guard to disable resistance and bypass shields for 4.5s.','Until broken'],
+ bossShield:['Aegis','Absorbs hits before they reach the hull. Depleting the shield ends Aegis early.','Until depleted'],
+ rage:['Rage','At 50% HP or below, attack cooldowns tick 30% faster and the boss fires denser volleys.','HP ≤ 50%'],
+ jetCharge:['Charging jets','The Hollow Sun has locked onto two opposite lanes. Leave the yellow lanes before the countdown ends.'],
+ twinJets:['Twin jets','Two beams sweep in opposite lanes. Stay outside the sweep until both beams fade.'],
+ rush:['Survival Rush','The boss moves faster until the Rush event ends. Slows and immobilizing effects take priority.'],
  burn:['Burn','Deals damage over time. A stronger burn can raise the damage of an existing one.'],
  ring:['Ring of Fire','Pulses around Ember every 0.48s, damaging and igniting enemies in reach.'],
  heat:['Heat','At 5 stacks, Heat erupts and damages nearby enemies. Solar Flare can trigger it early.'],
@@ -91,7 +97,7 @@ const guide={
  vengeance:'defiance blood bloodShield rampage debt bleed',remielle:'flares flight dawn crystals lumine finale wave',
  corvus:'flock veil counter siphon nevermore drain shadow',nova:'horizon sun mass rend'
 };
-const labels={buff:'Buff',debuff:'Debuff',meter:'Resource',enemy:'Enemy debuff'};
+const labels={boss:'Boss buff',buff:'Buff',debuff:'Debuff',meter:'Resource',enemy:'Enemy debuff'};
 const pct=n=>Number(n.toFixed(3))+'%';
 const hp=n=>Math.ceil(n)+' HP';
 const seconds=n=>Math.max(.1,Math.ceil(n*10-1e-7)/10);
@@ -117,9 +123,38 @@ function entry(id,kind,time,value='',name,description){
   timer:time>0?seconds(time)+'s':'',targets:0};
 }
 
+// Guard and Rage are conditional, so their chips show strength without a
+// countdown. Shield cooldowns describe a future cast, never the current one.
+function scanBossBuffs(mark,boss,survival){
+ const guarded=boss.isFinalBoss&&!boss.hollowSun&&boss.bossPhase===2;
+ const broken=guarded&&boss.breakStun>0;
+ if(guarded&&!broken)mark('resistance',0,'80%');
+ if(!broken&&boss.shieldHp>0){
+  const time=Math.max(0,boss.singularityShieldActive||0,boss.hardShieldActive||0);
+  mark('bossShield',time,hp(boss.shieldHp));
+ }
+ if((survival||boss.titan)&&boss.isMiniBoss&&boss.hp<=boss.maxHp*.5)mark('rage',0,'+30%');
+ const event=survival?.event;
+ if(event?.kind==='rush'&&event.left>0)mark('rush',event.left,'+'+pct(100*((event.haste??1.2)-1)));
+ const jet=boss.jet;
+ if(jet){
+  const charge=jet.warning-jet.age;
+  if(charge>0)mark('jetCharge',charge);
+  else if(charge+jet.duration>0)mark('twinJets',charge+jet.duration);
+ }
+}
+
+export function bossBuffEntries(boss,survival,source){
+ const rows=[];
+ scanBossBuffs((id,time,value)=>{
+  rows.push({...entry(id,'boss',time,value),source});
+ },boss,survival);
+ return rows;
+}
+
 // The encounter HUD reads one target at a time. Orbital Build aggregates
 // the same effects across the fleet. Only the combat loop advances timers.
-function scanDebuffs(t,blackHole,fields,now,stormTime,mark){
+function scanDebuffs(mark,t,blackHole,fields,now,stormTime){
  if(!t||t.inactive||t.dead||!(t.hp>0))return;
  if(t.burn>0)mark('burn',t.burn,t.burnStacks||1);
  if(t.reignite>0)mark('reignite',t.reignite);
@@ -174,7 +209,7 @@ function enemyEffects(enemies,blackHole,fields,now,stormTime){
   if(time>0){g.min=Math.min(g.min,time);g.max=Math.max(g.max,time);}
   if(stacks>0){g.low=Math.min(g.low,stacks);g.high=Math.max(g.high,stacks);}
  }
- const scan=t=>scanDebuffs(t,blackHole,fields,now,stormTime,mark);
+ const scan=t=>scanDebuffs(mark,t,blackHole,fields,now,stormTime);
  for(const t of enemies)if(t!==blackHole)scan(t);
  scan(blackHole);
  for(const g of groups.values()){
@@ -303,24 +338,24 @@ const targetCount=n=>n+' target'+(n===1?'':'s');
 
 function card(row,guideOnly=false){
  const {kind,id,name,description,timer,value,targets}=row;
- const data=[targets?targetCount(targets):'',value,timer].filter(Boolean);
+ const data=[targets?targetCount(targets):'',value,timer||catalog[id][2]].filter(Boolean);
  return `<article class="effect-card" data-kind="${kind}" data-effect="${id}">
   <span class="effect-art">${statusIcon(id)}</span>
-  <div class="effect-content"><div class="effect-meta"><span>${guideOnly?'Guide':labels[kind]}</span>
+  <div class="effect-content"><div class="effect-meta"><span>${guideOnly?'Guide':escape(row.source||labels[kind])}</span>
   ${data.map(text=>'<b>'+escape(text)+'</b>').join('')}</div>
   <h4>${escape(name)}</h4><p>${escape(description)}</p></div></article>`;
 }
 
-export function statusPanel(core,rows){
+export function statusPanel(core,rows,buffs=[]){
  const player=rows.filter(r=>r.kind!=='enemy'),targets=rows.filter(r=>r.kind==='enemy');
  const inactive=guide[core.id].split(' ').filter(id=>!rows.some(r=>r.id===id&&r.kind!=='debuff'));
  const group=(label,list)=>list.length?`<div class="effect-group"><h3>${label}<span>${list.length}</span></h3>
   <div class="effect-list">${list.map(r=>card(r)).join('')}</div></div>`:'';
- const live=rows.some(r=>r.kind!=='meter');
+ const live=buffs.length||rows.some(r=>r.kind!=='meter');
  return `<section class="orbital-effects" aria-label="Combat status">
    <div class="effect-heading"><h3>Combat status</h3><span>${escape(core.name)}</span></div>
-   ${group('Your core',player)}${group('Enemy debuffs',targets)}
-   ${!rows.length?'<p class="effect-empty">No active effects. Buffs, debuffs and remaining durations appear here during combat.</p>':''}
+   ${group('Your core',player)}${group('Boss buffs',buffs)}${group('Enemy debuffs',targets)}
+   ${!rows.length&&!buffs.length?'<p class="effect-empty">No active effects. Buffs, debuffs and remaining durations appear here during combat.</p>':''}
    ${inactive.length?`<details class="effect-guide" ${live?'':'open'}>
     <summary>Core effect guide <span>${inactive.length} inactive</span></summary>
     <div class="effect-list">${inactive.map(id=>card(entry(id,'guide'),true)).join('')}</div>
@@ -387,15 +422,15 @@ export function paintStatusHud(host,rows){
 
 // Each bar owns its icon nodes. Update the visible digits only when their
 // value changes, and keep unaffected icons in place as other effects expire.
-export function createBossDebuffs(host){
+function createBossStrip(host,kind,scan){
  const chips=new Map();
  let sample=0;
- function mark(id,time,stacks=0){
-  if(!(time>0||stacks>0))return;
+ function mark(id,time,value=''){
+  if(!(time>0||value))return;
   let chip=chips.get(id);
   if(!chip){
    const node=host.ownerDocument.createElement('span');
-   node.className='boss-debuff';
+   node.className='boss-effect '+kind;
    node.dataset.effect=id;
    node.setAttribute('role','img');
    node.innerHTML=statusIcon(id)+'<span><b></b><small></small></span>';
@@ -406,19 +441,21 @@ export function createBossDebuffs(host){
   }
   chip.sample=sample;
   const remaining=time>0?seconds(time):0;
-  if(chip.stacks===stacks&&chip.remaining===remaining)return;
-  if(chip.stacks!==stacks)chip.count.textContent=stacks>0?'×'+stacks:'';
+  if(chip.value===value&&chip.remaining===remaining)return;
+  const stacks=typeof value==='number'&&value>0;
+  if(chip.value!==value)chip.count.textContent=stacks?'×'+value:String(value||'').replace(' HP','');
   if(chip.remaining!==remaining)chip.timer.textContent=remaining>0?remaining+'s':'';
-  chip.stacks=stacks;
+  chip.value=value;
   chip.remaining=remaining;
-  const [name,description]=catalog[id];
-  const label=[name,stacks?stacks+(stacks===1?' stack':' stacks'):'',remaining?remaining+'s remaining':''].filter(Boolean).join(' · ');
+  const [name,description,condition]=catalog[id];
+  const stat=stacks?value+(value===1?' stack':' stacks'):value;
+  const label=[name,stat,remaining?remaining+'s remaining':condition].filter(Boolean).join(' · ');
   chip.node.setAttribute('aria-label',label);
   chip.node.title=label+' · '+description;
  }
- return function update(target,blackHole,fields,now,stormTime){
+ return function update(target,...args){
   sample++;
-  if(target)scanDebuffs(target,blackHole,fields,now,stormTime,mark);
+  if(target)scan(mark,target,...args);
   for(const [id,chip] of chips){
    if(chip.sample===sample)continue;
    chip.node.remove();
@@ -426,3 +463,6 @@ export function createBossDebuffs(host){
   }
  };
 }
+
+export const createBossBuffs=host=>createBossStrip(host,'boss-buff',scanBossBuffs);
+export const createBossDebuffs=host=>createBossStrip(host,'boss-debuff',scanDebuffs);

@@ -73,6 +73,7 @@
 .orbital-effects .effect-meta span{
  color:var(--signal);margin-right:auto;font-size:10px;letter-spacing:1px;text-transform:uppercase;
 }
+.orbital-effects [data-kind=boss] .effect-meta span{overflow-wrap:anywhere;line-height:1.35}
 .orbital-effects .effect-meta b{white-space:nowrap;font-weight:normal}
 .orbital-effects .effect-meta b:last-child{color:#ffe2a7}
 #modal .orbital-effects h4{margin:5px 0 4px;color:#fafcff;font:normal 18px/1.15 Signal,sans-serif;letter-spacing:.3px}

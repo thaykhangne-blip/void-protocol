@@ -4,7 +4,7 @@ import {runInNewContext} from 'node:vm';
 import {runtimeFile} from './runtimeSource.js';
 import {cores} from '../src/data/cores.js';
 import {ascensions} from '../src/data/ascension.js';
-import {coreStatuses,statusPanel,hudStatuses,paintStatusHud,resumeStatusClocks} from '../src/ui/coreStatuses.js';
+import {bossBuffEntries,coreStatuses,statusPanel,hudStatuses,paintStatusHud,resumeStatusClocks} from '../src/ui/coreStatuses.js';
 
 const coreFor=id=>cores.find(c=>c.id===id);
 const target=props=>Object.freeze({hp:50,...props});
@@ -131,7 +131,9 @@ test('pausing extends live mark deadlines once without reviving expired marks or
 
 // Exercise the shipped pause actions. Fake only the menu shell and the DOM
 // surfaces the status UI writes to, leaving timers and status rendering live.
+const combatHud=runtimeFile('ui/combatHud');
 const pauseSource=[
+ combatHud.slice(combatHud.indexOf('function bossDisplayName('),combatHud.indexOf('function renderBossStatus(')),
  runtimeFile('render/indicators').split('// Scale the player')[0],
  runtimeFile('ui/runPanels').split('function showFlightManual')[0],
  runtimeFile('ui/pause'),runtimeFile('survival/menu'),runtimeFile('training/run').replace('let drill=null;','')
@@ -143,11 +145,12 @@ for(const mode of ['campaign','training','survival']){
   const section={querySelector:()=>null,remove:noop};
   const nodes={overlay:{classList:{contains:k=>k==='hidden'}},modal:{classList:{add:noop},querySelector:()=>({before:noop})},
    orbitalCurrentStats:section,orbitalEarnedPerks:section,buildBack:{}};
-  const env={coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,ascensions,performance:{now:()=>now},hud:{statusHud:host},
+  const env={bossRows:[{},{}],roomType:'singularity',bossBuffEntries,coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,ascensions,performance:{now:()=>now},hud:{statusHud:host},
    document:{createComment:noop,querySelector:()=>null,createElement:()=>({style:{setProperty:noop}})},$:id=>nodes[id],
    state:'playing',drill:mode==='training'?{index:1,total:5}:null,survival:mode==='survival'?{wave:1}:null,
    core:coreFor('flash'),player:{hp:60,maxHp:76,flashFieldTimer:8},level:1,energy:0,room:1,roomTime:1,shards:0,
-   enemies:[{hp:100,flashUltVulnerabilityUntil:6000}],blackHole:null,natureDrones:[],elementalSummons:[],featherTraps:[],skillFx:[],
+   enemies:[{hp:50,maxHp:100,type:'STEEL BASILISK',isMiniBoss:true,flashUltVulnerabilityUntil:6000}],
+   blackHole:{hp:20,maxHp:100,shieldHp:22,shieldMax:30,singularityShieldActive:2.4},natureDrones:[],elementalSummons:[],featherTraps:[],skillFx:[],
    world:()=>({name:'Orion',rooms:6}),movement:{clear:noop},activeCompanion:noop,companionCombatState:{},pendingCoreSkill:false,
    clockText:empty,survivalScore:noop,survivalFragments:noop,metricFormat:{format:empty},saveRunCheckpoint:noop,
    showModal:(title,sub,info,options)=>{choices=options},menuIcon:empty,icon:empty,menuHeading:empty,dismissTooltips:noop,
@@ -161,6 +164,15 @@ for(const mode of ['campaign','training','survival']){
    choices.find(c=>c.title==='ORBITAL BUILD').action();
    assert.match(pane.innerHTML,/Thunderfield weakness/);
    assert.match(pane.innerHTML,/<b>5s<\/b>/);
+   if(mode==='campaign'){
+    assert.match(pane.innerHTML,/Aegis/);
+    assert.match(pane.innerHTML,/22 HP/);
+    assert.match(pane.innerHTML,/2.4s/);
+   }else if(mode==='survival'){
+    assert.match(pane.innerHTML,/STEEL BASILISK/);
+    assert.match(pane.innerHTML,/Rage/);
+    assert.doesNotMatch(pane.innerHTML,/Aegis/);
+   }else assert.doesNotMatch(pane.innerHTML,/Boss buffs/);
    assert.equal(env.state,'paused');
    nodes.buildBack.onclick();
   }

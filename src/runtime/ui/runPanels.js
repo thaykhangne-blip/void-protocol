@@ -23,7 +23,7 @@ function showOrbitalBuild(){
   if(path)active.push(path[1]);
   if(path&&player.ascension>=15)active.push(path[2]);
   if(player.ascension>=20)active.push(spec.final[1]);
-  pane.innerHTML=statusPanel(core,readCombatStatuses(statusPauseTime??performance.now()))+
+  pane.innerHTML=statusPanel(core,readCombatStatuses(statusPauseTime??performance.now()),readBossBuffs())+
    '<section class="path-summary"><strong>'+pathSummary()+'</strong><p>'+active.join(' ')+'</p>'+exclusiveBuildMarkup()+runReport()+'</section>';
   $('buildBack').onclick=()=>{returnBuildPanelHome();showPauseMenu()};
   if(buildPanelNode){
