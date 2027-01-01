@@ -9213,8 +9213,8 @@ function deliveryCard(reward,index){
   const name=item?.name||'Nexus Fragments';
   const stars={legendary:5,unique:4,rare:3}[reward.rarity];
   const kind=reward.type==='companion'?'COMPANION':'VOID WEAPON';
-  const courseLabel={miss:'COURSE · MISS',guaranteed:'COURSE · GUARANTEED'}[reward.courseResult];
-  const detail=courseLabel||(item?reward.rarity.toUpperCase()+' '+kind:'+'+reward.amount+' FRAGMENTS');
+  const detail=reward.courseResult==='guaranteed'?'GUARANTEED':
+    item?reward.rarity.toUpperCase()+' '+kind:'+'+reward.amount+' FRAGMENTS';
   return `<article class="supply-card" style="--rarity:${deliveryColor(reward)};--order:${index}">
     ${reward.isNew?'<span class="supply-new">NEW</span>':''}
     <div class="supply-item">${item?itemIcon(item):icon('fragments','✦')}</div>
