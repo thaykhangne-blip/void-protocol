@@ -43,7 +43,7 @@ function tickRavenBrand(t,dt){
 function crowTargets(preferred,includeUnmarked=false){
   const targets=[];
   function consider(t){
-    if(!t||t.inactive||t.dead||!(t.hp>0)||!withinCoreRange(player,t))return;
+    if(!t||t.inactive||t.delusion>0||t.dead||!(t.hp>0)||!withinCoreRange(player,t))return;
     if(includeUnmarked||ravenBrandStacks(t))targets.push(t);
   }
   for(const t of enemies)if(t!==blackHole)consider(t);
@@ -53,7 +53,7 @@ function crowTargets(preferred,includeUnmarked=false){
       Number(b===preferred)-Number(a===preferred)||dist(player,a)-dist(player,b));
   }
   if(includeUnmarked)return [];
-  const fallback=preferred?.hp>0&&!preferred.inactive&&!preferred.dead&&withinCoreRange(player,preferred)?
+  const fallback=preferred?.hp>0&&!preferred.inactive&&!(preferred.delusion>0)&&!preferred.dead&&withinCoreRange(player,preferred)?
     preferred:nearestTarget(CORE_TARGET_RANGE);
   return fallback&&!fallback.dead?[fallback]:[];
 }

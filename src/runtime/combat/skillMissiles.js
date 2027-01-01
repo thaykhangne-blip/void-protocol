@@ -6,11 +6,11 @@ function updateSkillMissiles(dt){
       if(!target)continue;
     }else{
       target=m.targetCore&&blackHole&&!blackHole.inactive&&blackHole.hp>0?blackHole:
-      m.targetRef?.hp>0?m.targetRef:m.targetId!=null?enemies.find(e=>e.hp>0&&e.id===m.targetId):null;
+      m.targetRef?.hp>0&&!(m.targetRef.delusion>0)?m.targetRef:m.targetId!=null?enemies.find(e=>e.hp>0&&!(e.delusion>0)&&e.id===m.targetId):null;
       if(!target&&!m.targetCore){
         let nearestDistance=Infinity;
         for(const e of enemies){
-          if(e.hp<=0)continue;
+          if(e.hp<=0||e.delusion>0)continue;
           const d=dist(m,e);
           if(d<nearestDistance){nearestDistance=d;target=e;}
         }

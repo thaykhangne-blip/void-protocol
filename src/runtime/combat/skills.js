@@ -101,7 +101,7 @@ function useCoreSkill(){
     notify(type==='support'?'SUPPORT DRONE DEPLOYED':'ATTACK DRONE DEPLOYED');
   }else if(core.id==='flash'){
     const stunDuration=(2.8+lv*.45)*(1+(player.flashStunDurationBonus||0));
-    const targets=enemies.filter(e=>e.hp>0&&!e.inactive).sort((a,b)=>dist(player,a)-dist(player,b));
+    const targets=enemies.filter(e=>e.hp>0&&!e.inactive&&!(e.delusion>0)).sort((a,b)=>dist(player,a)-dist(player,b));
     if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&withinCoreRange(player,blackHole))targets.unshift(blackHole);
     targets.length=Math.min(3,targets.length);
     if(targets.length){

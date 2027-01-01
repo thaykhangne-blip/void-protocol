@@ -7,7 +7,7 @@ function applyFrostArrow(e,b){
     burst(e.x,e.y,'#e8fdff',12);
     const chill=[1,1,2,2,3][rank-1];
     for(const nearby of enemies){
-      if(nearby!==e&&nearby.hp>0&&dist(e,nearby)<=(e.r||10)+45){
+      if(nearby!==e&&nearby.hp>0&&!(nearby.delusion>0)&&dist(e,nearby)<=(e.r||10)+45){
         nearby.frostStacks=(nearby.frostStacks||0)+chill;
         nearby.slow=Math.max(nearby.slow||0,1.5);
         if(nearby.frostStacks>=5){nearby.frostStacks=0;nearby.frozen=Math.max(nearby.frozen||0,1.25);}
@@ -28,7 +28,7 @@ function updatePlayerShots(dt,bh){
     beam.tickTimer-=dt;
     while(beam.ticks>0&&beam.tickTimer<=0){
       const x2=beam.x+beam.vx*beam.length,y2=beam.y+beam.vy*beam.length;
-      const beamHits=enemies.filter(e=>e.hp>0&&e!==beam.fromEnemy&&pointSegmentDistance(e.x,e.y,beam.x,beam.y,x2,y2)<=e.r+beam.hitRadius).sort((a,b)=>((a.x-beam.x)*beam.vx+(a.y-beam.y)*beam.vy)-((b.x-beam.x)*beam.vx+(b.y-beam.y)*beam.vy));
+      const beamHits=enemies.filter(e=>e.hp>0&&!(e.delusion>0)&&e!==beam.fromEnemy&&pointSegmentDistance(e.x,e.y,beam.x,beam.y,x2,y2)<=e.r+beam.hitRadius).sort((a,b)=>((a.x-beam.x)*beam.vx+(a.y-beam.y)*beam.vy)-((b.x-beam.x)*beam.vx+(b.y-beam.y)*beam.vy));
       player.novaLaserCritBonus=core?.id==='nova'?beamHits.length*.12:0;
       let pierceIndex=0;
       for(const e of beamHits){
@@ -39,7 +39,7 @@ function updatePlayerShots(dt,bh){
           pierceIndex++;
           if(!beam.ricochetChecked&&(beam.ricochetsLeft??(player.ricochet||0))>0){
             beam.ricochetChecked=true;
-            const next=enemies.filter(o=>o!==e&&o.hp>0&&withinCoreRange(player,o)&&dist(e,o)<=RICOCHET_LINK_RANGE).sort((a,b)=>dist(e,a)-dist(e,b))[0];
+            const next=enemies.filter(o=>o!==e&&o.hp>0&&!(o.delusion>0)&&withinCoreRange(player,o)&&dist(e,o)<=RICOCHET_LINK_RANGE).sort((a,b)=>dist(e,a)-dist(e,b))[0];
             if(next){
               const ra=Math.atan2(next.y-e.y,next.x-e.x),vx=Math.cos(ra),vy=Math.sin(ra),length=dist(e,next)+next.r+8;
               lasers.push({
@@ -81,7 +81,7 @@ function updatePlayerShots(dt,bh){
     let maxProjectileRadius=0;
     for(const projectile of bullets){if(Number.isFinite(projectile.r))maxProjectileRadius=Math.max(maxProjectileRadius,projectile.r);}
     for(const enemy of enemies){
-      if(enemy.hp<=0)continue;
+      if(enemy.hp<=0||enemy.delusion>0)continue;
       const reach=(enemy.r||0)+maxProjectileRadius,minX=Math.floor((enemy.x-reach)/projectileCollisionCellSize),maxX=Math.floor((enemy.x+reach)/projectileCollisionCellSize),minY=Math.floor((enemy.y-reach)/projectileCollisionCellSize),maxY=Math.floor((enemy.y+reach)/projectileCollisionCellSize);
       for(let gx=minX;gx<=maxX;gx++){
         for(let gy=minY;gy<=maxY;gy++){
@@ -104,7 +104,7 @@ function updatePlayerShots(dt,bh){
         }
         const homingTarget=b.homingTarget;
         if(homingTarget&&!b.homingTargetLost){
-          if(homingTarget.hp<=0||homingTarget.inactive){b.homingTargetLost=true;b.homingTarget=null;}else{
+          if(homingTarget.hp<=0||homingTarget.inactive||homingTarget.delusion>0){b.homingTargetLost=true;b.homingTarget=null;}else{
             const speed=Math.hypot(b.vx,b.vy)||player.shotSpeed||300,currentAngle=Math.atan2(b.vy,b.vx),targetAngle=Math.atan2(homingTarget.y-b.y,homingTarget.x-b.x),delta=Math.atan2(Math.sin(targetAngle-currentAngle),Math.cos(targetAngle-currentAngle)),turn=Math.max(-5.5*dt,Math.min(5.5*dt,delta)),angle=currentAngle+turn;
             b.vx=Math.cos(angle)*speed;
             b.vy=Math.sin(angle)*speed;
@@ -143,7 +143,7 @@ function updatePlayerShots(dt,bh){
               e.burnPending=0;
               const splashRadius=62;
               for(const nearby of enemies){
-                if(nearby!==e&&nearby.hp>0&&dist(e,nearby)<=splashRadius){
+                if(nearby!==e&&nearby.hp>0&&!(nearby.delusion>0)&&dist(e,nearby)<=splashRadius){
                   applyDamage(nearby,b.damage*.45,'#ff9c65',false,'INFERNAL BARRAGE SPLASH');
                   nearby.burn=Math.max(nearby.burn||0,2);
                   nearby.burnDps=Math.max(nearby.burnDps||0,(player.damage||10)*.24);
@@ -168,7 +168,7 @@ function updatePlayerShots(dt,bh){
                 player.vengeanceAutoHitCount=(player.vengeanceAutoHitCount||0)+1;
                 if(player.vengeanceAutoHitCount>=2){
                   player.vengeanceAutoHitCount=0;
-                  const bonusTarget=enemies.filter(o=>o.hp>0&&withinCoreRange(player,o)).sort((a,c)=>dist(player,a)-dist(player,c))[0]||(!blackHole?.inactive&&blackHole&&blackHole.hp>0&&withinCoreRange(player,blackHole)?blackHole:null);
+                  const bonusTarget=enemies.filter(o=>o.hp>0&&!(o.delusion>0)&&withinCoreRange(player,o)).sort((a,c)=>dist(player,a)-dist(player,c))[0]||(!blackHole?.inactive&&blackHole&&blackHole.hp>0&&withinCoreRange(player,blackHole)?blackHole:null);
                   if(bonusTarget){
                     const bonusAngle=Math.atan2(bonusTarget.y-player.y,bonusTarget.x-player.x),bonusCount=(player.bloodlettingTimer||0)>0?3:1;
                     for(let shot=0;shot<bonusCount;shot++){
@@ -201,7 +201,7 @@ function updatePlayerShots(dt,bh){
               const impact={type:'vengeanceCrescentImpact',x:e.x,y:e.y,angle:Math.atan2(b.vy,b.vx),life:.30,max:.30,radius:Math.max(24,e.r*1.9),color:'#ff304f'};
               skillFx.push(impact);
               for(const nearby of enemies){
-                if(nearby!==e&&nearby.hp>0&&dist(e,nearby)<=108&&!(b.hitEnemies||[]).includes(nearby)){
+                if(nearby!==e&&nearby.hp>0&&!(nearby.delusion>0)&&dist(e,nearby)<=108&&!(b.hitEnemies||[]).includes(nearby)){
                   (b.hitEnemies||(b.hitEnemies=[])).push(nearby);
                   (impact.cleaves??=[]).push({dx:nearby.x-e.x,dy:nearby.y-e.y});
                   applyBladeBleed(nearby,1);
@@ -230,7 +230,7 @@ function updatePlayerShots(dt,bh){
           }
           if((b.ricochetsLeft??(player.ricochet||0))>0){
             const remainingBounces=(b.ricochetsLeft??(player.ricochet||0))-1;
-            const next=enemies.filter(o=>o!==e&&o.hp>0&&!(b.hitEnemies||[]).includes(o)&&withinCoreRange(player,o)&&dist(e,o)<=RICOCHET_LINK_RANGE).sort((a,c)=>dist(e,a)-dist(e,c))[0];
+            const next=enemies.filter(o=>o!==e&&o.hp>0&&!(o.delusion>0)&&!(b.hitEnemies||[]).includes(o)&&withinCoreRange(player,o)&&dist(e,o)<=RICOCHET_LINK_RANGE).sort((a,c)=>dist(e,a)-dist(e,c))[0];
             if(next){
               const ra=Math.atan2(next.y-e.y,next.x-e.x);
               bullets.push({
@@ -297,7 +297,7 @@ function updatePlayerShots(dt,bh){
             player.vengeanceAutoHitCount=(player.vengeanceAutoHitCount||0)+1;
             if(player.vengeanceAutoHitCount>=2){
               player.vengeanceAutoHitCount=0;
-              const bonusTarget=enemies.filter(o=>o.hp>0&&withinCoreRange(player,o)).sort((a,c)=>dist(player,a)-dist(player,c))[0]||(!blackHole?.inactive&&blackHole&&blackHole.hp>0&&withinCoreRange(player,blackHole)?blackHole:null);
+              const bonusTarget=enemies.filter(o=>o.hp>0&&!(o.delusion>0)&&withinCoreRange(player,o)).sort((a,c)=>dist(player,a)-dist(player,c))[0]||(!blackHole?.inactive&&blackHole&&blackHole.hp>0&&withinCoreRange(player,blackHole)?blackHole:null);
               if(bonusTarget){
                 const bonusAngle=Math.atan2(bonusTarget.y-player.y,bonusTarget.x-player.x),bonusCount=(player.bloodlettingTimer||0)>0?3:1;
                 for(let shot=0;shot<bonusCount;shot++){

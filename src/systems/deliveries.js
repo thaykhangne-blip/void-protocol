@@ -1,7 +1,7 @@
 import {voidWeapons} from '../data/voidWeapons.js?v=9';
-import {companions} from '../data/companions.js?v=5';
-import {grantVoidWeapon} from './voidWeapons.js?v=24';
-import {grantCompanion} from './companions.js?v=5';
+import {companions} from '../data/companions.js?v=6';
+import {grantVoidWeapon} from './voidWeapons.js?v=25';
+import {grantCompanion} from './companions.js?v=6';
 
 const weapons = rarity => voidWeapons.filter(w => w.rarity === rarity);
 const legendary = weapons('legendary');

@@ -1,7 +1,7 @@
 // All area hits use the normal damage pipeline and a distinct tag. Only
 // primary attacks can feed their own reactions, never the splash they cause.
 function liveTargets(center,radius,visit){
-  const inside=t=>t&&t.hp>0&&!t.inactive&&dist(t,center)<=radius+(t.r||0);
+  const inside=t=>t&&t.hp>0&&!t.inactive&&!(t.delusion>0)&&dist(t,center)<=radius+(t.r||0);
   for(const t of enemies)if(inside(t))visit(t);
   if(inside(blackHole))visit(blackHole);
 }

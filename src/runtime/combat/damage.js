@@ -1,11 +1,16 @@
 function enemyDamageFactor(target){
-  return 1-enemyDefense(target)/100;
+  // Direct hits, burn and Flash links each apply this factor once per victim.
+  const exposure=target.falseSignal>0?getCompanion('siren').basicAttack.bossVulnerability:0;
+  return (1-enemyDefense(target)/100)*(1+exposure);
 }
 
 function tickEnemyBurn(e,dt){
   e.burn-=dt;
-  const dot=(e.burnDps||8)*dt*Math.max(1,e.burnStacks||1)*enemyDamageFactor(e)*(1+(player.voidWeaponDamageBonus||0));
+  const dps=(e.burnDps||8)*Math.max(1,e.burnStacks||1);
   if(e.burn<=0){e.burnStacks=0;e.burnDps=0;}
+  // Existing burns keep counting down without banking ticks for later.
+  if(e.delusion>0){e.burnPending=0;return;}
+  const dot=dps*dt*enemyDamageFactor(e)*(1+(player.voidWeaponDamageBonus||0));
   const effective=Math.min(Math.max(0,e.hp),dot);
   trackDamage(effective,'BURN');
   recordCombatMetric('damageDealt',effective);
@@ -32,6 +37,9 @@ function applyRend(target,stacks){
 
 function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,projectile=null){
   if(!target||amount<=0)return 0;
+  // Only enemy-on-enemy hits bypass Delusion. Stop before shields, on-hit
+  // effects, damage statistics or lifesteal can register a player hit.
+  if(target.delusion>0&&tag!=='COMPANION FALSE ORDERS')return 0;
   // Concealment breaks lock-on. A projectile or area effect can still connect.
   if(target.inactive&&target.role!=='mimic'&&target.role!=='stalker')return 0;
   const appliesAetherRend=/AETHER|BLACK SUN|SINGULARITY SHARD|EVENTIDE ARRAY/i.test(String(tag||''))||(core?.id==='nova'&&target===blackHole);
@@ -217,7 +225,7 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
   if(core?.id==='flash'&&player?.flashLinkTimer>0&&!String(tag).startsWith('LINK SHARE')){
     const group=target.flashLinkGroup||[];
     for(const linked of enemies){
-      if(linked!==target&&linked.hp>0&&linked.flashLinkedUntil>0&&group.includes(linked.id??linked.flashLinkId)){
+      if(linked!==target&&linked.hp>0&&!(linked.delusion>0)&&linked.flashLinkedUntil>0&&group.includes(linked.id??linked.flashLinkId)){
         // Share the original hit. Each hull mitigates its portion once.
         const share=Math.min(linked.hp,impact*.42*enemyDamageFactor(linked));
         trackDamage(share,'LINK SHARE');

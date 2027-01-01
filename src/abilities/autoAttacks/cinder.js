@@ -22,7 +22,7 @@ export function fireCinderBarrage(bullets,player,target,rank,range){
 // at the target center even if a fast shot would cross it in one frame.
 export function guideCinderFireball(shot,dt,enemies,well){
  const target=shot.homingTarget;
- if(!target||shot.homingTargetLost||target.hp<=0||target.inactive||
+ if(!target||shot.homingTargetLost||target.hp<=0||target.inactive||target.delusion>0||
     (target!==well&&!enemies.includes(target))){
   shot.homingTarget=null;
   shot.homingTargetLost=true;

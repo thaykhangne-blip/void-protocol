@@ -10,7 +10,7 @@ function updateAlliedDrones(dt){
     natureDrones=natureDrones.filter(d=>d.hp>0);
     player.natureDrones=natureDrones;
     const guard=player.path==='Guardian',predator=player.path==='Predator';
-    const focus=predator&&player.ascension>=15?enemies.find(t=>t.hp>0&&(t.rooted>0||t.vineBound>0)&&withinCoreRange(player,t)):null;
+    const focus=predator&&player.ascension>=15?enemies.find(t=>t.hp>0&&!(t.delusion>0)&&(t.rooted>0||t.vineBound>0)&&withinCoreRange(player,t)):null;
     natureDrones.forEach((d,i)=>{
       d.guardTime=Math.max(0,(d.guardTime||0)-dt);
       d.empowerTimer=Math.max(0,(d.empowerTimer||0)-dt);
@@ -58,7 +58,7 @@ function updateAlliedDrones(dt){
         }
       }
       else if(d.attackTimer<=0){
-        const inRange=e=>e&&e.hp>0&&!e.inactive&&withinCoreRange(player,e)&&dist(d,e)<=CORE_TARGET_RANGE;
+        const inRange=e=>e&&e.hp>0&&!e.inactive&&!(e.delusion>0)&&withinCoreRange(player,e)&&dist(d,e)<=CORE_TARGET_RANGE;
         const priorityTargets=enemies.filter(e=>inRange(e)&&(e.isMiniBoss||e.isBoss||e.role==='boss'||e.role==='miniboss'));
         const singularityTarget=blackHole&&inRange(blackHole)?blackHole:null;
         const objectiveTargets=[...priorityTargets,...(singularityTarget?[singularityTarget]:[])];
@@ -108,7 +108,7 @@ function updateAlliedDrones(dt){
     if(player.voidWeaponPassiveTimer<=0){
       player.voidWeaponPassiveTimer=cadence;
       for(const drone of activeDrones){
-        const target=enemies.filter(e=>e.hp>0&&withinCoreRange(player,e)&&dist(drone,e)<=CORE_TARGET_RANGE).sort((a,b)=>dist(drone,a)-dist(drone,b))[0]||(!blackHole?.inactive&&blackHole&&blackHole.hp>0&&withinCoreRange(player,blackHole)&&dist(drone,blackHole)<=CORE_TARGET_RANGE?blackHole:null);
+        const target=enemies.filter(e=>e.hp>0&&!(e.delusion>0)&&withinCoreRange(player,e)&&dist(drone,e)<=CORE_TARGET_RANGE).sort((a,b)=>dist(drone,a)-dist(drone,b))[0]||(!blackHole?.inactive&&blackHole&&blackHole.hp>0&&withinCoreRange(player,blackHole)&&dist(drone,blackHole)<=CORE_TARGET_RANGE?blackHole:null);
         if(!target)continue;
         skillMissiles.push({x:drone.x,y:drone.y,vx:0,vy:0,speed:340,damage:player.damage*([.60,.72,.84,.96,1.08][rank-1]),life:4,targetId:target.id??null,targetCore:target===blackHole,color:'#70e58a',r:4,voidWeaponSeed:true,voidWeaponSeedSplash:activeDrones.length>=3});
         skillFx.push({type:'natureMuzzle',x:drone.x,y:drone.y,life:.22,max:.22,radius:12,color:'#b5ffc0'});

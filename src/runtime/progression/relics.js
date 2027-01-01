@@ -181,7 +181,7 @@ function onRelicDash(x,y){
 function nearestRelicTarget(origin,range){
   let next=null;
   for(const e of enemies){
-    if(e===origin||e.hp<=0||e.inactive)continue;
+    if(e===origin||e.hp<=0||e.inactive||e.delusion>0)continue;
     const distance=dist(origin,e);
     if(distance<=range){next=e;range=distance;}
   }
