@@ -74,7 +74,7 @@ function updateAlliedDrones(dt){
             vx:(target.x-d.x)/Math.max(1,dist(d,target))*420,
             vy:(target.y-d.y)/Math.max(1,dist(d,target))*420,
             // The pilot's damage already includes Verdant Overdrive.
-            damage:player.damage*.38*(focus===target?1.4:1)*(d.empowered?1.25:1)*(1+(player.natureDpsDamageUpgrade||0)*.16)*worldtreeBonus,
+            damage:player.damage*.48*(focus===target?1.4:1)*(d.empowered?1.25:1)*(1+(player.natureDpsDamageUpgrade||0)*.16)*worldtreeBonus,
             r:4.5,
             life:1.8,
             rangeLeft:CORE_TARGET_RANGE,

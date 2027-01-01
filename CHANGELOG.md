@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.8.33 — 2027-01-01 — Nine-core balance review
+
+- Ember’s basic Burn deals 60% ATK per second, with an 8 DMG minimum. Expired burns no longer carry their damage into the next Burn.
+- Frost’s E arrows deal 190% ATK. Splinters deal 45% of arrow damage, or 50% with Stillpoint. Arrows can now build Chill and trigger Stillpoint on the Singularity.
+- Flash starts with 7.8 ATK and 76 HP. Bolts jump up to 3 times for 72% ATK per jump within 200 px. Perks can raise the limit to 5 jumps.
+- Nature’s attack drone bolts deal 48% ATK. Verdant Ray deals 200% ATK while both drones are active.
+- Prism’s empowered Fire deals 72% ATK per stack per second, with a 9 DMG minimum.
+- Crimson’s homing blades deal 75% ATK. Cleave deals 55% of blade damage. Bleed deals 26% ATK per stack per second. Crimson Surge adds 20% damage plus 0.4% for each 1% HP missing. Rampage regenerates 4% Max HP as shield per second.
+- Auralis’s Lumox deals 155% ATK plus 12% per stored Void Burst. Prism Flight and every third basic attack strike for 20% ATK.
+- Corvus and Aether keep their current abilities and stats.
+
 ## v0.8.32 — 2027-01-01 — Corvus lifesteal perks
 
 - Carrion Call and Black Rain now raise the lifesteal cap as well as the healing rate. Corvus can recover 1% Max HP per second across all targets, 1.25% with either perk or 1.5% with both.

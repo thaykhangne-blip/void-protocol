@@ -33,7 +33,7 @@ export const voidWeapons = [
       effectId: 'stillpoint',
       statKey: 'critChance',
       values: [0.08, 0.10, 0.12, 0.14, 0.16],
-      description: 'Critical chance +8% / 10% / 12% / 14% / 16%.\nGain an extra 12% critical damage per frozen enemy, up to +72%. Frozen enemies take 25% / 30% / 35% / 40% / 45% more damage.\nShatter: Arrows hitting a frozen enemy deal an extra 100% / 125% / 150% / 175% / 200% ATK and apply 1 / 1 / 2 / 2 / 3 Chill nearby.\nE splinters: Deal 55% ATK and always crit.\nFracture: Shattering launches an ice spear for 100% / 100% / 112% / 112% / 125% ATK.'
+      description: 'Critical chance +8% / 10% / 12% / 14% / 16%.\nGain an extra 12% critical damage per frozen enemy, up to +72%. Frozen enemies take 25% / 30% / 35% / 40% / 45% more damage.\nShatter: Arrows hitting a frozen enemy deal an extra 100% / 125% / 150% / 175% / 200% ATK and apply 1 / 1 / 2 / 2 / 3 Chill nearby.\nE splinters: Deal 50% of arrow DMG and always crit.\nFracture: Shattering launches an ice spear for 100% / 100% / 112% / 112% / 125% ATK.'
     }
   },
   {

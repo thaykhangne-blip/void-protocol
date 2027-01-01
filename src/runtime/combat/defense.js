@@ -25,7 +25,7 @@ function tickCrimsonShields(dt){
     player.vengeanceShieldRegenTimer=(player.vengeanceShieldRegenTimer??1)-elapsed;
     while(player.vengeanceShieldRegenTimer<=1e-8){
       player.vengeanceShieldRegenTimer+=1;
-      grantCombatShield(player.maxHp*.065);
+      grantCombatShield(player.maxHp*.04);
       player.vengeanceShieldCap=player.vengeanceShieldHp;
       burst(player.x+rand(-player.r,player.r),player.y+rand(-player.r,player.r),'#ff526b',3);
       updateUI();

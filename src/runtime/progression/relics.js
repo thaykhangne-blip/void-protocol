@@ -91,7 +91,7 @@ function relicProtection(amount){
 function applyBladeBleed(e,stacks){
   e.bleedStacks=Math.min(3,(e.bleedStacks||0)+stacks);
   e.bleedDuration=3;
-  e.bleedDps=Math.max(e.bleedDps||0,player.damage*.35);
+  e.bleedDps=Math.max(e.bleedDps||0,player.damage*.26);
   if(!(e.bleedTick>0))e.bleedTick=.5;
 }
 

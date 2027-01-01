@@ -5,7 +5,7 @@ import {paintEvolution} from '../render/evolutionArt.js?v=44';
 import {COMPANION_BY_ID} from '../data/companions.js?v=4';
 import {coreSlots} from '../render/coreMedia.js?v=54';
 import {newPerks,coreRelics} from '../data/perks.js?v=13';
-import {voidWeapons} from '../data/voidWeapons.js?v=8';
+import {voidWeapons} from '../data/voidWeapons.js?v=9';
 
 // Row-major atlas slots. Use stable IDs so sorting the catalog or adding an
 // item cannot silently reassign another item's picture.

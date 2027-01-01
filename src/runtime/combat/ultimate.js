@@ -148,7 +148,7 @@ function resolveUltimateCast(){
     const rites=Math.min(3,player.vengeanceLastRites||0);
     const shieldRequested=player.maxHp*.65*(1+missing)*(1+.20*rites);
     const shieldGain=grantCombatShield(shieldRequested);
-    const regen=player.vengeanceSanguineReservoir?7.8:6.5;
+    const regen=player.vengeanceSanguineReservoir?4.8:4;
     player.vengeanceShieldCap=player.vengeanceShieldHp;
     player.vengeanceShieldDuration=Math.max(player.vengeanceShieldDuration||0,14);
     player.vengeanceUltTimer=14;

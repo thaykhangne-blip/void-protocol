@@ -15,7 +15,7 @@ function applyLumineBuildup(target,amount=1){
   if(target.lumineStacks>=4){
     const stored=player.voidflares||0;
     const rank=Math.max(1,Math.min(5,player?.voidWeaponRank||1));
-    const dmg=player.damage*(1.35*(player.luminizeMult||1)+stored*.12)*(target.voidflareDotTimer>0?1.5:1);
+    const dmg=player.damage*(1.55*(player.luminizeMult||1)+stored*.12)*(target.voidflareDotTimer>0?1.5:1);
     applyDamage(target,dmg,'#ffb5e2',true,'LUMOX');
     if(player.coreResonance)echoLumox(target);
     if(player.haloMend&&player.skillShield>0&&player.skillShieldHp<player.skillShieldMax&&!(relicState().haloCd>0)){
@@ -94,7 +94,7 @@ function firePhaseFlowAttack(tag='PRISM FLIGHT',origin=null,excludedTargetId=nul
   const coreTarget=(blackHole&&!blackHole.inactive&&blackHole.hp>0&&withinCoreRange(source,blackHole))?blackHole:null;
   const target=enemyTarget||coreTarget;
   if(!target)return false;// Prism Flight is a rapid passive-stack applicator; keep its original cadence but sharply reduce per-strike damage.
-  const rank=player.skillLevel||0,power=player.phaseFlowPower||0,dmg=player.damage*(.14+rank*.025)*(1+power*.18)*(1+(player.remielleSkillRelic||0)*.22);
+  const rank=player.skillLevel||0,power=player.phaseFlowPower||0,dmg=player.damage*(.20+rank*.025)*(1+power*.18)*(1+(player.remielleSkillRelic||0)*.22);
   const hit=(victim,suffix='')=>{
     applyDamage(victim,dmg,'#ff9ed8',true,tag+suffix);
     if(enemies.includes(victim))applyLumineBuildup(victim);

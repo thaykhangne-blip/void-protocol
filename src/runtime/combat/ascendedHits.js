@@ -18,9 +18,9 @@ function areaStrike(center,radius,power,tag,color=core.color,splash=power){
   burst(center.x,center.y,color,5);
 }
 
-function ignite(t){
+function ignite(t,dps=8){
   t.burn=Math.max(2.4,t.burn||0);
-  t.burnDps=Math.max(t.burnDps||0,8*(player.burnMult||1));
+  t.burnDps=Math.max(t.burnDps||0,dps*(player.burnMult||1));
 }
 
 function heatHit(t,heat,detonate=false,cast=false){

@@ -366,9 +366,9 @@ test('all core summaries separate the status line and fixed damage uses starting
     }
   }
   assert.ok(comparisons>=6);
-  assert.match(coreDetails.ember.normal,/100% ATK.*\nBurn: Deals 8 DMG .*per second for 2.4s/);
-  assert.match(coreDetails.elemental.skill,/\nFire: Applies 2 Burn stacks for 3.8s. Each deals 90% ATK/);
-  assert.match(coreDetails.vengeance.normal,/\nBleed: Deals 35% ATK per second for 3s/);
+  assert.match(coreDetails.ember.normal,/100% ATK.*\nBurn: Deals 60% ATK per second for 2.4s, at least 8 DMG/);
+  assert.match(coreDetails.elemental.skill,/\nFire: Applies 2 Burn stacks for 3.8s. Each deals 72% ATK/);
+  assert.match(coreDetails.vengeance.normal,/\nBleed: Deals 26% ATK per second for 3s/);
   assert.match(coreDetails.nature.skill,/\nSupport drone: .*3 HP every 1.5s/);
   assert.match(coreDetails.vengeance.skill,/39% of Max HP for 12s/);
 });

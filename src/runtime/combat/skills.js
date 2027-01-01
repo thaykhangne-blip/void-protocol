@@ -67,7 +67,7 @@ function useCoreSkill(){
     player.vengeanceShieldDuration=Math.max(player.vengeanceShieldDuration||0,12);
     burst(player.x,player.y,'#ff304f',28);
     burst(player.x,player.y,'#ff9baf',14);
-    notify(`CRIMSON SURGE · -${spent} HP · +${shieldGain} SHIELD · BASIC ATTACK +${Math.round(25+50*(1-player.hp/player.maxHp))}% · 12s`);
+    notify(`CRIMSON SURGE · -${spent} HP · +${shieldGain} SHIELD · BASIC ATTACK +${Math.round(20+40*(1-player.hp/player.maxHp))}% · 12s`);
     updateUI();
   }
   else if(core.id==='elemental'){
@@ -170,7 +170,7 @@ function useCoreSkill(){
 
 function shatterCrystalArrow(target,arrow){
   skillFx.push({type:'frostEmpoweredBurst',x:target.x,y:target.y,life:.32,max:.32,radius:34});
-  const damage=player.voidWeaponPassive==='stillpoint'?player.damage*.55:arrow.damage*.65;
+  const damage=arrow.damage*(player.voidWeaponPassive==='stillpoint' ? .50 : .45);
   for(const nearby of enemies){
     if(nearby===target||nearby.hp<=0||dist(target,nearby)>(nearby.r||8)+68)continue;
     applyDamage(nearby,damage,'#baf6ff',false,'CRYSTAL SPLINTER',true);
