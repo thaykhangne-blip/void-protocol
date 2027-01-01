@@ -13,7 +13,7 @@ import {perkOwner} from '../src/systems/perkRules.js';
 import {dashForms} from '../src/systems/dashForms.js';
 import {companions} from '../src/data/companions.js';
 import {normalizeCompanionSave,getOwnedCompanions} from '../src/systems/companions.js';
-import {allStoryScenes,corporateMemos,withEvidence} from '../src/data/story.js';
+import {allStoryScenes,corporateMemos,loreRecovery,withEvidence} from '../src/data/story.js';
 import {worlds} from '../src/data/worlds.js';
 import {voidWeapons} from '../src/data/voidWeapons.js';
 import {BASE_ATK,getVoidWeapon,getOwnedVoidWeapons,MAX_VOID_WEAPON_REFINEMENT} from '../src/systems/voidWeapons.js';
@@ -318,9 +318,10 @@ test('companion records hide unrecruited kits and identify the equipped companio
 test('Story only lists recovered documents and returns to Transmissions after a replay',()=>{
   const a=guide(),scene=allStoryScenes[0],memo=corporateMemos[0];
   const replay={dataset:{replayScene:scene.id},focus(){this.focused=true;}};
-  const modal={classList:{remove(){}},querySelectorAll:s=>s==='[data-replay-scene]'?[replay]:[]};
+  const recovery={dataset:{replayMemo:memo.id},focus(){this.focused=true;}};
+  const modal={classList:{remove(){}},querySelectorAll:s=>s==='[data-replay-scene]'?[replay]:s==='[data-replay-memo]'?[recovery]:[]};
   const storyProgress={seenScenes:[scene.id],recoveredFiles:[memo.id]};
-  Object.assign(a,{state:'start',$:()=>modal,allStoryScenes,corporateMemos,worlds,withEvidence,
+  Object.assign(a,{state:'start',$:()=>modal,allStoryScenes,corporateMemos,worlds,loreRecovery,withEvidence,
     saveData:{storyProgress},narrative:{replay(s,done){assert.equal(s.id,scene.id);done();}}});
   runInNewContext(runtimeFile('ui/codex'),a);
   a.addUnifiedCodexTabs=()=>{};
@@ -333,6 +334,10 @@ test('Story only lists recovered documents and returns to Transmissions after a 
   replay.onclick();
   assert.ok(replay.focused);
   assert.match(modal.innerHTML,/data-folder="transmissions" aria-pressed="true"/);
+  a.narrative.replay=(s,done)=>{assert.deepEqual(s,loreRecovery(memo));done();};
+  recovery.onclick();
+  assert.ok(recovery.focused);
+  assert.match(modal.innerHTML,/data-folder="memos" aria-pressed="true"/);
 });
 
 test('Core Loadout and Codex give the same effects, names and energy cost for every core',()=>{

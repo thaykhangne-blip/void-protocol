@@ -197,7 +197,10 @@ function spawnSurvivalPack(count,threat,boss=false){
    slow:0,burn:0,frozen:0,frostStacks:0,telegraph:0,shieldHp:0,shieldMax:0,
    shieldPulse:rand(1,2),chargeTime:0,chargeWindup:0,chargeVx:0,chargeVy:0};
   enemies.push(e);
-  if(boss)sfx('portal');
+  if(boss){
+   (survival.cinematics??=[]).push({...chief,defeated:false});
+   sfx('portal');
+  }
   burst(e.x,e.y,e.color,boss?26:5);
  }
 }

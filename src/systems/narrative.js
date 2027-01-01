@@ -1,5 +1,5 @@
 /* Reusable cinematic and arcade-style dialogue player for campaign story scenes. */
-export function createNarrativeSystem({dialog,getProgress,saveProgress,getPilot=()=>null,paintPilot=()=>{},onStart=()=>{},onEnd=()=>{},onSound=()=>{},onType=()=>{}}){
+export function createNarrativeSystem({dialog,getProgress,saveProgress,getPilot=()=>null,paintPilot=()=>{},paintShot,onStart=()=>{},onEnd=()=>{},onSound=()=>{},onType=()=>{}}){
  let session=null,typingTimer=null;
  function progress(){const value=getProgress?.()||{};if(!Array.isArray(value.seenScenes))value.seenScenes=[];if(!Array.isArray(value.recoveredFiles))value.recoveredFiles=[];return value;}
  function hasSeen(id){return progress().seenScenes.includes(id);}
@@ -43,19 +43,23 @@ export function createNarrativeSystem({dialog,getProgress,saveProgress,getPilot=
   badge.style.setProperty('--pilot-color',pilot.color);
   const avatar=el('div','dialogue-field-core-avatar');
   avatar.setAttribute('role','img');
-  avatar.setAttribute('aria-label',pilot.name+' avatar · evolution '+pilot.tier);
+  avatar.setAttribute('aria-label',pilot.name+' avatar · evolution '+pilot.tier+(pilot.reliquary?' · '+pilot.reliquary:''));
   const portrait=el('canvas');
   portrait.width=portrait.height=128;
   session.portrait=portrait;
-  paintPortrait(0);
   avatar.append(portrait);
   const name=el('div','dialogue-pilot-name');
-  name.append(el('small',null,'PILOT LINK'),el('strong',null,pilot.name));
+  name.append(el('small',null,pilot.reliquary?.toUpperCase()||'PILOT LINK'),el('strong',null,pilot.name));
   badge.append(avatar,name);
   return badge;
  }
  function paintPortrait(time){
   if(session?.portrait)paintPilot(session.portrait,session.pilot,time);
+  if(session?.film){
+   const {film,scene,index,pilot,portrait}=session;
+   session.started??=time;
+   paintShot(film,scene,pilot,index,Math.max(0,time-session.started),portrait);
+  }
  }
  function completeTyping(){
   if(!session||session.presentation!=='field'||!session.typing)return;
@@ -101,15 +105,25 @@ export function createNarrativeSystem({dialog,getProgress,saveProgress,getPilot=
   const frame=el('section','dialogue-field-frame story-frame-entering');frame.style.setProperty('--story-accent',scene.accent||'#72f6ff');
   const copy=el('div','dialogue-field-copy');
 
-  const isCampaignScene=scene.room===undefined||scene.room===null;
-  const brand=isCampaignScene?(String(scene.id||'').endsWith('-intro')?'V CORP // CAMPAIGN BRIEFING':'V CORP // MISSION DEBRIEF'):'V CORP // FIELD COMMS';
-  const counter=isCampaignScene?'SECTOR '+String((scene.worldIndex??0)+1).padStart(2,'0')+' · '+String(index+1).padStart(2,'0')+'/'+String(scene.lines.length).padStart(2,'0'):'ROOM '+String(scene.room).padStart(2,'0')+' · '+String(index+1).padStart(2,'0')+'/'+String(scene.lines.length).padStart(2,'0');
+  const showTitle=scene.room==null;
+  const pad=n=>String(n).padStart(2,'0');
+  let brand='V CORP // FIELD COMMS';
+  if(scene.flashback)brand='MEMORY // DOCK NINE';
+  else if(scene.contact)brand='V CORP // SURVIVAL';
+  else if(scene.shot==='record')brand='V CORP // ARCHIVE';
+  else if(scene.shot==='arrival')brand='RELIQUARY // CONTACT';
+  else if(showTitle)brand=scene.id?.endsWith('-intro')?'V CORP // CAMPAIGN BRIEFING':'V CORP // MISSION DEBRIEF';
+  const room=scene.room??scene.encounter;
+  const location=room!=null?'ROOM '+pad(room):'SECTOR '+pad((scene.worldIndex??0)+1);
+  const counter=(scene.contact?'':location+' · ')+pad(index+1)+'/'+pad(scene.lines.length);
   const header=el('div','dialogue-field-header'),channel=el('div','dialogue-channel');
   if(session.badge)header.append(session.badge);
   channel.append(el('span','dialogue-field-brand',brand),el('span','dialogue-field-room',counter));
   header.append(channel);
-  frame.append(header,copy);
-  if(isCampaignScene){const sceneHeading=el('div','dialogue-field-scene-heading');sceneHeading.append(el('div','dialogue-field-scene-kicker',scene.chapter||'MISSION TRANSMISSION'),el('div','dialogue-field-scene-title',(scene.symbol?scene.symbol+'  ':'')+(scene.title||'BRIEFING')),el('p','dialogue-field-scene-subtitle',scene.subtitle||''));copy.append(sceneHeading);}
+  frame.append(header);
+  if(session.film)frame.append(session.film);
+  frame.append(copy);
+  if(showTitle){const sceneHeading=el('div','dialogue-field-scene-heading');sceneHeading.append(el('div','dialogue-field-scene-kicker',scene.chapter||'MISSION TRANSMISSION'),el('div','dialogue-field-scene-title',(scene.symbol?scene.symbol+'  ':'')+(scene.title||'BRIEFING')),el('p','dialogue-field-scene-subtitle',scene.subtitle||''));copy.append(sceneHeading);}
   const speakerRow=el('div','dialogue-field-speaker-row');speakerRow.append(el('div','dialogue-field-speaker',line.speaker),el('div','dialogue-field-role',line.role||'INCOMING TRANSMISSION'));copy.append(speakerRow);
   // Reserve the complete line's height before the first typewriter tick.
   const text=el('p','dialogue-field-line story-line-entering');
@@ -159,6 +173,15 @@ export function createNarrativeSystem({dialog,getProgress,saveProgress,getPilot=
   const pilot=getPilot(markSeen?null:progress().scenePilots?.[scene.id]);
   session={scene,index:0,markSeen,onComplete,presentation,pilot,typing:false,charIndex:0};
   session.badge=pilotBadge(pilot);
+  if(scene.shot&&paintShot){
+   const film=el('canvas','story-cinema');
+   film.width=480;film.height=156;
+   film.setAttribute('role','img');
+   film.setAttribute('aria-label',(scene.flashback?'Flashback · ':'')+scene.title);
+   session.film=film;
+  }
+  // Paint before opening the dialog, including when motion is reduced.
+  paintPortrait(performance.now()*.001);
   onStart?.(scene);
   document.addEventListener('keydown',handleKey,true);
   render();

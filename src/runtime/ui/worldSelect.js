@@ -150,9 +150,8 @@ function completeWorld(){
   const lastWorld=completedIndex===worlds.length-1;
   saveData.unlockedWorlds=Math.min(worlds.length,Math.max(saveData.unlockedWorlds,completedIndex+2));
   if(allWorldsCleared())saveData.hardModeUnlocked=true;
-  for(const memo of corporateMemos.filter(entry=>entry.worldIndex===completedIndex)){
-    if(!saveData.storyProgress.recoveredFiles.includes(memo.id))saveData.storyProgress.recoveredFiles.push(memo.id);
-  }
+  const recovered=corporateMemos.filter(m=>m.worldIndex===completedIndex&&!saveData.storyProgress.recoveredFiles.includes(m.id));
+  for(const memo of recovered)saveData.storyProgress.recoveredFiles.push(memo.id);
   persist();
   const showWorldResult=()=>{
     if(!lastWorld){
@@ -164,7 +163,7 @@ function completeWorld(){
       ]);
     }else{
       state='worldcomplete';
-      showModal('CAMPAIGN COMPLETE','THE VOID IS QUIET','The Hollow Sun is gone. The inhabited belt has seen its first sunrise in six months. Replay the crew’s last transmission in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a sector and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
+      showModal('CAMPAIGN COMPLETE','AREA OCCUPIED','The belt has its sunrise back. V Corp has rejected your photograph. Replay the Explorer’s last call in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a sector and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
     }
   };
   const outro=worldOutroScenes[completedIndex];
@@ -176,5 +175,10 @@ function completeWorld(){
       narrative.play(withEvidence(campaignInterludes[completedIndex],saveData.storyProgress.recoveredFiles),{force:true,markSeen:true,onComplete:showWorldResult});
     }else showWorldResult();
   };
-  if(outro)narrative.play(outro,{force:true,markSeen:true,onComplete:showFinalEvidenceTransmission});else showFinalEvidenceTransmission();
+  const showRecovered=()=>{
+    const memo=recovered.shift();
+    if(memo)narrative.play(loreRecovery(memo),{force:true,markSeen:false,onComplete:showRecovered});
+    else showFinalEvidenceTransmission();
+  };
+  if(outro)narrative.play(outro,{force:true,markSeen:true,onComplete:showRecovered});else showRecovered();
 }

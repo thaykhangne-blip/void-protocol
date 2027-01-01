@@ -1,6 +1,6 @@
 {
   "name": "void-protocol",
-  "version": "0.8.38",
+  "version": "0.8.39",
   "private": true,
   "description": "Void Protocol, a cosmic action roguelike",
   "scripts": {

@@ -4,6 +4,7 @@ let portraitFrame=-1,portraitTier=0;
 function frame(t){
   const dt=Math.max(0,Math.min(.033,(t-last)/1000||0));
   last=t;
+  if(state==='playing'&&!roomTransition&&!ultimateCinematic&&!drill)playEncounterInsert();
   const active=shouldSimulate(state,roomTransition,ultimateCinematic);
   if(active){
     if(!player?.routeFork||state==='portal'||state==='station'||state==='portalTransition'){
