@@ -2,6 +2,7 @@ import {runtimeSource} from './runtimeSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
+import {createBossDebuffs} from '../src/ui/coreStatuses.js';
 import {coreDetails} from '../src/data/coreGuide.js';
 import {cores} from '../src/data/cores.js';
 import {createDrill,drills} from '../src/modes/training.js';
@@ -38,17 +39,29 @@ function createHud(coarse=false){
  const media=matches=>({matches,addEventListener(type,fn){this[type]=fn;}});
  const orientation=media(coarse),finePointer=media(!coarse),touchPrompts=media(coarse);
  function bossHost(){
-  const host=element(),attrs=new Map();
-  host.querySelector=()=>({
-   ...element(),firstElementChild:{},lastElementChild:{firstElementChild:element()},
-   setAttribute:(key,value)=>attrs.set(key,value),getAttribute:key=>attrs.get(key)
-  });
+  const host=element();
+  host.querySelector=selector=>{
+   const attrs=new Map();
+   const part={...element(),firstElementChild:{},lastElementChild:{firstElementChild:element()},
+    setAttribute:(key,value)=>attrs.set(key,value),getAttribute:key=>attrs.get(key)};
+   if(selector==='.boss-debuffs'){
+    part.children=[];
+    part.appendChild=node=>part.children.push(node);
+    part.ownerDocument={createElement:()=>{
+     const properties=new Map();
+     return {dataset:{},lastElementChild:{firstElementChild:{},lastElementChild:{}},
+      setAttribute:(key,value)=>properties.set(key,value),getAttribute:key=>properties.get(key),
+      remove(){part.children.splice(part.children.indexOf(this),1)}};
+    }};
+   }
+   return part;
+  };
   return host;
  }
- const game={coreDetails,
+ const game={coreDetails,createBossDebuffs,
   $:id=>['bossOne','bossTwo'].includes(id)?bossHost():element(),icon:()=>'',abilityIcon:(id,index)=>id+index,matchMedia:query=>query.includes('orientation')?orientation:query==='(pointer:fine)'?finePointer:touchPrompts,
   enemies:[],blackHole:null,roomType:'singularity',roomTime:0,survival:null,performance:{now:()=>1000},
-  world:()=>({boss:'ASHEN SINGULARITY'}),ELEMENTAL_EFFECT_MARKS:{FIRE:{},FROST:{}},
+  world:()=>({boss:'ASHEN SINGULARITY'}),
   roomCombatStats:{},player:{dashCharges:1},state:'playing',core:cores[0],combatVisuals:{time:0},
   energy:0,dashCooldown:0,natureDrones:[],ultimateCinematic:null,skillFx:[],drills:[],drill:null,sfx:key=>sounds.push(key)
  };
@@ -57,6 +70,13 @@ function createHud(coarse=false){
  game.movement={stickId:null};
  return {game,sounds,orientation,finePointer,touchPrompts,...game.view};
 }
+const debuffValues=row=>Object.fromEntries(row.debuffs.children.map(node=>{
+ const digits=node.lastElementChild;
+ assert.match(node.innerHTML,/<svg class="effect-glyph"/);
+ assert.equal(node.getAttribute('role'),'img');
+ assert.ok(node.getAttribute('aria-label'));
+ return [node.dataset.effect,[digits.firstElementChild.textContent,digits.lastElementChild.textContent]];
+}));
 const fill=button=>Number(button.style.getPropertyValue('--fill'));
 const ready=button=>button.classList.contains('ready');
 
@@ -184,9 +204,9 @@ test('hull marks settle beside the bar and stay still with reduced motion',()=>{
  assert.deepEqual(positions,[90,96,96]);
 });
 
-test('miniboss HUD ignores ordinary wells and wardens, and clears on death or pause',()=>{
+test('miniboss HUD ignores inactive wells and wardens, and clears on death or pause',()=>{
  const {game,hud,bossRows:[row]}=createHud();
- game.blackHole={hp:350,maxHp:350,elite:true};
+ game.blackHole={hp:350,maxHp:350,elite:true,inactive:true};
  game.enemies=[{role:'warden',hp:100,maxHp:100}];
  game.renderBossStatus();
  assert.equal(hud.bossStatus.hidden,true);
@@ -233,13 +253,14 @@ test('a final boss shows guard, break, shield bypass and recovery independently'
  game.renderBossStatus();
  assert.equal(row.guard.hidden,true);
  assert.equal(row.buffs.textContent,'');
- assert.equal(row.debuffs.textContent,'Guard broken 4s');
+ assert.deepEqual(debuffValues(row),{broken:['','3.4s']});
+ assert.match(row.debuffs.children[0].getAttribute('aria-label'),/Guard broken/);
  assert.equal(row.shield.firstElementChild.textContent,'Shield bypassed 500');
  Object.assign(well,{breakStun:0,stunned:0,breakHp:500});
  game.renderBossStatus();
  assert.equal(row.guard.hidden,false);
  assert.equal(row.shield.firstElementChild.textContent,'Shield 500');
- assert.equal(row.debuffs.textContent,'');
+ assert.deepEqual(debuffValues(row),{});
 });
 
 test('the Hollow Sun shows jet states in place of a normal phase-two guard',()=>{
@@ -265,23 +286,27 @@ test('Survival supports two bosses, a separate spawn countdown and promotion of 
  game.survival={nextBoss:210};
  game.roomTime=206.8;
  const a={isMiniBoss:true,type:'SIEGE CRAB',hp:50,maxHp:100,burn:2.4,burnStacks:3,shieldHp:40,shieldMax:50};
- const b={isMiniBoss:true,type:'RIFT REAPER',hp:95,maxHp:100};
+ const b={isMiniBoss:true,type:'RIFT REAPER',hp:95,maxHp:100,burn:1.1,burnStacks:1,heat:3};
  game.enemies=[a];
  game.renderBossStatus();
  assert.equal(hud.bossAlert.textContent,'BOSS IN 4s');
  assert.equal(hud.bossAlert.hidden,false);
  assert.equal(first.buffs.textContent,'Rage');
- assert.equal(first.debuffs.textContent,'Burn ×3 3s');
+ assert.deepEqual(debuffValues(first),{burn:['×3','2.4s']});
  game.enemies.push(b);
  game.renderBossStatus();
  assert.equal(hud.bossAlert.hidden,true);
  assert.equal(second.host.hidden,false);
  assert.equal(second.name.textContent,b.type);
+ assert.deepEqual(debuffValues(first),{burn:['×3','2.4s']});
+ assert.deepEqual(debuffValues(second),{burn:['×1','1.1s'],heat:['×3','']});
  a.hp=0;
  game.renderBossStatus();
  assert.equal(first.name.textContent,b.type);
  assert.equal(first.buffs.textContent,'');
- assert.equal(first.debuffs.textContent,'');
+ assert.deepEqual(debuffValues(first),{burn:['×1','1.1s'],heat:['×3','']});
+ assert.deepEqual(debuffValues(second),{});
+ assert.equal(first.debuffs.getAttribute('aria-label'),'RIFT REAPER debuffs');
  assert.equal(first.shield.hidden,true);
  assert.equal(second.host.hidden,true);
  game.drill={id:'attack'};
@@ -299,16 +324,81 @@ test('timed, stacked and timestamped boss effects follow their actual combat fie
  game.enemies=[boss];
  game.renderBossStatus();
  assert.equal(row.buffs.textContent,'Rage');
- for(const label of ['Frozen 1s','Bleed ×2 1s','Rend ×6','Lumine ×3 2s','Echo 1s','Ultimate vulnerability 2s','Marks FIRE']){
-  assert.ok(row.debuffs.textContent.includes(label),label);
- }
- assert.doesNotMatch(row.debuffs.textContent,/FROST|Death mark/);
+ assert.deepEqual(debuffValues(row),{
+  frozen:['','0.5s'],bleed:['×2','1s'],rend:['×6',''],lumine:['×3','1.9s'],
+  echo:['','0.8s'],surge:['','1.3s'],fireMark:['','3s']
+ });
+ const rend=row.debuffs.children.find(chip=>chip.dataset.effect==='rend');
  game.performance.now=()=>2500;
  Object.assign(boss,{frozen:0,bleedDuration:0,lumineTimer:0,elementalEffects:{}});
  game.renderBossStatus();
- assert.equal(row.debuffs.textContent,'Rend ×6');
+ assert.deepEqual(debuffValues(row),{rend:['×6','']});
+ assert.equal(row.debuffs.children[0],rend);
 });
 
+
+test('a Singularity shows its own durations and stack counts without inheriting effects from nearby mobs',()=>{
+ const {game,hud,bossRows:[row,other]}=createHud();
+ const well=game.blackHole={hp:200,maxHp:250,burn:1.55,burnStacks:2,bleedDuration:2.49,bleedStacks:3,
+  slow:.85,rooted:3,vineBound:.5,aetherFieldSlowTimer:1.2,shieldHp:10,shieldMax:50};
+ game.enemies=[{role:'warden',hp:34,maxHp:60,frozen:4,bleedDuration:3,bleedStacks:1}];
+ game.renderBossStatus();
+ assert.equal(row.name.textContent,'SINGULARITY');
+ assert.equal(row.phase.textContent,'');
+ assert.equal(row.shield.firstElementChild.textContent,'Shield 10');
+ assert.equal(other.host.hidden,true);
+ assert.deepEqual(debuffValues(row),{burn:['×2','1.6s'],bleed:['×3','2.5s'],slow:['','0.9s'],root:['','0.5s']});
+ const burn=row.debuffs.children[0];
+ Object.assign(well,{burn:.02,burnStacks:1,bleedDuration:0,vineBound:0,slow:0});
+ game.renderBossStatus();
+ assert.equal(row.debuffs.children[0],burn);
+ assert.deepEqual(debuffValues(row),{burn:['×1','0.1s']});
+ assert.match(burn.getAttribute('aria-label'),/Burn · 1 stack · 0.1s remaining/);
+ well.burn=0;
+ game.renderBossStatus();
+ assert.deepEqual(debuffValues(row),{});
+ well.hp=0;
+ game.renderBossStatus();
+ assert.equal(hud.bossStatus.hidden,true);
+});
+
+test('a miniboss and its Singularity have independent chips before and after the miniboss dies',()=>{
+ const {game,bossRows:[first,second]}=createHud(true);
+ game.roomType='miniboss';
+ const boss={isMiniBoss:true,hp:25,maxHp:100,type:'CRYO WARDEN',x:2,y:6,r:2,frostStacks:3};
+ game.core=cores.find(c=>c.id==='corvus');
+ game.skillFx=[{type:'shadowField',life:1.2,radius:8,x:0,y:0}];
+ game.enemies=[{role:'runner',hp:10,maxHp:10,heat:4},boss];
+ game.blackHole={hp:75,maxHp:80,aetherRendStacks:8,lumineTimer:3.2,lumineStacks:2};
+ game.renderBossStatus();
+ assert.deepEqual(debuffValues(first),{chill:['×3',''],shadow:['','1.2s']});
+ assert.deepEqual(debuffValues(second),{rend:['×8',''],lumine:['×2','3.2s']});
+ boss.hp=0;
+ game.renderBossStatus();
+ assert.equal(first.name.textContent,'SINGULARITY');
+ assert.deepEqual(debuffValues(first),{rend:['×8',''],lumine:['×2','3.2s']});
+ assert.deepEqual(debuffValues(second),{});
+ assert.equal(second.host.hidden,true);
+});
+
+test('only live boss encounters get chips, and every simultaneous timed mark stays visible',()=>{
+ const {game,hud,bossRows:[row]}=createHud();
+ game.roomType='horde';
+ game.blackHole={hp:Infinity,maxHp:Infinity,burn:3};
+ game.enemies=[{hp:45,maxHp:80,role:'tank',frozen:.8}];
+ game.renderBossStatus();
+ assert.equal(hud.bossStatus.hidden,true);
+ game.roomType='miniboss';
+ game.enemies.push({isBoss:true,dead:true,hp:300,maxHp:300,burn:2});
+ game.renderBossStatus();
+ assert.equal(hud.bossStatus.hidden,true);
+ game.enemies.push({role:'boss',hp:200,maxHp:500,elementalEffects:{FIRE:1,FROST:2,NATURE:3,LIGHTNING:4,AETHER:5},
+  exposed:.7,novaVuln:.2,reignite:.5,companionDeathMarkUntil:2200});
+ game.renderBossStatus();
+ assert.deepEqual(debuffValues(row),{fireMark:['','1s'],iceMark:['','2s'],leafMark:['','3s'],voltMark:['','4s'],
+  aetherMark:['','5s'],exposed:['','0.7s'],vulnerable:['','0.2s'],reignite:['','0.5s'],death:['','1.2s']});
+ assert.equal(new Set(row.debuffs.children.map(n=>n.innerHTML)).size,9);
+});
 
 test('touch controls keep charges separate from timers through rotation',()=>{
  const {game,hud,orientation}=createHud(true);

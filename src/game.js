@@ -22,7 +22,7 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=8';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
-import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks} from './ui/coreStatuses.js?v=1';
+import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossDebuffs} from './ui/coreStatuses.js?v=2';
 import {elementLabel} from './ui/elementSymbols.js?v=2';
 import {createIconSet} from './ui/icons.js?v=57';
 import { createGameAudio } from './audio/audio.js?v=5';
@@ -134,9 +134,19 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.34";
+const GAME_VERSION="0.8.35";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.35",
+    "date": "2027-01-01",
+    "title": "Boss and Singularity debuffs",
+    "changes": [
+      "Bosses and Singularities now show debuff icons below their health bars. Gold numbers show stacks and white numbers show remaining seconds.",
+      "Each target has its own readout in miniboss rooms and dual Survival boss fights. Regular enemies stay off the boss bars.",
+      "Guard breaks, elemental marks and timed damage effects use the same icons as Orbital Build. Effects without a timer show their stack count."
+    ]
+  },
   {
     "version": "0.8.34",
     "date": "2027-01-01",
@@ -231,17 +241,6 @@ const PATCH_NOTES = [
       "Removed the full-screen glitch when entering and leaving the Codex. Only the visible portrait animates. A still stays in place during loading and with reduced motion enabled.",
       "Corvus now has a floating lunar crown, layered wings and a brighter amethyst heart across all five forms. Watch the feathers fold as you dash.",
       "Follow the silver seam of Featherstep, the sparks along each slash and the rays of Nevermore’s eclipse. All six Codex demos show the new effects."
-    ]
-  },
-  {
-    "version": "0.8.25",
-    "date": "2026-12-31",
-    "title": "The wings of Corvus",
-    "changes": [
-      "Silver-edged violet slashes shed small crystal splinters. Three diamond marks under the target track your combo. White marks indicate the outer damage zone.",
-      "Raven’s Veil opens on a perfect counter. The cut curves toward the shooter. Inward sparks show when your siphon is stronger.",
-      "Watch the flock converge on Retribution’s mark and the crowned raven spread its wings over Nevermore’s eclipse.",
-      "Featherstep traces the dash path. Funeral Eclipse’s bright center follows the returning crescent on both passes. The Codex has new footage for all six moves."
     ]
   }
 ];
@@ -14798,8 +14797,12 @@ function createBossRow(host){
    <span class="boss-shield"><b></b><em><i></i></em></span>
    <span class="boss-guard"><b></b><em><i></i></em></span>
   </div>
-  <div class="boss-effects"><span class="boss-buffs"></span><span class="boss-debuffs"></span></div>`;
+  <div class="boss-effects">
+   <span class="boss-buffs"></span>
+   <div class="boss-debuffs" role="group"></div>
+  </div>`;
   const select=selector=>host.querySelector(selector);
+  const debuffs=select('.boss-debuffs');
   return {
     host,
     name:select('strong'),
@@ -14811,7 +14814,8 @@ function createBossRow(host){
     shield:select('.boss-shield'),
     guard:select('.boss-guard'),
     buffs:select('.boss-buffs'),
-    debuffs:select('.boss-debuffs')
+    debuffs,
+    updateDebuffs:createBossDebuffs(debuffs)
   };
 }
 const bossRows=[hud.bossOne,hud.bossTwo].map(createBossRow);
@@ -14830,53 +14834,28 @@ function renderBossDefense(track,label,value,max){
 }
 
 function renderBossEffects(row,boss,guarded,broken,now){
-  const buffs=[],debuffs=[];
-  // Combat timers count down in seconds. Companion and Flash marks use
-  // absolute performance timestamps. Do not restart either clock on pause.
-  const timed=(label,time,stacks=1,countdown=true)=>{
-    if(time>0)debuffs.push(label+(stacks>1?' ×'+stacks:'')+(countdown?' '+Math.ceil(time)+'s':''));
-  };
+  const buffs=[];
   if(guarded&&!broken)buffs.push('80% damage resistance');
   if((survival||boss.titan)&&boss.isMiniBoss&&boss.hp<=boss.maxHp*.5)buffs.push('Rage');
   if(boss.jet)buffs.push(boss.jet.age<boss.jet.warning?'Charging jets':'Twin jets');
-  if(broken)timed('Guard broken',boss.breakStun);
-  else timed('Stun',boss.stunned);
-  timed('Frozen',boss.frozen);
-  // The well and the moving enemies have separate update paths. Only
-  // moving enemies count down burn, bleed, bind and movement timers.
-  const mobile=boss!==blackHole;
-  timed('Burn',boss.burn,boss.burnStacks,mobile);
-  timed('Bleed',boss.bleedDuration,boss.bleedStacks,mobile);
-  timed('Bound',Math.max(boss.vineBound||0,boss.rooted||0),1,mobile);
-  if(!(boss.frozen>0))timed('Slow',Math.max(boss.slow||0,boss.aetherFieldSlowTimer||0),1,mobile);
-  if(boss.frostStacks>0)debuffs.push('Chill ×'+boss.frostStacks);
-  if(boss.aetherRendStacks>0)debuffs.push('Rend ×'+boss.aetherRendStacks);
-  if(boss.lumineStacks>0)timed('Lumine',boss.lumineTimer,boss.lumineStacks);
-  timed('Voidflare',boss.voidflareDotTimer);
-  timed('Crystal wave',boss.lightCrystalWaveDotTimer);
-  timed('Vulnerable',boss.novaVuln);
-  timed('Linked',boss.flashLinkedUntil);
-  timed('Ultimate vulnerability',(boss.flashUltVulnerabilityUntil-now)/1000);
-  timed('Death mark',(boss.companionDeathMarkUntil-now)/1000);
-  timed('Echo',(boss.echoMarkUntil-now)/1000);
-  if(boss.elementalEffects){
-    const marks=Object.keys(ELEMENTAL_EFFECT_MARKS).filter(key=>boss.elementalEffects[key]>0);
-    if(marks.length)debuffs.push('Marks '+marks.join(' / '));
-  }
   setHudText(row.buffs,buffs.join(' · '));
-  setHudText(row.debuffs,debuffs.join(' · '));
+  row.updateDebuffs(boss,blackHole,core.id==='corvus'?skillFx:null,now,player.frostStormTimer);
 }
 
 function renderBossRow(row,boss,now){
-  const final=boss===blackHole;
-  const name=final?world().boss:(boss.type||boss.name||'Boss');
+  const singularity=boss===blackHole;
+  const final=singularity&&boss.isFinalBoss;
+  const name=final?world().boss:singularity?'SINGULARITY':(boss.type||boss.name||'Boss');
   const percent=Math.min(100,100*boss.hp/boss.maxHp);
   const displayed=percent===100?100:Math.max(1,Math.min(99,Math.round(percent)));
   const hp=metricFormat.format(Math.ceil(boss.hp))+' / '+metricFormat.format(Math.ceil(boss.maxHp));
   const guard=final&&!boss.hollowSun&&boss.bossPhase===2;
   const broken=guard&&boss.breakStun>0;
   showBossPart(row.host,true);
-  setHudText(row.name,name);
+  if(row.name.textContent!==name){
+    setHudText(row.name,name);
+    row.debuffs.setAttribute('aria-label',name+' debuffs');
+  }
   setHudText(row.phase,final?'Phase '+(boss.bossPhase||1):'');
   setHudText(row.hp,hp+' HP');
   setHudText(row.percent,displayed+'%');
@@ -14892,21 +14871,29 @@ function renderBossRow(row,boss,now){
 }
 
 function liveBoss(boss){
-  return !boss.inactive&&boss.hp>0&&Number.isFinite(boss.hp)&&boss.maxHp>0&&Number.isFinite(boss.maxHp);
+  return boss&&!boss.dead&&!boss.inactive&&boss.hp>0&&Number.isFinite(boss.hp)&&boss.maxHp>0&&Number.isFinite(boss.maxHp);
 }
 
 function renderBossStatus(){
   let count=0;
-  if(!drill&&!survival&&blackHole?.isFinalBoss&&liveBoss(blackHole)){
-    renderBossRow(bossRows[count++],blackHole,performance.now());
-  }else if(!drill&&(survival||roomType==='miniboss')){
+  const now=performance.now();
+  if(!drill&&(survival||roomType==='miniboss')){
     for(const boss of enemies){
-      if(!(boss.isMiniBoss||boss.isBoss||boss.role==='boss'||boss.role==='miniboss')||!liveBoss(boss))continue;
-      renderBossRow(bossRows[count++],boss,performance.now());
+      if(boss===blackHole||!(boss.isMiniBoss||boss.isBoss||boss.role==='boss'||boss.role==='miniboss')||!liveBoss(boss))continue;
+      renderBossRow(bossRows[count++],boss,now);
       if(count===bossRows.length)break;
     }
   }
-  for(let i=count;i<bossRows.length;i++)showBossPart(bossRows[i].host,false);
+  // In a miniboss room the Singularity is a second, independent objective.
+  if(!drill&&!survival&&count<bossRows.length&&liveBoss(blackHole)&&
+    (blackHole.isFinalBoss||roomType==='singularity'||roomType==='miniboss')){
+    renderBossRow(bossRows[count++],blackHole,now);
+  }
+  for(let i=count;i<bossRows.length;i++){
+    const row=bossRows[i];
+    if(!row.host.hidden)row.updateDebuffs(null);
+    showBossPart(row.host,false);
+  }
   showBossPart(hud.bossStatus,count>0);
   const remaining=survival&&!drill?Math.ceil(survival.nextBoss-roomTime):0;
   const warning=remaining>0&&remaining<=8&&count<(survival.nextBoss>=210?2:1);

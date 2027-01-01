@@ -157,8 +157,12 @@ function createBossRow(host){
    <span class="boss-shield"><b></b><em><i></i></em></span>
    <span class="boss-guard"><b></b><em><i></i></em></span>
   </div>
-  <div class="boss-effects"><span class="boss-buffs"></span><span class="boss-debuffs"></span></div>`;
+  <div class="boss-effects">
+   <span class="boss-buffs"></span>
+   <div class="boss-debuffs" role="group"></div>
+  </div>`;
   const select=selector=>host.querySelector(selector);
+  const debuffs=select('.boss-debuffs');
   return {
     host,
     name:select('strong'),
@@ -170,7 +174,8 @@ function createBossRow(host){
     shield:select('.boss-shield'),
     guard:select('.boss-guard'),
     buffs:select('.boss-buffs'),
-    debuffs:select('.boss-debuffs')
+    debuffs,
+    updateDebuffs:createBossDebuffs(debuffs)
   };
 }
 const bossRows=[hud.bossOne,hud.bossTwo].map(createBossRow);
@@ -189,53 +194,28 @@ function renderBossDefense(track,label,value,max){
 }
 
 function renderBossEffects(row,boss,guarded,broken,now){
-  const buffs=[],debuffs=[];
-  // Combat timers count down in seconds. Companion and Flash marks use
-  // absolute performance timestamps. Do not restart either clock on pause.
-  const timed=(label,time,stacks=1,countdown=true)=>{
-    if(time>0)debuffs.push(label+(stacks>1?' ×'+stacks:'')+(countdown?' '+Math.ceil(time)+'s':''));
-  };
+  const buffs=[];
   if(guarded&&!broken)buffs.push('80% damage resistance');
   if((survival||boss.titan)&&boss.isMiniBoss&&boss.hp<=boss.maxHp*.5)buffs.push('Rage');
   if(boss.jet)buffs.push(boss.jet.age<boss.jet.warning?'Charging jets':'Twin jets');
-  if(broken)timed('Guard broken',boss.breakStun);
-  else timed('Stun',boss.stunned);
-  timed('Frozen',boss.frozen);
-  // The well and the moving enemies have separate update paths. Only
-  // moving enemies count down burn, bleed, bind and movement timers.
-  const mobile=boss!==blackHole;
-  timed('Burn',boss.burn,boss.burnStacks,mobile);
-  timed('Bleed',boss.bleedDuration,boss.bleedStacks,mobile);
-  timed('Bound',Math.max(boss.vineBound||0,boss.rooted||0),1,mobile);
-  if(!(boss.frozen>0))timed('Slow',Math.max(boss.slow||0,boss.aetherFieldSlowTimer||0),1,mobile);
-  if(boss.frostStacks>0)debuffs.push('Chill ×'+boss.frostStacks);
-  if(boss.aetherRendStacks>0)debuffs.push('Rend ×'+boss.aetherRendStacks);
-  if(boss.lumineStacks>0)timed('Lumine',boss.lumineTimer,boss.lumineStacks);
-  timed('Voidflare',boss.voidflareDotTimer);
-  timed('Crystal wave',boss.lightCrystalWaveDotTimer);
-  timed('Vulnerable',boss.novaVuln);
-  timed('Linked',boss.flashLinkedUntil);
-  timed('Ultimate vulnerability',(boss.flashUltVulnerabilityUntil-now)/1000);
-  timed('Death mark',(boss.companionDeathMarkUntil-now)/1000);
-  timed('Echo',(boss.echoMarkUntil-now)/1000);
-  if(boss.elementalEffects){
-    const marks=Object.keys(ELEMENTAL_EFFECT_MARKS).filter(key=>boss.elementalEffects[key]>0);
-    if(marks.length)debuffs.push('Marks '+marks.join(' / '));
-  }
   setHudText(row.buffs,buffs.join(' · '));
-  setHudText(row.debuffs,debuffs.join(' · '));
+  row.updateDebuffs(boss,blackHole,core.id==='corvus'?skillFx:null,now,player.frostStormTimer);
 }
 
 function renderBossRow(row,boss,now){
-  const final=boss===blackHole;
-  const name=final?world().boss:(boss.type||boss.name||'Boss');
+  const singularity=boss===blackHole;
+  const final=singularity&&boss.isFinalBoss;
+  const name=final?world().boss:singularity?'SINGULARITY':(boss.type||boss.name||'Boss');
   const percent=Math.min(100,100*boss.hp/boss.maxHp);
   const displayed=percent===100?100:Math.max(1,Math.min(99,Math.round(percent)));
   const hp=metricFormat.format(Math.ceil(boss.hp))+' / '+metricFormat.format(Math.ceil(boss.maxHp));
   const guard=final&&!boss.hollowSun&&boss.bossPhase===2;
   const broken=guard&&boss.breakStun>0;
   showBossPart(row.host,true);
-  setHudText(row.name,name);
+  if(row.name.textContent!==name){
+    setHudText(row.name,name);
+    row.debuffs.setAttribute('aria-label',name+' debuffs');
+  }
   setHudText(row.phase,final?'Phase '+(boss.bossPhase||1):'');
   setHudText(row.hp,hp+' HP');
   setHudText(row.percent,displayed+'%');
@@ -251,21 +231,29 @@ function renderBossRow(row,boss,now){
 }
 
 function liveBoss(boss){
-  return !boss.inactive&&boss.hp>0&&Number.isFinite(boss.hp)&&boss.maxHp>0&&Number.isFinite(boss.maxHp);
+  return boss&&!boss.dead&&!boss.inactive&&boss.hp>0&&Number.isFinite(boss.hp)&&boss.maxHp>0&&Number.isFinite(boss.maxHp);
 }
 
 function renderBossStatus(){
   let count=0;
-  if(!drill&&!survival&&blackHole?.isFinalBoss&&liveBoss(blackHole)){
-    renderBossRow(bossRows[count++],blackHole,performance.now());
-  }else if(!drill&&(survival||roomType==='miniboss')){
+  const now=performance.now();
+  if(!drill&&(survival||roomType==='miniboss')){
     for(const boss of enemies){
-      if(!(boss.isMiniBoss||boss.isBoss||boss.role==='boss'||boss.role==='miniboss')||!liveBoss(boss))continue;
-      renderBossRow(bossRows[count++],boss,performance.now());
+      if(boss===blackHole||!(boss.isMiniBoss||boss.isBoss||boss.role==='boss'||boss.role==='miniboss')||!liveBoss(boss))continue;
+      renderBossRow(bossRows[count++],boss,now);
       if(count===bossRows.length)break;
     }
   }
-  for(let i=count;i<bossRows.length;i++)showBossPart(bossRows[i].host,false);
+  // In a miniboss room the Singularity is a second, independent objective.
+  if(!drill&&!survival&&count<bossRows.length&&liveBoss(blackHole)&&
+    (blackHole.isFinalBoss||roomType==='singularity'||roomType==='miniboss')){
+    renderBossRow(bossRows[count++],blackHole,now);
+  }
+  for(let i=count;i<bossRows.length;i++){
+    const row=bossRows[i];
+    if(!row.host.hidden)row.updateDebuffs(null);
+    showBossPart(row.host,false);
+  }
   showBossPart(hud.bossStatus,count>0);
   const remaining=survival&&!drill?Math.ceil(survival.nextBoss-roomTime):0;
   const warning=remaining>0&&remaining<=8&&count<(survival.nextBoss>=210?2:1);

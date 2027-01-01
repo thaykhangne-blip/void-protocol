@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.35 — 2027-01-01 — Boss and Singularity debuffs
+
+- Bosses and Singularities now show debuff icons below their health bars. Gold numbers show stacks and white numbers show remaining seconds.
+- Each target has its own readout in miniboss rooms and dual Survival boss fights. Regular enemies stay off the boss bars.
+- Guard breaks, elemental marks and timed damage effects use the same icons as Orbital Build. Effects without a timer show their stack count.
+
 ## v0.8.34 — 2027-01-01 — Combat status icons
 
 - All nine cores have distinct icons for buffs, debuffs and combat resources. The flight HUD shows up to six effects and counts any extras.
