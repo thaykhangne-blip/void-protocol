@@ -300,8 +300,8 @@ function crossCut(g,r,u,reduced,side,width,source){
 }
 
 function dive(g,f,u,reduced){
- if(!f.target)return;
- const dx=f.target.x-f.x,dy=f.target.y-f.y;
+ if(!f.target&&f.tx===undefined)return;
+ const dx=(f.target?.x??f.tx)-f.x,dy=(f.target?.y??f.ty)-f.y;
  const length=Math.hypot(dx,dy),bend=f.side*Math.min(55,length*.52);
  const x=length*u,y=4*bend*u*(1-u);
  g.save();g.rotate(Math.atan2(dy,dx));
@@ -311,12 +311,31 @@ function dive(g,f,u,reduced){
   const cx=(x+bx)/2,cy=by+2*bend*(u-back)*(1-2*back);
   g.beginPath();g.moveTo(x,y-5);
   g.quadraticCurveTo(cx,cy-3,bx,by);g.quadraticCurveTo(cx,cy+3,x,y+5);
-  g.fillStyle='#5e2bb588';g.fill();
+  g.fillStyle=f.wave?'#9946ea99':'#5e2bb588';g.fill();
   g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(cx,cy,bx,by);
-  g.strokeStyle='#d9afffc9';g.lineWidth=1.6;g.stroke();
+  g.strokeStyle=f.wave?'#f5e3ff':'#d9afffc9';g.lineWidth=f.wave?2:1.6;g.stroke();
  }
  const heading=Math.atan2(4*bend*(1-2*u),length);
- crow(g,x,y,43,reduced?0:u*11,heading+PI*.5);
+ crow(g,x,y,f.wave?62:43,reduced?0:u*11,heading+PI*.5);
+ g.restore();
+}
+
+// Violet pinions above the hull track this target's Brand. The white
+// diamonds below the reticle still belong to the pilot's swing combo.
+export function drawRavenBrand(g,t,well=false){
+ if(!(t.ravenBrandTime>0&&t.ravenBrandStacks>0&&t.hp>0))return;
+ const count=Math.min(3,t.ravenBrandStacks);
+ const offset=well?57:t.titan?39:t.isMiniBoss?32:25;
+ g.save();
+ g.translate(Math.round(t.x),Math.round(t.y-t.r-offset));
+ g.globalAlpha*=Math.min(1,t.ravenBrandTime*3);
+ for(let i=0;i<count;i++){
+  const side=i-(count-1)*.5,x=side*7,y=-Math.abs(side)*2;
+  facet(g,ink,x-4,y-6,x+4,y-6,x+3,y+2,x,y+7,x-3,y+2);
+  facet(g,lilac,x-3,y-5,x+3,y-5,x,y+5);
+  facet(g,violet,x,y-3,x+3,y-5,x,y+5);
+  facet(g,white,x-2,y-5,x+2,y-5,x,y-1);
+ }
  g.restore();
 }
 

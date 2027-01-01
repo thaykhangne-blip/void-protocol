@@ -1,4 +1,4 @@
-import {evolutionStep} from './ascension.js?v=9';
+import {evolutionStep} from './ascension.js?v=10';
 
 // The gallery, details panel, HUD and Codex share ability names and effects.
 export const coreDetails={
@@ -13,13 +13,13 @@ export const coreDetails={
   },
   corvus:{
     element:'SHADOW',icons:['☾','✦'],
-    normal:'Each Reaping Crescent swing hits every enemy within 200 px for 95%, 105% and 165% ATK in sequence. Hits at 160–200 px deal 25% more damage. Catch a target there on swing three to gain 1 crow.\nSiphon: The third swing also heals for 8% of damage dealt, up to 2% Max HP, once per second. Phantom Scythes share this cap at 30% siphon efficiency.',
+    normal:'Each Reaping Crescent swing hits every enemy within 200 px for 95%, 105% and 165% ATK in sequence. Hits at 160–200 px deal 25% more damage. Catch a target there on swing three to gain 1 crow.\nRaven’s Brand: Each swing applies 1 stack to every enemy hit. Each stack lowers DEF by 3 for 6s, up to 3 stacks. New hits refresh the duration. DEF can fall below zero.\nSiphon: The third swing also heals for 8% of damage dealt, up to 2% Max HP, once per second. Phantom Scythes share this cap at 30% siphon efficiency.',
     passiveName:'A Murder of Crows',
-    passive:'Corvus can only heal herself. She gains +20% incoming healing. Solace’s Gentle Light multiplies it by 1.25. Bonuses apply after the listed limits.\nLifesteal: Recover 1% of damage dealt to HP and shields, up to 1% Max HP per second across all enemies. Carrion Call and Black Rain each raise both values by 0.25 percentage points, up to 1.5%.\nGain 1 crow per 5% Max HP lost to enemies. Healing preserves Grudge. At 5 crows, your next basic attack triggers Retribution. Each crow dives for 60% ATK, then a crossing slash hits the area for 220% ATK. If the target falls, the flock and finisher seek another enemy within 440 px.',
+    passive:'Corvus can only heal herself. She gains +20% incoming healing. Solace’s Gentle Light multiplies it by 1.25. Bonuses apply after the listed limits.\nLifesteal: Recover 1% of damage dealt to HP and shields, up to 1% Max HP per second across all enemies. Carrion Call and Black Rain each raise both values by 0.25 percentage points, up to 1.5%.\nGain 1 crow per 5% Max HP lost to enemies. Healing preserves Grudge. At 5 crows, your next basic attack triggers Retribution. Crows take turns diving at branded enemies within 440 px, most stacks first. Aim breaks ties.\nDive: Deal 60% ATK plus 10% ATK per stack. Each stack adds 5% ATK splash to nearby enemies and 8 px to its 52 px radius.\nFinisher: Slash around the most branded target for 220% ATK within 112 px. Each stack adds 20% ATK and 16 px. If a target falls, the flock seeks another.',
     skillName:'Raven’s Veil',
     skill:'Reduce incoming damage by 40% for 1.2s.\nPerfect Counter blocks the first enemy hit within 0.5s, restores 2% Max HP immediately and grants 2 crows. Deal 200% ATK to enemies in swing range and to the attacker up to 440 px away, once each.\nPerfect Counter resets Siphon. Your next third swing that hits within 5s heals for 16% of damage dealt, up to 4% Max HP.\nCooldown: 12s.',
     ultimateName:'Nevermore',
-    ultimate:'Spend all crows to deal 450% ATK plus 90% ATK per crow. For 8s, gain 35% attack speed and 40% range. The edge bonus now covers 160–280 px. New crows dive for 100% ATK.\nFinal sweep: Deal 300% ATK.'
+    ultimate:'Spend all stored crows to deal 450% ATK plus 90% ATK per crow within 280 px.\nEven with an empty flock, send 5 crows (7 as Raven Matriarch) to enemies within 440 px, most Brand stacks first. Each deals 60% ATK to its target and 30% ATK to others within 52 px. Each stack adds 10% ATK to the hit, 5% ATK to the splash and 8 px to its radius.\nThe opening burst and crow impacts trigger a Retribution slash on each branded enemy hit, once per cast. Overlapping slashes hit each enemy only once.\nFor 8s, gain 35% attack speed and 40% range. The edge bonus now covers 160–280 px. New crows dive for 100% ATK.\nFinal sweep: Deal 300% ATK.'
   },
   frost:{
     element:'FROST',icons:['❄','✧'],

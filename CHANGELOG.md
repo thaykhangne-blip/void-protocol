@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.8.37 — 2027-01-01 — Raven’s Brand and Nevermore
+
+- Each Corvus basic swing applies one stack of Raven’s Brand to every enemy hit. Each stack lowers DEF by 3 for 6s, up to 3 stacks. Basic hits refresh the timer. DEF can fall below zero.
+- Violet feathers above enemies show their stacks. Boss and Singularity bars show the count and time remaining. Pause and open Orbital Build for details.
+- Retribution sends crows to enemies with the most stacks first. Each stack adds 10% ATK to the dive, 5% ATK to splash damage and 8 px to the blast radius. The finishing slash grows from 220% to 280% ATK and from 112 to 160 px.
+- Nevermore sends 5 crows, or 7 as Raven Matriarch, even with no crows stored. They seek enemies within 440 px and deal 60% ATK on impact plus 30% ATK to nearby enemies within 52 px. Raven’s Brand increases both damage and radius.
+- Each branded enemy hit by the opening burst or crow wave triggers a Retribution slash once per cast. Overlapping slashes and Funeral Eclipse executions each deal damage once per enemy. Mourning Bell restores energy once per cast.
+
 ## v0.8.36 — 2027-01-01 — Boss buff icons
 
 - Mint-edged icons below boss and Singularity health bars show Guard, Aegis, Rage, Survival Rush and both stages of the Hollow Sun’s jets.

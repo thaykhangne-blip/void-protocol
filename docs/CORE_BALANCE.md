@@ -2,6 +2,20 @@
 
 The goal was to narrow single-target damage gaps while keeping a reason to pick a specialist. The unarmed Singularity test went from **18.2–33.9 DPS** to **19.8–26.7 DPS**. It measures an opening rotation with a guaranteed ultimate. The six-ship test rewards area attacks, especially when every ship stands in reach of one swing.
 
+## Corvus follow-up in v0.8.37
+
+Raven’s Brand and the Nevermore wave move Corvus to first place against a tightly packed group. Each branded target triggers its own slash, but an enemy inside several slashes takes damage from only one per cast. Healing limits are unchanged.
+
+| Six-seed mean | v0.8.36 | v0.8.37 |
+| --- | ---: | ---: |
+| Singularity DPS with E and Q | 21.9 | 26.8 |
+| Six-ship pack DPS | 113.7 | 136.6 |
+| Spread formation DPS | 84.5 | 98.9 |
+| Wave kills | 41.5 | 44.5 |
+| Pressure survival (seconds) | 24.0 | 24.0 |
+
+The other eight cores produced the same results. The original review follows.
+
 ## Decisions
 
 | Core | Change from v0.8.32 | Reason |

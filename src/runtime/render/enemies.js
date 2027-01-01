@@ -581,6 +581,7 @@ function drawEnemyFleet(){
       }
     }
     drawRend(ctx,e);
+    if(e.ravenBrandTime>0)drawRavenBrand(ctx,e);
     if(e.slow>0||e.frozen>0)drawIceStatus(ctx,e,combatVisuals);
     if(e.bleedDuration>0)drawBleed(ctx,e,combatVisuals);
     if(e.burn>0){

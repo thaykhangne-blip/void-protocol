@@ -1040,14 +1040,15 @@ test('Every Corvus swing hits the whole circle once, with one crow for multiple 
  assert.equal(edge.hp,1000-19*1.25);
  assert.equal(side.hp,edge.hp);
  a.fire();
- assert.equal(front.hp,960);
- assert.equal(rear.hp,960);
- assert.equal(side.hp,950);
+ const two=19+21*1.03,three=two+33*1.06;
+ closeValue(front.hp,1000-two);
+ closeValue(rear.hp,1000-two);
+ closeValue(side.hp,1000-two*1.25);
  assert.equal(a.player.crows,0);
  a.fire();
- assert.equal(rear.hp,927);
- assert.equal(front.hp,927);
- assert.equal(outer.hp,1000-73*1.25);
+ closeValue(rear.hp,1000-three);
+ closeValue(front.hp,1000-three);
+ closeValue(outer.hp,1000-three*1.25);
  assert.equal(edge.hp,outer.hp);
  assert.equal(side.hp,edge.hp);
  assert.equal(far.hp,1000);
@@ -1063,22 +1064,25 @@ test('Corvus phantoms only siphon with a connecting third swing and share its ca
   a.fire();
   assert.equal(a.skillFx.filter(f=>f.type==='repeatCut').length,2*sideCannons);
   a.advance(.1);
-  closeValue(a.enemies[0].hp,1000-9.5*1.25);
+  closeValue(a.enemies[0].hp,1000-9.5*(1+.25*1.03));
   a.advance(.45);
-  closeValue(a.enemies[0].hp,1000-9.5*(1+.25*2*sideCannons));
+  const phantoms=.25*2*sideCannons;
+  // Phantoms benefit from the new stack applied by the preceding swing.
+  const first=9.5*(1+phantoms*1.03),second=10.5*(1.03+phantoms*1.06);
+  const third=16.5*(1.06+phantoms*1.09);
+  closeValue(a.enemies[0].hp,1000-first);
   a.fire();
   a.advance(.55);
-  const allHits=1+.25*2*sideCannons;
-  closeValue(a.player.hp,30+20*allHits*.012);
+  closeValue(a.player.hp,30+(first+second)*.012);
   a.fire();
   a.advance(1);
-  closeValue(a.player.hp,30+36.5*allHits*.012+16.5*.096*(1+.25*.30*2*sideCannons));
+  closeValue(a.player.hp,30+(first+second+third)*.012+16.5*.096*(1.06+phantoms*1.09*.30));
   a.player.swingCount=2;
   a.enemies=[enemy(275),enemy(280)];
   const before=a.player.hp;
   a.fire();
   a.advance(.6);
-  closeValue(a.player.hp,before+2.4+2*16.5*1.25*allHits*.012);
+  closeValue(a.player.hp,before+2.4+2*16.5*1.25*(1+phantoms*1.03)*.012);
   assert.equal(a.player.swingHeals.length,0);
   assert.equal(a.player.crows,1);
  }
@@ -1146,15 +1150,15 @@ test('Veil blocks once and powers one finisher, and Grudge counts only the HP lo
  assert.equal(a.player.skillActive,0);
  closeValue(a.player.siphonTime,4.29);
  a.fire();a.fire();
- closeValue(a.player.hp,wounded+40*.012);
+ closeValue(a.player.hp,wounded+(19+21*1.03)*.012);
  a.fire();
- closeValue(a.player.hp,wounded+73*.012+4.8);
+ closeValue(a.player.hp,wounded+(19+21*1.03+33*1.06)*.012+4.8);
  assert.equal(a.player.siphonTime,0);
  a.fire();a.fire();a.fire();
  closeValue(a.player.hp,wounded+1.2+4.8);
  a.advance(1);
  a.fire();a.fire();a.fire();
- closeValue(a.player.hp,wounded+1.2+4.8+73*.012+2.4);
+ closeValue(a.player.hp,wounded+1.2+4.8+73*1.09*.012+2.4);
 });
 
 test('A missed Veil grants no siphon bonus, and an unspent counter expires without refreshing',()=>{
@@ -1194,7 +1198,7 @@ test('A perfect counter readies Siphon early and a flurry cannot spend it twice'
  assert.equal(a.player.siphonTime,0);
  a.advance(.99);
  a.fire();a.fire();a.fire();
- closeValue(a.player.hp,firstFlurry+73*.012);
+ closeValue(a.player.hp,firstFlurry+73*1.09*.012);
  a.advance(.01);
  a.fire();a.fire();a.fire();
  closeValue(a.player.hp,firstFlurry+1.2+2.4);
@@ -1213,14 +1217,14 @@ test('Night Watch leaves a vulnerable interval even with maximum cooldown reduct
  closeValue(a.player.hp,75);
 });
 
-test('Corvus Retribution deals 520% plus the triggering swing and leaves a three-second slow at level 5',()=>{
+test('Corvus Retribution uses the triggering Brand and leaves a three-second slow at level 5',()=>{
  const a=corvusArena({crows:5,hp:50,ascension:5});
  a.fire();
  assert.equal(a.player.crows,0);
  closeValue(a.player.hp,50+19*.012);
  assert.equal(a.skillFx.filter(f=>f.type==='crowDive').length,5);
  a.advance(.55);
- closeValue(a.enemies[0].hp,1000-19-104);
+ closeValue(a.enemies[0].hp,1000-19-(5*14+48)*1.03);
  assert.equal(a.enemyMoveFactor(a.enemies[0],0),.7);
  a.advance(3);
  assert.equal(a.enemyMoveFactor(a.enemies[0],0),1);
@@ -1234,11 +1238,11 @@ test('Corvus Dread Reaper repeats the third enhanced edge and shares the bonus w
  closeValue(a.enemies[0].hp,1000-edge);
  closeValue(a.player.hp,40+2.4+edge*.012);
  a.advance(.2);
- closeValue(a.enemies[0].hp,1000-edge*1.5);
+ closeValue(a.enemies[0].hp,1000-edge*(1+.5*1.03));
  a.advance(.2);
- closeValue(a.enemies[0].hp,1000-edge*2.3);
+ closeValue(a.enemies[0].hp,1000-edge*(1+1.3*1.03));
  assert.equal(a.player.crows,2);
- closeValue(a.player.hp,40+2.4+edge*2.3*.012);
+ closeValue(a.player.hp,40+2.4+edge*(1+1.3*1.03)*.012);
 });
 
 test('Corvus Raven Matriarch shields at seven crows, retains two and splashes with every dive',()=>{
@@ -1252,23 +1256,25 @@ test('Corvus Raven Matriarch shields at seven crows, retains two and splashes wi
  assert.equal(a.player.crows,2);
  assert.equal(a.skillFx.filter(f=>f.type==='crowDive').length,7);
  a.advance(.55);
- closeValue(a.enemies[1].hp,1000-19-44-7*6);
- closeValue(a.enemies[0].hp,a.enemies[1].hp-7*12);
+ // Seven dives split 4/3. Every dive splashes both hulls for 30% ATK,
+ // with 5% ATK of Brand splash on the neighboring hull only.
+ closeValue(a.enemies[0].hp,1000-19-(48+7*6+4*14+3)*1.03);
+ closeValue(a.enemies[1].hp,1000-19-(48+7*6+3*14+4)*1.03);
 });
 
 test('Corvus Funeral Eclipse returns once per target and doubles its execution below 25% HP',()=>{
  const a=corvusArena({voidWeaponPassive:'funeral-eclipse',swingCount:2,scytheBonus:.18});
  a.fire();
  a.advance(.42);
- closeValue(a.enemies[0].hp,1000-33*1.18-18);
+ closeValue(a.enemies[0].hp,1000-33*1.18-18*1.03);
  a.advance(.5);
- closeValue(a.enemies[0].hp,1000-33*1.18-36);
+ closeValue(a.enemies[0].hp,1000-33*1.18-36*1.03);
  const b=corvusArena({voidWeaponPassive:'funeral-eclipse',crows:5});
  b.enemies.push({...enemy(152),hp:300});
  b.fire();
  b.advance(.7);
- closeValue(b.enemies[0].hp,1000-19-104-36);
- closeValue(b.enemies[1].hp,300-19-44-72);
+ closeValue(b.enemies[0].hp,1000-19-(3*14+2+48+36)*1.03);
+ closeValue(b.enemies[1].hp,300-19-(2*14+3+48+72)*1.03);
 });
 
 test('Corvus Nevermore spends crows, extends reach, auto-dives new crows and finishes once after eight seconds',()=>{
@@ -1286,12 +1292,14 @@ test('Corvus Nevermore spends crows, extends reach, auto-dives new crows and fin
  a.gainCrow();
  assert.equal(a.player.crows,0);
  a.advance(.5);
- closeValue(rear.hp,1000-144-19-20);
+ // The wave divides 3/2. This swing branded both before impact.
+ closeValue(rear.hp,1000-144-19-(20+3*14)*1.03);
+ closeValue(t.hp,1000-144-19*1.25-2*14*1.03);
  a.advance(7.5);
  assert.equal(a.player.sovereign,0);
  a.advance(.5);
- closeValue(t.hp,1000-144-19*1.25-60);
- closeValue(rear.hp,1000-144-19-20-60);
+ closeValue(t.hp,1000-144-19*1.25-(2*14+48)*1.03-60);
+ closeValue(rear.hp,1000-144-19-(20+3*14+48)*1.03-60);
  assert.equal(a.scytheReach(),200);
 });
 
@@ -1349,7 +1357,7 @@ test('Corvus level 20 has two independent hunters and The Last Omen releases fiv
  a.resolveUltimateCast();
  assert.equal(a.player.sovereign,10);
  a.advance(.8);
- closeValue(a.enemies[0].hp,1000-90-2*20);
+ closeValue(a.enemies[0].hp,1000-90-5*12-2*20);
  a.advance(9.55);
  assert.equal(a.skillFx.filter(f=>f.type==='crowDive').length,5);
 });
@@ -1469,7 +1477,8 @@ test('Nevermore keeps the 160 px edge and restores the 200 px limit after the fi
  a.fire();
  assert.deepEqual(a.enemies.map((t,i)=>before[i]-t.hp),[33,41.25,41.25,0]);
  assert.equal(a.skillFx.find(f=>f.type==='reapingArc').edge,160);
- assert.equal(a.skillFx.filter(f=>f.type==='crowDive').length,1);
+ assert.equal(a.skillFx.filter(f=>f.type==='crowDive'&&f.wave).length,5);
+ assert.equal(a.skillFx.filter(f=>f.type==='crowDive'&&!f.wave).length,1);
  a.advance(8.1);
  const hp=newEdge.hp;
  a.fire();
@@ -1700,4 +1709,212 @@ test('boss curse markers count down with combat time and expire cleanly',()=>{
  a.updateCoreSkill(2);
  assert.equal(a.player.bound,0);
  assert.equal(a.player.slow,0);
+});
+
+test('Raven’s Brand applies once per basic hit in the circle, refreshes at three and expires on combat time',()=>{
+ const a=corvusArena({damage:1,sideCannons:2});
+ const front=enemy(),behind=enemy(25),miss=enemy(301);
+ const well=a.blackHole={...enemy(300),shieldHp:100};
+ a.enemies=[front,behind,miss];
+ for(const stacks of [1,2,3,3]){
+  a.fire();
+  for(const target of [front,behind,well]){
+   assert.equal(target.ravenBrandStacks,stacks);
+   assert.equal(target.ravenBrandTime,6);
+  }
+  assert.equal(miss.ravenBrandStacks,undefined);
+  a.advance(.5);
+  a.reapCrescent(front,0,a.applyDamage,true);
+  a.perfectCounter();
+  assert.equal(front.ravenBrandStacks,stacks);
+  closeValue(front.ravenBrandTime,5.5);
+ }
+ a.advance(5.49);
+ assert.equal(a.ravenBrandStacks(well),3);
+ a.advance(.01);
+ for(const t of [front,behind,well]){
+  assert.equal(t.ravenBrandTime,0);
+  assert.equal(t.ravenBrandStacks,0);
+ }
+ a.fire();
+ assert.equal(front.ravenBrandStacks,1);
+});
+
+test('Brand shreds current effective DEF before shields without mutating armor or double counting',()=>{
+ const a=corvusArena();
+ const t=a.enemies[0];
+ t.armor=20;
+ a.survival={wave:3};
+ a.fire();
+ closeValue(t.hp,1000-19*.8);
+ closeValue(a.enemyDamageFactor(t),.83);
+ a.fire();a.fire();a.fire();
+ assert.equal(t.armor,20);
+ closeValue(a.enemyDamageFactor(t),.89);
+ t.armor=30;
+ t.shieldHp=100;
+ closeValue(a.applyDamage(t,100,'#fff',false,'COMPANION ECHO · SONIC PULSE'),79);
+ closeValue(t.shieldHp,21);
+ a.survival=null;
+ closeValue(a.enemyDamageFactor(t),1.09);
+ a.advance(6);
+ closeValue(a.enemyDamageFactor(t),1);
+ a.survival={wave:4};
+ closeValue(a.enemyDamageFactor(t),.70);
+ assert.equal(t.armor,30);
+});
+
+test('Retribution distributes the flock by Brand count, breaking ties by aim and ignoring invalid targets',()=>{
+ const a=corvusArena({crows:5});
+ const aimed=enemy(225),near=enemy(130),far=enemy(540),outside=enemy(541),inactive=enemy(460);
+ const well=a.blackHole=enemy(90);
+ inactive.inactive=true;
+ a.enemies=[aimed,near,far,outside,inactive,enemy(380)];
+ for(const t of [aimed,near])a.brandTarget(t);
+ for(const t of [far,outside,inactive])for(let i=0;i<3;i++)a.brandTarget(t);
+ a.fire();
+ const dives=a.skillFx.filter(f=>f.type==='crowDive');
+ const ordered=[far,aimed,near,well,far];
+ assert.equal(dives.length,ordered.length);
+ ordered.forEach((expected,i)=>assert.equal(dives[i].target,expected));
+ const finish=a.skillFx.find(f=>f.type==='retribution');
+ assert.equal(finish.target,far);
+ assert.equal(finish.radius,160);
+ far.hp=0;
+ a.advance(.02);
+ assert.equal(finish.target,near);
+ assert.equal(finish.radius,144);
+ assert.equal(dives[0].target,near);
+ assert.equal(dives[4].target,aimed);
+});
+
+test('each Brand increases dive, splash damage, and actual splash and finishing radii',()=>{
+ for(const stacks of [0,1,2,3]){
+  const a=corvusArena({ascension:5});
+  const mark=enemy(150);
+  const neighbor=d=>({...enemy(150+d),r:0});
+  const splash=52+8*stacks,reach=112+16*stacks;
+  const inside=neighbor(splash),outside=neighbor(splash+1);
+  const edge=neighbor(reach),miss=neighbor(reach+1);
+  a.enemies=[mark,inside,outside,edge,miss];
+  for(let n=0;n<stacks;n++)a.brandTarget(mark);
+  a.retribution(mark,5);
+  a.advance(.4);
+  closeValue(mark.hp,1000-5*(12+2*stacks)*(1+.03*stacks));
+  closeValue(inside.hp,1000-5*stacks);
+  closeValue(outside.hp,1000);
+  a.advance(.1);
+  const slash=44+4*stacks;
+  closeValue(mark.hp,1000-(5*(12+2*stacks)+slash)*(1+.03*stacks));
+  closeValue(edge.hp,1000-slash);
+  closeValue(miss.hp,1000);
+  assert.equal(a.skillFx.find(f=>f.type==='greatScythe').radius,reach);
+  assert.equal(a.skillFx.find(f=>f.type==='shadowField').radius,reach);
+ }
+});
+
+test('Retribution respects Pale Moon, new edge crows and expiring Brands without boosting Nevermore dives',()=>{
+ const a=corvusArena({crows:5,swingCount:2,paleMoon:1});
+ const t=enemy(265);
+ a.enemies=[t];
+ a.fire();
+ assert.equal(a.player.crows,1);
+ assert.equal(a.skillFx.find(f=>f.type==='retribution').radius,168);
+ t.ravenBrandTime=.1;
+ a.advance(.5);
+ closeValue(t.hp,1000-33*1.25-5*12-60);
+ assert.equal(a.skillFx.find(f=>f.type==='greatScythe').radius,152);
+ a.player.sovereign=5;
+ a.brandTarget(t);
+ const before=t.hp;
+ a.gainCrow();
+ a.advance(.4);
+ closeValue(t.hp,before-20*1.03);
+});
+
+test('Nevermore launches a full wave at zero Grudge and splashes only within the impact radius',()=>{
+ for(const [path,count] of [['Dread Reaper',5],['Raven Matriarch',7]]){
+  const a=corvusArena({path,crows:0});
+  // Keep the splash witnesses outside the 440 px acquisition range.
+  const focus=enemy(540),hit={...enemy(592),r:0},miss={...enemy(593),r:0};
+  a.enemies=[focus,hit,miss];
+  a.energy=100;
+  a.resolveUltimateCast();
+  const dives=a.skillFx.filter(f=>f.type==='crowDive');
+  assert.equal(dives.length,count);
+  assert.ok(dives.every(f=>f.target===focus));
+  a.advance(.55);
+  closeValue(focus.hp,1000-count*12);
+  closeValue(hit.hp,1000-count*6);
+  closeValue(miss.hp,1000);
+  assert.ok(!a.skillFx.some(f=>f.type==='retribution'||f.type==='greatScythe'));
+  assert.equal(a.player.crows,0);
+ }
+});
+
+test('Q favors marked hulls, triggers one finisher per mark, and limits overlapping hits and energy',()=>{
+ const a=corvusArena({ascension:5,mourningBell:1,voidWeaponPassive:'funeral-eclipse'});
+ const one=enemy(150),three=enemy(172),plain=enemy(154);
+ a.enemies=[one,three,plain];
+ a.brandTarget(one);
+ for(let i=0;i<3;i++)a.brandTarget(three);
+ a.energy=100;
+ a.resolveUltimateCast();
+ const wave=a.skillFx.filter(f=>f.type==='crowDive');
+ assert.deepEqual(Array.from(wave,f=>f.target.x),[172,150,154,172,150]);
+ assert.equal(a.energy,12);
+ a.advance(.4);
+ const strikes=a.skillFx.filter(f=>f.type==='retribution');
+ assert.equal(strikes.length,2);
+ assert.equal(strikes.find(f=>f.target===one).radius,128);
+ assert.equal(strikes.find(f=>f.target===three).radius,160);
+ const before=a.enemies.map(t=>t.hp);
+ a.advance(.1);
+ closeValue(before[0]-one.hp,48*1.03);
+ closeValue(before[1]-three.hp,56*1.09);
+ closeValue(before[2]-plain.hp,48);
+ assert.equal(a.skillFx.filter(f=>f.type==='shadowField').length,2);
+ a.advance(.25);
+ closeValue(before[0]-one.hp,(48+36)*1.03);
+ closeValue(before[1]-three.hp,(56+36)*1.09);
+ closeValue(before[2]-plain.hp,48+36);
+ assert.equal(a.energy,12);
+ assert.equal(a.player.crows,0);
+});
+
+test('Nevermore wave can trigger branded targets beyond its opening burst including Singularities and splash victims',()=>{
+ const a=corvusArena();
+ const well=a.blackHole=enemy(525);
+ const witness=enemy(575);
+ a.enemies=[witness,enemy(460)];
+ a.brandTarget(well);
+ a.brandTarget(witness);
+ a.castNevermore();
+ assert.equal(well.hp,1000);
+ assert.equal(a.skillFx.filter(f=>f.type==='retribution').length,0);
+ a.advance(.4);
+ const strikes=a.skillFx.filter(f=>f.type==='retribution');
+ assert.equal(strikes.length,2);
+ assert.ok(strikes.some(f=>f.target===well));
+ assert.ok(strikes.some(f=>f.target===witness));
+ closeValue(witness.hp,1000-3*7*1.03);
+ const before=witness.hp;
+ a.advance(.46);
+ closeValue(before-witness.hp,48*1.03);
+});
+
+test('a branded kill on Q leaves a local finisher and sends the wave to survivors',()=>{
+ const a=corvusArena({ascension:5});
+ const fallen={...enemy(125),hp:10},survivor=enemy(500);
+ a.enemies=[fallen,survivor];
+ a.brandTarget(fallen);
+ a.castNevermore();
+ assert.ok(fallen.hp<=0);
+ a.advance(.04);
+ assert.ok(a.skillFx.filter(f=>f.type==='crowDive').every(f=>f.target===survivor));
+ a.advance(.5);
+ closeValue(survivor.hp,1000-5*12);
+ const field=a.skillFx.find(f=>f.type==='shadowField');
+ assert.equal(field.x,fallen.x);
+ assert.equal(field.radius,128);
 });
