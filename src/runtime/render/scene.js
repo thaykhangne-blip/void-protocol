@@ -71,14 +71,16 @@ function draw(){
   if(player&&core&&(state==='playing'||state==='collapse')){
     if(drill)drawTraining();
     if(survival||roomObjective.hazard)drawSurvivalEvent(ctx,survival?survival.event:roomObjective.hazard,player,W,H,combatVisuals);
-    if(blackHole?.isFinalBoss&&blackHole.salvo&&blackHole.hp>0)drawBossWarning(ctx,blackHole,combatVisuals);
-    for(const e of enemies)if(!e.titan&&e.isMiniBoss&&e.hp>0)drawBossWarning(ctx,e,combatVisuals);
     const extent=abilityExtent(core.id,player,combatVisuals,ultimateCinematic,skillFx);
     if(extent)combatPixels.include(player.x,player.y,extent);
   }
   if(featherTraps.length)combatPixels.include(0,0,Infinity);
   combatPixels.draw(ctx,W,H,drawAbilityLayer);
   drawObjectives(wc);
+  if(blackHole?.isFinalBoss&&blackHole.salvo&&blackHole.hp>0&&!blackHole.inactive){
+    drawBossWarning(ctx,blackHole,combatVisuals);
+    drawSalvoCharge(ctx,blackHole,combatVisuals);
+  }
   const deluded=drawEnemyFleet();
   drawProjectiles();
   drawCombatEffects();

@@ -5731,6 +5731,24 @@ button.global-back-button { transition: opacity .18s ease; }
 #overlay #modal.signal-choice .deck-scroll .choices{padding-block:1.5cqh}
 @media(max-height:610px),(max-width:650px){#modal.signal-choice .signal-film{display:none}}
 
+/* The selected enemy owns one square field, shared across record changes. */
+#modal.field-guide .record-art.attack-stage{
+ width:min(100%,53cqh);max-width:360px;
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--tint) 10%,#090f25),#060c1f 80%,transparent);
+}
+#modal.field-guide .attack-stage .guide-dial,#modal.field-guide .attack-stage .guide-orbit{display:none}
+#modal.field-guide .record-art .field-attack{
+ inset:0;width:100%;height:100%;image-rendering:pixelated;filter:none;
+ /* Use only the 484 × 292 sky at the top of the 708 px orbital atlas. */
+ background:linear-gradient(#070e2180,#04061666),var(--sky) center top / auto 244% no-repeat;
+ border:1px solid color-mix(in srgb,var(--tint) 37%,transparent);
+}
+@container arena (max-width:620px) or (max-height:540px){
+ #modal.field-guide .record-art.attack-stage{width:min(48%,210px)}
+ #modal.field-guide .record-display:has(.attack-stage){gap:3cqw}
+ #modal.field-guide .record-display:has(.attack-stage) h3{overflow-wrap:anywhere}
+}
+
 /* src/styles/selectionTheme.css */
 /* The campaign and loadout share the Codex's navigation bar and gold
    focus indicators. Keep the world canvas and loadout animation intact. */

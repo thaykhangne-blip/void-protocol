@@ -164,10 +164,26 @@ function updateSingularity(dt,bh){
           r:4,
           life:3,
           damage:(12*(1+room*.02+(level-1)*.025))*attackScale,
-          color:bh.elite?'#ff72bd':'#bb85ff'
+          attack:'well',launchLife:3,color:bh.elite?'#ff72bd':'#bb85ff'
         })
       }
     }
+  }
+}
+
+// Shared by flight and the isolated Field Guide simulation.
+function lockSectorFan(aim,enraged,stagger){
+  const count=(enraged?11:9)+(stagger?1:0);
+  const angles=Array.from({length:count},(_,i)=>aim+(i-(count-1)/2)*.19);
+  return {angles,warning:.66,left:.66};
+}
+
+function fireSectorFan(bh,shots,damage){
+  const speed=bh.bossPhase===2?248:223;
+  for(const angle of bh.salvo.angles){
+    const x=Math.cos(angle),y=Math.sin(angle);
+    shots.push({sourceId:'singularity',x:bh.x+x*bh.r,y:bh.y+y*bh.r,vx:x*speed,vy:y*speed,
+      r:5,life:3,color:bh.color||'#ff79c6',attack:'well',launchLife:3,damage});
   }
 }
 
@@ -179,21 +195,14 @@ function stepSectorVolley(bh,dt){
     if(bh.fire>0||roomTime<=1.5)return;
     // A staggered second fan punishes standing in the previous gap.
     const aim=Math.atan2(player.y-bh.y,player.x-bh.x);
-    const count=(enraged?11:9)+(bh.stagger?1:0);
-    const angles=Array.from({length:count},(_,i)=>aim+(i-(count-1)/2)*.19);
-    bh.salvo={angles,warning:.66,left:.66};
-    bh.color='#ff79c6';
+    bh.salvo=lockSectorFan(aim,enraged,bh.stagger);
+    bh.color=bh.attackTint||'#ff79c6';
     sfx('boss_aim',(bh.x-player.x)/CORE_TARGET_RANGE);
     return;
   }
   if((bh.salvo.left-=dt)>0)return;
   const attackScale=aetherRendAttackMultiplier(bh)*(bh.sirenPower??1);
-  const speed=enraged?248:223;
-  for(const angle of bh.salvo.angles){
-    const x=Math.cos(angle),y=Math.sin(angle);
-    enemyShots.push({sourceId:'singularity',x:bh.x+x*bh.r,y:bh.y+y*bh.r,vx:x*speed,vy:y*speed,
-      r:5,life:3,color:'#ff79c6',damage:12*(1+room*.02+(level-1)*.025)*attackScale});
-  }
+  fireSectorFan(bh,enemyShots,12*(1+room*.02+(level-1)*.025)*attackScale);
   bh.salvo=null;
   bh.stagger=!bh.stagger;
   bh.fire=enraged?.12:.26;

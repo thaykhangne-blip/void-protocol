@@ -412,10 +412,10 @@ function fieldRoster(){
     warden:['Pulses every 2.8s. Nearby allies gain an 18% shield and +8 DEF for 3s. The aura never stacks.','Draw the pack outside the violet ring or focus the Warden first.'],
     chaser:['Flies straight at the nearest target.','Lead it through piercing fire.'],
     runner:['Closes fast and deals light contact damage.','Cut across its path and keep moving.'],
-    shooter:['Holds firing distance and takes quick shots.','Strafe sideways as it stops.'],
+    shooter:['Keeps its distance. A small spark at its eye precedes a quick dart.','Move sideways when the eye brightens.'],
     tank:['Heavy hull, high contact damage and strong knockback resistance.','Stay outside its reach and stack damage over time.'],
     hunter:['Weaves across the pursuit path to catch you on a turn.','Fly wide arcs and keep an escape route open.'],
-    artillery:['Locks a distant shot. Its hull lights up before it fires.','Change direction when its lights come on.'],
+    artillery:['Locks a heading for 0.9s. The chevron on its hull points along the shot.','Move across the chevron before the shell leaves.'],
     rammer:['Flashes red, locks its heading and charges for 0.48s.','Dodge across the rush. A direct hit deals double contact damage.']
   };
   const patrols=Object.keys(tactics).map(role=>{
@@ -424,32 +424,53 @@ function fieldRoster(){
     const hull=special||worlds[sector].enemies.find(e=>e.role===role);
     const [behavior,counter]=tactics[role];
     return {...hull,id:role,name:role,local:!special,sector,behavior,counter,
+      preview:true,special:!!special,
+      r:['warden','tank'].includes(role)?12:['shooter','artillery'].includes(role)?9:8,
       where:special?'Room '+special.room+'+  ·  Wave '+special.wave+'+':worlds.filter(w=>w.enemies.some(e=>e.role===role)).map(w=>w.name).join(' · ')};
   });
   const patterns={
-    serpent:['Fires twin venom fans from the fangs.','Wait for both bursts before crossing.'],
-    seraph:['Six pinions converge on your last position.','Move sideways once the lights lock. Watch the central fan below half HP.'],
-    wyrm:['Breathes three bursts into the same lanes.','Slip between the first pair and hold until the third burst.'],
-    crab:['Fans fire from both claws. A central cannon joins at half HP.','Step beyond the crossing point before weaving back.'],
-    monarch:['A wall of parallel lances tracks your approach.','Move past either end of the wall during the warning.'],
-    oracle:['Three shots leave each petal of the eye.','Take the wide space between clusters. Watch the extra petal at half HP.']
+    serpent:['Green light gathers at both fangs. Each releases two fans of split-tailed venom.','Wait for both bursts before crossing.'],
+    seraph:['Six wing joints kindle in gold. Their burning feathers converge on your position at lock-on.','Move sideways once the lights lock. Watch the central fan below half HP.'],
+    wyrm:['The jaw fills with embers before three bursts of molten cores follow the same lanes.','Slip between the first pair and hold until the third burst.'],
+    crab:['Cyan plates close around each claw. Both release fans of armored shells. A central fan joins at half HP.','Step beyond the crossing point before weaving back.'],
+    monarch:['Ice crystals form a row across your path, then launch as parallel lances.','Move past either end of the wall during the warning.'],
+    oracle:['The iris opens into four petals. Each releases three smaller eyes.','Take the wide space between clusters. Watch the extra petal at half HP.']
   };
   const chiefs=titans.map(e=>{
     const locations=[];
+    let sector;
     for(const w of worlds)for(const n of [5,10,15]){
       const b=campaignTitan(w.id,n);
-      if(b?.pattern===e.pattern)locations.push(w.name+' '+n+(b.pale?' ('+b.type+')':''));
+      if(b?.pattern===e.pattern&&!b.pale){
+        sector??=w.id;
+        locations.push(w.name+' '+n);
+      }
     }
-    return {...e,name:e.type,behavior:patterns[e.pattern][0],counter:patterns[e.pattern][1],where:locations.join(' · ')+' · Survival'};
+    return {...e,sector,name:e.type,behavior:patterns[e.pattern][0],counter:patterns[e.pattern][1],where:locations.join(' · ')+' · Survival'};
   });
-  const bosses=chiefs.concat([
-    {name:'Captains',art:0,where:'Room 5 · Sectors 1–4',behavior:'The Juggernaut, Cryo Warden, Executioner and Colossus alternate a fan with a split volley.',counter:'Dodge the center shot. The gap between the two groups closes at half HP.'},
-    {name:'Dread Warden',art:7,where:'Survival',behavior:'Locks a fan onto your position. The fan widens as waves advance.',counter:'Move across the outer lane before the first volley.'},
-    {name:'Solar Tyrant',art:4,where:'Survival',behavior:'Launches a full circle of fire.',counter:'Pull away to widen the gaps. Save a dash for the follow-up.'},
-    {name:'Rift Reaper',art:5,where:'Survival',behavior:'Splits its shots across two angled fans.',counter:'Use the middle until half HP. Then watch for the center shot.'},
-    {name:'Sector wells',art:6,where:'Room 20 · Sectors 1–4',behavior:'Alternates offset fans. After the shield goes up the next volley comes faster.',counter:'Break its guard. Step out of the marked fan and wait for the next lock.'},
-    {name:'Hollow Sun',sun:true,where:'Pale Terminus · Room 20',behavior:'Twin jets alternate their sweep. Each phase shortens the gap between attacks.',counter:'Clear the yellow sectors, then cross the rotating ring through either opening.'}
-  ]).map((e,i)=>({color:'#ffe68d',...e,id:'boss'+i,isBoss:true}));
+  const sentinels=[5,10,15].map(n=>{
+    const e=campaignTitan(4,n),[behavior,counter]=patterns[e.pattern];
+    return {...e,sector:4,name:e.type,behavior,counter,where:worlds[4].name+' · Room '+n};
+  });
+  const sectors=worlds.slice(0,4);
+  const captains=sectors.map(w=>({
+    name:campaignBossName(5,w.id),art:w.id,sector:w.id,color:w.accent,captain:true,r:23,pattern:'fan',
+    where:w.name+' · Room 5',
+    behavior:'Alternates a fan of bright darts with two groups of forked bolts. Watch the sparks along its rim.',
+    counter:'Dodge the middle dart. At half HP a new shot fills the gap between the two groups.'
+  }));
+  const wells=sectors.map(w=>({
+    name:w.boss,art:4+w.id,sector:w.id,color:w.accent,well:true,r:43,where:w.name+' · Room 20',
+    behavior:'The bright rim releases a fan of hollow cores. The next volley fires through the previous gaps.',
+    counter:'Move between the marked lanes. At half HP the fans widen and the pause between them shortens.'
+  }));
+  const bosses=chiefs.concat(captains,[
+    {name:'Dread Warden',art:7,color:'#ff94ec',pattern:'fan',where:'Survival',behavior:'Locks a fan of rose darts onto your position. The fan widens as waves advance.',counter:'Move across the outer lane before the first volley.'},
+    {name:'Solar Tyrant',art:4,color:'#ffbf61',pattern:'nova',where:'Survival',behavior:'Launches a full circle of blazing coals.',counter:'Pull away to widen the gaps. Save a dash for the follow-up.'},
+    {name:'Rift Reaper',art:5,color:'#91faff',pattern:'fork',where:'Survival',behavior:'Splits blue, forked shots across two angled fans.',counter:'Use the middle until half HP. Then watch for the center shot.'}
+  ],wells,sentinels,[
+    {name:worlds[4].boss,sector:4,sun:true,where:'Pale Terminus · Room 20',behavior:'Gold rings leave two opposing openings. Twin jets then sweep the marked sectors. Each phase shortens the gap between attacks.',counter:'Slip through an opening in the ring. Leave the yellow sectors before the jets ignite.'}
+  ]).map((e,i)=>({color:'#ffe68d',r:34,...e,id:'boss'+i,isBoss:true,preview:true}));
   return {patrols,bosses,signals:signals.map(s=>({...s,signal:true,name:s.title}))};
 }
 
@@ -459,7 +480,7 @@ function showFieldGuide(group='patrols',focus=0){
   const log=saveData.storyProgress?.signalLog||{};
   const intro={
     patrols:'Watch the hull lights. Only bosses project attack lanes.',
-    bosses:'Below half HP, watch for a fast follow-up. Each volley locks its own lanes.',
+    bosses:'Watch the lights gather. The dashed lines show where the next shots will travel.',
     signals:'Two calls per sector. Gold marks identify hunt targets. Destroy both before clearing the room.'
   };
   const index=items.map((e,i)=>({...e,slot:i}));
@@ -471,7 +492,7 @@ function showFieldGuide(group='patrols',focus=0){
         (option?'<p>'+option.title+'</p><p class="record-effect">'+option.line.text+'</p><button class="field-replay" data-call="'+e.slot+'">Replay call →</button>':
         '<p>Listen for this signal between Campaign rooms. Your decision will appear here.</p>')];
     }
-    const def=e.sun||e.name==='Sector wells'?14:enemyArmor(e);
+    const def=e.sun||e.well?14:enemyArmor(e);
     return [e.isBoss?'Boss pattern':'Fleet recognition','<div class="record-rank"><b>'+def+' DEF</b><span>Base defense</span></div>'+
       '<p>'+e.behavior+'</p><h4>Counter</h4><p class="record-effect">'+e.counter+'</p><h4>Contact</h4><p>'+e.where+'</p>'];
   }
@@ -493,18 +514,50 @@ function showFieldGuide(group='patrols',focus=0){
     scene.worldIndex=last.world;scene.room=last.room;
     narrative.play(scene,{force:true,markSeen:false,onComplete:()=>showFieldGuide('signals',e.slot)});
   };
-  for(const canvas of panel.querySelectorAll('[data-hull]'))paintFieldUnit(canvas,index[canvas.dataset.hull],0,coreMedia);
-  if(focus)panel.querySelector('[data-record="'+focus+'"]').click();
-  let pose=0;
+  // Thumbnails stay still. Only the selected record runs a demonstration.
+  for(const canvas of panel.querySelectorAll('[data-hull]')){
+    const entry=index[canvas.dataset.hull];
+    if(entry.preview&&canvas.closest('.record-art'))canvas.remove();
+    else paintFieldUnit(canvas,entry,0,coreMedia);
+  }
+  let preview,entry,portrait,last=0,handle;
   function animate(time){
     if(!panel.isConnected||reducedMotion.matches)return;
-    const frame=Math.floor(time/100);
-    if(frame!==pose){
-      const c=panel.querySelector('.record:not([hidden]) canvas');
-      if(c)paintFieldUnit(c,index[c.dataset.hull],frame,coreMedia);
-      pose=frame;
+    if(time-last>=49){
+      const dt=Math.min(.1,(time-last)/1000);
+      if(entry.preview)preview.draw(dt);
+      else if(Math.floor(time/100)!==Math.floor(last/100))paintFieldUnit(portrait,entry,Math.floor(time/100),coreMedia);
+      last=time;
     }
-    requestAnimationFrame(animate);
+    handle=requestAnimationFrame(animate);
   }
-  if(!reducedMotion.matches)requestAnimationFrame(animate);
+  function select(){
+    const active=panel.querySelector('[data-record][aria-pressed="true"]');
+    const next=index[active.dataset.record];
+    if(entry===next)return;
+    if(handle!=null)cancelAnimationFrame(handle);
+    entry=next;
+    const art=panel.querySelector('.record:not([hidden]) .record-art');
+    if(entry.preview){
+      preview??=createAttackPreview(coreMedia,cores,{lockSectorFan,fireSectorFan,sunTexture,drawFirstAid,drawPatrolCue});
+      art.classList.add('attack-stage');
+      art.append(preview.canvas);
+      preview.start(entry);
+      preview.draw(0,reducedMotion.matches);
+      if(entry.sun&&reducedMotion.matches){
+        const sun=sunTexture();
+        if(!sun.complete)sun.addEventListener('load',()=>{
+          if(panel.isConnected&&entry===next){preview.start(entry);preview.draw(0,true);}
+        },{once:true});
+      }
+    }else{
+      portrait=art.querySelector('canvas');
+      paintFieldUnit(portrait,entry,0,coreMedia);
+    }
+    last=performance.now();
+    if(!reducedMotion.matches)handle=requestAnimationFrame(animate);
+  }
+  panel.querySelector('.registry-choices').addEventListener('click',select);
+  if(focus)panel.querySelector('[data-record="'+focus+'"]').click();
+  select();
 }

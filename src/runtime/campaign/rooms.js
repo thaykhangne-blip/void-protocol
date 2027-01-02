@@ -246,6 +246,7 @@ function enterRoom(){
       spin:0,
       elite:finalBossRoom||miniBossRoom,
       isFinalBoss:finalBossRoom,
+      attackTint:world().accent,
       fire:finalBossRoom?.95:miniBossRoom?1.15:1.6,
       gravityTick:finalBossRoom?.9:1.2,
       age:0,

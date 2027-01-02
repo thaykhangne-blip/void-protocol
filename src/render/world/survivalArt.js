@@ -25,12 +25,16 @@ export function drawBossWarning(g,boss,v){
   g.lineWidth=1.5;
   g.setLineDash([6,5]);
   for(let i=0;i<boss.salvo.angles.length;i++){
-   const mount=boss.salvo.mounts?.[i],start=mount?0:radius;
+   const mount=boss.salvo.mounts?.[i],start=mount?0:boss.r;
    g.save();
    if(mount)g.translate(mount.x,mount.y);
    g.rotate(boss.salvo.angles[i]);
    g.beginPath();g.moveTo(start,0);g.lineTo(radius+(mount?290:190),0);g.stroke();
-   g.fillStyle='#fff2cc';g.fillRect(start+progress*76,-2,5,4);g.restore();
+   // A traveling chevron indicates direction without hiding the safe gap.
+   const x=start+15+(v.reduced?40:progress*61);
+   g.fillStyle='#fff2cc';
+   g.fillRect(x,-1,4,2);g.fillRect(x-2,-3,3,2);g.fillRect(x-2,1,3,2);
+   g.restore();
   }
   g.setLineDash([]);
   g.lineWidth=3;g.strokeStyle='#fff5ce';

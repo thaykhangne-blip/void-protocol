@@ -103,8 +103,10 @@ export function advanceTitan(e,dt,targetX,targetY,volley,shots,damage){
  const spec=volleys[e.pattern],speed=spec.speed*(volley?.speed??1)*(enraged?1.14:1.07);
  for(let i=0;i<salvo.angles.length;i++){
   const angle=salvo.angles[i],m=salvo.mounts[i];
+  const prior=salvo.mounts[i-1];
+  const launch=!prior||prior.x!==m.x||prior.y!==m.y;
   shots.push({x:e.x+m.x,y:e.y+m.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
-   r:spec.r,life:3,color:e.color,damage:damage*spec.damage,titan:e.pattern});
+   r:spec.r,life:3,color:e.color,damage:damage*spec.damage,titan:e.pattern,pale:e.pale,launchLife:launch?3:undefined});
  }
  salvo.fired++;
  if(salvo.fired<salvo.bursts){salvo.left+=e.pattern==='serpent'?.3:.13;return;}

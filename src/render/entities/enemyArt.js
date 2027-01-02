@@ -2,8 +2,8 @@ import {drone,specialistHull} from './patrolArt.js?v=2';
 import {specialists} from '../../modes/patrols.js?v=1';
 import {paintSprite} from '../spriteCache.js';
 import {ink,joint,steel,edge,silver,white,poly,box,mirror,bolt,core} from './hullPixels.js';
-import {grandFrame} from '../../modes/titans.js?v=4';
-import {grandHulls} from './titanArt.js?v=5';
+import {grandFrame} from '../../modes/titans.js?v=5';
+import {grandHulls} from './titanArt.js?v=6';
 
 // Pixel-scale hulls are assembled once at load. Each joint is drawn at its
 // animated position, so small silhouettes and their highlights stay crisp.
@@ -315,7 +315,13 @@ export function paleHull(strip){
  if(paleStrips.has(strip))return paleStrips.get(strip);
  const out=canvas(strip.width,strip.height),g=out.getContext('2d');
  g.drawImage(strip,0,0);
- const pixels=g.getImageData(0,0,out.width,out.height),data=pixels.data;
+ gradePale(g,out.width,out.height);
+ paleStrips.set(strip,out);
+ return out;
+}
+
+function gradePale(g,w,h){
+ const pixels=g.getImageData(0,0,w,h),data=pixels.data;
  for(let i=0;i<data.length;i+=4){
   if(!data[i+3])continue;
   const light=(data[i]*.3+data[i+1]*.5+data[i+2]*.2);
@@ -324,8 +330,6 @@ export function paleHull(strip){
   data[i+2]=light*.54+Math.max(0,light-184);
  }
  g.putImageData(pixels,0,0);
- paleStrips.set(strip,out);
- return out;
 }
 
 // Lazily generate a matching white silhouette only for hulls that take a hit.
@@ -414,4 +418,5 @@ export function paintFieldUnit(canvas,item,pose,media){
  }else if(item.local)drone(g,item.role,item.sector,t);
  else specialistHull(g,item.role,t);
  g.restore();
+ if(item.pale)gradePale(g,side,side);
 }

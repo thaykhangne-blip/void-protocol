@@ -95,7 +95,7 @@ function syncScreenGraphics(){
     signatures.reset();
     cancelFleetWork=null;
     fleetArt=abilitySprites=crystalSprites=companionSprites=natureSummonSprites=null;
-    combatPixels=drawRend=drawDamageLabels=hostileRim=null;
+    combatPixels=drawRend=drawDamageLabels=null;
     enemyBodySpriteCache.clear();
     wellSprites.clear();
     pausedPageNodes=null;

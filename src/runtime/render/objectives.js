@@ -17,7 +17,7 @@ function drawObjectives(wc){
     const boss=b.isFinalBoss&&wc.id>=0&&coreMedia.bosses?.[4+wc.id];
     if(wc===terminus){
       drawHollowSun(ctx,sunTexture(),0,0,b.r,reducedMotion.matches?0:combatVisuals.time,b.bossPhase);
-      if(b.hollowSun&&b.hp>0)drawJets(ctx,b.jet);
+      if(b.hollowSun&&b.hp>0)drawJets(ctx,b.jet,reducedMotion.matches);
     }else if(boss){
       const size=Math.round(b.r*3.1);
       drawFrame(ctx,boss,frameNumber(combatVisuals.time,9,reducedMotion.matches),-size/2,-size/2,size);

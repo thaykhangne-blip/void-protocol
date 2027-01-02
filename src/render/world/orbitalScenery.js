@@ -8,6 +8,9 @@ export const orbitalScenes={
  4:{name:'pale-terminus',shards:true},
  survival:{name:'survival',light:'#ff7196'}
 };
+export function orbitalImage(scene){
+ return new URL('../../../assets/pixel/orbits/'+scene.name+'.webp'+(scene.shards?'?v=4':''),import.meta.url).href;
+}
 export const atlas={width:484,height:708,skyHeight:292,stationWidth:240,stationHeight:224};
 // A second crop keeps the starfield from stretching down a phone screen.
 const landscapeSky=[0,0,atlas.width,atlas.skyHeight];
@@ -89,7 +92,7 @@ export function createOrbitalScenery(invalidate=()=>{}){
   const entry={source:image,image:null,failed:false};
   cache.set(id,entry);
   image.decoding='async';
-  image.src=new URL('../../../assets/pixel/orbits/'+scene.name+'.webp'+(scene.shards?'?v=4':''),import.meta.url).href;
+  image.src=orbitalImage(scene);
   entry.ready=image.decode().then(()=>{
    if(cache.get(id)!==entry)return;
    if(image.naturalWidth!==atlas.width||image.naturalHeight!==atlas.height){

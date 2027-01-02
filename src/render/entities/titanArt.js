@@ -1,7 +1,7 @@
 // Jointed, hard-edged pixel art. All joint transforms are baked into the
 // frame strips, including the moving highlights on the scales and feathers.
 import {ink,joint,steel,edge,silver,white,poly,box,mirror,bolt,core} from './hullPixels.js';
-import {fangs,pinions} from '../../modes/titans.js?v=4';
+import {fangs,pinions} from '../../modes/titans.js?v=5';
 
 const tau=Math.PI*2;
 const jade=['#103141','#185159','#25847d','#4fe5ab','#c9ffab'];
@@ -364,22 +364,8 @@ function oracle(g,t){
 
 export const grandHulls={serpent,seraph,monarch,oracle};
 
-const lights={wyrm:'ember',crab:'frost',serpent:'nature',seraph:'ember',monarch:'frost',oracle:'remielle'};
-
-export function drawTitanCharge(g,boss,v){
- const {mounts,left,warning,fired}=boss.salvo;
- const power=fired?1:Math.max(0,Math.min(1,1-left/warning));
- const span=12+power*25;
- g.save();
- for(let i=0;i<mounts.length;i++){
-  const mount=mounts[i],previous=mounts[i-1];
-  if(previous&&mount.x===previous.x&&mount.y===previous.y)continue;
-  const x=boss.x+mount.x,y=boss.y+mount.y;
-  v.glow(g,lights[boss.pattern],x,y,span,span,power);
-  spark(g,Math.round(x),Math.round(y),boss.color,2+Math.floor(4*power));
- }
- g.restore();
-}
+// Keep the original renderer API available to standalone combat previews.
+export {drawSalvoCharge as drawTitanCharge,drawHostileShot as drawTitanShot} from './hostileArt.js?v=2';
 
 // The plate sits just beyond the silhouette. Leave the face and the
 // warning lanes clear and flip it above the wings near the bottom edge.
@@ -398,37 +384,5 @@ export function drawTitanPlate(g,boss,height){
  g.fillStyle=color;g.fillRect(x-56,y+16,Math.ceil(112*Math.min(1,boss.hp/boss.maxHp)),4);
  g.fillStyle=ink;
  for(let j=1;j<8;j++)g.fillRect(x-56+14*j,y+16,1,4);
- g.restore();
-}
-
-export function drawTitanShot(g,b,v){
- v.glow(g,lights[b.titan],b.x,b.y,27,27,.72);
- g.save();g.translate(b.x,b.y);g.rotate(Math.atan2(b.vy,b.vx));
- switch(b.titan){
-  case 'serpent':
-   box(g,'#28ad86',-11,-3,11,2);box(g,'#28ad86',-11,1,11,2);
-   box(g,b.color,-5,-3,8,6);box(g,b.color,3,-1,3,2);box(g,white,-2,-1,6,2);
-   break;
-  case 'seraph':
-   box(g,'#ff4122',-13,-1,16,2);
-   for(let i=0;i<3;i++)box(g,b.color,-8+3*i,-5+i,4,10-2*i);
-   box(g,white,-6,-1,11,2);box(g,'#fff696',2,-2,4,4);
-   break;
-  case 'monarch':
-   for(let i=0;i<5;i++)box(g,i<3?b.color:white,-2*i-1,-5+i,4*i+2,10-2*i);
-   break;
-  case 'oracle':
-   core(g,0,0,6,b.color,amethyst[2]);
-   box(g,ink,-2,-4,4,8);box(g,'#ff76c3',-1,-2,2,4);
-   break;
-  case 'wyrm':
-   box(g,b.color,-8,-3,11,6);box(g,b.color,-4,-4,6,8);
-   box(g,'#ff602e',-13,-1,6,2);box(g,'#fff7bd',-3,-2,6,4);
-   break;
-  case 'crab':
-   box(g,b.color,-5,-5,10,10);box(g,'#145183',-4,-4,8,8);
-   box(g,'#edffff',-3,-1,6,2);box(g,'#edffff',-1,-3,2,6);
-   break;
- }
  g.restore();
 }

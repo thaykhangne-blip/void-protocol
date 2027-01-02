@@ -105,12 +105,14 @@ export class CombatVisuals {
  constructor(effects,glows){
   this.glows=glows;
   this.effects=effects;
+  this.shotArt=new Map();
   this.sparks=Array.from({length:maxImpacts},()=>({}));
   this.pool=Array.from({length:maxImpacts},()=>({}));
   this.reset();
  }
 
  reset(){
+  this.shotArt.clear();
   this.time=0;
   this.lastX=this.lastY=null;
   this.bank=this.bankRate=this.speed=this.kick=0;
