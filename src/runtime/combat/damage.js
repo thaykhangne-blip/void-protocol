@@ -218,7 +218,10 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
       if(passive==='verdant-covenant'&&tag==='PREDATORY BLOOM')sfx('bloom',pan);
       if(passive==='blood-dividend'&&tag==='CRIMSON REAVER'&&player.hp!==player.maxHp*.5)sfx('blood_pulse',pan);
     }
-    if(!signatures.hit(player,core?.id,target,tag))combatVisuals.hit(core?.id,target,crit,tag);
+    if(!signatures.hit(player,core?.id,target,tag)){
+      const effect=core?.id==='flash'&&color===FLASH_BLUE?'flashBlue':core?.id;
+      combatVisuals.hit(effect,target,crit,tag);
+    }
   }
   floatDamage(target.x,target.y,remaining,color||core?.color||'#eaf5ff',crit,tag,target);
   if(crit)burst(target.x,target.y,color||core?.color||'#fff',5);

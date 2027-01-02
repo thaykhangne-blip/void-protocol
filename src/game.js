@@ -1,8 +1,8 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=26';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=27';
 import {ascensions,evolutionStep} from './data/ascension.js?v=15';
-import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=28';
+import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=29';
 import {coreTactics} from './data/coreTactics.js?v=18';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js?v=2';
@@ -10,28 +10,28 @@ import {drawParticleBatches} from './render/effects/particles.js?v=2';
 import {createStarChart} from './ui/starChart.js?v=5';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js?v=3';
 import {loadSun,releaseSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=4';
-import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=16';
-import {drawCorvusEffect,drawRavenBrand} from './render/cores/corvusFx.js?v=16';
+import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=17';
+import {drawCorvusEffect,drawRavenBrand} from './render/cores/corvusFx.js?v=17';
 import {drawCorvusPose} from './render/cores/corvusArt.js?v=11';
-import {drawFrostWard} from './render/cores/frostFx.js?v=11';
-import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=17';
-import {drawDash} from './render/effects/elementFx.js?v=10';
+import {drawFrostWard} from './render/cores/frostFx.js?v=12';
+import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=18';
+import {drawDash} from './render/effects/elementFx.js?v=11';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard,drawBloodHost} from './render/cores/crimson/crimsonFx.js?v=7';
-import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js?v=1';
+import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js?v=2';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=9';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
 import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=13';
 import {elementLabel} from './ui/elementSymbols.js?v=3';
-import {createIconSet} from './ui/icons.js?v=68';
+import {createIconSet} from './ui/icons.js?v=70';
 import { createGameAudio } from './audio/audio.js?v=6';
-import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=15';
+import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=16';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=3';
-import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=58';
-import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=48';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=46';
-import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=29';
+import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=59';
+import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=49';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=47';
+import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=30';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
 import {paintFieldUnit,buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=8';
 import {drawSalvoCharge,drawPatrolAttack,drawHostileShot,drawHostileImpact} from './render/entities/hostileArt.js?v=2';
@@ -39,22 +39,22 @@ import {drawTitanPlate} from './render/entities/titanArt.js?v=6';
 import {titans,campaignTitan,advanceTitan} from './modes/titans.js?v=5';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=11';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=58';
-import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=58';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=59';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=59';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects, drawDelusionTags, drawSirenFallback} from './render/entities/companionSprites.js?v=10';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=49';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=50';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
-import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=21';
+import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=22';
 import { cores, elements } from './data/cores.js?v=19';
 import {signals,signalOptions,nextSignal,decideSignal,signalEnding} from './data/signals.js?v=2';
 import {specialists,patrolPool,claimHusk,phaseOut,moveSpecialist} from './modes/patrols.js?v=1';
 import {enemyArmor,singularityArmor,enemyDefense,ravenBrandStacks,restoreCoreArmor} from './systems/armor.js?v=2';
-import { perkDescriptions, PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=19';
+import { perkDescriptions, PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=20';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=6';
 import { pointSegmentDistance } from './utils/geometry.js';
-import { createRicochetSystem } from './systems/ricochet.js';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=26';
+import { createRicochetSystem } from './systems/ricochet.js?v=1';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=27';
 import { paintStoryShot } from './render/storyCinema.js?v=6';
 import { createRunBanter } from './systems/banter.js?v=2';
 import { createBanterHud } from './ui/banter.js?v=1';
@@ -63,7 +63,7 @@ import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltim
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=5';
 import { fireCinderBarrage, guideCinderFireball } from './abilities/autoAttacks/cinder.js?v=2';
 import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectiles.js';
-import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=15';
+import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=16';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=5';
 import {makeEventideShards} from './render/cores/aether/eventideArt.js?v=2';
 import {createRendLabels} from './render/cores/aether/rend.js';
@@ -74,9 +74,9 @@ import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=12';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=5';
-import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=23';
-import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=23';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=30';
+import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=24';
+import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=24';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=31';
 import { voidWeapons } from './data/voidWeapons.js?v=11';
 import { companions } from './data/companions.js?v=8';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, MAX_COMPANION_COPIES, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=8';
@@ -141,9 +141,19 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.57";
+const GAME_VERSION="0.8.58";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.58",
+    "date": "2027-01-02",
+    "title": "Blue Lightning",
+    "changes": [
+      "Flash’s enhanced basic attacks now use the same bolt, trail and impact animation as normal attacks, recolored light blue.",
+      "A full charge now boosts the entire basic attack, including Side Cannons and ricochets. Each side bolt also gets 2 extra jumps.",
+      "Thunderfield strikes and jumps are light blue. The main bolt is 25% wider, with no change to damage or reach."
+    ]
+  },
   {
     "version": "0.8.57",
     "date": "2027-01-02",
@@ -229,16 +239,6 @@ const PATCH_NOTES = [
     "changes": [
       "Enemies under Siren’s Delusion glow cyan. A pink eye and a countdown replace the enemy name until control ends. The timer turns gold in the final second.",
       "When a rift pulls ships together, the timers spread out above them. Thin lines point back to each ship. Reduced motion keeps the glow steady."
-    ]
-  },
-  {
-    "version": "0.8.50",
-    "date": "2027-01-01",
-    "title": "Open Channel",
-    "changes": [
-      "Follow the Cleaner’s trail from Dock Nine through all five sectors. The pilot’s calls now explain the job, the return gate and what V-Corp left out of the launch report. Replay the revised conversations in the Story Archive.",
-      "Siren’s Delusion protects normal enemies and elites from your damage while they fight their fleet. It lasts 4s from False Orders or 3s from a rift or Mass Hysteria, with half duration for elites. Your shots pass through them.",
-      "Bosses, minibosses and Singularities resist Delusion. False Orders makes them take 12% more damage for 4s. Paranoia still lowers their ATK."
     ]
   }
 ];
@@ -597,7 +597,8 @@ const ELEMENTAL_CORE_ELEMENTS=[{name:'FIRE',color:'#ff4358'},{name:'FROST',color
 
 function withinCoreRange(a,b,range=CORE_TARGET_RANGE){return !!(a&&b)&&dist(a,b)<=range;}
 
-function addLightningArc(a,b,kind,hop=0){
+const FLASH_BLUE='#86dcff';
+function addLightningArc(a,b,kind){
   const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,px=-dy/len,py=dx/len;
   const steps=Math.max(4,Math.min(8,Math.round(len/24))),pts=[{x:a.x,y:a.y}];
   for(let i=1;i<steps;i++){
@@ -605,13 +606,7 @@ function addLightningArc(a,b,kind,hop=0){
     pts.push({x:a.x+dx*t+px*offset,y:a.y+dy*t+py*offset});
   }
   pts.push({x:b.x,y:b.y});
-  // Damage is immediate. Only the light traveling down the chain is staggered.
-  if(kind==='charged'){
-    const delay=hop*.026,life=(hop ? .26 : .38)+delay;
-    lightningArcs.push({pts,kind,delay,life,maxLife:life});
-    return;
-  }
-  const life=kind==='thunder' ? .36 : kind==='shock' ? .32 : kind==='chain' ? .26 : .19;
+  const life=kind==='thunder' ? .36 : kind==='shock' ? .32 : (kind==='chain'||kind==='thunderChain') ? .26 : .19;
   lightningArcs.push({pts,kind,life,maxLife:life});
 }
 
@@ -1080,8 +1075,8 @@ function stepCastField(f,dt,ends){
     f.left--;
     const target=getPriorityTarget(player,f.radius);
     if(target){
-      addLightningArc({x:target.x,y:target.y-180},target,'shock');
-      areaStrike(target,92,1.65,'THUNDERHEAD');
+      addLightningArc({x:target.x,y:target.y-180},target,'thunder');
+      areaStrike(target,92,1.65,'THUNDERHEAD',FLASH_BLUE);
       if(f.enhanced&&target!==blackHole)target.stunned=Math.max(target.stunned||0,.6);
     }
   }
@@ -1098,8 +1093,8 @@ function flashDash(x,y){
   while(conductors.length>=limit)conductors.shift().life=0;
   field('conductor',{x,y},6,20,{charges:2});
   if(player.ascension>=20&&player.flashFieldTimer>0){
-    addLightningArc({x:player.x,y:player.y-185},player);
-    areaStrike(player,145,3.2,'THUNDERFIELD DASH');
+    addLightningArc({x:player.x,y:player.y-185},player,'thunder');
+    areaStrike(player,145,3.2,'THUNDERFIELD DASH',FLASH_BLUE);
   }
 }
 
@@ -1382,7 +1377,7 @@ function trackDamage(value,tag,shot){
   else if(shot?.natureDroneShot||shot?.elementalSummon||/MINI-CORE|WILD GARDEN|WORLDTREE|SPECTRAL BLADE/.test(tag))key='Summons';
   else if(shot?.omega||shot?.fromVoidWeapon||/EXECUTION SCYTHE|SHADOW CRESCENT|BARRAGE|EVENTIDE ARRAY|PREDATORY BLOOM|DAWN FEATHER|PRISMATIC DETONATION|GLACIAL SHATTER|RETURN BOLT|STILLPOINT SPEAR|SEED TURRET|OVERLOAD CIRCUIT|FORGE BLAST|KEYSTONE|OMEGA ECHO/.test(tag))key='Weapon';
   else if(/BURN|BLEED|ERUPTION|FRACTURE|REACTION|SUPERCONDUCT|THERMAL SHOCK|WILDFIRE|OVERGROWTH|^CATACLYSM|INSTABILITY|LUMOX|SUPERNOVA|SCORCHED GROUND/.test(tag)||shot?.iceShard)key='Reactions';
-  else if(tag&&!/^(REAPING CRESCENT|PHANTOM SCYTHE|LIGHTNING|CHAIN LIGHTNING|VINE STRIKE|TWIN VINE|CRIMSON REAVER|AETHER TWIN BEAM|ELEMENTAL AUTO ATTACK|ELEMENTAL SPLASH)/.test(tag))key='Abilities';
+  else if(tag&&!/^(REAPING CRESCENT|PHANTOM SCYTHE|LIGHTNING|CHAIN LIGHTNING|SIDE ARC|VINE STRIKE|TWIN VINE|CRIMSON REAVER|AETHER TWIN BEAM|ELEMENTAL AUTO ATTACK|ELEMENTAL SPLASH)/.test(tag))key='Abilities';
   totals[key]=(totals[key]||0)+value;
 }
 
@@ -2637,7 +2632,10 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
       if(passive==='verdant-covenant'&&tag==='PREDATORY BLOOM')sfx('bloom',pan);
       if(passive==='blood-dividend'&&tag==='CRIMSON REAVER'&&player.hp!==player.maxHp*.5)sfx('blood_pulse',pan);
     }
-    if(!signatures.hit(player,core?.id,target,tag))combatVisuals.hit(core?.id,target,crit,tag);
+    if(!signatures.hit(player,core?.id,target,tag)){
+      const effect=core?.id==='flash'&&color===FLASH_BLUE?'flashBlue':core?.id;
+      combatVisuals.hit(effect,target,crit,tag);
+    }
   }
   floatDamage(target.x,target.y,remaining,color||core?.color||'#eaf5ff',crit,tag,target);
   if(crit)burst(target.x,target.y,color||core?.color||'#fff',5);
@@ -3000,16 +2998,16 @@ function updateCoreSkill(dt){
       if(target){
         const strikeDmg=player.damage*(.72+ultLevel*.12)*(player.flashFieldPower||1)*(player.flashQPower||1);
         addLightningArc({x:target.x,y:0},target,'thunder');
-        applyDamage(target,strikeDmg,'#ffe875',true,'THUNDERFIELD');
-        burst(target.x,target.y,'#fff6a8',9);
+        applyDamage(target,strikeDmg,FLASH_BLUE,true,'THUNDERFIELD');
+        burst(target.x,target.y,FLASH_BLUE,9);
         const hit=[target];
         let from=target;
         for(let jump=0;jump<2;jump++){
           const next=getPriorityTarget(from,155,hit);
           if(!next)break;
-          addLightningArc(from,next,'chain');
-          applyDamage(next,strikeDmg*.48,'#ffe875',false,'THUNDERFIELD CHAIN');
-          burst(next.x,next.y,'#fff6a8',5);
+          addLightningArc(from,next,'thunderChain');
+          applyDamage(next,strikeDmg*.48,FLASH_BLUE,false,'THUNDERFIELD CHAIN');
+          burst(next.x,next.y,FLASH_BLUE,5);
           hit.push(next);
           from=next;
         }
@@ -7892,6 +7890,7 @@ function makeRunPerk(p){
 }
 
 
+const flashCannonDescription='Add 2 side bolts per rank for 35% ATK each. At full charge, each deals 40% more DMG and jumps to 2 more targets.';
 const phantomDescription='Phantom Scythes · Gain 2 per rank. Each mirrors 25% of the slash damage for that target. On swing three, they share its healing cap at 30% siphon efficiency. During Nevermore they orbit instead.';
 function createGeneralPerks(){
   return [
@@ -8079,7 +8078,7 @@ function levelPerks(){
       title:'SIDE CANNONS',
       glyph:'⊣',
       color:core?.id==='nova'?'#fff0a6':'#72f6ff',
-      desc:core.id==='corvus'?phantomDescription:core.id==='nova'?'Add 1 piercing beam per rank, up to 4 beams.':core.id==='remielle'?'Add 2 light lances per rank.':'Add 2 side cannons per rank. They fire with your basic attack.',
+      desc:core.id==='flash'?flashCannonDescription:core.id==='corvus'?phantomDescription:core.id==='nova'?'Add 1 piercing beam per rank, up to 4 beams.':core.id==='remielle'?'Add 2 light lances per rank.':'Add 2 side cannons per rank. They fire with your basic attack.',
       action:()=>player.sideCannons=Math.min(2,(player.sideCannons||0)+1)
     },
     {
@@ -11314,7 +11313,7 @@ function forgeOptions(){
   add('ultimate','ULTIMATE MASTERY','✹','#c29aff',ultLevel,5,40,coreTactics[core.id].qRank,()=>{ultLevel=getUltimateMasteryRank(ultLevel+1);build.push('Ultimate Mastery '+ultLevel)});
   add('piercing','PIERCING PHOTONS','↠','#9deaff',player.pierce||0,4,35,'Shots pierce one additional enemy per rank.',()=>{player.pierce=Math.min(4,(player.pierce||0)+1);build.push('Piercing Photons')});
   add('siphon','VOID SIPHON','♥','#ff79b8',Math.floor((player.lifeSiphon||0)/2),5,35,'Kills restore 2 HP per rank, at most once every 0.5s.',()=>{player.lifeSiphon=(player.lifeSiphon||0)+2;build.push('Void Siphon')});
-  add('sidecannons','SIDE CANNONS','⊣','#72f6ff',player.sideCannons||0,2,50,core?.id==='corvus'?phantomDescription:'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.',()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')});
+  add('sidecannons','SIDE CANNONS','⊣','#72f6ff',player.sideCannons||0,2,50,core?.id==='flash'?flashCannonDescription:core?.id==='corvus'?phantomDescription:'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.',()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')});
   add('missiles','MISSILE SALVO','➤','#d2a0ff',player.autoMissiles||0,3,55,'Launch homing missiles more frequently.',()=>{
     player.autoMissiles=Math.min(3,(player.autoMissiles||0)+1);
     player.autoMissileTimer=Math.min(player.autoMissileTimer||4,1);
@@ -11370,7 +11369,7 @@ function perkRankMarkup(showMilestones=true){
     ['Ultimate Mastery',ultLevel,'✹',coreTactics[core.id].qRank],
     ['Piercing Photons',core?.id==='nova'?0:player.pierce||0,'↠','Shots pierce additional enemies.'],
     ['Void Siphon',Math.floor((player.lifeSiphon||0)/2),'♥','Kills restore 2 HP per rank, at most once every 0.5s.'],
-    ['Side Cannons',player.sideCannons||0,'⊣',core?.id==='corvus'?phantomDescription:'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.'],
+    ['Side Cannons',player.sideCannons||0,'⊣',core?.id==='flash'?flashCannonDescription:core?.id==='corvus'?phantomDescription:'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.'],
     ['Missile Salvo',player.autoMissiles||0,'➤','Fire homing missiles every 5s, 3.8s or 2.8s by rank.'],
     ['Ricochet Circuit',player.ricochet||0,'↗','Attacks bounce for 65% damage. Each rank adds a bounce.'],
     ['Chain Lightning',player.chainLightning||0,'ϟ','Hits chain for 55% damage. Each rank adds a target.'],
@@ -11473,7 +11472,7 @@ function marketItems(sold=[]){
       cost:65,
       rank:()=>marketRank('sidecannons'),
       maxRank:2,
-      desc:core?.id==='corvus'?phantomDescription:'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.',
+      desc:core?.id==='flash'?flashCannonDescription:core?.id==='corvus'?phantomDescription:'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.',
       buy:()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')}
     },
     {
@@ -13697,25 +13696,7 @@ function drawEnemyFleet(){
 
 
 function drawPlayerAttacks(ctx){
-  for(const arc of lightningArcs){
-    if(arc.kind){drawFlashArc(ctx,arc,combatVisuals);continue;}
-    const fade=Math.max(0,arc.life/arc.maxLife);
-    for(let i=1;i<arc.pts.length;i++){
-      const a=arc.pts[i-1],b=arc.pts[i];
-      if(combatVisuals.beam(ctx,'flash',a.x,a.y,b.x,b.y,fade))continue;
-      ctx.save();
-      ctx.strokeStyle='#ffe875';
-      ctx.globalAlpha=fade;
-      ctx.lineWidth=2;
-      ctx.beginPath();
-      ctx.moveTo(a.x,a.y);
-      ctx.lineTo(b.x,b.y);
-      ctx.stroke();
-      ctx.restore();
-    }
-    const first=arc.pts[0],end=arc.pts[arc.pts.length-1];
-    combatVisuals.streak(ctx,'flash',first.x,first.y,end.x,end.y,fade);
-  }
+  for(const arc of lightningArcs)drawFlashArc(ctx,arc,combatVisuals);
   for(const beam of lasers){
     const fade=Math.max(0,beam.life/beam.maxLife);
     const x2=beam.x+beam.vx*beam.length,y2=beam.y+beam.vy*beam.length;

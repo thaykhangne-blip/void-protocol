@@ -8,8 +8,8 @@ function flashDash(x,y){
   while(conductors.length>=limit)conductors.shift().life=0;
   field('conductor',{x,y},6,20,{charges:2});
   if(player.ascension>=20&&player.flashFieldTimer>0){
-    addLightningArc({x:player.x,y:player.y-185},player);
-    areaStrike(player,145,3.2,'THUNDERFIELD DASH');
+    addLightningArc({x:player.x,y:player.y-185},player,'thunder');
+    areaStrike(player,145,3.2,'THUNDERFIELD DASH',FLASH_BLUE);
   }
 }
 

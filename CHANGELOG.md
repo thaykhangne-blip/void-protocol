@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.58 — 2027-01-02 — Blue Lightning
+
+- Flash’s enhanced basic attacks now use the same bolt, trail and impact animation as normal attacks, recolored light blue.
+- A full charge now boosts the entire basic attack, including Side Cannons and ricochets. Each side bolt also gets 2 extra jumps.
+- Thunderfield strikes and jumps are light blue. The main bolt is 25% wider, with no change to damage or reach.
+
 ## v0.8.57 — 2027-01-02 — Charged Bolt
 
 - Move to charge Flash’s next basic attack. At full charge, the bolt and its jumps deal 40% more damage. It can jump to 2 extra enemies, even with all chain upgrades.

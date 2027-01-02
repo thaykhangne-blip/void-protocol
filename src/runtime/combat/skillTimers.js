@@ -92,16 +92,16 @@ function updateCoreSkill(dt){
       if(target){
         const strikeDmg=player.damage*(.72+ultLevel*.12)*(player.flashFieldPower||1)*(player.flashQPower||1);
         addLightningArc({x:target.x,y:0},target,'thunder');
-        applyDamage(target,strikeDmg,'#ffe875',true,'THUNDERFIELD');
-        burst(target.x,target.y,'#fff6a8',9);
+        applyDamage(target,strikeDmg,FLASH_BLUE,true,'THUNDERFIELD');
+        burst(target.x,target.y,FLASH_BLUE,9);
         const hit=[target];
         let from=target;
         for(let jump=0;jump<2;jump++){
           const next=getPriorityTarget(from,155,hit);
           if(!next)break;
-          addLightningArc(from,next,'chain');
-          applyDamage(next,strikeDmg*.48,'#ffe875',false,'THUNDERFIELD CHAIN');
-          burst(next.x,next.y,'#fff6a8',5);
+          addLightningArc(from,next,'thunderChain');
+          applyDamage(next,strikeDmg*.48,FLASH_BLUE,false,'THUNDERFIELD CHAIN');
+          burst(next.x,next.y,FLASH_BLUE,5);
           hit.push(next);
           from=next;
         }

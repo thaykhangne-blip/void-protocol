@@ -9,7 +9,7 @@ const ivory='#fffdeb';
 export const spectrum=['#ff8a48','#ffe655','#7fffa2','#84f5ff'];
 const tints={
  corvus:'#c794ff',
- ember:'#ff892e',frost:'#92edff',flash:'#ffe258',nature:'#6cff97',
+ ember:'#ff892e',frost:'#92edff',flash:'#ffe258',flashBlue:'#86dcff',nature:'#6cff97',
  elemental:spectrumColor,vengeance:'#ff2955',remielle:lumineColor,nova:'#ffe996'
 };
 
@@ -133,7 +133,7 @@ export function drawConduit(g,id,x,y,tx,ty,fade,time){
    g.beginPath();g.ellipse(length*u,0,r*.35,r,-.35,0,turn);
    filament(g,'#efae4d',1,'#ffefb0');
   }
- }else if(id==='flash'){
+ }else if(id==='flash'||id==='flashBlue'){
   const n=Math.min(18,Math.ceil(length/14));
   g.globalAlpha=alpha*.8;
   g.beginPath();g.moveTo(0,0);
@@ -146,7 +146,9 @@ export function drawConduit(g,id,x,y,tx,ty,fade,time){
     g.moveTo(px,h);
    }
   }
-  g.lineTo(length,0);filament(g,'#ffbb36',1,'#fff3a4');
+  g.lineTo(length,0);
+  if(id==='flashBlue')filament(g,'#57b7ff',1,'#d6f7ff');
+  else filament(g,'#ffbb36',1,'#fff3a4');
  }else if(id==='remielle'){
   for(let i=0;i<7;i++){
    const u=(head+i/7)%1;

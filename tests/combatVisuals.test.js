@@ -588,7 +588,8 @@ test('Prism Paradox orbits on both screens as one upright crystal, with reduced 
 });
 
 test('Flash special arcs follow the original hits, animate between them, pan once and expire',()=>{
- const v=new CombatVisuals(new Map([['flash',{shot,hit,anchor:.8}]]));
+ const blue={shot:{height:48},hit:{height:80},anchor:.8};
+ const v=new CombatVisuals(new Map([['flash',{shot,hit,anchor:.8,blue}]]));
  v.advance(.3,player,false);
  const arc={pts:[{x:5,y:12},{x:48,y:2},{x:76,y:5},{x:98,y:30}],life:.31,maxLife:.36};
  function paint(){
@@ -599,12 +600,16 @@ test('Flash special arcs follow the original hits, animate between them, pan onc
   for(const [, ...args] of ops)assert.ok(args.every(x=>typeof x!=='number'||Number.isFinite(x)));
   return ops;
  }
- for(const kind of ['shock','chain','thunder']){
+ for(const kind of ['shock','chain','thunderChain','thunder']){
   Object.assign(arc,{kind,life:.31});
   const points=structuredClone(arc.pts);
   const first=paint();
   assert.deepEqual(first,paint());
-  assert.ok(first.some(([op,img])=>op==='drawImage'&&img===shot));
+  const sheet=kind.startsWith('thunder')?blue.shot:shot;
+  const frames=first.filter(([op])=>op==='drawImage');
+  assert.ok(frames.length>0);
+  assert.ok(frames.every(frame=>frame[1]===sheet));
+  assert.ok(frames.every(frame=>frame.at(-1)===(kind==='thunder'?60:32)));
   assert.ok(first.some(([op,x,y])=>op==='lineTo'&&x===98&&y===30));
   arc.life-=1/120;
   assert.notDeepEqual(first,paint());
@@ -620,22 +625,48 @@ test('Flash special arcs follow the original hits, animate between them, pan onc
  assert.deepEqual(paint(),[]);
 });
 
-test('Charged bolts mark contact immediately, animate in order and stay steady with reduced motion',()=>{
- const arc={kind:'charged',pts:[{x:5,y:12},{x:48,y:2},{x:98,y:30}],life:.36,maxLife:.36,delay:.1};
- function paint(life,reduced=false){
-  const {g,ops,v}=combatFixture(reduced);
+test('Charged and normal Flash bolts use identical paths, animation frames and impact sizes',()=>{
+ const blue={shot:{height:48},hit:{height:80},anchor:.8};
+ const art=new Map([['flash',{shot,hit,anchor:.8,blue}]]);
+ const pts=[{x:5,y:12},{x:48,y:2},{x:98,y:30}];
+ function paint(charged,reduced,life){
+  const {g,ops}=combatFixture();
+  const v=new CombatVisuals(art);
+  v.advance(.07,player,reduced);
   g.globalAlpha=1;
-  drawFlashArc(g,{...arc,life},v);
+  drawFlashArc(g,{pts,kind:charged?'charged':undefined,life,maxLife:.19},v);
+  v.hit(charged?'flashBlue':'flash',pts.at(-1),false);
+  v.drawHits(g);
   assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
-  for(const [, ...args] of ops)assert.ok(args.every(x=>typeof x!=='number'||Number.isFinite(x)));
-  return ops;
+  const expected=charged?blue:{shot,hit};
+  assert.ok(ops.some(([op,img])=>op==='drawImage'&&img===expected.shot));
+  assert.ok(ops.some(([op,img])=>op==='drawImage'&&img===expected.hit));
+  return ops.map(([op,img,...args])=>op==='drawImage'?[op,img.height,...args]:[op,img,...args]);
  }
- assert.ok(paint(.32).some(([op,x,y])=>op==='lineTo'&&x===98&&y===30));
- assert.ok(!paint(.32).some(([op])=>op==='fillRect'));
- assert.ok(paint(.24).some(([op])=>op==='fillRect'));
- assert.ok(paint(.12).some(([op])=>op==='closePath'));
- assert.deepEqual(paint(.35,true),paint(.13,true));
- assert.deepEqual(paint(0),[]);
+ for(const reduced of [false,true])for(const life of [.19,.11,.025]){
+  assert.deepEqual(paint(true,reduced,life),paint(false,reduced,life));
+ }
+});
+
+test('Without sprite sheets only the color changes on charged bolts, including reduced motion',()=>{
+ const pts=[{x:0,y:0},{x:40,y:10},{x:95,y:20}];
+ function paint(kind,reduced){
+  const {g,ops}=combatFixture();
+  const v=new CombatVisuals(null);
+  v.reduced=reduced;
+  g.globalAlpha=1;
+  drawFlashArc(g,{pts,kind,life:.12,maxLife:.19},v);
+  const color=g.strokeStyle;
+  ops.length=0;
+  drawFlashArc(g,{pts,kind,life:0,maxLife:.19},v);
+  assert.deepEqual(ops,[]);
+  return color;
+ }
+ for(const reduced of [false,true]){
+  assert.equal(paint(undefined,reduced),'#ffe875');
+  assert.equal(paint('charged',reduced),'#86dcff');
+  assert.equal(paint('thunderChain',reduced),'#86dcff');
+ }
 });
 
 test('Flash stun markers track a moving enemy and the field responds to the strike timer',()=>{

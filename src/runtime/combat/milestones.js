@@ -160,8 +160,8 @@ function stepCastField(f,dt,ends){
     f.left--;
     const target=getPriorityTarget(player,f.radius);
     if(target){
-      addLightningArc({x:target.x,y:target.y-180},target,'shock');
-      areaStrike(target,92,1.65,'THUNDERHEAD');
+      addLightningArc({x:target.x,y:target.y-180},target,'thunder');
+      areaStrike(target,92,1.65,'THUNDERHEAD',FLASH_BLUE);
       if(f.enhanced&&target!==blackHole)target.stunned=Math.max(target.stunned||0,.6);
     }
   }

@@ -3,6 +3,7 @@
 const turn=Math.PI*2;
 const clamp=x=>Math.max(0,Math.min(1,x));
 const gold='#ffd643',white='#fffce2';
+const stormBlue='#86dcff',stormWhite='#edfbff';
 
 function stroke(g,color,width){
  g.strokeStyle=color;
@@ -10,11 +11,11 @@ function stroke(g,color,width){
  g.stroke();
 }
 
-function spark(g,x,y,r){
- g.fillStyle=gold;
+function spark(g,x,y,r,color=gold){
+ g.fillStyle=color;
  g.fillRect(x-r,y-1,2*r,2);
  g.fillRect(x-1,y-r,2,2*r);
- g.fillStyle=white;
+ g.fillStyle=color===stormBlue?stormWhite:white;
  g.fillRect(x-1.5,y-1.5,3,3);
 }
 
@@ -46,7 +47,7 @@ export function drawShockCage(g,e,v){
 }
 
 // Small branching channels peel away from the main conductor and retract.
-function fork(g,x,y,dx,dy,side,u,large){
+function fork(g,x,y,dx,dy,side,u,large,storm){
  const size=Math.min(large?1.4:.8,76/(Math.hypot(dx,dy)||1))*Math.sin(Math.PI*u);
  const ax=(dx*.35-dy*side*.44)*size,ay=(dy*.35+dx*side*.44)*size;
  g.beginPath();
@@ -54,70 +55,38 @@ function fork(g,x,y,dx,dy,side,u,large){
  g.lineTo(x+ax*.62,y+ay*.62);
  g.lineTo(x+ax*.52+dx*.19*size,y+ay*.52+dy*.19*size);
  g.lineTo(x+ax*1.3+dx*.31*size,y+ay*1.3+dy*.31*size);
- stroke(g,'#ffb62755',3);
- stroke(g,large?'#c2f6ff':gold,1);
+ stroke(g,storm?'#338eff73':'#ffb62755',storm?4:3);
+ stroke(g,storm?'#b6ecff':gold,storm?1.25:1);
 }
 
-// Charged bolts leave a gold channel and a thinner blue strand. A white
-// spark runs along the recorded bends, then breaks into a cut-gem outline.
-function drawChargedBolt(g,arc,v){
- const {pts,life,maxLife,delay=0}=arc,n=pts.length-1;
- if(life<=0||n<1)return;
- const primary=delay===0,age=maxLife-life;
- const u=v.reduced?0:clamp((age-delay)/(maxLife-delay));
- const fade=clamp(life*6),front=clamp(u*(primary?2.7:3.5))*n;
- const a=pts[0],b=pts[n],dx=b.x-a.x,dy=b.y-a.y;
- const span=Math.hypot(dx,dy)||1;
- g.save();
- g.lineJoin='round';g.lineCap='round';g.shadowBlur=0;
- g.globalAlpha*=fade;
- g.beginPath();g.moveTo(a.x,a.y);
- for(let i=1;i<=n;i++)g.lineTo(pts[i].x,pts[i].y);
- // Contact reads immediately, even while the pulse is on a previous link.
- if(v.reduced||age<delay){
-  stroke(g,gold,v.reduced?3:1.5);
-  if(v.reduced)stroke(g,'#e0ffff',1.5);
+// Both basic attacks use the same path, sprites and clock. Only the palette changes.
+function drawBasicBolt(g,arc,v){
+ const blue=arc.kind==='charged',id=blue?'flashBlue':'flash';
+ const fade=clamp(arc.life/arc.maxLife);
+ if(!fade||arc.pts.length<2)return;
+ for(let i=1;i<arc.pts.length;i++){
+  const a=arc.pts[i-1],b=arc.pts[i];
+  if(v.beam(g,id,a.x,a.y,b.x,b.y,fade))continue;
+  g.save();
+  g.strokeStyle=blue?stormBlue:'#ffe875';
+  g.globalAlpha=fade;
+  g.lineWidth=2;
+  g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();
   g.restore();
-  return;
  }
- stroke(g,'#ffa22752',primary?10:6);
- stroke(g,gold,primary?4.5:3);
- stroke(g,white,primary?2.5:1.5);
- g.beginPath();g.moveTo(a.x,a.y);
- for(let i=1;i<n;i++){
-  const bend=Math.min(span*.09,primary?13:7)*Math.sin(i*2.4-u*10)*Math.sin(i*Math.PI/n);
-  g.lineTo(pts[i].x-dy/span*bend,pts[i].y+dx/span*bend);
- }
- g.lineTo(b.x,b.y);
- stroke(g,'#60baff5e',3.5);
- stroke(g,'#bcfaff',1);
- if(front<n){
-  const i=Math.floor(front),k=front-i,p=pts[i],q=pts[i+1];
-  const x=p.x+(q.x-p.x)*k,y=p.y+(q.y-p.y)*k;
-  v.glow(g,'flash',x,y,64,64,.88);
-  spark(g,x,y,primary?10:6);
- }else{
-  const r=(primary?34:15)*(1-(1-u)**3);
-  g.globalAlpha*=1-u;
-  v.glow(g,'flash',b.x,b.y,r*3,r*3,.75);
-  g.beginPath();
-  g.moveTo(b.x,b.y-r);g.lineTo(b.x+r*.76,b.y);
-  g.lineTo(b.x,b.y+r);g.lineTo(b.x-r*.76,b.y);g.closePath();
-  stroke(g,gold,primary?2:1);
-  if(primary){
-   spark(g,b.x,b.y-r,4);spark(g,b.x,b.y+r,4);
-   spark(g,b.x-r*.76,b.y,3);spark(g,b.x+r*.76,b.y,3);
-  }
- }
- g.restore();
+ const first=arc.pts[0],end=arc.pts.at(-1);
+ v.streak(g,id,first.x,first.y,end.x,end.y,fade);
 }
 
 // Follow the same segments as the basic attack's animated wake. The complete
 // thin channel marks instant contact, followed by a traveling return stroke.
 export function drawFlashArc(g,arc,v){
- if(arc.kind==='charged')return drawChargedBolt(g,arc,v);
+ if(!arc.kind||arc.kind==='charged')return drawBasicBolt(g,arc,v);
  const pts=arc.pts,n=pts.length-1;
- const sky=arc.kind==='thunder',chain=arc.kind==='chain';
+ const sky=arc.kind==='thunder',storm=sky||arc.kind==='thunderChain';
+ const chain=arc.kind==='chain'||arc.kind==='thunderChain';
+ const color=storm?stormBlue:gold,core=storm?stormWhite:white;
+ const id=storm?'flashBlue':'flash',width=storm?1.25:1;
  const u=clamp(1-arc.life/arc.maxLife);
  if(u>=1||n<1)return;
  const start=pts[0],end=pts[n],dx=end.x-start.x,dy=end.y-start.y;
@@ -136,22 +105,22 @@ export function drawFlashArc(g,arc,v){
   g.globalAlpha=opacity*clamp((1-u)*1.6);
   g.beginPath();g.moveTo(x,y);g.lineTo(tx,ty);
   if(!v.reduced){
-   stroke(g,sky?'#73bcff42':'#ffac193d',(sky?9:5)+pulse*6);
-   stroke(g,gold,(sky?3:1)+pulse*1.7);
+   stroke(g,storm?'#378cff5c':'#ffac193d',((sky?9:5)+pulse*6)*width);
+   stroke(g,color,((sky?3:storm?1.8:1)+pulse*1.7)*width);
   }
-  stroke(g,v.reduced?gold:white,v.reduced?1.4:1+pulse);
+  stroke(g,v.reduced?color:core,(v.reduced?1.4:1+pulse)*width);
   if(!v.reduced){
    g.globalAlpha=opacity*clamp(fade+.55*pulse);
-   v.beam(g,'flash',x,y,tx,ty,1-u,sky);
+   v.beam(g,id,x,y,tx,ty,1-u,sky);
    if(i<n&&(sky||i%2===0)){
     g.globalAlpha=opacity*(1-u);
-    fork(g,tx,ty,tx-x,ty-y,i%3===1?1:-1,u,sky);
+    fork(g,tx,ty,tx-x,ty-y,i%3===1?1:-1,u,sky,storm);
    }
    if(front>=i-1&&front<i){
     const k=front-i+1,px=x+(tx-x)*k,py=y+(ty-y)*k;
     g.globalAlpha=opacity*Math.sin(Math.PI*front/n);
-    v.glow(g,'flash',px,py,sky?70:47,sky?70:47,.85);
-    spark(g,px,py,sky?10:6);
+    v.glow(g,id,px,py,sky?80:47,sky?80:47,.85);
+    spark(g,px,py,sky?12:6,color);
    }
   }
   x=tx;y=ty;
@@ -159,15 +128,15 @@ export function drawFlashArc(g,arc,v){
  if(!v.reduced){
   const radius=(sky?55:chain?21:34)*(1-(1-u)**3);
   g.globalAlpha=opacity*(1-u);
-  v.glow(g,'flash',x,y,radius*3,radius*2,.88);
+  v.glow(g,id,x,y,radius*3,radius*2,.88);
   g.beginPath();g.ellipse(x,y,radius,radius*(sky?.45:1),0,0,turn);
-  stroke(g,gold,1.6);
+  stroke(g,color,1.6);
   if(sky){
    g.beginPath();g.ellipse(x,y,radius*.75,radius*.34,0,0,turn);
-   stroke(g,white,1);
+   stroke(g,core,1);
    for(let i=0;i<10;i++){
     const a=i*turn/10,dist=radius*(i%2?1:.69);
-    spark(g,x+Math.cos(a)*dist,y+Math.sin(a)*dist*.55-u*(1-u)*90,2);
+    spark(g,x+Math.cos(a)*dist,y+Math.sin(a)*dist*.55-u*(1-u)*90,2,color);
    }
   }
  }

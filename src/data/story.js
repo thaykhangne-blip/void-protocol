@@ -1,5 +1,5 @@
 // Fictional campaign dialogue for Void Protocol. Archive IDs are part of the save format.
-import {worlds} from './worlds.js?v=21';
+import {worlds} from './worlds.js?v=22';
 
 const pilot=(text,expression,role='CLEANER · OPEN MIC')=>({speaker:'EXPLORER',role,text,expression});
 const thought=(text,expression,byCore)=>({...pilot(text,expression,'PRIVATE CHANNEL'),byCore});

@@ -1,23 +1,5 @@
 function drawPlayerAttacks(ctx){
-  for(const arc of lightningArcs){
-    if(arc.kind){drawFlashArc(ctx,arc,combatVisuals);continue;}
-    const fade=Math.max(0,arc.life/arc.maxLife);
-    for(let i=1;i<arc.pts.length;i++){
-      const a=arc.pts[i-1],b=arc.pts[i];
-      if(combatVisuals.beam(ctx,'flash',a.x,a.y,b.x,b.y,fade))continue;
-      ctx.save();
-      ctx.strokeStyle='#ffe875';
-      ctx.globalAlpha=fade;
-      ctx.lineWidth=2;
-      ctx.beginPath();
-      ctx.moveTo(a.x,a.y);
-      ctx.lineTo(b.x,b.y);
-      ctx.stroke();
-      ctx.restore();
-    }
-    const first=arc.pts[0],end=arc.pts[arc.pts.length-1];
-    combatVisuals.streak(ctx,'flash',first.x,first.y,end.x,end.y,fade);
-  }
+  for(const arc of lightningArcs)drawFlashArc(ctx,arc,combatVisuals);
   for(const beam of lasers){
     const fade=Math.max(0,beam.life/beam.maxLife);
     const x2=beam.x+beam.vx*beam.length,y2=beam.y+beam.vy*beam.length;
