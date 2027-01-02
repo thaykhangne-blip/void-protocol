@@ -1,5 +1,5 @@
 import {auralisRose} from '../../../data/elementColors.js?v=2';
-import {pearl,gold,rim,rose,silk} from './auralisLight.js?v=10';
+import {pearl,gold,rim,rose,silk} from './auralisLight.js?v=11';
 import {facet,glint,halo,ramp} from '../gemArt.js';
 
 const {sin,cos,PI}=Math;

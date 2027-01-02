@@ -3,35 +3,35 @@
 import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=23';
 import {ascensions,evolutionStep} from './data/ascension.js?v=12';
 import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=25';
-import {coreTactics} from './data/coreTactics.js?v=14';
+import {coreTactics} from './data/coreTactics.js?v=15';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js?v=2';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
 import {createStarChart} from './ui/starChart.js?v=5';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js?v=3';
 import {loadSun,releaseSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=4';
-import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=15';
-import {drawCorvusEffect,drawRavenBrand} from './render/cores/corvusFx.js?v=14';
-import {drawCorvusPose} from './render/cores/corvusArt.js?v=10';
-import {drawFrostWard} from './render/cores/frostFx.js?v=10';
-import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=16';
-import {drawDash} from './render/effects/elementFx.js?v=9';
+import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=16';
+import {drawCorvusEffect,drawRavenBrand} from './render/cores/corvusFx.js?v=15';
+import {drawCorvusPose} from './render/cores/corvusArt.js?v=11';
+import {drawFrostWard} from './render/cores/frostFx.js?v=11';
+import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=17';
+import {drawDash} from './render/effects/elementFx.js?v=10';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard,drawBloodHost} from './render/cores/crimson/crimsonFx.js?v=7';
 import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=9';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
-import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=9';
+import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=10';
 import {elementLabel} from './ui/elementSymbols.js?v=3';
-import {createIconSet} from './ui/icons.js?v=64';
+import {createIconSet} from './ui/icons.js?v=65';
 import { createGameAudio } from './audio/audio.js?v=6';
-import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=14';
+import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=15';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=3';
-import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=57';
-import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=47';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=44';
-import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=28';
+import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=58';
+import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=48';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=45';
+import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=29';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
 import {paintFieldUnit,buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=8';
 import {drawSalvoCharge,drawPatrolAttack,drawHostileShot,drawHostileImpact} from './render/entities/hostileArt.js?v=2';
@@ -39,11 +39,11 @@ import {drawTitanPlate} from './render/entities/titanArt.js?v=6';
 import {titans,campaignTitan,advanceTitan} from './modes/titans.js?v=5';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=10';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=56';
-import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=56';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=57';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=57';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects, drawDelusionTags, drawSirenFallback} from './render/entities/companionSprites.js?v=9';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=48';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=49';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=18';
 import { cores, elements } from './data/cores.js?v=18';
@@ -141,9 +141,18 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.54";
+const GAME_VERSION="0.8.55";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.55",
+    "date": "2027-01-02",
+    "title": "Split Amethyst",
+    "changes": [
+      "A four-point rift now shines through Corvus’s amethyst in all five forms. Fine scale patterns catch the light on the crescent edges.",
+      "Vipers appear as violet shards with curving trails. Nevermore opens an eclipse above the pilot, leaving incoming shots visible."
+    ]
+  },
   {
     "version": "0.8.54",
     "date": "2027-01-02",
@@ -232,16 +241,6 @@ const PATCH_NOTES = [
     "changes": [
       "Revisit the Cleaner’s first shift at Dock Nine and find out how a routine bay inspection landed you a five-sector cleanup job.",
       "Replay Clocking In, Meeting Recap and The Rift Colossus in Codex → Story. Existing unlocks and recovered files carry over."
-    ]
-  },
-  {
-    "version": "0.8.46",
-    "date": "2027-01-01",
-    "title": "Open mic",
-    "changes": [
-      "The Explorer and I.G.P.A. trade 56 short exchanges during Campaign and Survival. Their animated portraits stay on the HUD while you fly.",
-      "Listen for reactions to low HP, repairs, boss kills, new perks, your first kill, kill streaks, Core evolution and a fully charged ultimate.",
-      "Survival boss defeats now play over the action. To mute banter, open Settings → Combat HUD and turn off In-run banter. Story scenes stay enabled."
     ]
   }
 ];
@@ -10226,9 +10225,9 @@ function highlightEffectNumbers(value){
 
 function codexDemoUrl(file,extension){
   const url='assets/codex/'+file+'.'+extension;
-  if(file==='corvus-forms')return url+'?v=5';
+  if(file==='corvus-forms')return url+'?v=6';
   if(file==='blood-dividend')return url+'?v=2';
-  if(file.startsWith('corvus-')||file==='funeral-eclipse')return url+'?v=11';
+  if(file.startsWith('corvus-')||file==='funeral-eclipse')return url+'?v=12';
   return url;
 }
 
@@ -11679,7 +11678,7 @@ let guideJob=null;
 function refreshGuidePortrait(){
   const host=guidePortrait,id=host?.dataset?.core;
   const url=id&&!host.offscreen&&!document.hidden&&!reducedMotion.matches
-    ?'assets/codex/portraits/'+id+'-'+host.dataset.tier+'.webp'+(id==='corvus'?'?v=3':''):null;
+    ?'assets/codex/portraits/'+id+'-'+host.dataset.tier+'.webp'+(id==='corvus'?'?v=4':''):null;
   if(guideJob){
     if(guideJob.host===host&&guideJob.url===url)return;
     const {timer,image}=guideJob;

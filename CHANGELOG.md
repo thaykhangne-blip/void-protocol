@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.55 — 2027-01-02 — Split Amethyst
+
+- A four-point rift now shines through Corvus’s amethyst in all five forms. Fine scale patterns catch the light on the crescent edges.
+- Vipers appear as violet shards with curving trails. Nevermore opens an eclipse above the pilot, leaving incoming shots visible.
+
 ## v0.8.54 — 2027-01-02 — Rift Serpent
 
 - A viper coils around the rift in Corvus’s amethyst. Each evolution adds gilded scales, orbiting fragments or a brighter crown.
