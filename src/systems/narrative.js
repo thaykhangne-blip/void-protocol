@@ -1,4 +1,4 @@
-import {paintSpeaker} from '../render/comms.js?v=1';
+import {paintSpeaker} from '../render/comms.js?v=2';
 
 /* Reusable cinematic and arcade-style dialogue player for campaign story scenes. */
 export function createNarrativeSystem({dialog,getProgress,saveProgress,motionReduced=()=>false,getPilot=()=>null,paintPilot=()=>{},paintShot,onStart=()=>{},onEnd=()=>{},onSound=()=>{},onType=()=>{}}){

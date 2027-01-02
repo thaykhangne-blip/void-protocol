@@ -1,4 +1,4 @@
-import {exchanges,perkExchanges} from '../data/banter.js?v=2';
+import {exchanges,perkExchanges,procedureCalls} from '../data/banter.js?v=3';
 
 // This clock advances only in flight. No timers, dialogue state, save data or
 // combat objects are written by the radio. A new pilot starts a clean session.
@@ -32,14 +32,17 @@ export function createRunBanter(random=Math.random){
   tier=player?.evoTier||0;
   clock=quietUntil=lowUntil=perkUntil=streak=streakEnd=0;
  }
+ let sector;
  function start(kind,pool=exchanges[kind]){
+  if(sector===0||sector===1)pool=procedureCalls[kind]||pool;
   const pair=draw(pool);
   call={kind,pair,index:0,line:pair[0],elapsed:0};
   if(kind==='low')lowUntil=clock+18;
   if(kind==='perk')perkUntil=clock+14;
   quietUntil=clock+12;
  }
- function tick(dt,{player,build,kills,ready,state,enabled,blocked,finalBoss}){
+ function tick(dt,{player,build,kills,ready,state,enabled,blocked,finalBoss,sector:world}){
+  sector=world;
   if(!enabled||!player||player.hp<=0||state==='dead'){
    pilot=bossPilot=collapsedBoss=call=pendingPerk=null;
    return null;

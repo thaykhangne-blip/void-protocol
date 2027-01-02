@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.60-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.61-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -18,17 +18,22 @@
 
 ## So, what is Void Protocol?
 
-Your manager sends “hey, got a sec?” You react with a thumbs-up. Six hours later you’re in orbit, cleaning up after V-Corp’s power test. Your ship’s AI just found a tooth in the air intake.
+V-Corp bet everything on instant calls and teleportation between worlds. Three years after launch, five black holes are still open. The flight crew got laid off. You’re the Cleaner, and they’ve offered you five times your usual pay.
 
-Void Protocol is a browser-based action roguelike. Board a living elemental Core, fight through branching rooms and pick upgrades as the Core evolves. You’re the only person aboard. Somebody else keeps clocking in with your badge.
+Void Protocol is a browser-based action roguelike. Pilot an unfinished elemental Core, fight through branching rooms and pick upgrades as your airship evolves.
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.60. Development is ongoing.
+> **Current version:** Beta v0.8.61. Development is ongoing.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.61 — Other Duties
+
+- Board a Totally Experimental Elemental Airship with I.D.G.A.F. and clean up the Singularity Initiative across five sectors.
+- Replay the revised transmissions and internal memos in Codex → Story. Previous unlocks and recorded Core forms carry over.
 
 ### v0.8.60 — Smoother Deployment
 
@@ -534,23 +539,9 @@ In **Settings → Controls → Basic Attack**, choose **Auto** to fire at target
 
 ## The mess V-Corp made
 
-You spent nine years cleaning Dock Nine. Before a power test, your last job was to check the bay for people and loose tools. Only the launch director could authorise ignition. Six months after the dock disappeared, V-Corp has put your name on the cleanup order for all five sectors.
+Dr. P grew nine Cores from an extraterrestrial particle. Eleven days after his mysterious dismissal, you’re aboard one of his Totally Experimental Elemental Airships (TEEA). Your only company is I.D.G.A.F., the Interstellar Diagnostics and Governance Automation Facilitator. Every call to the mothership gets a recorded answer.
 
-You play the Explorer, the only person aboard an **Astral Reliquary**. You talk to Dispatch at V-Corp and **I.G.P.A.** (Intergalactic Personal Assistant), the AI that runs your ship. Each ship is a dormant elemental Core. Boarding wakes it. Exposure to each world draws out its true power. Corvus flies as *Ebon Requiem* and Aether as *Astral Meridian*.
-
-| Sector | Clearance order |
-| --- | --- |
-| **Ashen Reach** | Close the wells around Dock Nine. Find out what bit the ship. |
-| **Cryo Archive** | Follow a duplicate time card into a frozen laboratory. |
-| **Verdant Ruin** | Find out why the flowers sound like you. |
-| **Event Horizon** | Compare your warning with the launch recap and find out who signed off. |
-| **Pale Terminus** | Destroy the Hollow Sun before it reaches the inhabited belt. Be careful what you bring home. |
-
-The Explorer and I.G.P.A. also react to combat in real time. These short calls never pause the game, require input or count towards archive progress. Toggle **In-run banter** in **Settings → Combat HUD**. With reduced motion, the portraits keep their expressions and stay still.
-
-The Story Archive holds 60 transmissions and ten internal records. Each world has a flashback and a memory that changes with your Core. Recover a log in Room 10 to hear more in Room 18. Clear the sector for a second exhibit. Replay the cutscenes in **Transmissions** and **Internal memos**.
-
-The story mixes corporate satire, cosmic horror and dark comedy. The Explorer swears. Dispatch would like to remind you that this call is recorded. I.G.P.A. recommends keeping your own copy.
+Follow the trail from Ashen Reach through Cryo Archive, Verdant Ruin and Event Horizon to Pale Terminus. The Story Archive holds 60 transmissions and ten records. Recover a log in Room 10 for extra dialogue in Room 18. Your Core changes one memory per sector. You can turn off flight chatter in Settings → Combat HUD without skipping story scenes.
 
 ## Running the game
 
@@ -583,7 +574,7 @@ The code is split into separate files rather than packed into one enormous HTML 
 
 ## Where development stands
 
-The current beta is **v0.8.48**. Combat, enemy behaviour, room objectives, core balance, visuals, progression, and story are all still being worked on. Expect rough edges. If something is broken, unfair, confusing, or unexpectedly hilarious, a clear bug report with steps to reproduce it is useful.
+The current beta is **v0.8.61**. Combat, enemy behaviour, room objectives, core balance, visuals, progression, and story are all still being worked on. Expect rough edges. If something is broken, unfair, confusing, or unexpectedly hilarious, a clear bug report with steps to reproduce it is useful.
 
 - [Report a bug or suggest a feature](https://github.com/thaykhangne-blip/void-protocol/issues)
 - [Browse the source](https://github.com/thaykhangne-blip/void-protocol)

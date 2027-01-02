@@ -26,7 +26,7 @@ test('every call has two short, expressive lines from opposite sides of the cock
   assert.ok(pool.length>1);
   for(const pair of pool){
    assert.equal(pair.length,2);
-   assert.deepEqual(new Set(pair.map(l=>l.speaker)),new Set(['EXPLORER','I.G.P.A.']));
+   assert.deepEqual(new Set(pair.map(l=>l.speaker)),new Set(['CLEANER','I.D.G.A.F.']));
    assert.ok(pair.every(l=>moods.has(l.expression)&&l.text.length<=45&&l.text.trim()));
   }
  }

@@ -49,18 +49,18 @@ import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSpri
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=8';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=22';
 import { cores, elements } from './data/cores.js?v=19';
-import {signals,signalOptions,nextSignal,decideSignal,signalEnding} from './data/signals.js?v=2';
+import {signals,signalOptions,nextSignal,decideSignal,signalEnding} from './data/signals.js?v=3';
 import {specialists,patrolPool,claimHusk,phaseOut,moveSpecialist} from './modes/patrols.js?v=1';
 import {enemyArmor,singularityArmor,enemyDefense,ravenBrandStacks,restoreCoreArmor} from './systems/armor.js?v=2';
 import { perkDescriptions, PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=21';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=6';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js?v=1';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=27';
-import { paintStoryShot } from './render/storyCinema.js?v=7';
-import { createRunBanter } from './systems/banter.js?v=2';
-import { createBanterHud } from './ui/banter.js?v=1';
-import { createNarrativeSystem } from './systems/narrative.js?v=10';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=28';
+import { paintStoryShot } from './render/storyCinema.js?v=8';
+import { createRunBanter } from './systems/banter.js?v=3';
+import { createBanterHud } from './ui/banter.js?v=2';
+import { createNarrativeSystem } from './systems/narrative.js?v=11';
 import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltimateMasteryRank } from './abilities/ultimateScaling.js?v=2';
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=5';
 import { fireCinderBarrage, guideCinderFireball } from './abilities/autoAttacks/cinder.js?v=2';
@@ -144,9 +144,18 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.60";
+const GAME_VERSION="0.8.61";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.61",
+    "date": "2027-01-03",
+    "title": "Other Duties",
+    "changes": [
+      "Board a Totally Experimental Elemental Airship with I.D.G.A.F. and clean up the Singularity Initiative across five sectors.",
+      "Replay the revised transmissions and internal memos in Codex → Story. Previous unlocks and recorded Core forms carry over."
+    ]
+  },
   {
     "version": "0.8.60",
     "date": "2027-01-02",
@@ -229,17 +238,6 @@ const PATCH_NOTES = [
     "changes": [
       "Patrols and bosses now show their attack patterns, counters, locations and base defense together. Enemy icons stay in the roster, and attack previews are gone.",
       "Long names have more room, and the roster uses the Codex scrollbar."
-    ]
-  },
-  {
-    "version": "0.8.53",
-    "date": "2027-01-02",
-    "title": "Read the Volley",
-    "changes": [
-      "Each titan has a distinct charge and projectile. Watch venom gather at the Basilisk’s fangs, feathers ignite across the Seraph’s wings and ice form along the Monarch’s firing line.",
-      "Patrols show new attack cues, from a rammer’s rush to the Mimic’s pounce. Sector wells fire hollow cores, and the Hollow Sun’s jets carry ripples inside the beam.",
-      "The Codex Field Guide demonstrates all 13 patrol roles and 21 boss entries, including the Pale Terminus variants. Only the selected entry animates. Reduced motion shows a still pose.",
-      "Damage, firing intervals, shot speeds and hitboxes are unchanged."
     ]
   }
 ];
@@ -5712,7 +5710,7 @@ function answerSignal(fork){
   const options=signalOptions(entry,call.returning);
   narrative.play(signalScene(entry,lines),{force:true,markSeen:false,onComplete:()=>{
     state='signal';
-    const summary=call.returning?'Ship thirteen is calling from inside the Reliquary.':entry.brief;
+    const summary=call.returning?'Ship thirteen is calling from inside the TEEA.':entry.brief;
     showModal('PRIVATE CHANNEL  /  '+(call.returning?'CALLBACK':'UNLISTED SIGNAL'),entry.title,summary,
       options.map((option,i)=>({
         title:option.title,desc:option.desc.replace('{step}',room+((room+1)%5===0?2:1)),
@@ -10025,7 +10023,7 @@ function showCredits(){
       const popup=document.createElement('div');
       popup.className='credits-easter-egg-backdrop';
       popup.style.cssText='position:fixed!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:16px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:auto!important;z-index:2147483647!important;transform:none!important';
-      popup.innerHTML=`<section class="credits-easter-egg" role="dialog" aria-modal="true" aria-labelledby="vcorpRoastTitle"><div class="credits-easter-egg-tag">UNAUTHORIZED TRANSMISSION · V-CORP</div><h3 id="vcorpRoastTitle">TO V-CORP MANAGEMENT</h3><p>You cut the night shift. The black hole kept its hours.</p><p>You sent me to close Singularities. One of them had teeth.</p><p>I.G.P.A. has itemised the bite marks. Please find our invoice attached.</p><p class="credits-easter-egg-signoff">TRANSMISSION ENDS · NO EXECUTIVE SUMMARY PROVIDED</p><button type="button" class="btn" data-dismiss-vcorp>CLOSE CHANNEL</button></section>`;
+      popup.innerHTML=`<section class="credits-easter-egg" role="dialog" aria-modal="true" aria-labelledby="vcorpRoastTitle"><div class="credits-easter-egg-tag">UNAUTHORIZED TRANSMISSION · V-CORP</div><h3 id="vcorpRoastTitle">TO V-CORP MANAGEMENT</h3><p>You cut the night shift. The black hole kept its hours.</p><p>You sent me to close Singularities. One of them had teeth.</p><p>I.D.G.A.F. has itemised the bite marks. Please find our invoice attached.</p><p class="credits-easter-egg-signoff">TRANSMISSION ENDS · NO EXECUTIVE SUMMARY PROVIDED</p><button type="button" class="btn" data-dismiss-vcorp>CLOSE CHANNEL</button></section>`;
       document.body.appendChild(popup);
       const close=()=>{popup.remove();document.removeEventListener('keydown',onKey);sfx('ui')};
       popup.querySelector('[data-dismiss-vcorp]').onclick=close;
@@ -10474,7 +10472,7 @@ function showFieldGuide(group='patrols',focus=0){
     const e=index[b.dataset.call],last=log[e.id];
     const lines=last.returning?e.returnLines:e.lines;
     const response=signalOptions(e,last.returning)[last.index];
-    const selection={speaker:'EXPLORER',role:'LOGGED DECISION',text:response.title+'.',expression:'calm'};
+    const selection={speaker:'CLEANER',role:'LOGGED DECISION',text:response.title+'.',expression:'calm'};
     const scene=signalScene(e,[...lines,selection,response.line]);
     scene.worldIndex=last.world;scene.room=last.room;
     narrative.play(scene,{force:true,markSeen:false,onComplete:()=>showFieldGuide('signals',e.slot)});
@@ -11026,7 +11024,7 @@ function completeWorld(){
       ]);
     }else{
       state='worldcomplete';
-      showModal('CAMPAIGN COMPLETE','ALL CLEAR','Five sectors cleared. One very long commute. Replay the Explorer’s last call with I.G.P.A. in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a sector and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
+      showModal('CAMPAIGN COMPLETE','ALL CLEAR','Five sectors cleared. One very long shift. Replay the Cleaner’s last call with I.D.G.A.F. in the Story Archive.',[{glyph:'↻',color:'#72f6ff',title:'PLAY AGAIN',desc:'Choose a sector and start a new run.',action:showWorldSelect},{glyph:'⌂',color:'#ffe38a',title:'MAIN MENU',desc:'Return to the title screen.',action:showMainMenu}]);
     }
   };
   const outro=worldOutroScenes[completedIndex];
@@ -18159,7 +18157,7 @@ const renderBanter=createBanterHud($('runBanter'));
 
 function updateRunBanter(dt){
   const call=runBanter.tick(dt,{
-    player,build,kills,state,
+    player,build,kills,state,sector:survival?null:currentWorld,
     ready:energy>=100&&!player?.sovereign&&!blackSunActive(),
     finalBoss:blackHole?.isFinalBoss?blackHole:null,
     enabled:!drill&&saveData.hud.banter,

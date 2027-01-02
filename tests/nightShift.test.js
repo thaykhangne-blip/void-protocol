@@ -163,7 +163,7 @@ test('Thirteen can call back once, and the logged answer changes the ending with
  assert.equal(saved.signalJob.step,6);
  assert.equal(nextSignal(saved,4,first),null);
  const original=clone(campaignConvergenceScene);
- const endings=[0,1,2].map(i=>signalEnding(campaignConvergenceScene,i).lines.at(-3).text);
+ const endings=[0,1,2].map(i=>signalEnding(campaignConvergenceScene,i).lines[0].text);
  assert.equal(new Set(endings).size,3);
  assert.deepEqual(campaignConvergenceScene,original);
  assert.equal(signalEnding(original,null),original);

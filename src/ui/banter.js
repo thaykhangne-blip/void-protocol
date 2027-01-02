@@ -1,4 +1,4 @@
-import {paintSpeaker} from '../render/comms.js?v=1';
+import {paintSpeaker} from '../render/comms.js?v=2';
 
 // Render whole lines immediately so a pilot can glance away and back.
 // Only the pixel display repaints while the speaker is talking.
