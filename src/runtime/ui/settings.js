@@ -7,8 +7,8 @@ function showSettings(returnState='paused'){
   const {musicEnabled,sfxEnabled,musicVolume,sfxVolume}=saveData;
   renderDeck(menuHeading('VOID PROTOCOL','SETTINGS','settings','settingsBack',returnState==='paused'?'pause menu':'main menu'),`
  <div class="settings-grid"><section><h3>DISPLAY &amp; AUDIO</h3>
- <div class="setting-row ui-scale-row"><div style="flex:1;min-width:0"><b>UI SIZE</b><input id="uiScale" aria-label="UI size" type="range" min="80" max="150" step="10" value="${Math.round(saveData.uiScale*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="uiScaleValue">${Math.round(saveData.uiScale*100)}%</b></div>
- <div class="setting-row"><div><b>SIGNATURE VOID WEAPON</b><br><span>Show the matching weapon in flight. Stats stay the same.</span></div><button class="btn" id="shardToggle" aria-label="Show orbiting signature Void Weapon" aria-pressed="${saveData.showSignatureOrbit===true}">${saveData.showSignatureOrbit===true?'ON':'OFF'}</button></div>
+ <div class="setting-row ui-scale-row"><div style="flex:1;min-width:0"><b>INTERFACE SIZE</b><input id="uiScale" aria-label="UI size" type="range" min="80" max="150" step="10" value="${Math.round(saveData.uiScale*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="uiScaleValue">${Math.round(saveData.uiScale*100)}%</b></div>
+ <div class="setting-row"><div><b>WEAPON ORBIT</b><br><span>Show your signature weapon in flight. Visual only.</span></div><button class="btn" id="shardToggle" aria-label="Show orbiting signature Void Weapon" aria-pressed="${saveData.showSignatureOrbit===true}">${saveData.showSignatureOrbit===true?'ON':'OFF'}</button></div>
  <div class="setting-row"><div><b>BACKGROUND MUSIC</b></div><button class="btn" id="musicToggle" aria-label="Background music" aria-pressed="${musicEnabled}">${musicEnabled?'ON':'OFF'}</button></div>
  <div class="setting-row"><div style="flex:1"><b>MUSIC VOLUME</b><input id="musicVolume" aria-label="Music volume" type="range" min="0" max="100" value="${Math.round(musicVolume*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="musicVolumeValue">${Math.round(musicVolume*100)}%</b></div>
  <div class="setting-row"><div><b>SOUND EFFECTS</b></div><button class="btn" id="sfxToggle" aria-label="Sound effects" aria-pressed="${sfxEnabled}">${sfxEnabled?'ON':'OFF'}</button></div>
@@ -22,10 +22,10 @@ function showSettings(returnState='paused'){
   </div>
   <span id="attackModeHint" aria-live="polite"></span>
  </div>
- <div class="setting-row"><div><b>COMBAT HUD</b><br><span>Layout and visibility</span></div><button class="btn" id="hudOpen">EDIT</button></div>
+ <div class="setting-row"><div><b>COMBAT HUD</b><br><span>Choose what appears during combat.</span></div><button class="btn" id="hudOpen">EDIT</button></div>
  <div class="setting-row"><div><b>FLIGHT MANUAL</b><br><span>Controls and radar</span></div><button class="btn" id="manualOpen">OPEN</button></div>
  <h3>ADVANCED</h3>
- <div class="setting-row"><div><b>DEVELOPER MODE</b><br><span>${developerMode?'Free pulls and guarantees carry over to your regular save. All other changes expire on exit.':'Password required. Unlock everything until reload. Free pulls update your regular save.'}</span></div><button class="btn" id="developerModeToggle">${developerMode?'ON · EXIT':'OFF · ENABLE'}</button></div>
+ <div class="setting-row"><div><b>DEVELOPER MODE</b><br><span>${developerMode?'Pulls, guarantees and core rank changes affect your regular save.':'Password required. Pulls and core rank changes affect your regular save.'}</span></div><button class="btn" id="developerModeToggle">${developerMode?'ON · EXIT':'OFF · ENABLE'}</button></div>
  ${developerMode?'<div class="setting-row"><div><b>MAX RANKS</b><br><span>Max out Void Weapons and core upgrades for this session.</span></div><button class="btn" id="maxDeveloperRanks">MAX ALL</button></div>':''}
  <div class="setting-row" id="developerPasswordPanel" style="display:none;flex-direction:column;align-items:stretch;gap:8px">
   <label for="developerPassword" style="font-size:11px;color:var(--muted)">DEVELOPER PASSWORD</label>

@@ -77,7 +77,7 @@ function showWorldSelect(){
     <p id="worldHoloDescription"></p>
    </div>
    <div class="chart-status">
-    <div class="chart-stats"><span>ROOMS CLEARED <b id="worldHoloBest"></b></span>
+    <div class="chart-stats"><span>BEST RUN <b id="worldHoloBest"></b></span>
     <button type="button" id="worldDifficultyToggle" aria-pressed="false" disabled><i></i><span class="difficulty-toggle-label">NORMAL</span></button></div>
     <div class="chart-progress" aria-hidden="true"></div>
     <button type="button" id="worldHoloDeploy"></button>
@@ -108,7 +108,7 @@ function showWorldSelect(){
     meter.style.setProperty('--cleared',Math.min(100,100*(saveData.bestRooms[selected]||0)/w.rooms)+'%');
     const launch=$('worldHoloDeploy');
     launch.disabled=!unlocked;
-    launch.innerHTML=unlocked?'ENTER SECTOR <span>→</span>':icon('lock','⌁')+' CLEAR '+worlds[selected-1].name;
+    launch.innerHTML=unlocked?'CHOOSE CORE <span>→</span>':icon('lock','⌁')+' CLEAR '+worlds[selected-1].name;
     $('worldHoloPrev').disabled=selected===0;
     $('worldHoloNext').disabled=selected===worlds.length-1;
     modal.querySelectorAll('[data-holo-world]').forEach((button,i)=>{
@@ -120,7 +120,7 @@ function showWorldSelect(){
     if(selected>=saveData.unlockedWorlds)return;
     const idx=selected;
     if(saveData.campaignCheckpoint){
-      confirmInGame('REPLACE CAMPAIGN RUN?','Starting over deletes your Campaign checkpoint and current build.','DELETE & START OVER',()=>{saveData.campaignCheckpoint=null;beginSelectedWorld(idx)},showWorldSelect,'KEEP SAVE');
+      confirmInGame('START A NEW RUN?','You’ll lose your current build and checkpoint. Your collection and permanent upgrades stay safe.','REPLACE RUN',()=>{saveData.campaignCheckpoint=null;beginSelectedWorld(idx)},showWorldSelect,'KEEP CURRENT RUN');
       return
     }
     saveData.campaignCheckpoint=null;
@@ -158,7 +158,7 @@ function completeWorld(){
       const next=worlds[completedIndex+1];
       state='worldcomplete';
       showModal('SECTOR CLEARED',w.name+' CONQUERED',next.name+' unlocked. Entering a new sector resets your build.',[
-        {glyph:next.symbol,color:next.accent,title:'ENTER '+next.name,desc:next.rooms+' rooms · New build',action:()=>{beginSelectedWorld(completedIndex+1)}},
+        {glyph:next.symbol,color:next.accent,title:'ENTER '+next.name,desc:next.rooms+' rooms · Fresh start',action:()=>{beginSelectedWorld(completedIndex+1)}},
         {glyph:'⌂',color:'#72f6ff',title:'CAMPAIGN MAP',desc:'Choose a sector.',action:showWorldSelect}
       ]);
     }else{

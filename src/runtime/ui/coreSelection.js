@@ -40,7 +40,7 @@ function showCoreSelection(previewCoreId=null){
   modal.innerHTML=`<div class="gallery-shell">
   <div class="gallery-header">
    <button type="button" id="coreHoloBack" class="gallery-back" aria-label="Back to ${survival?'Survival':'campaign map'}">←</button>
-   <h2>ASTRAL RELIQUARIES</h2>
+   <h2>CHOOSE A CORE</h2>
    <div class="gallery-sector">${!survival&&currentWorld>=0?'<span>SECTOR '+String(currentWorld+1).padStart(2,'0')+'</span>':''}<b>${location}</b></div>
   </div>
   ${galleryRoster('coreHolo','Choose core','core',cores.map((c,i)=>`<button type="button" class="gallery-tile" data-holo-core="${i}" style="--tint:${c.color}" aria-label="${c.name}${isCoreUnlocked(c.id)?'':', locked'}">
@@ -50,7 +50,7 @@ function showCoreSelection(previewCoreId=null){
    ${galleryHero('coreHolo')}
    <div class="gallery-inspector">
     <section class="gallery-stats">
-     <h4>STARTING STATS</h4>
+     <h4>DEPLOYMENT STATS</h4>
      <dl>
       <div><dt>ATK</dt><dd id="coreHoloAttack"></dd></div>
       <div><dt>MAX HP</dt><dd id="coreHoloSpeed"></dd></div>
@@ -109,16 +109,21 @@ function showCoreSelection(previewCoreId=null){
     if(fallback)fallback.style.backgroundPosition=position;
     portraitTier=0;
     portraitFrame=-1;
-    $('rankNotice').innerHTML=`Starting evolution · ${rank} / ${rankCosts.length}
-      <span>${universalShardIcon()} Universal Shards · ${saveData.coreShards.toLocaleString('en-US')}</span>`;
-    button.disabled=!cost||!unlocked||saveData.coreShards<cost;
-    button.textContent=!unlocked?'Locked':cost?'Rank Up · '+cost:'Max rank';
+    $('rankNotice').innerHTML=`<strong>Rank ${rank}</strong><i class="rank-meter" aria-hidden="true">${rankCosts.map((_,i)=>`<i class="${i<rank?'filled':''}"></i>`).join('')}</i>
+      <span>${universalShardIcon()} ${saveData.coreShards.toLocaleString('en-US')} Universal Shards</span>`;
+    button.disabled=!cost||!unlocked;
+    button.classList.toggle('preview-only',!!cost&&saveData.coreShards<cost);
+    for(const icon of modal.querySelectorAll('#coreHoloEvolutions [data-tier]')){
+      icon.classList.toggle('rank-earned',Number(icon.dataset.tier)<=rank);
+    }
+    button.textContent=!unlocked?'Locked':!cost?'Max rank':saveData.coreShards<cost?'Preview rank '+(rank+1):'Rank Up · '+cost;
   }
 
   $('coreRankUp').onclick=()=>{
     const c=cores[selected];
     if(!isCoreUnlocked(c.id)||$('coreRankUp').disabled)return;
     const rank=saveData.coreRanks[c.id]||0,cost=rankCosts[rank];
+    const missing=cost-saveData.coreShards;
     const before=coreLaunchPreview(c,saveData,rank);
     const after=coreLaunchPreview(c,saveData,rank+1);
     const changes=[['ATK',before.damage,after.damage,2],['Max HP',before.maxHp,after.maxHp,0],
@@ -131,25 +136,26 @@ function showCoreSelection(previewCoreId=null){
     const spec=ascensions[c.id];
     const paths=rank===1||rank===2;
     const unlock=paths?
-      `<div>${rank===1?'Choose one path at deployment.':'Your chosen path gains its matching effect.'}</div>`+
-      spec.paths.map(path=>`<div><b>${spec.pathLabels?.[path[0]]||path[0]}</b> · ${path[rank]}</div>`).join(''):
+      `<div>${rank===1?'Choose a path when you start a run.':'Choose one of these bonuses at the start of each run.'}</div>`+
+      spec.paths.map(path=>`<div class="rank-path"><b>${spec.pathLabels?.[path[0]]||path[0]}</b> ${path[rank]}</div>`).join(''):
       `<div>${detail}</div>`;
     const dialog=document.createElement('dialog');
     dialog.className='rank-confirm';
     dialog.setAttribute('aria-labelledby','rankTitle');
     dialog.innerHTML=`<div class="rank-heading">${universalShardIcon()}<div>${c.name}
       <div id="rankTitle">Rank ${rank} → ${rank+1}</div></div></div>
-      <div class="rank-deltas">${rows||'Starting stats stay the same.'}</div>
+      <div class="rank-subtitle">Start every run at evolution ${rank+1}.</div>
+      <div class="rank-deltas">${rows||'No stat changes this rank.'}</div>
       <div class="rank-unlock"><strong>${title}</strong>${unlock}</div>
-      <div class="rank-price">Universal Shards · ${saveData.coreShards} → ${saveData.coreShards-cost}</div>
-      <footer><button type="button" autofocus>Cancel</button><button type="button">Rank Up · ${cost}</button></footer>`;
+      <div class="rank-price">${missing>0?`You need ${missing} more Universal ${missing===1?'Shard':'Shards'}. Find them in Mystery Deliveries.`:`Universal Shards <b>${saveData.coreShards} → ${saveData.coreShards-cost}</b>`}</div>
+      <footer><button type="button" autofocus>${missing>0?'Close':'Cancel'}</button><button type="button" ${missing>0?'disabled':''}>Rank Up · ${cost}</button></footer>`;
     modal.append(dialog);
     dialog.onkeydown=e=>e.stopPropagation();
     dialog.onclose=()=>dialog.remove();
     const [cancel,confirm]=dialog.querySelectorAll('button');
     cancel.onclick=()=>dialog.close();
     confirm.onclick=()=>{
-      if(!dialog.open)return;
+      if(!dialog.open||missing>0)return;
       dialog.close();
       if(state==='coreselect'&&cores[selected]===c)commitRank(c,rank);
     };
@@ -165,7 +171,7 @@ function showCoreSelection(previewCoreId=null){
     }
     const next=Number.isFinite(profile?.coreCurrency)&&(profile.coreRanks?.[c.id]||0)===rank&&rankUp(profile,c.id);
     if(!next||!writeProfile(next)){
-      $('rankNotice').textContent='Save unavailable. No shards spent.';
+      $('rankNotice').textContent='Couldn’t save. You kept your shards.';
       return;
     }
     saveData.coreRanks=next.coreRanks;
@@ -208,20 +214,20 @@ function showCoreSelection(previewCoreId=null){
   </button>`;
     const weapon=getVoidWeapon(saveData.equippedVoidWeapons?.[c.id]);
     $('coreVoidWeaponSlot').innerHTML=gear('manageCoreWeapon',weapon?itemIcon(weapon):icon('attack','＋'),
-    weapon?'VOID WEAPON EQUIPPED':'VOID WEAPON SLOT',weapon?.name||'NO WEAPON',
+    'VOID WEAPON',weapon?.name||'NO WEAPON',
     weapon?weaponStatus(weapon,c.id):'Equip for stat bonuses.',
-    weapon?'MANAGE →':'INVENTORY →',weapon?.color||'#ffe3a7');
+    weapon?'CHANGE →':'EQUIP →',weapon?.color||'#ffe3a7');
     $('manageCoreWeapon').onclick=()=>showVoidWeaponInventory(c.id);
     const companion=getCompanion(saveData.equippedCompanionId),available=!!saveData.companionSystemUnlocked;
     const passiveOnly=c.id==='corvus'&&companion?.id==='solace';
     $('coreCompanionSlot').innerHTML=gear('manageCoreCompanion',companion?itemIcon(companion):icon(available?'star':'lock','◇'),
-    passiveOnly?'PASSIVE ONLY':companion?'COMPANION EQUIPPED':'COMPANION SLOT',companion?.name||(available?'NO COMPANION':'COMPANION LOCKED'),
+    passiveOnly?'PASSIVE ONLY':'COMPANION',companion?.name||(available?'NO COMPANION':'COMPANION LOCKED'),
     passiveOnly?'Gentle Light · +25% healing':companion?'Joins you in combat.':available?'Choose a companion.':'Clear Sector 1, Room 10 to unlock.',
-    companion?'MANAGE →':available?'ROSTER →':'LOCKED',companion?.color||'#a7dfff',!available);
+    companion?'CHANGE →':available?'EQUIP →':'LOCKED',companion?.color||'#a7dfff',!available);
     if(available)$('manageCoreCompanion').onclick=()=>showCompanionInventory(c.id);
     const deploy=$('coreHoloDeploy');
     deploy.disabled=!unlocked;
-    deploy.innerHTML=unlocked?'BOARD CORE <span>→</span>':'CORE LOCKED <span>⌁</span>';
+    deploy.innerHTML=unlocked?'DEPLOY <span>→</span>':'CORE LOCKED <span>⌁</span>';
     $('coreHoloPrev').disabled=selected===0;
     $('coreHoloNext').disabled=selected===cores.length-1;
     const nodes=modal.querySelectorAll('[data-holo-core]');

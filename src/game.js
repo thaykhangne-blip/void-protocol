@@ -7340,13 +7340,13 @@ function weaponStatus(weapon,coreId){
 function weaponInspector(weapon,equipped,coreId,coreName){
   const current=`<section class="equipment-current">
   <span style="color:${equipped?.color||'inherit'}">${equipped?itemIcon(equipped):icon('attack','＋')}</span>
-  <div><small>${equipped?'CURRENTLY EQUIPPED':'CURRENT LOADOUT'}</small>
+  <div><small>${equipped?'EQUIPPED':'WEAPON SLOT'}</small>
    <strong>${equipped?.name||'EMPTY SLOT'}</strong>
-   <em>${equipped?weaponStatus(equipped,coreId):'Choose a Void Weapon.'}</em>
+   <em>${equipped?weaponStatus(equipped,coreId):'Select a weapon to equip it.'}</em>
   </div>
   ${equipped?'<button type="button" class="equipment-secondary" id="voidWeaponUnequip">UNEQUIP</button>':''}
  </section>`;
-  const help=`<p class="equipment-note">${coreName} can equip any weapon. Only a matching core gains the signature passive.</p>`;
+  const help=`<p class="equipment-note">${coreName} can equip any weapon. Signature bonuses require the matching core.</p>`;
   if(!weapon)return current+help;
   const isEquipped=weapon===equipped,rank=weapon.refinementLevel;
   const maxed=rank>=MAX_VOID_WEAPON_REFINEMENT,canRefine=weapon.copies>1&&!maxed;
@@ -7376,8 +7376,8 @@ function weaponInspector(weapon,equipped,coreId,coreName){
  ${help}
  <div class="equipment-actions">
   ${source?'<p class="equipment-move">Equipping moves this weapon from '+source.name+'.</p>':''}
-  <button type="button" data-refine-weapon="${weapon.id}" class="equipment-secondary" ${canRefine?'':'disabled'}>${maxed?'MAX RANK':canRefine?'REFINE · USE 1 COPY':'NEED AN EXTRA COPY'}</button>
-  <button type="button" data-equip-weapon="${weapon.id}" class="equipment-primary" ${isEquipped?'disabled':''}>${isEquipped?'CURRENTLY EQUIPPED':'EQUIP TO '+coreName}</button>
+  <button type="button" data-refine-weapon="${weapon.id}" class="equipment-secondary" ${canRefine?'':'disabled'}>${maxed?'MAX RANK':canRefine?'REFINE · USE 1 COPY':'NEED 1 MORE COPY'}</button>
+  <button type="button" data-equip-weapon="${weapon.id}" class="equipment-primary" ${isEquipped?'disabled':''}>${isEquipped?'EQUIPPED':'EQUIP TO '+coreName}</button>
  </div>`;
 }
 
@@ -7472,10 +7472,10 @@ function showEquipmentGallery(kind,coreId){
       {opacity:1,transform:'none'}
     ],{duration:230,easing:'ease-out'});
     $('equipmentKicker').textContent=item?item.rarity.toUpperCase()+' · '+(wearing?'EQUIPPED':'OWNED'):weapons?'VOID WEAPON':'COMPANION';
-    $('equipmentName').textContent=item?.name||(weapons?'NO WEAPONS YET':'UNDISCOVERED');
+    $('equipmentName').textContent=item?.name||(weapons?'NO WEAPONS YET':'NOT RECRUITED');
     $('equipmentDescription').textContent=weapons?
-    item?.description||'First clears of Rooms 5, 10, 15 and 20 earn Mystery Deliveries. You can also spend Nexus Fragments in the Void Shop.':
-    item?.visual||'Find in Void Shop → Mystery Deliveries';
+    item?.description||'Clear Rooms 5, 10, 15 and 20 for the first time to earn deliveries, or visit the Void Shop.':
+    item?.basicAttack?.description||'Find companions in Mystery Deliveries.';
     const meta=$('equipmentMeta');
     if(!item)meta.replaceChildren();
     else if(weapons){
@@ -7519,7 +7519,7 @@ function showEquipmentGallery(kind,coreId){
       commit(result);
     }else if(action.hasAttribute('data-refine-weapon')){
       const result=refineVoidWeapon(saveData,id);
-      if(!result.refined){sfx('unavailable');notify(result.reason==='max-refinement'?'MAX RANK REACHED':'NEED AN EXTRA COPY');return;}
+      if(!result.refined){sfx('unavailable');notify(result.reason==='max-refinement'?'MAX RANK REACHED':'NEED 1 MORE COPY');return;}
       items[selected]=getOwnedVoidWeapons(result.saveData).find(w=>w.id===id);
       commit(result);
       notify('WEAPON REFINED · RANK '+result.level);
@@ -8983,7 +8983,7 @@ function showCoreSelection(previewCoreId=null){
   modal.innerHTML=`<div class="gallery-shell">
   <div class="gallery-header">
    <button type="button" id="coreHoloBack" class="gallery-back" aria-label="Back to ${survival?'Survival':'campaign map'}">←</button>
-   <h2>ASTRAL RELIQUARIES</h2>
+   <h2>CHOOSE A CORE</h2>
    <div class="gallery-sector">${!survival&&currentWorld>=0?'<span>SECTOR '+String(currentWorld+1).padStart(2,'0')+'</span>':''}<b>${location}</b></div>
   </div>
   ${galleryRoster('coreHolo','Choose core','core',cores.map((c,i)=>`<button type="button" class="gallery-tile" data-holo-core="${i}" style="--tint:${c.color}" aria-label="${c.name}${isCoreUnlocked(c.id)?'':', locked'}">
@@ -8993,7 +8993,7 @@ function showCoreSelection(previewCoreId=null){
    ${galleryHero('coreHolo')}
    <div class="gallery-inspector">
     <section class="gallery-stats">
-     <h4>STARTING STATS</h4>
+     <h4>DEPLOYMENT STATS</h4>
      <dl>
       <div><dt>ATK</dt><dd id="coreHoloAttack"></dd></div>
       <div><dt>MAX HP</dt><dd id="coreHoloSpeed"></dd></div>
@@ -9052,16 +9052,21 @@ function showCoreSelection(previewCoreId=null){
     if(fallback)fallback.style.backgroundPosition=position;
     portraitTier=0;
     portraitFrame=-1;
-    $('rankNotice').innerHTML=`Starting evolution · ${rank} / ${rankCosts.length}
-      <span>${universalShardIcon()} Universal Shards · ${saveData.coreShards.toLocaleString('en-US')}</span>`;
-    button.disabled=!cost||!unlocked||saveData.coreShards<cost;
-    button.textContent=!unlocked?'Locked':cost?'Rank Up · '+cost:'Max rank';
+    $('rankNotice').innerHTML=`<strong>Rank ${rank}</strong><i class="rank-meter" aria-hidden="true">${rankCosts.map((_,i)=>`<i class="${i<rank?'filled':''}"></i>`).join('')}</i>
+      <span>${universalShardIcon()} ${saveData.coreShards.toLocaleString('en-US')} Universal Shards</span>`;
+    button.disabled=!cost||!unlocked;
+    button.classList.toggle('preview-only',!!cost&&saveData.coreShards<cost);
+    for(const icon of modal.querySelectorAll('#coreHoloEvolutions [data-tier]')){
+      icon.classList.toggle('rank-earned',Number(icon.dataset.tier)<=rank);
+    }
+    button.textContent=!unlocked?'Locked':!cost?'Max rank':saveData.coreShards<cost?'Preview rank '+(rank+1):'Rank Up · '+cost;
   }
 
   $('coreRankUp').onclick=()=>{
     const c=cores[selected];
     if(!isCoreUnlocked(c.id)||$('coreRankUp').disabled)return;
     const rank=saveData.coreRanks[c.id]||0,cost=rankCosts[rank];
+    const missing=cost-saveData.coreShards;
     const before=coreLaunchPreview(c,saveData,rank);
     const after=coreLaunchPreview(c,saveData,rank+1);
     const changes=[['ATK',before.damage,after.damage,2],['Max HP',before.maxHp,after.maxHp,0],
@@ -9074,25 +9079,26 @@ function showCoreSelection(previewCoreId=null){
     const spec=ascensions[c.id];
     const paths=rank===1||rank===2;
     const unlock=paths?
-      `<div>${rank===1?'Choose one path at deployment.':'Your chosen path gains its matching effect.'}</div>`+
-      spec.paths.map(path=>`<div><b>${spec.pathLabels?.[path[0]]||path[0]}</b> · ${path[rank]}</div>`).join(''):
+      `<div>${rank===1?'Choose a path when you start a run.':'Choose one of these bonuses at the start of each run.'}</div>`+
+      spec.paths.map(path=>`<div class="rank-path"><b>${spec.pathLabels?.[path[0]]||path[0]}</b> ${path[rank]}</div>`).join(''):
       `<div>${detail}</div>`;
     const dialog=document.createElement('dialog');
     dialog.className='rank-confirm';
     dialog.setAttribute('aria-labelledby','rankTitle');
     dialog.innerHTML=`<div class="rank-heading">${universalShardIcon()}<div>${c.name}
       <div id="rankTitle">Rank ${rank} → ${rank+1}</div></div></div>
-      <div class="rank-deltas">${rows||'Starting stats stay the same.'}</div>
+      <div class="rank-subtitle">Start every run at evolution ${rank+1}.</div>
+      <div class="rank-deltas">${rows||'No stat changes this rank.'}</div>
       <div class="rank-unlock"><strong>${title}</strong>${unlock}</div>
-      <div class="rank-price">Universal Shards · ${saveData.coreShards} → ${saveData.coreShards-cost}</div>
-      <footer><button type="button" autofocus>Cancel</button><button type="button">Rank Up · ${cost}</button></footer>`;
+      <div class="rank-price">${missing>0?`You need ${missing} more Universal ${missing===1?'Shard':'Shards'}. Find them in Mystery Deliveries.`:`Universal Shards <b>${saveData.coreShards} → ${saveData.coreShards-cost}</b>`}</div>
+      <footer><button type="button" autofocus>${missing>0?'Close':'Cancel'}</button><button type="button" ${missing>0?'disabled':''}>Rank Up · ${cost}</button></footer>`;
     modal.append(dialog);
     dialog.onkeydown=e=>e.stopPropagation();
     dialog.onclose=()=>dialog.remove();
     const [cancel,confirm]=dialog.querySelectorAll('button');
     cancel.onclick=()=>dialog.close();
     confirm.onclick=()=>{
-      if(!dialog.open)return;
+      if(!dialog.open||missing>0)return;
       dialog.close();
       if(state==='coreselect'&&cores[selected]===c)commitRank(c,rank);
     };
@@ -9108,7 +9114,7 @@ function showCoreSelection(previewCoreId=null){
     }
     const next=Number.isFinite(profile?.coreCurrency)&&(profile.coreRanks?.[c.id]||0)===rank&&rankUp(profile,c.id);
     if(!next||!writeProfile(next)){
-      $('rankNotice').textContent='Save unavailable. No shards spent.';
+      $('rankNotice').textContent='Couldn’t save. You kept your shards.';
       return;
     }
     saveData.coreRanks=next.coreRanks;
@@ -9151,20 +9157,20 @@ function showCoreSelection(previewCoreId=null){
   </button>`;
     const weapon=getVoidWeapon(saveData.equippedVoidWeapons?.[c.id]);
     $('coreVoidWeaponSlot').innerHTML=gear('manageCoreWeapon',weapon?itemIcon(weapon):icon('attack','＋'),
-    weapon?'VOID WEAPON EQUIPPED':'VOID WEAPON SLOT',weapon?.name||'NO WEAPON',
+    'VOID WEAPON',weapon?.name||'NO WEAPON',
     weapon?weaponStatus(weapon,c.id):'Equip for stat bonuses.',
-    weapon?'MANAGE →':'INVENTORY →',weapon?.color||'#ffe3a7');
+    weapon?'CHANGE →':'EQUIP →',weapon?.color||'#ffe3a7');
     $('manageCoreWeapon').onclick=()=>showVoidWeaponInventory(c.id);
     const companion=getCompanion(saveData.equippedCompanionId),available=!!saveData.companionSystemUnlocked;
     const passiveOnly=c.id==='corvus'&&companion?.id==='solace';
     $('coreCompanionSlot').innerHTML=gear('manageCoreCompanion',companion?itemIcon(companion):icon(available?'star':'lock','◇'),
-    passiveOnly?'PASSIVE ONLY':companion?'COMPANION EQUIPPED':'COMPANION SLOT',companion?.name||(available?'NO COMPANION':'COMPANION LOCKED'),
+    passiveOnly?'PASSIVE ONLY':'COMPANION',companion?.name||(available?'NO COMPANION':'COMPANION LOCKED'),
     passiveOnly?'Gentle Light · +25% healing':companion?'Joins you in combat.':available?'Choose a companion.':'Clear Sector 1, Room 10 to unlock.',
-    companion?'MANAGE →':available?'ROSTER →':'LOCKED',companion?.color||'#a7dfff',!available);
+    companion?'CHANGE →':available?'EQUIP →':'LOCKED',companion?.color||'#a7dfff',!available);
     if(available)$('manageCoreCompanion').onclick=()=>showCompanionInventory(c.id);
     const deploy=$('coreHoloDeploy');
     deploy.disabled=!unlocked;
-    deploy.innerHTML=unlocked?'BOARD CORE <span>→</span>':'CORE LOCKED <span>⌁</span>';
+    deploy.innerHTML=unlocked?'DEPLOY <span>→</span>':'CORE LOCKED <span>⌁</span>';
     $('coreHoloPrev').disabled=selected===0;
     $('coreHoloNext').disabled=selected===cores.length-1;
     const nodes=modal.querySelectorAll('[data-holo-core]');
@@ -9457,7 +9463,7 @@ function showMainMenu(){
     <button id="openSettings">${menuIcon('settings')}SETTINGS</button>
     <button id="openCredits">${menuIcon('credits')}CREDITS</button>
    </nav>
-   <div class="launch-footer"><span>Saved in this browser</span><span>BETA v${GAME_VERSION}</span></div>
+   <div class="launch-footer"><span>Progress saves in this browser</span><span>BETA v${GAME_VERSION}</span></div>
   </div>`;
   $('overlay').scrollTop=0;
   $('startCampaign').onclick=showWorldSelect;
@@ -9527,8 +9533,8 @@ function courseRing(item,charged){
 function deliveryCourseButton(){
   const course=saveData.deliveryCourse,target=courseTarget(course);
   const charged=target&&course.guaranteed;
-  const status=!target?'Choose a Legendary weapon or companion':
-    charged?'Next Legendary guaranteed':'50% of your next Legendary';
+  const status=!target?'Pick a Legendary weapon or companion':
+    charged?'Guaranteed on your next Legendary':'50% chance on your next Legendary';
   return `<button type="button" id="openDeliveryCourse" class="course-button${charged?' charged':''}">
     ${courseRing(target,charged)}
     <span><strong>${target?target.name:'Chart course'}</strong><small>${status}</small></span>
@@ -9554,8 +9560,8 @@ function coursePicker(){
     <div class="course-heading"><h3 id="courseTitle">Chart course</h3>
       ${target?'<button type="button" id="clearCourse">Clear course</button>':''}
     </div>
-    <p>Pick one item. Your next Legendary has a 50% chance to be your pick. If you miss, the ring lights up and the following Legendary is guaranteed. Getting your pick resets the chance to 50%.</p>
-    <div class="course-note">${charged?'Guarantee ready · Switching keeps your guarantee.':'Changing your pick keeps your pull count.'}</div>
+    <p>Your next Legendary has a 50% chance to be your pick. If you get a different Legendary, your following Legendary will be your pick. After you get it, the chance returns to 50%.</p>
+    <div class="course-note">${charged?'Your next Legendary is guaranteed. You can still change your pick.':'Changing your pick keeps your progress.'}</div>
     <h4>Void Weapons</h4><div class="course-grid">${options(courseItems.filter(i=>!companions.some(c=>c.id===i.id)))}</div>
     <h4>Companions</h4><div class="course-grid">${options(courseItems.filter(i=>companions.some(c=>c.id===i.id)))}</div>
   </section>`;
@@ -9584,7 +9590,7 @@ function openDeliveryCourse(modal,render){
   const clear=$('clearCourse');
   if(clear)clear.onclick=()=>{
     if(!saveData.deliveryCourse.guaranteed)return choose(null);
-    confirmInGame('CLEAR COURSE?','Clearing the course will remove your guarantee. You can switch targets for free and keep it.',
+    confirmInGame('CLEAR COURSE?','You’ll lose your guarantee. To keep it, choose another item instead.',
       'CLEAR COURSE',()=>choose(null),close,'KEEP COURSE');
   };
   back.focus({preventScroll:true});
@@ -9598,7 +9604,7 @@ function inventoryPanel(){
   const tabs=['Void weapons','Companions','Resources'];
   const items=(list,owned)=>{
     const entries=list.filter(item=>owned?.[item.id]);
-    if(!entries.length)return '<div class="stock-empty">None collected yet. Find rewards in Mystery Deliveries.</div>';
+    if(!entries.length)return '<div class="stock-empty"><strong>No '+(list===voidWeapons?'weapons':'companions')+' yet</strong><button type="button" class="stock-browse">Mystery Deliveries →</button></div>';
     return `<div class="stock-layout">
       <div class="stock-grid">${entries.map((item,i)=>`
         <button type="button" data-stock="${item.id}" style="--tone:${deliveryTints[item.rarity]}"
@@ -9614,16 +9620,16 @@ function inventoryPanel(){
     <article style="--tone:${deliveryTints.fragments}">
       <div class="resource-art">${icon('fragments','✦')}</div>
       <div><strong>Nexus Fragments</strong><b>${saveData.coreCurrency.toLocaleString('en-US')}</b></div>
-      <div>Spend in the Void Shop on Mystery Deliveries and permanent upgrades.</div>
+      <div>Buy Mystery Deliveries or upgrade all your cores.</div>
     </article>
     <article style="--tone:${deliveryTints.shards}">
       <div class="resource-art">${universalShardIcon()}</div>
       <div><strong>Universal Shards</strong><b>${saveData.coreShards.toLocaleString('en-US')}</b></div>
-      <div>Spend on any unlocked core during core selection to raise its starting evolution.</div>
-      <div>When shards drop · ${shardWeights.map((chance,i)=>'×'+(i+1)+' ('+chance+'%)').join(' · ')}</div>
+      <div>Choose a core and rank it up to start each run at a higher evolution.</div>
+      <div class="shard-odds">Shards per drop<div>${shardWeights.map((chance,i)=>`<span>×${i+1}<b>${chance}%</b></span>`).join('')}</div></div>
     </article>
   </div>`;
-  const counts=[count(voidWeapons,saveData.voidWeaponInventory),count(companions,saveData.companionInventory),'2 types'];
+  const counts=[count(voidWeapons,saveData.voidWeaponInventory),count(companions,saveData.companionInventory),'Balances'];
   const panels=[items(voidWeapons,saveData.voidWeaponInventory),items(companions,saveData.companionInventory),resources];
   return `<section class="inventory-stock">
     <div class="stock-tabs" role="tablist" aria-label="Inventory categories">
@@ -9635,18 +9641,24 @@ function inventoryPanel(){
 }
 
 function stockDetail(item,amount){
+  const equipped=item.role?(saveData.equippedCompanionId===item.id?'Equipped':''):
+    cores.filter(c=>saveData.equippedVoidWeapons?.[c.id]===item.id).map(c=>'Equipped by '+c.name).join(', ');
   const detail=item.epithet||item.description;
   const info=item.role?item.role.join(' · '):('Refinement '+(saveData.voidWeaponRefinements?.[item.id]||1)+' / '+MAX_VOID_WEAPON_REFINEMENT);
   return `<div class="stock-detail" style="--tone:${deliveryTints[item.rarity]}">
     <div class="stock-art">${itemIcon(item)}</div>
     <div><strong>${item.name}</strong>
-      <div class="stock-meta">${item.rarity} · Owned ×${amount}</div>
+      <div class="stock-meta">${item.rarity} · ×${amount} owned</div>
       <div>${detail}</div><div>${info}</div>
+      ${equipped?`<div class="stock-equipped">✓ ${equipped}</div>`:''}
     </div>
   </div>`;
 }
 
 function bindInventory(modal){
+  for(const button of modal.querySelectorAll('.stock-browse')){
+    button.onclick=()=>modal.querySelector('[data-shop-tab="boxes"]').click();
+  }
   const tabs=[...modal.querySelectorAll('.stock-tabs button')];
   tabs.forEach((tab,i)=>{
     tab.onclick=()=>{
@@ -9692,7 +9704,7 @@ function deliveryPanel(){
       <button type="button" class="supply-arrow" id="supplyNext" aria-label="Next reward preview">›</button>
     </section>
     <section class="supply-panel">
-      <div class="supply-eyebrow">VOID WEAPONS &amp; COMPANIONS</div>
+      <div class="supply-eyebrow">${target?'CHART COURSE · '+(saveData.deliveryCourse.guaranteed?'GUARANTEED':'ACTIVE'):'LEGENDARY REWARDS'}</div>
       <h3>Mystery Delivery</h3>
       ${deliveryCourseButton()}
       <div class="supply-guarantee">
@@ -9700,8 +9712,9 @@ function deliveryPanel(){
           <span>${pity} / ${pityLimit}</span></div>
         <progress aria-label="Pulls toward the next guaranteed reward" value="${pity}" max="${pityLimit}"></progress>
       </div>
-      <div class="supply-rates"><div class="supply-caption">ODDS FOR NEXT PULL</div><dl>${rates}</dl></div>
+      <div class="supply-rates"><div class="supply-caption">NEXT PULL ODDS</div><dl>${rates}</dl></div>
       <div class="supply-actions">${pullButton(1)}${pullButton(10)}</div>
+      ${!developerMode&&saveData.coreCurrency<deliveryCost[1]?`<div class="pull-shortfall">Need ${deliveryCost[1]-saveData.coreCurrency} more fragments to pull</div>`:''}
     </section>
   </div>`;
 }
@@ -9754,7 +9767,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
         <nav aria-label="Void Shop">${button('boxes','Mystery Deliveries')}${button('upgrades','Upgrades')}${button('inventory','Inventory')}</nav>
         ${shopBalance()}
       </div>
-      <div class="supply-content">${tab==='inventory'?inventoryPanel():tab==='boxes'?deliveryPanel():'<section class="supply-upgrades" aria-label="Permanent upgrades for all cores on future runs">'+shopUpgradeCards()+'</section>'}</div>
+      <div class="supply-content">${tab==='inventory'?inventoryPanel():tab==='boxes'?deliveryPanel():'<div class="upgrade-intro">Permanent upgrades apply to every core on your next run.</div><section class="supply-upgrades" aria-label="Permanent upgrades for all cores on future runs">'+shopUpgradeCards()+'</section>'}</div>
     </div>`;
     $('coreUpgradeBack').onclick=back;
     for(const element of modal.querySelectorAll('[data-shop-tab]')){
@@ -9791,7 +9804,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
       if(developerMode){
         const rewards=buyDeveloperDeliveries(count);
         if(!rewards){
-          $('pullStatus').textContent='Save unavailable. Pull canceled.';
+          $('pullStatus').textContent='Pull canceled. Couldn’t save your rewards.';
           sfx('unavailable');
           return;
         }
@@ -9801,7 +9814,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
       const purchase=buyDeliveries(saveData,count);
       if(!purchase)return;
       if(!writeProfile(purchase.saveData)){
-        $('pullStatus').textContent='Save unavailable. Pull canceled.';
+        $('pullStatus').textContent='Pull canceled. Couldn’t save your rewards.';
         return;
       }
       saveData=purchase.saveData;
@@ -10903,7 +10916,7 @@ function showWorldSelect(){
     <p id="worldHoloDescription"></p>
    </div>
    <div class="chart-status">
-    <div class="chart-stats"><span>ROOMS CLEARED <b id="worldHoloBest"></b></span>
+    <div class="chart-stats"><span>BEST RUN <b id="worldHoloBest"></b></span>
     <button type="button" id="worldDifficultyToggle" aria-pressed="false" disabled><i></i><span class="difficulty-toggle-label">NORMAL</span></button></div>
     <div class="chart-progress" aria-hidden="true"></div>
     <button type="button" id="worldHoloDeploy"></button>
@@ -10934,7 +10947,7 @@ function showWorldSelect(){
     meter.style.setProperty('--cleared',Math.min(100,100*(saveData.bestRooms[selected]||0)/w.rooms)+'%');
     const launch=$('worldHoloDeploy');
     launch.disabled=!unlocked;
-    launch.innerHTML=unlocked?'ENTER SECTOR <span>→</span>':icon('lock','⌁')+' CLEAR '+worlds[selected-1].name;
+    launch.innerHTML=unlocked?'CHOOSE CORE <span>→</span>':icon('lock','⌁')+' CLEAR '+worlds[selected-1].name;
     $('worldHoloPrev').disabled=selected===0;
     $('worldHoloNext').disabled=selected===worlds.length-1;
     modal.querySelectorAll('[data-holo-world]').forEach((button,i)=>{
@@ -10946,7 +10959,7 @@ function showWorldSelect(){
     if(selected>=saveData.unlockedWorlds)return;
     const idx=selected;
     if(saveData.campaignCheckpoint){
-      confirmInGame('REPLACE CAMPAIGN RUN?','Starting over deletes your Campaign checkpoint and current build.','DELETE & START OVER',()=>{saveData.campaignCheckpoint=null;beginSelectedWorld(idx)},showWorldSelect,'KEEP SAVE');
+      confirmInGame('START A NEW RUN?','You’ll lose your current build and checkpoint. Your collection and permanent upgrades stay safe.','REPLACE RUN',()=>{saveData.campaignCheckpoint=null;beginSelectedWorld(idx)},showWorldSelect,'KEEP CURRENT RUN');
       return
     }
     saveData.campaignCheckpoint=null;
@@ -10984,7 +10997,7 @@ function completeWorld(){
       const next=worlds[completedIndex+1];
       state='worldcomplete';
       showModal('SECTOR CLEARED',w.name+' CONQUERED',next.name+' unlocked. Entering a new sector resets your build.',[
-        {glyph:next.symbol,color:next.accent,title:'ENTER '+next.name,desc:next.rooms+' rooms · New build',action:()=>{beginSelectedWorld(completedIndex+1)}},
+        {glyph:next.symbol,color:next.accent,title:'ENTER '+next.name,desc:next.rooms+' rooms · Fresh start',action:()=>{beginSelectedWorld(completedIndex+1)}},
         {glyph:'⌂',color:'#72f6ff',title:'CAMPAIGN MAP',desc:'Choose a sector.',action:showWorldSelect}
       ]);
     }else{
@@ -11256,24 +11269,24 @@ function showPauseMenu(){
   returnBuildPanelHome();
   showModal('RUN PAUSED',world().name,'',[
     {glyph:menuIcon('play'),color:'#72f6ff',title:'RESUME RUN',action:resumeGame},
-    {glyph:'◈',color:'#ff9ed8',title:'ORBITAL BUILD',desc:'Status effects, combat stats and perks',action:showOrbitalBuild},
+    {glyph:'◈',color:'#ff9ed8',title:'ORBITAL BUILD',desc:'Stats, perks and active effects',action:showOrbitalBuild},
     {glyph:menuIcon('settings'),color:'#c29aff',title:'SETTINGS',action:()=>showSettings('paused')},
     {
       glyph:'↻',
       color:'#ffe38a',
       title:'RESTART RUN',
-      desc:'Start over at Room 1',
+      desc:'Return to Room 1',
       action:()=>{
-        confirmInGame('RESTART THIS RUN?','Restarting at Room 1 deletes your checkpoint and current build.','RESTART RUN',()=>{returnBuildPanelHome();saveData.campaignCheckpoint=null;persist();run++;start()},showPauseMenu,'CANCEL')
+        confirmInGame('RESTART THIS RUN?','You’ll lose this build and checkpoint and start again in Room 1.','RESTART RUN',()=>{returnBuildPanelHome();saveData.campaignCheckpoint=null;persist();run++;start()},showPauseMenu,'CANCEL')
       }
     },
     {
       glyph:'⌂',
       color:'#72f6ff',
       title:'CAMPAIGN MAP',
-      desc:'Save and leave',
+      desc:'Save your run and leave',
       action:()=>{
-        confirmInGame('LEAVE THIS RUN?',"Save your progress and return to the Campaign Map?",'SAVE & LEAVE',()=>{saveRunCheckpoint();returnBuildPanelHome();showWorldSelect()},showPauseMenu,'STAY IN RUN')
+        confirmInGame('SAVE AND LEAVE?',"Resume this run from the main menu.",'SAVE & LEAVE',()=>{saveRunCheckpoint();returnBuildPanelHome();showWorldSelect()},showPauseMenu,'STAY IN RUN')
       }
     }
   ]);
@@ -11295,8 +11308,8 @@ function showSettings(returnState='paused'){
   const {musicEnabled,sfxEnabled,musicVolume,sfxVolume}=saveData;
   renderDeck(menuHeading('VOID PROTOCOL','SETTINGS','settings','settingsBack',returnState==='paused'?'pause menu':'main menu'),`
  <div class="settings-grid"><section><h3>DISPLAY &amp; AUDIO</h3>
- <div class="setting-row ui-scale-row"><div style="flex:1;min-width:0"><b>UI SIZE</b><input id="uiScale" aria-label="UI size" type="range" min="80" max="150" step="10" value="${Math.round(saveData.uiScale*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="uiScaleValue">${Math.round(saveData.uiScale*100)}%</b></div>
- <div class="setting-row"><div><b>SIGNATURE VOID WEAPON</b><br><span>Show the matching weapon in flight. Stats stay the same.</span></div><button class="btn" id="shardToggle" aria-label="Show orbiting signature Void Weapon" aria-pressed="${saveData.showSignatureOrbit===true}">${saveData.showSignatureOrbit===true?'ON':'OFF'}</button></div>
+ <div class="setting-row ui-scale-row"><div style="flex:1;min-width:0"><b>INTERFACE SIZE</b><input id="uiScale" aria-label="UI size" type="range" min="80" max="150" step="10" value="${Math.round(saveData.uiScale*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="uiScaleValue">${Math.round(saveData.uiScale*100)}%</b></div>
+ <div class="setting-row"><div><b>WEAPON ORBIT</b><br><span>Show your signature weapon in flight. Visual only.</span></div><button class="btn" id="shardToggle" aria-label="Show orbiting signature Void Weapon" aria-pressed="${saveData.showSignatureOrbit===true}">${saveData.showSignatureOrbit===true?'ON':'OFF'}</button></div>
  <div class="setting-row"><div><b>BACKGROUND MUSIC</b></div><button class="btn" id="musicToggle" aria-label="Background music" aria-pressed="${musicEnabled}">${musicEnabled?'ON':'OFF'}</button></div>
  <div class="setting-row"><div style="flex:1"><b>MUSIC VOLUME</b><input id="musicVolume" aria-label="Music volume" type="range" min="0" max="100" value="${Math.round(musicVolume*100)}" style="display:block;width:100%;margin-top:9px;accent-color:var(--cyan)"></div><b id="musicVolumeValue">${Math.round(musicVolume*100)}%</b></div>
  <div class="setting-row"><div><b>SOUND EFFECTS</b></div><button class="btn" id="sfxToggle" aria-label="Sound effects" aria-pressed="${sfxEnabled}">${sfxEnabled?'ON':'OFF'}</button></div>
@@ -11310,10 +11323,10 @@ function showSettings(returnState='paused'){
   </div>
   <span id="attackModeHint" aria-live="polite"></span>
  </div>
- <div class="setting-row"><div><b>COMBAT HUD</b><br><span>Layout and visibility</span></div><button class="btn" id="hudOpen">EDIT</button></div>
+ <div class="setting-row"><div><b>COMBAT HUD</b><br><span>Choose what appears during combat.</span></div><button class="btn" id="hudOpen">EDIT</button></div>
  <div class="setting-row"><div><b>FLIGHT MANUAL</b><br><span>Controls and radar</span></div><button class="btn" id="manualOpen">OPEN</button></div>
  <h3>ADVANCED</h3>
- <div class="setting-row"><div><b>DEVELOPER MODE</b><br><span>${developerMode?'Free pulls and guarantees carry over to your regular save. All other changes expire on exit.':'Password required. Unlock everything until reload. Free pulls update your regular save.'}</span></div><button class="btn" id="developerModeToggle">${developerMode?'ON · EXIT':'OFF · ENABLE'}</button></div>
+ <div class="setting-row"><div><b>DEVELOPER MODE</b><br><span>${developerMode?'Pulls, guarantees and core rank changes affect your regular save.':'Password required. Pulls and core rank changes affect your regular save.'}</span></div><button class="btn" id="developerModeToggle">${developerMode?'ON · EXIT':'OFF · ENABLE'}</button></div>
  ${developerMode?'<div class="setting-row"><div><b>MAX RANKS</b><br><span>Max out Void Weapons and core upgrades for this session.</span></div><button class="btn" id="maxDeveloperRanks">MAX ALL</button></div>':''}
  <div class="setting-row" id="developerPasswordPanel" style="display:none;flex-direction:column;align-items:stretch;gap:8px">
   <label for="developerPassword" style="font-size:11px;color:var(--muted)">DEVELOPER PASSWORD</label>
@@ -11450,7 +11463,7 @@ function showHudSettings(returnState){
       </div>
       <div class="hud-fields">
         ${toggle('simple','Simplified HUD')}
-        <p>Hide extra room details and regular enemy damage numbers. Keep critical hits and incoming damage.</p>
+        <p>Show only critical hits and damage you take. Hide extra room details.</p>
         ${toggle('banter','In-run banter')}
         ${slider('radar','Radar size',80,120)}
         ${slider('opacity','Control opacity',50,100)}

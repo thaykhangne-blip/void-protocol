@@ -226,7 +226,7 @@ test('the selector lists both catalogs, glows after a miss and clears on a guara
    icon:()=>'',itemIcon:i=>i.id,$:id=>nodes[id]};
  vm.runInNewContext(runtimeFile('ui/deliveries'),env);
  assert.equal(env.coursePicker().match(/data-course=/g).length,17);
- assert.match(env.deliveryPanel(),/50% of your next Legendary/);
+ assert.match(env.deliveryPanel(),/50% chance on your next Legendary/);
  assert.doesNotMatch(env.deliveryPanel(),/course-ring charged/);
  env.saveData=buyDeliveries(env.saveData,1,false,rolls(.03,0,0)).saveData;
  env.setupDeliveryPreview(modal);

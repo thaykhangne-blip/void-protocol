@@ -99,7 +99,7 @@ function showMainMenu(){
     <button id="openSettings">${menuIcon('settings')}SETTINGS</button>
     <button id="openCredits">${menuIcon('credits')}CREDITS</button>
    </nav>
-   <div class="launch-footer"><span>Saved in this browser</span><span>BETA v${GAME_VERSION}</span></div>
+   <div class="launch-footer"><span>Progress saves in this browser</span><span>BETA v${GAME_VERSION}</span></div>
   </div>`;
   $('overlay').scrollTop=0;
   $('startCampaign').onclick=showWorldSelect;

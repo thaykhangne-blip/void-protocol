@@ -32,7 +32,7 @@ function showHudSettings(returnState){
       </div>
       <div class="hud-fields">
         ${toggle('simple','Simplified HUD')}
-        <p>Hide extra room details and regular enemy damage numbers. Keep critical hits and incoming damage.</p>
+        <p>Show only critical hits and damage you take. Hide extra room details.</p>
         ${toggle('banter','In-run banter')}
         ${slider('radar','Radar size',80,120)}
         ${slider('opacity','Control opacity',50,100)}

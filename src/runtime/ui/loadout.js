@@ -87,13 +87,13 @@ function weaponStatus(weapon,coreId){
 function weaponInspector(weapon,equipped,coreId,coreName){
   const current=`<section class="equipment-current">
   <span style="color:${equipped?.color||'inherit'}">${equipped?itemIcon(equipped):icon('attack','＋')}</span>
-  <div><small>${equipped?'CURRENTLY EQUIPPED':'CURRENT LOADOUT'}</small>
+  <div><small>${equipped?'EQUIPPED':'WEAPON SLOT'}</small>
    <strong>${equipped?.name||'EMPTY SLOT'}</strong>
-   <em>${equipped?weaponStatus(equipped,coreId):'Choose a Void Weapon.'}</em>
+   <em>${equipped?weaponStatus(equipped,coreId):'Select a weapon to equip it.'}</em>
   </div>
   ${equipped?'<button type="button" class="equipment-secondary" id="voidWeaponUnequip">UNEQUIP</button>':''}
  </section>`;
-  const help=`<p class="equipment-note">${coreName} can equip any weapon. Only a matching core gains the signature passive.</p>`;
+  const help=`<p class="equipment-note">${coreName} can equip any weapon. Signature bonuses require the matching core.</p>`;
   if(!weapon)return current+help;
   const isEquipped=weapon===equipped,rank=weapon.refinementLevel;
   const maxed=rank>=MAX_VOID_WEAPON_REFINEMENT,canRefine=weapon.copies>1&&!maxed;
@@ -123,8 +123,8 @@ function weaponInspector(weapon,equipped,coreId,coreName){
  ${help}
  <div class="equipment-actions">
   ${source?'<p class="equipment-move">Equipping moves this weapon from '+source.name+'.</p>':''}
-  <button type="button" data-refine-weapon="${weapon.id}" class="equipment-secondary" ${canRefine?'':'disabled'}>${maxed?'MAX RANK':canRefine?'REFINE · USE 1 COPY':'NEED AN EXTRA COPY'}</button>
-  <button type="button" data-equip-weapon="${weapon.id}" class="equipment-primary" ${isEquipped?'disabled':''}>${isEquipped?'CURRENTLY EQUIPPED':'EQUIP TO '+coreName}</button>
+  <button type="button" data-refine-weapon="${weapon.id}" class="equipment-secondary" ${canRefine?'':'disabled'}>${maxed?'MAX RANK':canRefine?'REFINE · USE 1 COPY':'NEED 1 MORE COPY'}</button>
+  <button type="button" data-equip-weapon="${weapon.id}" class="equipment-primary" ${isEquipped?'disabled':''}>${isEquipped?'EQUIPPED':'EQUIP TO '+coreName}</button>
  </div>`;
 }
 
@@ -219,10 +219,10 @@ function showEquipmentGallery(kind,coreId){
       {opacity:1,transform:'none'}
     ],{duration:230,easing:'ease-out'});
     $('equipmentKicker').textContent=item?item.rarity.toUpperCase()+' · '+(wearing?'EQUIPPED':'OWNED'):weapons?'VOID WEAPON':'COMPANION';
-    $('equipmentName').textContent=item?.name||(weapons?'NO WEAPONS YET':'UNDISCOVERED');
+    $('equipmentName').textContent=item?.name||(weapons?'NO WEAPONS YET':'NOT RECRUITED');
     $('equipmentDescription').textContent=weapons?
-    item?.description||'First clears of Rooms 5, 10, 15 and 20 earn Mystery Deliveries. You can also spend Nexus Fragments in the Void Shop.':
-    item?.visual||'Find in Void Shop → Mystery Deliveries';
+    item?.description||'Clear Rooms 5, 10, 15 and 20 for the first time to earn deliveries, or visit the Void Shop.':
+    item?.basicAttack?.description||'Find companions in Mystery Deliveries.';
     const meta=$('equipmentMeta');
     if(!item)meta.replaceChildren();
     else if(weapons){
@@ -266,7 +266,7 @@ function showEquipmentGallery(kind,coreId){
       commit(result);
     }else if(action.hasAttribute('data-refine-weapon')){
       const result=refineVoidWeapon(saveData,id);
-      if(!result.refined){sfx('unavailable');notify(result.reason==='max-refinement'?'MAX RANK REACHED':'NEED AN EXTRA COPY');return;}
+      if(!result.refined){sfx('unavailable');notify(result.reason==='max-refinement'?'MAX RANK REACHED':'NEED 1 MORE COPY');return;}
       items[selected]=getOwnedVoidWeapons(result.saveData).find(w=>w.id===id);
       commit(result);
       notify('WEAPON REFINED · RANK '+result.level);

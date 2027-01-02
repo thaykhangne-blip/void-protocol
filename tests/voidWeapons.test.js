@@ -486,7 +486,7 @@ test('loadout previews use the destination stats without moving or refining the 
   assert.match(html, /INACTIVE ON EMBER CORE/);
   assert.match(html, /moves this weapon from CRIMSON CORE/);
   assert.match(html, /REFINE · USE 1 COPY/);
-  assert.match(weaponInspector(current, current, 'ember', 'EMBER CORE'), /NEED AN EXTRA COPY/);
+  assert.match(weaponInspector(current, current, 'ember', 'EMBER CORE'), /NEED 1 MORE COPY/);
   assert.deepEqual(saveData, original);
 });
 

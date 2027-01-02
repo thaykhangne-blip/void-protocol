@@ -52,8 +52,8 @@ function courseRing(item,charged){
 function deliveryCourseButton(){
   const course=saveData.deliveryCourse,target=courseTarget(course);
   const charged=target&&course.guaranteed;
-  const status=!target?'Choose a Legendary weapon or companion':
-    charged?'Next Legendary guaranteed':'50% of your next Legendary';
+  const status=!target?'Pick a Legendary weapon or companion':
+    charged?'Guaranteed on your next Legendary':'50% chance on your next Legendary';
   return `<button type="button" id="openDeliveryCourse" class="course-button${charged?' charged':''}">
     ${courseRing(target,charged)}
     <span><strong>${target?target.name:'Chart course'}</strong><small>${status}</small></span>
@@ -79,8 +79,8 @@ function coursePicker(){
     <div class="course-heading"><h3 id="courseTitle">Chart course</h3>
       ${target?'<button type="button" id="clearCourse">Clear course</button>':''}
     </div>
-    <p>Pick one item. Your next Legendary has a 50% chance to be your pick. If you miss, the ring lights up and the following Legendary is guaranteed. Getting your pick resets the chance to 50%.</p>
-    <div class="course-note">${charged?'Guarantee ready · Switching keeps your guarantee.':'Changing your pick keeps your pull count.'}</div>
+    <p>Your next Legendary has a 50% chance to be your pick. If you get a different Legendary, your following Legendary will be your pick. After you get it, the chance returns to 50%.</p>
+    <div class="course-note">${charged?'Your next Legendary is guaranteed. You can still change your pick.':'Changing your pick keeps your progress.'}</div>
     <h4>Void Weapons</h4><div class="course-grid">${options(courseItems.filter(i=>!companions.some(c=>c.id===i.id)))}</div>
     <h4>Companions</h4><div class="course-grid">${options(courseItems.filter(i=>companions.some(c=>c.id===i.id)))}</div>
   </section>`;
@@ -109,7 +109,7 @@ function openDeliveryCourse(modal,render){
   const clear=$('clearCourse');
   if(clear)clear.onclick=()=>{
     if(!saveData.deliveryCourse.guaranteed)return choose(null);
-    confirmInGame('CLEAR COURSE?','Clearing the course will remove your guarantee. You can switch targets for free and keep it.',
+    confirmInGame('CLEAR COURSE?','You’ll lose your guarantee. To keep it, choose another item instead.',
       'CLEAR COURSE',()=>choose(null),close,'KEEP COURSE');
   };
   back.focus({preventScroll:true});
@@ -123,7 +123,7 @@ function inventoryPanel(){
   const tabs=['Void weapons','Companions','Resources'];
   const items=(list,owned)=>{
     const entries=list.filter(item=>owned?.[item.id]);
-    if(!entries.length)return '<div class="stock-empty">None collected yet. Find rewards in Mystery Deliveries.</div>';
+    if(!entries.length)return '<div class="stock-empty"><strong>No '+(list===voidWeapons?'weapons':'companions')+' yet</strong><button type="button" class="stock-browse">Mystery Deliveries →</button></div>';
     return `<div class="stock-layout">
       <div class="stock-grid">${entries.map((item,i)=>`
         <button type="button" data-stock="${item.id}" style="--tone:${deliveryTints[item.rarity]}"
@@ -139,16 +139,16 @@ function inventoryPanel(){
     <article style="--tone:${deliveryTints.fragments}">
       <div class="resource-art">${icon('fragments','✦')}</div>
       <div><strong>Nexus Fragments</strong><b>${saveData.coreCurrency.toLocaleString('en-US')}</b></div>
-      <div>Spend in the Void Shop on Mystery Deliveries and permanent upgrades.</div>
+      <div>Buy Mystery Deliveries or upgrade all your cores.</div>
     </article>
     <article style="--tone:${deliveryTints.shards}">
       <div class="resource-art">${universalShardIcon()}</div>
       <div><strong>Universal Shards</strong><b>${saveData.coreShards.toLocaleString('en-US')}</b></div>
-      <div>Spend on any unlocked core during core selection to raise its starting evolution.</div>
-      <div>When shards drop · ${shardWeights.map((chance,i)=>'×'+(i+1)+' ('+chance+'%)').join(' · ')}</div>
+      <div>Choose a core and rank it up to start each run at a higher evolution.</div>
+      <div class="shard-odds">Shards per drop<div>${shardWeights.map((chance,i)=>`<span>×${i+1}<b>${chance}%</b></span>`).join('')}</div></div>
     </article>
   </div>`;
-  const counts=[count(voidWeapons,saveData.voidWeaponInventory),count(companions,saveData.companionInventory),'2 types'];
+  const counts=[count(voidWeapons,saveData.voidWeaponInventory),count(companions,saveData.companionInventory),'Balances'];
   const panels=[items(voidWeapons,saveData.voidWeaponInventory),items(companions,saveData.companionInventory),resources];
   return `<section class="inventory-stock">
     <div class="stock-tabs" role="tablist" aria-label="Inventory categories">
@@ -160,18 +160,24 @@ function inventoryPanel(){
 }
 
 function stockDetail(item,amount){
+  const equipped=item.role?(saveData.equippedCompanionId===item.id?'Equipped':''):
+    cores.filter(c=>saveData.equippedVoidWeapons?.[c.id]===item.id).map(c=>'Equipped by '+c.name).join(', ');
   const detail=item.epithet||item.description;
   const info=item.role?item.role.join(' · '):('Refinement '+(saveData.voidWeaponRefinements?.[item.id]||1)+' / '+MAX_VOID_WEAPON_REFINEMENT);
   return `<div class="stock-detail" style="--tone:${deliveryTints[item.rarity]}">
     <div class="stock-art">${itemIcon(item)}</div>
     <div><strong>${item.name}</strong>
-      <div class="stock-meta">${item.rarity} · Owned ×${amount}</div>
+      <div class="stock-meta">${item.rarity} · ×${amount} owned</div>
       <div>${detail}</div><div>${info}</div>
+      ${equipped?`<div class="stock-equipped">✓ ${equipped}</div>`:''}
     </div>
   </div>`;
 }
 
 function bindInventory(modal){
+  for(const button of modal.querySelectorAll('.stock-browse')){
+    button.onclick=()=>modal.querySelector('[data-shop-tab="boxes"]').click();
+  }
   const tabs=[...modal.querySelectorAll('.stock-tabs button')];
   tabs.forEach((tab,i)=>{
     tab.onclick=()=>{
@@ -217,7 +223,7 @@ function deliveryPanel(){
       <button type="button" class="supply-arrow" id="supplyNext" aria-label="Next reward preview">›</button>
     </section>
     <section class="supply-panel">
-      <div class="supply-eyebrow">VOID WEAPONS &amp; COMPANIONS</div>
+      <div class="supply-eyebrow">${target?'CHART COURSE · '+(saveData.deliveryCourse.guaranteed?'GUARANTEED':'ACTIVE'):'LEGENDARY REWARDS'}</div>
       <h3>Mystery Delivery</h3>
       ${deliveryCourseButton()}
       <div class="supply-guarantee">
@@ -225,8 +231,9 @@ function deliveryPanel(){
           <span>${pity} / ${pityLimit}</span></div>
         <progress aria-label="Pulls toward the next guaranteed reward" value="${pity}" max="${pityLimit}"></progress>
       </div>
-      <div class="supply-rates"><div class="supply-caption">ODDS FOR NEXT PULL</div><dl>${rates}</dl></div>
+      <div class="supply-rates"><div class="supply-caption">NEXT PULL ODDS</div><dl>${rates}</dl></div>
       <div class="supply-actions">${pullButton(1)}${pullButton(10)}</div>
+      ${!developerMode&&saveData.coreCurrency<deliveryCost[1]?`<div class="pull-shortfall">Need ${deliveryCost[1]-saveData.coreCurrency} more fragments to pull</div>`:''}
     </section>
   </div>`;
 }
@@ -279,7 +286,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
         <nav aria-label="Void Shop">${button('boxes','Mystery Deliveries')}${button('upgrades','Upgrades')}${button('inventory','Inventory')}</nav>
         ${shopBalance()}
       </div>
-      <div class="supply-content">${tab==='inventory'?inventoryPanel():tab==='boxes'?deliveryPanel():'<section class="supply-upgrades" aria-label="Permanent upgrades for all cores on future runs">'+shopUpgradeCards()+'</section>'}</div>
+      <div class="supply-content">${tab==='inventory'?inventoryPanel():tab==='boxes'?deliveryPanel():'<div class="upgrade-intro">Permanent upgrades apply to every core on your next run.</div><section class="supply-upgrades" aria-label="Permanent upgrades for all cores on future runs">'+shopUpgradeCards()+'</section>'}</div>
     </div>`;
     $('coreUpgradeBack').onclick=back;
     for(const element of modal.querySelectorAll('[data-shop-tab]')){
@@ -316,7 +323,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
       if(developerMode){
         const rewards=buyDeveloperDeliveries(count);
         if(!rewards){
-          $('pullStatus').textContent='Save unavailable. Pull canceled.';
+          $('pullStatus').textContent='Pull canceled. Couldn’t save your rewards.';
           sfx('unavailable');
           return;
         }
@@ -326,7 +333,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
       const purchase=buyDeliveries(saveData,count);
       if(!purchase)return;
       if(!writeProfile(purchase.saveData)){
-        $('pullStatus').textContent='Save unavailable. Pull canceled.';
+        $('pullStatus').textContent='Pull canceled. Couldn’t save your rewards.';
         return;
       }
       saveData=purchase.saveData;

@@ -547,3 +547,42 @@
 #modal .universal-shard{display:block;width:100%;aspect-ratio:1}
 #modal .supply-rates dt:has(.universal-shard)::before{display:none}
 #modal .supply-rates .universal-shard{width:1.5em}
+
+#modal .supply-panel .supply-guarantee{
+ background:#0c182cde;border:1px solid #fbd69142;border-radius:6px;padding:.75em 1em;
+ line-height:1.45;font-size:.96em;
+}
+#modal .supply-rates dl div{line-height:1.55;gap:12px;min-height:clamp(24px,4.1cqh,52px)}
+#modal .supply-rates dd{font-variant-numeric:tabular-nums}
+#modal .pull-shortfall{font:var(--fine)/1.6 var(--font-ui);text-align:center;color:#ffdaaa}
+#overlay #modal.supply-screen .supply-actions button:disabled{
+ --surface:#18253d;--ink-color:#c1cde2;--stroke:1px solid #425575;opacity:1;
+}
+#modal .supply-action .saving{border-radius:3px}
+#modal .upgrade-intro{padding:2.5cqh var(--side) 0;color:#c9d9f0;line-height:1.6}
+#modal .supply-upgrades{min-height:auto;align-items:stretch}
+#modal .supply-upgrade{border-radius:6px;grid-template-rows:auto 1fr auto auto;line-height:1.6}
+#modal .supply-upgrade strong{line-height:1.45}
+#modal .stock-empty{display:grid;justify-items:center;gap:18px;--tone:#cadbf3}
+#overlay #modal .stock-browse{
+ --surface:#14314b;--ink-color:var(--ice);--stroke:1px solid #7ee8ff80;--pad:14px 18px;--corners:5px;
+}
+#modal .stock-equipped{color:#8ef3cb;margin-top:8px}
+#modal .shard-odds{border-top:1px solid #8bb8ff38;padding-top:12px}
+#modal .shard-odds>div{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+#modal .shard-odds span{background:#040e20a8;color:var(--tone);text-align:center;padding:6px 0;border-radius:4px}
+#modal .shard-odds b{font-size:1em}
+@container (max-height:740px){
+ #modal .supply-panel .supply-guarantee{padding:.45em .7em}
+ #modal .supply-rates dl div{min-height:22px}
+}
+@container (min-width:746px) and (min-height:521px){
+ #overlay #modal.supply-screen .supply-panel h3{font-size:clamp(24px,2.65cqw,54px)!important;line-height:1.16!important;margin-top:0!important}
+ #modal.supply-screen .supply-panel{gap:clamp(10px,1.85cqh,26px)}
+}
+@container (max-width:745px) or (aspect-ratio < 1/1){
+ #modal .supply-panel .supply-rates{order:1;margin-top:8px}
+ #modal .supply-panel .supply-rates dl div{min-height:33px}
+ #modal .supply-panel .pull-shortfall{margin-top:-5px}
+ #modal.supply-screen .supply-body{grid-template-rows:minmax(clamp(188px,29cqh,340px),1fr) auto}
+}
