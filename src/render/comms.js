@@ -105,6 +105,6 @@ export function paintSpeaker(g,line,frame){
  g.clearRect(0,0,64,64);
  const char=line.text[(frame-1)*4]||'';
  const level=frame&&/[\p{L}\p{N}]/u.test(char)?[2,1,3,1,2,3,1][frame%7]:0;
- const draw=line.speaker==='I.G.P.A.'?assistant:line.speaker==='EXPLORER'?explorer:corporate;
+ const draw=line.speaker==='I.D.G.A.F.'?assistant:line.speaker==='CLEANER'?explorer:corporate;
  draw(g,line.expression,frame,level);
 }

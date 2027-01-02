@@ -11,7 +11,7 @@ function answerSignal(fork){
   const options=signalOptions(entry,call.returning);
   narrative.play(signalScene(entry,lines),{force:true,markSeen:false,onComplete:()=>{
     state='signal';
-    const summary=call.returning?'Ship thirteen is calling from inside the Reliquary.':entry.brief;
+    const summary=call.returning?'Ship thirteen is calling from inside the TEEA.':entry.brief;
     showModal('PRIVATE CHANNEL  /  '+(call.returning?'CALLBACK':'UNLISTED SIGNAL'),entry.title,summary,
       options.map((option,i)=>({
         title:option.title,desc:option.desc.replace('{step}',room+((room+1)%5===0?2:1)),

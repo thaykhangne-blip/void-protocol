@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.61 — 2027-01-03 — Other Duties
+
+- Board a Totally Experimental Elemental Airship with I.D.G.A.F. and clean up the Singularity Initiative across five sectors.
+- Replay the revised transmissions and internal memos in Codex → Story. Previous unlocks and recorded Core forms carry over.
+
 ## v0.8.60 — 2027-01-02 — Smoother Deployment
 
 - Your selected core now prepares its animation and combat effects while the sector loads. New forms can appear one pose at a time during a fight.

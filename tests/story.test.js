@@ -1,3 +1,4 @@
+import {signalEnding} from '../src/data/signals.js';
 import {enemyArmor,singularityArmor} from '../src/systems/armor.js';
 import {runtimeSource,runtimeFile} from './runtimeSource.js';
 import test from 'node:test';
@@ -100,29 +101,30 @@ test('V-Corp briefs a solo Cleaner about Singularities before the first room rev
  assert.match(workOrder,/alone/);
  assert.match(workOrder,/Singularities/);
  assert.doesNotMatch(workOrder,/monsters?|swarm|hostiles?|infestation/i);
- assert.ok(briefing.lines.some(l=>l.speaker==='I.G.P.A.'&&l.text.includes('Intergalactic Personal Assistant')));
+ assert.ok(briefing.lines.some(l=>l.speaker==='I.D.G.A.F.'&&l.text.includes('Interstellar Diagnostics and Governance Automation Facilitator')));
  const discovery=inRunCommsScenes.find(s=>s.worldIndex===0&&s.room===1);
- assert.ok(discovery.lines.some(l=>l.speaker==='EXPLORER'&&/monsters/i.test(l.text)));
+ assert.ok(discovery.lines.some(l=>l.speaker==='CLEANER'&&/monsters/i.test(l.text)));
 });
 
-test('Dock Nine distinguishes the Cleaner’s report from the director’s launch decision without optional files',()=>{
- const call=id=>withEvidence(allStoryScenes.find(s=>s.id===id),[]).lines;
- const training=call('w1-comms-room-3-expansion');
- assert.ok(training.some(l=>l.speaker==='V-CORP'&&/only the launch director/i.test(l.text)));
- const launch=call('w4-comms-room-3-expansion');
- const warning=launch.findIndex(l=>l.speaker==='EXPLORER'&&/stop the test/i.test(l.text));
- const summary=launch.findIndex(l=>l.speaker==='V-CORP'&&/AI RECAP/.test(l.role));
- const decision=launch.findIndex(l=>l.speaker==='I.G.P.A.'&&/launch director/.test(l.text));
- assert.ok(warning>=0&&warning<summary&&summary<decision);
- assert.match(launch[warning].role,/CLEANER/);
- assert.match(launch[summary].text,/approves ignition/);
- assert.match(launch[decision].text,/zero plays/);
- const report=call('w4-comms-room-5');
- assert.ok(report.some(l=>l.speaker==='EXPLORER'&&l.text.includes('Bay empty')));
- assert.ok(report.some(l=>l.speaker==='V-CORP'&&/AI recap.*cleanup shift/.test(l.text)));
- const record=corporateMemos.find(m=>m.id==='log-event-core-memory');
- assert.ok(record.body.includes('Stop the test!'));
- assert.match(record.body,/launch director.*without playing/);
+test('the mandatory route exposes the experiment and board approval without optional evidence',()=>{
+ const script=allStoryScenes.map(scene=>withEvidence(scene,[]).lines.map(line=>line.text).join(' ')).join(' ');
+ assert.match(script,/Totally Experimental Elemental Airship/);
+ assert.match(script,/Dr. P.*seeded the gate.*other four.*every quarter for three years/);
+ assert.ok(allStoryScenes.flatMap(s=>s.lines).filter(l=>l.speaker==='V-CORP').every(l=>l.role==='PRERECORDED'));
+});
+
+test('every evidence and distress call variant keeps the only payoff at the very end',()=>{
+ const logs=corporateMemos.filter(m=>m.reply);
+ const payoff='I don’t give a fuck.';
+ assert.equal(allStoryScenes.flatMap(s=>s.lines).filter(l=>l.text===payoff).length,1);
+ for(let mask=0;mask<32;mask++)for(const decision of [null,0,1,2]){
+  const ids=logs.filter((_,i)=>mask&(1<<i)).map(m=>m.id);
+  const {lines}=signalEnding(withEvidence(campaignConvergenceScene,ids),decision);
+  assert.equal(lines.at(-1).speaker,'I.D.G.A.F.');
+  assert.equal(lines.at(-1).text,payoff);
+  assert.match(lines.at(-2).text,/company’s procedure/);
+  assert.equal(lines.filter(l=>l.text===payoff).length,1);
+ }
 });
 
 test('all dialogue including evidence, archives and encounter inserts uses the three comms portraits',()=>{
@@ -137,13 +139,13 @@ test('all dialogue including evidence, archives and encounter inserts uses the t
  const voices=new Set(scenes.flatMap(s=>s.lines.map(l=>l.speaker)));
  const moods=new Set(scenes.flatMap(s=>s.lines.map(l=>l.expression)));
  assert.deepEqual(moods,new Set(['calm','dry','angry','warm','worried','alarmed']));
- assert.deepEqual(voices,new Set(['EXPLORER','V-CORP','I.G.P.A.']));
+ assert.deepEqual(voices,new Set(['CLEANER','V-CORP','I.D.G.A.F.']));
  assert.doesNotMatch(JSON.stringify([scenes,corporateMemos]),/\bMara\b/i);
 });
 
 test('each display speaks during the reveal, settles on show text and respects reduced motion',t=>{
  const {system,env,find,esc}=fixture(t);
- for(const speaker of ['EXPLORER','I.G.P.A.','V-CORP']){
+ for(const speaker of ['CLEANER','I.D.G.A.F.','V-CORP']){
   const poses=new Set();
   for(const expression of ['calm','warm','dry','alarmed','worried','angry']){
    const line={speaker,expression,text:'Hello there.'};

@@ -1,7 +1,7 @@
 // Self-contained radio calls. Either voice can start, and neither needs a
 // particular sector, loadout, story unlock or order of play.
-const me=(text,expression='dry')=>({speaker:'EXPLORER',text,expression});
-const ai=(text,expression='calm')=>({speaker:'I.G.P.A.',text,expression});
+const me=(text,expression='dry')=>({speaker:'CLEANER',text,expression});
+const ai=(text,expression='calm')=>({speaker:'I.D.G.A.F.',text,expression});
 
 export const exchanges={
  low:[
@@ -87,5 +87,38 @@ export const perkExchanges={
   [ai('Extra plating fitted.','warm'),me('Can I have my baking tray back?')],
   [me('Love the new armour.','warm'),ai('It used to be the fridge door.','dry')],
   [ai('Thicker hull. Same pilot.','dry'),me('One problem at a time.','warm')]
+ ]
+};
+
+// Before Verdant, the facilitator still treats injuries as paperwork.
+export const procedureCalls={
+ low:[
+  [ai('Please follow the company’s procedure!','warm'),me('I’m using it to plug the hole.')],
+  [me('Can I get a medic?','worried'),ai('Absolutely! Select a date.','warm')],
+  [ai('Your pulse exceeds company limits.','warm'),me('Put me down for overtime.')]
+ ],
+ recovery:[
+  [ai('Your sick leave request has expired.','warm'),me('I was looking forward to that.')],
+  [me('Am I going to live?'),ai('You’re cleared to work!','warm')]
+ ],
+ first:[
+  [ai('One item removed.','warm'),me('It had a tongue.','alarmed')],
+  [me('Does this count as heavy lifting?'),ai('Only if you kept the receipt.')]
+ ],
+ streak:[
+  [ai('You’re ahead of schedule!','warm'),me('Keep that to yourself.')],
+  [me('How many bags is that?'),ai('You’ve exceeded your allowance.')]
+ ],
+ evolution:[
+  [ai('Your TEEA has changed shape.','warm'),me('Is it supposed to?','worried')],
+  [me('What’s it growing now?'),ai('That field is blank.')]
+ ],
+ boss:[
+  [ai('Job complete!','warm'),me('Can I go?')],
+  [me('Did that count?'),ai('One unit.','warm')]
+ ],
+ ready:[
+  [ai('Full charge!','warm'),me('Stand well back.')],
+  [me('Who pays for this?'),ai('Check your payslip.')]
  ]
 };

@@ -1,7 +1,7 @@
 // Optional calls between rooms. Use the same three channels as the campaign.
-const pilot=(text,expression='dry')=>({speaker:'EXPLORER',role:'CLEANER · OPEN MIC',text,expression});
-const ai=(text,expression='dry')=>({speaker:'I.G.P.A.',role:'PRIVATE CHANNEL',text,expression});
-const corp=text=>({speaker:'V-CORP',role:'REMOTE DISPATCH',text,expression:'warm'});
+const pilot=(text,expression='dry')=>({speaker:'CLEANER',role:'OPEN MIC',text,expression});
+const ai=(text,expression='dry')=>({speaker:'I.D.G.A.F.',role:'PRIVATE CHANNEL',text,expression});
+const corp=text=>({speaker:'V-CORP',role:'PRERECORDED',text,expression:'warm'});
 const pass=(title,line)=>({title,desc:'Keep your current route and supplies.',line});
 export const signals=[
  {
@@ -110,6 +110,6 @@ export function signalEnding(scene,decision){
  ][decision];
  if(!line)return scene;
  const lines=scene.lines.slice();
- lines.splice(lines.length-2,0,line);
+ lines.unshift(line);
  return {...scene,lines};
 }

@@ -3,7 +3,7 @@ const renderBanter=createBanterHud($('runBanter'));
 
 function updateRunBanter(dt){
   const call=runBanter.tick(dt,{
-    player,build,kills,state,
+    player,build,kills,state,sector:survival?null:currentWorld,
     ready:energy>=100&&!player?.sovereign&&!blackSunActive(),
     finalBoss:blackHole?.isFinalBoss?blackHole:null,
     enabled:!drill&&saveData.hud.banter,
