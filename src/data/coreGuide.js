@@ -1,4 +1,4 @@
-import {evolutionStep} from './ascension.js?v=14';
+import {evolutionStep} from './ascension.js?v=15';
 
 // The gallery, details panel, HUD and Codex share ability names and effects.
 export const coreDetails={
@@ -32,7 +32,7 @@ export const coreDetails={
   },
   flash:{
     element:'LIGHTNING',icons:['ϟ','✦'],
-    normal:'Strike the first target for 100% ATK. Jump up to 3 times between enemies within medium range for 72% ATK per jump.\nArc Conductor: From Lv 5, each dash leaves a conductor for 6s. It gives your next 2 bolts a free relay.',
+    normal:'Strike the first target for 100% ATK. Jump up to 3 times between enemies within medium range for 72% ATK per jump.\nArc Conductor: From Lv 5, move to charge your next basic attack. It deals 40% more DMG and jumps to 2 more enemies.\nDash: Leave a conductor for 6s. It relays your next 2 bolts for 95% ATK each without using a jump.',
     passive:'The first bolt deals +45% DMG to an isolated boss or Singularity.\nChain hits: Enemies take +25% Q DMG for 6s.',
     skillName:'Static Shock',
     skill:'Strikes up to 3 targets for 90% ATK each (112.5% ATK with Stun). Deals 240% ATK to the Singularity. Hitting a target grants 0.45s of invulnerability.\nStun: Stops enemies for 2.8s and increases DMG taken by 25%.\nCooldown: 11s.',

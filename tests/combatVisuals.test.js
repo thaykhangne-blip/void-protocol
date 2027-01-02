@@ -620,6 +620,24 @@ test('Flash special arcs follow the original hits, animate between them, pan onc
  assert.deepEqual(paint(),[]);
 });
 
+test('Charged bolts mark contact immediately, animate in order and stay steady with reduced motion',()=>{
+ const arc={kind:'charged',pts:[{x:5,y:12},{x:48,y:2},{x:98,y:30}],life:.36,maxLife:.36,delay:.1};
+ function paint(life,reduced=false){
+  const {g,ops,v}=combatFixture(reduced);
+  g.globalAlpha=1;
+  drawFlashArc(g,{...arc,life},v);
+  assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
+  for(const [, ...args] of ops)assert.ok(args.every(x=>typeof x!=='number'||Number.isFinite(x)));
+  return ops;
+ }
+ assert.ok(paint(.32).some(([op,x,y])=>op==='lineTo'&&x===98&&y===30));
+ assert.ok(!paint(.32).some(([op])=>op==='fillRect'));
+ assert.ok(paint(.24).some(([op])=>op==='fillRect'));
+ assert.ok(paint(.12).some(([op])=>op==='closePath'));
+ assert.deepEqual(paint(.35,true),paint(.13,true));
+ assert.deepEqual(paint(0),[]);
+});
+
 test('Flash stun markers track a moving enemy and the field responds to the strike timer',()=>{
  const v=new CombatVisuals(null);
  const sprites=buildAbilitySprites(cores,{});

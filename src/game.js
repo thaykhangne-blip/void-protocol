@@ -1,9 +1,9 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=25';
-import {ascensions,evolutionStep} from './data/ascension.js?v=14';
-import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=27';
-import {coreTactics} from './data/coreTactics.js?v=17';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=26';
+import {ascensions,evolutionStep} from './data/ascension.js?v=15';
+import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=28';
+import {coreTactics} from './data/coreTactics.js?v=18';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js?v=2';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
@@ -17,14 +17,14 @@ import {drawFrostWard} from './render/cores/frostFx.js?v=11';
 import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=17';
 import {drawDash} from './render/effects/elementFx.js?v=10';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard,drawBloodHost} from './render/cores/crimson/crimsonFx.js?v=7';
-import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
+import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js?v=1';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=9';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
-import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=12';
+import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=13';
 import {elementLabel} from './ui/elementSymbols.js?v=3';
-import {createIconSet} from './ui/icons.js?v=67';
+import {createIconSet} from './ui/icons.js?v=68';
 import { createGameAudio } from './audio/audio.js?v=6';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=15';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=3';
@@ -45,16 +45,16 @@ import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects, drawDelusionTags, drawSirenFallback} from './render/entities/companionSprites.js?v=10';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=49';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
-import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=20';
+import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=21';
 import { cores, elements } from './data/cores.js?v=19';
 import {signals,signalOptions,nextSignal,decideSignal,signalEnding} from './data/signals.js?v=2';
 import {specialists,patrolPool,claimHusk,phaseOut,moveSpecialist} from './modes/patrols.js?v=1';
 import {enemyArmor,singularityArmor,enemyDefense,ravenBrandStacks,restoreCoreArmor} from './systems/armor.js?v=2';
-import { perkDescriptions, PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=18';
+import { perkDescriptions, PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=19';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=6';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=25';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=26';
 import { paintStoryShot } from './render/storyCinema.js?v=6';
 import { createRunBanter } from './systems/banter.js?v=2';
 import { createBanterHud } from './ui/banter.js?v=1';
@@ -63,7 +63,7 @@ import { PRISM_SUMMON_IDS, activePrismSummons, getElementalSummonCount, getUltim
 import { getPrimaryAttackTarget as selectPrimaryAttackTarget } from './abilities/targeting.js?v=5';
 import { fireCinderBarrage, guideCinderFireball } from './abilities/autoAttacks/cinder.js?v=2';
 import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectiles.js';
-import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=14';
+import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=15';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=5';
 import {makeEventideShards} from './render/cores/aether/eventideArt.js?v=2';
 import {createRendLabels} from './render/cores/aether/rend.js';
@@ -74,9 +74,9 @@ import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=12';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=5';
-import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=22';
-import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=22';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=29';
+import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=23';
+import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=23';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=30';
 import { voidWeapons } from './data/voidWeapons.js?v=11';
 import { companions } from './data/companions.js?v=8';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, MAX_COMPANION_COPIES, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=8';
@@ -141,9 +141,18 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.56";
+const GAME_VERSION="0.8.57";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.57",
+    "date": "2027-01-02",
+    "title": "Charged Bolt",
+    "changes": [
+      "Move to charge Flash’s next basic attack. At full charge, the bolt and its jumps deal 40% more damage. It can jump to 2 extra enemies, even with all chain upgrades.",
+      "Watch for the white bar and two gold sparks. A blue strand follows the charged bolt as it jumps. Dash conductors still give two free relays each."
+    ]
+  },
   {
     "version": "0.8.56",
     "date": "2027-01-02",
@@ -230,16 +239,6 @@ const PATCH_NOTES = [
       "Follow the Cleaner’s trail from Dock Nine through all five sectors. The pilot’s calls now explain the job, the return gate and what V-Corp left out of the launch report. Replay the revised conversations in the Story Archive.",
       "Siren’s Delusion protects normal enemies and elites from your damage while they fight their fleet. It lasts 4s from False Orders or 3s from a rift or Mass Hysteria, with half duration for elites. Your shots pass through them.",
       "Bosses, minibosses and Singularities resist Delusion. False Orders makes them take 12% more damage for 4s. Paranoia still lowers their ATK."
-    ]
-  },
-  {
-    "version": "0.8.49",
-    "date": "2027-01-01",
-    "title": "The False Signal",
-    "changes": [
-      "Recruit Siren, a Legendary Aether companion, through Mystery Deliveries. You can chart a course for her and read her file in Codex → Companions.",
-      "False Orders turns enemies against their fleet. Their attacks spread Paranoia, lowering ATK and drawing more ships into the fight.",
-      "Misplaced Reality sends nearby packs through paired cyan rifts. Bosses and Singularities resist control, so Siren weakens them and sends incoming shots back instead."
     ]
   }
 ];
@@ -598,7 +597,7 @@ const ELEMENTAL_CORE_ELEMENTS=[{name:'FIRE',color:'#ff4358'},{name:'FROST',color
 
 function withinCoreRange(a,b,range=CORE_TARGET_RANGE){return !!(a&&b)&&dist(a,b)<=range;}
 
-function addLightningArc(a,b,kind){
+function addLightningArc(a,b,kind,hop=0){
   const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,px=-dy/len,py=dx/len;
   const steps=Math.max(4,Math.min(8,Math.round(len/24))),pts=[{x:a.x,y:a.y}];
   for(let i=1;i<steps;i++){
@@ -606,6 +605,12 @@ function addLightningArc(a,b,kind){
     pts.push({x:a.x+dx*t+px*offset,y:a.y+dy*t+py*offset});
   }
   pts.push({x:b.x,y:b.y});
+  // Damage is immediate. Only the light traveling down the chain is staggered.
+  if(kind==='charged'){
+    const delay=hop*.026,life=(hop ? .26 : .38)+delay;
+    lightningArcs.push({pts,kind,delay,life,maxLife:life});
+    return;
+  }
   const life=kind==='thunder' ? .36 : kind==='shock' ? .32 : kind==='chain' ? .26 : .19;
   lightningArcs.push({pts,kind,life,maxLife:life});
 }
@@ -907,7 +912,7 @@ function ascendedHit(t,tag,shot){
       }
       break;
     case 'flash':
-      if(tag==='LIGHTNING')dischargeBolt(t);
+      if(tag==='LIGHTNING')spendFlashCharge();
       break;
   }
 }
@@ -950,7 +955,9 @@ function castExclusive(key){
         if(enhanced){
           const node=field('conductor',player,4,20);
           if(nearest){
-            dischargeBolt(nearest);
+            // Live Current keeps its immediate hit and primes the next basic.
+            spendFlashCharge();
+            areaStrike(nearest,82,.95,'DISCHARGE');
             relayBolt(nearest,{nodes:[node]});
           }
           player.charge=100;
@@ -1096,11 +1103,10 @@ function flashDash(x,y){
   }
 }
 
-function dischargeBolt(target){
+function spendFlashCharge(){
   if(player.charge>=100){
     player.charge=0;
     if(player.path==='Stormrunner')dashCooldown=Math.max(0,dashCooldown-1);
-    areaStrike(target,82,.95,'DISCHARGE');
   }
 }
 
@@ -11922,7 +11928,13 @@ function drawEvolutionSignals(g){
     const value=core.id==='vengeance'?player.debt:core.id==='flash'?player.charge:core.id==='nova'?(player.mass||0)*100/6:0;
     if(value){
       g.fillStyle='#010819';g.fillRect(player.x-20,player.y+35,40,6);
-      g.fillStyle=core.color;g.fillRect(player.x-19,player.y+36,38*value/100,4);
+      const ready=core.id==='flash'&&value>=100;
+      g.fillStyle=ready?'#fffce2':core.color;g.fillRect(player.x-19,player.y+36,38*value/100,4);
+      if(ready)for(const side of [-1,1]){
+        const x=player.x+side*23,y=player.y+38;
+        g.fillStyle='#ffbf35';g.fillRect(x-3,y-1,6,2);g.fillRect(x-1,y-5,2,10);
+        g.fillStyle='#dbfcff';g.fillRect(x-2,y-2,4,4);
+      }
     }
     if(core.id==='ember'||core.id==='frost'){
       const draw=t=>{

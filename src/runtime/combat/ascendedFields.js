@@ -13,11 +13,10 @@ function flashDash(x,y){
   }
 }
 
-function dischargeBolt(target){
+function spendFlashCharge(){
   if(player.charge>=100){
     player.charge=0;
     if(player.path==='Stormrunner')dashCooldown=Math.max(0,dashCooldown-1);
-    areaStrike(target,82,.95,'DISCHARGE');
   }
 }
 
