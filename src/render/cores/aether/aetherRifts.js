@@ -92,7 +92,7 @@ function spearArt(g,x){
   facet(g,ivory,x+4,0,x+18,4);
 }
 
-export function drawPortalBeam(g,sheet,fx,reduced,ascension=0){
+export function drawPortalBeam(g,sheet,fx,reduced,tier=0){
  const dx=fx.x2-fx.x1,dy=fx.y2-fx.y1,len=Math.hypot(dx,dy);
  // The beam extinguishes before the next shot. Its portal briefly
  // lingers so the second shot can open across from the first.
@@ -128,17 +128,26 @@ export function drawPortalBeam(g,sheet,fx,reduced,ascension=0){
   g.fillStyle=ink;g.fillRect(0,-w,len,w*2);
   g.fillStyle=gold;g.fillRect(0,-w,len,1);g.fillRect(0,w-1,len,1);
   g.fillStyle=ivory;g.fillRect(0,-1.25*power,len,2.5*power);
-  const tier=Math.min(4,Math.floor(ascension/5));
   if(tier){
+   // The violet rims split into golden rails. The gates breathe in
+   // sequence along the lance while its origin and endpoint stay fixed.
    g.save();
-   g.globalAlpha*=.45+.1*tier;
-   g.fillStyle='#cfabff';
-   for(const side of [-1,1])g.fillRect(0,side*w-.7,len,1.4);
+   g.globalAlpha*=.72+.065*tier;
+   for(let side=-1;side<=1;side+=2){
+    g.fillStyle='#cfabff';g.fillRect(0,side*(w+1)-1,len,2);
+    if(tier>=3){
+     g.fillStyle=light;g.fillRect(0,side*(w+6)-1,len,2);
+    }
+   }
    if(tier>=2){
-    g.fillStyle=tier===4?ivory:gold;
-    for(let i=1;i<=tier+1;i++){
-     const x=len*i/(tier+2);
-     g.beginPath();g.moveTo(x-11,0);g.lineTo(x,-w-2);g.lineTo(x+11,0);g.lineTo(x,w+2);g.fill();
+    const count=tier===4?5:3;
+    for(let i=1;i<=count;i++){
+     const x=len*i/(count+1),h=w+3*tier+(reduced?0:2*Math.sin(t*25-i));
+     g.beginPath();g.ellipse(x,0,h*.43,h,-.26,0,tau);
+     g.strokeStyle=tier===4?ivory:light;g.lineWidth=2.5;g.stroke();
+     if(tier===4){
+      spark(g,x+h*.26,h*.96,4);spark(g,x-h*.26,-h*.96,4);
+     }
     }
    }
    g.restore();

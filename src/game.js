@@ -11,11 +11,11 @@ import {createStarChart} from './ui/starChart.js?v=5';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js?v=3';
 import {loadSun,releaseSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=4';
 import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=17';
-import {drawCorvusEffect,drawRavenBrand} from './render/cores/corvusFx.js?v=18';
+import {drawCorvusEffect,drawRavenBrand} from './render/cores/corvusFx.js?v=19';
 import {drawCorvusPose} from './render/cores/corvusArt.js?v=11';
 import {drawFrostWard} from './render/cores/frostFx.js?v=12';
 import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=18';
-import {drawDash} from './render/effects/elementFx.js?v=11';
+import {drawDash} from './render/effects/elementFx.js?v=12';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard,drawBloodHost} from './render/cores/crimson/crimsonFx.js?v=7';
 import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js?v=2';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
@@ -24,13 +24,13 @@ import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, dra
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
 import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=14';
 import {elementLabel} from './ui/elementSymbols.js?v=3';
-import {createIconSet} from './ui/icons.js?v=72';
+import {createIconSet} from './ui/icons.js?v=73';
 import { createGameAudio } from './audio/audio.js?v=6';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=16';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=3';
 import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=60';
-import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=50';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=48';
+import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=51';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=49';
 import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=31';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
 import {paintFieldUnit,buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=9';
@@ -38,9 +38,10 @@ import {drawSalvoCharge,drawPatrolAttack,drawHostileShot,drawHostileImpact} from
 import {drawTitanPlate} from './render/entities/titanArt.js?v=6';
 import {titans,campaignTitan,advanceTitan} from './modes/titans.js?v=5';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
-import {dashForms,drawDashEffect} from './systems/dashForms.js?v=12';
-import {finishShot,finishBolt,finishVine,finishCast} from './render/effects/evolvedArt.js?v=1';
-import { projectileCore, CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=61';
+import {dashForms,drawDashEffect} from './systems/dashForms.js?v=13';
+import {finishShot,finishBolt,finishVine,finishCast} from './render/effects/evolvedArt.js?v=2';
+import {drawEvolutionAccents} from './render/effects/evolutionMarks.js?v=1';
+import { projectileCore, CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=62';
 import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=60';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects, drawDelusionTags, drawSirenFallback} from './render/entities/companionSprites.js?v=10';
@@ -68,7 +69,7 @@ import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=16';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=5';
 import {makeEventideShards} from './render/cores/aether/eventideArt.js?v=2';
 import {createRendLabels} from './render/cores/aether/rend.js?v=1';
-import {drawPortalBeam} from './render/cores/aether/aetherRifts.js?v=2';
+import {drawPortalBeam} from './render/cores/aether/aetherRifts.js?v=3';
 import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.js?v=7';
 import {layoutStation,drawStation,stationDockAt,nearDock} from './render/world/stationArt.js?v=5';
 import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js?v=6';
@@ -2227,6 +2228,7 @@ function shoot(){
     energy,
     firePhaseFlowAttack
   };
+  const firstArc=core.id==='flash'?lightningArcs.length:-1;
   const nextShootCd=executeAutoAttack(attack);
   player.voidWeaponOnPrimaryAttack=null;
   if(target&&player.voidWeaponPassive==='general-omega-spindle'){
@@ -2299,11 +2301,10 @@ function shoot(){
   if(nextShootCd!==null&&target&&player.voidWeaponPassive&&player.voidWeaponRefinementLevel>=4)addEnergy(.2);
   if(nextShootCd!==null){
     shootCd=nextShootCd;
-    if(player.ascension>=5){
-      const focus=core.id==="corvus"&&aim?aim:target||aim;
-      combatVisuals.shotAngle=Math.atan2(focus.y-player.y,focus.x-player.x);
-      combatVisuals.shotStart=combatVisuals.time;
-    }
+    const focus=core.id==='corvus'&&aim?aim:target||aim;
+    combatVisuals.shotAngle=Math.atan2(focus.y-player.y,focus.x-player.x);
+    combatVisuals.shotStart=combatVisuals.time;
+    combatVisuals.shotBlue=firstArc>=0&&lightningArcs[firstArc]?.kind==='charged';
     combatVisuals.kick=Math.max(combatVisuals.kick,.78);
   }
   if(nextShootCd!==null&&echoAttackTarget&&activeCompanion()?.id==='echo'){
@@ -3843,6 +3844,7 @@ function damagePlayer(d,enemyHit=true,sourceId){
     if(d>0){
       recordCombatMetric('damageReceived',d);
       player.hp-=d;
+      combatVisuals.hullHitStart=combatVisuals.time;
       floatDamage(player.x,player.y,d,'#ff709d',false,'-');
       player.inv=.65;
       if(d>0&&player.emberLastSpark&&player.hp>0&&player.hp<=player.maxHp*.35&&player.skillCooldown>0&&!(relicState().lastSparkCd>0)){
@@ -12126,7 +12128,7 @@ function prepareFlightGraphics(){
 }
 
 
-// Render on the same low-resolution layer as the eight cores' combat art.
+// Render on the same low-resolution layer as the cores' combat art.
 function drawAscendedField(g,f){
   const t=1-f.life/f.max;
   const time=reducedMotion.matches?0:combatVisuals.time;
@@ -12215,7 +12217,7 @@ function drawAscendedField(g,f){
   g.restore();
 }
 
-function drawEvolutionSignals(g){
+function drawEvolutionSignals(g,tier){
   if(!player||!core)return;
   g.save();
   if(player.ascension>=20&&player.natureUltBuffTimer>0){
@@ -12236,8 +12238,8 @@ function drawEvolutionSignals(g){
       g.fillStyle='white';g.fillRect(x-1,y-1,3,3);
     }
   }
+  if(tier)drawEvolutionAccents(g,core.id,tier,player,combatVisuals);
   if(player.ascension>=5){
-    drawEvolutionAccents(g,core,player,combatVisuals,reducedMotion.matches);
     const value=core.id==='vengeance'?player.debt:core.id==='flash'?player.charge:core.id==='nova'?(player.mass||0)*100/6:0;
     if(value){
       g.fillStyle='#010819';g.fillRect(player.x-20,player.y+35,40,6);
@@ -12260,70 +12262,6 @@ function drawEvolutionSignals(g){
       if(blackHole)draw(blackHole);
     }
   }
-  g.restore();
-}
-
-// Small silhouettes point along the local +x axis. Keep them inside the
-// existing player layer and reuse the cast clock, even during hit stops.
-const evolutionMotifs={
-  ember:     ['#ffb342',[-6,-2,0,-1,-2,-4,6,0,-2,3,0,1]],
-  frost:     ['#96faff',[-6,0,0,-3,6,0,0,3]],
-  flash:     ['#ffeb67',[-7,2,1,-4,0,-1,7,-2,-1,4,0,1]],
-  nature:    ['#90ff99',[-5,1,-2,-3,6,-3,2,2,-2,3]],
-  elemental: ['#fc97ff',[-4,-4,5,0,-4,4,-2,0]],
-  vengeance: ['#ff577c',[-6,0,3,-3,6,0,3,3]],
-  remielle:  ['#fff6a6',[-7,0,-1,-1,0,-5,1,-1,7,0,1,1,0,5,-1,1]],
-  corvus:    ['#bc95ff',[-7,3,0,-3,7,-3,2,0,3,1]],
-  nova:      ['#ffda86',[-4,-6,1,-4,4,0,1,4,-4,6,1,0]]
-};
-
-function drawEvolutionAccents(g,c,p,v,reduced){
-  const tier=Math.min(4,Math.floor(p.ascension/5));
-  const motif=evolutionMotifs[c.id];
-  if(!tier||!motif||reduced)return;
-  const shot=(v.time-v.shotStart)/.19;
-  const skill=v.skillCast?(v.time-v.skillCast.start)/.54:1;
-  const ult=v.ultimateCast?(v.time-v.ultimateCast.start)/.88:1;
-  if(!(shot<1||skill<1||ult<1))return;
-  const [accent,points]=motif;
-  g.save();
-  g.translate(Math.round(p.x),Math.round(p.y));
-  function pulse(u,count,radius,spread,heading,spin){
-    if(!(u>=0&&u<1))return;
-    const fade=(1-u)*(1-u),travel=1-fade;
-    const alpha=(.49+.07*tier)*(1-u*u);
-    for(let i=0;i<count;i++){
-      const a=heading+(i-(count-1)/2)*spread+spin*travel;
-      const r=22+(radius-22)*travel*(i%2?.88:1);
-      g.save();
-      g.rotate(a);
-      g.translate(r,0);
-      g.rotate(spin*.45);
-      g.fillStyle=c.id==='elemental'?['#ff916b','#91efff','#ffe36a','#81ffad'][i%4]:accent;
-      if(tier>=2){
-        g.globalAlpha=alpha*.42;
-        g.fillRect(-9-tier*2,-1,7+tier*2,2);
-      }
-      g.globalAlpha=alpha;
-      g.beginPath();
-      g.moveTo(points[0],points[1]);
-      for(let j=2;j<points.length;j+=2)g.lineTo(points[j],points[j+1]);
-      g.closePath();
-      g.fill();
-      if(tier>=3){
-        g.fillStyle='#fffef0';
-        g.fillRect(-1,-1,3,2);
-      }
-      if(tier===4){
-        g.globalAlpha=alpha*.72;
-        g.fillRect(-12,i%2?5:-7,3,3);
-      }
-      g.restore();
-    }
-  }
-  pulse(shot,2,.9*(48+5*tier),.72,v.shotAngle,0);
-  pulse(skill,3+tier,54+5*tier,2*Math.PI/(3+tier),0,.8);
-  pulse(ult,6+2*tier,89+7*tier,Math.PI/(3+tier),Math.PI/2,-.62);
   g.restore();
 }
 
@@ -14076,10 +14014,10 @@ function drawEnemyFleet(){
 }
 
 
-function drawPlayerAttacks(ctx){
+function drawPlayerAttacks(ctx,tier){
   for(const arc of lightningArcs){
     drawFlashArc(ctx,arc,combatVisuals);
-    if(core?.id==='flash')finishBolt(ctx,arc,player);
+    if(core?.id==='flash')finishBolt(ctx,arc,tier,combatVisuals.reduced);
   }
   for(const beam of lasers){
     const fade=Math.max(0,beam.life/beam.maxLife);
@@ -14098,7 +14036,7 @@ function drawPlayerAttacks(ctx){
     combatVisuals.streak(ctx,'nova',beam.x,beam.y,x2,y2,fade);
   }
   for(const trail of dashTrails){
-    drawDash(ctx,core?.id,trail,combatVisuals);
+    drawDash(ctx,core?.id,trail,combatVisuals,tier);
   }
   for(let b of bullets){
     if(signatures.projectile(ctx,player,core?.id,b,camera))continue;
@@ -14451,20 +14389,22 @@ function drawPlayerAttacks(ctx){
     }
     ctx.restore()
   }
-  if(player?.ascension>=5){
+  if(tier){
     for(const b of bullets){
       const id=projectileCore(b);
-      if(id===core?.id)finishShot(ctx,id,b,player);
+      if(id===core?.id)finishShot(ctx,id,b,tier);
     }
   }
-  combatVisuals.drawHits(ctx,player);
+  combatVisuals.drawHits(ctx,player,tier);
   combatVisuals.drawSparks(ctx);
-  signatures.draw(ctx);
+  signatures.draw(ctx,tier);
   for(const m of skillMissiles){
-    if(signatures.projectile(ctx,player,core?.id,m,camera))continue;
     const id=m.lightFeather?'remielle':m.autoSalvo?'nova':'nature';
     const fade=m.coasting?Math.min(1,m.life*3):1;
-    if(combatVisuals.drawShot(ctx,id,m.x,m.y,m.vx,m.vy,38,fade))continue;
+    if(signatures.projectile(ctx,player,core?.id,m,camera)||combatVisuals.drawShot(ctx,id,m.x,m.y,m.vx,m.vy,38,fade)){
+      if(tier&&id===core?.id&&(m.lightFeather||m.voidWeaponSeed))finishShot(ctx,id,m,tier,fade);
+      continue;
+    }
     ctx.save();
     ctx.globalAlpha*=fade;
     ctx.translate(m.x,m.y);
@@ -14481,14 +14421,14 @@ function drawPlayerAttacks(ctx){
     ctx.fill();
     ctx.restore();
   }
-  drawSkillEffects(ctx);
-  drawEvolutionSignals(ctx);
+  drawSkillEffects(ctx,tier);
+  drawEvolutionSignals(ctx,tier);
 }
 
 // Long arcs, homing ribbons and chain links can span the arena. Ordinary
 // hits, dash trails and short volleys only need the area they occupy.
-function includeAttackEffects(){
-  if(player?.ascension>=5||player?.voidWeaponRefinementLevel===5){
+function includeAttackEffects(tier){
+  if(tier||player?.voidWeaponRefinementLevel===5){
     combatPixels.include(player.x,player.y,135);
     if(core.id==='ember'||core.id==='frost'){
       for(const e of enemies)if(e.heat||e.fracture)combatPixels.include(e.x,e.y,(e.r||10)+22);
@@ -14559,12 +14499,13 @@ function drawProjectiles(){
   }
   // Batch friendly effects on one grid. Hostile shots, pickups and
   // damage labels keep their native resolution and warning outlines.
-  includeAttackEffects();
-  combatPixels.draw(ctx,W,H,drawPlayerAttacks);
+  const tier=evolutionTier(core?.id,player);
+  includeAttackEffects(tier);
+  combatPixels.draw(ctx,W,H,drawPlayerAttacks,tier);
   // Portal mouths and lances already use a nearest-sampled pixel strip.
   // Preserve its fine bevels and avoid copying the span between distant gates.
   for(const fx of skillFx){
-    if(fx.type==='aetherTwinBeam')drawPortalBeam(ctx,abilitySprites.get('nova')?.rifts,fx,combatVisuals.reduced,player?.ascension);
+    if(fx.type==='aetherTwinBeam')drawPortalBeam(ctx,abilitySprites.get('nova')?.rifts,fx,combatVisuals.reduced,tier);
   }
   if(enemyShots.length){
     ctx.save();
@@ -14591,7 +14532,7 @@ function drawProjectiles(){
 }
 
 
-function drawNatureBeam(ctx,fx){
+function drawNatureBeam(ctx,fx,tier){
   const {x,y,tx,ty}=fx;
   const fade=Math.max(0,fx.life/fx.max);
   if(!combatVisuals.beam(ctx,'nature',x,y,tx,ty,fade,fx.type!=='natureVine')){
@@ -14606,7 +14547,7 @@ function drawNatureBeam(ctx,fx){
     ctx.restore();
   }
   combatVisuals.streak(ctx,'nature',x,y,tx,ty,fade);
-  finishVine(ctx,fx,player,fade);
+  if(core?.id==='nature')finishVine(ctx,fx,tier,fade,combatVisuals.reduced);
 }
 
 // A short afterimage follows each real hull into the entrance. Collision and
@@ -14629,17 +14570,17 @@ function drawSirenTransit(ctx,f){
   ctx.restore();
 }
 
-function drawSkillEffects(ctx){
+function drawSkillEffects(ctx,tier=0){
   for(const fx of skillFx){
     if(fx.type==='hostileImpact'){drawHostileImpact(ctx,fx,combatVisuals);continue;}
     if(fx.type==='companionSirenTransit'){drawSirenTransit(ctx,fx);continue;}
     if(fx.type==='companionSirenRift'){drawDash(ctx,'siren',fx,combatVisuals);continue;}
-    if(fx.corvus){drawCorvusEffect(ctx,fx,reducedMotion.matches,player?.ascension);continue;}
+    if(fx.corvus){drawCorvusEffect(ctx,fx,reducedMotion.matches,tier);continue;}
     if(fx.ascended){drawAscendedField(ctx,fx);continue;}
-    if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches);continue;}
+    if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches,tier);continue;}
     if(fx.type==='lightLance'){drawPrismFlight(ctx,fx,combatVisuals,fx.followCore?player:fx);continue;}
     if(fx.type==='natureRay'||fx.type==='natureVine'){
-      drawNatureBeam(ctx,fx);
+      drawNatureBeam(ctx,fx,tier);
     }else if(fx.type==='vineLeaf'){
       ctx.save();
       ctx.globalAlpha=Math.min(1,fx.life/fx.max);

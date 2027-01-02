@@ -1,3 +1,4 @@
+import {finishDash} from './evolutionMarks.js?v=1';
 import {lumineColor,spectrumColor} from '../../data/elementColors.js?v=2';
 // Lightweight geometry shared by casts, projectiles and weapon reactions.
 // All coordinates are local to the live impact, beam or pilot.
@@ -160,7 +161,7 @@ export function drawConduit(g,id,x,y,tx,ty,fade,time){
 }
 
 // Only directional wakes rotate with the pilot's heading.
-export function drawDash(g,id,trail,v){
+export function drawDash(g,id,trail,v,tier=0){
  const fade=Math.max(0,trail.life/trail.max);
  if(!fade)return;
  g.save();
@@ -168,13 +169,14 @@ export function drawDash(g,id,trail,v){
  g.shadowBlur=0;
  if(id==='corvus'||id==='siren'){
   drawCorvusRift(g,fade,v,trail.phase,id);
+  if(id==='corvus')finishDash(g,id,tier,fade,v,trail.phase);
   g.restore();
   return;
  }
  const length=v.reduced?35:135-28*fade;
  const tint=tints[id]||trail.color;
  g.rotate(Math.atan2(trail.dy,trail.dx));
- const opacity=g.globalAlpha*fade;
+ const alpha=g.globalAlpha,opacity=alpha*fade;
  if(v.reduced){
   g.fillStyle=tint;g.globalAlpha=opacity*.46;
   g.fillRect(-length,-1,length,2);
@@ -192,6 +194,8 @@ export function drawDash(g,id,trail,v){
   g.globalAlpha=opacity;
   drawWake(g,id,v.time,length*.86);
  }
+ g.globalAlpha=alpha;
+ finishDash(g,id,tier,fade,v,trail.phase);
  g.restore();
 }
 

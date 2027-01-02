@@ -1,3 +1,4 @@
+import {finishImpact} from './effects/evolutionMarks.js?v=1';
 import {featherGlow} from './cores/auralis/auralisLight.js?v=12';
 import {drawCoreLight,drawWake,drawConduit} from './effects/elementFx.js?v=11';
 import {drawPrismShot,drawPrismImpact} from './cores/prism/prismFx.js?v=31';
@@ -126,7 +127,8 @@ export class CombatVisuals {
   this.count=this.serial=this.sparkCount=0;
   for(const impact of this.pool)impact.image=null;
   this.skillCast=this.ultimateCast=null;
-  this.shotStart=-Infinity;
+  this.shotStart=this.hullHitStart=-Infinity;
+  this.shotBlue=false;
   this.recent=new WeakMap();
   this.contacts=new WeakMap();
  }
@@ -297,7 +299,7 @@ export class CombatVisuals {
   ctx.restore();
  }
 
- drawHits(ctx,player){
+ drawHits(ctx,player,tier=0){
   if(!this.count)return;
   ctx.save();
   ctx.shadowBlur=0;
@@ -314,6 +316,7 @@ export class CombatVisuals {
    if(!this.reduced&&e.id!=='ember')ctx.rotate(e.angle+u*(e.cast ? .78 : .32));
    if(e.id==='elemental')drawPrismImpact(ctx,e,this);
    else drawFrame(ctx,e.image,this.reduced ? 3 : Math.min(effectFrames-1,Math.floor(u*effectFrames)),-size/2,-size/2,size);
+   if(!e.cast)finishImpact(ctx,e.id,tier,u,size*.58,this.reduced);
    ctx.restore();
   }
   ctx.restore();

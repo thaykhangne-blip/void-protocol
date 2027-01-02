@@ -224,19 +224,29 @@ function reap(g,f,u,reduced,tier){
  const w=(ghost?8:f.third?23:16)*(1-.42*u);
  g.globalAlpha*=(ghost?.44:1)*(reduced?.76:1)*(1-u*u);
  slash(g,r,a,b,w,!ghost&&!reduced);
- if(tier&&!ghost){
+ if(tier){
+  // Carve inwards from the real sweep. A phantom echoes the inner edge
+  // at its own, lower opacity. All ribs follow the handedness of the cut.
+  const sweep=b-a,depth=Math.min(r*.46,w*(ghost?1.2:1.65));
   g.save();
-  g.globalAlpha*=.32+.1*tier;
-  g.strokeStyle=tier>=3?'#f6e6ff':'#bc94ff';
-  g.lineWidth=1.5+tier*.35;
-  g.beginPath();
-  g.arc(0,0,r-w*.39,a+(b-a)*.16,b,b<a);
-  g.stroke();
+  g.globalAlpha*=.7+.065*tier;
+  arc(g,r-w*.44,a+sweep*.12,b,tier>=3?white:lilac,ghost?2:3.5);
   if(tier>=2){
-   g.rotate(b);
-   g.fillStyle='#ad81ff';
-   g.beginPath();g.moveTo(r,0);g.lineTo(r-w,-f.sign*w*tier);g.lineTo(r-w*.35,-f.sign*w);g.fill();
+   arc(g,r-depth,a+sweep*.15,b-sweep*.05,violet,ghost?3:5);
+   arc(g,r-depth,a+sweep*.33,b-sweep*.05,lilac,2);
   }
+  if(tier>=3){
+   const n=tier===4?6:3;
+   for(let j=0;j<n;j++){
+    const at=a+sweep*(.19+.72*j/n);
+    g.save();g.rotate(at);g.translate(r-w*.6,0);g.scale(1,f.sign);
+    const length=Math.min(w,Math.abs(sweep)*r/(n+1));
+    facet(g,violet,0,0,-depth*1.32,-length,-depth,-length*.2,-depth*.45,length*.3);
+    facet(g,tier===4?white:lilac,0,0,-depth*1.32,-length,-depth*.72,-length*.26);
+    g.restore();
+   }
+  }
+  if(tier===4)arc(g,r-2*depth,a+sweep*.32,b-sweep*.06,lilac,ghost?1.5:3);
   g.restore();
  }
  if(!ghost&&!reduced){
@@ -389,7 +399,7 @@ function returningCrescent(g,f,u,reduced){
  shine(g,25,0,4,white);
 }
 
-export function drawCorvusEffect(g,f,reduced,ascension=0){
+export function drawCorvusEffect(g,f,reduced,tier=0){
  if(f.type==='featherstep')return;
  const u=clamp(1-f.life/f.max),r=f.radius;
  g.save();g.translate(f.x,f.y);
@@ -397,7 +407,7 @@ export function drawCorvusEffect(g,f,reduced,ascension=0){
  const persistent=f.type==='shadowField';
  g.globalAlpha*=Math.min(1,persistent?Math.max(0,f.life*10):(1-u)*3.2);
  switch(f.type){
-  case 'reapingArc':reap(g,f,u,reduced,Math.min(4,Math.floor(ascension/5)));break;
+  case 'reapingArc':reap(g,f,u,reduced,tier);break;
   case 'counterCut':crossCut(g,r,u,reduced,1,22,f);break;
   case 'crowDive':dive(g,f,u,reduced);break;
   case 'retribution':mark(g,r,u,reduced,f.wave);break;

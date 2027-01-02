@@ -4,6 +4,7 @@ import {runInNewContext} from 'node:vm';
 import {runtimeFile} from './runtimeSource.js';
 import {cores} from '../src/data/cores.js';
 import {createCombatPixels} from '../src/render/effects/combatPixels.js';
+import {evolutionTier} from '../src/render/evolutionArt.js';
 import {finishVine,finishCast} from '../src/render/effects/evolvedArt.js';
 import {abilityExtent} from '../src/render/abilitySprites.js';
 
@@ -110,7 +111,7 @@ test('player projectiles, signature hits and skill effects share the grid while 
  const layers=[];
  const record=g=>layers.push(g.name);
  const env={
-  finishVine,ctx:target,W:960,H:540,c:{width:1920},combatPixels:layer,player:{},core:{id:'frost'},camera:{},
+  evolutionTier,finishVine,ctx:target,W:960,H:540,c:{width:1920},combatPixels:layer,player:{},core:{id:'frost'},camera:{},
   environmentHazards:[],xpDrops:[],lightningArcs:[],lasers:[],dashTrails:[],ultFx:[],
   bullets:[{x:230,y:180,r:3}],skillMissiles:[],enemyShots:[],particles:[],damageTexts:[],
   skillFx:[{type:'frostPulse',radius:50,x:320,y:200},{type:'natureVine',x:8,y:3,tx:10,ty:40,life:1,max:2}],
@@ -148,7 +149,7 @@ test('Aether portal beams use their pixel strip without clearing a second canvas
  const {layer,target,sheets}=fixture();
  const strip={},beams=[];
  const env={
-  ctx:target,W:1280,H:720,combatPixels:layer,combatVisuals:{reduced:false},
+  evolutionTier,ctx:target,W:1280,H:720,combatPixels:layer,combatVisuals:{reduced:false},
   core:{id:'nova'},player:{ascension:0},signatures:{count:0},abilitySprites:new Map([['nova',{rifts:strip}]]),
   environmentHazards:[],xpDrops:[],lightningArcs:[],lasers:[],dashTrails:[],ultFx:[],
   bullets:[],skillMissiles:[],enemyShots:[],skillFx:[{type:'aetherTwinBeam'}],
@@ -172,16 +173,39 @@ test('evolution finishes only shade existing cast pixels and expire with the cas
   },{get:(o,k)=>o[k]??(()=>{})});
   finishCast(g,id,p,v);
   assert.equal(marks,0);
+  let prior=0;
   for(let tier=1;tier<=4;tier++){
    p.ascension=tier*5;
    marks=0;
    finishCast(g,id,p,v);
-   assert.ok(marks>0,id);
+   assert.ok(marks>prior,id);
+   prior=marks;
    assert.equal(depth,0);
   }
   v.time=2;
   marks=0;
   finishCast(g,id,p,v);
   assert.equal(marks,0);
+ }
+});
+
+test('the pilot, attacks and impacts use the same form, including early Crimson perks',()=>{
+ const {layer,target}=fixture(),tiers=[];
+ const env={
+  ctx:target,W:640,H:360,combatPixels:layer,camera:{},core:{id:'vengeance'},evolutionTier,
+  player:{x:50,y:50,ascension:0,evoTier:0,vengeanceBloodFrenzy:true,crimsonRedTide:1},
+  lightningArcs:[],lasers:[],dashTrails:[{x:50,y:50}],enemyShots:[],environmentHazards:[],xpDrops:[],
+  skillMissiles:[],skillFx:[],ultFx:[],bullets:[{x:90,y:50,r:4,type:'crimson'}],
+  combatVisuals:{count:0,sparkCount:0,projectile:()=>true,drawHits:(g,p,t)=>tiers.push(t),drawSparks(){}},
+  signatures:{count:0,projectile:()=>false,draw:(g,t)=>tiers.push(t)},
+  drawDash:(g,id,trail,v,t)=>tiers.push(t),projectileCore:()=>env.core.id,
+  finishShot:(g,id,b,t)=>tiers.push(t),drawEvolutionSignals:(g,t)=>tiers.push(t),drawSkillEffects:(g,t)=>tiers.push(t)
+ };
+ runInNewContext(runtimeFile('render/projectiles'),env);
+ for(const [level,tier] of [[0,2],[5,2],[15,3],[20,4]]){
+  env.player.ascension=level;
+  tiers.length=0;
+  env.drawProjectiles();
+  assert.deepEqual(tiers,Array(6).fill(tier));
  }
 });

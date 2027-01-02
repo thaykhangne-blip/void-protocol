@@ -1,4 +1,4 @@
-function drawNatureBeam(ctx,fx){
+function drawNatureBeam(ctx,fx,tier){
   const {x,y,tx,ty}=fx;
   const fade=Math.max(0,fx.life/fx.max);
   if(!combatVisuals.beam(ctx,'nature',x,y,tx,ty,fade,fx.type!=='natureVine')){
@@ -13,7 +13,7 @@ function drawNatureBeam(ctx,fx){
     ctx.restore();
   }
   combatVisuals.streak(ctx,'nature',x,y,tx,ty,fade);
-  finishVine(ctx,fx,player,fade);
+  if(core?.id==='nature')finishVine(ctx,fx,tier,fade,combatVisuals.reduced);
 }
 
 // A short afterimage follows each real hull into the entrance. Collision and
@@ -36,17 +36,17 @@ function drawSirenTransit(ctx,f){
   ctx.restore();
 }
 
-function drawSkillEffects(ctx){
+function drawSkillEffects(ctx,tier=0){
   for(const fx of skillFx){
     if(fx.type==='hostileImpact'){drawHostileImpact(ctx,fx,combatVisuals);continue;}
     if(fx.type==='companionSirenTransit'){drawSirenTransit(ctx,fx);continue;}
     if(fx.type==='companionSirenRift'){drawDash(ctx,'siren',fx,combatVisuals);continue;}
-    if(fx.corvus){drawCorvusEffect(ctx,fx,reducedMotion.matches,player?.ascension);continue;}
+    if(fx.corvus){drawCorvusEffect(ctx,fx,reducedMotion.matches,tier);continue;}
     if(fx.ascended){drawAscendedField(ctx,fx);continue;}
-    if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches);continue;}
+    if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches,tier);continue;}
     if(fx.type==='lightLance'){drawPrismFlight(ctx,fx,combatVisuals,fx.followCore?player:fx);continue;}
     if(fx.type==='natureRay'||fx.type==='natureVine'){
-      drawNatureBeam(ctx,fx);
+      drawNatureBeam(ctx,fx,tier);
     }else if(fx.type==='vineLeaf'){
       ctx.save();
       ctx.globalAlpha=Math.min(1,fx.life/fx.max);

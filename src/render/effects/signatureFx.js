@@ -1,3 +1,4 @@
+import {finishImpact} from './evolutionMarks.js?v=1';
 import {star as garnetStar} from '../cores/crimson/crimsonSigil.js?v=1';
 import {gold,pearl,pink,amber,featherGlow,star} from '../cores/auralis/auralisLight.js?v=12';
 import {drawReaction} from './weaponReactions.js?v=19';
@@ -390,7 +391,7 @@ export class SignatureFx{
   return true;
  }
 
- draw(g){
+ draw(g,tier=0){
   const {time,reduced}=this.visuals;
   for(let i=0;i<this.count;i++){
    const e=this.pool[i];
@@ -412,6 +413,7 @@ export class SignatureFx{
     if(e.id!=='ember'&&e.id!=='frost'&&e.id!=='remielle')g.rotate(e.seed*.78);
     scatter(g,e,sprite.pieces,u);
    }
+   finishImpact(g,e.id,tier,u,r,reduced);
    g.restore();
   }
  }

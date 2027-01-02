@@ -73,10 +73,13 @@ for(const [id,form] of Object.entries(dashForms)){
 
 // Pixel strokes and moving facets stay in world space. A link is stored as
 // an offset so camera panning never detaches a bolt from its point of origin.
-export function drawDashEffect(g,fx,reduced){
+export function drawDashEffect(g,fx,reduced,tier=0){
  const {id,color,radius,dx,dy,boost}=fx;
  const u=1-fx.life/fx.max,t=reduced ? .65 : u;
- const tau=Math.PI*2,n=boost?10:7;
+ // Only the pilot's own burst grows. Guard flashes and target links
+ // retain their small footprint, and enhanced forms keep their extra rays.
+ const level=dashForms[id]&&radius>32?tier:0;
+ const tau=Math.PI*2,n=(boost?10:7)+level;
  g.save();
  g.translate(Math.round(fx.x),Math.round(fx.y));
  g.globalAlpha=Math.max(0,Math.min(1,(1-u)*2));
@@ -100,6 +103,11 @@ export function drawDashEffect(g,fx,reduced){
  for(let i=0;i<n;i++){
   const a=tau*i/n;
   g.save();g.rotate(a);
+  if(level>=2){
+   const scale=1+(level-1)*.12;
+   g.translate(r,0);g.scale(scale,scale);g.translate(-r,0);
+   if(level===4)dot(r-18,0,3,3,'#fffce2');
+  }
   if(id==='corvus'){
    g.rotate(.33*t);
    const len=boost?18:14;
