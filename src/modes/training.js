@@ -1,4 +1,4 @@
-import {coreDetails} from '../data/coreGuide.js?v=24';
+import {coreDetails} from '../data/coreGuide.js?v=25';
 
 const courses={
  ember:{
@@ -6,8 +6,8 @@ const courses={
   skill:'Keep nearby drones inside the burning ring.',ultimate:'Catch the whole formation in the flare.'
  },
  corvus:{
-  count:2,hp:32,pattern:'arc',attack:'Reaping Crescent',aim:'Hit your target for full damage and others for 75%. Brand both. Land the third hit at the edge to earn a crow.',
-  skill:'Close your wings to counter a practice strike.',ultimate:'Brand the group, then send crows to trigger Retribution.',ultTime:8.8
+  count:2,hp:32,pattern:'arc',attack:'Reaping Crescent',aim:'Hit your target for full damage and others for 75%. Brand both. Land the third hit at the edge to earn a viper.',
+  skill:'Time Serpent’s Veil to counter a practice strike.',ultimate:'Brand the group, then send vipers to trigger Retribution.',ultTime:8.8
  },
  frost:{
   count:1,hp:88,pattern:'arc',attack:'Stack Chill',aim:'Land five hits to freeze the drone.',
@@ -53,7 +53,7 @@ export const drills=[
 // The same prompts drive the lesson list, keyboard hints and touch controls.
 const combos={
  ember:['Firestorm','Ignite the pack with your ring.','Detonate Solar Flare at close range.'],
- corvus:['Remember the wound','Counter a training strike to gather crows.','Use Nevermore on branded enemies.'],
+ corvus:['Remember the wound','Counter a training strike to gather vipers.','Use Nevermore on branded enemies.'],
  frost:['Frozen volley','Freeze the group with Snowstorm.','Fire empowered arrows into the storm.'],
  flash:['Storm circuit','Stun the cluster with Static Shock.','Chain Thunderfield through the pack.'],
  nature:['Drone squad','Deploy the support drone.','Deploy the attack drone.','Boost both drones with Overdrive.'],

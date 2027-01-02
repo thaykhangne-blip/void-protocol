@@ -10,10 +10,12 @@ export const ascensions = {
     final: ['Inferno Crown','For 6s after Q, deal 58% ATK and apply Burn and 2 Heat to nearby targets every 0.5s.']
   },
   corvus: {
-    awakening: ['Black Plumage','Retribution leaves a shadow field for 3s. Enemies inside move 30% slower.'],
+    // The stored path name is also used by active combat checkpoints.
+    pathLabels:{'Raven Matriarch':'Brood Matriarch'},
+    awakening: ['Obsidian Scales','Retribution leaves a shadow field for 3s. Enemies inside move 30% slower.'],
     paths: [
-      ['Dread Reaper','Edge hits deal an extra 45% ATK. An edge hit on the third swing grants 2 crows instead of 1.','After 0.32s, the third swing repeats at 80% power on the original target and 60% on other enemies.'],
-      ['Raven Matriarch','Store up to 7 crows. Each stored crow reduces incoming damage by 2%. Retribution triggers at 7.','Keep 2 crows after Retribution. Diving crows explode for 30% ATK within 52 px. Retribution and Nevermore waves add 8 px per Brand stack.']
+      ['Dread Reaper','Edge hits deal an extra 45% ATK. An edge hit on the third swing grants 2 vipers instead of 1.','After 0.32s, the third swing repeats at 80% power on the original target and 60% on other enemies.'],
+      ['Raven Matriarch','Store up to 7 vipers. Each stored viper reduces incoming damage by 2%. Retribution triggers at 7.','Keep 2 vipers after Retribution. Striking vipers explode for 30% ATK within 52 px. Retribution and Nevermore waves add 8 px per Brand stack.']
     ],
     final: ['Sovereign of Nevermore','During Q, two spectral slashes strike nearby targets independently. Each deals 100% ATK every 1.2s.']
   },
@@ -81,5 +83,5 @@ export function evolutionStep(id,level,path){
   if(level===20)return spec.final;
   const index=level===10?1:2;
   return [level===10?'Specialization':'Ascension',spec.paths
-    .filter(([name])=>!path||name===path).map(p=>p[0]+' · '+p[index]).join(' / ')];
+    .filter(([name])=>!path||name===path).map(p=>(spec.pathLabels?.[p[0]]??p[0])+' · '+p[index]).join(' / ')];
 }

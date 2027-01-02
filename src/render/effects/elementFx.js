@@ -1,7 +1,7 @@
 import {lumineColor,spectrumColor} from '../../data/elementColors.js?v=2';
 // Lightweight geometry shared by casts, projectiles and weapon reactions.
 // All coordinates are local to the live impact, beam or pilot.
-import {drawCorvusRift} from '../cores/corvusArt.js?v=9';
+import {drawCorvusRift,scaleShard} from '../cores/corvusArt.js?v=10';
 
 const {cos,sin,PI}=Math;
 const turn=2*PI;
@@ -71,7 +71,7 @@ export function drawWake(g,id,t,length,power=1){
   g.globalAlpha=light*wave;
   switch(id){
    case 'corvus':
-    plume(g,x,y,.45*side,10,2.4,color);break;
+    scaleShard(g,x,y,.45*side,10,2.4,i%3===0);break;
    case 'ember':
     g.fillStyle=i%3?'#ff8a38':'#ffefaa';
     g.fillRect(x,y-11*u*u,2+3*wave,1+wave);break;
@@ -211,7 +211,7 @@ export function drawCoreLight(g,id,r,t,speed,energy){
   g.globalAlpha=opacity*(.42+.58*pulse);
   switch(id){
    case 'corvus':
-    plume(g,x,y,a+.3,6+5*active,2,color);
+    scaleShard(g,x,y,a+.3,6+5*active,2,i===1);
     break;
    case 'ember':
     g.fillStyle=i===1?ivory:color;

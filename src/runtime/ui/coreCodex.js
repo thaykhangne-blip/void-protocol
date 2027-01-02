@@ -12,10 +12,9 @@ function highlightEffectNumbers(value){
 
 function codexDemoUrl(file,extension){
   const url='assets/codex/'+file+'.'+extension;
-  if(file==='corvus-dash'||file==='funeral-eclipse')return url+'?v=10';
-  if(file==='corvus-forms')return url+'?v=4';
+  if(file==='corvus-forms')return url+'?v=5';
   if(file==='blood-dividend')return url+'?v=2';
-  if(file.startsWith('corvus-'))return url+'?v=9';
+  if(file.startsWith('corvus-')||file==='funeral-eclipse')return url+'?v=11';
   return url;
 }
 
@@ -200,7 +199,7 @@ function guideOverview(c){
 function codexEvolution(id,tier=1){
   const spec=ascensions[id],tips=coreTactics[id],core=cores.find(c=>c.id===id);
   const level=(label,[title,description])=>`<small>${label}</small><h3>${title}</h3><p>${description}</p>`;
-  const paths=stage=>spec.paths.map((path,i)=>`<article><h3>${path[0]}</h3>
+  const paths=stage=>spec.paths.map((path,i)=>`<article><h3>${spec.pathLabels?.[path[0]]??path[0]}</h3>
     <p>${path[stage]}</p>${stage===1?`<p class="guide-advice">${tips.paths[i]}</p>`:''}</article>`).join('');
   const entries=[
     level('Starting form',[core.name,core.perk]),

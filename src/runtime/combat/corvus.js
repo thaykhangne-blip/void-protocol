@@ -110,7 +110,7 @@ function landCrow(f){
   if(f.wave)liveTargets(center,radius,e=>triggerRoyalStrike(e,f.wave));
   if(t){
     const bonus=player.blackRain&&t.hp<t.maxHp*.5?.35:0;
-    applyDamage(t,player.damage*(f.power+bonus+.10*stacks),core.color,false,'CROW DIVE');
+    applyDamage(t,player.damage*(f.power+bonus+.10*stacks),core.color,false,'VIPER STRIKE');
   }
   const matriarch=player.path==='Raven Matriarch'&&player.ascension>=15 ? .30 : 0;
   // Only the Matriarch bonus also hits the central target.
@@ -333,7 +333,7 @@ function castNevermore(){
   const radius=scytheReach(),wave=++player.corvusSerial;
   player.royalWave=wave;
   player.royalDiveIn=.7;
-  // Acquire before the burst. Draw the flock above the opening wings.
+  // Acquire before the burst. Draw the brood above the opening rift.
   const flock=crowTargets(null,true);
   liveTargets(player,radius,t=>{
     triggerRoyalStrike(t,wave);
@@ -342,7 +342,7 @@ function castNevermore(){
   corvusField('ravenRise',player,.78,radius);
   diveCrows(flock,crowCap(),.6,'nevermore',wave);
   if(player.sunless)gainCrow(2);
-  notify('NEVERMORE · RAVEN SOVEREIGN');
+  notify('NEVERMORE · RIFT SOVEREIGN');
 }
 // Keep the opening wave ID throughout the cast. Later arrivals can earn
 // a finisher, but existing targets cannot repeat it or refund energy again.
@@ -448,7 +448,7 @@ function stepCorvusField(f,dt,previousLife){
     liveTargets(f,110,t=>{
       if(t.featherSerial===f.serial||pointSegmentDistance(t.x,t.y,f.x,f.y,f.tx,f.ty)>f.radius+(t.r||0))return;
       t.featherSerial=f.serial;
-      applyDamage(t,player.damage*.65,core.color,false,'FEATHERSTEP');
+      applyDamage(t,player.damage*.65,core.color,false,'RIFTSTEP');
     });
   }
   // Normal finishers follow a new target if a dive kills the first.

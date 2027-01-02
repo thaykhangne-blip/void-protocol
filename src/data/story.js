@@ -1,5 +1,5 @@
 // Fictional campaign dialogue for Void Protocol. Archive IDs are part of the save format.
-import {worlds} from './worlds.js?v=17';
+import {worlds} from './worlds.js?v=18';
 
 const pilot=(text,expression,role='CLEANER · OPEN MIC')=>({speaker:'EXPLORER',role,text,expression});
 const thought=(text,expression,byCore)=>({...pilot(text,expression,'PRIVATE CHANNEL'),byCore});
@@ -62,7 +62,7 @@ const ashen=[
    elemental:'Prism shows me three faces in the hatch. On day one I checked all three for spinach in my teeth.',
    vengeance:'Crimson finds the scar on my palm. First day. Cut myself trying to get the plastic off my badge.',
    remielle:'Auralis catches the brass of my first badge. I took a picture of it on the bus home.',
-   corvus:'A crow taps the glass. I’m nineteen again, outside Dock Nine, mouthing my new job title.',
+   corvus:'A forked tongue flicks against the glass. I’m nineteen again, outside Dock Nine, mouthing my new job title.',
    nova:'Aether bends the hatch light into a ring. I used to stand there refreshing my bank app on payday.'
   }),
   pilot('Two taps and a scrape. How do I know it counted?','worried','DOCK NINE · FIRST SHIFT'),
@@ -151,7 +151,7 @@ const cryo=[
    elemental:'Prism splits our reflections. Mine ends at the window frame. The other stretches to the horizon.',
    vengeance:'Crimson picks up my pulse under the ice. For a second I swear it beats before mine does.',
    remielle:'Auralis lights the inside of the visor. I watch the back of my head recede into the distance.',
-   corvus:'My crows peck a hole in the ice. A thousand beaks peck back, perfectly in time.',
+   corvus:'My viper taps a fang against the ice. A thousand fangs tap back, perfectly in time.',
    nova:'Aether measures the gap between the eyes under the ice. I’d need a week to fly it.'
   }),
   pilot('That thing under the ice has my face. The rest of it won’t fit in the suit.','alarmed')),
@@ -208,7 +208,7 @@ const verdant=[
    elemental:'Prism splits the light above the chair. I fell asleep counting those colours between calls.',
    vengeance:'Crimson brings back the red blink of a waiting call. Someone always picked up on the second flash.',
    remielle:'Auralis shines through a petal. There’s a tiny ear inside it. I watered that plant for years.',
-   corvus:'A crow lands on the empty chair. I used to leave half my sandwich there for whoever worked nights.',
+   corvus:'A viper coils on the empty chair. I used to leave half my sandwich there for whoever worked nights.',
    nova:'Aether stretches the gap between rings. I hear the soft hum I used to fall asleep to at that desk.'
   }),
   pilot('Wait. You were the one who stayed on the line till my bus came?','warm'),
@@ -304,7 +304,7 @@ const horizon=[
    elemental:'Prism splits the signal. For once the captions say exactly what I said.',
    vengeance:'Crimson pulses in time with the broadcast. I count three beats and switch the mic on.',
    remielle:'Auralis washes the stage in pink. Every face in the front row turns towards me.',
-   corvus:'Two crows carry the severed ends of the mic cable back together.',
+   corvus:'Two vipers wind around the severed mic cable and pull the ends together.',
    nova:'Aether slows the broadcast. I watch the same second tick by three times.'
   }),
   pilot('Dock Nine to the belt. Evacuate the return terminal. Something’s using my voice to get through the gate!','alarmed','ALL FREQUENCIES')),
@@ -377,7 +377,7 @@ const pale=[
    elemental:'Prism separates every colour the Hollow Sun stole. I aim down the dark line between them.',
    vengeance:'Crimson catches the rhythm of the thing inside the well. I wait for the space between beats.',
    remielle:'Auralis unfolds above the belt. Dawn breaks along the leading edge of each wing.',
-   corvus:'My shadow spreads across the ring in a million black wings. Every beak points at the same blind spot.',
+   corvus:'My shadow slips through a rift and spills across the ring in a thousand coils. Every head turns to the same blind spot.',
    nova:'Through Aether, the Hollow Sun looks small enough to pinch shut between two fingers.'
   }),
   ai('You’re off the clock. You can leave.','worried'),

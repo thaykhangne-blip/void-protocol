@@ -16,7 +16,7 @@ let guideJob=null;
 function refreshGuidePortrait(){
   const host=guidePortrait,id=host?.dataset?.core;
   const url=id&&!host.offscreen&&!document.hidden&&!reducedMotion.matches
-    ?'assets/codex/portraits/'+id+'-'+host.dataset.tier+'.webp'+(id==='corvus'?'?v=2':''):null;
+    ?'assets/codex/portraits/'+id+'-'+host.dataset.tier+'.webp'+(id==='corvus'?'?v=3':''):null;
   if(guideJob){
     if(guideJob.host===host&&guideJob.url===url)return;
     const {timer,image}=guideJob;

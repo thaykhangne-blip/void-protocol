@@ -125,14 +125,16 @@ function showCoreEvolution(){
     else if(pendingPortalReveal){pendingPortalReveal=false;showPortals();}
   };
   const choose=evo.level===10&&!player.path;
-  const choices=choose?ascensions[evo.core].paths.map(([name,effect,next],i)=>({
-    title:name.toUpperCase(),color:evo.color,desc:effect+' LV 15 · '+next,
+  const spec=ascensions[evo.core];
+  const pathLabel=name=>spec.pathLabels?.[name]??name;
+  const choices=choose?spec.paths.map(([name,effect,next],i)=>({
+    title:pathLabel(name).toUpperCase(),color:evo.color,desc:effect+' LV 15 · '+next,
     evolution:{core:evo.core,level:i?20:5},
     action:()=>{
       player.path=name;
       if(name==='Wildfire')player.burnSplash=true;
       if(name==='Seraph')player.phaseFlowBonus=(player.phaseFlowBonus||0)+1.5;
-      build.push('PATH · '+name);
+      build.push('PATH · '+pathLabel(name));
       advance();
     }
   })):[{title:'CONTINUE',color:evo.color,evolution:evo,action:advance}];

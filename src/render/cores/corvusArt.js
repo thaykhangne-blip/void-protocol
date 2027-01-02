@@ -1,112 +1,240 @@
-// The heart, its split setting and folded wings share the 128px core grid.
-// Small crows and loose feathers use fewer, bolder cuts at combat scale.
+// The portrait strip and Nevermore share the same serpent. The live
+// orbiters use a much smaller silhouette with no gradients or sampling.
 import {facet as cut,glint,halo,ramp} from './gemArt.js';
 
 const {cos,sin,PI}=Math;
-const ink='#10091c',plum='#391665',violet='#8238d6',lilac='#c794ff',ice='#f2e5ff';
-const blue='#887dff',mist='#dec9ff',black='#0b0619';
+const black='#080419',ink='#15092d',plum='#421367',violet='#8426d0',lilac='#c994ff';
+const ice='#fff2ff',blue='#887dff',mist='#dec9ff',rose='#fc5bce',gold='#f5be79',ivory='#fff2bf';
 
-export function quill(g,x,y,a,len,w,bright=false){
+export function scaleShard(g,x,y,a,len,w,bright=false){
  g.save();g.translate(x,y);g.rotate(a);
- const l=len;
- cut(g,bright?mist:'#a277ff',0,0,w,.19*l,.78*w,.47*l,.3*w,.4*l,.67*w,.59*l,-.32*w,l,-w,.5*l,-.74*w,.21*l);
- cut(g,bright?'#8d43fd':ink,0,0,.75*w,.22*l,.5*w,.39*l,0,.33*l,.49*w,.58*l,-.32*w,.96*l,-.71*w,.49*l);
- cut(g,bright?ice:'#9151d2',0,.06*l,.12*w,.48*l,-.32*w,l,-.24*w,.48*l);
+ cut(g,bright?gold:lilac,-len*.56,0,0,-w,w,-w*.77,len*.44,0,0,w);
+ cut(g,bright?plum:ink,-len*.45,0,0,-w*.74,len*.36,0,0,w*.77);
+ cut(g,bright?rose:violet,-len*.43,0,len*.36,0,0,w*.77);
+ cut(g,bright?ivory:mist,0,-w,w,-w*.77,len*.33,0,0,-w*.46);
  g.restore();
 }
 
-// Dark flight feathers have a swept outer vane, a silver notch and a
-// narrow reflective spine. Draw them back to front, from tip to wrist.
-function feather(g,x,y,tx,ty,w,bow,light){
- const dx=tx-x,dy=ty-y,l=Math.hypot(dx,dy);
- const color=light?'#dfc3ff':'#8249e5';
- g.save();g.translate(x,y);g.rotate(Math.atan2(dy,dx));
- g.beginPath();g.moveTo(0,0);
- g.quadraticCurveTo(.32*l,bow-w*1.7,l,0);
- g.lineTo(.55*l,bow*.52+w*.55);
- g.lineTo(.44*l,bow*.52+w*.19);
- g.lineTo(.47*l,bow*.52+w*.68);
- g.quadraticCurveTo(.15*l,bow*.36+w,0,0);
- g.fillStyle=color;g.fill();
- g.beginPath();g.moveTo(0,0);
- g.quadraticCurveTo(.35*l,bow-w*1.24,l*.96,0);
- g.lineTo(.58*l,bow*.5+w*.29);g.lineTo(.36*l,bow*.47-w*.04);
- g.lineTo(.42*l,bow*.49+w*.49);g.lineTo(.16*l,w*.4);
- g.fillStyle=light?plum:ink;g.fill();
- cut(g,light?'#a04df5':'#421485',0,0,.36*l,bow*.48-w*.5,.8*l,bow*.23,.25*l,bow*.38+.1*w);
- cut(g,light?ice:blue,.26*l,bow*.39-w*.2,.49*l,bow*.5-w*.25,l,0,.5*l,bow*.49);
- g.restore();
-}
-
-// The primaries bend away from the wrist. Dark vanes share a narrow
-// moonlit edge, while the underside catches light from the violet fire.
-function pinion(g,x,y,tx,ty,bow,w,bright){
- const dx=tx-x,dy=ty-y,l=Math.hypot(dx,dy);
- g.save();g.translate(x,y);g.rotate(Math.atan2(dy,dx));
- g.beginPath();g.moveTo(0,0);
- g.bezierCurveTo(.28*l,-bow-w,.74*l,-bow*.82-w*.3,l,0);
- g.lineTo(l*.78,-bow*.39);
- g.lineTo(l*.63,-bow*.48);
- g.lineTo(l*.72,-bow*.27);
- g.quadraticCurveTo(l*.26,-bow*.28+w*1.56,0,0);
- g.fillStyle=bright?'#dbceff':'#9983ed';g.fill();
- g.beginPath();g.moveTo(0,0);
- g.bezierCurveTo(.3*l,-bow-w+1.8,.7*l,-bow*.82-w*.3+1.5,l,0);
- g.lineTo(.68*l,-bow*.53);
- g.lineTo(.57*l,-bow*.52);
- g.lineTo(.67*l,-bow*.32);
- g.quadraticCurveTo(.32*l,-bow*.25+w*1.3,0,0);
- g.fillStyle='#0a0719';g.fill();
- cut(g,'#312052',0,0,.36*l,-bow*.8-w*.47,.63*l,-bow*.73,.38*l,-bow*.41,.26*l,-bow*.32+w*.48);
- cut(g,bright?'#bbaafa':'#68559b',.17*l,-bow*.51-w*.1,.34*l,-bow*.7-w*.26,.64*l,-bow*.74,.42*l,-bow*.64);
- cut(g,'#8147bd',.26*l,-bow*.24+w*.73,.54*l,-bow*.36+w*.4,.4*l,-bow*.26+w*.63);
- g.restore();
-}
-
-function mantle(g,tier,t){
- const up=sin(t),lag=sin(t-.9);
- const wrist=-29-4*up-tier*.94,span=tier*.85;
- // Lower wings fall like a split train beneath the higher, arched pair.
- for(let i=0;i<3;i++){
-  const end=46-i*10+span+2*lag;
-  pinion(g,9,1+3*i,end,31+i*8+3*sin(t-i*.41),4+i*2,7,i===2);
+// Draw the slit and both banks together. The tips stay in place as the
+// center pulls apart, so a nearly closed tear reads as a single incision.
+export function seam(g,x,y,a,h,w,pulse=1){
+ g.save();g.translate(x,y);g.rotate(a);
+ for(const side of [-1,1]){
+  g.save();g.scale(side,side);
+  const k=w*pulse;
+  cut(g,'#8210b969',0,-h,k*1.64,-h*.18,k*1.18,-h*.23,k*.76,h*.29,0,h);
+  cut(g,'#ae237f',0,-h,k*.92,-h*.15,k*.67,-h*.18,k*.52,h*.23,0,h);
+  cut(g,black,0,-h,k*.74,-h*.1,k*.49,-h*.17,k*.36,h*.23,0,h,-.4,0);
+  cut(g,'#914afa',0,-h*.93,k*.79,-h*.12,k*.68,-h*.1);
+  cut(g,ice,0,-h,k*.92,-h*.15,k*.54,-h*.42);
+  g.restore();
  }
- if(tier>=2)pinion(g,13,6,53+span,26-5*lag,17,6,true);
+ if(w>20){
+  // Fine lavender fault lines are reserved for the full-size portal.
+  for(const side of [-1,1]){
+   g.save();g.scale(side,side);
+   const k=w*pulse;
+   cut(g,lilac,0,-h,k,-h*.29,k*.93,-h*.36,k*1.42,-h*.01,k*.85,-h*.39,k*.99,-h*.23);
+   cut(g,rose,k*.67,-h*.18,k*.53,h*.21,k*.23,h*.54,k*.47,h*.19);
+   cut(g,ice,k*.23,h*.54,k*.44,h*.17,k*.37,h*.39);
+   g.restore();
+  }
+  fissure(g,w*1.12,h*.74,'#601492');
+ }
+ fissure(g,w*.67,h*.61,rose);
+ fissure(g,w*.32,h*.49,ice);
+ g.restore();
+}
+
+// Curves are chained cubic Beziers with a radius at each knot. Sample
+// the two edges from one tangent so plates follow the bend of the spine.
+function coil(g,knots,t,armor){
+ const points=[];
+ for(let j=0;j<knots.length-1;j+=3){
+  const [a,b,c,d]=knots.slice(j,j+4);
+  for(let i=j?1:0;i<=16;i++){
+   const u=i/16,v=1-u;
+   const pos=k=>v*v*v*a[k]+3*v*v*u*b[k]+3*v*u*u*c[k]+u*u*u*d[k];
+   const slope=k=>v*v*(b[k]-a[k])+2*u*v*(c[k]-b[k])+u*u*(d[k]-c[k]);
+   const dx=slope(0),dy=slope(1),r=a[2]*v+d[2]*u,len=Math.hypot(dx,dy)||1;
+   points.push({x:pos(0),y:pos(1),nx:-dy/len,ny:dx/len,r});
+  }
+ }
+ function band(lo,hi,color){
+  g.beginPath();
+  for(const p of points)g.lineTo(p.x+p.nx*p.r*lo,p.y+p.ny*p.r*lo);
+  for(let i=points.length-1;i>=0;i--){
+   const p=points[i];g.lineTo(p.x+p.nx*p.r*hi,p.y+p.ny*p.r*hi);
+  }
+  g.fillStyle=color;g.fill();
+ }
+ band(-1.09,1.09,black);
+ band(-1,1,lilac);
+ band(-.88,.9,ink);
+ band(-.86,-.35,'#5723aa');
+ band(-.79,-.65,'#965bfa');
+ band(.36,.9,'#681858');
+ band(.73,.94,armor?gold:rose);
+ // Fixed positions along the curve keep the same scales and gold
+ // bands attached as the neck flexes. Only the reflection travels.
+ for(let i=1;i<points.length;i+=2){
+  const {x,y,r,nx,ny}=points[i];
+  if(r<2)continue;
+  const jewel=armor&&i%14===1;
+  g.save();g.translate(x,y);g.rotate(Math.atan2(-nx,ny));g.scale(r,r);
+  cut(g,jewel?gold:'#351062',-.96,-.74,.06,-.89,.49,-.26,.11,.64,-.83,.74,-.36,-.14);
+  cut(g,jewel?'#7b3854':black,-.8,-.63,0,-.79,.36,-.25,.04,.52,-.6,.59,-.18,-.17);
+  cut(g,jewel?ivory:'#7d40cd',-.79,-.63,0,-.79,-.18,-.17);
+  cut(g,jewel?gold:'#86237d',-.6,.59,-.18,-.17,.04,.52);
+  const flash=.5+.5*cos(i*.31+t);
+  g.globalAlpha*=flash*flash;
+  cut(g,ice,-.55,-.71,.02,-.87,.25,-.54,-.05,-.68);
+  g.restore();
+ }
+}
+
+function head(g,x,y,angle,t,tier){
+ g.save();g.translate(x,y);g.rotate(angle);
+ // Forked tongue, lower jaw and paired ivory fangs.
+ const flick=.5+.5*cos(t),tip=33+11*flick,dy=7+4*sin(t*2);
+ cut(g,rose,19,5,33,dy-1,tip+4,dy-3,tip,dy,tip+3,dy+4,33,dy+1);
+ cut(g,lilac,-14,1,18,5,23,8,10,11,-6,10);
+ cut(g,plum,-12,0,21,7,9,10,-6,9);
+ cut(g,black,-9,-5,25,-1,23,5,8,8,-6,5);
+ for(const x of [14,21]){
+  cut(g,ivory,x-3,2,x+1,3,x,9,x-3,13,x-2,8);
+  cut(g,gold,x-3,2,x-1,4,x-3,12);
+ }
+ cut(g,lilac,-19,-4,-9,-12,6,-11,24,-6,28,0,26,4,8,4,-5,9,-17,6);
+ cut(g,ramp(g,-9,-12,1,7,'#a256ff','#39106e',black,'#601452'),-18,-4,-9,-11,6,-10,23,-5,27,0,25,3,7,3,-5,8,-16,5);
+ cut(g,'#6532bd',-14,-5,-8,-11,6,-10,21,-5,6,-6,-1,-3);
+ cut(g,gold,-17,-6,-5,-6,10,-2,6,-.3,-9,-2);
+ cut(g,ice,-8,-11,6,-10,15,-7,1,-9);
+ cut(g,'#ab70ee',14,-5,23,-5,27,0,20,-2);
+ cut(g,gold,8,2,26,1,25,3,8,3,-3,7);
+ cut(g,black,19,-2,23,-2,22,0);
+ // A golden hood wraps the cheek and runs back into the neck.
+ cut(g,gold,-23,-12,-9,-7,-3,1,-6,7,-10,10,-6,1,-11,-5);
+ cut(g,ivory,-23,-12,-9,-7,-7,-4);
+ cut(g,rose,-15,-4,-9,-2,-9,5,-12,2);
+ g.save();g.translate(5,-2);g.scale(1,1-.86*Math.max(0,cos(t-3))**42);
+ halo(g,0,0,10,rose);
+ cut(g,rose,-7,-3,1,-3,7,0,1,4,-4,2);
+ cut(g,ivory,-6,-2,1,-2,7,0,0,3,-3,2);
+ cut(g,black,0,-3,2,0,1,3,-.3,0);
+ g.restore();
+ if(tier>0){
+  const h=14+tier*1.6;
+  cut(g,gold,-17,-h,-7,-12,-5,-h-2,0,-11,9,-h+2,4,-9,-8,-8);
+  cut(g,plum,-13,-h+3,-6,-10,-5,-h+1,0,-10,5,-h+5,1,-9,-7,-9);
+  scaleShard(g,-5,-13,-PI/2,10,3,true);
+  if(tier>=3)glint(g,-5,-h,3,ivory);
+ }
+ g.restore();
+}
+
+// A continuous tail emerges behind the jewel, crosses its lower point
+// and curves up to the head.
+function guardian(g,t,tier){
+ const a=sin(t),b=cos(t),x=65+4*a,y=26+2*b;
+ g.save();
+ coil(g,[[12+5*b,57+8*a,0],[1,95],[104,118],[106+4*b,66,10],
+  [108+4*b,45],[90,38+4*a],[69,42+4*a,8]],t,tier>=2);
+ gem(g,t,tier);
+ coil(g,[[105+4*b,69,9],[103,98+3*a],[28,117-3*a],[24+3*a,72,12],
+  [21+3*a,43],[39,23+2*b],[x,y,9]],t,tier>=1);
+ head(g,x,y,.08+.075*a,t,tier);
+ g.restore();
+}
+
+// The larger apparition unfolds in an S above the player. Its tail
+// stays anchored to the tear while the neck extends on release.
+export function drawSovereign(g,t,rise,strike){
+ const a=sin(t),b=cos(t),x=14+6*a+strike*31,y=-9-46*rise+28*strike+3*b;
+ coil(g,[[0,30,0],[12+8*b,67],[86,40],[52+5*a,15,8],
+  [31,1],[-49-6*a,39],[-50-6*a,1,11],
+  [-51-6*a,-19],[-41+4*b,y-10],[x,y,11]],t,true);
+ g.save();g.translate(x,y);g.scale(1.32,1.32);
+ head(g,0,0,.19+.09*a+.42*strike,t,4);
+ g.restore();
+}
+
+// Kept separate from the neck so the rift pulses inside the stone.
+function gem(g,t,tier){
+ g.save();g.translate(65,65+1.7*sin(t));
+ halo(g,0,0,45,violet);
+ const w=23+tier,h=30+tier;
+ cut(g,black,0,-h-4,w+4,-6,w,10,0,h+7,-w,10,-w-4,-6);
+ cut(g,tier?gold:lilac,0,-h-2,w+2,-6,w-2,10,0,h+5,-w+2,10,-w-2,-6);
+ cut(g,ramp(g,0,-h,0,h,ice,violet,ink,'#c226a0',rose),0,-h,w,-6,w-4,9,0,h+2,4-w,9,-w,-6);
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1);
+  cut(g,'#351157',0,-h,w,-6,12,-10);
+  cut(g,'#ae76ff',0,-h,12,-10,0,-16);
+  cut(g,blue,w,-6,w-4,9,13,2);
+  cut(g,'#ffaae4',w-4,9,0,h+2,12,12);
+  cut(g,ice,0,-h,w,-6,14,-12);
+  cut(g,ink,0,-h+5,15,0,0,h-4,-1,0);
+  g.restore();
+ }
+ halo(g,0,0,21,rose);
+ seam(g,0,0,.07,34,12,1+.12*sin(t));
+ fissure(g,20,7,ice);
+ glint(g,-17,-10,3+sin(t),ice);
+ g.restore();
+}
+
+export function drawCorvusFrame(g,t,evolved=false,tier=evolved?3:0){
+ g.save();
+ halo(g,64,66,63,'#510b84');
+ seam(g,64,64,.28,66,19,.93+.07*cos(t));
+ if(tier>=2){
+  for(const s of [-1,1]){
+   g.save();g.translate(64,64);g.scale(s,s);
+   coil(g,[[48+6*sin(t),-36,0],[74,-6],[54,47],[3,44+2*sin(t),5]],t,true);
+   g.restore();
+  }
+ }
+ guardian(g,t,tier);
+ if(tier>=3)for(const s of [-1,1]){
+  g.save();g.translate(64,64);g.scale(s,1);
+  seam(g,47,7+3*cos(t),s*.21,22,7);
+  scaleShard(g,35,39+3*sin(t),1.06,16,5,true);
+  g.restore();
+ }
+ if(tier===4){
+  g.save();g.translate(64,113);
+  cut(g,gold,-38,-7,-13,-5,0,12,13,-5,38,-7,9,-10,0,-3,-9,-10);
+  scaleShard(g,0,0,PI/2,20,7,true);glint(g,0,0,3,ivory);
+  g.restore();
+ }
+ g.restore();
+}
+
+export function drawCorvusCrest(g,tier,time){
+ const t=time*PI*1.5;
  for(let i=0;i<6;i++){
-  const lift=sin(t-.42-.14*i);
-  const x=59-i*.72-.81*i*i+1.8*lift;
-  const y=-9+i*10-6*lift;
-  pinion(g,28-i*3.4,wrist+4+3.42*i,x,y,13-i*1.7,10-i*.28,i===0||i===3);
+  const a=i*PI/3+.14*sin(t),d=44+tier;
+  g.beginPath();g.arc(0,0,d,a-.44,a+.44);
+  g.lineWidth=tier===4?1.8:1;g.strokeStyle=tier>=3?gold:lilac;g.stroke();
+  scaleShard(g,d*cos(a),d*sin(a),a,5+tier*1.5,2+tier*.42,tier>=2);
+  if(tier===4)seam(g,40*cos(a),40*sin(a),a+PI/2,15,4);
  }
- // The shoulder is a continuous dihedral, with short coverts underneath.
- const h=wrist-7;
- g.beginPath();g.moveTo(9,-4);
- g.bezierCurveTo(18,-35,23,h-5,38,h);
- g.quadraticCurveTo(53,h+5,59,-16-5*lag);
- g.quadraticCurveTo(38,wrist-7,30,wrist+9);
- g.lineTo(22,-6);g.lineTo(16,-2);g.closePath();
- g.fillStyle='#100c22';g.fill();
- g.beginPath();g.moveTo(11,-12);g.bezierCurveTo(26,h-14,40,h-12,57,h+18);
- g.bezierCurveTo(39,h-5,28,h-3,11,-12);
- g.fillStyle=ramp(g,13,-12,49,h,'#7c32b8','#312447','#786caa','#524578');g.fill();
- g.beginPath();g.moveTo(15,-21);g.bezierCurveTo(26,h-10,40,h-12,57,h+18);
- g.strokeStyle='#ccc8ff';g.lineWidth=1.4;g.stroke();
- cut(g,'#0d0821',24,h+7,34,h-1,44,h+4,40,h+4,48,h+10,31,h+4);
- cut(g,'#6d5991',17,-20,26,wrist-4,37,h+3,27,wrist);
- cut(g,'#f2ecff',20,-25,26,wrist-4,33,h+1,28,wrist-3);
- for(let i=0;i<4;i++){
-  pinion(g,23-i*3,wrist+7+i*3.8,49-i*5,-17+i*8-5*lag,8-i*.75,5.5,i===2);
- }
- cut(g,'#0b0616',8,0,17,-20,30,wrist+5,24,-14,29,-18,18,4);
- cut(g,'#8941af',11,-2,21,-21,18,-11,23,-15,15,1);
- cut(g,'#e6b6ff',14,-7,20,-19,18,-10);
- if(tier>=1){
-  pinion(g,14,-8,30+span,-51-4*lag,3,7,true);
-  cut(g,'#d5bdf9',17,-26,31+span,-51-4*lag,23,-24);
-  cut(g,'#5f3988',18,-26,30+span,-49-4*lag,23,-28);
- }
- if(tier>=3)pinion(g,25,-27,48+span,-48-2*up,2,5,true);
- glint(g,33+6*lag,h+2,1.9+1.1*cos(t),mist);
+}
+
+export function serpent(g,x,y,w,t,angle=0){
+ g.save();g.translate(x,y);g.rotate(angle);g.scale(w/40,w/40);
+ const a=sin(t)*6;
+ g.beginPath();g.moveTo(-22,5+a);
+ g.bezierCurveTo(-12,-12-a,-3,13+a,7,-5);
+ g.lineTo(10,2);g.bezierCurveTo(1,15+a,-11,-7-a,-22,5+a);
+ g.fillStyle=ink;g.fill();g.strokeStyle=lilac;g.lineWidth=1.6;g.stroke();
+ cut(g,rose,16,1,24,-1,21,1,24,4);
+ cut(g,gold,2,-4,10,-8,19,-4,21,1,12,3,5,1);
+ cut(g,plum,4,-4,10,-7,18,-4,20,0,13,2,5,0);
+ cut(g,ice,8,-4,16,-2,12,0);
+ cut(g,ivory,14,1,17,1,15,6);
+ g.restore();
 }
 
 export function drawFuneralIcon(g){
@@ -158,256 +286,6 @@ export function drawFuneralIcon(g){
  g.restore();
 }
 
-// A four-point flame is repeated at the heart of the dash rift.
-function star(g,x,y,rx,ry,color){
- g.beginPath();g.moveTo(x,y-ry);
- for(const s of [1,-1]){
-  g.quadraticCurveTo(x+s*.075*rx,y-s*.09*ry,x+s*rx,y);
-  g.quadraticCurveTo(x+s*.075*rx,y+s*.09*ry,x,y+s*ry);
- }
- g.fillStyle=color;g.fill();
-}
-
-function heart(g,t){
- const pulse=.5+.5*cos(t);
- // Long black setting, a violet geode and two opposing silver clasps.
- cut(g,black,0,-32,18,-16,13,10,21,27,13,22,0,56,-13,22,-21,27,-13,10,-18,-16);
- cut(g,'#c9b9ef',0,-25,16,-13,13,3,0,43,-13,3,-16,-13);
- cut(g,ramp(g,0,-25,0,37,'#67329e','#ea99ff','#a820ea','#380e76','#f970ff'),0,-23,15,-12,10,6,0,40,-10,6,-15,-12);
- for(const side of [-1,1]){
-  g.save();g.scale(side,1);
-  cut(g,'#602080',0,-23,14,-12,11,-3,7,-12);
-  cut(g,'#ffa7ff',1,-22,10,-11,2,-13,0,13);
-  cut(g,'#571680',0,36,11,2,5,7,3,17);
-  cut(g,'#de88ff',0,30,2,14,9,5);
-  // The collar flares up into a pair of dark silver horns.
-  cut(g,'#d4c8fe',0,-21,10,-26,18,-41,14,-22,21,-27,11,-11,4,-16);
-  cut(g,ink,0,-20,11,-25,17,-38,12,-18,18,-24,11,-13,4,-17);
-  cut(g,'#77489a',5,-19,15,-32,10,-17);
-  cut(g,'#dcb5ff',0,13,14,-3,22,-12,16,5,18,4,7,17,1,29);
-  cut(g,ink,0,16,19,-7,13,9,16,6,7,15,2,26);
-  cut(g,'#735289',6,12,16,-1,12,8);
-  cut(g,'#fff7ff',1,13,15,-3,8,8);
-  // A split obsidian train frames the tapered tip without filling it.
-  cut(g,'#8876ba',5,21,14,12,18,21,32,40,17,34,21,46,10,38,0,56);
-  cut(g,black,6,22,13,13,16,22,30,39,14,31,20,44,9,36,0,54);
-  cut(g,'#3b1b5a',9,27,13,17,17,25,26,36,12,29,15,34);
-  cut(g,'#ba6fe8',15,28,13,18,25,35);
-  cut(g,'#ead7fb',1,48,5,29,7,31);
-  g.restore();
- }
- cut(g,'#250934',0,-35,7,-24,0,-13,-7,-24);
- cut(g,'#fce8ff',0,-32,5,-24,0,-17,-5,-24);
- cut(g,'#ad49ff',0,-30,4,-24,0,-18,-3,-24);
- cut(g,'#59189c',0,-30,4,-24,0,-18);
- halo(g,0,-5,16+5*pulse,'#bb1aff');
- halo(g,0,-5,10,'#fc65ed');
- star(g,0,-5,13,18,'#e082ff');
- star(g,0,-5,7+3*pulse,9+3*pulse,'#fff6ff');
- glint(g,0,-5,2+2*pulse,ice);
- glint(g,0,33+5*sin(t),2+pulse,lilac);
-}
-
-// A thin current of magic connects the two wing jewels. The bright
-// edge leads the translucent ribbon as it curves around the setting.
-function witchfire(g,t,tier){
- const y=6+6*sin(t-.4),x=39+tier*1.5+1.5*cos(t);
- g.beginPath();g.moveTo(0,16);
- g.bezierCurveTo(12,17,31,y-11,x,y);
- g.bezierCurveTo(28,y-5,19,21,0,16);
- g.fillStyle='#a735f8c9';g.fill();
- g.beginPath();g.moveTo(0,16);
- g.bezierCurveTo(14,18,32,y-9,x,y);
- g.strokeStyle='#ef8bff';g.lineWidth=1;g.stroke();
- halo(g,x,y,19,'#9100ff');
- halo(g,x,y,10,'#bd27f7');
- g.beginPath();g.moveTo(x,y+6);
- g.bezierCurveTo(x-12,y+3,x-4,y-7,x+4,y-16);
- g.bezierCurveTo(x-2,y-3,x+13,y-1,x,y+6);
- g.fillStyle='#b931fb';g.fill();
- g.beginPath();g.moveTo(x+12,y-6);
- g.bezierCurveTo(x+14,y+8,x-8,y+12,x-8,y+2);
- g.bezierCurveTo(x-6,y+11,x+12,y+4,x+12,y-6);
- g.fillStyle='#eb8dff';g.fill();
- star(g,x,y,5.5,8,'#ffd7ff');
- glint(g,x+6*sin(2*t),y-6+4*cos(2*t),1.6,lilac);
- if(tier>=2){
-  for(let i=0;i<7;i++){
-   const u=i/6;
-   const a=13+(x-13)*u,b=21+(y-21)*u+10*sin(PI*u);
-   cut(g,i%2?lilac:ice,a-1.6,b,a,b-1.5,a+1.6,b,a,b+1.5);
-  }
- }
-}
-
-export function drawCorvusFrame(g,t,evolved=false,tier=evolved?3:0){
- const rise=sin(t);
- g.save();g.translate(64,64-1.5*rise);
- halo(g,0,0,62,'#7021b3');
- for(const side of [-1,1]){
-  g.save();g.scale(side,1);
-  mantle(g,tier,t);
-  g.restore();
- }
- halo(g,0,-8,30,'#8b34e2');
- heart(g,t);
- for(const side of [-1,1]){
-  g.save();g.scale(side,1);
-  witchfire(g,t,tier);
-  g.restore();
- }
- const y=-44+2*rise;
- halo(g,0,y,16,'#b038ff');
- star(g,0,y,6,10,'#d77aff');
- star(g,0,y,3,7,ice);
- if(tier>=4){
-  cut(g,mist,-11,y-9,0,y-4,11,y-9,0,y-1);
-  glint(g,0,y-9,3,ice);
- }
- g.restore();
-}
-
-export function drawCorvusCrest(g,tier,t){
- // The outer arcs are open at the shoulder, with the points descending
- // along the lower wings. Keep these live accents cheap in combat.
- const beat=sin(t*1.5*PI);
- for(const side of [-1,1]){
-  g.save();g.scale(side,1);
-  if(tier>=2){
-   const x=48+tier*.65;
-   g.beginPath();g.moveTo(x,-18);
-   g.quadraticCurveTo(x+1,31,20,47);
-   g.quadraticCurveTo(x+4,23,x,-18);
-   g.fillStyle='#c899ff';g.fill();
-   star(g,x-3,12+3*beat,3,6,ice);
-  }
-  if(tier>=3){
-   cut(g,'#b883eb',4,41,21,35,15,45,16,40,6,52);
-   cut(g,ink,6,42,18,37,8,48);
-  }
-  if(tier===4){
-   g.beginPath();g.moveTo(6,-48);
-   g.quadraticCurveTo(25,-53,44,-32);
-   g.quadraticCurveTo(22,-50,6,-46);
-   g.fillStyle=mist;g.fill();
-   star(g,39,-37,4,9,lilac);
-   star(g,29,38,5,9,ice);
-  }
-  star(g,25,32+4*beat,3,5,lilac);
-  g.restore();
- }
-}
-
-// Spread wings share a wrist. The long primaries separate on the upstroke,
-// and the shorter, brighter coverts follow a fraction of a beat later.
-function flightWing(g,beat,detail){
- const wrist=-15-3*beat;
- if(detail){
-  // Long separated primaries, then the overlapping secondary fan. The
-  // outer feathers trail the wrist more than the short shoulder feathers.
-  for(let i=0;i<8;i++){
-   const x=64-i*2.4-i*i*.53;
-   const y=-13+10*i-.66*i*i-beat*(10-i*.6);
-   pinion(g,26-i*2.85,wrist+4+i*1.53,x,y,9-i*.7,7.4-i*.23,i===0||i===4);
-  }
-  for(let i=0;i<5;i++){
-   const end=45-4*i-i*i*.66;
-   pinion(g,19-i*3,wrist+6+i*1.5,end,-7+i*6-beat*3,5,5.4,i===1);
-  }
- }else{
-  for(let i=0;i<4;i++){
-   const x=60-i*11,y=-20+i*12-beat*10;
-   cut(g,ink,11+i*4,0,31,-9,x,y,x-6,y+10,7,12);
-   cut(g,'#c28aff',22,1,x,y,x-8,y+9);
-  }
- }
- cut(g,ink,2,0,12,wrist+6,21,wrist,34,wrist+2,48,wrist-2,37,wrist+9,15,0);
- cut(g,plum,3,0,18,wrist+2,38,wrist+4,26,-6,21,-7,12,4);
- cut(g,blue,6,0,19,wrist,37,wrist+2,21,wrist+4);
- cut(g,ice,9,-4,19,wrist,28,wrist+1,18,wrist+3);
- cut(g,'#bb6fff',8,3,14,-4,25,-5,16,-2);
- if(detail){
-  cut(g,'#743aca',12,-5,21,wrist+4,31,wrist+4,20,wrist+8);
-  cut(g,lilac,20,wrist+5,24,wrist+4,23,wrist+6);
-  cut(g,ice,32,wrist+4,44,wrist,36,wrist+4);
- }
-}
-
-function ravenHead(g){
- // A narrow ivory brow and a curved upper mandible keep the profile
- // readable against the wing, even on the half-resolution effect layer.
- cut(g,lilac,-11,-5,-8,-14,-3,-18,5,-18,10,-15,13,-10,11,-4,8,4,0,19,-9,6,-13,8,-11,0,-14,1);
- cut(g,ink,-11,-3,-7,-14,-2,-17,4,-17,9,-14,12,-9,8,3,0,17,-8,4,-12,7,-10,-2);
- cut(g,'#6338a5',-10,-6,-7,-14,-1,-17,6,-16,9,-13,4,-14,-2,-13);
- cut(g,'#27113e',-10,-2,-3,-9,1,-3,8,-2,4,7,-2,10,-8,4);
- cut(g,'#9e77ff',-11,3,-8,-4,-3,0,2,1,-3,3,-8,0);
- cut(g,plum,-10,6,-7,2,2,6,-6,6);
- cut(g,lilac,-7,-10,-1,-15,4,-15,-2,-14);
- cut(g,ice,-7,-12,-2,-16,4,-17,-1,-15);
- // Beak projects clear of the neck with a dark break between the jaws.
- g.beginPath();g.moveTo(7,-11);g.quadraticCurveTo(22,-10,22,-1);
- g.quadraticCurveTo(17,-5,9,-3);g.lineTo(4,-4);
- g.fillStyle=mist;g.fill();
- cut(g,ink,7,-10,16,-8,20,-5,22,-1,16,-4,6,-3,10,-6);
- cut(g,'#8155bf',6,-5,11,-9,17,-7,12,-7);
- cut(g,lilac,7,-4,17,-5,9,-2,4,-2);
- cut(g,ice,10,-9,13,-8,11,-8);
- cut(g,'#8e5cdc',-3,-12,5,-11,10,-13,7,-10,3,-9);
- cut(g,'#fffaff',-1,-10,6,-10,4,-8,2,-8);
- for(const s of [-1,1]){
-  g.save();g.scale(s,1);
-  cut(g,'#6f36be',0,9,10,1,8,8,6,7,1,16);
-  cut(g,lilac,0,10,10,1,6,7,3,9);
-  g.restore();
- }
- cut(g,ice,0,6,2.3,10,0,16,-2.3,10);
-}
-
-// The Sovereign's wrists lead the wingbeat. The long tips follow, spread
-// on the downstroke and come together again as the wrists lift.
-function sovereignWing(g,t){
- const beat=sin(t),wrist=-15-4*beat;
- const lift=sin(t-.56);
- for(let i=0;i<7;i++){
-  const x=65-i*2.8-i*i*.69,y=-26+12*i-.75*i*i-(11-i)*lift;
-  feather(g,24-i*2.8,wrist+3+i*1.65,x,y,5.4+.16*i,6+i,i===0||i===5);
- }
- cut(g,ink,4,2,16,wrist-2,25,wrist-3,43,wrist+2,55,wrist,31,0,17,6);
- cut(g,'#8848ec',5,1,17,wrist-1,26,wrist-3,48,wrist+2,25,wrist+2);
- cut(g,ice,7,-1,17,wrist-1,26,wrist-3,21,wrist,16,wrist+3);
- for(let i=0;i<4;i++){
-  feather(g,19-i*3,wrist+3+i*2,48-i*6-i*i*.86,wrist+7+i*7-lift*2,5.4,7,i===2);
- }
- // Inlaid amethyst coverts along the shoulder.
- cut(g,ink,4,2,16,wrist+2,26,wrist,43,wrist+3,25,-4,19,-6,12,4);
- cut(g,'#5326a4',7,0,17,wrist+3,39,wrist+3,24,-7,20,-9,14,-2);
- cut(g,blue,9,0,17,wrist+2,26,wrist,20,wrist+4);
- cut(g,mist,13,-4,20,wrist+5,30,wrist+4,21,wrist+7);
- cut(g,ice,17,wrist+9,20,wrist+4,23,wrist+5,20,wrist+7);
- cut(g,lilac,28,wrist+7,32,wrist+4,42,wrist+3);
-}
-
-export function crow(g,x,y,w,t,angle=0){
- g.save();g.translate(x,y);g.rotate(angle);g.scale(w/128,w/128);
- const beat=sin(t),large=w>=90;
- for(const s of [-1,1]){
-  g.save();g.scale(s,1);
-  if(large)sovereignWing(g,t);
-  else{g.rotate(-beat*.17);flightWing(g,beat,false);}
-  g.restore();
- }
- if(large){
-  for(let i=-2;i<=2;i++)quill(g,3*i,5,-i*.22,21-Math.abs(i)*4,3.5,i===0);
-  g.scale(.82,.9);
-  ravenHead(g);
- }else{
-  cut(g,lilac,-12,5,-9,-16,3,-21,19,-7,7,-4,0,24);
-  cut(g,ink,-9,3,-7,-14,4,-18,14,-7,5,-6,0,17);
-  cut(g,ice,-3,-10,8,-9,2,-3);
-  cut(g,ice,-6,3,7,2,0,17);
- }
- g.restore();
-}
 export function drawCorvusImpact(g,u){
  g.save();g.translate(40,40);g.globalAlpha*=1-u;
  halo(g,0,0,35,violet);
@@ -420,8 +298,8 @@ export function drawCorvusImpact(g,u){
   cut(g,ink,-3,-5,reach,-9*u,2,6);
   cut(g,lilac,-3,-4,reach,-9*u,2,4);
   cut(g,ice,0,-2,reach,-9*u,0,2);
-  quill(g,reach*.36,3+u*16,.54+u,14-8*u,3.6,true);
-  quill(g,-reach*.5,4+u*9,.93+u,12-5*u,3);
+  scaleShard(g,reach*.36,3+u*16,.54+u,14-8*u,3.6,true);
+  scaleShard(g,-reach*.5,4+u*9,.93+u,12-5*u,3);
   g.restore();
  }
  glint(g,0,0,10*(1-u),ice);
@@ -439,11 +317,11 @@ function fissure(g,w,h,color){
 }
 
 const corvusRift={
- haze:'#4b239baf',abyss:'#080418',fold:'#5226a695',bank:'#43198f98',
+ haze:'#47086caf',abyss:'#070216',fold:'#710c6095',bank:'#37126d98',
  shadow:'#0a061e',slate:'#11062ec7',ridge:'#b189ff98',mid:'#26215f',
  fleck:'#a985e9',stone:'#100927',filament:'#873defc4',streak:'#9852ff',
  shard:'#ad84ff',core:'#170d35',edge:'#6257b3',glint:'#dec9ff',
- outer:'#703ae0',inner:'#d144fe',hot:'#ff87ff',white:'#fff9ff',
+ outer:'#703ae0',inner:'#b024bb',hot:'#ff87ff',white:'#fff9ff',
  star:'#f2e5ff'
 };
 const sirenRift={
@@ -533,20 +411,17 @@ export function drawCorvusRift(g,fade,v,phase=0,id='corvus'){
  v.glow(g,id,0,0,32,32,.67);
 }
 
-// Only attacks, counters and Raven Matriarch spread the extra wings.
+// Two tears open in time with a swing or Perfect Counter.
 export function drawCorvusPose(g,p,tier,r,time){
  const matriarch=p.path==='Raven Matriarch';
- const beat=p.wingTime>0?sin(p.wingTime/.38*PI):0;
- const open=p.counterFlash>0?1:beat;
+ const swing=p.wingTime>0?sin(p.wingTime/.38*PI):0;
+ const open=p.counterFlash>0?sin(PI*p.counterFlash/.36):swing;
  if(!open&&!matriarch)return;
- const span=1+.88*open+(matriarch?.42:.04*tier);
- const tilt=(matriarch?.36:.63)-.69*open;
  g.save();g.scale(r/64,r/64);
- if(!matriarch)g.globalAlpha*=Math.min(1,4*open);
+ g.globalAlpha*=matriarch?.78:Math.min(1,4*open);
  for(const s of [-1,1]){
-  g.save();g.scale(s*span,1.42+.24*open);
-  g.rotate(tilt);
-  flightWing(g,open+.15*cos(time*4),true);
+  g.save();g.scale(s,1);
+  seam(g,52+26*open,3*cos(time*4),.24+.46*open,28+31*open,9+tier,1+open);
   g.restore();
  }
  g.restore();

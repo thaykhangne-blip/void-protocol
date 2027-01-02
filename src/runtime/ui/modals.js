@@ -54,7 +54,7 @@ function pathSummary(){
   const spec=ascensions[core.id];
   const path=spec.paths.find(([name])=>name===player.path);
   const weapon=getVoidWeaponBonuses(saveData,core.id);
-  const lines=[path?path[0]:'Path at LV 10',equippedExclusives().size+'/11 exclusive perks'];
+  const lines=[path?(spec.pathLabels?.[path[0]]??path[0]):'Path at LV 10',equippedExclusives().size+'/11 exclusive perks'];
   if(weapon.signaturePassive)lines.push(weapon.weapon.name+' R'+weapon.refinementLevel);
   if(player.ascension>=20)lines.push(spec.final[0]);
   return lines.join(' · ');

@@ -20,17 +20,17 @@ export const perkByTitle=new Map(newPerks.map(p=>[p.title,p]));
 // Core-specific ranks use the original titles and atlas slots. Keep the
 // description shared by the Codex, offers, market and active build.
 const coreRelicData=[
- ['CORVUS: PINION', 'pinion', '☾', 'An outer-edge hit restores 2 energy, once per swing.'],
- ['CORVUS: NIGHT WATCH', 'nightWatch', '◷', 'A Perfect Counter refunds 1.5s of Raven’s Veil cooldown.'],
+ ['CORVUS: FANG', 'pinion', '☾', 'An outer-edge hit restores 2 energy, once per swing.'],
+ ['CORVUS: NIGHT WATCH', 'nightWatch', '◷', 'A Perfect Counter refunds 1.5s of Serpent’s Veil cooldown.'],
  ['CORVUS: BLACK TIDE', 'blackTide', '☾', 'A full-circle basic swing draws enemies 24 px toward its outer edge.'],
- ['CORVUS: CARRION CALL', 'carrionCall', '✦', 'Gain +0.25% lifesteal and raise its cap by 0.25% Max HP per second. Every fifth kill grants 1 crow.'],
- ['CORVUS: MOURNING BELL', 'mourningBell', '◈', 'Gain +10% incoming healing. Retribution restores 12 energy, once per Nevermore cast or full flock.'],
- ['CORVUS: VIGIL', 'vigil', '⬡', 'Gain +10% incoming healing while below 50% HP. Raven’s Veil releases a 120% ATK pulse when it expires.'],
- ['CORVUS: BLACK RAIN', 'blackRain', '✧', 'Gain +0.25% lifesteal and raise its cap by 0.25% Max HP per second. Diving crows deal another 35% ATK against targets below half HP.'],
+ ['CORVUS: BLOOD COIL', 'carrionCall', '✦', 'Gain +0.25% lifesteal and raise its cap by 0.25% Max HP per second. Every fifth kill grants 1 viper.'],
+ ['CORVUS: MOURNING BELL', 'mourningBell', '◈', 'Gain +10% incoming healing. Retribution restores 12 energy, once per Nevermore cast or full brood.'],
+ ['CORVUS: VIGIL', 'vigil', '⬡', 'Gain +10% incoming healing while below 50% HP. Serpent’s Veil releases a 120% ATK pulse when it expires.'],
+ ['CORVUS: BLACK RAIN', 'blackRain', '✧', 'Gain +0.25% lifesteal and raise its cap by 0.25% Max HP per second. Striking vipers deal another 35% ATK against targets below half HP.'],
  ['CORVUS: PALE MOON', 'paleMoon', '☾', 'Retribution’s finishing slash gains 40 px of radius and deals an extra 80% ATK.'],
- ['CORVUS: SUNLESS', 'sunless', '✦', 'Nevermore calls 2 extra diving crows on cast, each dealing 100% ATK.'],
- ['CORVUS: AFTERFLIGHT', 'afterflight', '➤', 'Dashing during Nevermore triggers a 100% ATK crow dive.'],
- ['CORVUS: REQUIEM', 'requiem', '✧', 'The final strike of Nevermore leaves you with 2 stored crows.'],
+ ['CORVUS: SUNLESS', 'sunless', '✦', 'Nevermore calls 2 extra vipers on cast, each dealing 100% ATK.'],
+ ['CORVUS: SHED SKIN', 'afterflight', '➤', 'Dashing during Nevermore triggers a 100% ATK viper strike.'],
+ ['CORVUS: REQUIEM', 'requiem', '✧', 'The final strike of Nevermore leaves you with 2 stored vipers.'],
  ['NATURE: TAPROOT', 'taproot', '❧', 'Support pulses bind the nearest target within 200 px for 1s.'],
  ['NATURE: SAP RETURN', 'sapReturn', '◷', 'Each support pulse takes 0.6s off the next drone charge.'],
  ['NATURE: SPORE BURST', 'sporeBurst', '✹', 'Every fourth drone bolt hit scatters spores for 55% ATK within 90 px.'],
@@ -113,7 +113,7 @@ export const PERKCODEXDATA=[
 // Single source of truth for rarity. Add rarity:'rare' here when defining a rare perk;
 // upgrade cards and every Codex section read this map automatically.
 export const PERK_RARITY={
- 'CORVUS: PALE MOON':'rare','CORVUS: REQUIEM':'rare','CORVUS: NIGHT WATCH':'rare','CORVUS: CARRION CALL':'rare',
+ 'CORVUS: PALE MOON':'rare','CORVUS: REQUIEM':'rare','CORVUS: NIGHT WATCH':'rare','CORVUS: BLOOD COIL':'rare',
  ...Object.fromEntries(newPerks.filter(p=>p.rare).map(p=>[p.title,'rare'])),
  'PRISM: SPECTRUM MASTERY':'rare','PRISM: VERDANT SWARM':'rare','PRISM: BURNING CONSTELLATION':'rare',
  'EMBER: INFERNAL CONFLUX':'rare','FROST: ABSOLUTE AEGIS':'rare','AETHER: BLACK SUN CATALYST':'rare',
@@ -182,6 +182,10 @@ export const relicByTitle=new Map(coreRelics.map(p=>[p.title,p]));
 
 export function normalizeRelicLabel(label){
  const key=String(label).trim().toUpperCase().replace(/^MARKET:\s*/,'').replace(/\s+\d+$/,'');
+ // Preserve ranks and exclusive counts from pre-serpent runs.
+ if(key==='CORVUS: PINION')return 'CORVUS: FANG';
+ if(key==='CORVUS: CARRION CALL')return 'CORVUS: BLOOD COIL';
+ if(key==='CORVUS: AFTERFLIGHT')return 'CORVUS: SHED SKIN';
  return key==='LIGHT RESONANCE'||key==='CORE RESONANCE'?'AURALIS: CORE RESONANCE':key;
 }
 
