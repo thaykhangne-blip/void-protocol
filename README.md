@@ -30,6 +30,11 @@ The game is still in beta. Things will break, balance will change, and some idea
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
 
+### v0.8.53 — Field Guide
+
+- Patrols and bosses now show their attack patterns, counters, locations and base defense together. Enemy icons stay in the roster, and attack previews are gone.
+- Long names have more room, and the roster uses the Codex scrollbar.
+
 ### v0.8.53 — Read the Volley
 
 - Each titan has a distinct charge and projectile. Watch venom gather at the Basilisk’s fangs, feathers ignite across the Seraph’s wings and ice form along the Monarch’s firing line.

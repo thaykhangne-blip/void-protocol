@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
 import {runtimeFile} from './runtimeSource.js';
-import {signals} from '../src/data/signals.js';
+import {signals,signalOptions} from '../src/data/signals.js';
 import {worlds} from '../src/data/worlds.js';
 import {specialists} from '../src/modes/patrols.js';
-import {titans,campaignTitan} from '../src/modes/titans.js';
-import {attackExample} from '../src/render/entities/attackPreview.js';
+import {titans,campaignTitan,advanceTitan} from '../src/modes/titans.js';
+import {advanceBoss} from '../src/modes/survival.js';
+import {positionHollowSun,advanceHollowSun} from '../src/modes/hollowSun.js';
+import {enemyArmor} from '../src/systems/armor.js';
 import {drawHostileShot,drawHostileImpact,drawPatrolAttack} from '../src/render/entities/hostileArt.js';
 
 function field(){
@@ -15,7 +17,62 @@ function field(){
  return env;
 }
 
-test('the Field Guide covers the campaign roster and plays every locked boss volley from its real origins',()=>{
+function guidePage(group,signalLog={}){
+ const env=field(),modal={querySelector:()=>({querySelectorAll:()=>[]})};
+ Object.assign(env,{enemyArmor,signalOptions,saveData:{storyProgress:{signalLog}},addUnifiedCodexTabs(){},
+  reducedMotion:{matches:group==='signals'},$:id=>id==='modal'?modal:{classList:{remove(){}}}});
+ env.showFieldGuide(group);
+ return modal.innerHTML.split('<div class="registry-details');
+}
+
+test('patrol and boss records show tactics, with static icons only in the roster',()=>{
+ const env=field();
+ for(const group of ['patrols','bosses']){
+  const entries=env.fieldRoster()[group];
+  assert.equal(entries.length,group==='patrols'?13:21);
+  const [list,details]=guidePage(group);
+  assert.equal(list.match(/data-hull=/g).length,entries.length);
+  assert.doesNotMatch(details,/canvas|record-art|record-display/);
+  const cards=details.split('<article ').slice(1);
+  assert.equal(cards.length,entries.length);
+  for(const [i,e] of entries.entries()){
+   const def=e.sun||e.well?14:enemyArmor(e);
+   for(const text of [e.name,e.behavior,e.counter,e.where,def+' DEF']){
+    assert.ok(text&&cards[i].includes(text),e.name);
+   }
+  }
+ }
+});
+
+test('signal records retain their illustrations and only logged calls offer replay',()=>{
+ const [list,details]=guidePage('signals',{[signals[1].id]:{index:0,returning:false}});
+ assert.equal(list.match(/data-hull=/g).length,signals.length);
+ assert.equal(details.match(/data-hull=/g).length,signals.length);
+ assert.ok(details.includes(signals[1].choices[0].title));
+ assert.deepEqual(details.match(/data-call="\d+"/g),['data-call="1"']);
+});
+
+function bossVolley(item,helpers,second=false){
+ const e={r:34,...item,x:200,y:200,hp:second?45:100,maxHp:100,cd:0,bossPhase:second?2:1};
+ const shots=[],volley={tempo:1,speed:1,shots:5},aim=Math.PI/2;
+ const pilot={x:200,y:400,r:10},ignore=()=>{};
+ if(item.captain)e.pattern=second?'fork':'fan';
+ if(item.sun)positionHollowSun(e,800,600);
+ function step(dt){
+  if(item.sun)advanceHollowSun(e,pilot,dt,shots,1,ignore,ignore);
+  else if(item.titan)advanceTitan(e,dt,pilot.x,pilot.y,volley,shots,0);
+  else if(item.well){
+   if(!e.salvo)e.salvo=helpers.lockSectorFan(aim,second,second);
+   else if((e.salvo.left-=dt)<=0){
+    helpers.fireSectorFan(e,shots,0);
+    e.salvo=null;
+   }
+  }else advanceBoss(e,dt,volley,aim,shots,0);
+ }
+ return {e,shots,step};
+}
+
+test('all campaign bosses are listed and each volley fires from its locked origins',()=>{
  const env=field(),{bosses}=env.fieldRoster();
  for(const w of worlds){
   for(const room of [5,10,15]){
@@ -25,12 +82,11 @@ test('the Field Guide covers the campaign roster and plays every locked boss vol
   assert.ok(bosses.some(e=>e.name.toUpperCase()===w.boss),w.boss);
  }
  for(const item of bosses){
-  assert.ok(item.preview);
   const original=JSON.stringify(item);
   for(const second of [false,true]){
-   const {e,shots,step,duration}=attackExample(item,env,second);
+   const {e,shots,step}=bossVolley(item,env,second);
    let lock,jet=false;
-   for(let i=0;i<duration*60;i++){
+   for(let i=0;i<6*60;i++){
     const old=shots.length;
     step(1/60);
     lock??=e.salvo;
@@ -44,6 +100,7 @@ test('the Field Guide covers the campaign roster and plays every locked boss vol
      assert.equal(b.titan||b.attack,item.well?'well':e.pattern);
      if(item.pale)assert.equal(b.pale,true);
     }
+    if(shots.length&&!e.salvo)break;
    }
    assert.ok(shots.length>0,item.name);
    if(item.sun){
@@ -58,25 +115,6 @@ test('the Field Guide covers the campaign roster and plays every locked boss vol
    }
   }
   assert.equal(JSON.stringify(item),original);
- }
-});
-
-test('patrol demonstrations stay in the frame and show only the attacks each role can make',()=>{
- const helpers=field(),{patrols}=helpers.fieldRoster();
- for(const item of patrols.filter(p=>p.preview)){
-  const {e,extent,step,shots}=attackExample(item,helpers);
-  const ys=[];
-  for(let i=0;i<135;i++){
-   step(1/60);
-   assert.ok(e.x>e.r&&e.y>e.r&&e.x+e.r<extent&&e.y+e.r<extent,item.role);
-   ys.push(e.y);
-  }
-  if(item.role==='rammer')assert.ok(ys.at(-1)-ys[0]>50);
-  if(item.role==='artillery'||item.role==='shooter'){
-   assert.equal(shots.length,1);
-   assert.equal(shots[0].attack,item.role);
-   assert.equal(shots[0].r,item.role==='shooter'?3:5);
-  }else assert.equal(shots.length,0);
  }
 });
 
@@ -96,7 +134,7 @@ test('titan projectiles have six profiles, reduced motion is still and each tint
   return {getContext:()=>ctx};
  }};
  for(const entry of titans){
-  const {shots,step}=attackExample({...entry,isBoss:true},{});
+  const {shots,step}=bossVolley(entry,{});
   for(let i=0;i<100;i++)step(1/60);
   const b=shots[0],before=v.shotArt.size;
   for(let i=0;i<8;i++){

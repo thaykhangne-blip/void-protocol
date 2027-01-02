@@ -9,7 +9,7 @@
    #overlay #modal.modal,#overlay #modal.modal *,#storyDialog .dialogue-field-copy,#combatStatsPanel{
     scrollbar-color:auto;
    }
-   #overlay #modal.modal :is(.guide-body,.guide-reading,.guide-milestones,.archive-scroll,.registry-details,.record-copy,.deck-scroll),
+   #overlay #modal.modal :is(.guide-body,.guide-reading,.guide-milestones,.archive-scroll,.registry-choices,.registry-details,.record-copy,.deck-scroll),
    #combatStatsPanel,#storyDialog .dialogue-field-copy{scrollbar-width:auto}
    :is(#modal,#modal *,#combatStatsPanel,#storyDialog .dialogue-field-copy)::-webkit-scrollbar{
     width:12px;height:12px;

@@ -302,20 +302,47 @@
 #overlay #modal.signal-choice .deck-scroll .choices{padding-block:1.5cqh}
 @media(max-height:610px),(max-width:650px){#modal.signal-choice .signal-film{display:none}}
 
-/* The selected enemy owns one square field, shared across record changes. */
-#modal.field-guide .record-art.attack-stage{
- width:min(100%,53cqh);max-width:360px;
- background:radial-gradient(closest-side,color-mix(in srgb,var(--tint) 10%,#090f25),#060c1f 80%,transparent);
+/* Field guide. Keep the roster legible and give each entry one reading pane. */
+#modal.field-guide .registry-layout{grid-template-columns:clamp(360px,34cqw,650px) minmax(0,1fr)}
+#modal.field-guide .registry-choices{
+ --name-size:clamp(12px,.91cqw,15px);
+ grid-template-columns:repeat(auto-fit,minmax(calc(8 * var(--name-size)),1fr));
 }
-#modal.field-guide .attack-stage .guide-dial,#modal.field-guide .attack-stage .guide-orbit{display:none}
-#modal.field-guide .record-art .field-attack{
- inset:0;width:100%;height:100%;image-rendering:pixelated;filter:none;
- /* Use only the 484 × 292 sky at the top of the 708 px orbital atlas. */
- background:linear-gradient(#070e2180,#04061666),var(--sky) center top / auto 244% no-repeat;
- border:1px solid color-mix(in srgb,var(--tint) 37%,transparent);
+#modal.field-guide .registry-choices b{font-size:var(--name-size);text-wrap:balance}
+#modal .registry-details.text-only{display:grid;grid-template-rows:minmax(0,1fr);overflow:auto}
+#modal .text-only .record{
+ display:flex;min-height:100%;height:auto;padding:clamp(22px,5cqh,64px) clamp(20px,5cqw,110px);
+ background:radial-gradient(ellipse at 15% 15%,color-mix(in srgb,var(--tint) 11%,transparent),transparent 65%);
+}
+#modal .text-only .record-copy{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+ gap:clamp(18px,3.6cqh,40px) 16px;width:min(100%,72ch);max-height:none;
+ margin:auto;padding:0;overflow:visible;background:none;
+}
+#overlay #modal .archive .text-only .record-title,
+#overlay #modal .archive .text-only .record-title h3{text-align:left;text-wrap:balance}
+#modal .text-only .record-title small{color:var(--shine)!important}
+.field-defense{text-align:right}
+.field-defense b{display:block;margin-top:8px;color:var(--title);font:clamp(18px,1.7cqw,30px)/1.2 var(--display)}
+#modal .text-only section{grid-column:1/-1}
+#modal .text-only section:first-of-type{border-top:1px solid var(--line);padding-top:clamp(16px,3cqh,34px)}
+#modal .text-only .field-counter{
+ border-left:3px solid var(--tint);padding:clamp(12px,2cqh,24px) clamp(14px,1.5cqw,26px);
+ background:linear-gradient(100deg,color-mix(in srgb,var(--tint) 12%,transparent),transparent);
+}
+#overlay #modal .archive .text-only .record-copy h4{margin-top:0!important}
+#overlay #modal .archive .text-only .record-copy p{margin:7px 0 0!important;line-height:1.55!important}
+@container arena (max-width:970px) and (height > 540px){
+ #modal.field-guide .registry-choices button{width:96px}
 }
 @container arena (max-width:620px) or (max-height:540px){
- #modal.field-guide .record-art.attack-stage{width:min(48%,210px)}
- #modal.field-guide .record-display:has(.attack-stage){gap:3cqw}
- #modal.field-guide .record-display:has(.attack-stage) h3{overflow-wrap:anywhere}
+ #modal .text-only .record{padding:16px 18px}
+ #modal .text-only .record-copy{gap:14px 10px}
+ #modal .text-only .record-title h3{overflow-wrap:normal}
+ #modal .text-only section:first-of-type{padding-top:12px}
+}
+@container arena (max-width:440px){
+ #modal .text-only .record-copy{grid-template-columns:minmax(0,1fr)}
+ #modal .text-only .field-defense{display:flex;align-items:center;gap:10px}
+ #modal .text-only .field-defense b{margin-top:0;font-size:15px}
 }
