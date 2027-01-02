@@ -11880,14 +11880,30 @@ function marketItems(sold=[]){
     }
   ];
   // Keep a sold terminal in place on reload even if the purchase capped its rank.
+  // Keep existing prices and saved stock IDs. Fill gaps from both reward pools.
+  const stocked=new Set(items.map(item=>item.title));
+  const levels=levelPerks();
+  for(const perk of [...createGeneralPerks(),...levels,...roomPerks(levels)]){
+    const {title}=perk;
+    if(perkOwner(title)||stocked.has(title))continue;
+    stocked.add(title);
+    items.push({
+      ...perk,
+      id:perk.id??title.toLowerCase().replaceAll(' ','-'),
+      cost:perk.cost??45,
+      rank:perk.rank??(()=>perkRank(title)),
+      maxRank:perk.maxRank??perkMaxRank(title),
+      buy:()=>grantPerk(build,perk)
+    });
+  }
   return items.filter(it=>sold.includes(it.id)||(perkAvailable(it)&&!(core?.id==='flash'&&it.id==='chain')));
 }
 
 // Use the same exclusive pool and effects in both reward paths. Room
 // rewards retain their stronger variants of the three basic stat cards.
-function roomPerks(){
+function roomPerks(levels=levelPerks()){
   const variants=new Set(['OVERCHARGED PHOTONS','ACCELERATED CYCLE','REACTIVE PLATING']);
-  const options=levelPerks().filter(o=>!variants.has(o.title));
+  const options=levels.filter(o=>!variants.has(o.title));
   options.push(
   {title:'DENSE PHOTONS',glyph:'✦',color:'#ffe38a',desc:'ATK +3.',action:()=>player.damage+=3},
   {title:'RAPID PULSAR',glyph:'»',color:'#72f6ff',desc:'Attack speed +25%.',action:()=>boostAttackRate(player,1.25)},

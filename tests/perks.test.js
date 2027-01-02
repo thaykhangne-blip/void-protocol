@@ -406,3 +406,36 @@ test('level and room rewards use the selected core’s mastery effects from the 
   }
  }
 });
+
+test('market stocks every eligible general reward once with a unique purchase ID',()=>{
+ for(const core of cores){
+  const a=arena(core);
+  runInNewContext(runtimeFile('ui/market'),a);
+  const items=a.marketItems();
+  const titles=new Set(items.map(p=>p.title));
+  assert.equal(titles.size,items.length);
+  assert.equal(new Set(items.map(p=>p.id)).size,items.length);
+  for(const p of [...a.levelPerks(),...a.roomPerks()]){
+   if(!rules.perkOwner(p.title)&&a.perkAvailable(p))assert.ok(titles.has(p.title),core.id+' '+p.title);
+  }
+  for(const p of items){
+   assert.ok(p.cost>0&&p.id&&typeof p.buy==='function',p.title);
+   assert.ok(rules.supportsPerk(core.id,p.title));
+  }
+ }
+});
+
+test('market purchases share perk ranks and keep sold stock visible',()=>{
+ const a=arena(cores.find(c=>c.id==='ember'));
+ runInNewContext(runtimeFile('ui/market'),a);
+ for(const title of ['HOMING GUIDANCE','ARMOR MATRIX','CORE SKILL MASTERY']){
+  const item=a.marketItems().find(p=>p.title===title);
+  const before=a.build.length;
+  item.buy();
+  assert.equal(a.build.length,before+1);
+  assert.equal(item.rank(),1);
+  assert.equal(a.perkRank(title),1);
+  assert.ok(a.marketItems([item.id]).some(p=>p.id===item.id));
+ }
+ assert.ok(!a.marketItems().some(p=>p.title==='HOMING GUIDANCE'));
+});
