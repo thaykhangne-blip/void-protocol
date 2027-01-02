@@ -725,15 +725,28 @@ test('Frost can end Snowstorm without a second energy cost',()=>{
  assert.ok(a.enemies[0].hp<940);
 });
 
-test('Flash discharge refunds dash and a conductor works on a lone boss',()=>{
+test('Flash discharge refunds dash and Thunderclap returns twice on a lone boss',()=>{
  const a=arena('flash',{ascension:20,path:'Stormrunner',charge:100,voidWeaponPassive:'thunderclap-protocol'});
  a.performDash();
  const cd=a.dashCooldown;
- a.relayBolt(a.enemies[0]);
+ a.enemies[0].isBoss=true;
+ const node=a.skillFx.find(f=>f.type==='conductor');
+ assert.equal(node.charges,2);
+ a.fire();
  assert.equal(a.player.charge,0);
  assert.equal(a.dashCooldown,cd-1);
  assert.ok(a.player.runDamage.Weapon>0);
- assert.ok(a.skillFx.find(f=>f.type==='conductor').used);
+ const firstReturn=a.player.runDamage.Weapon;
+ assert.equal(node.charges,1);
+ assert.ok(!node.used);
+ a.fire();
+ assert.ok(node.used);
+ assert.equal(node.charges,0);
+ assert.equal(a.dashCooldown,cd-1);
+ assert.ok(a.player.runDamage.Weapon>firstReturn);
+ const bothReturns=a.player.runDamage.Weapon;
+ a.fire();
+ assert.equal(a.player.runDamage.Weapon,bothReturns);
 });
 
 test('Nature deploys four allies and seed turrets are limited to two',()=>{
