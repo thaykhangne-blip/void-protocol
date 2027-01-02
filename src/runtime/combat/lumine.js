@@ -83,7 +83,7 @@ function tickVoidBurst(target,dt){
   const ticks=Math.floor((time+1e-8)/.5);
   target.voidflareDotTick=Math.max(0,time-ticks*.5);
   if(!ticks||!(target.voidflareDotDps>0))return;
-  applyDamage(target,target.voidflareDotDps*.5*ticks,'#ff9ed8',false,'VOID BURST');
+  applyDamage(target,target.voidflareDotDps*.5*ticks,'#fff1f7',false,'VOID BURST');
   burst(target.x+rand(-target.r,target.r),target.y+rand(-target.r,target.r),'#ffd8f0',1);
 }
 
@@ -96,7 +96,7 @@ function firePhaseFlowAttack(tag='PRISM FLIGHT',origin=null,excludedTargetId=nul
   if(!target)return false;// Prism Flight is a rapid passive-stack applicator; keep its original cadence but sharply reduce per-strike damage.
   const rank=player.skillLevel||0,power=player.phaseFlowPower||0,dmg=player.damage*(.20+rank*.025)*(1+power*.18)*(1+(player.remielleSkillRelic||0)*.22);
   const hit=(victim,suffix='')=>{
-    applyDamage(victim,dmg,'#ff9ed8',true,tag+suffix);
+    applyDamage(victim,dmg,core.color,true,tag+suffix);
     if(enemies.includes(victim))applyLumineBuildup(victim);
     burst(victim.x,victim.y,'#fff0fa',7);
     skillFx.push({type:'lightLance',x:source.x,y:source.y,tx:victim.x,ty:victim.y,life:.20,max:.20,radius:(victim.r||10)+8,color:'#ffd8f0'});

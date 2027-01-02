@@ -1,8 +1,8 @@
-import {featherGlow} from './cores/auralis/auralisLight.js?v=8';
-import {drawCoreLight,drawWake,drawConduit} from './effects/elementFx.js?v=7';
-import {drawPrismShot,drawPrismImpact} from './cores/prism/prismFx.js?v=26';
+import {featherGlow} from './cores/auralis/auralisLight.js?v=9';
+import {drawCoreLight,drawWake,drawConduit} from './effects/elementFx.js?v=8';
+import {drawPrismShot,drawPrismImpact} from './cores/prism/prismFx.js?v=27';
 import {drawCrimsonBlade} from './cores/crimson/crimsonFx.js?v=7';
-import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=46';
+import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=47';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal, aiming=false){
@@ -60,10 +60,10 @@ function paintGlows(cores){
   const light=g.createRadialGradient(40,40,0,40,40,40);
   light.addColorStop(0,'#fffbe7');
   if(id==='remielle'){
-   light.addColorStop(.075,'#fff3dcf5');
-   light.addColorStop(.28,'#ffcfdbbf');
-   light.addColorStop(.53,'#e899bd59');
-   light.addColorStop(1,'#b575aa00');
+   light.addColorStop(.075,'#fffffcff');
+   light.addColorStop(.28,'#fff0eae6');
+   light.addColorStop(.53,'#ffc1d57a');
+   light.addColorStop(1,'#f391bc00');
   }else if(id==='frost'){
    light.addColorStop(.11,'#dffaffeb');
    light.addColorStop(.32,'#89d6ff99');

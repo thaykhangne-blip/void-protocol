@@ -1,3 +1,4 @@
+import {lumineColor,spectrumColor} from './elementColors.js?v=2';
 /* Void Weapon definitions. IDs are stable save-data keys; signatureCoreId must match src/data/cores.js IDs. */
 export const voidWeapons = [
   {
@@ -78,7 +79,7 @@ export const voidWeapons = [
     category: 'signature',
     signatureCoreId: 'elemental',
     rarity: 'legendary',
-    color: '#ff71cd',
+    color: spectrumColor,
     glyph: '◈',
     description: 'PRISM · ELEMENTAL REACTIONS',
     stats: { atkFlat: 1, hpPct: 0.13, armorPct: 0.12 },
@@ -114,7 +115,7 @@ export const voidWeapons = [
     category: 'signature',
     signatureCoreId: 'remielle',
     rarity: 'legendary',
-    color: '#ff9ed8',
+    color: lumineColor,
     glyph: '✦',
     description: 'AURALIS · LIGHT CRYSTALS AND FEATHERS',
     stats: { atkFlat: 1.2, hpPct: 0.15, armorPct: 0.1 },

@@ -225,7 +225,7 @@ function damagePlayer(d,enemyHit=true,sourceId){
     // One warning on crossing the threshold, after any automatic rescue.
     if(healthBefore>player.maxHp*.25&&player.hp<=player.maxHp*.25)sfx('hull_low');
   }
-  burst(player.x,player.y,core?.id==='frost'&&(player.skillShield||0)>0?'#8cecff':core?.id==='remielle'&&(player.skillShield||0)>0?'#ff9ed8':'#ff6c9d',12);
+  burst(player.x,player.y,core?.id==='frost'&&(player.skillShield||0)>0?'#8cecff':core?.id==='remielle'&&(player.skillShield||0)>0?core.color:'#ff6c9d',12);
   updateUI();
   if(player.hp<=0){
     player.hp=0;

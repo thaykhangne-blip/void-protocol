@@ -1,3 +1,4 @@
+import {lumineColor,spectrumColor} from '../../data/elementColors.js?v=2';
 // Lightweight geometry shared by casts, projectiles and weapon reactions.
 // All coordinates are local to the live impact, beam or pilot.
 import {drawCorvusRift} from '../cores/corvusArt.js?v=9';
@@ -9,7 +10,7 @@ export const spectrum=['#ff8a48','#ffe655','#7fffa2','#84f5ff'];
 const tints={
  corvus:'#c794ff',
  ember:'#ff892e',frost:'#92edff',flash:'#ffe258',nature:'#6cff97',
- elemental:'#ffa7f9',vengeance:'#ff2955',remielle:'#efb1ce',nova:'#ffe996'
+ elemental:spectrumColor,vengeance:'#ff2955',remielle:lumineColor,nova:'#ffe996'
 };
 
 export function shine(g,x,y,r,tint){

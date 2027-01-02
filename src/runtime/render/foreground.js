@@ -21,7 +21,7 @@ function drawForeground(visualRadius){
     if(blackHole.hollowSun){drawSunCollapse(ctx,blackHole,collapseAge,W,H,reducedMotion.matches);}else if(blackHole.isObjectiveClear){
       const t=Math.max(0,Math.min(1,Number.isFinite(collapseAge)?collapseAge/1.15:0)),ease=1-Math.pow(1-t,3),pulse=Math.max(24,24+ease*Math.max(1,Number.isFinite(W)?W:1,Number.isFinite(H)?H:1)*.62);
       let accent='#72f6ff',headline='OBJECTIVE COMPLETE',subline='ROUTE STABILIZED';
-      if(clearFxType==='defense'){accent='#83ffc5';headline='DEFENSE SUCCESSFUL';subline='VESSEL SECURED'}else if(clearFxType==='cargo'){accent='#ffe38a';headline='CARGO DELIVERED';subline='TRANSFER COMPLETE'}else if(clearFxType==='survival'){accent='#72f6ff';headline='SURVIVAL CONFIRMED';subline='THREAT WINDOW CLOSED'}else if(clearFxType==='horde'||clearFxType==='ambush'){accent='#ff9ed8';headline='HOSTILES ELIMINATED';subline='COMBAT ZONE SECURE'}
+      if(clearFxType==='defense'){accent='#83ffc5';headline='DEFENSE SUCCESSFUL';subline='VESSEL SECURED'}else if(clearFxType==='cargo'){accent='#ffe38a';headline='CARGO DELIVERED';subline='TRANSFER COMPLETE'}else if(clearFxType==='survival'){accent='#72f6ff';headline='SURVIVAL CONFIRMED';subline='THREAT WINDOW CLOSED'}else if(clearFxType==='horde'||clearFxType==='ambush'){accent='#fff1f7';headline='HOSTILES ELIMINATED';subline='COMBAT ZONE SECURE'}
       ctx.globalAlpha=.10+(1-t)*.16;
       ctx.fillStyle=accent;
       ctx.fillRect(0,0,W,H);
@@ -121,7 +121,7 @@ function drawForeground(visualRadius){
   if(player&&core&&(player.sideCannons||0)>0&&['playing','paused','portal','collapse','levelup','upgrade'].includes(state)){
     ctx.save();
     const count=Math.min(4,Math.max(2,(player.sideCannons||0)*2));
-    const color=core.color||({ember:'#ff9c65',frost:'#8cecff',nova:'#fff0a6',remielle:'#ff9ed8',nature:'#70e58a',flash:'#ffe875',elemental:'#ff71cd',vengeance:'#ff304f'}[core.id]||'#72f6ff');
+    const color=core.color||({ember:'#ff9c65',frost:'#8cecff',nova:'#fff0a6',remielle:'#fff1f7',nature:'#70e58a',flash:'#ffe875',elemental:'#899aff',vengeance:'#ff304f'}[core.id]||'#72f6ff');
     const time=performance.now()*.001;
     for(let i=0;i<count;i++){
       const a=time*1.25+i*Math.PI*2/count;

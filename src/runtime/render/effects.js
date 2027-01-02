@@ -131,7 +131,7 @@ function drawSkillEffects(ctx){
       ctx.save();
       const p=1-Math.max(0,fx.life)/Math.max(.001,fx.max);
       ctx.globalAlpha=1-p;
-      ctx.strokeStyle='#ff71cd';
+      ctx.strokeStyle=fx.color||'#899aff';
       ctx.lineWidth=1.5;
       ctx.beginPath();
       ctx.arc(fx.x,fx.y,(fx.radius||82)*p,0,Math.PI*2);

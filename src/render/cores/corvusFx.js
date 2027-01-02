@@ -1,7 +1,7 @@
 import {crow,quill} from './corvusArt.js?v=9';
 import {facet} from './gemArt.js';
 import {stamp,clamp,ease,goldenAngle} from '../effects/castPrimitives.js';
-import {shine} from '../effects/elementFx.js?v=7';
+import {shine} from '../effects/elementFx.js?v=8';
 
 const {sin,cos,PI}=Math;
 const tau=2*PI,ink='#10091c',plum='#391665',violet='#8741e9',lilac='#c794ff',white='#f2e5ff';

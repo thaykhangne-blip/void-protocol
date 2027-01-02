@@ -1,4 +1,4 @@
-import {statusIcon} from './statusIcons.js?v=5';
+import {statusIcon} from './statusIcons.js?v=6';
 
 // The HUD, pause panel and inactive guide all use this vocabulary.
 // Values and timers come from the combat objects, never from the guide.

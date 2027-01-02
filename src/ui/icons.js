@@ -1,12 +1,12 @@
-import {drawSirenFallback} from '../render/entities/companionSprites.js?v=8';
+import {drawSirenFallback} from '../render/entities/companionSprites.js?v=9';
 import {drawCrimsonFrame} from '../render/cores/crimson/crimsonArt.js?v=7';
 import {drawCrimsonEmblem} from '../render/cores/crimson/crimsonShards.js?v=2';
 import {paintSprite,spriteLost} from '../render/spriteCache.js';
-import {paintEvolution} from '../render/evolutionArt.js?v=45';
-import {COMPANION_BY_ID} from '../data/companions.js?v=6';
-import {coreSlots} from '../render/coreMedia.js?v=55';
-import {newPerks,coreRelics} from '../data/perks.js?v=14';
-import {voidWeapons} from '../data/voidWeapons.js?v=9';
+import {paintEvolution} from '../render/evolutionArt.js?v=46';
+import {COMPANION_BY_ID} from '../data/companions.js?v=7';
+import {coreSlots} from '../render/coreMedia.js?v=56';
+import {newPerks,coreRelics} from '../data/perks.js?v=15';
+import {voidWeapons} from '../data/voidWeapons.js?v=10';
 
 // Row-major atlas slots. Use stable IDs so sorting the catalog or adding an
 // item cannot silently reassign another item's picture.

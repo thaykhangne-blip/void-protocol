@@ -97,10 +97,10 @@ function drawPlayerAttacks(ctx){
       ctx.globalAlpha=blink*lifeFade;/* Auralis: blinking four-point star with glittering stardust */
       ctx.save();
       ctx.globalAlpha=lifeFade*.38;
-      ctx.strokeStyle='#ff9ed8';
+      ctx.strokeStyle='#fff1f7';
       ctx.lineWidth=2.4;
       ctx.lineCap='round';
-      ctx.shadowColor='#ff9ed8';
+      ctx.shadowColor='#fff1f7';
       ctx.shadowBlur=13;
       ctx.beginPath();
       ctx.moveTo(-19,0);
@@ -112,7 +112,7 @@ function drawPlayerAttacks(ctx){
         ctx.save();
         ctx.globalAlpha=lifeFade*(.18+.22*(.5+.5*Math.sin(t*.018+s*1.7)));
         ctx.fillStyle=s%2?'#fff4fc':'#ffb8e4';
-        ctx.shadowColor='#ff9ed8';
+        ctx.shadowColor='#fff1f7';
         ctx.shadowBlur=3;
         ctx.beginPath();
         ctx.arc(sx,sy,s%3===0?1:.65,0,Math.PI*2);
@@ -122,9 +122,9 @@ function drawPlayerAttacks(ctx){
       const pulse=.88+.12*Math.sin(t*.022+(b.x+b.y)*.04),r=9.2*pulse;
       ctx.save();
       ctx.scale(1,pulse);
-      ctx.shadowColor='#ff9ed8';
+      ctx.shadowColor='#fff1f7';
       ctx.shadowBlur=18+blink*13;
-      ctx.fillStyle='#ff9ed8';
+      ctx.fillStyle='#fff1f7';
       ctx.beginPath();
       ctx.moveTo(0,-r);
       ctx.lineTo(r*.22,-r*.22);
@@ -319,9 +319,9 @@ function drawPlayerAttacks(ctx){
       ctx.translate(Math.round(b.x),Math.round(b.y));
       ctx.rotate(Math.atan2(b.vy,b.vx));
       const sz=(b.fromSideCannon?4.3:5.6)*(1+Math.min(.25,(player?.elementalCubeSizeBonus||0)));
-      ctx.shadowColor=b.color||'#ff71cd';
+      ctx.shadowColor=b.color||'#899aff';
       ctx.shadowBlur=18;
-      ctx.fillStyle=b.color||'#ff71cd';
+      ctx.fillStyle=b.color||'#899aff';
       ctx.beginPath();
       ctx.moveTo(-sz*.88,-sz*.35);
       ctx.lineTo(0,-sz);
@@ -339,7 +339,7 @@ function drawPlayerAttacks(ctx){
       ctx.closePath();
       ctx.fill();
       ctx.globalAlpha=1;
-      ctx.fillStyle=b.color||'#ff71cd';
+      ctx.fillStyle=b.color||'#899aff';
       ctx.beginPath();
       ctx.moveTo(-sz*.88,-sz*.35);
       ctx.lineTo(0,sz*.3);

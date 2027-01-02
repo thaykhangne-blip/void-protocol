@@ -1,7 +1,7 @@
-import {shine} from '../../effects/elementFx.js?v=7';
-import {pearl,gold,pink,rose,silk,mauve,amber,gild,star,hourglass} from './auralisLight.js?v=8';
+import {shine} from '../../effects/elementFx.js?v=8';
+import {pearl,gold,pink,rose,silk,mauve,amber,gild,star,hourglass} from './auralisLight.js?v=9';
 import {facet,halo,ramp,glint} from '../gemArt.js';
-import {pinion} from './auralisCore.js?v=10';
+import {pinion} from './auralisCore.js?v=11';
 
 const {sin,cos,PI}=Math;
 

@@ -251,18 +251,18 @@ function applyDamage(target,amount,color,allowCrit=true,tag='',forceCrit=false,p
     sfx('prism_burst',(target.x-player.x)/CORE_TARGET_RANGE);
     const rank=Math.max(1,Math.min(5,player?.voidWeaponRank||1));
     const detonationDamage=player.damage*([1.5,1.75,2,2.25,2.5][rank-1]);
-    const spreadRange=82;
+    const spreadRange=82,spectrumTint='#899aff';
     const spreadTargets=enemies.filter(nearby=>nearby!==target&&nearby.hp>0&&dist(nearby,target)<=spreadRange);
     if(coreMedia.signatures){
       signatures.emit('elemental',target,46);
       for(let i=0;i<Math.min(6,spreadTargets.length);i++)signatures.emit('elemental',spreadTargets[i],19,target);
-    }else skillFx.push({type:'prismDetonation',x:target.x,y:target.y,life:.32,max:.32,radius:spreadRange,color:'#ff71cd',targets:spreadTargets.slice(0,6).map(nearby=>({x:nearby.x,y:nearby.y}))});
-    ultFx.push({type:'shockwave',x:target.x,y:target.y,r:4,maxR:spreadRange,life:.3,max:.3,color:'#ff71cd'});
-    if(target.hp>0)applyDamage(target,detonationDamage,'#ff71cd',false,'PRISMATIC DETONATION');
+    }else skillFx.push({type:'prismDetonation',x:target.x,y:target.y,life:.32,max:.32,radius:spreadRange,color:spectrumTint,targets:spreadTargets.slice(0,6).map(nearby=>({x:nearby.x,y:nearby.y}))});
+    ultFx.push({type:'shockwave',x:target.x,y:target.y,r:4,maxR:spreadRange,life:.3,max:.3,color:spectrumTint});
+    if(target.hp>0)applyDamage(target,detonationDamage,spectrumTint,false,'PRISMATIC DETONATION');
     for(const nearby of spreadTargets){
       for(const effectName of prismEffectNames){if(!(nearby.elementalEffects||{})[effectName])addElementalEffect(nearby,effectName);}
-      burst(nearby.x,nearby.y,'#ff71cd',3);
-      if(!coreMedia.signatures)skillFx.push({type:'prismDetonationHit',x:nearby.x,y:nearby.y,life:.28,max:.28,color:'#ff71cd'});
+      burst(nearby.x,nearby.y,spectrumTint,3);
+      if(!coreMedia.signatures)skillFx.push({type:'prismDetonationHit',x:nearby.x,y:nearby.y,life:.28,max:.28,color:spectrumTint});
     }
     burst(target.x,target.y,'#fff0ff',8);
   }

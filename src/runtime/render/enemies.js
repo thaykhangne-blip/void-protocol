@@ -510,9 +510,9 @@ function drawEnemyFleet(){
     }
     if((e.lumineStacks||0)>0){
       ctx.save();
-      ctx.strokeStyle='#f2aecb';
+      ctx.strokeStyle='#fff1f7';
       ctx.lineWidth=1.5;
-      ctx.shadowColor='#e4a4c9';
+      ctx.shadowColor='#ffb5cf';
       ctx.shadowBlur=5;
       ctx.beginPath();
       ctx.arc(e.x,e.y,e.r+4+(e.lumineStacks||0)*2,0,Math.PI*2);

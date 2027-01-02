@@ -88,6 +88,13 @@ function serpent(g,t){
   plate(steel,9,13,r-1);
   plate(jade[2],7,12,r*.76);
   plate(jade[1],5,10,r*.65);
+  // The offset ridges travel along the actual tangent of each scale.
+  for(const sign of [-1,1]){
+   const u=sign*uy*r,v=-sign*ux*r;
+   poly(g,jade[0],x-ux*6,y-uy*6,x+u*.68,y+v*.68,
+    x+u*.54+ux*3,y+v*.54+uy*3,x,y);
+   box(g,light,x+u*.48-1,y+v*.48-1,2,2);
+  }
   box(g,silver,x+uy*(r-2)-2,y-ux*(r-2)-1,4,2);
   box(g,joint,x-uy*(r-3)-2,y+ux*(r-3)-1,4,3);
   box(g,light,x-ux*7-2,y-uy*7-2,4,4);
@@ -111,6 +118,9 @@ function serpent(g,t){
   poly(g,ink,3,-3,31,-15,21,3,7,7);
   poly(g,jade[3],6,-2,27,-11,18,1,8,3);
   box(g,white,10,-2,6,2);
+  poly(g,jade[0],16,-7,20,-8,16,1,14,0);
+  poly(g,brass[3],4,-22,18,-22,29,-16,20,-18);
+  for(let i=0;i<3;i++)box(g,jade[4],10+5*i,-17+i,3,2);
   bolt(g,29,3,5,brass[3]);
   blade(g,20,4,15,32,6,alloy,-2);
   blade(g,2,34+open,20,12+open,6,jade,2);
@@ -187,6 +197,12 @@ function seraph(g,t){
   poly(g,brass[3],0,-46,14,-35,12,-29,0,-34);
   poly(g,fire[2],1,-26,12,-30,8,-23,2,-22);
   box(g,white,4,-26,4,2);
+  poly(g,brass[4],1,-39,8,-36,14,-30,6,-34);
+  poly(g,brass[2],0,-23,5,-21,0,-13);
+  for(let i=0;i<3;i++){
+   const y=13+i*7;
+   poly(g,brass[4],9,y,17-i*2,y-6,10,y+2);
+  }
   blade(g,14,-32,5,-10,4,brass);
  });
  blade(g,0,-28,0,-65,6,brass);
@@ -246,6 +262,12 @@ function monarch(g,t){
   blade(g,16,-34,11,-8,5,glacier);
   poly(g,glacier[3],2,-26,16,-32,10,-24,2,-23);
   box(g,white,5,-27,5,2);
+  poly(g,glacier[1],0,-34,12,-35,0,-29);
+  for(let i=0;i<3;i++){
+   const x=2+3*i;
+   poly(g,glacier[2],x,-20,x+2,-22,x+1,-10-i*2);
+   box(g,glacier[4],x,-20,1,3);
+  }
   blade(g,1,13,13,53,6,glacier);
  });
  blade(g,0,-21,0,-62,5,glacier);
@@ -308,6 +330,8 @@ function oracle(g,t){
    const x=20+i*11,y=-31+i*9;
    core(g,x,y,6,ink,'#fb4c88');
    box(g,ink,x-1,y-3,2,6);
+   box(g,white,x-3,y-2,2,2);
+   poly(g,amethyst[4],x-6,y-1,x-1,y-7,x+6,y-2,x-1,y-5);
   }
  });
  blade(g,0,-19,0,-90,12,amethyst);
@@ -318,6 +342,15 @@ function oracle(g,t){
  poly(g,ink,-46,0,-19,-lid-6,19,-lid-6,46,0,19,lid+6,-19,lid+6);
  poly(g,'#fd5da9',-41,0,-17,-lid-2,17,-lid-2,41,0,17,lid+2,-17,lid+2);
  poly(g,'#ffd4de',-39,0,-13,-lid,13,-lid,39,0,13,lid,-13,lid);
+ mirror(g,()=>{
+  poly(g,'#c13587',17,-lid,33,-4,22,-7,28,-3,18,-6);
+  poly(g,'#ff9eb7',18,lid,35,3,25,6,32,1,19,8);
+  for(let i=0;i<3;i++){
+   const x=14+i*9,y=-lid-3+i*5;
+   poly(g,ink,x-4,y,x+1,y-12+i*2,x+2,y+3);
+   box(g,amethyst[4],x-1,y-5,1,3);
+  }
+ });
  const iris=Math.min(lid,19);
  core(g,0,0,iris,ink,amethyst[2]);
  for(let i=0;i<18;i++){

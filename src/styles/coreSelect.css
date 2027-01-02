@@ -164,7 +164,7 @@
 
 /* Elemental Core: five-way spectrum representing Fire, Frost, Lightning, Nova, and Nature. */
 #modal.core-hologram-modal .core-holo-planet.elemental-spectrum{
-  --world-accent:#ff71cd;
+  --world-accent:#899aff;
   filter:drop-shadow(0 0 15px rgba(255,122,80,.36)) drop-shadow(0 0 19px rgba(123,232,255,.3)) drop-shadow(0 0 22px rgba(255,232,117,.28)) drop-shadow(0 0 20px rgba(191,140,255,.28)) drop-shadow(0 0 22px rgba(112,229,138,.28));
 }
 #modal.core-hologram-modal .core-holo-planet.elemental-spectrum:before{
