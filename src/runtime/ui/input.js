@@ -221,7 +221,6 @@ function setupFlightStick(){
   for(const event of ['pointerup','pointercancel','lostpointercapture']){
     pad.addEventListener(event,e=>movement.releaseStick(e.pointerId));
   }
-  pad.addEventListener('contextmenu',e=>e.preventDefault());
 }
 
 // A second finger need not generate a browser click. Trigger touch actions
@@ -242,6 +241,11 @@ function bindFlightAction(button,action){
 
 function setupInputHandlers(){
   setupFlightStick();
+  // Keep the browser menu off the game, but allow copy and paste in text fields.
+  document.addEventListener('contextmenu',e=>{
+    if(e.target.isContentEditable||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;
+    e.preventDefault();
+  });
   // A mouse click must not make the next Space reactivate the HUD button.
   // Keyboard navigation keeps focus for native Enter and Space activation.
   c.parentElement.addEventListener('click',e=>{
