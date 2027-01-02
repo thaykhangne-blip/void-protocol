@@ -116,14 +116,7 @@ function openDeliveryCourse(modal,render){
 }
 
 function universalShardIcon(){
-  return `<svg viewBox="0 0 64 64" width="100%" aria-hidden="true">
-    <path fill="#763ddb" stroke="#ffcdfc" d="M40 4 53 23 26 60 12 39Z"/>
-    <path fill="#f48eff" d="M40 5 37 27 13 39Z"/>
-    <path fill="#fff4ff" d="M40 5 52 23 37 27Z"/>
-    <path fill="#ae70ff" d="M13 39 37 27 26 59Z"/>
-    <path fill="#ffb5ef" d="M37 27 52 23 26 59Z"/>
-    <path fill="white" d="M18 11 20 18 27 20 20 22 18 29 16 22 9 20 16 18Z M49 38 51 44 57 46 51 48 49 54 47 48 41 46 47 44Z"/>
-  </svg>`;
+  return '<img src="assets/universal-shard.svg" class="universal-shard" alt="">';
 }
 
 function inventoryPanel(){
@@ -216,7 +209,7 @@ function deliveryPanel(){
   const target=courseTarget(saveData.deliveryCourse);
   const guaranteed=target?'Legendary reward':saveData.voidWeaponNextLegendarySignature?'Signature weapon':remaining===1?'Legendary weapon':'Legendary reward';
   const rates=deliveryRates(saveData).map(([tier,label,rate])=>
-    `<div style="--rarity:${deliveryTints[tier]}"><dt>${label}</dt><dd>${rate}%</dd></div>`).join('');
+    `<div style="--rarity:${deliveryTints[tier]}"><dt>${tier==='shards'?universalShardIcon():''}${label}</dt><dd>${rate}%</dd></div>`).join('');
   return `<div class="supply-body">
     <section class="supply-preview" aria-label="Legendary reward preview">
       <div id="supplyDisplay" aria-live="polite"></div>

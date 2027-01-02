@@ -544,3 +544,6 @@
  #modal .stock-layout aside{position:static}
 }
 #modal .supply-card[data-tier=shards] .supply-stars{font:bold 1.12em/1.15 var(--display);letter-spacing:.03em}
+#modal .universal-shard{display:block;width:100%;aspect-ratio:1}
+#modal .supply-rates dt:has(.universal-shard)::before{display:none}
+#modal .supply-rates .universal-shard{width:1.5em}

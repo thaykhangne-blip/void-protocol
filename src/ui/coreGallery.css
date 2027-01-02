@@ -370,3 +370,40 @@
 @container (min-width:800px) and (min-height:671px){
  #modal.core-gallery .gallery-body:has(.gallery-rank){--gap:clamp(7px,1cqh,16px)}
 }
+#modal .gallery-rank span{display:flex;align-items:center;gap:.35em}
+#modal .gallery-rank .universal-shard{width:1.45em}
+#modal .rank-bloom{
+ grid-area:1/1;position:relative;width:min(86cqh,74cqw);aspect-ratio:1;
+ z-index:2;pointer-events:none;color:var(--core-accent);animation:rankBloom 1.45s both;
+}
+#modal .rank-bloom::before,#modal .rank-bloom::after{
+ content:"";position:absolute;inset:0;border-radius:50%;border:2px solid currentColor;
+ box-shadow:0 0 16px currentColor,inset 0 0 25px currentColor;
+ animation:rankWave .86s ease-out both;
+}
+#modal .rank-bloom::after{inset:8%;border:3px dashed white;animation-delay:.09s}
+#modal .rank-bloom i{
+ position:absolute;inset:0;transform:rotate(var(--angle));
+}
+#modal .rank-bloom i::before{
+ content:"";position:absolute;left:49%;top:48%;width:2%;height:5%;background:white;
+ clip-path:polygon(50% 0,65% 38%,100% 50%,65% 62%,50% 100%,35% 62%,0 50%,35% 38%);
+ animation:rankSpark .85s ease-out var(--delay) both;
+}
+#modal .rank-bloom b{
+ position:absolute;bottom:5%;left:50%;transform:translateX(-50%);white-space:nowrap;
+ font:clamp(13px,5cqh,26px)/1.6 var(--display);letter-spacing:.08em;padding:.15em 1.5em;
+ background:linear-gradient(90deg,transparent,#050c20f5 16% 84%,transparent);
+ text-shadow:0 0 12px currentColor;
+}
+@keyframes rankWave{from{transform:scale(.15) rotate(-45deg)}to{transform:scale(1.16) rotate(25deg);opacity:0}}
+@keyframes rankSpark{from{opacity:0}25%{opacity:1}to{top:calc(48% - var(--reach));opacity:0;transform:scale(.4)}}
+@keyframes rankBloom{0%{opacity:0}12%,78%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ #modal .gallery-stage:has(.rank-bloom) .gallery-planet{animation:rankAwaken .74s both}
+}
+@keyframes rankAwaken{
+ 0%{transform:scale(.74);filter:brightness(2.5)}
+ 50%{transform:scale(1.08);filter:brightness(1.4) drop-shadow(0 0 15px var(--core-accent))}
+ 100%{transform:scale(1);filter:none}
+}

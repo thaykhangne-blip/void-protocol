@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+ <defs>
+  <linearGradient id="edge" x2=".4" y2="1">
+   <stop stop-color="#fff"/><stop offset=".4" stop-color="#99faff"/><stop offset=".68" stop-color="#ffceff"/><stop offset="1" stop-color="#ee68ff"/>
+  </linearGradient>
+  <linearGradient id="heart" x2=".2" y2="1">
+   <stop stop-color="#c6ffff"/><stop offset=".33" stop-color="#8c79ff"/><stop offset=".65" stop-color="#fb71eb"/><stop offset="1" stop-color="#5e27b3"/>
+  </linearGradient>
+  <radialGradient id="halo"><stop stop-color="#fa68ff" stop-opacity=".65"/><stop offset="1" stop-color="#aa44ff" stop-opacity="0"/></radialGradient>
+  <path id="spark" d="M0-10 2-2 8 0 2 2 0 10-2 2-8 0-2-2Z"/>
+ </defs>
+ <circle cx="48" cy="48" r="48" fill="url(#halo)"/>
+ <g transform="rotate(22 48 48)">
+  <path d="M48 4 70 33 62 69 48 92 26 60 32 24Z" fill="#5827a0" stroke="url(#edge)" stroke-width="2.5"/>
+  <path d="M48 5 43 31 32 25Z" fill="#eefcff"/>
+  <path d="M48 5 69 33 43 31Z" fill="#83dbff"/>
+  <path d="M32 25 43 31 27 60Z" fill="#976aff"/>
+  <path d="M43 31 69 33 55 62 27 60Z" fill="url(#heart)"/>
+  <path d="M69 33 62 68 55 62Z" fill="#7025c2"/>
+  <path d="M27 60 55 62 48 90Z" fill="#d24dff"/>
+  <path d="M55 62 62 68 48 90Z" fill="#ffa4fa"/>
+  <path d="M48 6 43 31 27 60 55 62 69 33 43 31 32 25M48 90 55 62 62 68" stroke="#fff" stroke-opacity=".7" fill="none"/>
+  <path d="M48 26 61 46 48 69 35 46Z" fill="#7326c8" stroke="#ffddff" stroke-width="2"/>
+  <use href="#spark" transform="translate(48 46) scale(1.2 1.75)" fill="white"/>
+ </g>
+ <g fill="#ffecff"><use href="#spark" x="23" y="23"/><use href="#spark" x="73" y="71"/><use href="#spark" transform="translate(82 56) scale(.48)"/></g>
+ <path d="M15 51 19 59 12 68Z M78 16 84 13 80 26Z" fill="#aefaff"/>
+</svg>

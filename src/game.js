@@ -8948,7 +8948,7 @@ function mountCorePortrait(host,c){
   if(!ready)return mount();
   host.setAttribute('aria-busy','true');
   if(host.id==='coreHoloGlyph'){
-    host.innerHTML='<span class="roster-still" style="background-image:url('+codexDemoUrl(c.id+'-forms','webp')+')"></span>';
+    host.innerHTML='<span class="roster-still" style="background-position:'+((saveData.coreRanks[c.id]||0)*25)+'% center;background-image:url('+codexDemoUrl(c.id+'-forms','webp')+')"></span>';
   }
   ready.then(mount);
 }
@@ -8972,7 +8972,7 @@ function showCoreSelection(previewCoreId=null){
    <div class="gallery-sector">${!survival&&currentWorld>=0?'<span>SECTOR '+String(currentWorld+1).padStart(2,'0')+'</span>':''}<b>${location}</b></div>
   </div>
   ${galleryRoster('coreHolo','Choose core','core',cores.map((c,i)=>`<button type="button" class="gallery-tile" data-holo-core="${i}" style="--tint:${c.color}" aria-label="${c.name}${isCoreUnlocked(c.id)?'':', locked'}">
-    <span class="roster-still" aria-hidden="true" style="background-image:url('${codexDemoUrl(c.id+'-forms','webp')}')"></span><b>${c.name.replace(/\s+CORE$/i,'')}</b>${isCoreUnlocked(c.id)?'':icon('lock','⌁')}
+    <span class="roster-still" aria-hidden="true" style="background-position:${(saveData.coreRanks[c.id]||0)*25}% center;background-image:url('${codexDemoUrl(c.id+'-forms','webp')}')"></span><b>${c.name.replace(/\s+CORE$/i,'')}</b>${isCoreUnlocked(c.id)?'':icon('lock','⌁')}
    </button>`).join(''))}
   <div class="gallery-body">
    ${galleryHero('coreHolo')}
@@ -9008,11 +9008,32 @@ function showCoreSelection(previewCoreId=null){
     return [(BASE_ATK*c.dmg).toFixed(1),c.maxHp,c.armor,element,c.fireRate.toFixed(2)+'/s',size];
   };
 
+  function celebrateRank(rank){
+    if(reducedMotion.matches)return;
+    const planet=$('coreHoloPlanet');
+    const flash=document.createElement('div');
+    flash.className='rank-bloom';
+    flash.setAttribute('aria-hidden','true');
+    flash.innerHTML=Array.from({length:20},(_,i)=>
+      `<i style="--angle:${i*18}deg;--reach:${i%2?48:62}%;--delay:${i%4*35}ms"></i>`).join('')+
+      `<b>RANK UP · ${rank} / 4</b>`;
+    planet.parentElement.append(flash);
+    flash.addEventListener('animationend',event=>{
+      if(event.target===flash)flash.remove();
+    });
+  }
+
   function refreshRank(){
     const c=cores[selected],rank=saveData.coreRanks[c.id]||0;
     const cost=rankCosts[rank],button=$('coreRankUp'),unlocked=isCoreUnlocked(c.id);
+    const position=rank*25+'% center';
+    modal.querySelector('[data-holo-core="'+selected+'"] .roster-still').style.backgroundPosition=position;
+    const fallback=$('coreHoloGlyph').querySelector('.roster-still');
+    if(fallback)fallback.style.backgroundPosition=position;
+    portraitTier=0;
+    portraitFrame=-1;
     $('rankNotice').innerHTML=`Starting evolution · ${rank} / ${rankCosts.length}
-      <span>Universal Shards · ${saveData.coreShards.toLocaleString('en-US')}</span>`;
+      <span>${universalShardIcon()} Universal Shards · ${saveData.coreShards.toLocaleString('en-US')}</span>`;
     button.disabled=!cost||!unlocked||saveData.coreShards<cost;
     button.textContent=!unlocked?'Locked':cost?'Rank Up · '+cost:'Max rank';
   }
@@ -9033,11 +9054,14 @@ function showCoreSelection(previewCoreId=null){
     }
     saveData.coreRanks=next.coreRanks;
     saveData.coreShards=next.coreShards;
+    modal.querySelector('.rank-bloom')?.remove();
     refreshRank();
+    celebrateRank(next.coreRanks[c.id]);
     sfx('forge');
   };
 
   function selectCore(index,animate=true){
+    modal.querySelector('.rank-bloom')?.remove();
     selected=(index+cores.length)%cores.length;
     const c=cores[selected],unlocked=isCoreUnlocked(c.id),vals=statsFor(c);
     dismissTooltips();
@@ -9514,14 +9538,7 @@ function openDeliveryCourse(modal,render){
 }
 
 function universalShardIcon(){
-  return `<svg viewBox="0 0 64 64" width="100%" aria-hidden="true">
-    <path fill="#763ddb" stroke="#ffcdfc" d="M40 4 53 23 26 60 12 39Z"/>
-    <path fill="#f48eff" d="M40 5 37 27 13 39Z"/>
-    <path fill="#fff4ff" d="M40 5 52 23 37 27Z"/>
-    <path fill="#ae70ff" d="M13 39 37 27 26 59Z"/>
-    <path fill="#ffb5ef" d="M37 27 52 23 26 59Z"/>
-    <path fill="white" d="M18 11 20 18 27 20 20 22 18 29 16 22 9 20 16 18Z M49 38 51 44 57 46 51 48 49 54 47 48 41 46 47 44Z"/>
-  </svg>`;
+  return '<img src="assets/universal-shard.svg" class="universal-shard" alt="">';
 }
 
 function inventoryPanel(){
@@ -9614,7 +9631,7 @@ function deliveryPanel(){
   const target=courseTarget(saveData.deliveryCourse);
   const guaranteed=target?'Legendary reward':saveData.voidWeaponNextLegendarySignature?'Signature weapon':remaining===1?'Legendary weapon':'Legendary reward';
   const rates=deliveryRates(saveData).map(([tier,label,rate])=>
-    `<div style="--rarity:${deliveryTints[tier]}"><dt>${label}</dt><dd>${rate}%</dd></div>`).join('');
+    `<div style="--rarity:${deliveryTints[tier]}"><dt>${tier==='shards'?universalShardIcon():''}${label}</dt><dd>${rate}%</dd></div>`).join('');
   return `<div class="supply-body">
     <section class="supply-preview" aria-label="Legendary reward preview">
       <div id="supplyDisplay" aria-live="polite"></div>
@@ -17852,7 +17869,7 @@ function frame(t){
         const id=choosing?cores[$('modal').dataset.selectedCore]?.id:core?.id;
         const canvas=choosing?$('coreHoloGlyph')?.querySelector('canvas'):$('evolutionPreview');
         if(canvas?.isConnected){
-          paintEvolution(canvas,coreMedia,id,choosing?portraitTier:Number(canvas.dataset.tier),t*.001,reducedMotion.matches);
+          paintEvolution(canvas,coreMedia,id,choosing?(portraitTier||saveData.coreRanks?.[id]||0):Number(canvas.dataset.tier),t*.001,reducedMotion.matches);
           if(choosing&&saveData.showSignatureOrbit===true)signatures.portrait(canvas,id,saveData.equippedVoidWeapons?.[id],drawIcon,t*.001,reducedMotion.matches);
         }
       }
