@@ -126,6 +126,7 @@ export class CombatVisuals {
   this.count=this.serial=this.sparkCount=0;
   for(const impact of this.pool)impact.image=null;
   this.skillCast=this.ultimateCast=null;
+  this.shotStart=-Infinity;
   this.recent=new WeakMap();
   this.contacts=new WeakMap();
  }

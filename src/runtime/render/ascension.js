@@ -109,6 +109,7 @@ function drawEvolutionSignals(g){
     }
   }
   if(player.ascension>=5){
+    drawEvolutionAccents(g,core,player,combatVisuals,reducedMotion.matches);
     const value=core.id==='vengeance'?player.debt:core.id==='flash'?player.charge:core.id==='nova'?(player.mass||0)*100/6:0;
     if(value){
       g.fillStyle='#010819';g.fillRect(player.x-20,player.y+35,40,6);
@@ -131,5 +132,69 @@ function drawEvolutionSignals(g){
       if(blackHole)draw(blackHole);
     }
   }
+  g.restore();
+}
+
+// Small silhouettes point along the local +x axis. Keep them inside the
+// existing player layer and reuse the cast clock, even during hit stops.
+const evolutionMotifs={
+  ember:     ['#ffb342',[-6,-2,0,-1,-2,-4,6,0,-2,3,0,1]],
+  frost:     ['#96faff',[-6,0,0,-3,6,0,0,3]],
+  flash:     ['#ffeb67',[-7,2,1,-4,0,-1,7,-2,-1,4,0,1]],
+  nature:    ['#90ff99',[-5,1,-2,-3,6,-3,2,2,-2,3]],
+  elemental: ['#fc97ff',[-4,-4,5,0,-4,4,-2,0]],
+  vengeance: ['#ff577c',[-6,0,3,-3,6,0,3,3]],
+  remielle:  ['#fff6a6',[-7,0,-1,-1,0,-5,1,-1,7,0,1,1,0,5,-1,1]],
+  corvus:    ['#bc95ff',[-7,3,0,-3,7,-3,2,0,3,1]],
+  nova:      ['#ffda86',[-4,-6,1,-4,4,0,1,4,-4,6,1,0]]
+};
+
+function drawEvolutionAccents(g,c,p,v,reduced){
+  const tier=Math.min(4,Math.floor(p.ascension/5));
+  const motif=evolutionMotifs[c.id];
+  if(!tier||!motif||reduced)return;
+  const shot=(v.time-v.shotStart)/.19;
+  const skill=v.skillCast?(v.time-v.skillCast.start)/.54:1;
+  const ult=v.ultimateCast?(v.time-v.ultimateCast.start)/.88:1;
+  if(!(shot<1||skill<1||ult<1))return;
+  const [accent,points]=motif;
+  g.save();
+  g.translate(Math.round(p.x),Math.round(p.y));
+  function pulse(u,count,radius,spread,heading,spin){
+    if(!(u>=0&&u<1))return;
+    const fade=(1-u)*(1-u),travel=1-fade;
+    const alpha=(.49+.07*tier)*(1-u*u);
+    for(let i=0;i<count;i++){
+      const a=heading+(i-(count-1)/2)*spread+spin*travel;
+      const r=22+(radius-22)*travel*(i%2?.88:1);
+      g.save();
+      g.rotate(a);
+      g.translate(r,0);
+      g.rotate(spin*.45);
+      g.fillStyle=c.id==='elemental'?['#ff916b','#91efff','#ffe36a','#81ffad'][i%4]:accent;
+      if(tier>=2){
+        g.globalAlpha=alpha*.42;
+        g.fillRect(-9-tier*2,-1,7+tier*2,2);
+      }
+      g.globalAlpha=alpha;
+      g.beginPath();
+      g.moveTo(points[0],points[1]);
+      for(let j=2;j<points.length;j+=2)g.lineTo(points[j],points[j+1]);
+      g.closePath();
+      g.fill();
+      if(tier>=3){
+        g.fillStyle='#fffef0';
+        g.fillRect(-1,-1,3,2);
+      }
+      if(tier===4){
+        g.globalAlpha=alpha*.72;
+        g.fillRect(-12,i%2?5:-7,3,3);
+      }
+      g.restore();
+    }
+  }
+  pulse(shot,2,.9*(48+5*tier),.72,v.shotAngle,0);
+  pulse(skill,3+tier,54+5*tier,2*Math.PI/(3+tier),0,.8);
+  pulse(ult,6+2*tier,89+7*tier,Math.PI/(3+tier),Math.PI/2,-.62);
   g.restore();
 }

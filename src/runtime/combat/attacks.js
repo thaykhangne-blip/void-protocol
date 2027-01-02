@@ -137,6 +137,11 @@ function shoot(){
   if(nextShootCd!==null&&target&&player.voidWeaponPassive&&player.voidWeaponRefinementLevel>=4)addEnergy(.2);
   if(nextShootCd!==null){
     shootCd=nextShootCd;
+    if(player.ascension>=5){
+      const focus=core.id==="corvus"&&aim?aim:target||aim;
+      combatVisuals.shotAngle=Math.atan2(focus.y-player.y,focus.x-player.x);
+      combatVisuals.shotStart=combatVisuals.time;
+    }
     combatVisuals.kick=Math.max(combatVisuals.kick,.78);
   }
   if(nextShootCd!==null&&echoAttackTarget&&activeCompanion()?.id==='echo'){
