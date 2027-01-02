@@ -45,6 +45,10 @@ function drawAscendedField(g,f){
         line(-6,8,0,17,'#e59621',4);line(0,17,6,8,'#fff294',3);
       }
       stamp(0,0,7,'#fffbc4');
+      if(f.charges!=null)for(let i=0;i<2;i++){
+        stamp(i*8-4,23,6,'#432c17');
+        stamp(i*8-4,23,4,i<f.charges?'#fffbc4':'#956132');
+      }
       break;
     case 'horizon':
     case 'movingSun':
@@ -108,7 +112,13 @@ function drawEvolutionSignals(g){
     const value=core.id==='vengeance'?player.debt:core.id==='flash'?player.charge:core.id==='nova'?(player.mass||0)*100/6:0;
     if(value){
       g.fillStyle='#010819';g.fillRect(player.x-20,player.y+35,40,6);
-      g.fillStyle=core.color;g.fillRect(player.x-19,player.y+36,38*value/100,4);
+      const ready=core.id==='flash'&&value>=100;
+      g.fillStyle=ready?'#fffce2':core.color;g.fillRect(player.x-19,player.y+36,38*value/100,4);
+      if(ready)for(const side of [-1,1]){
+        const x=player.x+side*23,y=player.y+38;
+        g.fillStyle='#ffbf35';g.fillRect(x-3,y-1,6,2);g.fillRect(x-1,y-5,2,10);
+        g.fillStyle='#dbfcff';g.fillRect(x-2,y-2,4,4);
+      }
     }
     if(core.id==='ember'||core.id==='frost'){
       const draw=t=>{

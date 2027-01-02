@@ -1,3 +1,4 @@
+const flashCannonDescription='Add 2 side bolts per rank for 35% ATK each. At full charge, each deals 40% more DMG and jumps to 2 more targets.';
 const phantomDescription='Phantom Scythes · Gain 2 per rank. Each mirrors 25% of the slash damage for that target. On swing three, they share its healing cap at 30% siphon efficiency. During Nevermore they orbit instead.';
 function createGeneralPerks(){
   return [
@@ -185,7 +186,7 @@ function levelPerks(){
       title:'SIDE CANNONS',
       glyph:'⊣',
       color:core?.id==='nova'?'#fff0a6':'#72f6ff',
-      desc:core.id==='corvus'?phantomDescription:core.id==='nova'?'Add 1 piercing beam per rank, up to 4 beams.':core.id==='remielle'?'Add 2 light lances per rank.':'Add 2 side cannons per rank. They fire with your basic attack.',
+      desc:core.id==='flash'?flashCannonDescription:core.id==='corvus'?phantomDescription:core.id==='nova'?'Add 1 piercing beam per rank, up to 4 beams.':core.id==='remielle'?'Add 2 light lances per rank.':'Add 2 side cannons per rank. They fire with your basic attack.',
       action:()=>player.sideCannons=Math.min(2,(player.sideCannons||0)+1)
     },
     {

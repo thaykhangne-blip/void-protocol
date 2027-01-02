@@ -2,8 +2,8 @@ import {championMask,corona,guardVisor} from './entities/patrolArt.js?v=2';
 import {drawCorvusFrame,drawFuneralIcon,riftShard,scaleShard,drawCorvusImpact} from './cores/corvusArt.js?v=11';
 import {drawDividendIcon,drawDividendPiece,drawReaverShot,drawGarnetHit} from './cores/crimson/crimsonShards.js?v=2';
 import {paintSprite,spriteLost} from './spriteCache.js';
-import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './cores/auralis/luminousFeather.js?v=12';
-import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './cores/auralis/auralisCore.js?v=13';
+import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './cores/auralis/luminousFeather.js?v=13';
+import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './cores/auralis/auralisCore.js?v=14';
 import {drawFrostFrame,drawFrostArrow,drawFrostHit} from './cores/frostArt.js?v=2';
 import {drawEmberGem} from './cores/ember/emberGem.js?v=5';
 import {drawFlameFrame,drawEmberShot,drawEmberHit} from './cores/ember/emberArt.js?v=2';
@@ -265,6 +265,21 @@ function splitImpact(impact){
  },8);
 }
 
+// Recolor each Flash strip once. Preserve every frame, alpha edge and highlight.
+function blueLightning(sheet){
+ return paintSprite(surface(sheet.width,sheet.height),(g,source)=>{
+  g.drawImage(source,0,0);
+  const frame=g.getImageData(0,0,source.width,source.height),rgba=frame.data;
+  for(let i=0;i<rgba.length;i+=4){
+   const red=rgba[i],green=rgba[i+1],blue=rgba[i+2];
+   rgba[i]=blue+(red-blue)*.34;
+   rgba[i+1]=green*.7+red*.3;
+   rgba[i+2]=red;
+  }
+  g.putImageData(frame,0,0);
+ },()=>sheet);
+}
+
 export function buildEffects(image,index,signature=false){
  if(index===8){
   const shot=strip(48,(g,i,t)=>riftShard(g,30,24,28,t),effectFrames);
@@ -342,7 +357,12 @@ export function buildEffects(image,index,signature=false){
    shine(g,40+Math.cos(a)*r,40+Math.sin(a)*r,color,(1.5+n%3*.5)*Math.sin((.8*u+.075*(n%3))*Math.PI));
   }
  },effectFrames);
- return {shot:minify(wake,48,effectFrames),hit,anchor:head/80};
+ const shot=minify(wake,48,effectFrames),anchor=head/80;
+ if(index!==2)return {shot,hit,anchor};
+ let blue;
+ return {shot,hit,anchor,get blue(){
+  return blue??={shot:blueLightning(shot),hit:blueLightning(hit),anchor};
+ }};
 }
 
 export const droneRoles=['chaser','runner','shooter','tank','hunter','artillery','rammer','warden'];

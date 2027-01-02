@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
+import {campaignRules} from '../src/modes/routes.js';
 import {runtimeFile} from './runtimeSource.js';
 import {advanceTitan,campaignTitan} from '../src/modes/titans.js';
 import {advanceHollowSun,positionHollowSun} from '../src/modes/hollowSun.js';
@@ -48,7 +49,10 @@ test('objective pickups are edge-triggered even while the player stays on the ma
  a.keyNodes=[{...a.player,index:1},far];
  for(let i=0;i<8;i++)a.updateObjectives(.02);
  a.roomType='multiObjective';
- a.objectiveNodes=[{...a.player,progress:8.95,label:'A'},{...far,progress:0}];
+ a.roomObjective=campaignRules(a.roomType,a.room,0);
+ a.objectiveNodes=[{...a.player,progress:a.roomObjective.duration-.05,label:'A'},{...far,progress:0}];
+ a.updateObjectives(.04);
+ assert.deepEqual(a.calls,[['key_pickup']]);
  for(let i=0;i<8;i++)a.updateObjectives(.02);
  assert.deepEqual(a.calls,[['key_pickup'],['objective']]);
 });

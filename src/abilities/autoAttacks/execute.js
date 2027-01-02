@@ -1,6 +1,6 @@
 import { fireElementalAutoAttack } from './elemental.js?v=4';
 import { fireNatureAutoAttack } from './nature.js?v=5';
-import { fireFlashAutoAttack } from './flash.js?v=6';
+import { fireFlashAutoAttack } from './flash.js?v=9';
 import { fireNovaAutoAttack } from './nova.js?v=5';
 import { fireProjectileAutoAttack } from './projectile.js?v=5';
 // Core-specific primary auto-attack dispatch. Runtime state and callbacks are injected from game.js.

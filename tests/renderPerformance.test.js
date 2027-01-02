@@ -11,14 +11,14 @@ import {paintSprite,spriteLost} from '../src/render/spriteCache.js';
 function surfaces(){
  const sheets=[],painted=[],blits=[];
  function createElement(){
-  const handlers={};
+  const handlers={},stops=[];
   const g={
    setTransform(){},clearRect(){},translate(){},fillRect(){},
-   createRadialGradient:()=>({addColorStop(){}}),
+   createRadialGradient:()=>({addColorStop(offset,color){stops.push([offset,color]);}}),
    measureText:text=>({width:text.length*10}),
    strokeText(){},fillText(text){painted.push([text,this.fillStyle,this.font]);}
   };
-  const sheet={getContext:()=>g,addEventListener:(name,fn)=>handlers[name]=fn,handlers};
+  const sheet={getContext:()=>g,addEventListener:(name,fn)=>handlers[name]=fn,handlers,stops};
   sheets.push(sheet);
   return sheet;
  }
@@ -186,4 +186,22 @@ test('combat paints only requested lights and releases them between screens',t=>
  lights.clear();
  assert.ok(sheets.every(sheet=>sheet.width===0));
  assert.notEqual(lights.get('ember'),ember);
+});
+
+test('Flash can load the enhanced blue glow first and rebuild it after leaving combat',t=>{
+ const previous=globalThis.document;
+ t.after(()=>{if(previous)globalThis.document=previous;else delete globalThis.document;});
+ const {sheets,doc}=surfaces();
+ globalThis.document=doc;
+ const lights=buildGlows([{id:'flash',color:'#ffe38a'}]);
+ const blue=lights.get('flashBlue');
+ assert.equal(blue,lights.get('flashBlue'));
+ assert.equal(sheets.length,1);
+ assert.ok(blue.stops.some(([,color])=>color.startsWith('#86dcff')));
+ assert.notDeepEqual(lights.get('flash').stops,blue.stops);
+ lights.clear();
+ assert.equal(blue.width,0);
+ const restored=lights.get('flashBlue');
+ assert.notEqual(restored,blue);
+ assert.deepEqual(restored.stops,blue.stops);
 });

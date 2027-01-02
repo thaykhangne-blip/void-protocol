@@ -725,15 +725,131 @@ test('Frost can end Snowstorm without a second energy cost',()=>{
  assert.ok(a.enemies[0].hp<940);
 });
 
-test('Flash discharge refunds dash and a conductor works on a lone boss',()=>{
+test('Flash charges by moving, enhances one whole bolt and adds two jumps beyond the perk cap',()=>{
+ for(const rank of [0,2]){
+  const a=arena('flash',{ascension:5,flashChainBonus:rank,flashChainPower:1.2});
+  a.enemies=Array.from({length:9},(_,i)=>enemy(140+i*25));
+  Object.assign(a,{roamingSector:()=>false,dash:0});
+  a.movement.flight={move:()=>200};
+  runInNewContext(runtimeFile('loop/movement'),a);
+  a.updatePilotMovement(1);
+  assert.equal(a.player.charge,50);
+  a.updatePilotMovement(1);
+  assert.equal(a.player.charge,100);
+  a.fire();
+  assert.equal(a.player.charge,0);
+  near(a.enemies[0].hp,1000-20*1.4);
+  for(let i=1;i<a.enemies.length;i++)near(a.enemies[i].hp,1000-(i<=5+rank?20*.72*1.2*1.4:0));
+  assert.equal(a.lightningArcs.length,6+rank);
+  assert.ok(a.lightningArcs.every(arc=>arc.kind==='charged'));
+  const chargedLifetime=a.lightningArcs[0].maxLife;
+  assert.ok(a.lightningArcs.every(arc=>arc.maxLife===chargedLifetime));
+  a.lightningArcs.length=0;
+  a.fire();
+  assert.equal(a.lightningArcs.length,4+rank);
+  assert.ok(a.lightningArcs.every(arc=>!arc.kind&&arc.maxLife===chargedLifetime));
+  near(a.enemies[0].hp,1000-20*2.4);
+  near(a.enemies[1].hp,1000-20*.72*1.2*2.4);
+ }
+});
+
+test('Charged Flash has seven upgraded jumps plus a free relay at its own damage',()=>{
+ const a=arena('flash',{ascension:5,charge:100,flashChainBonus:2});
+ a.enemies=Array.from({length:9},(_,i)=>enemy(140+i*25));
+ a.performDash();
+ const node=a.skillFx.find(f=>f.type==='conductor');
+ a.fire();
+ assert.equal(node.charges,1);
+ assert.equal(a.lightningArcs.filter(arc=>arc.kind==='charged').length,8);
+ near(a.enemies[8].hp,1000-20*.95);
+});
+
+test('Flash uses blue impacts for the enhanced bolt and Thunderfield, then returns to gold',()=>{
+ const a=arena('flash',{ascension:5,charge:100});
+ const impacts=[];
+ a.combatVisuals.hit=id=>impacts.push(id);
+ a.enemies.push(enemy(200),enemy(260));
+ a.fire();
+ assert.deepEqual(impacts,['flashBlue','flashBlue','flashBlue']);
+ impacts.length=a.lightningArcs.length=0;
+ a.pick=list=>list[0];
+ a.player.flashFieldTimer=10;
+ a.updateCoreSkill(.01);
+ assert.deepEqual(a.lightningArcs.map(arc=>arc.kind),['thunder','thunderChain','thunderChain']);
+ assert.deepEqual(impacts,['flashBlue','flashBlue','flashBlue']);
+ impacts.length=0;
+ a.fire();
+ assert.deepEqual(impacts,['flash','flash','flash']);
+});
+
+test('One Flash charge covers every Side Cannon bolt, its two jumps and Ricochet Circuit',()=>{
+ for(const sideCannons of [1,2]){
+  const a=arena('flash',{ascension:15,path:'Stormrunner',charge:100,sideCannons,ricochet:2,fireRate:1});
+  Object.assign(a,{selectPrimaryAttackTarget,executeAutoAttack,saveData:{attackMode:'auto'},shootCd:0,
+    dashCooldown:3,pick:items=>items[0]});
+  a.enemies=Array.from({length:10},(_,i)=>enemy(140+i*25));
+  const count=sideCannons*2,impacts=[];
+  a.combatVisuals.hit=(id,t,crit,tag)=>impacts.push({id,t,tag});
+  a.shoot();
+  const sides=impacts.filter(h=>h.tag.startsWith('SIDE ARC'));
+  assert.equal(sides.length,count*3);
+  for(let i=0;i<count;i++){
+   const group=sides.slice(3*i,3*i+3);
+   assert.deepEqual(group.map(h=>h.tag),['SIDE ARC','SIDE ARC · CHAIN','SIDE ARC · CHAIN']);
+   assert.equal(new Set(group.map(h=>h.t)).size,3);
+  }
+  assert.equal(a.player.charge,0);
+  assert.equal(a.dashCooldown,2);
+  assert.equal(a.lightningArcs.length,6+2+count*3);
+  assert.ok(a.lightningArcs.every(arc=>arc.kind==='charged'));
+  assert.ok(impacts.every(h=>h.id==='flashBlue'));
+  const bounces=.72*(.65+.65**2);
+  near(a.player.runDamage.Basic,20*1.4*(1+5*.72+bounces+count*.35*(1+2*.72)));
+  assert.equal(a.player.runDamage.Abilities,undefined);
+  a.lightningArcs.length=impacts.length=0;
+  a.player.runDamage={};
+  a.shoot();
+  assert.equal(a.dashCooldown,2);
+  assert.equal(a.lightningArcs.length,4+2+count);
+  assert.ok(a.lightningArcs.every(arc=>!arc.kind));
+  assert.ok(impacts.every(h=>h.id==='flash'));
+  near(a.player.runDamage.Basic,20*(1+3*.72+bounces+count*.35));
+ }
+});
+
+test('Side bolts do not spend extra conductor charges',()=>{
+ const a=arena('flash',{ascension:5,charge:100,sideCannons:2});
+ a.enemies=Array.from({length:9},(_,i)=>enemy(140+i*25));
+ a.performDash();
+ const node=a.skillFx.find(f=>f.type==='conductor');
+ a.fire();
+ assert.equal(node.charges,1);
+ assert.equal(a.lightningArcs.filter(arc=>arc.kind==='charged').length,6+4*3);
+ near(a.player.runDamage.Abilities,20*.95);
+});
+
+test('Charged Flash refunds dash and Thunderclap returns twice on a lone boss',()=>{
  const a=arena('flash',{ascension:20,path:'Stormrunner',charge:100,voidWeaponPassive:'thunderclap-protocol'});
  a.performDash();
  const cd=a.dashCooldown;
- a.relayBolt(a.enemies[0]);
+ a.enemies[0].isBoss=true;
+ const node=a.skillFx.find(f=>f.type==='conductor');
+ assert.equal(node.charges,2);
+ a.fire();
  assert.equal(a.player.charge,0);
  assert.equal(a.dashCooldown,cd-1);
  assert.ok(a.player.runDamage.Weapon>0);
- assert.ok(a.skillFx.find(f=>f.type==='conductor').used);
+ const firstReturn=a.player.runDamage.Weapon;
+ assert.equal(node.charges,1);
+ assert.ok(!node.used);
+ a.fire();
+ assert.ok(node.used);
+ assert.equal(node.charges,0);
+ assert.equal(a.dashCooldown,cd-1);
+ assert.ok(a.player.runDamage.Weapon>firstReturn);
+ const bothReturns=a.player.runDamage.Weapon;
+ a.fire();
+ assert.equal(a.player.runDamage.Weapon,bothReturns);
 });
 
 test('Nature deploys four allies and seed turrets are limited to two',()=>{

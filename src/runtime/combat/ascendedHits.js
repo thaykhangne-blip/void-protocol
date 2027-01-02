@@ -165,7 +165,7 @@ function ascendedHit(t,tag,shot){
       }
       break;
     case 'flash':
-      if(tag==='LIGHTNING')relayBolt(t);
+      if(tag==='LIGHTNING')spendFlashCharge();
       break;
   }
 }

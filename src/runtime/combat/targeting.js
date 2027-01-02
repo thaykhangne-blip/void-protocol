@@ -10,6 +10,7 @@ const ELEMENTAL_CORE_ELEMENTS=[{name:'FIRE',color:'#ff4358'},{name:'FROST',color
 
 function withinCoreRange(a,b,range=CORE_TARGET_RANGE){return !!(a&&b)&&dist(a,b)<=range;}
 
+const FLASH_BLUE='#86dcff';
 function addLightningArc(a,b,kind){
   const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,px=-dy/len,py=dx/len;
   const steps=Math.max(4,Math.min(8,Math.round(len/24))),pts=[{x:a.x,y:a.y}];
@@ -18,7 +19,7 @@ function addLightningArc(a,b,kind){
     pts.push({x:a.x+dx*t+px*offset,y:a.y+dy*t+py*offset});
   }
   pts.push({x:b.x,y:b.y});
-  const life=kind==='thunder' ? .36 : kind==='shock' ? .32 : kind==='chain' ? .26 : .19;
+  const life=kind==='thunder' ? .36 : kind==='shock' ? .32 : (kind==='chain'||kind==='thunderChain') ? .26 : .19;
   lightningArcs.push({pts,kind,life,maxLife:life});
 }
 
