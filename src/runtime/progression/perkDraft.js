@@ -269,7 +269,7 @@ function levelPerks(){
     'elemental':{
       title:'PRISM: SPECTRUM MASTERY',
       glyph:'◈',
-      color:'#ff71cd',
+      color:'#899aff',
       rarity:'rare',
       desc:'RARE · Elemental damage +15%. Prismatic Cataclysm burst damage +10%.',
       action:()=>{
@@ -323,7 +323,7 @@ function levelPerks(){
     return {
       title,
       glyph,
-      color:({ember:'#ff4b2e',frost:'#8cecff',nova:'#fff7cf',flash:'#ffe875',nature:'#70e58a',elemental:'#ff71cd',vengeance:'#ff304f'})[coreId],
+      color:({ember:'#ff4b2e',frost:'#8cecff',nova:'#fff7cf',flash:'#ffe875',nature:'#70e58a',elemental:'#899aff',vengeance:'#ff304f'})[coreId],
       rarity:rare?'rare':undefined,
       desc:desc.replace(/^RARE · /,''),
       action:()=>{effect();build.push(title);updateUI();}
@@ -403,7 +403,7 @@ function levelPerks(){
     elementalCube:{
       title:'PRISM: CUBIC OVERLOAD',
       glyph:'⬢',
-      color:'#ff71cd',
+      color:'#899aff',
       desc:`Cube damage +10% and cube size +6% per rank.`,
       action:()=>{
         player.elementalCubeOverload=Math.min(3,(player.elementalCubeOverload||0)+1);
@@ -554,7 +554,7 @@ function levelPerks(){
     remielle:{
       title:'AURALIS: DAYBREAK CHORUS',
       glyph:'✧',
-      color:'#ff9ed8',
+      color:core.color,
       desc:`RARE · Each rank adds 22% Prism Flight damage and 0.7s of flight.`,
       action:()=>{
         player.remielleSkillRelic=Math.min(3,(player.remielleSkillRelic||0)+1);
@@ -583,7 +583,7 @@ function levelPerks(){
       title:'PRISM FLIGHT: SWIFT CURRENT',
       glyph:'✧',
       rarity:'rare',
-      color:'#ff9ed8',
+      color:core.color,
       desc:`Prism Flight strikes 12% faster per rank.`,
       action:()=>{
         player.phaseFlowCadence=Math.min(3,(player.phaseFlowCadence||0)+1);
@@ -612,7 +612,7 @@ function levelPerks(){
     },{
       title:'PRISM FLIGHT: MULTIPLICITY',
       glyph:'✧',
-      color:'#ffb7e7',
+      color:'#ffe4ee',
       rarity:'rare',
       desc:`RARE · Each Prism Flight pulse launches one additional strike per rank, up to 4 strikes per pulse.`,
       action:()=>{

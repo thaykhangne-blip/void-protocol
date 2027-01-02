@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.52 — 2027-01-02 — Eyes in the Dark
+
+- All 35 sector enemies and five specialist patrols have new pixel art. Watch for moving fangs, tracking eyes and armor shaped by each sector.
+- Champions, guards, titans and the first four sector singularities have sharper armor and animated details. Attack timings, warning cues and hitboxes are unchanged.
+- Lumine shines pearl-white with rose and gold highlights. Spectrum uses blue-violet glass and rainbow facets. Their labels, status icons and combat effects follow the new colors.
+- Flight loads each patrol animation the first time it appears and reuses it for the rest of the flight.
+
 ## v0.8.51 — 2027-01-01 — Siren’s Signal
 
 - Enemies under Siren’s Delusion glow cyan. A pink eye and a countdown replace the enemy name until control ends. The timer turns gold in the final second.

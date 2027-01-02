@@ -5,6 +5,7 @@ import { voidWeapons } from '../src/data/voidWeapons.js';
 import { companions } from '../src/data/companions.js';
 import { PERKCODEXDATA } from '../src/data/perks.js';
 import { createIconSet } from '../src/ui/icons.js';
+import { auralisRose } from '../src/data/elementColors.js';
 import { cores } from '../src/data/cores.js';
 import { drawEmberGem } from '../src/render/cores/ember/emberGem.js';
 import { coreArtForTier, paintEvolution } from '../src/render/evolutionArt.js';
@@ -448,9 +449,10 @@ test('every distinct exclusive perk has its own tile across the codex, choices a
  assert.equal(createIconSet({}).perkIcon('ϟ','FLASH: LIVE WIRE'),'ϟ');
 });
 
-test('Echo shares Auralis pink in its card and orbit without recoloring other icons',()=>{
+test('Echo shares the pink trim of Auralis in its card and orbit without recoloring other icons',()=>{
  const echo=companions.find(c=>c.id==='echo');
- assert.equal(echo.color,cores.find(c=>c.id==='remielle').color);
+ assert.equal(echo.color,auralisRose);
+ assert.notEqual(echo.color,cores.find(c=>c.id==='remielle').color);
  const source=[],draws=[];
  const pixels={data:new Uint8ClampedArray([64,223,255,180,255,255,255,255,0,0,0,0])};
  const tile={getContext:()=>({

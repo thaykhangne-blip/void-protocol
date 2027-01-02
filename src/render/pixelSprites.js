@@ -1,12 +1,13 @@
+import {championMask,corona,guardVisor} from './entities/patrolArt.js?v=2';
 import {drawCorvusFrame,drawFuneralIcon,crow,quill,drawCorvusImpact} from './cores/corvusArt.js?v=9';
 import {drawDividendIcon,drawDividendPiece,drawReaverShot,drawGarnetHit} from './cores/crimson/crimsonShards.js?v=2';
 import {paintSprite,spriteLost} from './spriteCache.js';
-import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './cores/auralis/luminousFeather.js?v=9';
-import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './cores/auralis/auralisCore.js?v=10';
+import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './cores/auralis/luminousFeather.js?v=10';
+import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './cores/auralis/auralisCore.js?v=11';
 import {drawFrostFrame,drawFrostArrow,drawFrostHit} from './cores/frostArt.js?v=2';
 import {drawEmberGem} from './cores/ember/emberGem.js?v=5';
 import {drawFlameFrame,drawEmberShot,drawEmberHit} from './cores/ember/emberArt.js?v=2';
-import {drawPrismFrame} from './cores/prism/prismArt.js?v=2';
+import {drawPrismFrame} from './cores/prism/prismArt.js?v=3';
 import {drawCrimsonFrame} from './cores/crimson/crimsonArt.js?v=7';
 import {drawNatureFrame} from './cores/natureArt.js?v=2';
 import {drawFlashFrame} from './cores/flash/flashArt.js?v=3';
@@ -15,7 +16,7 @@ import {paintAetherStrip} from './cores/aether/aetherArt.js?v=9';
 // Cache horizontal strips so combat can select frames by source rectangle.
 export const frames = 8;
 const turn = Math.PI*2;
-const colors = ['#ff7628','#65edff','#ffdf38','#73f251','#ff7bd9','#ff304b','#ffc1ea','#ede3a0'];
+const colors = ['#ff7628','#65edff','#ffdf38','#73f251','#899aff','#ff304b','#fff1f7','#ede3a0'];
 
 function surface(width,height){
  const c=document.createElement('canvas');
@@ -343,7 +344,7 @@ export function buildDrones(image){
    g.drawImage(base,0,0,8,32,0,lift,8,32);
    g.drawImage(base,8,0,16,32,8,0,16,32);
    g.drawImage(base,24,0,8,32,24,lift,8,32);
-   if(i===4||i===5)spark(g,16,k===7?15:14,'#ff405a',1);
+   g.save();g.translate(16,16);guardVisor(g,k,t);g.restore();
   });
   return [role,body];
  }));
@@ -361,6 +362,10 @@ export function buildBosses(image){
     const lift=Math.round(distance*(final?5:3)*Math.sin(t-distance*.75));
     g.drawImage(base,x,0,2,64,x,lift,2,64);
    }
+   g.save();g.translate(32,32);
+   if(final)corona(g,index-4,t);
+   else championMask(g,index,t);
+   g.restore();
    if(final){
     // Each eye has a pulsing pupil and counter-orbiting motes.
     spark(g,32,31,accent,2+Math.round(Math.sin(t)));

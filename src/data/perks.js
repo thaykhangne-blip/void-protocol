@@ -1,3 +1,4 @@
+import {lumineColor,spectrumColor} from './elementColors.js?v=2';
 /* Perk Codex entries and maximum rank definitions. */
 // Single-rank core relics and the shared upgrades introduced in 0.7.3.
 // Atlas order is stable. The same metadata drives offers, ranks and Codex.
@@ -9,9 +10,9 @@ export const newPerks=[
  {title:'FROST: COLD SNAP',field:'frostColdSnap',glyph:'❄',color:'#8cecff',max:1,desc:'Kill a frozen enemy to chill enemies within 90 px for 1.5s. Chilled enemies freeze for 0.8s.'},
  {title:'FLASH: STATIC RECALL',field:'flashStaticRecall',glyph:'ϟ',color:'#ffe875',max:1,desc:'Critical hits from the first bolt cut 0.8s from Static Shock’s cooldown and arc to another enemy for 55% ATK. Cooldown 0.8s.'},
  {title:'NATURE: THORN WEAVE',field:'natureThornWeave',glyph:'❧',color:'#70e58a',max:1,desc:'Rooted targets take 18% more damage. Hits on them spray thorns for 50% ATK within 68 px once per second.'},
- {title:'PRISM: CROSSFADE',field:'prismCrossfade',glyph:'◈',color:'#ff71cd',max:1,desc:'Deal 22% more damage at 2+ marks. A new element on a marked foe echoes to another for 55% ATK once per 0.9s.'},
+ {title:'PRISM: CROSSFADE',field:'prismCrossfade',glyph:'◈',color:spectrumColor,max:1,desc:'Deal 22% more damage at 2+ marks. A new element on a marked foe echoes to another for 55% ATK once per 0.9s.'},
  {title:'CRIMSON: RED TIDE',field:'crimsonRedTide',glyph:'⟡',color:'#ff526b',max:1,desc:'Kill a bleeding enemy to gain 3 Blood Shield and spread Bleed to the nearest enemy within 122 px.'},
- {title:'AURALIS: FIRST LIGHT',field:'auralisFirstLight',glyph:'✧',color:'#ff9ed8',max:1,desc:'First Lumine hits add an extra stack and seed 1 stack on the nearest foe within 145 px if unmarked.'},
+ {title:'AURALIS: FIRST LIGHT',field:'auralisFirstLight',glyph:'✧',color:lumineColor,max:1,desc:'First Lumine hits add an extra stack and seed 1 stack on the nearest foe within 145 px if unmarked.'},
  {title:'AETHER: TIDAL LOCK',field:'aetherTidalLock',glyph:'◉',color:'#fff0a6',max:1,desc:'At 5+ Rend, beams deal 25% more damage. Once per second, spread 1 Rend within 84 px and cut 0.5s from Event Horizon.'}
 ];
 export const perkByTitle=new Map(newPerks.map(p=>[p.title,p]));

@@ -4,10 +4,10 @@ import {facet,glint,halo,ramp} from '../gemArt.js';
 // while the red, gold, green and blue satellites float around the girdle.
 const ink='#120c34',white='#fffefa';
 const glass=[
- ['#441080','#aa32ea','#ff8df3','#fff2ff'],
- ['#29107b','#5550ee','#79c0ff','#dbffff'],
- ['#6b175a','#ea348e','#ff9688','#fff3c1'],
- ['#112782','#057dde','#4df6ff','#e4ffff']
+ ['#201163','#5731d4','#bd64ff','#f5e6ff'],
+ ['#101873','#374bec','#639fff','#dbffff'],
+ ['#471272','#b62dc8','#ff76cf','#fff1e5'],
+ ['#0b2467','#0860ce','#32eaf9','#e4ffff']
 ];
 const motes=[
  ['#7a0a37','#ff4333','#ffa33c','#fff3ae'],
@@ -67,13 +67,13 @@ function satellite(g,i,t,evolved,metal){
 export function drawPrismFrame(g,t,evolved){
  g.save();
  g.translate(64,64);
- halo(g,0,0,57,'#9346ff');
+ halo(g,0,0,57,'#365cff');
  const metal=evolved
   ?ramp(g,-32,-39,27,37,'#ffb643','#fff9c1','#ce631b','#ffed83','#fffcec','#de791c')
-  :ramp(g,-32,-39,27,37,'#70e8ff','#fffaff','#8f5bcc','#fff6ff','#a2fcff','#9069ee');
+  :ramp(g,-32,-39,27,37,'#70e8ff','#fffaff','#495bce','#fff6ff','#a2fcff','#576cfe');
  facet(g,ink,0,-52,39,0,0,52,-39,0);
  facet(g,metal,0,-49,37,0,0,49,-37,0);
- facet(g,'#311660',0,-46,35,0,0,46,-35,0);
+ facet(g,'#121454',0,-46,35,0,0,46,-35,0);
  facet(g,metal,0,-43,33,0,0,43,-33,0);
  for(let i=0;i<4;i++){
   g.save();
@@ -88,11 +88,11 @@ export function drawPrismFrame(g,t,evolved){
   g.scale(side,side);
   facet(g,ink,0,-62,8,-46,0,-36,-8,-46);
   facet(g,metal,0,-60,7,-46,0,-38,-7,-46);
-  facet(g,'#6c33b7',0,-56,4,-46,0,-41,-4,-46);
+  facet(g,'#343eaf',0,-56,4,-46,0,-41,-4,-46);
   facet(g,white,0,-56,0,-41,-4,-46);
   facet(g,ink,56,0,41,-7,34,0,41,7);
   facet(g,metal,54,0,41,-6,35,0,41,6);
-  facet(g,'#672fb2',49,0,41,-3,38,0,41,3);
+  facet(g,'#2e3ba4',49,0,41,-3,38,0,41,3);
   facet(g,white,50,0,41,-3,38,0);
   g.restore();
  }

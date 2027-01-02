@@ -1,11 +1,11 @@
-import {shine} from '../../effects/elementFx.js?v=7';
+import {shine} from '../../effects/elementFx.js?v=8';
 
 // Auralis's white gold has a warm reflection, a near-white face and a
 // rose-tinted shadow. Keep these values local to the Lumine effects.
-export const pearl='#fffefd',gold='#fff3dc',rim='#efd5bd',shade='#ae7588';
-export const pink='#efa9c7',rose='#d57ea3',silk='#ffe2ed';
+export const pearl='#fffefd',gold='#fff3dc',rim='#fff0d4',shade='#ae7588';
+export const pink='#ffd4e3',rose='#d57ea3',silk='#fff3f9';
 
-export const mauve='#9e719e',amber='#ffd17c';
+export const mauve='#b58098',amber='#ffd17c';
 
 // A tiny version of the pilot's two suspended drops. No gradients or
 // blur filters are allocated on the live cast and impact paths.

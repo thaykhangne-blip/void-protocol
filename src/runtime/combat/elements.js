@@ -82,7 +82,7 @@ function applyElementalStrike(target,elementName,damage,boosted=false,source='EL
   if(fresh&&player.elementalAftershock&&target.hp>0)applyDamage(target,player.damage*.45,spec.color,false,'ELEMENTAL AFTERSHOCK');
   if(player.fourfoldResonance&&!(relicState().fourfoldCd>0)&&ELEMENTAL_CORE_ELEMENTS.every(({name})=>target.elementalEffects?.[name]>0)){
     relicState().fourfoldCd=1.5;
-    relicPulse(target,90,.75*player.fourfoldResonance,'#ff71cd','FOURFOLD RESONANCE');
+    relicPulse(target,90,.75*player.fourfoldResonance,'#899aff','FOURFOLD RESONANCE');
   }
   if(elementName==='FIRE'){
     target.burn=Math.max(target.burn||0,boosted?3.8:2.6);

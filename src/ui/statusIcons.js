@@ -1,3 +1,4 @@
+import {lumineColor,spectrumColor} from '../data/elementColors.js?v=2';
 // Small, two-tone sigils. The filled silhouette stays readable at HUD scale.
 // Paths share a 24-unit grid and use no IDs, filters or image resources.
 const sigils={
@@ -30,8 +31,8 @@ const sigils={
  overdrive:['#99f786','M11 23V16L4 14 1 4 10 7 12 12 15 4 23 1 21 12 14 17V23Z','M5 6 12 13 19 6 12 17Z'],
  resonance:['#4affd6','M12 1 17 8 12 16 7 8Z M2 8 9 15 10 22 3 18Z M22 8 15 15 14 22 21 18Z','M12 3 14 8 12 11 10 8Z'],
  root:['#84f2a2','M1 3 10 6 11 11H13L15 4 23 1 21 9 15 12 14 15 20 14 23 21 18 18 13 19 12 23 10 18 6 17 1 21 4 13 9 14 8 11 3 10Z','M10 10H14V16H10Z'],
- converge:['#ff85df','M12 1 22 7 17 10 12 7 7 10 2 7Z M2 9 10 13V23L2 17Z M22 9 14 13V23L22 17Z','M12 8 16 11 12 14 8 11Z'],
- summons:['#f4acff','M12 1 18 8 12 14 6 8Z M1 12 8 13 11 22 3 20Z M23 12 16 13 13 22 21 20Z','M12 3 15 8 12 11 9 8Z'],
+ converge:[spectrumColor,'M12 1 22 7 17 10 12 7 7 10 2 7Z M2 9 10 13V23L2 17Z M22 9 14 13V23L22 17Z','M12 8 16 11 12 14 8 11Z'],
+ summons:['#6de4ff','M12 1 18 8 12 14 6 8Z M1 12 8 13 11 22 3 20Z M23 12 16 13 13 22 21 20Z','M12 3 15 8 12 11 9 8Z'],
  fireMark:['#ff935e','M2 16 12 1 22 16 19 21H5Z','M12 7 16 17H8Z'],
  iceMark:['#81cfff','M12 1 22 11 12 23 2 11Z','M12 5 17 11H7Z M12 18 8 13H16Z'],
  voltMark:['#fff083','M1 12 7 3H19L23 12 17 21H5Z','M12 5H17L13 11H17L8 19 11 13H7Z'],
@@ -44,13 +45,13 @@ const sigils={
  bloodShield:['#ff536c','M12 1 22 5 20 16 12 23 4 16 2 5Z','M12 5 17 15 12 20 7 15Z'],
  conversion:['#e98bcb','M1 6 7 3 12 8 17 3 23 6 21 15 12 23 3 15Z','M10 8H14V12H18V15H14V19H10V15H6V12H10Z'],
  bleed:['#ff647d','M8 1 14 14 12 19 8 22 3 19 1 14Z M18 3 23 12 18 16 14 12Z','M4 13 9 18 5 18Z'],
- flight:['#ffb6dc','M1 3 9 7 12 14 15 7 23 3 21 11 16 14 19 15 12 22 5 15 8 14 3 11Z','M12 2 15 7 12 13 9 7Z'],
- dawn:['#ffe0ae','M1 5H23L20 15 12 23 4 15Z','M12 6 14 11 20 13 14 15 12 20 10 15 4 13 10 11Z'],
- flares:['#ff84c7','M12 1 15 9 23 12 15 15 12 23 9 15 1 12 9 9Z','M4 2 7 5 4 8 1 5Z M20 16 23 19 20 22 17 19Z'],
- crystals:['#f6a1ed','M1 6 6 9 9 21 3 16Z M23 6 18 9 15 21 21 16Z M12 1 17 7 12 22 7 7Z','M12 2 14 7 12 14 10 7Z'],
- lumine:['#ffe5be','M12 1 16 7 12 11 8 7Z M1 12 7 8 11 12 7 16Z M23 12 17 8 13 12 17 16Z M12 23 8 17 12 13 16 17Z','M12 8 16 12 12 16 8 12Z'],
- finale:['#ff93b8','M12 1 14 8 22 3 17 11 23 14 16 15 18 23 12 17 6 23 8 15 1 14 7 11 2 3 10 8Z','M12 7 15 12 12 16 9 12Z'],
- wave:['#ffceeb','M1 16 5 6 9 11 12 2 17 13 20 8 23 16 19 14 16 21 12 11 10 19 6 14Z','M10 9 12 5 14 11Z'],
+ flight:['#ffe3ee','M1 3 9 7 12 14 15 7 23 3 21 11 16 14 19 15 12 22 5 15 8 14 3 11Z','M12 2 15 7 12 13 9 7Z'],
+ dawn:['#fff1cd','M1 5H23L20 15 12 23 4 15Z','M12 6 14 11 20 13 14 15 12 20 10 15 4 13 10 11Z'],
+ flares:['#ffd2de','M12 1 15 9 23 12 15 15 12 23 9 15 1 12 9 9Z','M4 2 7 5 4 8 1 5Z M20 16 23 19 20 22 17 19Z'],
+ crystals:['#ffe8fb','M1 6 6 9 9 21 3 16Z M23 6 18 9 15 21 21 16Z M12 1 17 7 12 22 7 7Z','M12 2 14 7 12 14 10 7Z'],
+ lumine:[lumineColor,'M12 1 16 7 12 11 8 7Z M1 12 7 8 11 12 7 16Z M23 12 17 8 13 12 17 16Z M12 23 8 17 12 13 16 17Z','M12 8 16 12 12 16 8 12Z'],
+ finale:['#fff4db','M12 1 14 8 22 3 17 11 23 14 16 15 18 23 12 17 6 23 8 15 1 14 7 11 2 3 10 8Z','M12 7 15 12 12 16 9 12Z'],
+ wave:['#ffe2ec','M1 16 5 6 9 11 12 2 17 13 20 8 23 16 19 14 16 21 12 11 10 19 6 14Z','M10 9 12 5 14 11Z'],
  brand:['#c28aff','M1 3 8 7 9 19 3 13Z M23 3 16 7 15 19 21 13Z M12 1 15 6 12 23 9 6Z','M3 6 7 8 7 12Z M21 6 17 8 17 12Z M12 3 14 6 12 14 10 6Z'],
  flock:['#c498ff','M1 2 9 6 12 12 15 6 23 2 21 10 17 13 20 14 14 18 12 23 10 18 4 14 7 13 3 10Z','M9 8 12 4 16 8 12 10Z'],
  veil:['#b995fa','M2 2 12 7 22 2 19 14 12 22 5 14Z','M5 8 11 11 10 14 7 12Z M19 8 13 11 14 14 17 12Z'],
@@ -95,5 +96,5 @@ const sigils={
 
 export function statusIcon(id){
  const [color,body,light]=sigils[id];
- return `<svg class="effect-glyph" viewBox="0 0 24 24" style="color:${color}" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="${body}"/><path fill="#fff" fill-opacity=".84" fill-rule="evenodd" d="${light}"/></svg>`;
+ return `<svg class="effect-glyph" viewBox="0 0 24 24" style="color:${color}" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="${body}"/><path fill="${color===lumineColor?'#dc799a':'#fff'}" fill-opacity=".84" fill-rule="evenodd" d="${light}"/></svg>`;
 }

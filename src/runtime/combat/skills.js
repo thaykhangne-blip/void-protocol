@@ -133,7 +133,7 @@ function useCoreSkill(){
     player.skillShield=player.skillActive;
     player.skillShieldMax=Math.round(player.maxHp*.25);
     player.skillShieldHp=player.skillShieldMax;
-    burst(player.x,player.y,'#ff9ed8',22);
+    burst(player.x,player.y,core.color,22);
     notify(`PRISM FLIGHT · +25% SPEED · SHIELD ${player.skillShieldMax}`,2);
   }
   else if(core.id==='nova'){

@@ -191,7 +191,7 @@ function drawPilot(){
       const grad=ctx.createLinearGradient(-orbSize,-orbSize,orbSize,orbSize);
       ELEMENTAL_CORE_ELEMENTS.forEach((prism,i)=>grad.addColorStop(i/(ELEMENTAL_CORE_ELEMENTS.length-1),prism.color));
       ctx.fillStyle=grad;
-      ctx.shadowColor='#ff71cd';
+      ctx.shadowColor=core.color;
       ctx.shadowBlur=14;
       ctx.beginPath();
       ctx.moveTo(0,-orbSize-2);
@@ -212,10 +212,10 @@ function drawPilot(){
       if(!useSprite){
         ctx.save();
         ctx.rotate(t*.32);
-        ctx.shadowColor='#ff9ed8';
+        ctx.shadowColor=core.color;
         ctx.shadowBlur=18;
         ctx.fillStyle='#fff0fb';
-        ctx.strokeStyle='#ff9ed8';
+        ctx.strokeStyle=core.color;
         ctx.lineWidth=1;
         ctx.beginPath();
         ctx.moveTo(0,-shard*1.25);
@@ -241,7 +241,7 @@ function drawPilot(){
         ctx.rotate(-a+t*.4);
         ctx.globalAlpha=.65+.35*pulse;
         ctx.fillStyle=si%3===0?'#fff':'#ffd8f0';
-        ctx.shadowColor='#ff9ed8';
+        ctx.shadowColor=core.color;
         ctx.shadowBlur=7+evo;
         ctx.beginPath();
         ctx.moveTo(0,-starSize*1.7*pulse);

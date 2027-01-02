@@ -1,7 +1,7 @@
 // Daybreak Waltz and Radiant Finale. Coordinates describe the right wing in the plane of the
 // arena. The left wing uses the same joints and the opposite handedness.
-import {gild,star,pearl,gold,rim,hourglass} from './auralisLight.js?v=8';
-import {shine} from '../../effects/elementFx.js?v=7';
+import {gild,star,pearl,gold,rim,hourglass} from './auralisLight.js?v=9';
+import {shine} from '../../effects/elementFx.js?v=8';
 
 const {cos,sin,atan2,hypot,PI}=Math;
 
@@ -19,12 +19,12 @@ function featherPaints(g){
   return gradient;
  }
  const palette=[
-  ramp('#794d80','#c08fb4','#ffe2ea'),
-  ramp('#98628f','#ddb0cd','#ffebef'),
-  ramp('#b87c9c','#edbcd4',gold),
-  ramp('#cc91ac','#f8d3df',pearl),
-  ramp('#dfacaf',gold,pearl),
-  ramp('#efbfd0','#ffe7de',pearl),
+  ramp('#965876','#e5a1b9','#ffe2ea'),
+  ramp('#b9768e','#ffcccf','#ffebef'),
+  ramp('#d28a98','#ffe4e0',gold),
+  ramp('#f5b8b7','#fff1ed',pearl),
+  ramp('#ffcbb8',gold,pearl),
+  ramp('#ffe5db','#ffe7de',pearl),
   ramp('#d4a5bf','#fff2f1',pearl)
  ];
  paints.set(g,palette);

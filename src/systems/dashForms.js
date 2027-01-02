@@ -1,3 +1,4 @@
+import {lumineColor,spectrumColor} from '../data/elementColors.js?v=2';
 // Each form describes the first and third distinct exclusives. Keep the same
 // words on offers, in the Codex and in Orbital Build.
 export const dashForms={
@@ -11,11 +12,11 @@ export const dashForms={
   base:'Chain lightning through 2 targets for 65% ATK each.',boost:'Chain to 4 targets and stun each for 0.5s.'},
  nature:{name:'Briar Gate',color:'#90f29a',radius:158,
   base:'Bind the 2 nearest enemies in vines for 2s.',boost:'Root them and heal each living drone for 10% of its Max HP per target.'},
- elemental:{name:'Split Spectrum',color:'#ff99ea',radius:195,
+ elemental:{name:'Split Spectrum',color:spectrumColor,radius:195,
   base:'Hit the nearest foe for 60% ATK, favoring a missing element.',boost:'Hit again for 60% ATK with a different element.'},
  vengeance:{name:'Bloodletting',color:'#ff567e',radius:118,
   base:'Hit nearby enemies for 50% ATK and apply Bleed for 26% ATK per second for 3s.',boost:'Gain 4 Blood Shield per target already bleeding, up to 12.'},
- remielle:{name:'Dawn Chorus',color:'#ffb9e7',radius:210,
+ remielle:{name:'Dawn Chorus',color:lumineColor,radius:210,
   base:'Apply 1 Lumine stack to the 2 nearest targets. At 4 stacks, Lumox deals 155% ATK plus 12% ATK per stored Void Burst.',boost:'Apply 2 stacks to up to 3 targets.'},
  nova:{name:'Periapsis',color:'#ffedb0',radius:146,
   base:'Pull nearby ships inward and apply 1 Rend stack (−5% enemy ATK, +5% DMG taken).',boost:'Apply a second Rend and slow ships for 1.5s.'}

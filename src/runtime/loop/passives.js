@@ -27,22 +27,22 @@ function updatePassiveAttacks(dt){
           for(const e of enemies){
             if(e.hp>0&&!wave.hitIds.includes(e.id)&&Math.abs(dist(feather,e)-wave.radius)<=Math.max(9,e.r*.45)){
               wave.hitIds.push(e.id);
-              applyDamage(e,feather.damage*.12,'#ff9ed8',false,'LIGHT CRYSTAL WAVE');
+              applyDamage(e,feather.damage*.12,core.color,false,'LIGHT CRYSTAL WAVE');
               e.lightCrystalWaveDotTimer=Math.max(e.lightCrystalWaveDotTimer||0,1.5);
               e.lightCrystalWaveDotDps=Math.max(e.lightCrystalWaveDotDps||0,feather.damage*.12);
               e.lightCrystalWaveDotTick=.5;
               burst(e.x,e.y,'#ffd8f0',3);
             }
           }
-          if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&!wave.hitCore&&Math.abs(dist(feather,blackHole)-wave.radius)<=Math.max(9,blackHole.r*.45)){wave.hitCore=true;applyDamage(blackHole,feather.damage*.12,'#ff9ed8',false,'LIGHT CRYSTAL WAVE');}
+          if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&!wave.hitCore&&Math.abs(dist(feather,blackHole)-wave.radius)<=Math.max(9,blackHole.r*.45)){wave.hitCore=true;applyDamage(blackHole,feather.damage*.12,core.color,false,'LIGHT CRYSTAL WAVE');}
         }
         feather.waveRings=feather.waveRings.filter(w=>w.life>0);
         if(feather.zoneTick<=0){
           feather.zoneTick+=.5;
           for(const e of enemies){
-            if(e.hp>0&&dist(feather,e)<=feather.zoneRadius+e.r){applyDamage(e,feather.damage*.22,'#ff9ed8',false,'LIGHT CRYSTAL');burst(e.x,e.y,'#ffd8f0',2);}
+            if(e.hp>0&&dist(feather,e)<=feather.zoneRadius+e.r){applyDamage(e,feather.damage*.22,core.color,false,'LIGHT CRYSTAL');burst(e.x,e.y,'#ffd8f0',2);}
           }
-          if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&dist(feather,blackHole)<=feather.zoneRadius+blackHole.r)applyDamage(blackHole,feather.damage*.22,'#ff9ed8',false,'LIGHT CRYSTAL');
+          if(blackHole&&!blackHole.inactive&&blackHole.hp>0&&dist(feather,blackHole)<=feather.zoneRadius+blackHole.r)applyDamage(blackHole,feather.damage*.22,core.color,false,'LIGHT CRYSTAL');
         }
         if(feather.zoneAge>=3){
           feather.homing=true;
@@ -54,7 +54,7 @@ function updatePassiveAttacks(dt){
       if(feather.homing&&!feather.hit){
         const target=advanceCrystalFlight(feather,dt,enemies,blackHole,getPriorityTarget);
         if(target){
-          applyDamage(target,feather.damage,'#ff9ed8',false,'HOMING FEATHER');
+          applyDamage(target,feather.damage,core.color,false,'HOMING FEATHER');
           applyLumineBuildup(target,1);
           burst(target.x,target.y,'#ffd8f0',7);
           sfx('crystal_strike',(target.x-player.x)/CORE_TARGET_RANGE);

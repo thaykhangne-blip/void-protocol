@@ -1,3 +1,5 @@
+import {auralisRose} from './elementColors.js?v=2';
+
 /**
  * Companion definitions.
  *
@@ -154,7 +156,7 @@ export const companions = [
     stars: 5,
     element: 'prism',
     role: ['offensive-support', 'damage-amplification'],
-    color: '#ff9ed8',
+    color: auralisRose,
     glyph: '◎',
     visual: 'A light pink sonic core surrounded by rotating resonance rings and pulsing sound-wave arcs.',
     stats: { attack: 7, attackInterval: 3.0, followDistance: 50, targetingRange: 220 },

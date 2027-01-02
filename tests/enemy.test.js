@@ -4,7 +4,8 @@ import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from '../src/
 import {drawTitanShot,drawTitanCharge,drawTitanPlate} from '../src/render/entities/titanArt.js';
 import {advanceTitan,campaignTitan,titans} from '../src/modes/titans.js';
 import {worlds} from '../src/data/worlds.js';
-import {buildFleetArt,flashHull,titanFrames} from '../src/render/entities/enemyArt.js';
+import {specialists} from '../src/modes/patrols.js';
+import {paintFieldUnit,buildFleetArt,flashHull,titanFrames} from '../src/render/entities/enemyArt.js';
 
 function ship(options={}){
  return {hp:90,maxHp:100,x:0,y:0,role:'chaser',...options};
@@ -85,6 +86,12 @@ test('each world enemy has its own animated strip and repeated hull flashes reus
  const fleet=buildFleetArt(worlds,work=>pending.push(work));
  // Loading a sector alone does not start any large boss animation.
  assert.equal(pending.length,0);
+ assert.equal(allocations,0,'flight setup does not bake unused sectors');
+ const first=worlds[0].enemies[0].type;
+ assert.equal(fleet.ships.get('Training Drone'),undefined);
+ const hull=fleet.ships.get(first);
+ assert.equal(hull,fleet.ships.get(first));
+ assert.equal(allocations,1,'one reusable strip for the first encounter');
  const large=titans;
  for(const type of large)assert.equal(fleet[type.pattern].width,fleet[type.pattern].height);
  while(pending.length){
@@ -161,4 +168,47 @@ test('fast hostile shots hit the first body on their path and threats only light
  assert.equal(incomingShot({...shot,x:103},player),false);
  assert.equal(incomingShot({...shot,vx:0},player),false);
  assert.equal(shotContact({...shot,y:102},.3,player),null);
+});
+
+
+test('the Codex and flight draw the same animated patrols inside the 32 pixel tile',t=>{
+ // Record the integer spans in local coordinates before browser clipping.
+ // No canvas dependency is required for the eight poses of every hull.
+ function surface(){
+  const poses=[],stack=[];
+  let x=0,y=0,sx=1,sy=1,frame=0,origin=0;
+  const g={
+   save(){stack.push([x,y,sx,sy]);},
+   restore(){[x,y,sx,sy]=stack.pop();},
+   translate(dx,dy){x+=sx*dx;y+=sy*dy;},
+   scale(a,b){sx*=a;sy*=b;},
+   beginPath(){},clip(){},clearRect(){},
+   rect(){origin=x;frame=origin/32;},
+   fillRect(dx,dy,w,h){
+    if(!w||!h)return;
+    const left=x+sx*dx+(sx<0?-w:0)-origin,top=y+sy*dy+(sy<0?-h:0);
+    assert.ok(left>=0&&top>=0&&left+w<=32&&top+h<=32);
+    (poses[frame]??=[]).push([this.fillStyle,left,top,w,h]);
+   }
+  };
+  return {poses,getContext:()=>g};
+ }
+ const previous=globalThis.document;
+ t.after(()=>{if(previous)globalThis.document=previous;else delete globalThis.document;});
+ globalThis.document={createElement:surface};
+ const fleet=buildFleetArt(worlds);
+ const roster=worlds.flatMap(w=>w.enemies.map(e=>({...e,local:true,sector:w.id}))).concat(specialists);
+ const stills=new Set();
+ for(const enemy of roster){
+  const {poses}=fleet.ships.get(enemy.type);
+  assert.equal(poses.length,8);
+  assert.ok(new Set(poses.map(p=>JSON.stringify(p))).size>=4,enemy.type);
+  stills.add(JSON.stringify(poses[0]));
+  for(let i=0;i<8;i++){
+   const card=surface();
+   paintFieldUnit(card,enemy,i,{});
+   assert.deepEqual(card.poses[0],poses[i],enemy.type);
+  }
+ }
+ assert.equal(stills.size,roster.length);
 });

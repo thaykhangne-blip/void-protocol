@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {runtimeFile} from './runtimeSource.js';
+import {statusIcon} from '../src/ui/statusIcons.js';
 import {elementLabel} from '../src/ui/elementSymbols.js';
 import {cores,elements} from '../src/data/cores.js';
 import {ascensions} from '../src/data/ascension.js';
@@ -411,4 +412,25 @@ test('every guide tier has a bounded animated WebP and a static sheet',()=>{
    assert.ok(data.includes('ANIM')&&data.includes('ANMF')&&data.length<500000,file);
   }
  }
+});
+
+
+test('Lumine stays brighter than Spectrum across the loadout and HUD',()=>{
+ function accent(id,element,status){
+  const color=cores.find(c=>c.id===id).color;
+  assert.equal(elements.find(e=>e.name===element).color,color);
+  assert.equal(voidWeapons.find(w=>w.signatureCoreId===id).color,color);
+  assert.equal(dashForms[id].color,color);
+  assert.ok(elementLabel(element).includes('color:'+color));
+  assert.ok(statusIcon(status).includes('color:'+color));
+  return color.slice(1).match(/../g).map(pair=>parseInt(pair,16)/255);
+ }
+ function light(rgb){
+  const [r,g,b]=rgb.map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
+  return .2126*r+.7152*g+.0722*b;
+ }
+ const dawn=accent('remielle','LUMINE','lumine'),prism=accent('elemental','PRISM','converge');
+ assert.ok(light(dawn)>.85&&light(dawn)>2*light(prism));
+ assert.ok(dawn[0]>dawn[2]&&prism[2]>prism[0]);
+ assert.equal(elementLabel('prism'),elementLabel('spectrum'));
 });

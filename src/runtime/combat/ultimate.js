@@ -22,7 +22,6 @@ function resolveUltimateCast(){
   const inUltRange=target=>!!target&&dist(center,target)<=ultRange+(target.r||0);
   drill?.record("ultimate");
   combatVisuals.cast(core.id,player,true,ultRange);
-  const fxColor=core.id==='ember'?'#ff9c65':core.id==='frost'?'#8cecff':core.id==='remielle'?'#ff9ed8':'#c18aff';
   if(core.id==='corvus')castNevermore();
   else if(core.id==='ember'){
     const dmg=(50+lv*18)*energyPower*(1+lv*.14);
@@ -67,9 +66,9 @@ function resolveUltimateCast(){
     const dmg=player.damage*(player.path==='Radiance'?1+.12*flares:1)*(.92+lv*.24)*energyPower*(1+lv*.08)*(1+lightCrystalCount*.12);
     const flareDps=player.damage*(player.path==='Radiance'&&player.ascension>=15?1+.1*lightCrystalCount:1)*(.22+lv*.04)*flares*energyPower*(1+lightCrystalCount*.12)*afterimage;
     player.voidflares=player.dawnAfterimage?1:0;
-    burst(player.x,player.y,'#ff9ed8',30);
+    burst(player.x,player.y,core.color,30);
     burst(player.x,player.y,'#fff0fa',16);
-    ultFx.push({followCore:true,r:125+lv*12,life:.45,max:.45,color:'#ff9ed8'});
+    ultFx.push({followCore:true,r:125+lv*12,life:.45,max:.45,color:core.color});
     const ultimateCrystalCount=5,candidates=[...enemies.filter(e=>e.hp>0&&inUltRange(e)),...(blackHole&&!blackHole.inactive&&blackHole.hp>0&&inUltRange(blackHole)?[blackHole]:[])].sort((a,b)=>dist(player,a)-dist(player,b));
     for(let i=0;i<ultimateCrystalCount;i++){
       const target=candidates.length?candidates[i%candidates.length]:null,angle=(Math.PI*2*i/ultimateCrystalCount)+rand(-.12,.12),spread=target?30:0,angleFallback=rand(0,Math.PI*2),fallbackX=Math.max(28,Math.min(W-28,player.x+Math.cos(angleFallback)*rand(90,230))),fallbackY=Math.max(28,Math.min(H-28,player.y+Math.sin(angleFallback)*rand(70,180))),shardX=target?Math.max(28,Math.min(W-28,target.x+Math.cos(angle)*spread)):fallbackX,shardY=target?Math.max(28,Math.min(H-28,target.y+Math.sin(angle)*spread)):fallbackY;
@@ -101,14 +100,14 @@ function resolveUltimateCast(){
     }
     for(const e of enemies){
       if(e.hp<=0||!inUltRange(e))continue;
-      applyDamage(e,dmg,'#ff9ed8',true,'RADIANT FINALE');
+      applyDamage(e,dmg,core.color,true,'RADIANT FINALE');
       e.voidflareDotTimer=8;
       e.voidflareDotDps=flareDps;
       e.voidflareDotTick=0;
       e.lumineStacks=0;
       e.lumineTimer=0;
       burst(e.x,e.y,'#ffd8f0',8);
-      skillFx.push({type:'lightLance',followCore:true,x:player.x,y:player.y,tx:e.x,ty:e.y,life:.18,max:.18,radius:e.r+8,color:'#ff9ed8'});
+      skillFx.push({type:'lightLance',followCore:true,x:player.x,y:player.y,tx:e.x,ty:e.y,life:.18,max:.18,radius:e.r+8,color:core.color});
     }
     if(blackHole&&!blackHole.inactive&&inUltRange(blackHole)){
       applyDamage(blackHole,dmg*1.05,'#ffb5e2',true,'RADIANT FINALE');
@@ -172,11 +171,11 @@ function resolveUltimateCast(){
     let hitCount=0;
     for(const target of enemies){
       if(target.hp<=0||!inUltRange(target))continue;
-      applyDamage(target,burstDamage,'#ff71cd',true,'PRISMATIC CATACLYSM');
+      applyDamage(target,burstDamage,core.color,true,'PRISMATIC CATACLYSM');
       hitCount++;
       burst(target.x,target.y,pick(ELEMENTAL_CORE_ELEMENTS).color,8);
     }
-    if(blackHole&&blackHole.hp>0&&!blackHole.inactive&&inUltRange(blackHole)){applyDamage(blackHole,burstDamage,'#ff71cd',true,'PRISMATIC CATACLYSM');hitCount++;}
+    if(blackHole&&blackHole.hp>0&&!blackHole.inactive&&inUltRange(blackHole)){applyDamage(blackHole,burstDamage,core.color,true,'PRISMATIC CATACLYSM');hitCount++;}
     elementalSummons=activePrismSummons(elementalSummons,core.id,lv);
     const activeCount=elementalSummons.length;
     for(const summon of elementalSummons){summon.lifeTimer=12;summon.buffTimer=12;summon.attackTimer=Math.min(summon.attackTimer||0,.1);}
