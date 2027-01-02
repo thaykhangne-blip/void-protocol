@@ -1,4 +1,4 @@
-import {eventNames} from './survival.js?v=10';
+import {eventNames} from './survival.js?v=11';
 
 const missions={
  singularity:['SINGULARITY HUNT','void','Destroy the Singularity'],

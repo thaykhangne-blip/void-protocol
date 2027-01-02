@@ -30,6 +30,10 @@ function updateHostileShots(dt,bh){
     b.life-=dt;
     if(!hit)continue;
     b.life=0;
+    if(hit!==bh){
+      skillFx.push({type:'hostileImpact',x:b.x,y:b.y,life:.19,max:.19,radius:b.titan?26:16,
+       attack:b.titan||b.attack,pale:b.pale});
+    }
     if(hit===player){
       damagePlayer((b.damage??(12*(1+room*.02+(level-1)*.025)))*(challengeModifier?.enemyDamage||1),true,b.sourceId);
     }else if(hit===convoy){

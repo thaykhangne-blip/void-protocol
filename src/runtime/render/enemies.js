@@ -539,15 +539,15 @@ function drawEnemyFleet(){
       ctx.fillStyle='#ffe46e';ctx.fillRect(-4,-1,8,3);ctx.fillRect(-2,-3,4,7);
       ctx.restore();
     }
+    if(e.isMiniBoss||e.titan){
+      drawBossWarning(ctx,e,combatVisuals);
+      if(e.salvo)drawSalvoCharge(ctx,e,combatVisuals);
+    }else drawPatrolAttack(ctx,e,combatVisuals);
     if(e.telegraph>0||e.chargeWindup>0||e.stolen||e.husk||e.wardTime>0)drawPatrolCue(ctx,e);
     ctx.fillStyle='#dce7ff';
     ctx.font=e.isMiniBoss?'12px Relay,monospace':'10px Relay,monospace';
     ctx.textAlign='center';
     if(e.titan&&e.hp>0){
-      // Keep the lanes visible over wings and align them to the actual hit
-      // circle, independently of the short body recoil on incoming hits.
-      drawBossWarning(ctx,e,combatVisuals);
-      if(e.salvo)drawTitanCharge(ctx,e,combatVisuals);
       drawTitanPlate(ctx,e,H);
     }else if(survival&&e.isMiniBoss){
       const y=e.y+e.r+29;

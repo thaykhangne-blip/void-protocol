@@ -7,9 +7,9 @@ import {coreTactics} from './data/coreTactics.js?v=13';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js?v=2';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
-import {createStarChart} from './ui/starChart.js?v=4';
-import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js?v=2';
-import {loadSun,releaseSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=3';
+import {createStarChart} from './ui/starChart.js?v=5';
+import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js?v=3';
+import {loadSun,releaseSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=4';
 import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=14';
 import {drawCorvusEffect,drawRavenBrand} from './render/cores/corvusFx.js?v=13';
 import {drawCorvusPose} from './render/cores/corvusArt.js?v=9';
@@ -19,7 +19,7 @@ import {drawDash} from './render/effects/elementFx.js?v=8';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard,drawBloodHost} from './render/cores/crimson/crimsonFx.js?v=7';
 import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
-import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=8';
+import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=9';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
 import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=8';
@@ -33,12 +33,14 @@ import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution }
 import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=43';
 import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=27';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
-import {paintFieldUnit,buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=7';
-import {drawTitanShot,drawTitanCharge,drawTitanPlate} from './render/entities/titanArt.js?v=5';
-import {titans,campaignTitan,advanceTitan} from './modes/titans.js?v=4';
+import {createAttackPreview} from './render/entities/attackPreview.js?v=2';
+import {paintFieldUnit,buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=8';
+import {drawSalvoCharge,drawPatrolAttack,drawHostileShot,drawHostileImpact} from './render/entities/hostileArt.js?v=2';
+import {drawTitanPlate} from './render/entities/titanArt.js?v=6';
+import {titans,campaignTitan,advanceTitan} from './modes/titans.js?v=5';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=9';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=54';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=55';
 import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=55';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects, drawDelusionTags, drawSirenFallback} from './render/entities/companionSprites.js?v=9';
@@ -54,7 +56,7 @@ import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers,
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
 import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=22';
-import { paintStoryShot } from './render/storyCinema.js?v=5';
+import { paintStoryShot } from './render/storyCinema.js?v=6';
 import { createRunBanter } from './systems/banter.js?v=2';
 import { createBanterHud } from './ui/banter.js?v=1';
 import { createNarrativeSystem } from './systems/narrative.js?v=10';
@@ -67,12 +69,12 @@ import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=5';
 import {makeEventideShards} from './render/cores/aether/eventideArt.js?v=2';
 import {createRendLabels} from './render/cores/aether/rend.js';
 import {drawPortalBeam} from './render/cores/aether/aetherRifts.js';
-import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.js?v=4';
+import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.js?v=5';
 import {layoutStation,drawStation,stationDockAt,nearDock} from './render/world/stationArt.js?v=5';
 import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js?v=6';
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
- nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=11';
-import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=4';
+ nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=12';
+import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=5';
 import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=19';
 import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=19';
 import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=26';
@@ -140,9 +142,20 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.52";
+const GAME_VERSION="0.8.53";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.53",
+    "date": "2027-01-02",
+    "title": "Read the Volley",
+    "changes": [
+      "Each titan has a distinct charge and projectile. Watch venom gather at the Basilisk’s fangs, feathers ignite across the Seraph’s wings and ice form along the Monarch’s firing line.",
+      "Patrols show new attack cues, from a rammer’s rush to the Mimic’s pounce. Sector wells fire hollow cores, and the Hollow Sun’s jets carry ripples inside the beam.",
+      "The Codex Field Guide demonstrates all 13 patrol roles and 21 boss entries, including the Pale Terminus variants. Only the selected entry animates. Reduced motion shows a still pose.",
+      "Damage, firing intervals, shot speeds and hitboxes are unchanged."
+    ]
+  },
   {
     "version": "0.8.52",
     "date": "2027-01-02",
@@ -231,16 +244,6 @@ const PATCH_NOTES = [
       "V-Corp has authorized six facial expressions. Watch the Explorer’s visor, the dispatch mask and I.G.P.A.’s face react as each line comes in. Reduced motion keeps each expression still.",
       "All nine Cores and every enemy now have base DEF. Each point reduces incoming damage by 1%, up to 70% for Cores and 30% for enemies.",
       "Boss bars show current DEF, including Raven’s Brand. Open Orbital Build while paused to compare your base and total DEF with the enemies in the room."
-    ]
-  },
-  {
-    "version": "0.8.43",
-    "date": "2027-01-01",
-    "title": "Other duties",
-    "changes": [
-      "V-Corp sends you out alone to close the Singularities left by its power test. Your ship’s AI, I.G.P.A., has a few questions about the bite marks.",
-      "The Explorer, V-Corp and I.G.P.A. each have a portrait beside their lines. Your equipped Core stays in the header.",
-      "Replay the revised campaign in Codex → Story. All 60 transmission unlocks, ten records and saved Core evolutions carry over."
     ]
   }
 ];
@@ -3621,6 +3624,10 @@ function enemyContactDamage(e){
   if(!e||!player||player.inv>0||(player.contactInv||0)>0)return;
   // Collision grants a shared 1.5s contact-only grace period for every core.
   player.contactInv=1.5;
+  if(!e.isMiniBoss){
+    e.contactSwing=.24;
+    e.contactAngle=Math.atan2(player.y-e.y,player.x-e.x);
+  }
   const roleMultipliers={chaser:1,runner:.78,shooter:.72,tank:1.38,hunter:1.08,artillery:.86,rammer:1.42,warden:1.58,miniboss:1.75};
   let multiplier=roleMultipliers[e.role]??.95;
   if(e.isMiniBoss)multiplier=1.85;
@@ -6381,6 +6388,7 @@ function enterRoom(){
       spin:0,
       elite:finalBossRoom||miniBossRoom,
       isFinalBoss:finalBossRoom,
+      attackTint:world().accent,
       fire:finalBossRoom?.95:miniBossRoom?1.15:1.6,
       gravityTick:finalBossRoom?.9:1.2,
       age:0,
@@ -6658,7 +6666,7 @@ function applyWorldBossDebuff(bh){
     const angle=Math.atan2(player.y-bh.y,player.x-bh.x);
     for(let i=0;i<3;i++){
       const a=angle+(i-1)*.32;
-      enemyShots.push({sourceId:'singularity',x:bh.x+Math.cos(a)*bh.r,y:bh.y+Math.sin(a)*bh.r,vx:Math.cos(a)*235,vy:Math.sin(a)*235,r:6,life:4,color:'#d6a0ff',homing:true,turnRate:2.2,damage:(18+currentWorld*4)*(bh.sirenPower??1)});
+      enemyShots.push({sourceId:'singularity',x:bh.x+Math.cos(a)*bh.r,y:bh.y+Math.sin(a)*bh.r,vx:Math.cos(a)*235,vy:Math.sin(a)*235,r:6,life:4,color:'#d6a0ff',attack:'curse',launchLife:4,homing:true,turnRate:2.2,damage:(18+currentWorld*4)*(bh.sirenPower??1)});
     }
     burst(bh.x,bh.y,'#d6a0ff',12);
     notify('BOSS CURSE · HOMING MISSILES');
@@ -6666,9 +6674,9 @@ function applyWorldBossDebuff(bh){
   sfx('boss_curse');
 }
 
-function campaignBossName(step){
-  return campaignTitan(currentWorld,step)?.type||
-  ['CINDER JUGGERNAUT','CRYO WARDEN','VERDANT EXECUTIONER','RIFT COLOSSUS'][currentWorld]||'VOID CHAMPION';
+function campaignBossName(step,sector=currentWorld){
+  return campaignTitan(sector,step)?.type||
+  ['CINDER JUGGERNAUT','CRYO WARDEN','VERDANT EXECUTIONER','RIFT COLOSSUS'][sector]||'VOID CHAMPION';
 }
 
 function spawnMiniBoss(){
@@ -10075,10 +10083,10 @@ function fieldRoster(){
     warden:['Pulses every 2.8s. Nearby allies gain an 18% shield and +8 DEF for 3s. The aura never stacks.','Draw the pack outside the violet ring or focus the Warden first.'],
     chaser:['Flies straight at the nearest target.','Lead it through piercing fire.'],
     runner:['Closes fast and deals light contact damage.','Cut across its path and keep moving.'],
-    shooter:['Holds firing distance and takes quick shots.','Strafe sideways as it stops.'],
+    shooter:['Keeps its distance. A small spark at its eye precedes a quick dart.','Move sideways when the eye brightens.'],
     tank:['Heavy hull, high contact damage and strong knockback resistance.','Stay outside its reach and stack damage over time.'],
     hunter:['Weaves across the pursuit path to catch you on a turn.','Fly wide arcs and keep an escape route open.'],
-    artillery:['Locks a distant shot. Its hull lights up before it fires.','Change direction when its lights come on.'],
+    artillery:['Locks a heading for 0.9s. The chevron on its hull points along the shot.','Move across the chevron before the shell leaves.'],
     rammer:['Flashes red, locks its heading and charges for 0.48s.','Dodge across the rush. A direct hit deals double contact damage.']
   };
   const patrols=Object.keys(tactics).map(role=>{
@@ -10087,32 +10095,53 @@ function fieldRoster(){
     const hull=special||worlds[sector].enemies.find(e=>e.role===role);
     const [behavior,counter]=tactics[role];
     return {...hull,id:role,name:role,local:!special,sector,behavior,counter,
+      preview:true,special:!!special,
+      r:['warden','tank'].includes(role)?12:['shooter','artillery'].includes(role)?9:8,
       where:special?'Room '+special.room+'+  ·  Wave '+special.wave+'+':worlds.filter(w=>w.enemies.some(e=>e.role===role)).map(w=>w.name).join(' · ')};
   });
   const patterns={
-    serpent:['Fires twin venom fans from the fangs.','Wait for both bursts before crossing.'],
-    seraph:['Six pinions converge on your last position.','Move sideways once the lights lock. Watch the central fan below half HP.'],
-    wyrm:['Breathes three bursts into the same lanes.','Slip between the first pair and hold until the third burst.'],
-    crab:['Fans fire from both claws. A central cannon joins at half HP.','Step beyond the crossing point before weaving back.'],
-    monarch:['A wall of parallel lances tracks your approach.','Move past either end of the wall during the warning.'],
-    oracle:['Three shots leave each petal of the eye.','Take the wide space between clusters. Watch the extra petal at half HP.']
+    serpent:['Green light gathers at both fangs. Each releases two fans of split-tailed venom.','Wait for both bursts before crossing.'],
+    seraph:['Six wing joints kindle in gold. Their burning feathers converge on your position at lock-on.','Move sideways once the lights lock. Watch the central fan below half HP.'],
+    wyrm:['The jaw fills with embers before three bursts of molten cores follow the same lanes.','Slip between the first pair and hold until the third burst.'],
+    crab:['Cyan plates close around each claw. Both release fans of armored shells. A central fan joins at half HP.','Step beyond the crossing point before weaving back.'],
+    monarch:['Ice crystals form a row across your path, then launch as parallel lances.','Move past either end of the wall during the warning.'],
+    oracle:['The iris opens into four petals. Each releases three smaller eyes.','Take the wide space between clusters. Watch the extra petal at half HP.']
   };
   const chiefs=titans.map(e=>{
     const locations=[];
+    let sector;
     for(const w of worlds)for(const n of [5,10,15]){
       const b=campaignTitan(w.id,n);
-      if(b?.pattern===e.pattern)locations.push(w.name+' '+n+(b.pale?' ('+b.type+')':''));
+      if(b?.pattern===e.pattern&&!b.pale){
+        sector??=w.id;
+        locations.push(w.name+' '+n);
+      }
     }
-    return {...e,name:e.type,behavior:patterns[e.pattern][0],counter:patterns[e.pattern][1],where:locations.join(' · ')+' · Survival'};
+    return {...e,sector,name:e.type,behavior:patterns[e.pattern][0],counter:patterns[e.pattern][1],where:locations.join(' · ')+' · Survival'};
   });
-  const bosses=chiefs.concat([
-    {name:'Captains',art:0,where:'Room 5 · Sectors 1–4',behavior:'The Juggernaut, Cryo Warden, Executioner and Colossus alternate a fan with a split volley.',counter:'Dodge the center shot. The gap between the two groups closes at half HP.'},
-    {name:'Dread Warden',art:7,where:'Survival',behavior:'Locks a fan onto your position. The fan widens as waves advance.',counter:'Move across the outer lane before the first volley.'},
-    {name:'Solar Tyrant',art:4,where:'Survival',behavior:'Launches a full circle of fire.',counter:'Pull away to widen the gaps. Save a dash for the follow-up.'},
-    {name:'Rift Reaper',art:5,where:'Survival',behavior:'Splits its shots across two angled fans.',counter:'Use the middle until half HP. Then watch for the center shot.'},
-    {name:'Sector wells',art:6,where:'Room 20 · Sectors 1–4',behavior:'Alternates offset fans. After the shield goes up the next volley comes faster.',counter:'Break its guard. Step out of the marked fan and wait for the next lock.'},
-    {name:'Hollow Sun',sun:true,where:'Pale Terminus · Room 20',behavior:'Twin jets alternate their sweep. Each phase shortens the gap between attacks.',counter:'Clear the yellow sectors, then cross the rotating ring through either opening.'}
-  ]).map((e,i)=>({color:'#ffe68d',...e,id:'boss'+i,isBoss:true}));
+  const sentinels=[5,10,15].map(n=>{
+    const e=campaignTitan(4,n),[behavior,counter]=patterns[e.pattern];
+    return {...e,sector:4,name:e.type,behavior,counter,where:worlds[4].name+' · Room '+n};
+  });
+  const sectors=worlds.slice(0,4);
+  const captains=sectors.map(w=>({
+    name:campaignBossName(5,w.id),art:w.id,sector:w.id,color:w.accent,captain:true,r:23,pattern:'fan',
+    where:w.name+' · Room 5',
+    behavior:'Alternates a fan of bright darts with two groups of forked bolts. Watch the sparks along its rim.',
+    counter:'Dodge the middle dart. At half HP a new shot fills the gap between the two groups.'
+  }));
+  const wells=sectors.map(w=>({
+    name:w.boss,art:4+w.id,sector:w.id,color:w.accent,well:true,r:43,where:w.name+' · Room 20',
+    behavior:'The bright rim releases a fan of hollow cores. The next volley fires through the previous gaps.',
+    counter:'Move between the marked lanes. At half HP the fans widen and the pause between them shortens.'
+  }));
+  const bosses=chiefs.concat(captains,[
+    {name:'Dread Warden',art:7,color:'#ff94ec',pattern:'fan',where:'Survival',behavior:'Locks a fan of rose darts onto your position. The fan widens as waves advance.',counter:'Move across the outer lane before the first volley.'},
+    {name:'Solar Tyrant',art:4,color:'#ffbf61',pattern:'nova',where:'Survival',behavior:'Launches a full circle of blazing coals.',counter:'Pull away to widen the gaps. Save a dash for the follow-up.'},
+    {name:'Rift Reaper',art:5,color:'#91faff',pattern:'fork',where:'Survival',behavior:'Splits blue, forked shots across two angled fans.',counter:'Use the middle until half HP. Then watch for the center shot.'}
+  ],wells,sentinels,[
+    {name:worlds[4].boss,sector:4,sun:true,where:'Pale Terminus · Room 20',behavior:'Gold rings leave two opposing openings. Twin jets then sweep the marked sectors. Each phase shortens the gap between attacks.',counter:'Slip through an opening in the ring. Leave the yellow sectors before the jets ignite.'}
+  ]).map((e,i)=>({color:'#ffe68d',r:34,...e,id:'boss'+i,isBoss:true,preview:true}));
   return {patrols,bosses,signals:signals.map(s=>({...s,signal:true,name:s.title}))};
 }
 
@@ -10122,7 +10151,7 @@ function showFieldGuide(group='patrols',focus=0){
   const log=saveData.storyProgress?.signalLog||{};
   const intro={
     patrols:'Watch the hull lights. Only bosses project attack lanes.',
-    bosses:'Below half HP, watch for a fast follow-up. Each volley locks its own lanes.',
+    bosses:'Watch the lights gather. The dashed lines show where the next shots will travel.',
     signals:'Two calls per sector. Gold marks identify hunt targets. Destroy both before clearing the room.'
   };
   const index=items.map((e,i)=>({...e,slot:i}));
@@ -10134,7 +10163,7 @@ function showFieldGuide(group='patrols',focus=0){
         (option?'<p>'+option.title+'</p><p class="record-effect">'+option.line.text+'</p><button class="field-replay" data-call="'+e.slot+'">Replay call →</button>':
         '<p>Listen for this signal between Campaign rooms. Your decision will appear here.</p>')];
     }
-    const def=e.sun||e.name==='Sector wells'?14:enemyArmor(e);
+    const def=e.sun||e.well?14:enemyArmor(e);
     return [e.isBoss?'Boss pattern':'Fleet recognition','<div class="record-rank"><b>'+def+' DEF</b><span>Base defense</span></div>'+
       '<p>'+e.behavior+'</p><h4>Counter</h4><p class="record-effect">'+e.counter+'</p><h4>Contact</h4><p>'+e.where+'</p>'];
   }
@@ -10156,20 +10185,52 @@ function showFieldGuide(group='patrols',focus=0){
     scene.worldIndex=last.world;scene.room=last.room;
     narrative.play(scene,{force:true,markSeen:false,onComplete:()=>showFieldGuide('signals',e.slot)});
   };
-  for(const canvas of panel.querySelectorAll('[data-hull]'))paintFieldUnit(canvas,index[canvas.dataset.hull],0,coreMedia);
-  if(focus)panel.querySelector('[data-record="'+focus+'"]').click();
-  let pose=0;
+  // Thumbnails stay still. Only the selected record runs a demonstration.
+  for(const canvas of panel.querySelectorAll('[data-hull]')){
+    const entry=index[canvas.dataset.hull];
+    if(entry.preview&&canvas.closest('.record-art'))canvas.remove();
+    else paintFieldUnit(canvas,entry,0,coreMedia);
+  }
+  let preview,entry,portrait,last=0,handle;
   function animate(time){
     if(!panel.isConnected||reducedMotion.matches)return;
-    const frame=Math.floor(time/100);
-    if(frame!==pose){
-      const c=panel.querySelector('.record:not([hidden]) canvas');
-      if(c)paintFieldUnit(c,index[c.dataset.hull],frame,coreMedia);
-      pose=frame;
+    if(time-last>=49){
+      const dt=Math.min(.1,(time-last)/1000);
+      if(entry.preview)preview.draw(dt);
+      else if(Math.floor(time/100)!==Math.floor(last/100))paintFieldUnit(portrait,entry,Math.floor(time/100),coreMedia);
+      last=time;
     }
-    requestAnimationFrame(animate);
+    handle=requestAnimationFrame(animate);
   }
-  if(!reducedMotion.matches)requestAnimationFrame(animate);
+  function select(){
+    const active=panel.querySelector('[data-record][aria-pressed="true"]');
+    const next=index[active.dataset.record];
+    if(entry===next)return;
+    if(handle!=null)cancelAnimationFrame(handle);
+    entry=next;
+    const art=panel.querySelector('.record:not([hidden]) .record-art');
+    if(entry.preview){
+      preview??=createAttackPreview(coreMedia,cores,{lockSectorFan,fireSectorFan,sunTexture,drawFirstAid,drawPatrolCue});
+      art.classList.add('attack-stage');
+      art.append(preview.canvas);
+      preview.start(entry);
+      preview.draw(0,reducedMotion.matches);
+      if(entry.sun&&reducedMotion.matches){
+        const sun=sunTexture();
+        if(!sun.complete)sun.addEventListener('load',()=>{
+          if(panel.isConnected&&entry===next){preview.start(entry);preview.draw(0,true);}
+        },{once:true});
+      }
+    }else{
+      portrait=art.querySelector('canvas');
+      paintFieldUnit(portrait,entry,0,coreMedia);
+    }
+    last=performance.now();
+    if(!reducedMotion.matches)handle=requestAnimationFrame(animate);
+  }
+  panel.querySelector('.registry-choices').addEventListener('click',select);
+  if(focus)panel.querySelector('[data-record="'+focus+'"]').click();
+  select();
 }
 
 
@@ -11616,23 +11677,10 @@ function getRenderSprite(key, width, height, drawSprite) {
   renderSpriteCache.set(cacheKey,canvas);
   return canvas;
 }
-// Hostile rounds keep the shooter's tint. The bright rim marks the hit radius
-// and its dark outline stays legible over explosions of the same color.
-let hostileRim;
 const wellSprites=new Map();
 function prewarmRenderAssets(){
   const w=world();
   wellSprites.set(w.id,buildWell(w.accent));
-  hostileRim=getRenderSprite('hostile-round',12,12,g=>{
-    // Single-pixel light and dark rings frame the underlying enemy tint.
-    for(let y=0;y<12;y++)for(let x=0;x<12;x++){
-      const d=Math.hypot(x-5.5,y-5.5);
-      if(d>5.5||(d<3.1&&d>1.1))continue;
-      g.fillStyle=d>4.25?'#190f24':'#fff7d2';
-      g.fillRect(x,y,1,1);
-    }
-  });
-
 }
 
 
@@ -11733,7 +11781,7 @@ function syncScreenGraphics(){
     signatures.reset();
     cancelFleetWork=null;
     fleetArt=abilitySprites=crystalSprites=companionSprites=natureSummonSprites=null;
-    combatPixels=drawRend=drawDamageLabels=hostileRim=null;
+    combatPixels=drawRend=drawDamageLabels=null;
     enemyBodySpriteCache.clear();
     wellSprites.clear();
     pausedPageNodes=null;
@@ -12552,14 +12600,16 @@ function draw(){
   if(player&&core&&(state==='playing'||state==='collapse')){
     if(drill)drawTraining();
     if(survival||roomObjective.hazard)drawSurvivalEvent(ctx,survival?survival.event:roomObjective.hazard,player,W,H,combatVisuals);
-    if(blackHole?.isFinalBoss&&blackHole.salvo&&blackHole.hp>0)drawBossWarning(ctx,blackHole,combatVisuals);
-    for(const e of enemies)if(!e.titan&&e.isMiniBoss&&e.hp>0)drawBossWarning(ctx,e,combatVisuals);
     const extent=abilityExtent(core.id,player,combatVisuals,ultimateCinematic,skillFx);
     if(extent)combatPixels.include(player.x,player.y,extent);
   }
   if(featherTraps.length)combatPixels.include(0,0,Infinity);
   combatPixels.draw(ctx,W,H,drawAbilityLayer);
   drawObjectives(wc);
+  if(blackHole?.isFinalBoss&&blackHole.salvo&&blackHole.hp>0&&!blackHole.inactive){
+    drawBossWarning(ctx,blackHole,combatVisuals);
+    drawSalvoCharge(ctx,blackHole,combatVisuals);
+  }
   const deluded=drawEnemyFleet();
   drawProjectiles();
   drawCombatEffects();
@@ -12591,7 +12641,7 @@ function drawObjectives(wc){
     const boss=b.isFinalBoss&&wc.id>=0&&coreMedia.bosses?.[4+wc.id];
     if(wc===terminus){
       drawHollowSun(ctx,sunTexture(),0,0,b.r,reducedMotion.matches?0:combatVisuals.time,b.bossPhase);
-      if(b.hollowSun&&b.hp>0)drawJets(ctx,b.jet);
+      if(b.hollowSun&&b.hp>0)drawJets(ctx,b.jet,reducedMotion.matches);
     }else if(boss){
       const size=Math.round(b.r*3.1);
       drawFrame(ctx,boss,frameNumber(combatVisuals.time,9,reducedMotion.matches),-size/2,-size/2,size);
@@ -13551,15 +13601,15 @@ function drawEnemyFleet(){
       ctx.fillStyle='#ffe46e';ctx.fillRect(-4,-1,8,3);ctx.fillRect(-2,-3,4,7);
       ctx.restore();
     }
+    if(e.isMiniBoss||e.titan){
+      drawBossWarning(ctx,e,combatVisuals);
+      if(e.salvo)drawSalvoCharge(ctx,e,combatVisuals);
+    }else drawPatrolAttack(ctx,e,combatVisuals);
     if(e.telegraph>0||e.chargeWindup>0||e.stolen||e.husk||e.wardTime>0)drawPatrolCue(ctx,e);
     ctx.fillStyle='#dce7ff';
     ctx.font=e.isMiniBoss?'12px Relay,monospace':'10px Relay,monospace';
     ctx.textAlign='center';
     if(e.titan&&e.hp>0){
-      // Keep the lanes visible over wings and align them to the actual hit
-      // circle, independently of the short body recoil on incoming hits.
-      drawBossWarning(ctx,e,combatVisuals);
-      if(e.salvo)drawTitanCharge(ctx,e,combatVisuals);
       drawTitanPlate(ctx,e,H);
     }else if(survival&&e.isMiniBoss){
       const y=e.y+e.r+29;
@@ -14144,34 +14194,20 @@ function drawProjectiles(){
     ctx.imageSmoothingEnabled=false;
     for(const b of enemyShots){
       if(b.life<=0)continue;
+      if(b.x<-24||b.y<-24||b.x>W+24||b.y>H+24)continue;
+      drawHostileShot(ctx,b,combatVisuals);
       if(incomingShot(b,player)){
+        // Brackets hug the dangerous head, never the decorative wake.
         const r=Math.ceil(b.r)+3,x=Math.round(b.x),y=Math.round(b.y);
-        ctx.fillStyle='#210c24';
-        ctx.fillRect(x-r-1,y-r-1,2*r+2,2*r+2);
-        ctx.fillStyle='#ffdb9a';
         for(const side of [-1,1]){
+          ctx.fillStyle='#210c24';
+          ctx.fillRect(x-3,y+side*r-2,6,4);
+          ctx.fillRect(x+side*r-2,y-3,4,6);
+          ctx.fillStyle='#ffdb9a';
           ctx.fillRect(x-2,y+side*r-1,4,2);
           ctx.fillRect(x+side*r-1,y-2,2,4);
         }
       }
-      if(b.titan){
-        drawTitanShot(ctx,b,combatVisuals);
-        continue;
-      }
-      ctx.fillStyle=b.color;
-      if(!reducedMotion.matches){
-        const length=Math.hypot(b.vx,b.vy)||1;
-        const phase=Math.floor(combatVisuals.time*16)%3;
-        for(let i=0;i<3;i++){
-          const dist=b.r*(1+i)+phase;
-          ctx.globalAlpha=.65-i*.2;
-          ctx.fillRect(Math.round(b.x-b.vx/length*dist)-1,Math.round(b.y-b.vy/length*dist)-1,3-i,3-i);
-        }
-        ctx.globalAlpha=1;
-      }
-      ctx.fillRect(b.x-b.r,b.y-b.r,2*b.r,2*b.r);
-      const extent=b.r*1.6;
-      if(hostileRim)ctx.drawImage(hostileRim,b.x-extent,b.y-extent,extent*2,extent*2);
     }
     ctx.restore();
   }
@@ -14217,6 +14253,7 @@ function drawSirenTransit(ctx,f){
 
 function drawSkillEffects(ctx){
   for(const fx of skillFx){
+    if(fx.type==='hostileImpact'){drawHostileImpact(ctx,fx,combatVisuals);continue;}
     if(fx.type==='companionSirenTransit'){drawSirenTransit(ctx,fx);continue;}
     if(fx.type==='companionSirenRift'){drawDash(ctx,'siren',fx,combatVisuals);continue;}
     if(fx.corvus){drawCorvusEffect(ctx,fx,reducedMotion.matches);continue;}
@@ -16586,10 +16623,26 @@ function updateSingularity(dt,bh){
           r:4,
           life:3,
           damage:(12*(1+room*.02+(level-1)*.025))*attackScale,
-          color:bh.elite?'#ff72bd':'#bb85ff'
+          attack:'well',launchLife:3,color:bh.elite?'#ff72bd':'#bb85ff'
         })
       }
     }
+  }
+}
+
+// Shared by flight and the isolated Field Guide simulation.
+function lockSectorFan(aim,enraged,stagger){
+  const count=(enraged?11:9)+(stagger?1:0);
+  const angles=Array.from({length:count},(_,i)=>aim+(i-(count-1)/2)*.19);
+  return {angles,warning:.66,left:.66};
+}
+
+function fireSectorFan(bh,shots,damage){
+  const speed=bh.bossPhase===2?248:223;
+  for(const angle of bh.salvo.angles){
+    const x=Math.cos(angle),y=Math.sin(angle);
+    shots.push({sourceId:'singularity',x:bh.x+x*bh.r,y:bh.y+y*bh.r,vx:x*speed,vy:y*speed,
+      r:5,life:3,color:bh.color||'#ff79c6',attack:'well',launchLife:3,damage});
   }
 }
 
@@ -16601,21 +16654,14 @@ function stepSectorVolley(bh,dt){
     if(bh.fire>0||roomTime<=1.5)return;
     // A staggered second fan punishes standing in the previous gap.
     const aim=Math.atan2(player.y-bh.y,player.x-bh.x);
-    const count=(enraged?11:9)+(bh.stagger?1:0);
-    const angles=Array.from({length:count},(_,i)=>aim+(i-(count-1)/2)*.19);
-    bh.salvo={angles,warning:.66,left:.66};
-    bh.color='#ff79c6';
+    bh.salvo=lockSectorFan(aim,enraged,bh.stagger);
+    bh.color=bh.attackTint||'#ff79c6';
     sfx('boss_aim',(bh.x-player.x)/CORE_TARGET_RANGE);
     return;
   }
   if((bh.salvo.left-=dt)>0)return;
   const attackScale=aetherRendAttackMultiplier(bh)*(bh.sirenPower??1);
-  const speed=enraged?248:223;
-  for(const angle of bh.salvo.angles){
-    const x=Math.cos(angle),y=Math.sin(angle);
-    enemyShots.push({sourceId:'singularity',x:bh.x+x*bh.r,y:bh.y+y*bh.r,vx:x*speed,vy:y*speed,
-      r:5,life:3,color:'#ff79c6',damage:12*(1+room*.02+(level-1)*.025)*attackScale});
-  }
+  fireSectorFan(bh,enemyShots,12*(1+room*.02+(level-1)*.025)*attackScale);
   bh.salvo=null;
   bh.stagger=!bh.stagger;
   bh.fire=enraged?.12:.26;
@@ -17313,6 +17359,7 @@ function updateEnemyFleet(dt){
   for(let e of enemies){
     if(e.wardTime>0)e.wardTime=Math.max(0,e.wardTime-dt);
     if(e.impact)stepImpact(e,dt);
+    if(e.contactSwing>0)e.contactSwing=Math.max(0,e.contactSwing-dt);
     if(e.rooted>0)e.rooted=Math.max(0,e.rooted-dt);
     if(e.hp<=0)continue;
     if(e.isMiniBoss&&!survival){
@@ -17437,7 +17484,7 @@ function updateEnemyFleet(dt){
           if(e.telegraph<=0){
             sfx('hostile_fire',(e.x-player.x)/CORE_TARGET_RANGE);
             const aa=e.aimAngle??Math.atan2(targetY-e.y,targetX-e.x);
-            enemyShots.push({x:e.x,y:e.y,vx:Math.cos(aa)*145*shotSpeed,vy:Math.sin(aa)*145*shotSpeed,r:5,life:4,color:e.color,damage:e.damage*1.15});
+            enemyShots.push({x:e.x,y:e.y,vx:Math.cos(aa)*145*shotSpeed,vy:Math.sin(aa)*145*shotSpeed,r:5,life:4,color:e.color,attack:'artillery',launchLife:4,damage:e.damage*1.15});
             e.cd=2.42;
           }
         }else{
@@ -17478,7 +17525,7 @@ function updateEnemyFleet(dt){
         if(e.cd<=0){
           e.cd=1.94;
           sfx('hostile_fire',(e.x-player.x)/CORE_TARGET_RANGE);
-          enemyShots.push({x:e.x,y:e.y,vx:ex/el*115*shotSpeed,vy:ey/el*115*shotSpeed,r:3,life:3,color:'#ff9d83',damage:e.damage});
+          enemyShots.push({x:e.x,y:e.y,vx:ex/el*115*shotSpeed,vy:ey/el*115*shotSpeed,r:3,life:3,color:e.color||'#ff9d83',attack:'shooter',launchLife:3,damage:e.damage});
         }
       }
       else if(e.role==='warden'){
@@ -17569,6 +17616,10 @@ function updateHostileShots(dt,bh){
     b.life-=dt;
     if(!hit)continue;
     b.life=0;
+    if(hit!==bh){
+      skillFx.push({type:'hostileImpact',x:b.x,y:b.y,life:.19,max:.19,radius:b.titan?26:16,
+       attack:b.titan||b.attack,pale:b.pale});
+    }
     if(hit===player){
       damagePlayer((b.damage??(12*(1+room*.02+(level-1)*.025)))*(challengeModifier?.enemyDamage||1),true,b.sourceId);
     }else if(hit===convoy){

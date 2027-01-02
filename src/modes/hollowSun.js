@@ -18,7 +18,7 @@ function ejectRing(sun,shots,scale){
   if(i%(count/2)===0)continue;
   const a=sun.spin+i*2*Math.PI/count,x=Math.cos(a),y=Math.sin(a);
   shots.push({x:sun.x+x*(sun.r+10),y:sun.y+y*(sun.r+10),vx:x*speed,vy:y*speed,
-   r:5,life:4,damage:20*scale,color:'#ffeb89'});
+   r:5,life:4,attack:'sun',launchLife:4,damage:20*scale,color:'#ffeb89'});
  }
  sun.spin+=Math.PI/4;
  sun.fire=3.45-.39*sun.bossPhase;

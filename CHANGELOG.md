@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.53 — 2027-01-02 — Read the Volley
+
+- Each titan has a distinct charge and projectile. Watch venom gather at the Basilisk’s fangs, feathers ignite across the Seraph’s wings and ice form along the Monarch’s firing line.
+- Patrols show new attack cues, from a rammer’s rush to the Mimic’s pounce. Sector wells fire hollow cores, and the Hollow Sun’s jets carry ripples inside the beam.
+- The Codex Field Guide demonstrates all 13 patrol roles and 21 boss entries, including the Pale Terminus variants. Only the selected entry animates. Reduced motion shows a still pose.
+- Damage, firing intervals, shot speeds and hitboxes are unchanged.
+
 ## v0.8.52 — 2027-01-02 — Eyes in the Dark
 
 - All 35 sector enemies and five specialist patrols have new pixel art. Watch for moving fangs, tracking eyes and armor shaped by each sector.

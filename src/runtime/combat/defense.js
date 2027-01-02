@@ -2,6 +2,10 @@ function enemyContactDamage(e){
   if(!e||!player||player.inv>0||(player.contactInv||0)>0)return;
   // Collision grants a shared 1.5s contact-only grace period for every core.
   player.contactInv=1.5;
+  if(!e.isMiniBoss){
+    e.contactSwing=.24;
+    e.contactAngle=Math.atan2(player.y-e.y,player.x-e.x);
+  }
   const roleMultipliers={chaser:1,runner:.78,shooter:.72,tank:1.38,hunter:1.08,artillery:.86,rammer:1.42,warden:1.58,miniboss:1.75};
   let multiplier=roleMultipliers[e.role]??.95;
   if(e.isMiniBoss)multiplier=1.85;

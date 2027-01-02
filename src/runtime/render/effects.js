@@ -37,6 +37,7 @@ function drawSirenTransit(ctx,f){
 
 function drawSkillEffects(ctx){
   for(const fx of skillFx){
+    if(fx.type==='hostileImpact'){drawHostileImpact(ctx,fx,combatVisuals);continue;}
     if(fx.type==='companionSirenTransit'){drawSirenTransit(ctx,fx);continue;}
     if(fx.type==='companionSirenRift'){drawDash(ctx,'siren',fx,combatVisuals);continue;}
     if(fx.corvus){drawCorvusEffect(ctx,fx,reducedMotion.matches);continue;}

@@ -1,4 +1,4 @@
-import {titans} from './titans.js?v=4';
+import {titans} from './titans.js?v=5';
 
 // Survival has its own clock and local save. Nothing in this module advances
 // the campaign's room plan, story, delivery counters or world unlocks.
@@ -131,7 +131,7 @@ export function advanceBoss(e,dt,volley,aim,shots,damage=e.damage){
  for(const angle of e.salvo.angles){
   const dx=Math.cos(angle),dy=Math.sin(angle);
   shots.push({x:e.x+dx*e.r,y:e.y+dy*e.r,vx:dx*speed,vy:dy*speed,
-   r:4,life:3,color:e.color,damage});
+   r:4,life:3,color:e.color,attack:e.pattern,launchLife:3,damage});
  }
  e.salvo=null;
  // Alternate a short follow-up and a full recovery below half HP.

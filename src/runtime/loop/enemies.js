@@ -16,6 +16,7 @@ function updateEnemyFleet(dt){
   for(let e of enemies){
     if(e.wardTime>0)e.wardTime=Math.max(0,e.wardTime-dt);
     if(e.impact)stepImpact(e,dt);
+    if(e.contactSwing>0)e.contactSwing=Math.max(0,e.contactSwing-dt);
     if(e.rooted>0)e.rooted=Math.max(0,e.rooted-dt);
     if(e.hp<=0)continue;
     if(e.isMiniBoss&&!survival){
@@ -140,7 +141,7 @@ function updateEnemyFleet(dt){
           if(e.telegraph<=0){
             sfx('hostile_fire',(e.x-player.x)/CORE_TARGET_RANGE);
             const aa=e.aimAngle??Math.atan2(targetY-e.y,targetX-e.x);
-            enemyShots.push({x:e.x,y:e.y,vx:Math.cos(aa)*145*shotSpeed,vy:Math.sin(aa)*145*shotSpeed,r:5,life:4,color:e.color,damage:e.damage*1.15});
+            enemyShots.push({x:e.x,y:e.y,vx:Math.cos(aa)*145*shotSpeed,vy:Math.sin(aa)*145*shotSpeed,r:5,life:4,color:e.color,attack:'artillery',launchLife:4,damage:e.damage*1.15});
             e.cd=2.42;
           }
         }else{
@@ -181,7 +182,7 @@ function updateEnemyFleet(dt){
         if(e.cd<=0){
           e.cd=1.94;
           sfx('hostile_fire',(e.x-player.x)/CORE_TARGET_RANGE);
-          enemyShots.push({x:e.x,y:e.y,vx:ex/el*115*shotSpeed,vy:ey/el*115*shotSpeed,r:3,life:3,color:'#ff9d83',damage:e.damage});
+          enemyShots.push({x:e.x,y:e.y,vx:ex/el*115*shotSpeed,vy:ey/el*115*shotSpeed,r:3,life:3,color:e.color||'#ff9d83',attack:'shooter',launchLife:3,damage:e.damage});
         }
       }
       else if(e.role==='warden'){

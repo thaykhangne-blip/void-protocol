@@ -55,7 +55,7 @@ export function drawHollowSun(g,image,x,y,r,t,phase=1){
 }
 
 // One geometry for the projected lanes, the live beams and collision.
-export function drawJets(g,j){
+export function drawJets(g,j,reduced=false){
  if(!j)return;
  const firing=j.age>=j.warning;
  g.save();
@@ -77,6 +77,16 @@ export function drawJets(g,j){
    g.shadowBlur=0;
    g.fillStyle='#fff5b9';g.fillRect(0,-j.halfWidth*.65,j.reach,j.halfWidth*1.3);
    g.fillStyle='#fff';g.fillRect(0,-3,j.reach,6);
+   // Luminous ripples are confined to the live collision band.
+   const drift=reduced?0:Math.floor((j.age-j.warning)*260)%48;
+   for(let x=drift;x+26<j.reach;x+=48){
+    for(const side of [-1,1]){
+     const edge=side*(j.halfWidth-2);
+     g.fillStyle='#fff8b3';g.fillRect(x,edge,17,1);
+     g.fillStyle='#ffbd21';g.fillRect(x+8,Math.round(edge*.67),18,2);
+     g.fillStyle='#ffffff';g.fillRect(x+15,Math.round(edge*.45),7,2);
+    }
+   }
   }
  }
  g.restore();

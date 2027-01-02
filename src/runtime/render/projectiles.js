@@ -502,34 +502,20 @@ function drawProjectiles(){
     ctx.imageSmoothingEnabled=false;
     for(const b of enemyShots){
       if(b.life<=0)continue;
+      if(b.x<-24||b.y<-24||b.x>W+24||b.y>H+24)continue;
+      drawHostileShot(ctx,b,combatVisuals);
       if(incomingShot(b,player)){
+        // Brackets hug the dangerous head, never the decorative wake.
         const r=Math.ceil(b.r)+3,x=Math.round(b.x),y=Math.round(b.y);
-        ctx.fillStyle='#210c24';
-        ctx.fillRect(x-r-1,y-r-1,2*r+2,2*r+2);
-        ctx.fillStyle='#ffdb9a';
         for(const side of [-1,1]){
+          ctx.fillStyle='#210c24';
+          ctx.fillRect(x-3,y+side*r-2,6,4);
+          ctx.fillRect(x+side*r-2,y-3,4,6);
+          ctx.fillStyle='#ffdb9a';
           ctx.fillRect(x-2,y+side*r-1,4,2);
           ctx.fillRect(x+side*r-1,y-2,2,4);
         }
       }
-      if(b.titan){
-        drawTitanShot(ctx,b,combatVisuals);
-        continue;
-      }
-      ctx.fillStyle=b.color;
-      if(!reducedMotion.matches){
-        const length=Math.hypot(b.vx,b.vy)||1;
-        const phase=Math.floor(combatVisuals.time*16)%3;
-        for(let i=0;i<3;i++){
-          const dist=b.r*(1+i)+phase;
-          ctx.globalAlpha=.65-i*.2;
-          ctx.fillRect(Math.round(b.x-b.vx/length*dist)-1,Math.round(b.y-b.vy/length*dist)-1,3-i,3-i);
-        }
-        ctx.globalAlpha=1;
-      }
-      ctx.fillRect(b.x-b.r,b.y-b.r,2*b.r,2*b.r);
-      const extent=b.r*1.6;
-      if(hostileRim)ctx.drawImage(hostileRim,b.x-extent,b.y-extent,extent*2,extent*2);
     }
     ctx.restore();
   }
