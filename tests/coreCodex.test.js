@@ -40,6 +40,14 @@ test('combat guides describe distances without screen units',()=>{
   }
 });
 
+test('combat tips and ability forms use enemy names for hostile targets',()=>{
+  for(const core of cores){
+    const tips=coreTactics[core.id],forms=dashForms[core.id].tiers;
+    assert.doesNotMatch(JSON.stringify([tips,forms]),/\bships?\b/i,core.id);
+  }
+  assert.match(dashForms.nova.base,/nearby enemies/);
+});
+
 const asset=name=>readFileSync(new URL('../assets/codex/'+name,import.meta.url));
 function checkDemo(file){
   const gif=asset(file+'.gif');

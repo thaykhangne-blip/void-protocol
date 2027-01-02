@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.60 — 2027-01-02 — Smoother Deployment
+
+- Your selected core now prepares its animation and combat effects while the sector loads. New forms can appear one pose at a time during a fight.
+- Finished titan encounters release their graphics, keeping less in memory during long Survival runs.
+- Large displays use a smaller drawing buffer while keeping the same field of view. On touchscreens, pulling down at the top of a menu no longer requests a page refresh in supported browsers.
+
 ## v0.8.59 — 2027-01-02 — Beacon Control
 
 - Hold each beacon for 3 seconds in Beacon Control, down from 9. Keep enemies away while you capture it.
@@ -59,7 +65,7 @@
 ## v0.8.51 — 2027-01-01 — Siren’s Signal
 
 - Enemies under Siren’s Delusion glow cyan. A pink eye and a countdown replace the enemy name until control ends. The timer turns gold in the final second.
-- When a rift pulls ships together, the timers spread out above them. Thin lines point back to each ship. Reduced motion keeps the glow steady.
+- When a rift pulls enemies together, the timers spread out above them. Thin lines point back to each enemy. Reduced motion keeps the glow steady.
 
 ## v0.8.50 — 2027-01-01 — Open Channel
 
@@ -70,13 +76,13 @@
 ## v0.8.49 — 2027-01-01 — The False Signal
 
 - Recruit Siren, a Legendary Aether companion, through Mystery Deliveries. You can chart a course for her and read her file in Codex → Companions.
-- False Orders turns enemies against their fleet. Their attacks spread Paranoia, lowering ATK and drawing more ships into the fight.
+- False Orders turns enemies against their fleet. Their attacks spread Paranoia, lowering ATK and drawing more enemies into the fight.
 - Misplaced Reality sends nearby packs through paired cyan rifts. Bosses and Singularities resist control, so Siren weakens them and sends incoming shots back instead.
 
 ## v0.8.48 — 2027-01-01 — Night Shift
 
-- Leeches drain energy, Mimics pose as first aid, Stalkers cloak, Collectors steal XP and Parasites revive fallen ships. Warden pulses now grant nearby allies +8 DEF for three seconds.
-- Watch for flashes on ordinary ships. Only bosses project attack lines. Expect faster volleys, shifting lanes and follow-up attacks at low health.
+- Leeches drain energy, Mimics pose as first aid, Stalkers cloak, Collectors steal XP and Parasites revive fallen enemies. Warden pulses now grant nearby allies +8 DEF for three seconds.
+- Watch for flashes on ordinary enemies. Only bosses project attack lines. Expect faster volleys, shifting lanes and follow-up attacks at low health.
 - Pick up two random transmissions per Campaign sector. Your reply can earn supplies, start a hunt for a rare perk or bring trouble to a later room.
 - Open Codex → Enemies for animated portraits, counters, boss patterns and a log of your replies. You can replay a call there without changing your run.
 

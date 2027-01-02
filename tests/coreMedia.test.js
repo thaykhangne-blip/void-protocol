@@ -170,6 +170,7 @@ test('generated art is reused during a visit and rebuilt after leaving',async t=
  const before=collect();
  collect().forEach((value,i)=>{assert.ok(value);assert.equal(value,before[i]);});
  bank.releaseArt();
+ assert.equal(before[2].width,0,'release the full preview backing store immediately');
  collect().forEach((value,i)=>assert.notEqual(value,before[i]));
 });
 
@@ -785,4 +786,23 @@ test('Crimson paints its eight Codex icons once and keeps Blood Dividend without
  assert.equal(effect.pieces.width,80*8);
  assert.equal(bank.effects.get('vengeance').hit.width,80*12);
  assert.notEqual(effect.shot,bank.effects.get('vengeance').shot);
+});
+
+test('a partial preload and a new evolution paint only the missing combat pose',t=>{
+ setup(t);
+ const previews=new Map();
+ const art=buildCore(null,8,false,previews).forTier(1);
+ const frames=art.warmup();
+ const sheet=frames.next().value;
+ const strip=previews.values().next().value;
+ assert.deepEqual([...strip.filled],[0]);
+ assert.equal(combatStrip(art,40,{time:.5,reduced:false}),sheet);
+ assert.deepEqual([...strip.filled],[0,12]);
+ assert.equal(combatStrip(art,80,{time:.5,reduced:true}),sheet);
+ assert.deepEqual([...strip.filled],[0,12]);
+ const body=[...frames].at(-1);
+ assert.equal(strip.filled.size,32);
+ assert.equal(combatStrip(art,40,{time:.5,reduced:false}),body);
+ assert.equal(combatStrip(art,80,{time:.5,reduced:false}),sheet);
+ assert.equal(previews.size,1);
 });

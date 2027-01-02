@@ -1,8 +1,8 @@
 import {featherGlow} from './cores/auralis/auralisLight.js?v=12';
 import {drawCoreLight,drawWake,drawConduit} from './effects/elementFx.js?v=11';
-import {drawPrismShot,drawPrismImpact} from './cores/prism/prismFx.js?v=30';
+import {drawPrismShot,drawPrismImpact} from './cores/prism/prismFx.js?v=31';
 import {drawCrimsonBlade} from './cores/crimson/crimsonFx.js?v=7';
-import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=50';
+import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=51';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal, aiming=false){
@@ -42,20 +42,29 @@ function angleFor(id,t){
 // One 80px halo per element. The same texture stretches into a beam or
 // a projectile wake without a blur filter or a per-shot gradient allocation.
 export function buildGlows(cores){
- let lights;
+ const sources=new Map(cores.map(core=>[core.id,core]));
+ sources.set('flashBlue',{id:'flashBlue',color:'#86dcff'});
+ const lights=new Map();
  return {
-  get(id){return (lights??=paintGlows(cores)).get(id);},
-  clear(){lights=null;}
+  get(id){
+   if(!lights.has(id)){
+    const source=sources.get(id==='bloodHalo'?'vengeance':id);
+    if(source)paintGlow(lights,source);
+   }
+   return lights.get(id);
+  },
+  clear(){
+   for(const light of lights.values())light.width=0;
+   lights.clear();
+  }
  };
 }
 
-function paintGlows(cores){
- const glows=new Map();
- for(const {id,color} of [...cores,{id:'flashBlue',color:'#86dcff'}]){
+function paintGlow(glows,{id,color}){
   const image=document.createElement('canvas');
   image.width=image.height=80;
   const g=image.getContext('2d');
-  if(!g)continue;
+  if(!g)return;
   const tint=id==='nova'?'#dfcf7b':color;
   const light=g.createRadialGradient(40,40,0,40,40,40);
   light.addColorStop(0,'#fffbe7');
@@ -97,8 +106,6 @@ function paintGlows(cores){
    h.fillStyle=ring;h.fillRect(0,0,256,256);
    glows.set('bloodHalo',halo);
   }
- }
- return glows;
 }
 
 export class CombatVisuals {

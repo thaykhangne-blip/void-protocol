@@ -245,7 +245,7 @@ function renderStation(){
   const art=coreArtForTier(coreMedia,core.id,tier);
   const baseRadius=Math.min(25,Math.min(W,H)*.036);
   const radius=core.id==='nova'?baseRadius*aetherScale(tier):baseRadius+tier;
-  const sprite=combatStrip(art,radius*2*c.width/W);
+  const sprite=combatStrip(art,radius*2*c.width/W,combatVisuals);
   ctx.save();
   ctx.translate(p.x,p.y);
   ctx.scale(1-warp*.92,1-warp*.92);

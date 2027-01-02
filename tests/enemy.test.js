@@ -5,7 +5,7 @@ import {drawTitanShot,drawTitanCharge,drawTitanPlate} from '../src/render/entiti
 import {advanceTitan,campaignTitan,titans} from '../src/modes/titans.js';
 import {worlds} from '../src/data/worlds.js';
 import {specialists} from '../src/modes/patrols.js';
-import {paintFieldUnit,buildFleetArt,flashHull,titanFrames} from '../src/render/entities/enemyArt.js';
+import {paintFieldUnit,buildFleetArt,flashHull,paleHull,titanFrames} from '../src/render/entities/enemyArt.js';
 
 function ship(options={}){
  return {hp:90,maxHp:100,x:0,y:0,role:'chaser',...options};
@@ -211,4 +211,46 @@ test('the Codex and flight draw the same animated patrols inside the 32 pixel ti
   }
  }
  assert.equal(stills.size,roster.length);
+});
+
+test('departed titans free pending, completed, tinted and flash sheets without evicting live bosses',t=>{
+ const previous=globalThis.document;
+ t.after(()=>{if(previous)globalThis.document=previous;else delete globalThis.document;});
+ const pending=[],canvases=[];
+ const g={save(){},translate(){},beginPath(){},rect(){},clip(){},scale(){},restore(){},
+  fillRect(){},drawImage(){},getImageData:()=>({data:[]}),putImageData(){}};
+ globalThis.document={createElement(){
+  const image={getContext:()=>g};
+  canvases.push(image);
+  return image;
+ }};
+ const fleet=buildFleetArt([],fn=>pending.push(fn));
+ const first=fleet.wyrm,partial=canvases.at(-1),second=fleet.crab;
+ pending.shift()();
+ fleet.retainBosses([{pattern:'crab',x:-1000}]);
+ assert.equal(first.width,0);
+ assert.equal(partial.width,0);
+ assert.equal(fleet.crab,second);
+ while(pending.length)pending.shift()();
+ const full=fleet.crab;
+ assert.equal(second.width,0);
+ assert.equal(full.width,titanFrames*full.height);
+ const pale=paleHull(full);
+ flashHull(g,pale,1,0,0,20,1);
+ const mask=canvases.at(-1);
+ const returned=fleet.wyrm;
+ fleet.retainBosses([{pattern:'wyrm'},{pattern:'crab'}]);
+ assert.equal(fleet.crab,full);
+ assert.equal(fleet.wyrm,returned);
+ fleet.retainBosses([]);
+ assert.ok([full,pale,mask,returned].every(image=>image.width===0));
+ assert.equal(pending.length,1);
+ // The next encounter can start before the old idle callback runs.
+ const fresh=fleet.crab;
+ assert.notEqual(fresh,full);
+ assert.equal(pending.length,1);
+ fleet.retainBosses([]);
+ pending.shift()();
+ assert.equal(pending.length,0);
+ assert.ok(canvases.every(image=>image.width===0));
 });

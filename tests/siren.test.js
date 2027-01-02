@@ -144,6 +144,7 @@ test('Mass Hysteria converts once per 10s, caps ATK loss, and respects the three
  const rows=coreStatuses({core:g.core,player:g.player,enemies:g.enemies});
  const html=statusPanel(g.core,rows);
  assert.match(html,/Paranoia/);assert.match(html,/Delusion/);
+ assert.doesNotMatch(html,/\bships?\b/i);
 });
 
 test('paired rifts move at most eight hostiles toward a distant pack and wait for Perfect Counter',()=>{

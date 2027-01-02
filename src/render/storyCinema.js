@@ -1,7 +1,7 @@
 // Pixel theatre for the campaign. One 480 × 156 surface per open call.
 // The existing portrait clock also drives the shot, including archive replays.
 import {campaignTitan} from '../modes/titans.js?v=5';
-import {buildFleetArt,paleHull,paintFieldUnit} from './entities/enemyArt.js?v=8';
+import {buildFleetArt,paleHull,paintFieldUnit} from './entities/enemyArt.js?v=9';
 import {drawHollowSun} from './world/hollowSunArt.js?v=4';
 
 const {sin,cos,round,PI}=Math,ink='#06081b',gold='#ffd178',paper='#fff5d3',teal='#82fff0';

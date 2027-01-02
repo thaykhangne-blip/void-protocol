@@ -110,8 +110,14 @@ function minify(source,side,count=1){
 
 // Keep the prefiltered strip at small sizes. On high-density displays or
 // at higher evolution tiers the full strip avoids magnifying a 48px copy.
-export function combatStrip(art,pixelDiameter){
+export function combatStrip(art,pixelDiameter,visuals){
  if(!art)return null;
+ // A new evolution or an interrupted preload can still be missing poses.
+ // Paint just the pose drawBody will sample until the small copy is ready.
+ if(visuals&&art.complete===false){
+  const pose=art.pose(visuals.time,visuals.reduced);
+  return spriteLost(pose)?null:pose;
+ }
  const primary=pixelDiameter>48?art.preview:art.body;
  if(!spriteLost(primary))return primary;
  const alternate=pixelDiameter>48?art.body:art.preview;
@@ -169,6 +175,14 @@ export function buildCore(_image,index,evolved=false,previews=new Map()){
   }
   let body,mini;
   return {
+   // Sector loading can yield between poses. Drawing uses the same cache
+   // if the loading deadline expires before the strip is finished.
+   get complete(){return index===7||previews.get(preview)?.filled.size===count;},
+   *warmup(){
+    if(index===7)return; // Aether decodes a ready-made strip instead.
+    for(let i=0;i<count;i++)yield preview(i);
+    yield this.body;
+   },
    pose(time,reduced){
     const frame=frameNumber(time,count===smoothFrames?24:16,reduced,count);
     return preview(frame);
@@ -196,6 +210,8 @@ export function buildCore(_image,index,evolved=false,previews=new Map()){
     drawFlameFrame(g,t);
    },coreFrames);
   },
+  get complete(){return primary.complete;},
+  warmup(){return primary.warmup();},
   pose(time,reduced){return primary.pose(time,reduced);},
   get preview(){return primary.preview;},
   get body(){return primary.body;},

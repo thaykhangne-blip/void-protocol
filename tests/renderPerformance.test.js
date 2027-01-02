@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {buildGlows} from '../src/render/combatVisuals.js';
 import {drawPatrolAttack} from '../src/render/entities/hostileArt.js';
 import test from 'node:test';
 import {runInNewContext} from 'node:vm';
@@ -10,14 +11,14 @@ import {paintSprite,spriteLost} from '../src/render/spriteCache.js';
 function surfaces(){
  const sheets=[],painted=[],blits=[];
  function createElement(){
-  const handlers={};
+  const handlers={},stops=[];
   const g={
    setTransform(){},clearRect(){},translate(){},fillRect(){},
-   createRadialGradient:()=>({addColorStop(){}}),
+   createRadialGradient:()=>({addColorStop(offset,color){stops.push([offset,color]);}}),
    measureText:text=>({width:text.length*10}),
    strokeText(){},fillText(text){painted.push([text,this.fillStyle,this.font]);}
   };
-  const sheet={getContext:()=>g,addEventListener:(name,fn)=>handlers[name]=fn,handlers};
+  const sheet={getContext:()=>g,addEventListener:(name,fn)=>handlers[name]=fn,handlers,stops};
   sheets.push(sheet);
   return sheet;
  }
@@ -166,4 +167,41 @@ test('live Delusion uses one shared glow, respects reduced motion and releases t
  assert.equal(blits.length,0);
  assert.equal(labels.length,4);
  assert.equal(stack.length,0);
+});
+
+test('combat paints only requested lights and releases them between screens',t=>{
+ const previous=globalThis.document;
+ t.after(()=>{if(previous)globalThis.document=previous;else delete globalThis.document;});
+ const {sheets,doc}=surfaces();
+ globalThis.document=doc;
+ const lights=buildGlows([{id:'ember',color:'#ff7040'},{id:'vengeance',color:'#ab2312'}]);
+ assert.equal(lights.get('unknown'),undefined);
+ const ember=lights.get('ember');
+ assert.equal(ember,lights.get('ember'));
+ assert.equal(sheets.length,1);
+ const halo=lights.get('bloodHalo');
+ assert.equal(halo.width,256);
+ assert.equal(lights.get('vengeance').width,80);
+ assert.equal(sheets.length,3);
+ lights.clear();
+ assert.ok(sheets.every(sheet=>sheet.width===0));
+ assert.notEqual(lights.get('ember'),ember);
+});
+
+test('Flash can load the enhanced blue glow first and rebuild it after leaving combat',t=>{
+ const previous=globalThis.document;
+ t.after(()=>{if(previous)globalThis.document=previous;else delete globalThis.document;});
+ const {sheets,doc}=surfaces();
+ globalThis.document=doc;
+ const lights=buildGlows([{id:'flash',color:'#ffe38a'}]);
+ const blue=lights.get('flashBlue');
+ assert.equal(blue,lights.get('flashBlue'));
+ assert.equal(sheets.length,1);
+ assert.ok(blue.stops.some(([,color])=>color.startsWith('#86dcff')));
+ assert.notDeepEqual(lights.get('flash').stops,blue.stops);
+ lights.clear();
+ assert.equal(blue.width,0);
+ const restored=lights.get('flashBlue');
+ assert.notEqual(restored,blue);
+ assert.deepEqual(restored.stops,blue.stops);
 });

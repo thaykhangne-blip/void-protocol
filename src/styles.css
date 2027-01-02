@@ -4380,6 +4380,9 @@ button.global-back-button { transition: opacity .18s ease; }
 .survival-payout{display:flex;align-items:center;justify-content:center;gap:9px;font:18px var(--display);color:#c9bcff;margin:10px auto}
 
 /* src/styles/touchFlight.css */
+/* Let the menu scroll without handing a downward swipe to pull-to-refresh. */
+html,body{overscroll-behavior-y:none}
+
 /* The flight pad and the action keys share the scaled arena. Keep the page's
    default safe viewport and leave a gutter for system gestures. */
 .screen{

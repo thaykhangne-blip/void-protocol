@@ -4,7 +4,7 @@ import {paintSprite} from '../../spriteCache.js';
 // enemies and bosses so no text or shadow filters run in the combat loop.
 const width = 96, height = 36, scale = 2;
 
-export function createRendLabels(doc) {
+function paintLabels(doc) {
   const sheet = doc.createElement('canvas');
   sheet.width = 10 * width * scale;
   sheet.height = 2 * height * scale;
@@ -23,9 +23,17 @@ export function createRendLabels(doc) {
     }
     g.restore();
   });
+  return sheet;
+}
+
+export function createRendLabels(doc) {
+  // Most flights never inflict Rend. Avoid a 1920 by 144 text sheet until
+  // an enemy actually needs the first mark.
+  let sheet;
   return (g, target, boss = false) => {
     const stacks = target.aetherRendStacks;
     if (!(stacks > 0)) return;
+    sheet ??= paintLabels(doc);
     const column = Math.min(10, Math.ceil(stacks)) - 1;
     const x = Math.round(target.x - width / 2);
     const y = Math.round(target.y - target.r - (boss ? 53 : 25) - 21);

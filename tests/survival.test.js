@@ -1,4 +1,5 @@
 import {enemyArmor,restoreCoreArmor} from '../src/systems/armor.js';
+import {evolutionTier} from '../src/render/evolutionArt.js';
 import {runtimeSource} from './runtimeSource.js';
 import {patrolPool} from '../src/modes/patrols.js';
 import test from 'node:test';
@@ -106,7 +107,7 @@ const progression=runtimeSource('progression');
 const fragment=progression.slice(progression.indexOf('function restoreAscension'),progression.indexOf('function showCoreEvolution'))+runtimeSource('survivalRun');
 function arena(){
  const noop=()=>{},store=new Map([['void_orb_save_v1','original campaign']]);
- const env={patrolPool,...rules,enemyArmor,restoreCoreArmor,developerMode:false,saveData:{coreCurrency:8,campaignCheckpoint:{room:4}},persist:()=>true,
+ const env={patrolPool,...rules,evolutionTier,enemyArmor,restoreCoreArmor,developerMode:false,saveData:{coreCurrency:8,campaignCheckpoint:{room:4}},persist:()=>true,
   syncCoreRelics,activePrismSummons,store,worlds,fleetSlots,Set,
   localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},
   window:{addEventListener:noop},performance:{now:()=>1200},movement:{clear:noop},$:()=>({}),
@@ -126,6 +127,15 @@ function arena(){
  runInNewContext(fragment+'\nsurvival=newSurvival();this.runState=()=>survival;',env);
  return env;
 }
+
+test('a Survival checkpoint identifies the form to preload without unpacking the arena',()=>{
+ const a=arena();
+ a.player.evoTier=3;
+ assert.equal(a.saveSurvival(),true);
+ const checkpoint=rules.readSurvival(a.store.get(rules.survivalKey)).checkpoint;
+ assert.equal(checkpoint.tier,3);
+ assert.equal(checkpoint.coreId,'ember');
+});
 
 test('intercepting packs approach from ahead without shortening the warp distance',()=>{
  const a=arena();

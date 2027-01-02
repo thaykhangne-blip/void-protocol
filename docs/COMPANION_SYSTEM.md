@@ -18,17 +18,17 @@ Choose one Legendary companion in Core Loadout. The same collection feeds the Co
 | ID | Name | Role | Primary mechanic |
 | --- | --- | --- | --- |
 | `solace` | Solace | Healing | Radiant Pulse, +25% incoming healing and Sanctuary. Corvus receives the passive only. |
-| `ruin` | Ruin | Single-target damage | Homing shots, Death Mark and execution against low-HP regular ships |
+| `ruin` | Ruin | Single-target damage | Homing shots, Death Mark and execution against low-HP regular enemies |
 | `bastion` | Bastion | Defense | Seismic Strike, +45% DEF and a Bulwark barrier |
 | `echo` | ECHO | Offensive support | Sonic marks and a burst every ten basic attacks |
 | `siren` | Siren | Manipulation and displacement | False Orders, Paranoia and paired cyan rifts |
 
 ### Siren
 
-- False Orders selects a ship every 2.5 seconds, favoring ranged ships and elites. The ship turns on allies for 4 seconds and deals 150% damage. Elite control durations are halved. Three ships can be under ordinary orders at a time.
-- Each friendly-fire hit inflicts Paranoia for 5 seconds. Each stack reduces ATK by 5%. Three stacks can turn a ship for 3 seconds if a slot is free, with a 10-second lockout per victim.
-- When three hostile ships close in on the pilot, Misplaced Reality moves up to eight through paired rifts toward a distant cluster. The exit favors distant packs and falls back to the edge of the arena. These ships fight their allies for 3 seconds outside the normal limit. Siren waits through Corvus’s Perfect Counter window.
-- Bosses and Singularities resist displacement and conversion. False Orders lowers their ATK by 12%. Without regular ships present, the rift returns up to eight incoming ordinary shots to their sources. Both rift modes share a 16-second cooldown.
+- False Orders selects an enemy every 2.5 seconds, favoring ranged enemies and elites. The enemy turns on its allies for 4 seconds and deals 150% damage. Elite control durations are halved. False Orders can affect up to three enemies at a time.
+- Each friendly-fire hit inflicts Paranoia for 5 seconds. Each stack reduces ATK by 5%. Three stacks can turn an enemy for 3 seconds if a slot is free, with a 10-second lockout per victim.
+- When three enemies close in on the pilot, Misplaced Reality moves up to eight through paired rifts toward a distant cluster. The exit favors distant packs and falls back to the edge of the arena. These enemies fight their allies for 3 seconds outside the normal limit. Siren waits through Corvus’s Perfect Counter window.
+- Bosses and Singularities resist displacement and conversion. False Orders lowers their ATK by 12%. Without regular enemies present, the rift returns up to eight incoming ordinary shots to their sources. Both rift modes share a 16-second cooldown.
 
 ## Mystery-box odds
 

@@ -34,7 +34,7 @@ function showSurvivalMenu(error=''){
   ${recent.length?`<details class="endless-history"><summary>Recent runs</summary>${recent.map(row=>
     `<div><b>${cores.find(c=>c.id===row.coreId)?.name||'CORE'}</b><span>${clockText(row.time)}${row.fragments!=null?" · "+row.fragments+" fragments":""}</span><strong>${metricFormat.format(row.score)} PTS</strong></div>`).join('')}</details>`:''}
   <div class="endless-note">${survivalSaved?'Separate save in this browser · Campaign progress stays intact':'Browser storage unavailable · Progress may not persist'}</div>`,showMainMenu);
- const launch=resume=>loadSectorGraphics('survival','Survival',()=>startSurvival(resume),resume&&check.coreId);
+ const launch=resume=>loadSectorGraphics('survival','Survival',()=>startSurvival(resume),resume&&check.coreId,check?.tier);
  if(resume)$('resumeSurvival').onclick=()=>launch(true);
  $('newSurvival').onclick=()=>{
   if(!check)return launch(false);

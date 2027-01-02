@@ -19,7 +19,7 @@ export const dashForms={
  remielle:{name:'Dawn Chorus',color:lumineColor,radius:210,
   base:'Apply 1 Lumine stack to the 2 nearest targets. At 4 stacks, Lumox deals 155% ATK plus 12% ATK per stored Void Burst.',boost:'Apply 2 stacks to up to 3 targets.'},
  nova:{name:'Periapsis',color:'#ffedb0',radius:146,
-  base:'Pull nearby ships inward and apply 1 Rend stack (−5% enemy ATK, +5% DMG taken).',boost:'Apply a second Rend and slow ships for 1.5s.'}
+  base:'Pull nearby enemies inward and apply 1 Rend stack (−5% enemy ATK, +5% DMG taken).',boost:'Apply a second Rend and slow enemies for 1.5s.'}
 };
 
 // Each higher tier adds to the previous one. The UI reads these same

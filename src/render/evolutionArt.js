@@ -5,7 +5,7 @@ import {drawFrostCrest} from './cores/frostArt.js?v=2';
 import {drawEmberCrest} from './cores/ember/emberCrest.js?v=3';
 import {drawNatureCrest} from './cores/natureArt.js?v=2';
 import {facet} from './cores/gemArt.js';
-import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=50';
+import {coreSpriteFrame, drawFrame} from './pixelSprites.js?v=51';
 
 const {sin,cos,PI}=Math;
 const tau=PI*2;
