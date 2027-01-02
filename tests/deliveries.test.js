@@ -1,3 +1,5 @@
+import {cores} from '../src/data/cores.js';
+import {shardsPerBox} from '../src/systems/coreRanks.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -221,7 +223,7 @@ test('invalid course IDs cannot force items and legacy profiles retain their odd
 test('the selector lists both catalogs, glows after a miss and clears on a guaranteed hit',()=>{
  const nodes={supplyDisplay:{style:{setProperty(){}}},supplyPrev:{remove(){this.removed=true;}},supplyNext:{remove(){this.removed=true;}}};
  const modal={querySelector:id=>nodes[id.slice(1)]};
- const env={saveData:charted('solace'),courseItems,courseTarget,deliveryPreview,deliveryCost,deliveryRates,
+ const env={cores,shardsPerBox,saveData:charted('solace'),courseItems,courseTarget,deliveryPreview,deliveryCost,deliveryRates,
    chartCourse,pityLimit,developerMode:false,companions:courseItems.filter(i=>!i.category),
    icon:()=>'',itemIcon:i=>i.id,$:id=>nodes[id]};
  vm.runInNewContext(runtimeFile('ui/deliveries'),env);

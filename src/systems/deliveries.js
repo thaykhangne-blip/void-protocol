@@ -1,3 +1,4 @@
+import {rankInventory, shardsPerBox} from './coreRanks.js?v=1';
 import {voidWeapons} from '../data/voidWeapons.js?v=11';
 import {companions} from '../data/companions.js?v=8';
 import {grantVoidWeapon} from './voidWeapons.js?v=31';
@@ -79,6 +80,10 @@ export function buyDeliveries(profile, count, free = false, rng = Math.random) {
   const cost = free ? 0 : deliveryCost[count];
   if (!(profile.coreCurrency >= cost)) return null;
   let save = {...profile, coreCurrency: profile.coreCurrency - cost};
+  const inventory = rankInventory(profile);
+  const {shardTarget, coreShards} = inventory;
+  coreShards[shardTarget] = (coreShards[shardTarget] || 0) + count * shardsPerBox;
+  Object.assign(save, inventory);
   const rewards = [];
   for (let i = 0; i < count; i++) {
     const pity = save.voidWeaponPity >= pityLimit - 1;

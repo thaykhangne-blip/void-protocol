@@ -1,4 +1,4 @@
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=27';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=28';
 import {ascensions,evolutionStep} from './data/ascension.js?v=15';
 import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=29';
 import {coreTactics} from './data/coreTactics.js?v=19';
@@ -73,7 +73,8 @@ import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survi
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=12';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=5';
 import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=24';
-import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=24';
+import {rankCosts, rankUp, shardsPerBox} from './systems/coreRanks.js?v=1';
+import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=25';
 import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=31';
 import { voidWeapons } from './data/voidWeapons.js?v=11';
 import { companions } from './data/companions.js?v=8';

@@ -25,5 +25,7 @@ function buyDeveloperDeliveries(count){
  saveData.voidWeaponPity=saved.voidWeaponPity;
  saveData.voidWeaponNextLegendarySignature=saved.voidWeaponNextLegendarySignature;
  saveData.deliveryCourse=saved.deliveryCourse;
+ saveData.coreShards=saved.coreShards;
+ saveData.shardTarget=saved.shardTarget;
  return purchase.rewards;
 }

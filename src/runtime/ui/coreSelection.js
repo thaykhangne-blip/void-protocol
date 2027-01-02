@@ -129,7 +129,8 @@ function showCoreSelection(previewCoreId=null){
       button.setAttribute('aria-current',String(i===selected));
     });
     revealSelection(nodes[selected],!animate);
-    desc.textContent=unlocked?c.desc:coreUnlockMessage(c.id);
+    const rank=saveData.coreRanks?.[c.id]||0;
+    desc.textContent=unlocked?(rank?'Starting evolution '+rank+' / 4 · ':'')+c.desc:coreUnlockMessage(c.id);
     desc.scrollTop=0;
   }
 
@@ -138,9 +139,13 @@ function showCoreSelection(previewCoreId=null){
     if(!isCoreUnlocked(c.id)){notify(coreUnlockMessage(c.id));return;}
     playCoreSound(c.id,'deploy');
     applyCoreDefaults(c);
+    if(saveData.coreRanks?.[c.id])applyStartingRank(saveData.coreRanks[c.id]);
     saveRunCheckpoint();
     notify(c.name+' DEPLOYED');
-    const enterRun=()=>{hideModal();state='playing';last=performance.now();updateUI()};
+    const enterRun=()=>{
+      hideModal();state='playing';last=performance.now();updateUI();
+      if(coreEvolutionQueue.length)showCoreEvolution();
+    };
     const intro=!survival&&currentWorld>=0?worldIntroScenes[currentWorld]:null;
     loadSectorGraphics(survival?'survival':currentWorld,survival?'Survival':world().name,()=>{
       if(intro)narrative.play(intro,{force:true,markSeen:true,onComplete:enterRun});

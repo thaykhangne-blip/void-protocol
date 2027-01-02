@@ -114,6 +114,75 @@ function openDeliveryCourse(modal,render){
   back.focus({preventScroll:true});
 }
 
+function shardBonus(count){
+  const target=cores.find(c=>c.id===saveData.shardTarget)||cores[0];
+  return `+${count*shardsPerBox} ${target.name} SHARDS`;
+}
+
+function inventoryPanel(){
+  const cards=cores.map((c,i)=>{
+    const rank=saveData.coreRanks[c.id]||0, cost=rankCosts[rank];
+    const amount=saveData.coreShards[c.id]||0, active=c.id===saveData.shardTarget;
+    const unlocked=isCoreUnlocked(c.id);
+    return `<article style="--tone:${c.color}" class="rank-card ${active?'selected':''}">
+      <div class="rank-face"><span class="guide-portrait" style="background-position:${100*i/(cores.length-1)}% 0"></span></div>
+      <div><strong>${c.name}</strong><div>Starting evolution · ${rank} / 4</div>
+      <progress aria-label="${c.name} shards" value="${cost?Math.min(amount,cost):1}" max="${cost||1}"></progress>
+      <div>${amount}${cost?' / '+cost:''} shards</div></div>
+      <div class="rank-actions">
+        <button type="button" data-target="${c.id}" aria-pressed="${active}" ${active?'disabled':''}>${active?'◆ Receiving':'Set target'}</button>
+        <button type="button" data-rank="${c.id}" ${!cost||amount<cost||!unlocked?'disabled':''}>${!cost?'Max rank':!unlocked?'Locked':'Rank Up · '+cost}</button>
+      </div>
+    </article>`;
+  }).join('');
+  const items=(title,list,owned)=>{
+    const entries=list.filter(item=>owned?.[item.id]);
+    return `<h3>${title} · ${entries.length} / ${list.length}</h3><div class="stock-grid">${entries.map(item=>
+      `<article style="--tone:${deliveryTints[item.rarity]}">${itemIcon(item)}<div><strong>${item.name}</strong><div>${item.rarity} · ×${owned[item.id]}</div></div></article>`
+    ).join('')||'None collected yet.'}</div>`;
+  };
+  return `<section class="rank-stock">
+    <h3>Core shards</h3>
+    Each Mystery Delivery gives ${shardsPerBox} shards to your target. Rank Up permanently raises starting evolution for new runs.
+    <div role="status" id="rankNotice"></div>
+    <div class="rank-grid">${cards}</div>
+    ${items('Void weapons',voidWeapons,saveData.voidWeaponInventory)}
+    ${items('Companions',companions,saveData.companionInventory)}
+  </section>`;
+}
+
+function bindInventory(modal,render){
+  for(const button of modal.querySelectorAll('[data-rank],[data-target]')){
+    button.onclick=()=>{
+      if(!button.isConnected||button.disabled)return;
+      const id=button.dataset.rank||button.dataset.target;
+      const c=cores.find(core=>core.id===id);
+      let profile=saveData;
+      if(developerMode){
+        try{profile=JSON.parse(localStorage.getItem(SAVE_KEY));}
+        catch{profile=null;}
+        if(!Number.isFinite(profile?.coreCurrency)){
+          $('rankNotice').textContent='Save unavailable. No shards spent.';
+          return;
+        }
+      }
+      const next=button.dataset.rank?rankUp(profile,id):{...profile,shardTarget:id};
+      if(!next||!writeProfile(next)){
+        $('rankNotice').textContent='Unable to save. No shards spent.';
+        return;
+      }
+      const scroll=modal.querySelector('.supply-content').scrollTop;
+      Object.assign(saveData,{coreRanks:next.coreRanks,coreShards:next.coreShards,shardTarget:next.shardTarget});
+      sfx(button.dataset.rank?'forge':'ui');
+      render();
+      $('rankNotice').textContent=c.name+(button.dataset.rank?' · Starting evolution '+next.coreRanks[id]:' · Receiving shards');
+      modal.querySelector('.supply-content').scrollTop=scroll;
+      const card=modal.querySelector('[data-rank="'+id+'"]').closest('article');
+      (card.querySelector('button:enabled')||modal.querySelector('[aria-current]')).focus({preventScroll:true});
+    };
+  }
+}
+
 function deliveryPanel(){
   const pity=saveData.voidWeaponPity||0,remaining=pityLimit-pity;
   const target=courseTarget(saveData.deliveryCourse);
@@ -135,7 +204,7 @@ function deliveryPanel(){
           <span>${pity} / ${pityLimit}</span></div>
         <progress aria-label="Pulls toward the next guaranteed reward" value="${pity}" max="${pityLimit}"></progress>
       </div>
-      <div class="supply-rates"><div class="supply-caption">ODDS FOR NEXT PULL</div><dl>${rates}</dl></div>
+      <div class="supply-rates"><div class="supply-caption">ODDS · ${shardBonus(1)} PER PULL</div><dl>${rates}</dl></div>
       <div class="supply-actions">${pullButton(1)}${pullButton(10)}</div>
     </section>
   </div>`;
@@ -186,10 +255,10 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
       <div class="supply-header">
         <button type="button" id="coreUpgradeBack" class="gallery-back" aria-label="Back to main menu">←</button>
         <h2 id="menuHeading">VOID SHOP</h2>
-        <nav aria-label="Void Shop">${button('boxes','Mystery Deliveries')}${button('upgrades','Permanent Upgrades')}</nav>
+        <nav aria-label="Void Shop">${button('boxes','Mystery Deliveries')}${button('upgrades','Upgrades')}${button('inventory','Inventory')}</nav>
         ${shopBalance()}
       </div>
-      <div class="supply-content">${tab==='boxes'?deliveryPanel():'<section class="supply-upgrades" aria-label="Permanent upgrades for all cores on future runs">'+shopUpgradeCards()+'</section>'}</div>
+      <div class="supply-content">${tab==='inventory'?inventoryPanel():tab==='boxes'?deliveryPanel():'<section class="supply-upgrades" aria-label="Permanent upgrades for all cores on future runs">'+shopUpgradeCards()+'</section>'}</div>
     </div>`;
     $('coreUpgradeBack').onclick=back;
     for(const element of modal.querySelectorAll('[data-shop-tab]')){
@@ -200,6 +269,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
         modal.querySelector('[aria-current="page"]').focus({preventScroll:true});
       };
     }
+    if(tab==='inventory')return bindInventory(modal,render);
     if(tab==='upgrades'){
       for(const b of modal.querySelectorAll('[data-upgrade]')){
         b.onclick=()=>{
@@ -234,8 +304,11 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
       }
       const purchase=buyDeliveries(saveData,count);
       if(!purchase)return;
+      if(!writeProfile(purchase.saveData)){
+        $('pullStatus').textContent='Save unavailable. Pull canceled.';
+        return;
+      }
       saveData=purchase.saveData;
-      persist();
       showDeliveryResults(purchase.rewards,render);
     };
     $('buyMysteryOne').onclick=()=>buy(1);
@@ -277,7 +350,10 @@ function showDeliveryResults(rewards,onDone){
       <div class="supply-content">
         <div class="supply-grid ${single?'single':''}">${rewards.map(deliveryCard).join('')}</div>
       </div>
-      <button type="button" class="supply-action multi cancel-action" id="voidTenPullAction">CONTINUE</button>
+      <div class="rank-receipt">
+        ${saveData.shardTarget?shardBonus(rewards.length):''}
+        <button type="button" class="supply-action multi cancel-action" id="voidTenPullAction">CONTINUE</button>
+      </div>
     </section>`;
     $('voidTenPullAction').onclick=onDone;
     $('voidTenPullAction').focus({preventScroll:true});

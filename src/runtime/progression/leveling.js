@@ -20,6 +20,13 @@ function addShards(amount){
 
 function xpRequired(lv){return Math.floor(30+lv*18+Math.max(0,lv-4)*5)}
 
+function applyStartingRank(rank){
+  for(let tier=1;tier<=Math.min(4,rank);tier++){
+    const evo=applyCoreEvolution(tier*5);
+    if(evo?.level===10&&!player.path)coreEvolutionQueue.push(evo);
+  }
+}
+
 function applyCoreEvolution(lv){
   if(!player||![5,10,15,20].includes(lv))return null;
   player.evolutions=player.evolutions||[];
@@ -100,7 +107,7 @@ function applyCoreEvolution(lv){
 // Old checkpoints keep every earned bonus. Grant only the new abilities
 // and the missing choice, without applying permanent growth a second time.
 function restoreAscension(){
-  player.ascension=Math.min(20,Math.floor(level/5)*5);
+  player.ascension=Math.min(20,Math.max(Math.floor(level/5),player.evoTier||0)*5);
   player.evoTier=Math.max(player.evoTier||0,player.ascension/5);
   if(player.ascension>=10&&!player.path&&!coreEvolutionQueue.some(e=>e.level===10)){
     coreEvolutionQueue.unshift({level:10,core:core.id,color:core.color});

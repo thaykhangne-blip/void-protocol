@@ -144,7 +144,7 @@ test('free pulls save real copies before reveal and leave dev unlocks, ranks and
   assert.equal(dev.voidWeaponPity,0);
   assert.equal(dev.voidWeaponRefinements['funeral-eclipse'],MAX_VOID_WEAPON_REFINEMENT);
   const saved=JSON.parse(storage.get(SAVE_KEY));
-  assert.deepEqual(saved,{...regular,voidWeaponInventory:{'funeral-eclipse':1},
+  assert.deepEqual(saved,{...regular,coreShards:{ember:10},voidWeaponInventory:{'funeral-eclipse':1},
     deliveryCourse:{itemId:'funeral-eclipse',guaranteed:false},
     voidWeaponPity:0,voidWeaponNextLegendarySignature:false});
   const [second]=pull(a,1,0);

@@ -1,6 +1,6 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=27';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=28';
 import {ascensions,evolutionStep} from './data/ascension.js?v=15';
 import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=29';
 import {coreTactics} from './data/coreTactics.js?v=19';
@@ -75,7 +75,8 @@ import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survi
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=12';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=5';
 import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=24';
-import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=24';
+import {rankCosts, rankUp, shardsPerBox} from './systems/coreRanks.js?v=1';
+import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=25';
 import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=31';
 import { voidWeapons } from './data/voidWeapons.js?v=11';
 import { companions } from './data/companions.js?v=8';
@@ -7582,6 +7583,13 @@ function addShards(amount){
 
 function xpRequired(lv){return Math.floor(30+lv*18+Math.max(0,lv-4)*5)}
 
+function applyStartingRank(rank){
+  for(let tier=1;tier<=Math.min(4,rank);tier++){
+    const evo=applyCoreEvolution(tier*5);
+    if(evo?.level===10&&!player.path)coreEvolutionQueue.push(evo);
+  }
+}
+
 function applyCoreEvolution(lv){
   if(!player||![5,10,15,20].includes(lv))return null;
   player.evolutions=player.evolutions||[];
@@ -7662,7 +7670,7 @@ function applyCoreEvolution(lv){
 // Old checkpoints keep every earned bonus. Grant only the new abilities
 // and the missing choice, without applying permanent growth a second time.
 function restoreAscension(){
-  player.ascension=Math.min(20,Math.floor(level/5)*5);
+  player.ascension=Math.min(20,Math.max(Math.floor(level/5),player.evoTier||0)*5);
   player.evoTier=Math.max(player.evoTier||0,player.ascension/5);
   if(player.ascension>=10&&!player.path&&!coreEvolutionQueue.some(e=>e.level===10)){
     coreEvolutionQueue.unshift({level:10,core:core.id,color:core.color});
@@ -9056,7 +9064,8 @@ function showCoreSelection(previewCoreId=null){
       button.setAttribute('aria-current',String(i===selected));
     });
     revealSelection(nodes[selected],!animate);
-    desc.textContent=unlocked?c.desc:coreUnlockMessage(c.id);
+    const rank=saveData.coreRanks?.[c.id]||0;
+    desc.textContent=unlocked?(rank?'Starting evolution '+rank+' / 4 · ':'')+c.desc:coreUnlockMessage(c.id);
     desc.scrollTop=0;
   }
 
@@ -9065,9 +9074,13 @@ function showCoreSelection(previewCoreId=null){
     if(!isCoreUnlocked(c.id)){notify(coreUnlockMessage(c.id));return;}
     playCoreSound(c.id,'deploy');
     applyCoreDefaults(c);
+    if(saveData.coreRanks?.[c.id])applyStartingRank(saveData.coreRanks[c.id]);
     saveRunCheckpoint();
     notify(c.name+' DEPLOYED');
-    const enterRun=()=>{hideModal();state='playing';last=performance.now();updateUI()};
+    const enterRun=()=>{
+      hideModal();state='playing';last=performance.now();updateUI();
+      if(coreEvolutionQueue.length)showCoreEvolution();
+    };
     const intro=!survival&&currentWorld>=0?worldIntroScenes[currentWorld]:null;
     loadSectorGraphics(survival?'survival':currentWorld,survival?'Survival':world().name,()=>{
       if(intro)narrative.play(intro,{force:true,markSeen:true,onComplete:enterRun});
@@ -9466,6 +9479,75 @@ function openDeliveryCourse(modal,render){
   back.focus({preventScroll:true});
 }
 
+function shardBonus(count){
+  const target=cores.find(c=>c.id===saveData.shardTarget)||cores[0];
+  return `+${count*shardsPerBox} ${target.name} SHARDS`;
+}
+
+function inventoryPanel(){
+  const cards=cores.map((c,i)=>{
+    const rank=saveData.coreRanks[c.id]||0, cost=rankCosts[rank];
+    const amount=saveData.coreShards[c.id]||0, active=c.id===saveData.shardTarget;
+    const unlocked=isCoreUnlocked(c.id);
+    return `<article style="--tone:${c.color}" class="rank-card ${active?'selected':''}">
+      <div class="rank-face"><span class="guide-portrait" style="background-position:${100*i/(cores.length-1)}% 0"></span></div>
+      <div><strong>${c.name}</strong><div>Starting evolution · ${rank} / 4</div>
+      <progress aria-label="${c.name} shards" value="${cost?Math.min(amount,cost):1}" max="${cost||1}"></progress>
+      <div>${amount}${cost?' / '+cost:''} shards</div></div>
+      <div class="rank-actions">
+        <button type="button" data-target="${c.id}" aria-pressed="${active}" ${active?'disabled':''}>${active?'◆ Receiving':'Set target'}</button>
+        <button type="button" data-rank="${c.id}" ${!cost||amount<cost||!unlocked?'disabled':''}>${!cost?'Max rank':!unlocked?'Locked':'Rank Up · '+cost}</button>
+      </div>
+    </article>`;
+  }).join('');
+  const items=(title,list,owned)=>{
+    const entries=list.filter(item=>owned?.[item.id]);
+    return `<h3>${title} · ${entries.length} / ${list.length}</h3><div class="stock-grid">${entries.map(item=>
+      `<article style="--tone:${deliveryTints[item.rarity]}">${itemIcon(item)}<div><strong>${item.name}</strong><div>${item.rarity} · ×${owned[item.id]}</div></div></article>`
+    ).join('')||'None collected yet.'}</div>`;
+  };
+  return `<section class="rank-stock">
+    <h3>Core shards</h3>
+    Each Mystery Delivery gives ${shardsPerBox} shards to your target. Rank Up permanently raises starting evolution for new runs.
+    <div role="status" id="rankNotice"></div>
+    <div class="rank-grid">${cards}</div>
+    ${items('Void weapons',voidWeapons,saveData.voidWeaponInventory)}
+    ${items('Companions',companions,saveData.companionInventory)}
+  </section>`;
+}
+
+function bindInventory(modal,render){
+  for(const button of modal.querySelectorAll('[data-rank],[data-target]')){
+    button.onclick=()=>{
+      if(!button.isConnected||button.disabled)return;
+      const id=button.dataset.rank||button.dataset.target;
+      const c=cores.find(core=>core.id===id);
+      let profile=saveData;
+      if(developerMode){
+        try{profile=JSON.parse(localStorage.getItem(SAVE_KEY));}
+        catch{profile=null;}
+        if(!Number.isFinite(profile?.coreCurrency)){
+          $('rankNotice').textContent='Save unavailable. No shards spent.';
+          return;
+        }
+      }
+      const next=button.dataset.rank?rankUp(profile,id):{...profile,shardTarget:id};
+      if(!next||!writeProfile(next)){
+        $('rankNotice').textContent='Unable to save. No shards spent.';
+        return;
+      }
+      const scroll=modal.querySelector('.supply-content').scrollTop;
+      Object.assign(saveData,{coreRanks:next.coreRanks,coreShards:next.coreShards,shardTarget:next.shardTarget});
+      sfx(button.dataset.rank?'forge':'ui');
+      render();
+      $('rankNotice').textContent=c.name+(button.dataset.rank?' · Starting evolution '+next.coreRanks[id]:' · Receiving shards');
+      modal.querySelector('.supply-content').scrollTop=scroll;
+      const card=modal.querySelector('[data-rank="'+id+'"]').closest('article');
+      (card.querySelector('button:enabled')||modal.querySelector('[aria-current]')).focus({preventScroll:true});
+    };
+  }
+}
+
 function deliveryPanel(){
   const pity=saveData.voidWeaponPity||0,remaining=pityLimit-pity;
   const target=courseTarget(saveData.deliveryCourse);
@@ -9487,7 +9569,7 @@ function deliveryPanel(){
           <span>${pity} / ${pityLimit}</span></div>
         <progress aria-label="Pulls toward the next guaranteed reward" value="${pity}" max="${pityLimit}"></progress>
       </div>
-      <div class="supply-rates"><div class="supply-caption">ODDS FOR NEXT PULL</div><dl>${rates}</dl></div>
+      <div class="supply-rates"><div class="supply-caption">ODDS · ${shardBonus(1)} PER PULL</div><dl>${rates}</dl></div>
       <div class="supply-actions">${pullButton(1)}${pullButton(10)}</div>
     </section>
   </div>`;
@@ -9538,10 +9620,10 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
       <div class="supply-header">
         <button type="button" id="coreUpgradeBack" class="gallery-back" aria-label="Back to main menu">←</button>
         <h2 id="menuHeading">VOID SHOP</h2>
-        <nav aria-label="Void Shop">${button('boxes','Mystery Deliveries')}${button('upgrades','Permanent Upgrades')}</nav>
+        <nav aria-label="Void Shop">${button('boxes','Mystery Deliveries')}${button('upgrades','Upgrades')}${button('inventory','Inventory')}</nav>
         ${shopBalance()}
       </div>
-      <div class="supply-content">${tab==='boxes'?deliveryPanel():'<section class="supply-upgrades" aria-label="Permanent upgrades for all cores on future runs">'+shopUpgradeCards()+'</section>'}</div>
+      <div class="supply-content">${tab==='inventory'?inventoryPanel():tab==='boxes'?deliveryPanel():'<section class="supply-upgrades" aria-label="Permanent upgrades for all cores on future runs">'+shopUpgradeCards()+'</section>'}</div>
     </div>`;
     $('coreUpgradeBack').onclick=back;
     for(const element of modal.querySelectorAll('[data-shop-tab]')){
@@ -9552,6 +9634,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
         modal.querySelector('[aria-current="page"]').focus({preventScroll:true});
       };
     }
+    if(tab==='inventory')return bindInventory(modal,render);
     if(tab==='upgrades'){
       for(const b of modal.querySelectorAll('[data-upgrade]')){
         b.onclick=()=>{
@@ -9586,8 +9669,11 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
       }
       const purchase=buyDeliveries(saveData,count);
       if(!purchase)return;
+      if(!writeProfile(purchase.saveData)){
+        $('pullStatus').textContent='Save unavailable. Pull canceled.';
+        return;
+      }
       saveData=purchase.saveData;
-      persist();
       showDeliveryResults(purchase.rewards,render);
     };
     $('buyMysteryOne').onclick=()=>buy(1);
@@ -9629,7 +9715,10 @@ function showDeliveryResults(rewards,onDone){
       <div class="supply-content">
         <div class="supply-grid ${single?'single':''}">${rewards.map(deliveryCard).join('')}</div>
       </div>
-      <button type="button" class="supply-action multi cancel-action" id="voidTenPullAction">CONTINUE</button>
+      <div class="rank-receipt">
+        ${saveData.shardTarget?shardBonus(rewards.length):''}
+        <button type="button" class="supply-action multi cancel-action" id="voidTenPullAction">CONTINUE</button>
+      </div>
     </section>`;
     $('voidTenPullAction').onclick=onDone;
     $('voidTenPullAction').focus({preventScroll:true});
@@ -17749,6 +17838,8 @@ function buyDeveloperDeliveries(count){
  saveData.voidWeaponPity=saved.voidWeaponPity;
  saveData.voidWeaponNextLegendarySignature=saved.voidWeaponNextLegendarySignature;
  saveData.deliveryCourse=saved.deliveryCourse;
+ saveData.coreShards=saved.coreShards;
+ saveData.shardTarget=saved.shardTarget;
  return purchase.rewards;
 }
 
