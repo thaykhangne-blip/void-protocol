@@ -320,7 +320,7 @@ function drawObjectives(wc){
       ctx.fill();
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(0,0,node.r, -Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,node.progress/BEACON_CAPTURE_SECONDS));
+      ctx.arc(0,0,node.r, -Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,node.progress/roomObjective.duration));
       ctx.strokeStyle='#ffffff';
       ctx.lineWidth=4;
       ctx.stroke();

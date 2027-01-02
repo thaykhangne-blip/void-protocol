@@ -130,6 +130,8 @@ function start(resumeSavedRun=false){
       roomKills=Number(ws.roomKills)||0;
       roomType=ws.roomType||roomType;
       roomObjective=ws.roomObjective||roomObjective;
+      // Older beacon checkpoints stored the default room timer, not a per-beacon duration.
+      if(roomType==='multiObjective')roomObjective.duration=campaignRules(roomType,room,currentWorld).duration;
       blackHole=ws.blackHole?JSON.parse(JSON.stringify(ws.blackHole)):blackHole;
       if(blackHole?.inactive){
         if(blackHole.hp==null)blackHole.hp=Infinity;

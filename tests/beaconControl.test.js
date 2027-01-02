@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
+import {campaignRules} from '../src/modes/routes.js';
 import {runtimeFile} from './runtimeSource.js';
 
 function room(){
  const nodes=['A','B','C'].map((label,i)=>({label,x:200*i,y:0,r:25,progress:0,captured:false}));
  const g={
-  state:'playing',roomType:'multiObjective',roomObjective:{kills:0},blackHole:null,
+  state:'playing',roomType:'multiObjective',roomObjective:{kills:0,...campaignRules('multiObjective',17,4)},blackHole:null,
   objectiveNodes:nodes,player:{x:0,y:0},enemies:[],energy:0,clears:0,rings:[],
   dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),sfx(){},notify(){},burst(){},
   addEnergy:n=>g.energy+=n,completeObjectiveRoom:()=>g.clears++,

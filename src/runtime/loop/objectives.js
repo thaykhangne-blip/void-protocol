@@ -1,5 +1,3 @@
-const BEACON_CAPTURE_SECONDS=3;
-
 // Return true if the objective ended this frame.
 function updateObjectives(dt){
   if(((['defense','survival'].includes(roomType)&&((roomType==='defense')?defenseShip:true)))){
@@ -27,8 +25,8 @@ function updateObjectives(dt){
       if(!contested&&dist(player,node)<68){
         node.progress+=dt;
         // Frame fractions can leave the timer just short at exactly three seconds.
-        if(node.progress>=BEACON_CAPTURE_SECONDS-1e-9){
-          node.progress=BEACON_CAPTURE_SECONDS;
+        if(node.progress>=roomObjective.duration-1e-9){
+          node.progress=roomObjective.duration;
           node.captured=true;
           sfx('objective');
           roomObjective.kills=(roomObjective.kills||0)+1;

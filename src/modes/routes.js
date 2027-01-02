@@ -5,7 +5,7 @@ const missions={
  horde:['HOSTILE SWARM','rapid'],ambush:['AMBUSH','missiles'],
  survival:['LAST STAND','clock'],defense:['SHIP DEFENSE','shield'],
  cargo:['CARGO RUN','cube'],escort:['SHIP ESCORT','wing','Protect the ship for 5 stops'],
- multiObjective:['BEACON CONTROL','target','Capture 3 beacons'],
+ multiObjective:['BEACON CONTROL','target'],
  lockdown:['KEY HUNT','lock','Find 3 keys in the maze'],
  challenge:['ELITE CONTRACT','skull'],
  storm:[eventNames.storm,'fire'],ring:[eventNames.ring,'magnet']
@@ -34,6 +34,7 @@ export function campaignRules(kind,step,world){
  const rules={tier,target:8+step+2*world,duration:18+4*tier,deliveries:3+tier};
  if(kind==='ambush')rules.target+=4;
  if(kind==='defense')rules.duration+=4;
+ if(kind==='multiObjective'){rules.target=3;rules.duration=3;}
  if(kind==='challenge'){
   rules.target=5+2*tier+world;
   rules.modifier={name:'OVERCHARGED',enemyHp:1+.08*tier,enemyDamage:1+.06*tier,bonusShards:50+5*step};
@@ -48,6 +49,7 @@ function describe(kind,step,world){
   case 'horde':return 'Defeat '+target+' enemies';
   case 'ambush':return 'Defeat '+target+' flanking ships';
   case 'challenge':return 'Defeat '+target+' shielded elites';
+  case 'multiObjective':return `Capture ${target} beacons · ${duration}s each`;
   case 'cargo':return 'Deliver '+rules.deliveries+' shipments';
   case 'defense':return 'Guard the ship for '+duration+'s';
   case 'survival':return 'Survive for '+duration+'s';

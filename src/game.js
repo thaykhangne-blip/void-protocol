@@ -68,7 +68,7 @@ import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=5';
 import {makeEventideShards} from './render/cores/aether/eventideArt.js?v=2';
 import {createRendLabels} from './render/cores/aether/rend.js';
 import {drawPortalBeam} from './render/cores/aether/aetherRifts.js';
-import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.js?v=5';
+import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.js?v=6';
 import {layoutStation,drawStation,stationDockAt,nearDock} from './render/world/stationArt.js?v=5';
 import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js?v=6';
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
@@ -6093,6 +6093,8 @@ function start(resumeSavedRun=false){
       roomKills=Number(ws.roomKills)||0;
       roomType=ws.roomType||roomType;
       roomObjective=ws.roomObjective||roomObjective;
+      // Older beacon checkpoints stored the default room timer, not a per-beacon duration.
+      if(roomType==='multiObjective')roomObjective.duration=campaignRules(roomType,room,currentWorld).duration;
       blackHole=ws.blackHole?JSON.parse(JSON.stringify(ws.blackHole)):blackHole;
       if(blackHole?.inactive){
         if(blackHole.hp==null)blackHole.hp=Infinity;
@@ -6445,8 +6447,7 @@ function enterRoom(){
   }
   if(roomType==='cargo')cargoRoute=createCargoRoute(0,rules.deliveries);
   if(roomType==='multiObjective'){
-    objectiveNodes=Array.from({length:3},(_,i)=>({x:W*(.22+i*.28),y:H*(i===1?.72:.30),r:25,progress:0,captured:false,label:['A','B','C'][i],color:['#72f6ff','#ffe38a','#c29aff'][i]}));
-    roomObjective.target=3;
+    objectiveNodes=Array.from({length:roomObjective.target},(_,i)=>({x:W*(.22+i*.28),y:H*(i===1?.72:.30),r:25,progress:0,captured:false,label:['A','B','C'][i],color:['#72f6ff','#ffe38a','#c29aff'][i]}));
   }
   if(roomType==='lockdown'){keyMaze=createKeyMaze();keyNodes=keyMaze.keys;roomObjective.target=3;}
   if(roomType==='challenge'){
@@ -6480,7 +6481,7 @@ function enterRoom(){
   else if(roomObjective.hazard)notify(roomTypeName()+' · '+roomObjective.duration+'s');
   else if(roomType==='survival')notify(`SURVIVE FOR ${roomObjective.duration}s`);
   else if(roomType==='escort')notify(`ESCORT THE SHIP TO ALL ${escortRoute.points.length} WAYPOINTS`);
-  else if(roomType==='multiObjective')notify(`CAPTURE 3 BEACONS · ${BEACON_CAPTURE_SECONDS}s EACH`);
+  else if(roomType==='multiObjective')notify(`CAPTURE ${roomObjective.target} BEACONS · ${roomObjective.duration}s EACH`);
   else if(roomType==='lockdown')notify('FIND 3 KEYS');
   else if(roomType==='challenge')notify(`ELITE CONTRACT · ${challengeModifier.name} · DEFEAT ${roomObjective.target} ENEMIES · +${challengeModifier.bonusShards} VOID SHARDS`);
   $('phase').textContent=`S${currentWorld+1} · RUN ${String(run).padStart(2,'0')} · ${String(room).padStart(2,'0')}/${world().rooms}`;
@@ -12948,7 +12949,7 @@ function drawObjectives(wc){
       ctx.fill();
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(0,0,node.r, -Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,node.progress/BEACON_CAPTURE_SECONDS));
+      ctx.arc(0,0,node.r, -Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,node.progress/roomObjective.duration));
       ctx.strokeStyle='#ffffff';
       ctx.lineWidth=4;
       ctx.stroke();
@@ -16672,8 +16673,6 @@ function updateSpawns(dt,step){
 }
 
 
-const BEACON_CAPTURE_SECONDS=3;
-
 // Return true if the objective ended this frame.
 function updateObjectives(dt){
   if(((['defense','survival'].includes(roomType)&&((roomType==='defense')?defenseShip:true)))){
@@ -16701,8 +16700,8 @@ function updateObjectives(dt){
       if(!contested&&dist(player,node)<68){
         node.progress+=dt;
         // Frame fractions can leave the timer just short at exactly three seconds.
-        if(node.progress>=BEACON_CAPTURE_SECONDS-1e-9){
-          node.progress=BEACON_CAPTURE_SECONDS;
+        if(node.progress>=roomObjective.duration-1e-9){
+          node.progress=roomObjective.duration;
           node.captured=true;
           sfx('objective');
           roomObjective.kills=(roomObjective.kills||0)+1;
