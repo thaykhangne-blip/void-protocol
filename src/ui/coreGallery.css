@@ -353,3 +353,20 @@
  #overlay #modal.core-gallery #coreHoloDeploy{height:34px;position:sticky;bottom:0;z-index:1}
  #overlay #modal.core-gallery .gallery-strip button small{font-size:9px!important}
 }
+
+#modal.core-gallery .gallery-rank{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ background:linear-gradient(105deg,#201932ed,#101c32ed);border:1px solid #78609480;
+ padding:8px 12px;border-radius:5px;color:white;font:clamp(12px,1.1cqw,17px)/1.6 var(--font-ui);
+}
+#modal .gallery-rank span{display:block;color:#ffa7d8}
+#overlay #modal.core-gallery #coreRankUp{
+ --surface:#ffd4ee;--ink-color:#231532;--corners:4px;--pad:0 12px;
+ height:42px;flex:none;font:clamp(12px,1.1cqw,17px)/1.4 var(--display);text-transform:uppercase;
+}
+#overlay #modal.core-gallery #coreRankUp:disabled{
+ --surface:#222944;--ink-color:#e0e6fb;--stroke:1px solid #586788;
+}
+@container (min-width:800px) and (min-height:671px){
+ #modal.core-gallery .gallery-body:has(.gallery-rank){--gap:clamp(7px,1cqh,16px)}
+}

@@ -8990,6 +8990,10 @@ function showCoreSelection(previewCoreId=null){
     </section>
     <section class="gallery-strip" id="coreHoloAbilities" aria-label="Core abilities"></section>
     <section class="gallery-strip" id="coreHoloEvolutions"></section>
+    <section class="gallery-rank">
+      <div id="rankNotice" role="status"></div>
+      <button type="button" id="coreRankUp" aria-describedby="rankNotice"></button>
+    </section>
     <div class="gallery-gear">
      <div id="coreVoidWeaponSlot"></div><div id="coreCompanionSlot"></div>
     </div>
@@ -9002,6 +9006,35 @@ function showCoreSelection(previewCoreId=null){
     const id=c.id,element=coreDetails[id].element;
     const size=({ember:'Large',vengeance:'Large',frost:'Small',flash:'Small',remielle:'Small'})[id]||'Medium';
     return [(BASE_ATK*c.dmg).toFixed(1),c.maxHp,c.armor,element,c.fireRate.toFixed(2)+'/s',size];
+  };
+
+  function refreshRank(){
+    const c=cores[selected],rank=saveData.coreRanks[c.id]||0;
+    const cost=rankCosts[rank],button=$('coreRankUp'),unlocked=isCoreUnlocked(c.id);
+    $('rankNotice').innerHTML=`Starting evolution · ${rank} / ${rankCosts.length}
+      <span>Universal Shards · ${saveData.coreShards.toLocaleString('en-US')}</span>`;
+    button.disabled=!cost||!unlocked||saveData.coreShards<cost;
+    button.textContent=!unlocked?'Locked':cost?'Rank Up · '+cost:'Max rank';
+  }
+
+  $('coreRankUp').onclick=()=>{
+    const c=cores[selected];
+    if(!isCoreUnlocked(c.id)||$('coreRankUp').disabled)return;
+    let profile=saveData;
+    // Developer runs must never persist their temporary unlocks.
+    if(developerMode){
+      try{profile=JSON.parse(localStorage.getItem(SAVE_KEY));}
+      catch{profile=null;}
+    }
+    const next=Number.isFinite(profile?.coreCurrency)&&rankUp(profile,c.id);
+    if(!next||!writeProfile(next)){
+      $('rankNotice').textContent='Save unavailable. No shards spent.';
+      return;
+    }
+    saveData.coreRanks=next.coreRanks;
+    saveData.coreShards=next.coreShards;
+    refreshRank();
+    sfx('forge');
   };
 
   function selectCore(index,animate=true){
@@ -9064,8 +9097,8 @@ function showCoreSelection(previewCoreId=null){
       button.setAttribute('aria-current',String(i===selected));
     });
     revealSelection(nodes[selected],!animate);
-    const rank=saveData.coreRanks?.[c.id]||0;
-    desc.textContent=unlocked?(rank?'Starting evolution '+rank+' / 4 · ':'')+c.desc:coreUnlockMessage(c.id);
+    refreshRank();
+    desc.textContent=unlocked?c.desc:coreUnlockMessage(c.id);
     desc.scrollTop=0;
   }
 
@@ -9480,22 +9513,19 @@ function openDeliveryCourse(modal,render){
   back.focus({preventScroll:true});
 }
 
+function universalShardIcon(){
+  return `<svg viewBox="0 0 64 64" width="100%" aria-hidden="true">
+    <path fill="#763ddb" stroke="#ffcdfc" d="M40 4 53 23 26 60 12 39Z"/>
+    <path fill="#f48eff" d="M40 5 37 27 13 39Z"/>
+    <path fill="#fff4ff" d="M40 5 52 23 37 27Z"/>
+    <path fill="#ae70ff" d="M13 39 37 27 26 59Z"/>
+    <path fill="#ffb5ef" d="M37 27 52 23 26 59Z"/>
+    <path fill="white" d="M18 11 20 18 27 20 20 22 18 29 16 22 9 20 16 18Z M49 38 51 44 57 46 51 48 49 54 47 48 41 46 47 44Z"/>
+  </svg>`;
+}
+
 function inventoryPanel(){
-  const cards=cores.map((c,i)=>{
-    const rank=saveData.coreRanks[c.id]||0, cost=rankCosts[rank];
-    const amount=saveData.coreShards;
-    const unlocked=isCoreUnlocked(c.id);
-    return `<article style="--tone:${c.color}" class="rank-card">
-      <div class="rank-face"><span class="guide-portrait" style="background-position:${100*i/(cores.length-1)}% 0"></span></div>
-      <div><strong>${c.name}</strong><div>Starting evolution · ${rank} / 4</div>
-      <progress aria-label="${c.name} shards" value="${cost?Math.min(amount,cost):1}" max="${cost||1}"></progress>
-      <div>${amount}${cost?' / '+cost:''} shards</div></div>
-      <div class="rank-actions">
-        <button type="button" data-rank="${c.id}" ${!cost||amount<cost||!unlocked?'disabled':''}>${!cost?'Max rank':!unlocked?'Locked':'Rank Up · '+cost}</button>
-      </div>
-    </article>`;
-  }).join('');
-  const tabs=['Rank Up','Void weapons','Companions'];
+  const tabs=['Void weapons','Companions','Resources'];
   const items=(list,owned)=>{
     const entries=list.filter(item=>owned?.[item.id]);
     if(!entries.length)return '<div class="stock-empty">None collected yet. Find rewards in Mystery Deliveries.</div>';
@@ -9510,11 +9540,22 @@ function inventoryPanel(){
     </div>`;
   };
   const count=(list,owned)=>list.filter(item=>owned?.[item.id]).length+' / '+list.length;
-  const counts=[saveData.coreShards+' shards',count(voidWeapons,saveData.voidWeaponInventory),count(companions,saveData.companionInventory)];
-  const panels=[`<div class="rank-help"><strong>${saveData.coreShards} Universal Shards</strong> · Spend on any unlocked core to permanently raise its starting evolution.<br>When shards drop · ${shardWeights.map((chance,i)=>'×'+(i+1)+' ('+chance+'%)').join(' · ')}.</div>
-    <div role="status" id="rankNotice"></div><div class="rank-grid">${cards}</div>`,
-    items(voidWeapons,saveData.voidWeaponInventory),items(companions,saveData.companionInventory)];
-  return `<section class="rank-stock">
+  const resources=`<div class="resource-grid">
+    <article style="--tone:${deliveryTints.fragments}">
+      <div class="resource-art">${icon('fragments','✦')}</div>
+      <div><strong>Nexus Fragments</strong><b>${saveData.coreCurrency.toLocaleString('en-US')}</b></div>
+      <div>Spend in the Void Shop on Mystery Deliveries and permanent upgrades.</div>
+    </article>
+    <article style="--tone:${deliveryTints.shards}">
+      <div class="resource-art">${universalShardIcon()}</div>
+      <div><strong>Universal Shards</strong><b>${saveData.coreShards.toLocaleString('en-US')}</b></div>
+      <div>Spend on any unlocked core during core selection to raise its starting evolution.</div>
+      <div>When shards drop · ${shardWeights.map((chance,i)=>'×'+(i+1)+' ('+chance+'%)').join(' · ')}</div>
+    </article>
+  </div>`;
+  const counts=[count(voidWeapons,saveData.voidWeaponInventory),count(companions,saveData.companionInventory),'2 types'];
+  const panels=[items(voidWeapons,saveData.voidWeaponInventory),items(companions,saveData.companionInventory),resources];
+  return `<section class="inventory-stock">
     <div class="stock-tabs" role="tablist" aria-label="Inventory categories">
       ${tabs.map((label,i)=>`<button type="button" role="tab" id="stockTab${i}" aria-controls="stockPanel${i}"
         aria-selected="${i===0}" tabindex="${i===0?0:-1}">${label}<span>${counts[i]}</span></button>`).join('')}
@@ -9535,7 +9576,7 @@ function stockDetail(item,amount){
   </div>`;
 }
 
-function bindInventory(modal,render){
+function bindInventory(modal){
   const tabs=[...modal.querySelectorAll('.stock-tabs button')];
   tabs.forEach((tab,i)=>{
     tab.onclick=()=>{
@@ -9565,35 +9606,7 @@ function bindInventory(modal,render){
       layout.querySelector('aside').innerHTML=stockDetail(item,saveData.voidWeaponInventory[id]||saveData.companionInventory[id]);
     };
   }
-  for(const button of modal.querySelectorAll('[data-rank]')){
-    button.onclick=()=>{
-      if(!button.isConnected||button.disabled)return;
-      const id=button.dataset.rank;
-      const c=cores.find(core=>core.id===id);
-      let profile=saveData;
-      if(developerMode){
-        try{profile=JSON.parse(localStorage.getItem(SAVE_KEY));}
-        catch{profile=null;}
-        if(!Number.isFinite(profile?.coreCurrency)){
-          $('rankNotice').textContent='Save unavailable. No shards spent.';
-          return;
-        }
-      }
-      const next=rankUp(profile,id);
-      if(!next||!writeProfile(next)){
-        $('rankNotice').textContent='Unable to save. No shards spent.';
-        return;
-      }
-      const scroll=modal.querySelector('.supply-content').scrollTop;
-      Object.assign(saveData,{coreRanks:next.coreRanks,coreShards:next.coreShards});
-      sfx('forge');
-      render();
-      $('rankNotice').textContent=c.name+' · Starting evolution '+next.coreRanks[id];
-      modal.querySelector('.supply-content').scrollTop=scroll;
-      const card=modal.querySelector('[data-rank="'+id+'"]').closest('article');
-      (card.querySelector('button:enabled')||$('stockTab0')).focus({preventScroll:true});
-    };
-  }
+
 }
 
 function deliveryPanel(){
@@ -9682,7 +9695,7 @@ function showCoreUpgradeSystem(back=showMainMenu,initialTab='boxes'){
         modal.querySelector('[aria-current="page"]').focus({preventScroll:true});
       };
     }
-    if(tab==='inventory')return bindInventory(modal,render);
+    if(tab==='inventory')return bindInventory(modal);
     if(tab==='upgrades'){
       for(const b of modal.querySelectorAll('[data-upgrade]')){
         b.onclick=()=>{
@@ -9734,14 +9747,7 @@ function deliveryCard(reward,index){
   const item=deliveryItem(reward);
   const shard=reward.type==='core-shards';
   const name=shard?'Universal Shards':item?.name||'Nexus Fragments';
-  const art=shard?`<svg viewBox="0 0 64 64" width="100%" aria-hidden="true">
-    <path fill="#763ddb" stroke="#ffcdfc" d="M40 4 53 23 26 60 12 39Z"/>
-    <path fill="#f48eff" d="M40 5 37 27 13 39Z"/>
-    <path fill="#fff4ff" d="M40 5 52 23 37 27Z"/>
-    <path fill="#ae70ff" d="M13 39 37 27 26 59Z"/>
-    <path fill="#ffb5ef" d="M37 27 52 23 26 59Z"/>
-    <path fill="white" d="M18 11 20 18 27 20 20 22 18 29 16 22 9 20 16 18Z M49 38 51 44 57 46 51 48 49 54 47 48 41 46 47 44Z"/>
-  </svg>`:
+  const art=shard?universalShardIcon():
     item?itemIcon(item):icon('fragments','✦');
   const stars={legendary:5,unique:4,rare:3}[reward.rarity];
   const kind=reward.type==='companion'?'COMPANION':'VOID WEAPON';

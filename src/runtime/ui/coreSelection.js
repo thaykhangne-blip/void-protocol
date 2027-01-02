@@ -55,6 +55,10 @@ function showCoreSelection(previewCoreId=null){
     </section>
     <section class="gallery-strip" id="coreHoloAbilities" aria-label="Core abilities"></section>
     <section class="gallery-strip" id="coreHoloEvolutions"></section>
+    <section class="gallery-rank">
+      <div id="rankNotice" role="status"></div>
+      <button type="button" id="coreRankUp" aria-describedby="rankNotice"></button>
+    </section>
     <div class="gallery-gear">
      <div id="coreVoidWeaponSlot"></div><div id="coreCompanionSlot"></div>
     </div>
@@ -67,6 +71,35 @@ function showCoreSelection(previewCoreId=null){
     const id=c.id,element=coreDetails[id].element;
     const size=({ember:'Large',vengeance:'Large',frost:'Small',flash:'Small',remielle:'Small'})[id]||'Medium';
     return [(BASE_ATK*c.dmg).toFixed(1),c.maxHp,c.armor,element,c.fireRate.toFixed(2)+'/s',size];
+  };
+
+  function refreshRank(){
+    const c=cores[selected],rank=saveData.coreRanks[c.id]||0;
+    const cost=rankCosts[rank],button=$('coreRankUp'),unlocked=isCoreUnlocked(c.id);
+    $('rankNotice').innerHTML=`Starting evolution · ${rank} / ${rankCosts.length}
+      <span>Universal Shards · ${saveData.coreShards.toLocaleString('en-US')}</span>`;
+    button.disabled=!cost||!unlocked||saveData.coreShards<cost;
+    button.textContent=!unlocked?'Locked':cost?'Rank Up · '+cost:'Max rank';
+  }
+
+  $('coreRankUp').onclick=()=>{
+    const c=cores[selected];
+    if(!isCoreUnlocked(c.id)||$('coreRankUp').disabled)return;
+    let profile=saveData;
+    // Developer runs must never persist their temporary unlocks.
+    if(developerMode){
+      try{profile=JSON.parse(localStorage.getItem(SAVE_KEY));}
+      catch{profile=null;}
+    }
+    const next=Number.isFinite(profile?.coreCurrency)&&rankUp(profile,c.id);
+    if(!next||!writeProfile(next)){
+      $('rankNotice').textContent='Save unavailable. No shards spent.';
+      return;
+    }
+    saveData.coreRanks=next.coreRanks;
+    saveData.coreShards=next.coreShards;
+    refreshRank();
+    sfx('forge');
   };
 
   function selectCore(index,animate=true){
@@ -129,8 +162,8 @@ function showCoreSelection(previewCoreId=null){
       button.setAttribute('aria-current',String(i===selected));
     });
     revealSelection(nodes[selected],!animate);
-    const rank=saveData.coreRanks?.[c.id]||0;
-    desc.textContent=unlocked?(rank?'Starting evolution '+rank+' / 4 · ':'')+c.desc:coreUnlockMessage(c.id);
+    refreshRank();
+    desc.textContent=unlocked?c.desc:coreUnlockMessage(c.id);
     desc.scrollTop=0;
   }
 

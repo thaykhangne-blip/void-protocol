@@ -475,31 +475,22 @@
 #modal .supply-card strong{color:white;text-shadow:0 2px 4px #030712}
 #modal .supply-card em{color:#d8e3f8;font-style:normal}
 
-#modal .rank-stock{
+#modal .inventory-stock{
  max-width:1440px;margin:auto;padding:2cqh var(--side) 5cqh;color:#c4d4ed;line-height:1.5;
 }
-#modal .rank-grid{
- display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;
+#modal .resource-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;
 }
-#modal .rank-stock article{
- display:grid;align-items:center;grid-template-columns:auto 1fr;gap:12px;
- padding:16px;border:1px solid #7899c947;border-radius:6px;
+#modal .resource-grid article{
+ display:grid;grid-template-columns:auto 1fr;align-content:start;align-items:center;gap:16px;
+ padding:clamp(16px,2cqw,32px);border:1px solid #425373;border-top:2px solid var(--tone);
  background:linear-gradient(120deg,color-mix(in srgb,var(--tone) 13%,#081427),#091329ed);
- font-size:clamp(13px,1.08cqw,17px);--icon-size:48px;
+ border-radius:6px;line-height:1.8;
 }
-#modal .rank-stock strong{font:1.1em/1.55 var(--display);color:var(--tone)}
-#modal .rank-face{width:clamp(60px,6cqw,94px);border-radius:50%;overflow:hidden;background:#050d21}
-#modal .rank-face span{display:block}
-#modal .rank-stock progress{display:block;width:100%;height:7px;margin:7px 0;accent-color:var(--tone)}
-#modal .rank-actions{display:grid;grid-column:1/-1}
-#overlay #modal .rank-actions button{
- --surface:#10233d;--stroke:1px solid #8ec0ff54;--corners:3px;height:44px;
-}
-#overlay #modal .rank-actions button[data-rank]:enabled{--surface:var(--tone);--ink-color:#071225;font-weight:700}
-#rankNotice{color:var(--warm);font:var(--fine)/1.5 var(--display);letter-spacing:.06em}
-#rankNotice{min-height:2em}
-#modal .rank-card>div:nth-child(2){display:grid;gap:5px;line-height:1.6}
-#modal .rank-help{line-height:1.85;text-wrap:pretty}
+#modal .resource-art{width:clamp(52px,6cqw,88px);aspect-ratio:1;display:grid;place-items:center;--icon-size:85%}
+#modal .resource-grid b{display:block;color:white;font:1.6em/1.5 var(--display)}
+#modal .resource-grid article>div:nth-child(n+3){grid-column:1/-1}
+#modal .inventory-stock strong{font:1.1em/1.55 var(--display);color:var(--tone)}
 #modal .stock-tabs{
  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 clamp(18px,3cqh,32px);
 }
@@ -553,4 +544,3 @@
  #modal .stock-layout aside{position:static}
 }
 #modal .supply-card[data-tier=shards] .supply-stars{font:bold 1.12em/1.15 var(--display);letter-spacing:.03em}
-#modal .rank-help strong{--tone:#ffa7d8}
