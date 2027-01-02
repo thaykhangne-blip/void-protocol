@@ -54,7 +54,7 @@ const catalog={
  finale:['Radiant Finale','Void Bursts deal damage over time. The target takes 50% more Lumox damage.'],
  wave:['Crystal wave','Light Crystal waves leave lingering damage on affected enemies.'],
  brand:['Viper’s Brand','Each basic swing applies −3 DEF for 6s, stacking up to 3 times. Hits refresh all stacks. DEF can fall below zero. Retribution prioritizes the most stacks.'],
- flock:['Grudge','Lose 5% of Max HP to enemies to gain a viper. A full brood triggers Retribution on the next swing. Each Brand stack adds 10% ATK to a strike and 20% ATK and 16 px to the finishing slash.'],
+ flock:['Grudge','Lose 5% of Max HP to enemies to gain a viper. A full brood triggers Retribution on the next swing. Each Brand stack adds 10% ATK to a strike and 20% ATK to the finishing slash. Both hit a wider area.'],
  veil:['Serpent’s Veil','Take 40% less damage. Time the opening block to trigger Perfect Counter.'],
  counter:['Perfect Counter','Block the first enemy hit in this window to heal, retaliate and empower Siphon.'],
  siphon:['Empowered Siphon','The next third swing that connects in time heals for twice the normal amount.'],

@@ -82,8 +82,8 @@ function perkRankMarkup(showMilestones=true){
     ['Critical Payload',perkRank('CRITICAL PAYLOAD'),'✹','Critical damage +25% per rank.'],
     ['Salvage Protocol',player.shardBonus||0,'⬡','Gain 1 extra Void Shard per kill per rank.'],
     ['Capacitor Killchain',Math.floor((player.energyOnKill||0)/2),'ϟ','Gain 2 extra energy per kill per rank.'],
-    ['Magnetar Field',Math.max(0,Math.round(((player.magnet||55)-55)/45)),'◎','XP pickup range +45 px per rank.'],
-    ['Pulse Reactor',perkRank('PULSE REACTOR'),'✺','Every 2.25s, hit nearby enemies for 38% ATK. Each rank increases range and damage.'],
+    ['Magnetar Field',Math.max(0,Math.round(((player.magnet||55)-55)/45)),'◎',perkDescriptions.magnetarField],
+    ['Pulse Reactor',perkRank('PULSE REACTOR'),'✺',perkDescriptions.pulseReactor],
     ['Phase Reserve',perkRank('PHASE RESERVE'),'◇','Gain 1 extra dash charge. Recover charges one at a time.'],
     ['Afterglow Capacitor',perkRank('AFTERGLOW CAPACITOR'),'✹','Recover 8 energy per rank after casting Q.'],
     ['Salvage Dividend',perkRank('SALVAGE DIVIDEND'),'⬡','Collect 10% more Void Shards per rank.'],
@@ -100,8 +100,8 @@ function perkRankMarkup(showMilestones=true){
     ['Prism Flight: Prism Echo',player.phaseFlowPower||0,'✧','Prism Flight strikes and every third basic attack deal 18% more damage per rank.'],
     ['Prism Flight: Multiplicity',player.phaseFlowExtraStrikes||0,'✧','Each Prism Flight pulse fires 1 extra strike per rank.'],
     ['Core Skill Mastery',player.skillLevel||0,'✦',coreTactics[core.id].eRank],
-    ['Infernal Conflux',player.emberSkillRelic||0,'♨','Each rank adds 22% ring damage, 4 Burn damage per second and 8 px of radius.'],
-    ['Absolute Aegis',player.frostSkillRelic||0,'❄','Crystal Ascendancy gains 0.7s duration and 8 px frost field range per rank.'],
+    ['Infernal Conflux',player.emberSkillRelic||0,'♨',perkDescriptions.infernalConflux],
+    ['Absolute Aegis',player.frostSkillRelic||0,'❄',perkDescriptions.absoluteAegis],
     ['Black Sun Catalyst',player.novaSkillRelic||0,'◉','Black Sun lasts 0.4s longer and deals 8% more periodic damage per rank.'],
     ['Daybreak Chorus',player.remielleSkillRelic||0,'✧','Each rank adds 22% Prism Flight damage and 0.7s of flight.'],
     ['Worldtree Protocol',perkRank('NATURE: WORLDTREE PROTOCOL'),'❧','Verdant Overdrive lasts 3s longer and attack drones deal 20% more damage per rank.'],
@@ -264,7 +264,7 @@ function marketItems(sold=[]){
       desc:'Gain 2 extra energy per kill.',
       buy:()=>{player.energyOnKill=(player.energyOnKill||0)+2;build.push('Capacitor Killchain')}
     },
-    {id:'magnetar',title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',cost:45,rank:()=>marketRank('magnetar'),maxRank:5,desc:'XP pickup range +45 px.',buy:()=>{player.magnet=(player.magnet||55)+45;build.push('Magnetar Field')}},
+    {id:'magnetar',title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',cost:45,rank:()=>marketRank('magnetar'),maxRank:5,desc:perkDescriptions.magnetarField,buy:()=>{player.magnet=(player.magnet||55)+45;build.push('Magnetar Field')}},
     {
       id:'pulse',
       title:'PULSE REACTOR',
@@ -273,7 +273,7 @@ function marketItems(sold=[]){
       cost:70,
       rank:()=>marketRank('pulse'),
       maxRank:8,
-      desc:'Every 2.25s, hit enemies within 90 px for 38% ATK. Each rank increases range and damage.',
+      desc:perkDescriptions.pulseReactor,
       buy:()=>{
         player.pulseAura=Math.min(170,(player.pulseAura||0)+24);
         player.pulseTimer=Math.min(player.pulseTimer||2.25,1);

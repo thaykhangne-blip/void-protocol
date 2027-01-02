@@ -17,9 +17,9 @@ export const coreTactics={
   },
   corvus:{
     weapon:'Line up enemies on the third swing and keep them between you and the returning crescent.',
-    style:'“Every wound is remembered.” ★★★★☆ · Sustain DPS / Counterattacker. Stay 160–200 px away to land the outer edge. Close in to counter a telegraphed hit.',
+    style:'“Every wound is remembered.” ★★★★☆ · Sustain DPS / Counterattacker. Keep your target at the scythe’s edge. Watch for white diamonds under its hull. Close in to counter a telegraphed hit.',
     basic:'Reaping Crescent',passive:'Rift Brood',
-    normal:'Aim for full damage. Other enemies take 75% and still gain a violet Brand mark. White diamonds track the combo. Swing three adds Siphon.',
+    normal:'Aim for full damage. Other enemies take 75% and still gain a violet Brand mark. The diamonds count your swings. Swing three adds Siphon.',
     trigger:'Brand a cluster before filling your brood. Retribution strikes the most branded enemy first. Aim to choose between tied targets.',
     skill:'Block just before impact to heal immediately, then land the third swing within 5s for double Siphon.',
     ultimate:'Brand a group before casting. Keep marking new enemies as the brood strikes every second. Each can trigger Retribution once per cast.',
@@ -39,7 +39,7 @@ export const coreTactics={
     ultimate:'Let the storm run for more hits, or shatter early while enemies are still marked.',
     dash:'Dash through chilled targets to freeze them with the enhanced dash.',
     paths:['Spread Chill through dense groups to interrupt several enemies at once.','Build Fracture on a single target for faster, heavier shatters.'],
-    eRank:'Each rank adds 10 px to the chilling field radius.',
+    eRank:'Each rank slightly widens the chilling field.',
     qRank:'Pulses and the finisher hit harder. Each rank extends the final freeze by 0.25s.',
     growth:'+0.8 ATK · +10 Max HP · +2 DEF'
   },
@@ -72,7 +72,7 @@ export const coreTactics={
     growth:'Drone capacity grows at levels 5 and 10.'
   },
   elemental:{
-    weapon:'Keep three different marks on one target. The next hit detonates them and spreads marks within 82 px.',
+    weapon:'Keep three different marks on one target. The next hit detonates them and spreads marks to nearby enemies.',
     style:'Stack different marks on one enemy, then spread reactions to the group.',
     basic:'Elemental cubes',passive:'Elemental marks',
     normal:'Check the cube color for its element. Keep firing before the marks expire.',
@@ -123,7 +123,7 @@ export const coreTactics={
     ultimate:'Pull in as many different ships as possible. Collapse early if the blast will finish the fight.',
     dash:'Pull ships into line for a beam. The enhanced dash slows them so they stay together.',
     paths:['Feed smaller wells and Instability into a bigger final collapse.','Deal more damage on collapse and trigger a second implosion.'],
-    eRank:'Each rank adds 10 px to the field radius and strengthens pulses and collapse damage.',
+    eRank:'Each rank widens the field slightly and increases pulse and collapse damage.',
     qRank:'Ranks increase both the sustained damage and the final explosion.',
     growth:'+0.8 ATK · +6 Max HP'
   }

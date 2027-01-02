@@ -76,6 +76,20 @@ test('offers exclude duplicate titles and fill from either remaining pool',()=>{
  assert.ok(rules.supportsPerk('ember','HOMING GUIDANCE'));
 });
 
+test('draft and market cards use the same range descriptions as the Codex',()=>{
+ const descriptions=new Map(perks.PERKCODEXDATA.map(([title,,desc])=>[title,desc]));
+ for(const core of cores){
+  const a=arena(core);
+  runInNewContext(runtimeFile('ui/market'),a);
+  for(const perk of [...a.levelPerks(),...a.roomPerks(),...a.marketItems()]){
+   assert.doesNotMatch(perk.desc,/\d\s*(?:px|pixels?)\b/i,perk.title);
+   if(['MAGNETAR FIELD','PULSE REACTOR','EMBER: INFERNAL CONFLUX','FROST: ABSOLUTE AEGIS'].includes(perk.title)){
+    assert.equal(perk.desc.replace(/^RARE · /,''),descriptions.get(perk.title));
+   }
+  }
+ }
+});
+
 test('Corvus cannot roll external healing or buy repairs, but can still raise Max HP',()=>{
  const a=arena(cores.find(c=>c.id==='corvus'));
  runInNewContext(runtimeFile('ui/market'),a);

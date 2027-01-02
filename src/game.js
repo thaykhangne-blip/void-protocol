@@ -1,9 +1,9 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=23';
-import {ascensions,evolutionStep} from './data/ascension.js?v=12';
-import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=25';
-import {coreTactics} from './data/coreTactics.js?v=15';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=24';
+import {ascensions,evolutionStep} from './data/ascension.js?v=13';
+import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=26';
+import {coreTactics} from './data/coreTactics.js?v=16';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js?v=2';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
@@ -11,7 +11,7 @@ import {createStarChart} from './ui/starChart.js?v=5';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js?v=3';
 import {loadSun,releaseSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=4';
 import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=16';
-import {drawCorvusEffect,drawRavenBrand} from './render/cores/corvusFx.js?v=15';
+import {drawCorvusEffect,drawRavenBrand} from './render/cores/corvusFx.js?v=16';
 import {drawCorvusPose} from './render/cores/corvusArt.js?v=11';
 import {drawFrostWard} from './render/cores/frostFx.js?v=11';
 import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=17';
@@ -22,15 +22,15 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=9';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
-import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=10';
+import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=11';
 import {elementLabel} from './ui/elementSymbols.js?v=3';
-import {createIconSet} from './ui/icons.js?v=65';
+import {createIconSet} from './ui/icons.js?v=66';
 import { createGameAudio } from './audio/audio.js?v=6';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=15';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=3';
 import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=58';
 import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=48';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=45';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=46';
 import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=29';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
 import {paintFieldUnit,buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=8';
@@ -38,23 +38,23 @@ import {drawSalvoCharge,drawPatrolAttack,drawHostileShot,drawHostileImpact} from
 import {drawTitanPlate} from './render/entities/titanArt.js?v=6';
 import {titans,campaignTitan,advanceTitan} from './modes/titans.js?v=5';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
-import {dashForms,drawDashEffect} from './systems/dashForms.js?v=10';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=57';
-import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=57';
+import {dashForms,drawDashEffect} from './systems/dashForms.js?v=11';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=58';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=58';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
-import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects, drawDelusionTags, drawSirenFallback} from './render/entities/companionSprites.js?v=9';
+import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects, drawDelusionTags, drawSirenFallback} from './render/entities/companionSprites.js?v=10';
 import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=49';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
-import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=18';
-import { cores, elements } from './data/cores.js?v=18';
+import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=19';
+import { cores, elements } from './data/cores.js?v=19';
 import {signals,signalOptions,nextSignal,decideSignal,signalEnding} from './data/signals.js?v=2';
 import {specialists,patrolPool,claimHusk,phaseOut,moveSpecialist} from './modes/patrols.js?v=1';
 import {enemyArmor,singularityArmor,enemyDefense,ravenBrandStacks,restoreCoreArmor} from './systems/armor.js?v=2';
-import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=16';
+import { perkDescriptions, PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=17';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=6';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=23';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=24';
 import { paintStoryShot } from './render/storyCinema.js?v=6';
 import { createRunBanter } from './systems/banter.js?v=2';
 import { createBanterHud } from './ui/banter.js?v=1';
@@ -74,12 +74,12 @@ import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=12';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=5';
-import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=20';
-import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=20';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=27';
-import { voidWeapons } from './data/voidWeapons.js?v=10';
-import { companions } from './data/companions.js?v=7';
-import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, MAX_COMPANION_COPIES, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=7';
+import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=21';
+import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=21';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=28';
+import { voidWeapons } from './data/voidWeapons.js?v=11';
+import { companions } from './data/companions.js?v=8';
+import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, MAX_COMPANION_COPIES, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=8';
 
 window.__voidLoaderMedia?.(0);
 const coreMedia = await preloadCoreMedia({
@@ -144,6 +144,15 @@ let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing'
 const GAME_VERSION="0.8.55";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.55",
+    "date": "2027-01-02",
+    "title": "Crescent Moon",
+    "changes": [
+      "Corvus charges Nevermore with two thin violet arcs. A small crescent above the ship fades just before the final sweep. Watch the new cast in the Codex.",
+      "Ability, perk and equipment descriptions now use combat ranges and blast sizes. For Corvus, white diamonds under the target mark the scythe’s edge."
+    ]
+  },
   {
     "version": "0.8.55",
     "date": "2027-01-02",
@@ -232,15 +241,6 @@ const PATCH_NOTES = [
       "Watch for flashes on ordinary ships. Only bosses project attack lines. Expect faster volleys, shifting lanes and follow-up attacks at low health.",
       "Pick up two random transmissions per Campaign sector. Your reply can earn supplies, start a hunt for a rare perk or bring trouble to a later room.",
       "Open Codex → Enemies for animated portraits, counters, boss patterns and a log of your replies. You can replay a call there without changing your run."
-    ]
-  },
-  {
-    "version": "0.8.47",
-    "date": "2027-01-01",
-    "title": "Just the liability",
-    "changes": [
-      "Revisit the Cleaner’s first shift at Dock Nine and find out how a routine bay inspection landed you a five-sector cleanup job.",
-      "Replay Clocking In, Meeting Recap and The Rift Colossus in Codex → Story. Existing unlocks and recovered files carry over."
     ]
   }
 ];
@@ -2015,7 +2015,7 @@ function sustainNevermore(dt){
 function endNevermore(radius){
   player.sovereign=0;
   liveTargets(player,radius,t=>scytheHit(t,3*player.royalPower,'NEVERMORE FINISH'));
-  corvusField('greatScythe',player,.38,radius);
+  corvusField('greatScythe',player,.38,radius,{wave:player.royalWave});
   if(player.lastOmen)corvusField('lastOmen',player,.28,radius);
   if(player.requiem)gainCrow(2);
   sfx('guard_break');
@@ -2137,7 +2137,7 @@ function stepCorvusField(f,dt,previousLife){
     case 'retribution':
       if(!f.target&&!f.wave)break;
       hitRetributionArea(f);
-      corvusField('greatScythe',f,.38,f.radius);
+      corvusField('greatScythe',f,.38,f.radius,{wave:f.wave});
       if(player.ascension>=5)corvusField('shadowField',f,3,f.radius);
       if(player.voidWeaponPassive==='funeral-eclipse')corvusField('execution',f,.16,f.radius,{wave:f.wave});
       break;
@@ -8078,12 +8078,12 @@ function levelPerks(){
     {title:'CRITICAL PAYLOAD',glyph:'✹',color:'#ffe38a',desc:'Critical damage +25%.',action:()=>player.critDamage=perkStat(player.critDamage,.25,3.5)},
     {title:'SALVAGE PROTOCOL',glyph:'⬡',color:'#ffe38a',desc:'Gain 1 extra Void Shard per kill.',action:()=>player.shardBonus=(player.shardBonus||0)+1},
     {title:'CAPACITOR KILLCHAIN',glyph:'ϟ',color:'#c29aff',desc:survival?'Kills give 2 extra energy. The kill energy reserve refills 1 point faster per second.':'Kills give 2 extra energy.',action:()=>player.energyOnKill=(player.energyOnKill||0)+2},
-    {title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',desc:'XP pickup range +45 px.',action:()=>player.magnet=(player.magnet||55)+45},
+    {title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',desc:perkDescriptions.magnetarField,action:()=>player.magnet=(player.magnet||55)+45},
     {
       title:'PULSE REACTOR',
       glyph:'✺',
       color:'#72f6ff',
-      desc:'Every 2.25s, hit enemies within 90 px for 38% ATK. Each rank increases range and damage.',
+      desc:perkDescriptions.pulseReactor,
       action:()=>{
         player.pulseAura=Math.min(170,(player.pulseAura||0)+24);
         player.pulseTimer=Math.min(player.pulseTimer||2.25,1)
@@ -8397,7 +8397,7 @@ function levelPerks(){
       title:'EMBER: INFERNAL CONFLUX',
       glyph:'♨',
       color:'#ff9c65',
-      desc:'RARE · Each rank adds 22% ring damage, 4 Burn damage per second and 8 px of radius.',
+      desc:'RARE · '+perkDescriptions.infernalConflux,
       action:()=>{
         player.emberSkillRelic=Math.min(3,(player.emberSkillRelic||0)+1);
         build.push('Ember: Infernal Conflux '+player.emberSkillRelic)
@@ -8407,7 +8407,7 @@ function levelPerks(){
       title:'FROST: ABSOLUTE AEGIS',
       glyph:'❄',
       color:'#8cecff',
-      desc:`RARE · Crystal Ascendancy lasts 0.7s longer and its frost field reaches 8 px farther per rank.`,
+      desc:'RARE · '+perkDescriptions.absoluteAegis,
       action:()=>{
         player.frostSkillRelic=Math.min(3,(player.frostSkillRelic||0)+1);
         build.push('Frost: Absolute Aegis '+player.frostSkillRelic)
@@ -10225,6 +10225,7 @@ function highlightEffectNumbers(value){
 
 function codexDemoUrl(file,extension){
   const url='assets/codex/'+file+'.'+extension;
+  if(file==='corvus-ultimate')return url+'?v=13';
   if(file==='corvus-forms')return url+'?v=6';
   if(file==='blood-dividend')return url+'?v=2';
   if(file.startsWith('corvus-')||file==='funeral-eclipse')return url+'?v=12';
@@ -11357,8 +11358,8 @@ function perkRankMarkup(showMilestones=true){
     ['Critical Payload',perkRank('CRITICAL PAYLOAD'),'✹','Critical damage +25% per rank.'],
     ['Salvage Protocol',player.shardBonus||0,'⬡','Gain 1 extra Void Shard per kill per rank.'],
     ['Capacitor Killchain',Math.floor((player.energyOnKill||0)/2),'ϟ','Gain 2 extra energy per kill per rank.'],
-    ['Magnetar Field',Math.max(0,Math.round(((player.magnet||55)-55)/45)),'◎','XP pickup range +45 px per rank.'],
-    ['Pulse Reactor',perkRank('PULSE REACTOR'),'✺','Every 2.25s, hit nearby enemies for 38% ATK. Each rank increases range and damage.'],
+    ['Magnetar Field',Math.max(0,Math.round(((player.magnet||55)-55)/45)),'◎',perkDescriptions.magnetarField],
+    ['Pulse Reactor',perkRank('PULSE REACTOR'),'✺',perkDescriptions.pulseReactor],
     ['Phase Reserve',perkRank('PHASE RESERVE'),'◇','Gain 1 extra dash charge. Recover charges one at a time.'],
     ['Afterglow Capacitor',perkRank('AFTERGLOW CAPACITOR'),'✹','Recover 8 energy per rank after casting Q.'],
     ['Salvage Dividend',perkRank('SALVAGE DIVIDEND'),'⬡','Collect 10% more Void Shards per rank.'],
@@ -11375,8 +11376,8 @@ function perkRankMarkup(showMilestones=true){
     ['Prism Flight: Prism Echo',player.phaseFlowPower||0,'✧','Prism Flight strikes and every third basic attack deal 18% more damage per rank.'],
     ['Prism Flight: Multiplicity',player.phaseFlowExtraStrikes||0,'✧','Each Prism Flight pulse fires 1 extra strike per rank.'],
     ['Core Skill Mastery',player.skillLevel||0,'✦',coreTactics[core.id].eRank],
-    ['Infernal Conflux',player.emberSkillRelic||0,'♨','Each rank adds 22% ring damage, 4 Burn damage per second and 8 px of radius.'],
-    ['Absolute Aegis',player.frostSkillRelic||0,'❄','Crystal Ascendancy gains 0.7s duration and 8 px frost field range per rank.'],
+    ['Infernal Conflux',player.emberSkillRelic||0,'♨',perkDescriptions.infernalConflux],
+    ['Absolute Aegis',player.frostSkillRelic||0,'❄',perkDescriptions.absoluteAegis],
     ['Black Sun Catalyst',player.novaSkillRelic||0,'◉','Black Sun lasts 0.4s longer and deals 8% more periodic damage per rank.'],
     ['Daybreak Chorus',player.remielleSkillRelic||0,'✧','Each rank adds 22% Prism Flight damage and 0.7s of flight.'],
     ['Worldtree Protocol',perkRank('NATURE: WORLDTREE PROTOCOL'),'❧','Verdant Overdrive lasts 3s longer and attack drones deal 20% more damage per rank.'],
@@ -11539,7 +11540,7 @@ function marketItems(sold=[]){
       desc:'Gain 2 extra energy per kill.',
       buy:()=>{player.energyOnKill=(player.energyOnKill||0)+2;build.push('Capacitor Killchain')}
     },
-    {id:'magnetar',title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',cost:45,rank:()=>marketRank('magnetar'),maxRank:5,desc:'XP pickup range +45 px.',buy:()=>{player.magnet=(player.magnet||55)+45;build.push('Magnetar Field')}},
+    {id:'magnetar',title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',cost:45,rank:()=>marketRank('magnetar'),maxRank:5,desc:perkDescriptions.magnetarField,buy:()=>{player.magnet=(player.magnet||55)+45;build.push('Magnetar Field')}},
     {
       id:'pulse',
       title:'PULSE REACTOR',
@@ -11548,7 +11549,7 @@ function marketItems(sold=[]){
       cost:70,
       rank:()=>marketRank('pulse'),
       maxRank:8,
-      desc:'Every 2.25s, hit enemies within 90 px for 38% ATK. Each rank increases range and damage.',
+      desc:perkDescriptions.pulseReactor,
       buy:()=>{
         player.pulseAura=Math.min(170,(player.pulseAura||0)+24);
         player.pulseTimer=Math.min(player.pulseTimer||2.25,1);

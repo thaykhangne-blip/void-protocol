@@ -93,7 +93,9 @@ test('all playable cores cover full casts and skip expired effects',()=>{
  // Veil can outlast both its counter window and the short cast flash.
  assert.ok(abilityExtent('corvus',{...p,skillActive:1,veilWindow:0},v,null,[])>=64);
  assert.ok(abilityExtent('corvus',{...p,crows:7},v,null,[])>=72);
- assert.ok(abilityExtent('corvus',{...p,sovereign:1},v,null,[])>=270);
+ const moon=abilityExtent('corvus',{...p,sovereign:1,sideCannons:0},v,null,[]);
+ assert.ok(moon>=80&&moon<=100);
+ assert.ok(abilityExtent('corvus',{...p,sovereign:1,sideCannons:1},v,null,[])>=168);
  assert.ok(abilityExtent('vengeance',{...p,vengeanceUltTimer:1},v,null,[])>=84);
  const empowered={...p,skillLevel:4,frostSkillRelic:2,frostEmpowerTimer:2,frostStormTimer:6};
  assert.ok(abilityExtent('frost',empowered,v,null,[])>=148);

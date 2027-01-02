@@ -37,12 +37,12 @@ The other eight cores produced the same results. The original review follows.
 | --- | --- | --- |
 | Ember | Basic fireballs burn for 60% ATK per second, with an 8 DMG minimum. Expired burns lose their old damage value. | The original fixed 8 damage barely benefited from ATK upgrades. Keep the opening nearly unchanged and reward later investment. |
 | Frost | E arrows go from 215% to 190% ATK. Splinters go from 65% to 45% of arrow damage. Stillpoint raises that to 50% instead of replacing it with 55% of ATK. Singularity hits now apply Chill and trigger Stillpoint. | Guaranteed critical hits dominated packs, yet equipping the signature lowered pack damage. With the new values, Stillpoint raises pack DPS from 83.3 to 119.6. |
-| Flash | Base ATK 7.2 → 7.8, HP 72 → 76. Each bolt can jump 3 times instead of 2, up to 5 with perks. Jump distance 160 → 200 px and damage 58% → 72% ATK. | The most fragile core often missed its first jump. Improve reach while keeping the need to dodge. |
+| Flash | Base ATK 7.2 → 7.8, HP 72 → 76. Each bolt can jump 3 times instead of 2, up to 5 with perks. Each jump reaches 25% farther and damage rises from 58% to 72% ATK. | The most fragile core often missed its first jump. Improve reach while keeping the need to dodge. |
 | Nature | Attack drone bolts 38% → 48% ATK. Verdant Ray 160% → 200% ATK. | Reward keeping two drones alive. Healing already lasted through the entire pressure test. |
 | Prism | E Fire stacks 90% → 72% ATK per second. Keep the 9 DMG minimum. | Trim upgraded Fire rolls without cutting early damage from other elements. |
 | Crimson | Cleave 85% → 55% of blade damage, homing blades 100% → 75% ATK, Bleed 35% → 26% ATK per second per stack. E adds 20% plus 0.4% per 1% missing HP, down from 25% plus 0.5%. Q shield regeneration 6.5% → 4% Max HP per second. | Crimson led both damage tests and lasted through the entire pressure test. Preserve the HP sacrifice, initial shields, Defiance, and low-HP playstyle. |
 | Auralis | Lumox 135% → 155% ATK. Passive light strikes and E strikes 14% → 20% ATK. | Improve fights with no kills to supply Light Crystals. Stored Void Burst scaling stays intact. |
-| Corvus | Hold. Keep the perk-based lifesteal cap, third-swing Siphon, and counter healing. | Strong when surrounded, but the basic swing reaches only 200 px. The close test loses the edge bonus. Watch high attack speed and fully upgraded crowd healing. |
+| Corvus | Hold. Keep the perk-based lifesteal cap, third-swing Siphon, and counter healing. | Strong when surrounded, but the basic swing has limited reach. The close test loses the edge bonus. Watch high attack speed and fully upgraded crowd healing. |
 | Aether | Hold. Keep Rend and Black Sun unchanged. | Good single-target scaling and defense, with basic attacks and energy generation suspended during Black Sun. |
 
 ## Matched results
@@ -65,7 +65,7 @@ Each cell shows v0.8.32 → v0.8.33. Damage is total DPS across the targets. The
 
 Run `node scripts/coreBalance.js 6` in the repository. For the original results, run the same script against v0.8.32 (commit `2b8a06c`). The script uses the game’s combat modules with six repeatable random seeds, 30 simulation ticks per second and 30 seconds per trial. An unchanged result appears once.
 
-- The standard rotation uses E when ready and one fully charged Q at 5 seconds. The first two columns of the script isolate basic attacks and then basics with E. The benchmark skips the cinematic pause. The Singularity is 174 px away, or 72 px in the close test.
+- The standard rotation uses E when ready and one fully charged Q at 5 seconds. The first two columns of the script isolate basic attacks and then basics with E. The benchmark skips the cinematic pause. The benchmark places the Singularity 174 arena units away, at the scythe’s edge, or 72 arena units away for the close test.
 - Pack and spread tests use six stationary targets. Wave mode replaces each defeated 45 HP ship in the spread layout, allowing on-kill effects. Pressure mode hits the pilot for 12 damage every 2 seconds before Rend, shields, invulnerability and mitigation.
 - Signature tests equip one copy of each core’s own weapon. Upgraded tests add four ATK ranks, four critical chance ranks, five attack speed ranks and rank 2 E and Q. Other tests use starting stats. All runs omit companions and random perks.
 - These simulations isolate combat mechanics. They do not measure campaign clear rates, player movement, dodging, enemy AI, energy economy or every evolution and perk combination. Packed targets favor melee and splash damage. A full 30 seconds of survival only means that the test ended while the core was still alive.

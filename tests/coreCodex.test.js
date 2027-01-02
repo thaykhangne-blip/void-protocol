@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {runtimeFile} from './runtimeSource.js';
+import {statusPanel} from '../src/ui/coreStatuses.js';
 import {statusIcon} from '../src/ui/statusIcons.js';
 import {elementLabel} from '../src/ui/elementSymbols.js';
 import {cores,elements} from '../src/data/cores.js';
@@ -27,6 +28,17 @@ function guide(){
     'Object.assign(globalThis,{codexClips,coreUpgradeDefs})'].join('\n'),a);
   return a;
 }
+
+test('combat guides describe distances without screen units',()=>{
+  const catalogs={cores,coreDetails,coreTactics,ascensions,dashForms,PERKCODEXDATA,companions,voidWeapons};
+  const distance=/\d\s*(?:px|pixels?)\b/i;
+  for(const [name,data] of Object.entries(catalogs)){
+    assert.doesNotMatch(JSON.stringify(data),distance,name);
+  }
+  for(const core of cores){
+    assert.doesNotMatch(statusPanel(core,[]).replace(/<[^>]+>/g,''),distance,core.id);
+  }
+});
 
 const asset=name=>readFileSync(new URL('../assets/codex/'+name,import.meta.url));
 function checkDemo(file){
@@ -62,7 +74,7 @@ test('each move and signature pairs a still with an on-demand GIF and matching c
       assert.equal(copy.replace(/<[^>]+>/g,''),effect);
       assert.ok(html.includes(tip)&&html.includes(name));
       assert.doesNotMatch(html,/undefined|NaN|<video|\.mp4|\.gif|posters\.webp/);
-      const revision=id==='corvus'?'?v=12':file==='blood-dividend'?'?v=2':'';
+      const revision=file==='corvus-ultimate'?'?v=13':id==='corvus'?'?v=12':file==='blood-dividend'?'?v=2':'';
       assert.ok(html.includes('src="assets/codex/'+file+'.webp'+revision+'"'));
       assert.ok(html.includes('data-demo="'+file+'"'));
       checkDemo(file);
@@ -115,14 +127,14 @@ function mockDemo(a){
   return {button,images,timers};
 }
 
-test('Corvus plays the amethyst revision of every demo while retaining its evolution strip',()=>{
+test('Corvus refreshes only the Nevermore demo and retains its other clips and evolution strip',()=>{
   const a=guide(),{button,images}=mockDemo(a);
   for(const key of a.codexClips){
     const {file}=a.coreLesson('corvus',key);
     const play=button(file);
     a.bindCodexDemo(play);
     play.onclick();
-    assert.equal(images.at(-1).src,'assets/codex/'+file+'.gif?v=12');
+    assert.equal(images.at(-1).src,'assets/codex/'+file+'.gif?v='+(key==='ultimate'?13:12));
   }
   a.stopCodexVideo();
   assert.ok(a.codexEvolution('corvus').includes('assets/codex/corvus-forms.webp?v=6'));

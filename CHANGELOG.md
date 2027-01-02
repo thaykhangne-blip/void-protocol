@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.55 — 2027-01-02 — Crescent Moon
+
+- Corvus charges Nevermore with two thin violet arcs. A small crescent above the ship fades just before the final sweep. Watch the new cast in the Codex.
+- Ability, perk and equipment descriptions now use combat ranges and blast sizes. For Corvus, white diamonds under the target mark the scythe’s edge.
+
 ## v0.8.55 — 2027-01-02 — Split Amethyst
 
 - A four-point rift now shines through Corvus’s amethyst in all five forms. Fine scale patterns catch the light on the crescent edges.
@@ -117,8 +122,8 @@
 
 - Each Corvus basic swing applies one stack of Raven’s Brand to every enemy hit. Each stack lowers DEF by 3 for 6s, up to 3 stacks. Basic hits refresh the timer. DEF can fall below zero.
 - Violet feathers above enemies show their stacks. Boss and Singularity bars show the count and time remaining. Pause and open Orbital Build for details.
-- Retribution sends crows to enemies with the most stacks first. Each stack adds 10% ATK to the dive, 5% ATK to splash damage and 8 px to the blast radius. The finishing slash grows from 220% to 280% ATK and from 112 to 160 px.
-- Nevermore sends 5 crows, or 7 as Raven Matriarch, even with no crows stored. They seek enemies within 440 px and deal 60% ATK on impact plus 30% ATK to nearby enemies within 52 px. Raven’s Brand increases both damage and radius.
+- Retribution sends crows to enemies with the most stacks first. Each stack widens the blast and adds 10% ATK to the dive and 5% ATK to splash damage. The finishing slash reaches farther and grows from 220% to 280% ATK.
+- Nevermore sends 5 crows, or 7 as Raven Matriarch, even with no crows stored. They seek enemies within targeting range and deal 60% ATK on impact plus 30% ATK to others in a small radius. Raven’s Brand increases both damage and radius.
 - Each branded enemy hit by the opening burst or crow wave triggers a Retribution slash once per cast. Overlapping slashes and Funeral Eclipse executions each deal damage once per enemy. Mourning Bell restores energy once per cast.
 
 ## v0.8.36 — 2027-01-01 — Boss buff icons
@@ -144,7 +149,7 @@
 
 - Ember’s basic Burn deals 60% ATK per second, with an 8 DMG minimum. Expired burns no longer carry their damage into the next Burn.
 - Frost’s E arrows deal 190% ATK. Splinters deal 45% of arrow damage, or 50% with Stillpoint. Arrows can now build Chill and trigger Stillpoint on the Singularity.
-- Flash starts with 7.8 ATK and 76 HP. Bolts jump up to 3 times for 72% ATK per jump within 200 px. Perks can raise the limit to 5 jumps.
+- Flash starts with 7.8 ATK and 76 HP. Bolts jump up to 3 times, dealing 72% ATK per jump to enemies within medium range. Perks can raise the limit to 5 jumps.
 - Nature’s attack drone bolts deal 48% ATK. Verdant Ray deals 200% ATK while both drones are active.
 - Prism’s empowered Fire deals 72% ATK per stack per second, with a 9 DMG minimum.
 - Crimson’s homing blades deal 75% ATK. Cleave deals 55% of blade damage. Bleed deals 26% ATK per stack per second. Crimson Surge adds 20% damage plus 0.4% for each 1% HP missing. Rampage regenerates 4% Max HP as shield per second.
@@ -208,13 +213,13 @@
 
 ## v0.8.23 — 2026-12-31 — Corvus at close range
 
-- Every Corvus swing hits all enemies within 200 px, including those behind you. The edge bonus starts at 160 px and Nevermore extends your reach to 280 px. Raven’s Veil can still counter a shooter up to 440 px away.
+- Every Corvus swing hits all enemies in reach, including those behind you. The outer fifth of each swing deals bonus damage. Nevermore extends your reach by 40%. Raven’s Veil can still counter a shooter anywhere in targeting range.
 - A brief violet flash marks each swing and finishing strike. Corvus no longer carries visible scythes in combat.
 
 ## v0.8.22 — 2026-12-31 — Corvus counters and Funeral Eclipse
 
-- The marks under your target show the next swing. They turn white at the scythe’s edge. Nevermore extends the bonus zone from 208–260 px to 208–364 px.
-- Raven’s Veil counters the attacker up to 440 px away. Retribution redirects its crows and finisher if the marked enemy falls.
+- The marks under your target show the next swing. They turn white at the scythe’s edge. Nevermore extends the bonus zone to the new tip of the scythe.
+- Raven’s Veil counters the attacker anywhere within targeting range. Retribution redirects its crows and finisher if the marked enemy falls.
 - Dread Reaper’s bonus healing applies to the first three edge hits per main swing.
 - Funeral Eclipse now appears as a split violet shard in the loadout, Codex and combat orbit.
 
@@ -793,7 +798,7 @@
 
 
 ## v216 — Attack range and portal shard display
-- Capped targeted core attacks at 440px and chain/ricochet links at 160px.
+- Limited targeted core attacks to targeting range. Chain and ricochet links can only reach nearby enemies.
 - Limited Nature's special ray, drone targeting, Auralis target strikes, Flash chain targets, Nova beams, and projectile/ricochet travel range.
 - Added a visible Void Shard total beneath the player during portal selection.
 - Updated visible game version to v216.

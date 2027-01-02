@@ -365,7 +365,7 @@ function sustainNevermore(dt){
 function endNevermore(radius){
   player.sovereign=0;
   liveTargets(player,radius,t=>scytheHit(t,3*player.royalPower,'NEVERMORE FINISH'));
-  corvusField('greatScythe',player,.38,radius);
+  corvusField('greatScythe',player,.38,radius,{wave:player.royalWave});
   if(player.lastOmen)corvusField('lastOmen',player,.28,radius);
   if(player.requiem)gainCrow(2);
   sfx('guard_break');
@@ -487,7 +487,7 @@ function stepCorvusField(f,dt,previousLife){
     case 'retribution':
       if(!f.target&&!f.wave)break;
       hitRetributionArea(f);
-      corvusField('greatScythe',f,.38,f.radius);
+      corvusField('greatScythe',f,.38,f.radius,{wave:f.wave});
       if(player.ascension>=5)corvusField('shadowField',f,3,f.radius);
       if(player.voidWeaponPassive==='funeral-eclipse')corvusField('execution',f,.16,f.radius,{wave:f.wave});
       break;

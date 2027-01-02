@@ -472,7 +472,7 @@ const interactions = {
   'singularity-compass':'Deal 12% more damage to bosses and singularities.',
   'eclipse-regulator':'Deal 15% more damage while Q is ready.',
   'paradox-battery':'Recover 12 energy after casting Q.',
-  'starfall-mandrel':'Deal 16% more damage beyond 260 px.',
+  'starfall-mandrel':'Deal 16% more damage at long range.',
   'event-horizon-shell':'Take 15% less damage below half HP.',
   'axiom-engine':'For 3s after using E, deal 18% more damage.',
   'fractured-crown':'Critical hits deal 25% more damage to targets below 40% HP.',

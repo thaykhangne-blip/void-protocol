@@ -25,7 +25,7 @@ function paint(draw){
  },{get:(o,k)=>o[k]??((...args)=>{
   for(const arg of args)if(typeof arg==='number')assert.ok(Number.isFinite(arg),k);
   if(k==='arc')assert.ok(args[2]>=0);
-  path.push([k,...args.map(n=>typeof n==='number'?(Math.round(n*1000)||0):n)]);
+  path.push([k,...args.map(n=>typeof n==='number'?(Math.round(n*1000)/1000||0):n)]);
  })});
  draw(g);
  assert.equal(stack.length,0);
@@ -55,6 +55,21 @@ test('a full brood, counter and Nevermore stay still on the reduced-motion clock
  const pose=(time,reduced)=>paint(g=>drawCorvusCast(g,null,player,{time,reduced,glow(){}},null,1,1,1));
  assert.deepEqual(pose(0,true),pose(1,true));
  assert.notDeepEqual(pose(0,false),pose(1,false));
+});
+
+test('Nevermore leaves only a small crescent above the unaccompanied pilot',()=>{
+ for(const reduced of [true,false]){
+  const path=paint(g=>drawCorvusCast(g,null,{sovereign:5},{reduced,time:1},null,1,1,1));
+  const offsets=path.filter(([op])=>op==='translate');
+  assert.equal(offsets.length,1);
+  const [,x,y]=offsets[0];
+  assert.ok(x===0&&y<-48&&y>-80);
+  assert.ok(path.some(([op])=>op==='bezierCurveTo'));
+  assert.ok(!path.some(([op])=>op==='drawImage'||op==='scale'));
+  for(const [op,...coords] of path){
+   if(op!=='translate')assert.ok(coords.every(n=>Math.abs(n)<=24),op);
+  }
+ }
 });
 
 test('new effects accept checkpoint coordinates, including a defeated or coincident target',()=>{
