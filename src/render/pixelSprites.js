@@ -1,9 +1,9 @@
 import {championMask,corona,guardVisor} from './entities/patrolArt.js?v=2';
-import {drawCorvusFrame,drawFuneralIcon,crow,quill,drawCorvusImpact} from './cores/corvusArt.js?v=9';
+import {drawCorvusFrame,drawFuneralIcon,serpent,scaleShard,drawCorvusImpact} from './cores/corvusArt.js?v=10';
 import {drawDividendIcon,drawDividendPiece,drawReaverShot,drawGarnetHit} from './cores/crimson/crimsonShards.js?v=2';
 import {paintSprite,spriteLost} from './spriteCache.js';
-import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './cores/auralis/luminousFeather.js?v=10';
-import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './cores/auralis/auralisCore.js?v=11';
+import {drawFeatherShot,drawFeatherIcon,drawFeatherPiece} from './cores/auralis/luminousFeather.js?v=11';
+import {drawAuralisFrame,drawLumineShot,drawLumineHit} from './cores/auralis/auralisCore.js?v=12';
 import {drawFrostFrame,drawFrostArrow,drawFrostHit} from './cores/frostArt.js?v=2';
 import {drawEmberGem} from './cores/ember/emberGem.js?v=5';
 import {drawFlameFrame,drawEmberShot,drawEmberHit} from './cores/ember/emberArt.js?v=2';
@@ -251,9 +251,9 @@ function splitImpact(impact){
 
 export function buildEffects(image,index,signature=false){
  if(index===8){
-  const shot=strip(48,(g,i,t)=>crow(g,34,24,28,t,Math.PI/2),effectFrames);
+  const shot=strip(48,(g,i,t)=>serpent(g,30,24,28,t),effectFrames);
   if(signature)return {shot,anchor:.8,icon:paintSprite(surface(128,128),drawFuneralIcon),
-   pieces:strip(80,(g,i)=>quill(g,40,35,i*Math.PI/4,26,5,i%2===0),8)};
+   pieces:strip(80,(g,i)=>scaleShard(g,40,35,i*Math.PI/4,26,5,i%2===0),8)};
   return {shot,anchor:.8,hit:strip(80,(g,i)=>drawCorvusImpact(g,i/(effectFrames-1)),effectFrames)};
  }
  if(index===5){

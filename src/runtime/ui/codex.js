@@ -299,7 +299,7 @@ function preparePerkCodex(){
   // here, with current evolutions drawn separately from the core guide.
   const subtitles={
     ember:'Ignitions, fireball combos and Ring of Fire pulses.',
-    corvus:'Brand targets to lower DEF and guide the flock.',
+    corvus:'Brand targets to lower DEF and guide the brood.',
     frost:'Chill stacks, ice arrows, shatters and emergency wards.',
     flash:'Chained bolts, critical strikes and Static Shock.',
     nature:'Roots, healing and attack drones.',

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.54 — 2027-01-02 — Rift Serpent
+
+- A viper coils around the rift in Corvus’s amethyst. Each evolution adds gilded scales, orbiting fragments or a brighter crown.
+- Watch the gold arc on Serpent’s Veil for the counter window. Violet fangs above a target show its Brand stacks. Nevermore calls a crowned serpent through the split.
+- The Codex, training and story now follow the Rift Brood. Existing builds keep their perk ranks, paths and combat values.
+
 ## v0.8.53 — 2027-01-02 — Field Guide
 
 - Patrols and bosses now show their attack patterns, counters, locations and base defense together. Enemy icons stay in the roster, and attack previews are gone.

@@ -1,60 +1,60 @@
 // GENERATED FILE. Edit src/game-bootstrap.js and src/runtime/, then run npm run build.
 
-import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=22';
-import {ascensions,evolutionStep} from './data/ascension.js?v=11';
-import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=24';
-import {coreTactics} from './data/coreTactics.js?v=13';
+import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=23';
+import {ascensions,evolutionStep} from './data/ascension.js?v=12';
+import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=25';
+import {coreTactics} from './data/coreTactics.js?v=14';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js?v=2';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
 import {createStarChart} from './ui/starChart.js?v=5';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js?v=3';
 import {loadSun,releaseSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=4';
-import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=14';
-import {drawCorvusEffect,drawRavenBrand} from './render/cores/corvusFx.js?v=13';
-import {drawCorvusPose} from './render/cores/corvusArt.js?v=9';
-import {drawFrostWard} from './render/cores/frostFx.js?v=9';
-import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=15';
-import {drawDash} from './render/effects/elementFx.js?v=8';
+import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=15';
+import {drawCorvusEffect,drawRavenBrand} from './render/cores/corvusFx.js?v=14';
+import {drawCorvusPose} from './render/cores/corvusArt.js?v=10';
+import {drawFrostWard} from './render/cores/frostFx.js?v=10';
+import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=16';
+import {drawDash} from './render/effects/elementFx.js?v=9';
 import {drawCrimsonImpact,drawBleed,drawBloodGuard,drawBloodHost} from './render/cores/crimson/crimsonFx.js?v=7';
 import {drawFlashArc,drawShockCage} from './render/cores/flash/flashFx.js';
 import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup} from './systems/sector.js';
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=9';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
-import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=8';
+import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=9';
 import {elementLabel} from './ui/elementSymbols.js?v=3';
-import {createIconSet} from './ui/icons.js?v=63';
+import {createIconSet} from './ui/icons.js?v=64';
 import { createGameAudio } from './audio/audio.js?v=6';
-import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=13';
+import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=14';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=3';
-import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=56';
-import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=46';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=43';
-import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=27';
+import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=57';
+import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=47';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=44';
+import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=28';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
 import {paintFieldUnit,buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=8';
 import {drawSalvoCharge,drawPatrolAttack,drawHostileShot,drawHostileImpact} from './render/entities/hostileArt.js?v=2';
 import {drawTitanPlate} from './render/entities/titanArt.js?v=6';
 import {titans,campaignTitan,advanceTitan} from './modes/titans.js?v=5';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
-import {dashForms,drawDashEffect} from './systems/dashForms.js?v=9';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=55';
-import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=55';
+import {dashForms,drawDashEffect} from './systems/dashForms.js?v=10';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=56';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=56';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects, drawDelusionTags, drawSirenFallback} from './render/entities/companionSprites.js?v=9';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=47';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=48';
 import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
-import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=17';
-import { cores, elements } from './data/cores.js?v=17';
+import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=18';
+import { cores, elements } from './data/cores.js?v=18';
 import {signals,signalOptions,nextSignal,decideSignal,signalEnding} from './data/signals.js?v=2';
 import {specialists,patrolPool,claimHusk,phaseOut,moveSpecialist} from './modes/patrols.js?v=1';
 import {enemyArmor,singularityArmor,enemyDefense,ravenBrandStacks,restoreCoreArmor} from './systems/armor.js?v=2';
-import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=15';
+import { PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, perkByTitle, coreRelics, relicByTitle, normalizeRelicLabel, syncCoreRelics } from './data/perks.js?v=16';
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=6';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=22';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=23';
 import { paintStoryShot } from './render/storyCinema.js?v=6';
 import { createRunBanter } from './systems/banter.js?v=2';
 import { createBanterHud } from './ui/banter.js?v=1';
@@ -74,9 +74,9 @@ import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
  nextEncounter,eventPoint,encounterRules,advanceHazard,bossInterval,nextBoss,advanceBoss,updateEvent,canTrade,recordSurvival,readSurvival,packArena,unpackArena,survivalXPRequired} from './modes/survival.js?v=12';
 import {drawSurvivalEvent,drawBossWarning} from './render/world/survivalArt.js?v=5';
-import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=19';
-import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=19';
-import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=26';
+import {createDrill,trainingChapters,trainingTargets,completedChapters,completeChapter} from './modes/training.js?v=20';
+import {buyDeliveries, chartCourse, courseItems, courseTarget, deliveryPreview, deliveryCost, deliveryRates, pityLimit} from './systems/deliveries.js?v=20';
+import { BASE_ATK, applyVoidWeaponStats, getVoidWeapon, getOwnedVoidWeapons, equipVoidWeapon, unequipVoidWeapon, getVoidWeaponBonuses, normalizeVoidWeaponSave, refineVoidWeapon, MAX_VOID_WEAPON_REFINEMENT, resolveVoidWeaponMilestoneReward } from './systems/voidWeapons.js?v=27';
 import { voidWeapons } from './data/voidWeapons.js?v=10';
 import { companions } from './data/companions.js?v=7';
 import { getCompanion, getOwnedCompanions, equipCompanion, unequipCompanion, normalizeCompanionSave, unlockCompanionSystemAfterClear, MAX_COMPANION_COPIES, createCompanionCombatState, getCompanionDamageAmplification, isCompanionExecuteTarget, getCompanionExecutionDamage } from './systems/companions.js?v=7';
@@ -141,9 +141,19 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.53";
+const GAME_VERSION="0.8.54";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.54",
+    "date": "2027-01-02",
+    "title": "Rift Serpent",
+    "changes": [
+      "A viper coils around the rift in Corvus’s amethyst. Each evolution adds gilded scales, orbiting fragments or a brighter crown.",
+      "Watch the gold arc on Serpent’s Veil for the counter window. Violet fangs above a target show its Brand stacks. Nevermore calls a crowned serpent through the split.",
+      "The Codex, training and story now follow the Rift Brood. Existing builds keep their perk ranks, paths and combat values."
+    ]
+  },
   {
     "version": "0.8.53",
     "date": "2027-01-02",
@@ -232,16 +242,6 @@ const PATCH_NOTES = [
       "The Explorer and I.G.P.A. trade 56 short exchanges during Campaign and Survival. Their animated portraits stay on the HUD while you fly.",
       "Listen for reactions to low HP, repairs, boss kills, new perks, your first kill, kill streaks, Core evolution and a fully charged ultimate.",
       "Survival boss defeats now play over the action. To mute banter, open Settings → Combat HUD and turn off In-run banter. Story scenes stay enabled."
-    ]
-  },
-  {
-    "version": "0.8.45",
-    "date": "2027-01-01",
-    "title": "Got a sec?",
-    "changes": [
-      "A thumbs-up puts you on a solo shift in space. V-Corp keeps editing the job description. I.G.P.A. keeps the screenshots.",
-      "Find new dialogue across all five sectors, from the first bite out of your hull to the last message from Dispatch. Your Core changes what you remember. The records you recover change what you can prove.",
-      "Replay unlocked calls and recovered files in Codex → Story. Existing progress carries over."
     ]
   }
 ];
@@ -1761,7 +1761,7 @@ function landCrow(f){
   if(f.wave)liveTargets(center,radius,e=>triggerRoyalStrike(e,f.wave));
   if(t){
     const bonus=player.blackRain&&t.hp<t.maxHp*.5?.35:0;
-    applyDamage(t,player.damage*(f.power+bonus+.10*stacks),core.color,false,'CROW DIVE');
+    applyDamage(t,player.damage*(f.power+bonus+.10*stacks),core.color,false,'VIPER STRIKE');
   }
   const matriarch=player.path==='Raven Matriarch'&&player.ascension>=15 ? .30 : 0;
   // Only the Matriarch bonus also hits the central target.
@@ -1984,7 +1984,7 @@ function castNevermore(){
   const radius=scytheReach(),wave=++player.corvusSerial;
   player.royalWave=wave;
   player.royalDiveIn=.7;
-  // Acquire before the burst. Draw the flock above the opening wings.
+  // Acquire before the burst. Draw the brood above the opening rift.
   const flock=crowTargets(null,true);
   liveTargets(player,radius,t=>{
     triggerRoyalStrike(t,wave);
@@ -1993,7 +1993,7 @@ function castNevermore(){
   corvusField('ravenRise',player,.78,radius);
   diveCrows(flock,crowCap(),.6,'nevermore',wave);
   if(player.sunless)gainCrow(2);
-  notify('NEVERMORE · RAVEN SOVEREIGN');
+  notify('NEVERMORE · RIFT SOVEREIGN');
 }
 // Keep the opening wave ID throughout the cast. Later arrivals can earn
 // a finisher, but existing targets cannot repeat it or refund energy again.
@@ -2099,7 +2099,7 @@ function stepCorvusField(f,dt,previousLife){
     liveTargets(f,110,t=>{
       if(t.featherSerial===f.serial||pointSegmentDistance(t.x,t.y,f.x,f.y,f.tx,f.ty)>f.radius+(t.r||0))return;
       t.featherSerial=f.serial;
-      applyDamage(t,player.damage*.65,core.color,false,'FEATHERSTEP');
+      applyDamage(t,player.damage*.65,core.color,false,'RIFTSTEP');
     });
   }
   // Normal finishers follow a new target if a dive kills the first.
@@ -7672,14 +7672,16 @@ function showCoreEvolution(){
     else if(pendingPortalReveal){pendingPortalReveal=false;showPortals();}
   };
   const choose=evo.level===10&&!player.path;
-  const choices=choose?ascensions[evo.core].paths.map(([name,effect,next],i)=>({
-    title:name.toUpperCase(),color:evo.color,desc:effect+' LV 15 · '+next,
+  const spec=ascensions[evo.core];
+  const pathLabel=name=>spec.pathLabels?.[name]??name;
+  const choices=choose?spec.paths.map(([name,effect,next],i)=>({
+    title:pathLabel(name).toUpperCase(),color:evo.color,desc:effect+' LV 15 · '+next,
     evolution:{core:evo.core,level:i?20:5},
     action:()=>{
       player.path=name;
       if(name==='Wildfire')player.burnSplash=true;
       if(name==='Seraph')player.phaseFlowBonus=(player.phaseFlowBonus||0)+1.5;
-      build.push('PATH · '+name);
+      build.push('PATH · '+pathLabel(name));
       advance();
     }
   })):[{title:'CONTINUE',color:evo.color,evolution:evo,action:advance}];
@@ -8550,7 +8552,7 @@ function performDash(){
   const {headingX:dx,headingY:dy}=movement;
   const color=core?.id==='elemental'?rainbowCoreColor(rand(0,180)):(core?.color||'#72f6ff');
   // Active wakes follow the pilot. A Corvus rift stays at takeoff and
-  // ages immediately, independent of the upgraded Featherstep damage.
+  // ages immediately, independent of the upgraded Riftstep damage.
   const rift=core?.id==='corvus',duration=rift ? .72 : .26;
   dashTrails.push({x:ox,y:oy,dx,dy,life:duration,max:duration,active:!rift,color,phase:rand(0,Math.PI*2)});
   if(dashTrails.length>8)dashTrails.shift();
@@ -9169,7 +9171,7 @@ function pathSummary(){
   const spec=ascensions[core.id];
   const path=spec.paths.find(([name])=>name===player.path);
   const weapon=getVoidWeaponBonuses(saveData,core.id);
-  const lines=[path?path[0]:'Path at LV 10',equippedExclusives().size+'/11 exclusive perks'];
+  const lines=[path?(spec.pathLabels?.[path[0]]??path[0]):'Path at LV 10',equippedExclusives().size+'/11 exclusive perks'];
   if(weapon.signaturePassive)lines.push(weapon.weapon.name+' R'+weapon.refinementLevel);
   if(player.ascension>=20)lines.push(spec.final[0]);
   return lines.join(' · ');
@@ -9968,7 +9970,7 @@ function preparePerkCodex(){
   // here, with current evolutions drawn separately from the core guide.
   const subtitles={
     ember:'Ignitions, fireball combos and Ring of Fire pulses.',
-    corvus:'Brand targets to lower DEF and guide the flock.',
+    corvus:'Brand targets to lower DEF and guide the brood.',
     frost:'Chill stacks, ice arrows, shatters and emergency wards.',
     flash:'Chained bolts, critical strikes and Static Shock.',
     nature:'Roots, healing and attack drones.',
@@ -10224,10 +10226,9 @@ function highlightEffectNumbers(value){
 
 function codexDemoUrl(file,extension){
   const url='assets/codex/'+file+'.'+extension;
-  if(file==='corvus-dash'||file==='funeral-eclipse')return url+'?v=10';
-  if(file==='corvus-forms')return url+'?v=4';
+  if(file==='corvus-forms')return url+'?v=5';
   if(file==='blood-dividend')return url+'?v=2';
-  if(file.startsWith('corvus-'))return url+'?v=9';
+  if(file.startsWith('corvus-')||file==='funeral-eclipse')return url+'?v=11';
   return url;
 }
 
@@ -10412,7 +10413,7 @@ function guideOverview(c){
 function codexEvolution(id,tier=1){
   const spec=ascensions[id],tips=coreTactics[id],core=cores.find(c=>c.id===id);
   const level=(label,[title,description])=>`<small>${label}</small><h3>${title}</h3><p>${description}</p>`;
-  const paths=stage=>spec.paths.map((path,i)=>`<article><h3>${path[0]}</h3>
+  const paths=stage=>spec.paths.map((path,i)=>`<article><h3>${spec.pathLabels?.[path[0]]??path[0]}</h3>
     <p>${path[stage]}</p>${stage===1?`<p class="guide-advice">${tips.paths[i]}</p>`:''}</article>`).join('');
   const entries=[
     level('Starting form',[core.name,core.perk]),
@@ -11678,7 +11679,7 @@ let guideJob=null;
 function refreshGuidePortrait(){
   const host=guidePortrait,id=host?.dataset?.core;
   const url=id&&!host.offscreen&&!document.hidden&&!reducedMotion.matches
-    ?'assets/codex/portraits/'+id+'-'+host.dataset.tier+'.webp'+(id==='corvus'?'?v=2':''):null;
+    ?'assets/codex/portraits/'+id+'-'+host.dataset.tier+'.webp'+(id==='corvus'?'?v=3':''):null;
   if(guideJob){
     if(guideJob.host===host&&guideJob.url===url)return;
     const {timer,image}=guideJob;

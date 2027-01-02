@@ -2,8 +2,8 @@ import {lumineColor,spectrumColor} from '../data/elementColors.js?v=2';
 // Each form describes the first and third distinct exclusives. Keep the same
 // words on offers, in the Codex and in Orbital Build.
 export const dashForms={
- corvus:{name:'Featherstep',color:'#c794ff',radius:86,
-  base:'For 1.2s, each enemy crossing your dash path takes 65% ATK once.',boost:'Murder in Flight grants 1 crow when you dash through an enemy, once per dash.'},
+ corvus:{name:'Riftstep',color:'#c794ff',radius:86,
+  base:'For 1.2s, each enemy crossing your dash path takes 65% ATK once.',boost:'Gain 1 viper when you dash through an enemy, once per dash.'},
  ember:{name:'Firebrand',color:'#ff9454',radius:140,
   base:'Burn up to 3 enemies for 8 DMG (≈59.3% of base ATK) per second for 3s.',boost:'Burning targets erupt for 55% ATK in 60 px.'},
  frost:{name:'Icebound',color:'#8cebff',radius:112,
@@ -26,8 +26,8 @@ export const dashForms={
 // thresholds when showing the next unlock and the full Codex.
 const castForms={
  corvus:[
-  ['Veil of Mourning','Extend Raven’s Veil by 0.6s.','Perfect Reversal grants 1 more crow and doubles the counter to 400% ATK.'],
-  ['Endless Night','Extend Nevermore by 2s.','The Last Omen calls a second wave of 5 diving crows for 100% ATK each after the final sweep.']
+  ['Veil of Mourning','Extend Serpent’s Veil by 0.6s.','Perfect Reversal grants 1 more viper and doubles the counter to 400% ATK.'],
+  ['Endless Night','Extend Nevermore by 2s.','The Last Omen calls a second wave of 5 vipers for 100% ATK each after the final sweep.']
  ],
  ember:[
   ['Firestarter','Apply 3 Heat and Burn to 3 targets for 8 DMG per second for 2.4s.','Detonate Heat for 92% ATK plus 22% ATK per stack.'],
@@ -101,13 +101,13 @@ export function drawDashEffect(g,fx,reduced){
   const a=tau*i/n;
   g.save();g.rotate(a);
   if(id==='corvus'){
-   // Small notched feathers rotate away from the landing point.
    g.rotate(.33*t);
    const len=boost?18:14;
-   line(r-len,6,r+3,-4,color);
-   line(r-len*.7,4,r-4,3,'#7730d8');
-   line(r-10,1,r,-1,'#dfc9ff');
-   dot(r,0,3,3,'#f2e5ff');
+   line(r-len,0,r-6,-4,color);
+   line(r-6,-4,r,0,'#ffdaa2');
+   line(r,0,r-8,4,'#d13e9c');
+   line(r-8,4,r-len,0,'#7730d8');
+   dot(r-6,-3,3,3,'#fff6fa');
   }else if(id==='ember'){
    const len=6+(i%3)*4;
    dot(r,-t*7,8,5,'#ff5429');dot(r+4,-t*7,5,3,'#ffe7a0');

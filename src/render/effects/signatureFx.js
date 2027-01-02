@@ -1,10 +1,10 @@
 import {star as garnetStar} from '../cores/crimson/crimsonSigil.js?v=1';
-import {gold,pearl,pink,amber,featherGlow,star} from '../cores/auralis/auralisLight.js?v=9';
-import {drawReaction} from './weaponReactions.js?v=16';
-import {drawWake,shine} from './elementFx.js?v=8';
+import {gold,pearl,pink,amber,featherGlow,star} from '../cores/auralis/auralisLight.js?v=10';
+import {drawReaction} from './weaponReactions.js?v=17';
+import {drawWake,shine} from './elementFx.js?v=9';
 import {drawCrimsonBlade} from '../cores/crimson/crimsonFx.js?v=7';
 import {voidWeapons} from '../../data/voidWeapons.js?v=10';
-import {drawFrame, frameNumber, effectFrames} from '../pixelSprites.js?v=47';
+import {drawFrame, frameNumber, effectFrames} from '../pixelSprites.js?v=48';
 
 const weapons=new Map(voidWeapons.filter(w=>w.signatureCoreId).map(w=>[w.signatureCoreId,w]));
 const spectrum=['#ff6075','#ffa53e','#fff988','#8aff8d','#54efff','#65a4ff','#b385ff','#ff87d4'];

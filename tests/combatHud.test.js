@@ -645,7 +645,7 @@ test('Corvus Brand uses one shared icon, stack count and combat timer on the enc
  assert.deepEqual(debuffValues(row),{brand:['×3','3.5s']});
  const rows=coreStatuses({core:game.core,player:game.player,blackHole:target});
  const pane=statusPanel(game.core,rows);
- assert.match(pane,/Raven’s Brand/);
+ assert.match(pane,/Viper’s Brand/);
  assert.match(pane,/−3 DEF/);
  assert.match(pane,/<b>×3<\/b><b>3.5s<\/b>/);
  assert.ok(pane.includes(row.debuffs.children[0].innerHTML.split('</svg>')[0]+'</svg>'));

@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.53-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.54-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -24,11 +24,15 @@ Void Protocol is a browser-based action roguelike. Board a living elemental Core
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.53. Development is ongoing.
+> **Current version:** Beta v0.8.54. Development is ongoing.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.54 — Rift Serpent
+
+Corvus coils around a split amethyst. Watch the two vipers close around **Serpent’s Veil** to time a Perfect Counter. **Nevermore** calls a crowned serpent through a rift. The Codex shows all five forms and six updated combat demos.
 
 ### v0.8.53 — Field Guide
 
@@ -437,7 +441,7 @@ Pale Terminus is an uninhabitable debris field beyond Event Horizon. The Gilt Wa
 | Nature | 12 | Prism | 8 | Crimson | 30 |
 | Auralis | 6 | Corvus | 14 | Aether | 5 |
 
-DEF reduces damage before shields absorb the hit. A runner starts at 1 DEF and a tank at 12. A 100 damage hit deals 99 to the runner and 88 to the tank. Corvus can strip 3 DEF per stack of Raven’s Brand, even below zero. At three stacks the same runner takes 108 damage.
+DEF reduces damage before shields absorb the hit. A runner starts at 1 DEF and a tank at 12. A 100 damage hit deals 99 to the runner and 88 to the tank. Corvus can strip 3 DEF per stack of Viper’s Brand, even below zero. At three stacks the same runner takes 108 damage.
 
 ## Survival
 

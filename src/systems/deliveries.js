@@ -1,6 +1,6 @@
 import {voidWeapons} from '../data/voidWeapons.js?v=10';
 import {companions} from '../data/companions.js?v=7';
-import {grantVoidWeapon} from './voidWeapons.js?v=26';
+import {grantVoidWeapon} from './voidWeapons.js?v=27';
 import {grantCompanion} from './companions.js?v=7';
 
 const weapons = rarity => voidWeapons.filter(w => w.rarity === rarity);

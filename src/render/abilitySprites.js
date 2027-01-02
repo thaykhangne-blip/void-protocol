@@ -1,31 +1,31 @@
-import {drawDaybreakCast,drawFinaleWings} from './cores/auralis/auralisWings.js?v=14';
-import {drawDaybreakGuard} from './cores/auralis/daybreakFx.js?v=14';
-import {drawCorvusCast} from './cores/corvusFx.js?v=13';
-import {drawFrostCast} from './cores/frostFx.js?v=9';
-import {drawBloom,drawAccents,frostRadius} from './effects/castArts.js?v=15';
+import {drawDaybreakCast,drawFinaleWings} from './cores/auralis/auralisWings.js?v=15';
+import {drawDaybreakGuard} from './cores/auralis/daybreakFx.js?v=15';
+import {drawCorvusCast} from './cores/corvusFx.js?v=14';
+import {drawFrostCast} from './cores/frostFx.js?v=10';
+import {drawBloom,drawAccents,frostRadius} from './effects/castArts.js?v=16';
 import {makeRifts} from './cores/aether/aetherRifts.js';
-import {horizon,chargeSun,releaseSun,gravity} from './cores/aether/gravity.js?v=13';
-export {drawSunFace} from './cores/aether/gravity.js?v=13';
+import {horizon,chargeSun,releaseSun,gravity} from './cores/aether/gravity.js?v=14';
+export {drawSunFace} from './cores/aether/gravity.js?v=14';
 import {clamp,ease,stamp,rim,glint,sparks} from './effects/castPrimitives.js';
 import {drawEmberCast} from './cores/ember/emberFx.js?v=2';
-import {drawPrismCast} from './cores/prism/prismFx.js?v=27';
+import {drawPrismCast} from './cores/prism/prismFx.js?v=28';
 import {drawCrimsonCast} from './cores/crimson/crimsonFx.js?v=7';
-import {coreSlots} from './coreMedia.js?v=56';
+import {coreSlots} from './coreMedia.js?v=57';
 
 // Original two-tone pixel motifs. Bake once before the first room. Each row is
 // a pair of masks for the colored silhouette and its bright inner facets.
 const art={
  corvus:[
-  '  +         +',
-  '  +#       #+',
-  '  +++  #  +++',
-  '   ++#+# +++ ',
-  '   +++###++  ',
-  '    ++###+   ',
-  '   ++ +# ++  ',
-  '  ++  +#  ++ ',
-  '      ++     ',
-  '       +     '
+  '       +     ',
+  '   ++++#++   ',
+  '  +#++ +###+ ',
+  ' ++   ++  +  ',
+  ' +   +##+    ',
+  ' ++   ++  ++ ',
+  '  +#++ +++#  ',
+  '    +++++    ',
+  '      +      ',
+  '      +      '
  ],
  frost:[
   '      #      ',

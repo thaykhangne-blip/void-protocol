@@ -13,7 +13,7 @@ function performDash(){
   const {headingX:dx,headingY:dy}=movement;
   const color=core?.id==='elemental'?rainbowCoreColor(rand(0,180)):(core?.color||'#72f6ff');
   // Active wakes follow the pilot. A Corvus rift stays at takeoff and
-  // ages immediately, independent of the upgraded Featherstep damage.
+  // ages immediately, independent of the upgraded Riftstep damage.
   const rift=core?.id==='corvus',duration=rift ? .72 : .26;
   dashTrails.push({x:ox,y:oy,dx,dy,life:duration,max:duration,active:!rift,color,phase:rand(0,Math.PI*2)});
   if(dashTrails.length>8)dashTrails.shift();
