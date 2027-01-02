@@ -100,7 +100,7 @@ function sovereign(g,t,scale,charge,cinematic,p,q,reduced){
  g.restore();
 }
 
-function castSeams(g,v,time,scale,cinematic,charge,e,q){
+function castSeams(g,s,v,time,scale,cinematic,charge,e,q){
  const high=cinematic||q<1;
  const radius=high?112*scale:41;
  const passage=cinematic?charge:high?q:e;
@@ -112,7 +112,10 @@ function castSeams(g,v,time,scale,cinematic,charge,e,q){
  for(let i=0;i<count;i++){
   const a=tau*i/count+time*.86;
   const d=radius*spread*(.9+.12*sin(i*13));
-  seam(g,cos(a)*d,sin(a)*d,a+.63,(high?28:15)+3*cos(time*6+i),7);
+  const h=(high?28:15)+3*cos(time*6+i);
+  const x=cos(a)*d,y=sin(a)*d,tilt=a+.63;
+  seam(g,x,y,tilt,h,7);
+  stamp(g,s,false,x+sin(tilt)*h,y-cos(tilt)*h,h*(high?.68:.86),tilt,.79);
  }
  g.restore();
 }
@@ -125,7 +128,7 @@ export function drawCorvusCast(g,s,p,v,cinematic,e,q,scale){
  const royal=p.sovereign>0;
  if(cinematic||e<1||q<1){
   if(reduced)stamp(g,s,false,0,-30,48,0,.74);
-  else castSeams(g,v,time,scale,cinematic,charge,e,q);
+  else castSeams(g,s,v,time,scale,cinematic,charge,e,q);
  }
  if(cinematic||royal||q<1)sovereign(g,time,scale,charge,cinematic,p,q,reduced);
  if(p.skillActive>0)veil(g,p,time,reduced);

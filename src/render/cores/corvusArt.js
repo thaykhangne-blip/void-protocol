@@ -93,7 +93,9 @@ function coil(g,knots,t,armor){
  }
 }
 
-function head(g,x,y,angle,t,tier){
+// The live cast uses flat facets and a four-point glint. Reserve the
+// gradient paints for the cached portrait strip.
+function head(g,x,y,angle,t,tier,live=false){
  g.save();g.translate(x,y);g.rotate(angle);
  // Forked tongue, lower jaw and paired ivory fangs.
  const flick=.5+.5*cos(t),tip=33+11*flick,dy=7+4*sin(t*2);
@@ -106,7 +108,7 @@ function head(g,x,y,angle,t,tier){
   cut(g,gold,x-3,2,x-1,4,x-3,12);
  }
  cut(g,lilac,-19,-4,-9,-12,6,-11,24,-6,28,0,26,4,8,4,-5,9,-17,6);
- cut(g,ramp(g,-9,-12,1,7,'#a256ff','#39106e',black,'#601452'),-18,-4,-9,-11,6,-10,23,-5,27,0,25,3,7,3,-5,8,-16,5);
+ cut(g,live?ink:ramp(g,-9,-12,1,7,'#a256ff','#39106e',black,'#601452'),-18,-4,-9,-11,6,-10,23,-5,27,0,25,3,7,3,-5,8,-16,5);
  cut(g,'#6532bd',-14,-5,-8,-11,6,-10,21,-5,6,-6,-1,-3);
  cut(g,gold,-17,-6,-5,-6,10,-2,6,-.3,-9,-2);
  cut(g,ice,-8,-11,6,-10,15,-7,1,-9);
@@ -118,7 +120,7 @@ function head(g,x,y,angle,t,tier){
  cut(g,ivory,-23,-12,-9,-7,-7,-4);
  cut(g,rose,-15,-4,-9,-2,-9,5,-12,2);
  g.save();g.translate(5,-2);g.scale(1,1-.86*Math.max(0,cos(t-3))**42);
- halo(g,0,0,10,rose);
+ if(!live)halo(g,0,0,10,rose);
  cut(g,rose,-7,-3,1,-3,7,0,1,4,-4,2);
  cut(g,ivory,-6,-2,1,-2,7,0,0,3,-3,2);
  cut(g,black,0,-3,2,0,1,3,-.3,0);
@@ -128,7 +130,9 @@ function head(g,x,y,angle,t,tier){
   cut(g,gold,-17,-h,-7,-12,-5,-h-2,0,-11,9,-h+2,4,-9,-8,-8);
   cut(g,plum,-13,-h+3,-6,-10,-5,-h+1,0,-10,5,-h+5,1,-9,-7,-9);
   scaleShard(g,-5,-13,-PI/2,10,3,true);
-  if(tier>=3)glint(g,-5,-h,3,ivory);
+  if(live){
+   g.save();g.translate(-5,-h);fissure(g,4,6,ivory);g.restore();
+  }else if(tier>=3)glint(g,-5,-h,3,ivory);
  }
  g.restore();
 }
@@ -155,7 +159,7 @@ export function drawSovereign(g,t,rise,strike){
   [31,1],[-49-6*a,39],[-50-6*a,1,11],
   [-51-6*a,-19],[-41+4*b,y-10],[x,y,11]],t,true);
  g.save();g.translate(x,y);g.scale(1.32,1.32);
- head(g,0,0,.19+.09*a+.42*strike,t,4);
+ head(g,0,0,.19+.09*a+.42*strike,t,4,true);
  g.restore();
 }
 

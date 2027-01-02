@@ -67,7 +67,7 @@ test('guide swaps only the active decoded portrait and releases it on hide, moti
   host.dataset.tier='2';
   context.refreshGuidePortrait();
   const first=load();
-  assert.equal(first.src,'assets/codex/portraits/corvus-2.webp?v=2');
+  assert.equal(first.src,'assets/codex/portraits/corvus-2.webp?v=3');
   let finish;
   first.decode=()=>new Promise(resolve=>finish=resolve);
   const pending=first.onload();
@@ -77,7 +77,7 @@ test('guide swaps only the active decoded portrait and releases it on hide, moti
   assert.ok(!host.child);
   assert.equal(first.src,undefined);
   const next=load();
-  assert.equal(next.src,'assets/codex/portraits/corvus-3.webp?v=2');
+  assert.equal(next.src,'assets/codex/portraits/corvus-3.webp?v=3');
   await next.onload();
   assert.equal(host.child,next);
   context.document.hidden=true;
