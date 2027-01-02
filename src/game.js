@@ -141,9 +141,17 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.58";
+const GAME_VERSION="0.8.59";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.59",
+    "date": "2027-01-02",
+    "title": "Beacon Control",
+    "changes": [
+      "Hold each beacon for 3 seconds in Beacon Control, down from 9. Keep enemies away while you capture it."
+    ]
+  },
   {
     "version": "0.8.58",
     "date": "2027-01-02",
@@ -230,15 +238,6 @@ const PATCH_NOTES = [
       "Champions, guards, titans and the first four sector singularities have sharper armor and animated details. Attack timings, warning cues and hitboxes are unchanged.",
       "Lumine shines pearl-white with rose and gold highlights. Spectrum uses blue-violet glass and rainbow facets. Their labels, status icons and combat effects follow the new colors.",
       "Flight loads each patrol animation the first time it appears and reuses it for the rest of the flight."
-    ]
-  },
-  {
-    "version": "0.8.51",
-    "date": "2027-01-01",
-    "title": "Siren’s Signal",
-    "changes": [
-      "Enemies under Siren’s Delusion glow cyan. A pink eye and a countdown replace the enemy name until control ends. The timer turns gold in the final second.",
-      "When a rift pulls ships together, the timers spread out above them. Thin lines point back to each ship. Reduced motion keeps the glow steady."
     ]
   }
 ];
@@ -6481,7 +6480,7 @@ function enterRoom(){
   else if(roomObjective.hazard)notify(roomTypeName()+' · '+roomObjective.duration+'s');
   else if(roomType==='survival')notify(`SURVIVE FOR ${roomObjective.duration}s`);
   else if(roomType==='escort')notify(`ESCORT THE SHIP TO ALL ${escortRoute.points.length} WAYPOINTS`);
-  else if(roomType==='multiObjective')notify('CAPTURE 3 BEACONS');
+  else if(roomType==='multiObjective')notify(`CAPTURE 3 BEACONS · ${BEACON_CAPTURE_SECONDS}s EACH`);
   else if(roomType==='lockdown')notify('FIND 3 KEYS');
   else if(roomType==='challenge')notify(`ELITE CONTRACT · ${challengeModifier.name} · DEFEAT ${roomObjective.target} ENEMIES · +${challengeModifier.bonusShards} VOID SHARDS`);
   $('phase').textContent=`S${currentWorld+1} · RUN ${String(run).padStart(2,'0')} · ${String(room).padStart(2,'0')}/${world().rooms}`;
@@ -12949,7 +12948,7 @@ function drawObjectives(wc){
       ctx.fill();
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(0,0,node.r, -Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,node.progress/9));
+      ctx.arc(0,0,node.r, -Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,node.progress/BEACON_CAPTURE_SECONDS));
       ctx.strokeStyle='#ffffff';
       ctx.lineWidth=4;
       ctx.stroke();
@@ -16673,6 +16672,8 @@ function updateSpawns(dt,step){
 }
 
 
+const BEACON_CAPTURE_SECONDS=3;
+
 // Return true if the objective ended this frame.
 function updateObjectives(dt){
   if(((['defense','survival'].includes(roomType)&&((roomType==='defense')?defenseShip:true)))){
@@ -16698,8 +16699,10 @@ function updateObjectives(dt){
       if(node.captured)continue;
       const contested=enemies.some(e=>e.hp>0&&dist(e,node)<58);
       if(!contested&&dist(player,node)<68){
-        node.progress=Math.min(9,node.progress+dt);
-        if(node.progress>=9){
+        node.progress+=dt;
+        // Frame fractions can leave the timer just short at exactly three seconds.
+        if(node.progress>=BEACON_CAPTURE_SECONDS-1e-9){
+          node.progress=BEACON_CAPTURE_SECONDS;
           node.captured=true;
           sfx('objective');
           roomObjective.kills=(roomObjective.kills||0)+1;

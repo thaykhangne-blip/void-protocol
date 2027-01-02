@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.8.59 — 2027-01-02 — Beacon Control
+
+- Hold each beacon for 3 seconds in Beacon Control, down from 9. Keep enemies away while you capture it.
+
 ## v0.8.58 — 2027-01-02 — Blue Lightning
 
 - Flash’s enhanced basic attacks now use the same bolt, trail and impact animation as normal attacks, recolored light blue.

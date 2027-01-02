@@ -325,7 +325,7 @@ function enterRoom(){
   else if(roomObjective.hazard)notify(roomTypeName()+' · '+roomObjective.duration+'s');
   else if(roomType==='survival')notify(`SURVIVE FOR ${roomObjective.duration}s`);
   else if(roomType==='escort')notify(`ESCORT THE SHIP TO ALL ${escortRoute.points.length} WAYPOINTS`);
-  else if(roomType==='multiObjective')notify('CAPTURE 3 BEACONS');
+  else if(roomType==='multiObjective')notify(`CAPTURE 3 BEACONS · ${BEACON_CAPTURE_SECONDS}s EACH`);
   else if(roomType==='lockdown')notify('FIND 3 KEYS');
   else if(roomType==='challenge')notify(`ELITE CONTRACT · ${challengeModifier.name} · DEFEAT ${roomObjective.target} ENEMIES · +${challengeModifier.bonusShards} VOID SHARDS`);
   $('phase').textContent=`S${currentWorld+1} · RUN ${String(run).padStart(2,'0')} · ${String(room).padStart(2,'0')}/${world().rooms}`;
