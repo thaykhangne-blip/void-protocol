@@ -1,7 +1,7 @@
 import {riftShard,scaleShard,seam} from './corvusArt.js?v=11';
 import {facet} from './gemArt.js';
 import {stamp,clamp,ease,goldenAngle} from '../effects/castPrimitives.js';
-import {shine} from '../effects/elementFx.js?v=10';
+import {shine} from '../effects/elementFx.js?v=11';
 
 const {sin,cos,PI}=Math;
 const tau=2*PI,ink='#0c041a',plum='#3d0c57',violet='#7720c9',lilac='#ca92ff',white='#fff0fa';

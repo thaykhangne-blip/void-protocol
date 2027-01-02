@@ -1,8 +1,8 @@
-import {featherGlow} from './cores/auralis/auralisLight.js?v=11';
-import {drawCoreLight,drawWake,drawConduit} from './effects/elementFx.js?v=10';
-import {drawPrismShot,drawPrismImpact} from './cores/prism/prismFx.js?v=29';
+import {featherGlow} from './cores/auralis/auralisLight.js?v=12';
+import {drawCoreLight,drawWake,drawConduit} from './effects/elementFx.js?v=11';
+import {drawPrismShot,drawPrismImpact} from './cores/prism/prismFx.js?v=30';
 import {drawCrimsonBlade} from './cores/crimson/crimsonFx.js?v=7';
-import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=49';
+import {coreSpriteFrame, drawFrame, effectFrames, frameNumber} from './pixelSprites.js?v=50';
 
 // Visual-only state. No simulation, save data or game RNG depends on this clock.
 export function arenaCursor(state, overPortal, aiming=false){
@@ -51,7 +51,7 @@ export function buildGlows(cores){
 
 function paintGlows(cores){
  const glows=new Map();
- for(const {id,color} of cores){
+ for(const {id,color} of [...cores,{id:'flashBlue',color:'#86dcff'}]){
   const image=document.createElement('canvas');
   image.width=image.height=80;
   const g=image.getContext('2d');
@@ -257,8 +257,12 @@ export class CombatVisuals {
   this.emit(id,player.x,player.y,size,ultimate ? .54 : .38,ultimate?'ultimate':'skill');
  }
 
+ effect(id){
+  return id==='flashBlue'?this.effects?.get('flash')?.blue:this.effects?.get(id);
+ }
+
  emit(id,x,y,size,life,cast,element=null){
-  const image=this.effects?.get(id)?.hit;
+  const image=this.effect(id)?.hit;
   if(!image||!Number.isFinite(x)||!Number.isFinite(y))return;
   // Keep a cast visible even if a large volley filled the pool.
   const e=this.pool[this.count<maxImpacts?this.count++:0];
@@ -355,7 +359,7 @@ export class CombatVisuals {
  // Place the bright leading edge at the projectile's real position. The
  // longer side of each transparent tile trails behind the velocity vector.
  drawShot(ctx,id,x,y,dx,dy,width,opacity=1){
-  const effect=this.effects?.get(id);
+  const effect=this.effect(id);
   if(!effect?.shot)return false;
   const sprite=effect.shot;
   ctx.save();
@@ -398,23 +402,24 @@ export class CombatVisuals {
  // Tile the animated wake along continuous weapons. Keep a bright tip
  // at the advancing front. Short lightning links share the same sheet.
  beam(ctx,id,x,y,tx,ty,fade,wide=false){
-  const effect=this.effects?.get(id);
+  const effect=this.effect(id);
   if(!effect?.shot||fade<=0)return false;
   const dx=tx-x,dy=ty-y,length=Math.hypot(dx,dy);
   if(length<1)return false;
   const sheet=effect.shot;
   const frame=frameNumber(this.time,24,this.reduced,effectFrames);
   const side=sheet.height,span=Math.min(66,length);
-  const width=wide?48:id==='flash'?32:40;
+  const blue=id==='flashBlue';
+  const width=wide?(blue?60:48):(id==='flash'||blue)?32:40;
   ctx.save();
   ctx.translate(x,y);
   ctx.rotate(Math.atan2(dy,dx));
   ctx.imageSmoothingEnabled=false;
   ctx.globalAlpha*=Math.min(1,fade*2);
   this.glow(ctx,id,length*.5,0,length*1.48,width,.67);
-  ctx.fillStyle=id==='nature'?'#6dfdac':id==='remielle'?'#f6c1dd':id==='flash'?'#ffe27c':'#e9dc93';
+  ctx.fillStyle=id==='nature'?'#6dfdac':id==='remielle'?'#f6c1dd':id==='flash'?'#ffe27c':blue?'#86dcff':'#e9dc93';
   ctx.fillRect(0,-1,length,2);
-  ctx.fillStyle='#fffbea';
+  ctx.fillStyle=blue?'#edfbff':'#fffbea';
   ctx.fillRect(0,0,length,1);
   // Portion behind the head contains the elemental strands and flecks.
   const sourceWidth=Math.floor(side*effect.anchor)-4;
