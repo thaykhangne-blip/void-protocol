@@ -4,6 +4,7 @@ import {runInNewContext} from 'node:vm';
 import {runtimeFile} from './runtimeSource.js';
 import {cores} from '../src/data/cores.js';
 import {createCombatPixels} from '../src/render/effects/combatPixels.js';
+import {finishVine,finishCast} from '../src/render/effects/evolvedArt.js';
 import {abilityExtent} from '../src/render/abilitySprites.js';
 
 function fixture(){
@@ -109,7 +110,7 @@ test('player projectiles, signature hits and skill effects share the grid while 
  const layers=[];
  const record=g=>layers.push(g.name);
  const env={
-  ctx:target,W:960,H:540,c:{width:1920},combatPixels:layer,player:{},core:{id:'frost'},camera:{},
+  finishVine,ctx:target,W:960,H:540,c:{width:1920},combatPixels:layer,player:{},core:{id:'frost'},camera:{},
   environmentHazards:[],xpDrops:[],lightningArcs:[],lasers:[],dashTrails:[],ultFx:[],
   bullets:[{x:230,y:180,r:3}],skillMissiles:[],enemyShots:[],particles:[],damageTexts:[],
   skillFx:[{type:'frostPulse',radius:50,x:320,y:200},{type:'natureVine',x:8,y:3,tx:10,ty:40,life:1,max:2}],
@@ -148,7 +149,7 @@ test('Aether portal beams use their pixel strip without clearing a second canvas
  const strip={},beams=[];
  const env={
   ctx:target,W:1280,H:720,combatPixels:layer,combatVisuals:{reduced:false},
-  core:{id:'nova'},player:{},signatures:{count:0},abilitySprites:new Map([['nova',{rifts:strip}]]),
+  core:{id:'nova'},player:{ascension:0},signatures:{count:0},abilitySprites:new Map([['nova',{rifts:strip}]]),
   environmentHazards:[],xpDrops:[],lightningArcs:[],lasers:[],dashTrails:[],ultFx:[],
   bullets:[],skillMissiles:[],enemyShots:[],skillFx:[{type:'aetherTwinBeam'}],
   drawPortalBeam:(...args)=>beams.push(args)
@@ -156,5 +157,31 @@ test('Aether portal beams use their pixel strip without clearing a second canvas
  runInNewContext(runtimeFile('render/projectiles'),env);
  env.drawProjectiles();
  assert.equal(sheets.length,0);
- assert.deepEqual(beams,[[target,strip,env.skillFx[0],false]]);
+ assert.deepEqual(beams,[[target,strip,env.skillFx[0],false,0]]);
+});
+
+test('evolution finishes only shade existing cast pixels and expire with the cast',()=>{
+ for(const {id} of cores)for(const cast of ['skillCast','ultimateCast']){
+  const v={time:.1,[cast]:{start:0,range:340}};
+  const p={x:12,y:10,ascension:0};
+  let depth=0,marks=0;
+  const paint=()=>{assert.equal(g.globalCompositeOperation,'source-atop');marks++;};
+  const g=new Proxy({
+   save(){depth++;},restore(){depth--;},fill:paint,stroke:paint,
+   createRadialGradient(){return {addColorStop(){}};}
+  },{get:(o,k)=>o[k]??(()=>{})});
+  finishCast(g,id,p,v);
+  assert.equal(marks,0);
+  for(let tier=1;tier<=4;tier++){
+   p.ascension=tier*5;
+   marks=0;
+   finishCast(g,id,p,v);
+   assert.ok(marks>0,id);
+   assert.equal(depth,0);
+  }
+  v.time=2;
+  marks=0;
+  finishCast(g,id,p,v);
+  assert.equal(marks,0);
+ }
 });

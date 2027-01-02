@@ -4,6 +4,8 @@ function drawAbilityLayer(ctx){
     if(core.id==='remielle'&&ultimateCinematic)drawFinaleCharge(ctx,crystalSprites,player,ultimateCinematic,combatVisuals,W,H);
   }
   if(featherTraps.length)drawLightCrystals(ctx,crystalSprites,featherTraps,blackHole,combatVisuals,W,H);
+  // Skip the direct-to-arena fallback and the full-screen cinematic dimmer.
+  if(ctx.canvas!==c&&player&&core&&!ultimateCinematic)finishCast(ctx,core.id,player,combatVisuals);
 }
 
 function draw(){

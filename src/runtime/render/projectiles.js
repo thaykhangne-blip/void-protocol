@@ -1,5 +1,8 @@
 function drawPlayerAttacks(ctx){
-  for(const arc of lightningArcs)drawFlashArc(ctx,arc,combatVisuals);
+  for(const arc of lightningArcs){
+    drawFlashArc(ctx,arc,combatVisuals);
+    if(core?.id==='flash')finishBolt(ctx,arc,player);
+  }
   for(const beam of lasers){
     const fade=Math.max(0,beam.life/beam.maxLife);
     const x2=beam.x+beam.vx*beam.length,y2=beam.y+beam.vy*beam.length;
@@ -370,6 +373,12 @@ function drawPlayerAttacks(ctx){
     }
     ctx.restore()
   }
+  if(player?.ascension>=5){
+    for(const b of bullets){
+      const id=projectileCore(b);
+      if(id===core?.id)finishShot(ctx,id,b,player);
+    }
+  }
   combatVisuals.drawHits(ctx,player);
   combatVisuals.drawSparks(ctx);
   signatures.draw(ctx);
@@ -477,7 +486,7 @@ function drawProjectiles(){
   // Portal mouths and lances already use a nearest-sampled pixel strip.
   // Preserve its fine bevels and avoid copying the span between distant gates.
   for(const fx of skillFx){
-    if(fx.type==='aetherTwinBeam')drawPortalBeam(ctx,abilitySprites.get('nova')?.rifts,fx,combatVisuals.reduced);
+    if(fx.type==='aetherTwinBeam')drawPortalBeam(ctx,abilitySprites.get('nova')?.rifts,fx,combatVisuals.reduced,player?.ascension);
   }
   if(enemyShots.length){
     ctx.save();

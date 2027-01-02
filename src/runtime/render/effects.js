@@ -13,6 +13,7 @@ function drawNatureBeam(ctx,fx){
     ctx.restore();
   }
   combatVisuals.streak(ctx,'nature',x,y,tx,ty,fade);
+  finishVine(ctx,fx,player,fade);
 }
 
 // A short afterimage follows each real hull into the entrance. Collision and
@@ -40,7 +41,7 @@ function drawSkillEffects(ctx){
     if(fx.type==='hostileImpact'){drawHostileImpact(ctx,fx,combatVisuals);continue;}
     if(fx.type==='companionSirenTransit'){drawSirenTransit(ctx,fx);continue;}
     if(fx.type==='companionSirenRift'){drawDash(ctx,'siren',fx,combatVisuals);continue;}
-    if(fx.corvus){drawCorvusEffect(ctx,fx,reducedMotion.matches);continue;}
+    if(fx.corvus){drawCorvusEffect(ctx,fx,reducedMotion.matches,player?.ascension);continue;}
     if(fx.ascended){drawAscendedField(ctx,fx);continue;}
     if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches);continue;}
     if(fx.type==='lightLance'){drawPrismFlight(ctx,fx,combatVisuals,fx.followCore?player:fx);continue;}

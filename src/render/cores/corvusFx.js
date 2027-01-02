@@ -215,7 +215,7 @@ function slash(g,r,a,b,w,detail){
  shine(g,(r-2)*cos(tip),(r-2)*sin(tip),Math.min(6,length*.24),white);
 }
 
-function reap(g,f,u,reduced){
+function reap(g,f,u,reduced,tier){
  const ghost=f.kind!=='primary',r=f.radius;
  const start=f.angle-f.sign*f.half,span=2*f.sign*f.half;
  const head=reduced?.73:1-.87*(1-clamp(u/.84))**1.55;
@@ -224,6 +224,21 @@ function reap(g,f,u,reduced){
  const w=(ghost?8:f.third?23:16)*(1-.42*u);
  g.globalAlpha*=(ghost?.44:1)*(reduced?.76:1)*(1-u*u);
  slash(g,r,a,b,w,!ghost&&!reduced);
+ if(tier&&!ghost){
+  g.save();
+  g.globalAlpha*=.32+.1*tier;
+  g.strokeStyle=tier>=3?'#f6e6ff':'#bc94ff';
+  g.lineWidth=1.5+tier*.35;
+  g.beginPath();
+  g.arc(0,0,r-w*.39,a+(b-a)*.16,b,b<a);
+  g.stroke();
+  if(tier>=2){
+   g.rotate(b);
+   g.fillStyle='#ad81ff';
+   g.beginPath();g.moveTo(r,0);g.lineTo(r-w,-f.sign*w*tier);g.lineTo(r-w*.35,-f.sign*w);g.fill();
+  }
+  g.restore();
+ }
  if(!ghost&&!reduced){
   // The bright outer seam travels exactly on the damage boundary. The
   // scales peel inwards after the tip passes and fade with the cut.
@@ -374,7 +389,7 @@ function returningCrescent(g,f,u,reduced){
  shine(g,25,0,4,white);
 }
 
-export function drawCorvusEffect(g,f,reduced){
+export function drawCorvusEffect(g,f,reduced,ascension=0){
  if(f.type==='featherstep')return;
  const u=clamp(1-f.life/f.max),r=f.radius;
  g.save();g.translate(f.x,f.y);
@@ -382,7 +397,7 @@ export function drawCorvusEffect(g,f,reduced){
  const persistent=f.type==='shadowField';
  g.globalAlpha*=Math.min(1,persistent?Math.max(0,f.life*10):(1-u)*3.2);
  switch(f.type){
-  case 'reapingArc':reap(g,f,u,reduced);break;
+  case 'reapingArc':reap(g,f,u,reduced,Math.min(4,Math.floor(ascension/5)));break;
   case 'counterCut':crossCut(g,r,u,reduced,1,22,f);break;
   case 'crowDive':dive(g,f,u,reduced);break;
   case 'retribution':mark(g,r,u,reduced,f.wave);break;

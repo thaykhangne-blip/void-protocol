@@ -11,7 +11,7 @@ import {createStarChart} from './ui/starChart.js?v=5';
 import {positionHollowSun,advanceHollowSun} from './modes/hollowSun.js?v=3';
 import {loadSun,releaseSun,drawHollowSun,drawJets,drawSunCollapse} from './render/world/hollowSunArt.js?v=4';
 import {drawPrismFlight} from './render/cores/auralis/daybreakFx.js?v=17';
-import {drawCorvusEffect,drawRavenBrand} from './render/cores/corvusFx.js?v=17';
+import {drawCorvusEffect,drawRavenBrand} from './render/cores/corvusFx.js?v=18';
 import {drawCorvusPose} from './render/cores/corvusArt.js?v=11';
 import {drawFrostWard} from './render/cores/frostFx.js?v=12';
 import {drawIceBurst,drawIceStatus,frostRadius} from './render/effects/castArts.js?v=18';
@@ -39,7 +39,8 @@ import {drawTitanPlate} from './render/entities/titanArt.js?v=6';
 import {titans,campaignTitan,advanceTitan} from './modes/titans.js?v=5';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=12';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=61';
+import {finishShot,finishBolt,finishVine,finishCast} from './render/effects/evolvedArt.js?v=1';
+import { projectileCore, CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=61';
 import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=60';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects, drawDelusionTags, drawSirenFallback} from './render/entities/companionSprites.js?v=10';
@@ -67,7 +68,7 @@ import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=16';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=5';
 import {makeEventideShards} from './render/cores/aether/eventideArt.js?v=2';
 import {createRendLabels} from './render/cores/aether/rend.js?v=1';
-import {drawPortalBeam} from './render/cores/aether/aetherRifts.js';
+import {drawPortalBeam} from './render/cores/aether/aetherRifts.js?v=2';
 import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.js?v=7';
 import {layoutStation,drawStation,stationDockAt,nearDock} from './render/world/stationArt.js?v=5';
 import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js?v=6';
@@ -12915,6 +12916,8 @@ function drawAbilityLayer(ctx){
     if(core.id==='remielle'&&ultimateCinematic)drawFinaleCharge(ctx,crystalSprites,player,ultimateCinematic,combatVisuals,W,H);
   }
   if(featherTraps.length)drawLightCrystals(ctx,crystalSprites,featherTraps,blackHole,combatVisuals,W,H);
+  // Skip the direct-to-arena fallback and the full-screen cinematic dimmer.
+  if(ctx.canvas!==c&&player&&core&&!ultimateCinematic)finishCast(ctx,core.id,player,combatVisuals);
 }
 
 function draw(){
@@ -14074,7 +14077,10 @@ function drawEnemyFleet(){
 
 
 function drawPlayerAttacks(ctx){
-  for(const arc of lightningArcs)drawFlashArc(ctx,arc,combatVisuals);
+  for(const arc of lightningArcs){
+    drawFlashArc(ctx,arc,combatVisuals);
+    if(core?.id==='flash')finishBolt(ctx,arc,player);
+  }
   for(const beam of lasers){
     const fade=Math.max(0,beam.life/beam.maxLife);
     const x2=beam.x+beam.vx*beam.length,y2=beam.y+beam.vy*beam.length;
@@ -14445,6 +14451,12 @@ function drawPlayerAttacks(ctx){
     }
     ctx.restore()
   }
+  if(player?.ascension>=5){
+    for(const b of bullets){
+      const id=projectileCore(b);
+      if(id===core?.id)finishShot(ctx,id,b,player);
+    }
+  }
   combatVisuals.drawHits(ctx,player);
   combatVisuals.drawSparks(ctx);
   signatures.draw(ctx);
@@ -14552,7 +14564,7 @@ function drawProjectiles(){
   // Portal mouths and lances already use a nearest-sampled pixel strip.
   // Preserve its fine bevels and avoid copying the span between distant gates.
   for(const fx of skillFx){
-    if(fx.type==='aetherTwinBeam')drawPortalBeam(ctx,abilitySprites.get('nova')?.rifts,fx,combatVisuals.reduced);
+    if(fx.type==='aetherTwinBeam')drawPortalBeam(ctx,abilitySprites.get('nova')?.rifts,fx,combatVisuals.reduced,player?.ascension);
   }
   if(enemyShots.length){
     ctx.save();
@@ -14594,6 +14606,7 @@ function drawNatureBeam(ctx,fx){
     ctx.restore();
   }
   combatVisuals.streak(ctx,'nature',x,y,tx,ty,fade);
+  finishVine(ctx,fx,player,fade);
 }
 
 // A short afterimage follows each real hull into the entrance. Collision and
@@ -14621,7 +14634,7 @@ function drawSkillEffects(ctx){
     if(fx.type==='hostileImpact'){drawHostileImpact(ctx,fx,combatVisuals);continue;}
     if(fx.type==='companionSirenTransit'){drawSirenTransit(ctx,fx);continue;}
     if(fx.type==='companionSirenRift'){drawDash(ctx,'siren',fx,combatVisuals);continue;}
-    if(fx.corvus){drawCorvusEffect(ctx,fx,reducedMotion.matches);continue;}
+    if(fx.corvus){drawCorvusEffect(ctx,fx,reducedMotion.matches,player?.ascension);continue;}
     if(fx.ascended){drawAscendedField(ctx,fx);continue;}
     if(fx.type==='dashEffect'){drawDashEffect(ctx,fx,reducedMotion.matches);continue;}
     if(fx.type==='lightLance'){drawPrismFlight(ctx,fx,combatVisuals,fx.followCore?player:fx);continue;}

@@ -92,7 +92,7 @@ function spearArt(g,x){
   facet(g,ivory,x+4,0,x+18,4);
 }
 
-export function drawPortalBeam(g,sheet,fx,reduced){
+export function drawPortalBeam(g,sheet,fx,reduced,ascension=0){
  const dx=fx.x2-fx.x1,dy=fx.y2-fx.y1,len=Math.hypot(dx,dy);
  // The beam extinguishes before the next shot. Its portal briefly
  // lingers so the second shot can open across from the first.
@@ -128,6 +128,21 @@ export function drawPortalBeam(g,sheet,fx,reduced){
   g.fillStyle=ink;g.fillRect(0,-w,len,w*2);
   g.fillStyle=gold;g.fillRect(0,-w,len,1);g.fillRect(0,w-1,len,1);
   g.fillStyle=ivory;g.fillRect(0,-1.25*power,len,2.5*power);
+  const tier=Math.min(4,Math.floor(ascension/5));
+  if(tier){
+   g.save();
+   g.globalAlpha*=.45+.1*tier;
+   g.fillStyle='#cfabff';
+   for(const side of [-1,1])g.fillRect(0,side*w-.7,len,1.4);
+   if(tier>=2){
+    g.fillStyle=tier===4?ivory:gold;
+    for(let i=1;i<=tier+1;i++){
+     const x=len*i/(tier+2);
+     g.beginPath();g.moveTo(x-11,0);g.lineTo(x,-w-2);g.lineTo(x+11,0);g.lineTo(x,w+2);g.fill();
+    }
+   }
+   g.restore();
+  }
   const x=clamp((t-.024)*5.6)**1.75*(len-96);
   if(sheet){
    g.drawImage(sheet,0,64,112,28,0,-14*power,112,28*power);
