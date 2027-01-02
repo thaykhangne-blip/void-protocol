@@ -33,8 +33,11 @@ function castExclusive(key){
       case 'flash':
         player.charge=100;
         if(enhanced){
-          field('conductor',player,4,20);
-          if(nearest)relayBolt(nearest);
+          const node=field('conductor',player,4,20);
+          if(nearest){
+            dischargeBolt(nearest);
+            relayBolt(nearest,{nodes:[node]});
+          }
           player.charge=100;
         }
         break;

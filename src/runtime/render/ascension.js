@@ -45,6 +45,10 @@ function drawAscendedField(g,f){
         line(-6,8,0,17,'#e59621',4);line(0,17,6,8,'#fff294',3);
       }
       stamp(0,0,7,'#fffbc4');
+      if(f.charges!=null)for(let i=0;i<2;i++){
+        stamp(i*8-4,23,6,'#432c17');
+        stamp(i*8-4,23,4,i<f.charges?'#fffbc4':'#956132');
+      }
       break;
     case 'horizon':
     case 'movingSun':

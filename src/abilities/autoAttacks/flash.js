@@ -7,7 +7,7 @@ export function fireFlashAutoAttack(context,{target:first}){
  sfx('shoot_flash');
  const primary=first||objective;
  addLightningArc(player,primary);
- applyDamage(primary,player.damage,'#ffe875',true,'LIGHTNING');
+ const dealt=applyDamage(primary,player.damage,'#ffe875',true,'LIGHTNING');
  if(!first)return;
  const primaryWasCrit=!!first.lastHitWasCrit;
  if(player.voltageSpike&&first!==blackHole){
@@ -21,8 +21,16 @@ export function fireFlashAutoAttack(context,{target:first}){
  const chainDamage=player.damage*.72*(player.flashChainPower||1);
  const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));
  const surge=player.voidWeaponPassive==='thunderclap-protocol'?[.20,.25,.30,.35,.40][rank-1]:0;
+ const onJump=next=>{
+  next.flashUltVulnerabilityUntil=performance.now()+6000;
+  if(next!==blackHole)burst(next.x,next.y,'#fff4a8',5);
+  hit.add(next);
+  if(player.arcFlash)addEnergy(player.arcFlash);
+  if(player.capacitorSurge&&primaryWasCrit&&next!==blackHole)next.stunned=Math.max(next.stunned||0,.5);
+ };
  let from=first;
- for(let n=0;n<chainCount;n++){
+ let relay=player.ascension>=5&&!context.omegaEcho&&dealt>0&&context.relayBolt;
+ for(let n=0;n<chainCount;){
   let next=null,range=200;
   for(const e of enemies){
    if(e.hp<=0||e.inactive||e.delusion>0||hit.has(e)||!withinCoreRange(player,e))continue;
@@ -33,17 +41,22 @@ export function fireFlashAutoAttack(context,{target:first}){
    const distance=dist(objective,from);
    if(distance<range||(!next&&distance===range))next=objective;
   }
+  // A relay can bridge a gap. Keep any unused jumps on the far side.
+  if(!next&&relay){
+   const landing=relay(first,{from,hit,onJump});
+   relay=null;
+   if(landing!==from){from=landing;continue;}
+  }
   if(!next)break;
   addLightningArc(from,next);
   const damage=chainDamage*(primaryWasCrit?1+(player.flashCritChainBonus||0):1)*(1+Math.min(3,n+1)*surge);
   applyDamage(next,damage,'#ffe875',true,next===blackHole?'CHAIN LIGHTNING · SINGULAR CORE':'CHAIN LIGHTNING');
-  next.flashUltVulnerabilityUntil=performance.now()+6000;
-  if(next!==blackHole)burst(next.x,next.y,'#fff4a8',5);
-  hit.add(next);
-  if(player.arcFlash)addEnergy(player.arcFlash);
-  if(player.capacitorSurge&&primaryWasCrit&&next!==blackHole)next.stunned=Math.max(next.stunned||0,.5);
+  onJump(next);
   from=next;
+  n++;
  }
+ // Even at the jump cap the bolt can still use its free relay.
+ if(relay)relay(first,{from,hit,onJump});
  if(player.ricochet>0)triggerRicochetChain(from,from===first?player.damage:chainDamage,'#ffe875','LIGHTNING RICOCHET',hit);
  if(player.sideCannons){
   const count=Math.min(4,2*player.sideCannons);

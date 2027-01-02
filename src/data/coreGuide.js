@@ -1,4 +1,4 @@
-import {evolutionStep} from './ascension.js?v=13';
+import {evolutionStep} from './ascension.js?v=14';
 
 // The gallery, details panel, HUD and Codex share ability names and effects.
 export const coreDetails={
@@ -32,12 +32,12 @@ export const coreDetails={
   },
   flash:{
     element:'LIGHTNING',icons:['ϟ','✦'],
-    normal:'Deals 100% ATK to the first target and chains to up to 3 more.\nChain lightning: Each jump deals 72% ATK to another enemy within medium range.',
+    normal:'Strike the first target for 100% ATK. Jump up to 3 times between enemies within medium range for 72% ATK per jump.\nArc Conductor: From Lv 5, each dash leaves a conductor for 6s. It gives your next 2 bolts a free relay.',
     passive:'The first bolt deals +45% DMG to an isolated boss or Singularity.\nChain hits: Enemies take +25% Q DMG for 6s.',
     skillName:'Static Shock',
     skill:'Strikes up to 3 targets for 90% ATK each (112.5% ATK with Stun). Deals 240% ATK to the Singularity. Hitting a target grants 0.45s of invulnerability.\nStun: Stops enemies for 2.8s and increases DMG taken by 25%.\nCooldown: 11s.',
     ultimateName:'Thunderfield',
-    ultimate:'Gain 0.35s of invulnerability. Strike a random target for 118.8% ATK every 0.62s for 10s.\nChain lightning: Each strike hits up to 2 nearby enemies for 48% of the strike’s DMG each.'
+    ultimate:'Gain 0.35s of invulnerability. Strike a random target for 118.8% ATK every 0.62s for 10s.\nChain lightning: Each strike jumps between nearby targets up to twice for 48% of the initial strike’s DMG per jump.'
   },
   nature:{
     element:'NATURE',icons:['❧','✦'],
