@@ -1,4 +1,4 @@
-import {evolutionStep} from './ascension.js?v=15';
+import {evolutionStep} from './ascension.js?v=16';
 
 // The gallery, details panel, HUD and Codex share ability names and effects.
 export const coreDetails={

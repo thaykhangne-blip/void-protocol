@@ -4006,6 +4006,100 @@ button.global-back-button { transition: opacity .18s ease; }
 .enemy-defense-panel b{color:#94eaff;white-space:nowrap}
 .enemy-defense-panel b.shredded{color:#dfafff}
 
+/* Keep the objective, vitals and ready actions readable against bright sectors. */
+.screen:is(.desktop-combat,.touch-combat) #encounterHud #roomHud,
+.screen:is(.desktop-combat,.touch-combat) #particlePanel.particle-panel{
+ background:linear-gradient(110deg,#07162bf5,#050d1ee8)!important;
+ border:1px solid #709cca66!important;border-left:3px solid #72e7ff!important;
+ border-radius:6px!important;box-shadow:0 4px 14px #02061066!important;
+ font-variant-numeric:tabular-nums;
+}
+.screen:is(.desktop-combat,.touch-combat) #particlePanel.particle-panel.low-hp{
+ border-color:#ff7586!important;background:linear-gradient(100deg,#431427f5,#120e20ed)!important;
+}
+.screen:is(.desktop-combat,.touch-combat) #encounterHud #roomHud #roomObjective:not(.critical){
+ color:#fff0bf!important;line-height:1.35!important;text-shadow:0 1px 3px #000;
+}
+.screen:is(.desktop-combat,.touch-combat) #encounterHud #roomHud #roomDetails{color:#b2c8e4}
+.screen:is(.desktop-combat,.touch-combat) #particlePanel #xpbar{background:linear-gradient(90deg,#349cce,#89ffff)!important}
+.screen:is(.desktop-combat,.touch-combat) #particlePanel #hpbar{background:linear-gradient(90deg,#ff537a,#ff9f9f)!important}
+.screen:is(.desktop-combat,.touch-combat) #particlePanel .bar{background-color:#25344d!important}
+.screen:is(.desktop-combat,.touch-combat) .ability-key.ready{
+ box-shadow:0 0 12px var(--lit),inset 0 0 0 5px #071322,inset 0 0 18px var(--lit);
+}
+.screen:is(.desktop-combat,.touch-combat) .ability-key:not(.ready):not(.can-recast) .pixel-icon{opacity:.7}
+.screen:is(.desktop-combat,.touch-combat) .ability-key .hud-label{font-variant-numeric:tabular-nums}
+
+/* Perk draft and evolution choices share the same card hierarchy. */
+#modal .perk-roadmap{
+ margin:6px 0 18px;border:1px solid #415578;border-left:3px solid var(--dash-ink);
+ border-radius:5px;background:#0b172b;color:#c2d8ef;font:15px/1.5 var(--font-ui);
+}
+#modal .perk-roadmap summary{cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:14px;text-align:left}
+#modal .perk-roadmap summary strong{color:var(--dash-ink);margin-right:auto}
+#modal .perk-roadmap summary::after{content:'+';color:white;font:20px/1 var(--display)}
+#modal .perk-roadmap[open] summary::after{content:'−'}
+#modal .perk-roadmap .exclusive-build{margin:0;border-width:1px 0 0}
+#modal .perk-roadmap .ability-tier{display:flex}
+#overlay #modal.upgrade-modal .deck-scroll>.choices{padding-block:10px;gap:clamp(10px,1.4cqw,22px)}
+#overlay #modal.upgrade-modal .choices .choice[data-i]{
+ border:1px solid color-mix(in srgb,var(--pick) 45%,#233552)!important;
+ border-top:3px solid var(--pick)!important;border-radius:7px!important;clip-path:none!important;
+ background:radial-gradient(ellipse at top,color-mix(in srgb,var(--pick) 12%,transparent),transparent 72%),#0c192e!important;
+}
+#overlay #modal.upgrade-modal .choices .choice[data-i]:is(:hover,:focus-visible){
+ border-color:var(--pick)!important;box-shadow:inset 0 0 25px color-mix(in srgb,var(--pick) 15%,transparent)!important
+}
+#overlay #modal.upgrade-modal .choices .choice[data-i] .orb{
+ background:#061225ab!important;border:1px solid color-mix(in srgb,var(--pick) 42%,transparent)!important;
+ border-radius:8px!important;box-shadow:0 0 20px color-mix(in srgb,var(--pick) 14%,transparent)!important;
+}
+#overlay #modal.upgrade-modal .choices .choice[data-i] .choice-copy{gap:10px;width:100%}
+#overlay #modal.upgrade-modal .choices .choice[data-i] b{
+ color:var(--pick)!important;letter-spacing:.025em;line-height:1.4!important;text-wrap:balance
+}
+#overlay #modal.upgrade-modal .choices .choice[data-i] small{
+ color:#d6e6fb!important;line-height:1.55!important;text-align:left!important;text-wrap:pretty
+}
+#modal .perk-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#overlay #modal .perk-tags em{
+ font:12px/1.4 var(--font-ui)!important;letter-spacing:.035em;margin:0!important;padding:3px 7px;
+ border:1px solid #52678b;color:#cbe0ff;border-radius:4px;text-transform:uppercase;background:#081428;
+}
+#overlay #modal .perk-tags .rare-tag{color:#ffdb95;border-color:#986e38}
+#overlay #modal .perk-tags .exclusive-tag{color:#8ff7ff;border-color:#387885}
+#overlay #modal.upgrade-modal .effect-value{color:#ffe5a2;font-weight:600;white-space:nowrap}
+#overlay #modal.upgrade-modal .path-bonus{
+ display:block;margin-top:12px;padding-top:10px;border-top:1px solid #ffffff2e;
+ font:inherit;color:#d6e6fb;
+}
+#modal .path-bonus>span:first-child{display:block;color:var(--evo);text-transform:uppercase;margin-bottom:4px}
+#overlay #modal.path-modal .deck-scroll .choices{grid-template-columns:repeat(2,minmax(0,1fr));max-width:940px}
+#overlay #modal.evolution-modal .evolution-stage ol{gap:10px}
+#overlay #modal.evolution-modal .evolution-stage li{border-radius:4px;line-height:1.5}
+#modal .evolution-stage li.attained{border-color:var(--evo);color:var(--evo)}
+#overlay #modal.evolution-modal .choice-summary{line-height:1.6!important;max-width:70ch!important}
+#modal .evolution-growth{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+#modal .evolution-growth>span{
+ padding:4px 10px;border-radius:4px;border:1px solid #72e8bd50;background:#102b32;color:#95f8ca
+}
+@container (min-width:780px){
+ #overlay #modal.upgrade-modal .choices .choice[data-i][aria-keyshortcuts]{
+  justify-content:flex-start;align-items:flex-start;gap:16px!important;padding:22px!important;min-height:260px!important
+ }
+ #overlay #modal.upgrade-modal .choices .choice[data-i][aria-keyshortcuts] b{justify-content:flex-start;text-align:left!important}
+ #overlay #modal.upgrade-modal .choices .choice[data-i] small{font-size:clamp(15px,1.38cqw,19px)!important}
+ #overlay #modal.path-modal .evolution-stage{display:flex;justify-content:center;gap:28px}
+ #overlay #modal.path-modal #evolutionPreview{width:clamp(80px,15cqh,130px)!important}
+}
+@container (max-width:779px){
+ #modal .perk-roadmap summary{font-size:12px;gap:7px;padding:10px}
+ #overlay #modal.path-modal .deck-scroll .choices{grid-template-columns:1fr}
+ #overlay #modal.upgrade-modal .choices .choice[data-i] .choice-copy{gap:6px}
+ #overlay #modal .perk-tags em{font-size:10px!important;padding:2px 5px}
+ #overlay #modal.upgrade-modal .choices .choice[data-i] small{line-height:1.42!important}
+}
+
 /* src/styles/survival.css */
 /* Survival sits directly below Campaign, regardless of either save slot. */
 #modal.main-menu-modal .launch-actions :is(#startCampaign.launch-new,#startSurvival){grid-column:1/-1}

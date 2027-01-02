@@ -126,16 +126,16 @@ function roomObjectiveText(){
   switch(roomType){
   case 'horde':
   case 'ambush': return `Defeat enemies  ${roomObjective.kills||0}/${roomObjective.target}`;
-  case 'storm':return 'Dodge impacts  ·  '+Math.ceil(roomObjective.hazard.left)+'s';
+  case 'storm':return 'Dodge falling stars  ·  '+Math.ceil(roomObjective.hazard.left)+'s';
   case 'ring':{
     const ring=roomObjective.hazard;
-    return (dist(player,ring)>ring.r?'Return in '+Math.ceil(ring.pulse)+'s':'Stay inside')+'  ·  '+Math.ceil(ring.left)+'s';
+    return (dist(player,ring)>ring.r?'Get inside in '+Math.ceil(ring.pulse)+'s':'Stay in the ring')+'  ·  '+Math.ceil(ring.left)+'s';
   }
   case 'survival': return `Survive  ${Math.max(0,Math.ceil(roomObjective.duration-roomTime))}s`;
-  case 'defense': return `Ship ${Math.ceil(defenseShip?.hp||0)} HP  ·  Hold ${Math.max(0,Math.ceil(roomObjective.duration-roomTime))}s`;
+  case 'defense': return `Protect ship · ${Math.ceil(defenseShip?.hp||0)} HP · ${Math.max(0,Math.ceil(roomObjective.duration-roomTime))}s`;
   case 'escort': return `Escort  ${escortRoute?.index||0}/${escortRoute?.points?.length||0}  ·  ${Math.ceil(defenseShip?.hp||0)} HP`;
   case 'multiObjective': return `Capture beacons  ${objectiveNodes.filter(n=>n.captured).length}/3`;
-  case 'lockdown': return `Collect keys  ${keyNodes.filter(k=>k.collected).length}/3`;
+  case 'lockdown': return `Find keys  ${keyNodes.filter(k=>k.collected).length}/3`;
   case 'challenge': return `Defeat enemies  ${roomObjective.kills||0}/${roomObjective.target||0}  ·  +${challengeModifier?.bonusShards||0} Void Shards`;
   case 'cargo': return cargoRoute ? `${cargoRoute.picked?'Deliver to '+cargoRoute.toLabel:'Pick up at '+cargoRoute.fromLabel}  ·  ${cargoRoute.delivered}/${cargoRoute.total}` : 'CARGO TRANSFER';
   case 'miniboss': return blackHole?.hp>0?(enemies.some(e=>e.isMiniBoss&&e.hp>0)?'Destroy both targets':'Destroy the Singularity'):'Defeat the miniboss';
@@ -289,7 +289,7 @@ function renderRoomHud(){
   const count=enemies.length+(blackHole&&!blackHole.inactive&&blackHole.hp>0?1:0);
   setHudText(hud.roomTitle,destination.name+'  ·  ROOM '+String(room).padStart(2,'0')+' / '+destination.rooms);
   const hunt=roomObjective.signal;
-  const detail=hunt?.hunt?(hunt.reward?'★ '+hunt.reward:'★ HUNT '+(2-hunt.left)+'/2'):count+' HOSTILE'+(count===1?'':'S');
+  const detail=hunt?.hunt?(hunt.reward?'★ '+hunt.reward:'★ HUNT '+(2-hunt.left)+'/2'):count+(count===1?' ENEMY':' ENEMIES');
   setHudText(hud.roomDetails,roomTypeName()+(player.route?.risk?'  ·  SURGE':'')+'  ·  '+detail);
   setHudText(hud.roomObjective,roomObjectiveText());
   hud.roomObjective.classList.toggle('critical',roomType==='defense'&&defenseShip?.hp<70);
@@ -389,7 +389,7 @@ function renderVitals(shieldHp=currentShieldHp()){
   if(track.getAttribute('aria-valuemax')!==max)track.setAttribute('aria-valuemax',max);
   if(track.getAttribute('aria-valuenow')!==shield)track.setAttribute('aria-valuenow',shield);
   setHudText(hud.shardCountHud, String(shards));
-  setHudText(hud.levelText, `LV ${level} · ${xp} / ${xpNext} XP`);
+  setHudText(hud.levelText, `LV ${level} · ${Math.floor(xp)} / ${xpNext} XP`);
   setHudWidth(hud.xpbar, xp/xpNext*100);
 }
 
@@ -469,7 +469,7 @@ function renderAbilities(){
   const dashEnabled=trainingAction('dash');
   setChargeStatus(hud.dashCharges,hud.dashStatus,cap>1&&dashEnabled?pips:'',
     !dashEnabled?'—':dashReady&&charges>=cap?'READY':cooldown||'WAIT');
-  setHudTitle(hud.dashHud,`Space · Dash through shots to clear them and gain 4 energy once per dash · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
+  setHudTitle(hud.dashHud,`Space · Dash through shots to clear them and gain 4 energy per dash · ${charges}/${cap} charges · ${cooldown?cooldown+' to next charge':'Ready'}`);
 
   const recast=recastField(false);
   hud.skillHud.classList.toggle('can-recast',!!recast);

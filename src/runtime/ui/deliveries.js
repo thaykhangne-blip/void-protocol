@@ -116,7 +116,7 @@ function openDeliveryCourse(modal,render){
 }
 
 function universalShardIcon(){
-  return '<img src="assets/universal-shard.svg" class="universal-shard" alt="">';
+  return '<img src="assets/universal-shard.png" class="universal-shard" alt="">';
 }
 
 function inventoryPanel(){

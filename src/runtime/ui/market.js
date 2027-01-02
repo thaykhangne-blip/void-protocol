@@ -8,17 +8,17 @@ function forgeOptions(){
     if(rank>0&&rank<max)add(p.id,p.title,p.glyph,p.color,rank,max,30,p.desc,()=>p.action());
   }
   const count=n=>buildCount(n.toUpperCase());
-  add('overcharged','OVERCHARGED PHOTONS','✦','#ffe38a',perkRank('OVERCHARGED PHOTONS'),5,35,'ATK +2.2.',()=>{player.damage+=2.2;build.push('Overcharged Photons')});
+  add('overcharged','OVERCHARGED PHOTONS','✦','#ffe38a',perkRank('OVERCHARGED PHOTONS'),5,35,'Gain 2.2 ATK.',()=>{player.damage+=2.2;build.push('Overcharged Photons')});
   add('predictive','PREDICTIVE TARGETING','◎','#d2a0ff',perkRank('PREDICTIVE TARGETING'),10,30,'Critical chance +5% per rank.',()=>{
     player.predictiveTargetingRank=Math.min(10,(player.predictiveTargetingRank||0)+1);
     player.critChance=perkStat(player.critChance||0,.05,.75);
     build.push('Predictive Targeting')
   });
-  add('plating','REACTIVE PLATING','⬡','#83ffc5',perkRank('REACTIVE PLATING'),5,35,core.id==='corvus'?'+18 Max HP.':'Max HP +18 and restore 18 HP.',()=>{player.maxHp+=18;restoreHull(18);build.push('Reactive Plating')});
-  add('cycle','ACCELERATED CYCLE','»','#72f6ff',perkRank('ACCELERATED CYCLE'),5,35,'Attack speed +15%.',()=>{boostAttackRate(player,1.15);build.push('Accelerated Cycle')});
+  add('plating','REACTIVE PLATING','⬡','#83ffc5',perkRank('REACTIVE PLATING'),5,35,core.id==='corvus'?'+18 Max HP.':'Gain 18 Max HP and heal 18 HP.',()=>{player.maxHp+=18;restoreHull(18);build.push('Reactive Plating')});
+  add('cycle','ACCELERATED CYCLE','»','#72f6ff',perkRank('ACCELERATED CYCLE'),5,35,'Attack 15% faster.',()=>{boostAttackRate(player,1.15);build.push('Accelerated Cycle')});
   add('ultimate','ULTIMATE MASTERY','✹','#c29aff',ultLevel,5,40,coreTactics[core.id].qRank,()=>{ultLevel=getUltimateMasteryRank(ultLevel+1);build.push('Ultimate Mastery '+ultLevel)});
   add('piercing','PIERCING PHOTONS','↠','#9deaff',player.pierce||0,4,35,'Shots pierce one additional enemy per rank.',()=>{player.pierce=Math.min(4,(player.pierce||0)+1);build.push('Piercing Photons')});
-  add('siphon','VOID SIPHON','♥','#ff79b8',Math.floor((player.lifeSiphon||0)/2),5,35,'Kills restore 2 HP per rank, at most once every 0.5s.',()=>{player.lifeSiphon=(player.lifeSiphon||0)+2;build.push('Void Siphon')});
+  add('siphon','VOID SIPHON','♥','#ff79b8',Math.floor((player.lifeSiphon||0)/2),5,35,'Heal 2 HP per rank on kill. Cooldown: 0.5s.',()=>{player.lifeSiphon=(player.lifeSiphon||0)+2;build.push('Void Siphon')});
   add('sidecannons','SIDE CANNONS','⊣','#72f6ff',player.sideCannons||0,2,50,core?.id==='flash'?flashCannonDescription:core?.id==='corvus'?phantomDescription:'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.',()=>{player.sideCannons=Math.min(2,(player.sideCannons||0)+1);build.push('Side Cannons')});
   add('missiles','MISSILE SALVO','➤','#d2a0ff',player.autoMissiles||0,3,55,'Launch homing missiles more frequently.',()=>{
     player.autoMissiles=Math.min(3,(player.autoMissiles||0)+1);
@@ -27,7 +27,7 @@ function forgeOptions(){
   });
   add('ricochet','RICOCHET CIRCUIT','↗','#ff9ed8',player.ricochet||0,3,50,'Attacks bounce to additional nearby enemies.',()=>{player.ricochet=Math.min(3,(player.ricochet||0)+1);build.push('Ricochet Circuit')});
   add('chain','CHAIN LIGHTNING','ϟ','#ffe875',player.chainLightning||0,3,50,'Chain attacks jump to additional enemies.',()=>{player.chainLightning=Math.min(3,(player.chainLightning||0)+1);build.push('Chain Lightning')});
-  add('critical','CRITICAL PAYLOAD','✹','#ffe875',perkRank('CRITICAL PAYLOAD'),7,35,'Critical damage +25%.',()=>{player.critDamage=(player.critDamage||1.8)+.25;build.push('Critical Payload')});
+  add('critical','CRITICAL PAYLOAD','✹','#ffe875',perkRank('CRITICAL PAYLOAD'),7,35,'Critical hits deal 25% more damage.',()=>{player.critDamage=(player.critDamage||1.8)+.25;build.push('Critical Payload')});
   add('salvage','SALVAGE PROTOCOL','⬡','#ffe38a',player.shardBonus||0,5,30,'Gain additional Void Shards from enemy kills.',()=>{player.shardBonus=(player.shardBonus||0)+1;build.push('Salvage Protocol')});
   return owned;
 }
@@ -74,7 +74,7 @@ function perkRankMarkup(showMilestones=true){
     ['Kinetic Drive',buildCount('KINETIC DRIVE'),'➤','Movement speed +10% and attack speed +8% per rank.'],
     ['Ultimate Mastery',ultLevel,'✹',coreTactics[core.id].qRank],
     ['Piercing Photons',core?.id==='nova'?0:player.pierce||0,'↠','Shots pierce additional enemies.'],
-    ['Void Siphon',Math.floor((player.lifeSiphon||0)/2),'♥','Kills restore 2 HP per rank, at most once every 0.5s.'],
+    ['Void Siphon',Math.floor((player.lifeSiphon||0)/2),'♥','Heal 2 HP per rank on kill. Cooldown: 0.5s.'],
     ['Side Cannons',player.sideCannons||0,'⊣',core?.id==='flash'?flashCannonDescription:core?.id==='corvus'?phantomDescription:'Add 2 side cannons per rank. Aether gains 1 beam per rank. Auralis fires light lances.'],
     ['Missile Salvo',player.autoMissiles||0,'➤','Fire homing missiles every 5s, 3.8s or 2.8s by rank.'],
     ['Ricochet Circuit',player.ricochet||0,'↗','Attacks bounce for 65% damage. Each rank adds a bounce.'],
@@ -84,16 +84,16 @@ function perkRankMarkup(showMilestones=true){
     ['Capacitor Killchain',Math.floor((player.energyOnKill||0)/2),'ϟ','Gain 2 extra energy per kill per rank.'],
     ['Magnetar Field',Math.max(0,Math.round(((player.magnet||55)-55)/45)),'◎',perkDescriptions.magnetarField],
     ['Pulse Reactor',perkRank('PULSE REACTOR'),'✺',perkDescriptions.pulseReactor],
-    ['Phase Reserve',perkRank('PHASE RESERVE'),'◇','Gain 1 extra dash charge. Recover charges one at a time.'],
-    ['Afterglow Capacitor',perkRank('AFTERGLOW CAPACITOR'),'✹','Recover 8 energy per rank after casting Q.'],
-    ['Salvage Dividend',perkRank('SALVAGE DIVIDEND'),'⬡','Collect 10% more Void Shards per rank.'],
-    ['Last Stand',perkRank('LAST STAND'),'♥','Deal 15% more damage per rank at 35% HP or less.'],
-    ['Phase Momentum',perkRank('PHASE MOMENTUM'),'➤','After dashing, deal 10% more damage per rank for 2.5s.'],
+    ['Phase Reserve',perkRank('PHASE RESERVE'),'◇','Store 1 more dash. Charges refill one at a time.'],
+    ['Afterglow Capacitor',perkRank('AFTERGLOW CAPACITOR'),'✹','Recover 8 energy per rank after using your ultimate.'],
+    ['Salvage Dividend',perkRank('SALVAGE DIVIDEND'),'⬡','Earn 10% more Void Shards per rank.'],
+    ['Last Stand',perkRank('LAST STAND'),'♥','At 35% HP or less, deal 15% more damage per rank.'],
+    ['Phase Momentum',perkRank('PHASE MOMENTUM'),'➤','Dash to gain 10% more damage per rank for 2.5s.'],
     ['Repair Matrix',perkRank('REPAIR MATRIX'),'✚','Restore 8 HP per rank after each room or Survival wave.'],
-    ['Critical Battery',perkRank('CRITICAL BATTERY'),'ϟ','Critical hits grant 2 energy per rank, at most once every 0.4s.'],
+    ['Critical Battery',perkRank('CRITICAL BATTERY'),'ϟ','Critical hits restore 2 energy per rank. Cooldown: 0.4s.'],
     ['Singularity Hunter',perkRank('SINGULARITY HUNTER'),'◉','Deal 12% more damage per rank to singularities and bosses.'],
-    ['Aegis Circuit',perkRank('AEGIS CIRCUIT'),'⬢','Take 8% less damage per rank after DEF.'],
-    ['Overclock Relay',perkRank('OVERCLOCK RELAY'),'»','Gain up to 8% attack speed per rank as you build energy.'],
+    ['Aegis Circuit',perkRank('AEGIS CIRCUIT'),'⬢','After DEF reduces a hit, take 8% less damage per rank.'],
+    ['Overclock Relay',perkRank('OVERCLOCK RELAY'),'»','Attack faster as energy builds, up to +8% speed per rank.'],
     ['Light Field',player.lightField||0,'☼','Damage nearby enemies every 0.3s. Each rank increases range and damage.'],
     ['Prism Flight: Swift Current',player.phaseFlowCadence||0,'✧','Prism Flight strikes occur 12% faster per rank.'],
     ['Prism Flight: Lasting Radiance',player.phaseFlowDuration||0,'✧','Prism Flight lasts 0.8s longer per rank.'],
@@ -207,7 +207,7 @@ function marketItems(sold=[]){
       desc:coreTactics[core.id].qRank,
       buy:()=>{ultLevel=getUltimateMasteryRank(ultLevel+1);build.push('Ultimate Mastery '+ultLevel)}
     },
-    {id:'pierce',title:'PIERCING PHOTONS',glyph:'↠',color:'#72f6ff',cost:45,rank:()=>marketRank('pierce'),maxRank:4,desc:'Shots pierce one additional enemy.',buy:()=>{player.pierce=Math.min(4,(player.pierce||0)+1);build.push('Piercing Photons')}},
+    {id:'pierce',title:'PIERCING PHOTONS',glyph:'↠',color:'#72f6ff',cost:45,rank:()=>marketRank('pierce'),maxRank:4,desc:'Shots pierce 1 more enemy.',buy:()=>{player.pierce=Math.min(4,(player.pierce||0)+1);build.push('Piercing Photons')}},
     {
       id:'siphon',
       title:'VOID SIPHON',
@@ -216,7 +216,7 @@ function marketItems(sold=[]){
       cost:45,
       rank:()=>marketRank('siphon'),
       maxRank:5,
-      desc:'Kills restore 2 HP per rank, at most once every 0.5s.',
+      desc:'Heal 2 HP per rank on kill. Cooldown: 0.5s.',
       buy:()=>{player.lifeSiphon=(player.lifeSiphon||0)+2;build.push('Void Siphon')}
     },
     {
@@ -227,7 +227,7 @@ function marketItems(sold=[]){
       cost:65,
       rank:()=>marketRank('ricochet'),
       maxRank:3,
-      desc:'Attacks bounce to nearby enemies for 65% damage. Each rank adds a bounce (max 3).',
+      desc:'Shots bounce to 1 more enemy per rank for 65% damage.',
       buy:()=>{player.ricochet=Math.min(3,(player.ricochet||0)+1);build.push('Ricochet Circuit')}
     },
     {
@@ -238,7 +238,7 @@ function marketItems(sold=[]){
       cost:65,
       rank:()=>marketRank('chain'),
       maxRank:3,
-      desc:'Hits chain to nearby enemies for 55% damage. Each rank adds a target (max 3).',
+      desc:'Hits chain to 1 more enemy per rank for 55% damage.',
       buy:()=>{player.chainLightning=Math.min(3,(player.chainLightning||0)+1);build.push('Chain Lightning')}
     },
     {
@@ -249,7 +249,7 @@ function marketItems(sold=[]){
       cost:55,
       rank:()=>marketRank('critpayload'),
       maxRank:7,
-      desc:'Critical damage +25%.',
+      desc:'Critical hits deal 25% more damage.',
       buy:()=>{player.critDamage=perkStat(player.critDamage,.25,3.5);build.push('Critical Payload')}
     },
     {id:'salvage',title:'SALVAGE PROTOCOL',glyph:'⬡',color:'#ffe38a',cost:50,rank:()=>marketRank('salvage'),maxRank:5,desc:'Gain 1 extra Void Shard per kill.',buy:()=>{player.shardBonus=(player.shardBonus||0)+1;build.push('Salvage Protocol')}},

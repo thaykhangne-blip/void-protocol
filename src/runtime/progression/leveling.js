@@ -139,7 +139,7 @@ function showCoreEvolution(){
   const spec=ascensions[evo.core];
   const pathLabel=name=>spec.pathLabels?.[name]??name;
   const choices=choose?spec.paths.map(([name,effect,next],i)=>({
-    title:pathLabel(name).toUpperCase(),color:evo.color,desc:effect+' LV 15 · '+next,
+    title:pathLabel(name).toUpperCase(),color:evo.color,desc:effect,pathBonus:next,bonusActive:player.ascension>=15,
     evolution:{core:evo.core,level:i?20:5},
     action:()=>{
       player.path=name;
@@ -150,9 +150,11 @@ function showCoreEvolution(){
     }
   })):[{title:'CONTINUE',color:evo.color,evolution:evo,action:advance}];
   const [title,detail]=evolutionStep(evo.core,evo.level,player.path);
-  const desc=choose?'Choose one path for this run.':detail+(evo.level===20?' Energy refilled.':'');
-  showModal('CORE EVOLUTION · LEVEL '+evo.level,title.toUpperCase(),desc,choices);
-  const modal=$('modal'),tier=evo.level/5;
+  const desc=choose?'Your path lasts for this run.':highlightEffectNumbers(detail)+(evo.level===20?' Energy restored to 100%.':'');
+  const stageLevel=choose?Math.max(evo.level,player.ascension):evo.level;
+  const heading=choose?'CHOOSE YOUR PATH':evo.level===15&&player.path?pathLabel(player.path)+' · Ascension':title;
+  showModal(core.name+' · EVOLUTION '+stageLevel/5+' / 4',heading.toUpperCase(),desc,choices);
+  const modal=$('modal');
   modal.classList.add('evolution-modal');
   if(choose)modal.classList.add('path-modal');
   modal.style.setProperty('--evo',evo.color);
@@ -162,19 +164,23 @@ function showCoreEvolution(){
     const canvas=document.createElement('canvas');
     canvas.id='evolutionPreview';
     canvas.width=canvas.height=224;
-    canvas.dataset.tier=tier;
-    canvas.setAttribute('aria-label',core.name+' · Level '+evo.level);
+    canvas.dataset.tier=stageLevel/5;
+    canvas.setAttribute('aria-label',core.name+' · Evolution '+stageLevel/5);
     stage.append(canvas);
     portraitFrame=-1;
   }
   const track=document.createElement('ol');
-  track.innerHTML=[5,10,15,20].map((lv,i)=>'<li '+(lv===evo.level?'aria-current="step"':lv<evo.level?'class="attained"':'')+'>'+evolutionIcon(evo.core,i,'✦')+'<span>LV '+lv+'</span></li>').join('');
+  track.innerHTML=[5,10,15,20].map((lv,i)=>'<li '+(lv===stageLevel?'aria-current="step"':lv<stageLevel?'class="attained"':'')+'>'+evolutionIcon(evo.core,i,'✦')+'<span>LV '+lv+'</span></li>').join('');
   stage.append(track);
   modal.querySelector('.deck-scroll').prepend(stage);
   if(!evo.growth||!modal.querySelector('.choice-summary'))return;
   const growth=document.createElement('span');
   growth.className='evolution-growth';
-  growth.textContent=evo.growth.replace(/^Growth · /,'');
+  for(const bonus of evo.growth.replace(/^Growth · /,'').replace(/\.$/,'').split(', ')){
+    const chip=document.createElement('span');
+    chip.textContent=bonus;
+    growth.append(chip);
+  }
   modal.querySelector('.choice-summary').append(growth);
 }
 
