@@ -3,7 +3,7 @@
 import {SAVE_KEY, loadProfile, hudPreferences} from './systems/profile.js?v=24';
 import {ascensions,evolutionStep} from './data/ascension.js?v=13';
 import {coreIconInfo, coreDetails} from './data/coreGuide.js?v=26';
-import {coreTactics} from './data/coreTactics.js?v=16';
+import {coreTactics} from './data/coreTactics.js?v=17';
 import {createCombatPixels} from './render/effects/combatPixels.js';
 import {createDamageLabels} from './render/effects/damageLabels.js?v=2';
 import {drawParticleBatches} from './render/effects/particles.js?v=2';
@@ -22,7 +22,7 @@ import {approachPoint, fleetSlots, restoreFleet, followAxis, panPoint, panGroup}
 import {createOrbitalScenery} from './render/world/orbitalScenery.js?v=9';
 import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, drawPlanetWeather, drawAtmosphere} from './render/world/sectorArt.js?v=5';
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
-import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=11';
+import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=12';
 import {elementLabel} from './ui/elementSymbols.js?v=3';
 import {createIconSet} from './ui/icons.js?v=67';
 import { createGameAudio } from './audio/audio.js?v=6';
@@ -38,7 +38,7 @@ import {drawSalvoCharge,drawPatrolAttack,drawHostileShot,drawHostileImpact} from
 import {drawTitanPlate} from './render/entities/titanArt.js?v=6';
 import {titans,campaignTitan,advanceTitan} from './modes/titans.js?v=5';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
-import {dashForms,drawDashEffect} from './systems/dashForms.js?v=11';
+import {dashForms,drawDashEffect} from './systems/dashForms.js?v=12';
 import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=59';
 import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=59';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
@@ -68,7 +68,7 @@ import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=5';
 import {makeEventideShards} from './render/cores/aether/eventideArt.js?v=2';
 import {createRendLabels} from './render/cores/aether/rend.js?v=1';
 import {drawPortalBeam} from './render/cores/aether/aetherRifts.js';
-import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.js?v=5';
+import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.js?v=6';
 import {layoutStation,drawStation,stationDockAt,nearDock} from './render/world/stationArt.js?v=5';
 import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js?v=6';
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,
@@ -219,7 +219,7 @@ const PATCH_NOTES = [
     "title": "Siren’s Signal",
     "changes": [
       "Enemies under Siren’s Delusion glow cyan. A pink eye and a countdown replace the enemy name until control ends. The timer turns gold in the final second.",
-      "When a rift pulls ships together, the timers spread out above them. Thin lines point back to each ship. Reduced motion keeps the glow steady."
+      "When a rift pulls enemies together, the timers spread out above them. Thin lines point back to each enemy. Reduced motion keeps the glow steady."
     ]
   },
   {
@@ -238,7 +238,7 @@ const PATCH_NOTES = [
     "title": "The False Signal",
     "changes": [
       "Recruit Siren, a Legendary Aether companion, through Mystery Deliveries. You can chart a course for her and read her file in Codex → Companions.",
-      "False Orders turns enemies against their fleet. Their attacks spread Paranoia, lowering ATK and drawing more ships into the fight.",
+      "False Orders turns enemies against their fleet. Their attacks spread Paranoia, lowering ATK and drawing more enemies into the fight.",
       "Misplaced Reality sends nearby packs through paired cyan rifts. Bosses and Singularities resist control, so Siren weakens them and sends incoming shots back instead."
     ]
   }

@@ -46,7 +46,7 @@ function describe(kind,step,world){
  const {target,duration}=rules;
  switch(kind){
   case 'horde':return 'Defeat '+target+' enemies';
-  case 'ambush':return 'Defeat '+target+' flanking ships';
+  case 'ambush':return 'Defeat '+target+' flanking enemies';
   case 'challenge':return 'Defeat '+target+' shielded elites';
   case 'cargo':return 'Deliver '+rules.deliveries+' shipments';
   case 'defense':return 'Guard the ship for '+duration+'s';

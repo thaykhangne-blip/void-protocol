@@ -64,7 +64,7 @@ Corvus coils around a split amethyst. Watch the two vipers close around **Serpen
 ### v0.8.51 — Siren’s Signal
 
 - Enemies under Siren’s Delusion glow cyan. A pink eye and a countdown replace the enemy name until control ends. The timer turns gold in the final second.
-- When a rift pulls ships together, the timers spread out above them. Thin lines point back to each ship. Reduced motion keeps the glow steady.
+- When a rift pulls enemies together, the timers spread out above them. Thin lines point back to each enemy. Reduced motion keeps the glow steady.
 
 ### v0.8.50 — Open Channel
 
@@ -75,13 +75,13 @@ Corvus coils around a split amethyst. Watch the two vipers close around **Serpen
 ### v0.8.49 — The False Signal
 
 - Recruit Siren, a Legendary Aether companion, through Mystery Deliveries. You can chart a course for her and read her file in Codex → Companions.
-- False Orders turns enemies against their fleet. Their attacks spread Paranoia, lowering ATK and drawing more ships into the fight.
+- False Orders turns enemies against their fleet. Their attacks spread Paranoia, lowering ATK and drawing more enemies into the fight.
 - Misplaced Reality sends nearby packs through paired cyan rifts. Bosses and Singularities resist control, so Siren weakens them and sends incoming shots back instead.
 
 ### v0.8.48 — Night Shift
 
-- Leeches drain energy, Mimics pose as first aid, Stalkers cloak, Collectors steal XP and Parasites revive fallen ships. Warden pulses now grant nearby allies +8 DEF for three seconds.
-- Watch for flashes on ordinary ships. Only bosses project attack lines. Expect faster volleys, shifting lanes and follow-up attacks at low health.
+- Leeches drain energy, Mimics pose as first aid, Stalkers cloak, Collectors steal XP and Parasites revive fallen enemies. Warden pulses now grant nearby allies +8 DEF for three seconds.
+- Watch for flashes on ordinary enemies. Only bosses project attack lines. Expect faster volleys, shifting lanes and follow-up attacks at low health.
 - Pick up two random transmissions per Campaign sector. Your reply can earn supplies, start a hunt for a rare perk or bring trouble to a later room.
 - Open Codex → Enemies for animated portraits, counters, boss patterns and a log of your replies. You can replay a call there without changing your run.
 
@@ -337,7 +337,7 @@ Your first exclusive perk unlocks a special dash. Three **different** exclusives
 | Prism | Split Spectrum strikes with a missing element when possible. | Strikes again with another element. |
 | Crimson | Bloodletting cuts nearby enemies and applies Bleed. | Harvest Blood Shield from already bleeding targets. |
 | Auralis | Dawn Chorus gives two targets a Lumine stack each. | Up to three targets gain two stacks each. |
-| Aether | Periapsis pulls ships inward and applies Rend. | A second Rend stack and a 1.5s slow. |
+| Aether | Periapsis pulls nearby enemies inward and applies Rend. | A second Rend stack and a 1.5s slow. |
 
 ### v0.7.3 — Perks and combat balance
 
@@ -417,7 +417,7 @@ Open **Codex → Enemies** for **Patrols**, **Bosses** and **Signals**. Rammers 
 | First Aid Mimic | Check the light. Pink means teeth. A mint light marks a real kit that repairs 6% of max HP. Corvus gets no kit drops. |
 | Phase Stalker | A direct lock makes it cloak and circle around you. Catch it with an area attack or fire when it reappears. |
 | XP Collector | Chase it down to recover the XP it stole. |
-| Husk Parasite | Destroy it while it incubates. After 1.25 seconds it becomes the fallen ship at 55% HP. |
+| Husk Parasite | Destroy it while it incubates. After 1.25 seconds it becomes the fallen enemy at 55% HP. |
 | Warden | Take it out first to stop nearby allies gaining shields and +8 DEF. |
 
 Two different calls from a pool of five interrupt the quiet between rooms each Campaign sector. A hunt marks two targets in gold. Defeat both to earn a rare perk, or 100 Void Shards if no eligible rare perk remains. Other replies can bring an ambush later. If you ignore **The Thirteenth Ship**, it may call back.
