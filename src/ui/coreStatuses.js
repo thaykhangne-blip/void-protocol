@@ -20,7 +20,7 @@ const catalog={
  ward:['Emergency Ward','Absorbs damage after Frost drops to half HP or lower.'],
  fracture:['Fracture','Hits on chilled or frozen targets build stacks toward a shattering strike.'],
  charge:['Arc Conductor','Move to build charge. At 100, your next bolt discharges for extra area damage.'],
- thunder:['Thunderfield','Lightning repeatedly strikes a target and chains to nearby enemies.'],
+ thunder:['Thunderfield','Each strike jumps up to twice between nearby targets for 48% damage per jump.'],
  broken:['Guard broken','The Singularity loses its 80% damage resistance. Hits bypass its shield until guard recovers.'],
  vulnerable:['Vulnerable','Aether and Prism deal 20% more damage to this target.'],
  aetherMark:['Aether mark','Counts as a separate element for bonuses against marked targets.'],

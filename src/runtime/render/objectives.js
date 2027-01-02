@@ -259,7 +259,7 @@ function drawObjectives(wc){
     ctx.fillText(b.isFinalBoss?'FINAL BOSS · '+world().boss:b.elite?'ELITE SINGULARITY':'SINGULARITY',b.x,b.y-b.r-34);
     ctx.fillStyle=wc===terminus?'#e2d17c':b.elite?'#ff9acb':'#c7adff';
     ctx.font='10px Relay,monospace';
-    ctx.fillText(b.hollowSun?'PHASE '+b.bossPhase+' · '+(b.jet?'TWIN JETS':'GRAVITY WELL'):b.isFinalBoss?'DEFEAT THE FINAL BOSS':'DANGER RADIUS · '+Math.round(b.dangerRadius||172)+' px',b.x,b.y-b.r-48)
+    ctx.fillText(b.hollowSun?'PHASE '+b.bossPhase+' · '+(b.jet?'TWIN JETS':'GRAVITY WELL'):b.isFinalBoss?'DEFEAT THE FINAL BOSS':'STAY OUTSIDE THE RING',b.x,b.y-b.r-48)
   }
   if(state==='playing'&&['defense','escort'].includes(roomType)&&defenseShip){
     const sh=defenseShip;

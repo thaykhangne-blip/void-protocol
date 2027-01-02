@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.56 — 2027-01-02 — Chain Lightning
+
+- From level 5, Flash leaves a conductor at the start of each dash for 6s. Each of its two lights gives a bolt a free relay. Bolts can cross a gap and keep their remaining jumps, or relay once they reach the jump limit.
+- Each Thunderfield strike jumps from target to target up to twice. Each jump deals 48% of the first hit’s damage.
+- The Singularity warns you to stay outside its danger ring.
+
 ## v0.8.55 — 2027-01-02 — Crescent Moon
 
 - Corvus charges Nevermore with two thin violet arcs. A small crescent above the ship fades just before the final sweep. Watch the new cast in the Codex.

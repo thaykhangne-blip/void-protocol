@@ -5,35 +5,39 @@ function flashDash(x,y){
     addLightningArc(previous,player);
     areaStrike(previous,105,1.4,'REDIRECT');
   }
-  if(conductors.length>=limit)conductors.shift().life=0;
-  if(limit>1)for(const fx of conductors)fx.used=false;
-  field('conductor',{x,y},4,20);
+  while(conductors.length>=limit)conductors.shift().life=0;
+  field('conductor',{x,y},6,20,{charges:2});
   if(player.ascension>=20&&player.flashFieldTimer>0){
     addLightningArc({x:player.x,y:player.y-185},player);
     areaStrike(player,145,3.2,'THUNDERFIELD DASH');
   }
 }
 
-function relayBolt(target){
-  const charged=player.charge>=100;
-  if(charged){
+function dischargeBolt(target){
+  if(player.charge>=100){
     player.charge=0;
     if(player.path==='Stormrunner')dashCooldown=Math.max(0,dashCooldown-1);
     areaStrike(target,82,.95,'DISCHARGE');
   }
-  let from=target;
-  for(const fx of skillFx){
-    if(fx.type!=='conductor'||fx.life<=0||fx.used)continue;
-    fx.used=true;
-    addLightningArc(from,fx);
-    from=fx;
-    const hit=[target];
+}
+
+// Visit each live node once per bolt, even when Thunderlord hits two enemies.
+function relayBolt(target,{from=target,hit=new Set([target]),onJump=to=>hit.add(to),nodes=skillFx}={}){
+  for(const fx of nodes){
+    if(fx.type!=='conductor'||fx.life<=0||fx.used||fx.charges===0)continue;
     for(let i=0;i<(player.path==='Thunderlord'?2:1);i++){
-      const to=getPriorityTarget(from,290,hit)||(i===0&&target.hp>0?target:null);
+      const origin=i===0?fx:from;
+      const to=getPriorityTarget(origin,290,[...hit])||(i===0&&target.hp>0?target:null);
       if(!to)break;
-      hit.push(to);
-      addLightningArc(from,to);
+      if(i===0){
+        addLightningArc(from,fx);
+        // Live Current and conductors in older checkpoints have one use.
+        if(fx.charges!=null)fx.charges--;
+        fx.used=!fx.charges;
+      }
+      addLightningArc(origin,to);
       applyDamage(to,player.damage*(player.path==='Thunderlord'?1.45:.95),core.color,false,'RELAY');
+      onJump(to);
       from=to;
     }
     if(player.voidWeaponPassive==='thunderclap-protocol'&&target.hp>0){
@@ -41,6 +45,7 @@ function relayBolt(target){
       applyDamage(target,player.damage*weaponPower(),core.color,false,'RETURN BOLT');
     }
   }
+  return from;
 }
 
 function ascendedUltimate(){

@@ -35,6 +35,7 @@ function shoot(){
     player,
     blackHole,
     reapCrescent,
+    relayBolt,
     enemies,
     addEnergy,
     core,
