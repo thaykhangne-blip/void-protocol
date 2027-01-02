@@ -1,7 +1,7 @@
 import {lumineColor,spectrumColor} from '../../data/elementColors.js?v=2';
 // Lightweight geometry shared by casts, projectiles and weapon reactions.
 // All coordinates are local to the live impact, beam or pilot.
-import {drawCorvusRift,scaleShard} from '../cores/corvusArt.js?v=10';
+import {drawCorvusRift,scaleShard} from '../cores/corvusArt.js?v=11';
 
 const {cos,sin,PI}=Math;
 const turn=2*PI;

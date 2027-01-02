@@ -62,7 +62,7 @@ test('each move and signature pairs a still with an on-demand GIF and matching c
       assert.equal(copy.replace(/<[^>]+>/g,''),effect);
       assert.ok(html.includes(tip)&&html.includes(name));
       assert.doesNotMatch(html,/undefined|NaN|<video|\.mp4|\.gif|posters\.webp/);
-      const revision=id==='corvus'?'?v=11':file==='blood-dividend'?'?v=2':'';
+      const revision=id==='corvus'?'?v=12':file==='blood-dividend'?'?v=2':'';
       assert.ok(html.includes('src="assets/codex/'+file+'.webp'+revision+'"'));
       assert.ok(html.includes('data-demo="'+file+'"'));
       checkDemo(file);
@@ -115,17 +115,17 @@ function mockDemo(a){
   return {button,images,timers};
 }
 
-test('Corvus plays the serpent revision of every demo while retaining its evolution strip',()=>{
+test('Corvus plays the amethyst revision of every demo while retaining its evolution strip',()=>{
   const a=guide(),{button,images}=mockDemo(a);
   for(const key of a.codexClips){
     const {file}=a.coreLesson('corvus',key);
     const play=button(file);
     a.bindCodexDemo(play);
     play.onclick();
-    assert.equal(images.at(-1).src,'assets/codex/'+file+'.gif?v=11');
+    assert.equal(images.at(-1).src,'assets/codex/'+file+'.gif?v=12');
   }
   a.stopCodexVideo();
-  assert.ok(a.codexEvolution('corvus').includes('assets/codex/corvus-forms.webp?v=5'));
+  assert.ok(a.codexEvolution('corvus').includes('assets/codex/corvus-forms.webp?v=6'));
 });
 
 test('stop, replay, retry and switching demos cancel loading images and release their timers',()=>{
@@ -286,7 +286,7 @@ test('registry demos respect discovery and a filter change releases the previous
   for(const [i,w] of voidWeapons.entries()){
     checkDemo(w.id);
     cards[i].play.onclick();
-    const revision=w.id==='funeral-eclipse'?'?v=11':w.id==='blood-dividend'?'?v=2':'';
+    const revision=w.id==='funeral-eclipse'?'?v=12':w.id==='blood-dividend'?'?v=2':'';
     assert.equal(images[i].src,'assets/codex/'+w.id+'.gif'+revision);
     if(i>0)assert.ok(images[i-1].removed);
   }

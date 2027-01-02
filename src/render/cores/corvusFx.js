@@ -1,7 +1,7 @@
-import {serpent,scaleShard,seam,drawSovereign} from './corvusArt.js?v=10';
+import {riftShard,scaleShard,seam} from './corvusArt.js?v=11';
 import {facet} from './gemArt.js';
 import {stamp,clamp,ease,goldenAngle} from '../effects/castPrimitives.js';
-import {shine} from '../effects/elementFx.js?v=9';
+import {shine} from '../effects/elementFx.js?v=10';
 
 const {sin,cos,PI}=Math;
 const tau=2*PI,ink='#0c041a',plum='#3d0c57',violet='#7720c9',lilac='#ca92ff',white='#fff0fa';
@@ -32,7 +32,7 @@ function veil(g,p,t,reduced){
   g.save();g.scale(side,1);
   const a=-1.06+.09*cos(4*t)+.55*open;
   slash(g,r+5,1.43,a,11+2*open,false);
-  serpent(g,r*cos(a),r*sin(a),35+6*open,t*7,a-PI/2);
+  riftShard(g,r*cos(a),r*sin(a),35+6*open,t*7,a-PI/2);
   if(!reduced)seam(g,r+5,0,.14,18+11*open,5);
   if(perfect){
    const end=PI*.5-PI*clamp(p.veilWindow/.5);
@@ -66,32 +66,53 @@ function siphon(g,p,t,reduced){
  g.restore();
 }
 
-function sovereign(g,t,scale,charge,cinematic,p,q,reduced){
- const drop=reduced||cinematic||!p.sovereign?0:ease(1-p.sovereign/.56);
- const rise=reduced?1:cinematic?ease(charge):1-drop;
- const strike=reduced||cinematic?0:sin(PI*clamp(q))**2+drop;
- const focus=cinematic?ease(charge):1-ease(q);
- const size=scale*(reduced?1.24:1.72+.49*focus);
- const y=-(75+46*rise-32*drop)*scale;
- g.save();g.translate(0,y);g.scale(size,size);
- g.globalAlpha*=reduced?.34:cinematic?.35+.64*focus:.33+.66*focus+.21*drop;
- // A break in the gold circle frames the jaws. The moving banks
- // converge on the same point as the tail during the closing dive.
+// A passing shadow bends around the rift as it opens, then dissolves.
+// Keep the sustained effect hollow so shots remain visible through it.
+function eclipse(g,t,opening,shadow){
  for(const s of [-1,1]){
   g.save();g.scale(s,s);
-  const a=.33+.12*sin(t*1.4);
-  arc(g,62,a,a+2.2,'#6826a68a',3.8);
-  arc(g,62,a,a+2.2,'#edb277',.85);
-  arc(g,66,a+.16,a+1.62,'#ab70dc',.55);
-  scaleShard(g,62*cos(a),62*sin(a),a,13,3,true);
-  seam(g,55,5,.42,31+6*sin(t*2),6,rise);
+  const a=.34+.12*sin(t*1.4);
+  arc(g,59,a,a+2.25,'#6826a68a',3.8);
+  arc(g,59,a,a+2.25,'#dfab81',.85);
+  arc(g,63,a+.16,a+1.62,'#ab70dc',.65);
+  scaleShard(g,59*cos(a),59*sin(a),a,13,3,true);
+  const w=27+12*opening;
+  facet(g,'#170828bc',0,-69,w+4,-6,w-1,11,0,69,9,0);
+  facet(g,'#6931aa',0,-69,w+4,-6,w-1,11,w-5,-5);
+  facet(g,'#b191fa',0,-69,w+4,-6,w-5,-15);
+  facet(g,'#c14196',w-1,11,0,69,w-8,16);
+  facet(g,'#e398e6',w-1,11,0,69,w-6,16);
+  facet(g,'#60209c',1,-53,w-11,-8,w-20,-15);
+  scaleShard(g,w+9,0,PI/2,18,4);
+  if(shadow>0){
+   g.globalAlpha*=shadow;
+   const y=7*sin(t*3);
+   g.beginPath();g.moveTo(11,-56);
+   g.bezierCurveTo(77,-42,59,8+y,15,19+y);
+   g.bezierCurveTo(58,1+y,65,-34,11,-56);
+   g.fillStyle='#994de785';g.fill();
+   g.strokeStyle='#cca7ff9e';g.lineWidth=.8;g.stroke();
+  }
   g.restore();
  }
- seam(g,0,-4,.21,94,34,.46+.54*rise);
- drawSovereign(g,t*2.8,rise,strike);
- if(!reduced)for(let i=0;i<10;i++){
+ seam(g,0,0,.075,79,29,.5+.5*opening);
+ facet(g,'#dc65e9',-58,0,0,-5,58,0,0,5);
+ facet(g,white,-42,0,0,-2,42,0,0,2);
+}
+
+function sovereign(g,t,scale,charge,cinematic,p,q,reduced){
+ const drop=reduced||cinematic||!p.sovereign?0:ease(1-p.sovereign/.56);
+ const focus=cinematic?ease(charge):1-ease(q);
+ const opening=reduced?1:cinematic?ease(charge):1-drop;
+ const size=scale*(reduced?1.12:1.28+.54*focus);
+ const y=-(79+37*opening+(reduced?0:30*focus)-32*drop)*scale;
+ g.save();g.translate(0,y);g.scale(size,size);
+ g.globalAlpha*=reduced?.3:cinematic?.31+.66*focus:.26+.71*focus+.17*drop;
+ const shadow=reduced?0:cinematic?ease(2*charge-1):1-ease(q*2);
+ eclipse(g,t,opening,shadow);
+ if(!reduced)for(let i=0;i<8;i++){
   const u=(i*.618+t*.49)%1;
-  const x=(i%2?1:-1)*(39+23*sin(u*PI)+11*cos(i*7+t*1.8));
+  const x=(i%2?1:-1)*(35+20*sin(u*PI)+9*cos(i*7+t*1.8));
   const y=52-u*104;
   g.save();g.globalAlpha*=sin(PI*u);
   scaleShard(g,x,y,1.2+u*1.6,7+3*cos(t+i),2,i%3===0);
@@ -138,7 +159,7 @@ export function drawCorvusCast(g,s,p,v,cinematic,e,q,scale){
   const side=i%2?1:-1,a=p.orbitPhase+tau*i/count;
   const x=royal?cos(a)*148:side*(30+Math.floor(i/2)*13);
   const y=royal?sin(a)*148:(i<2?-12:8)+2*sin(time*4+i);
-  if(p.murderTime>0)serpent(g,x,y,36,time*8+i,royal?a+PI/2:-PI/2);
+  if(p.murderTime>0)riftShard(g,x,y,36,time*8+i,royal?a+PI/2:-PI/2);
   else{
    if(!reduced)slash(g,151,a-.48,a,7,false);
    shard(g,x,y,a,8,4,true);
@@ -155,7 +176,7 @@ export function drawCorvusCast(g,s,p,v,cinematic,e,q,scale){
    arc(g,56,a-.63,a-.12,full?'#cdabffb5':'#9873d878',1.6);
    g.restore();
   }
-  serpent(g,x,y,p.path==='Raven Matriarch'?38:34,time*7+i,Math.atan2(48*cos(a),-56*sin(a)));
+  riftShard(g,x,y,p.path==='Raven Matriarch'?38:34,time*7+i,Math.atan2(48*cos(a),-56*sin(a)));
   if(full)shard(g,x,y+9,0,3.6,2,true);
  }
 }
@@ -186,15 +207,15 @@ function slash(g,r,a,b,w,detail){
  const direction=Math.sign(span);
  // Interlock the scales along the inner rim of the split. The outer
  // seam stays on the scythe's hit radius throughout the sweep.
- const length=Math.min(w*1.35,r*Math.abs(span)*.105);
+ const length=Math.min(w*1.1,r*Math.abs(span)*.1);
  for(let i=0;i<6;i++){
   const u=.23+.11*i,at=a+span*u;
   const depth=w*4*u*(1-u)*(.42+1.06*u);
   const l=length*(.7+.3*sin(PI*u));
   g.save();g.rotate(at);g.translate(r-depth,0);g.scale(1,direction);
-  facet(g,i%3?'#954ae9':'#ebba78',.29*depth,-l*.6,.29*depth,l*.38,-.79*depth,0,-.44*depth,-l*.41);
-  facet(g,ink,.24*depth,-l*.47,.19*depth,l*.26,-.61*depth,0,-.33*depth,-l*.31);
-  facet(g,lilac,.19*depth,l*.26,-.61*depth,0,-.21*depth,-l*.12);
+  facet(g,i%3?'#824ccc':'#c89470',.29*depth,-l*.6,.29*depth,l*.38,-.49*depth,0,-.3*depth,-l*.41);
+  facet(g,ink,.24*depth,-l*.47,.19*depth,l*.26,-.38*depth,0,-.33*depth,-l*.31);
+  facet(g,lilac,.19*depth,l*.26,-.38*depth,0,-.21*depth,-l*.12);
   g.restore();
  }
  arc(g,r-w*.91,a+span*.14,b-span*.13,'#c380ffca',1.6);
@@ -271,7 +292,7 @@ function dive(g,f,u,reduced){
   if(u<.42)seam(g,0,0,.23,19*(1-u/.42),6);
  }
  const heading=Math.atan2(bend*PI*(cos(PI*u)+.48*cos(tau*u)),length);
- serpent(g,x,y,f.wave?57:43,reduced?0:u*9,heading);
+ riftShard(g,x,y,f.wave?57:43,reduced?0:u*9,heading);
  g.restore();
 }
 
@@ -285,24 +306,23 @@ export function drawRavenBrand(g,t,well=false){
  g.globalAlpha*=Math.min(1,t.ravenBrandTime*3);
  for(let i=0;i<count;i++){
   const side=i-(count-1)*.5,x=side*7,y=-Math.abs(side)*2;
-  facet(g,ink,x-5,y-6,x+5,y-6,x+3,y+2,x-2,y+8,x-4,y+2);
-  facet(g,lilac,x-3,y-5,x+3,y-5,x+2,y+1,x-2,y+6,x-1,y+1);
-  facet(g,violet,x,y-3,x+3,y-5,x+2,y+1,x-2,y+6);
-  facet(g,'#ffdda4',x-3,y-5,x+3,y-5,x+1,y-2);
+  facet(g,ink,x,y-8,x+5,y,x,y+8,x-5,y);
+  facet(g,lilac,x,y-6,x+3,y,x,y+6,x-3,y);
+  facet(g,violet,x,y-6,x+3,y,x,y+6);
+  facet(g,white,x,y-4,x+1,y,x,y+4,x-1,y);
  }
  g.restore();
 }
 
 function mark(g,r,u,reduced){
- // The two fangs close on the marked hull. The open gap in the middle
+ // The two crescents close on the marked hull. The open gap in the middle
  // leaves its health bar and the point of contact readable.
  const progress=reduced?.68:ease(u);
  const d=28+(r-28)*(1-progress);
  for(const side of [-1,1]){
   g.save();g.scale(side,1);
   slash(g,d,-.97,1.13,8,false);
-  facet(g,'#ffdcaa',d-6,-12,d+1,-10,d-5,5,d-18,18,d-10,2);
-  facet(g,plum,d-7,-8,d-2,-9,d-6,3,d-14,13);
+  arc(g,d-10,-.85,.78,'#dba679',1.25);
   shard(g,d+6,0,0,8,3,true);
   g.restore();
  }
@@ -334,7 +354,7 @@ function rise(g,r,u,reduced){
   g.save();g.scale(side,side);
   slash(g,d,angle-1.26,angle+1.16,12*(1-.5*u),false);
   arc(g,d*.94,angle-.59,angle+1.34,'#c094ff9c',1.5);
-  serpent(g,d*cos(angle+1.16),d*sin(angle+1.16),54,angle*5,angle+1.16+PI/2);
+  riftShard(g,d*cos(angle+1.16),d*sin(angle+1.16),54,angle*5,angle+1.16+PI/2);
   g.restore();
  }
  if(!reduced)for(let i=0;i<14;i++){

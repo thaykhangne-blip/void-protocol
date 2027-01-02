@@ -19,7 +19,7 @@ export const coreTactics={
     weapon:'Line up enemies on the third swing and keep them between you and the returning crescent.',
     style:'“Every wound is remembered.” ★★★★☆ · Sustain DPS / Counterattacker. Stay 160–200 px away to land the outer edge. Close in to counter a telegraphed hit.',
     basic:'Reaping Crescent',passive:'Rift Brood',
-    normal:'Aim for full damage. Other enemies take 75% and still gain a violet fang. White diamonds track the combo. Swing three adds Siphon.',
+    normal:'Aim for full damage. Other enemies take 75% and still gain a violet Brand mark. White diamonds track the combo. Swing three adds Siphon.',
     trigger:'Brand a cluster before filling your brood. Retribution strikes the most branded enemy first. Aim to choose between tied targets.',
     skill:'Block just before impact to heal immediately, then land the third swing within 5s for double Siphon.',
     ultimate:'Brand a group before casting. Keep marking new enemies as the brood strikes every second. Each can trigger Retribution once per cast.',

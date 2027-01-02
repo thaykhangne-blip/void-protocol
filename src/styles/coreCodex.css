@@ -117,7 +117,7 @@
 }
 #modal .guide-portrait{
  width:100%;aspect-ratio:1;position:relative;isolation:isolate;pointer-events:none;
- background:url('../assets/codex/roster.webp?v=6') no-repeat;background-size:900% 100%;
+ background:url('../assets/codex/roster.webp?v=7') no-repeat;background-size:900% 100%;
 }
 
 #modal .guide-roster button::before{
