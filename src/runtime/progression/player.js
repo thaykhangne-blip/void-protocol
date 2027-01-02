@@ -126,35 +126,7 @@ function applyCoreDefaults(o,loadout=saveData){
   player.secondWindCd=player.batteryCd=player.siphonCd=0;
   player.killEnergyReserve=30;
   player.emberAppetite=player.natureSeedling=player.flashStaticOverload=false;
-  player.damage=BASE_ATK*(o.dmg??1);
-  player.speed=190*(o.speed??1);
-  player.fireRate=1*(o.fireRate??1);
-  player.shots=Number.isFinite(o.shots)?o.shots:1;
-  player.baseShots=player.shots;
-  player.projectileDamagePenalty=.12;
-  player.r=o.r??8;
-  player.maxHp=o.maxHp??100;
-  player.hp=player.maxHp;
-  player.baseArmor=o.armor;
-  player.armor=player.baseArmor;
-  player.critChance=o.critChance??.12;
-  player.pierce=o.pierce??0;
-  player.critDamage=1.8;
-  player.shotSpeed=400;
-  player.dashPower=0;
-  player.magnet=55;
-  player.ultHaste=0;
-  // Shared permanent upgrades are applied to each core's canonical starting stats on every new run.
-  const perm=loadout.coreUpgrades||{};
-  const upgradeRank=id=>Math.max(0,Number(perm[id])||0);
-  player.damage+=.5*upgradeRank('atk');
-  player.critChance=Math.min(.75,player.critChance+.02*upgradeRank('crit'));
-  player.fireRate*=1+.04*upgradeRank('rate');
-  player.maxHp+=5*upgradeRank('hull');
-  player.hp=player.maxHp;
-  player.armor+=2*upgradeRank('armor');
-  player.speed*=1+.03*upgradeRank('speed');
-  applyVoidWeaponStats(player,getVoidWeaponBonuses(loadout,o.id));
+  applyLaunchStats(player,o,loadout);
   player.voidWeaponPassiveTimer=0;
   player.voidWeaponAutoCount=0;
   player.voidWeaponChargedAttack=false;
@@ -284,4 +256,36 @@ function applyCoreDefaults(o,loadout=saveData){
   ultLevel=0;
   build=[];
   shootCd=0;
+}
+
+function applyLaunchStats(stats,o,loadout){
+  stats.damage=BASE_ATK*(o.dmg??1);
+  stats.speed=190*(o.speed??1);
+  stats.fireRate=1*(o.fireRate??1);
+  stats.shots=Number.isFinite(o.shots)?o.shots:1;
+  stats.baseShots=stats.shots;
+  stats.projectileDamagePenalty=.12;
+  stats.r=o.r??8;
+  stats.maxHp=o.maxHp??100;
+  stats.hp=stats.maxHp;
+  stats.baseArmor=o.armor;
+  stats.armor=stats.baseArmor;
+  stats.critChance=o.critChance??.12;
+  stats.pierce=o.pierce??0;
+  stats.critDamage=1.8;
+  stats.shotSpeed=400;
+  stats.dashPower=0;
+  stats.magnet=55;
+  stats.ultHaste=0;
+  // Shared permanent upgrades are applied to each core's canonical starting stats on every new run.
+  const perm=loadout.coreUpgrades||{};
+  const upgradeRank=id=>Math.max(0,Number(perm[id])||0);
+  stats.damage+=.5*upgradeRank('atk');
+  stats.critChance=Math.min(.75,stats.critChance+.02*upgradeRank('crit'));
+  stats.fireRate*=1+.04*upgradeRank('rate');
+  stats.maxHp+=5*upgradeRank('hull');
+  stats.hp=stats.maxHp;
+  stats.armor+=2*upgradeRank('armor');
+  stats.speed*=1+.03*upgradeRank('speed');
+  applyVoidWeaponStats(stats,getVoidWeaponBonuses(loadout,o.id));
 }

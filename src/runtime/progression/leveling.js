@@ -53,47 +53,7 @@ function applyCoreEvolution(lv){
     }
     player.natureDrones=natureDrones;
   }
-  // Every evolution grants permanent core-specific stat growth as well as its unique mechanic.
-  // These are applied once because the milestone is recorded only after this block.
-  let growthDesc='';
-  if(id==='ember'){
-    player.damage+=1;
-    player.maxHp+=8;
-    restoreHull(8);
-    player.armor=(player.armor||0)+2;
-    growthDesc='Growth · +1 ATK, +8 Max HP (restore 8 HP), +2 DEF.';
-  }else if(id==='frost'){
-    player.damage+=.8;
-    player.maxHp+=10;
-    player.hp=Math.min(player.maxHp,player.hp+10);
-    player.armor=(player.armor||0)+2;
-    growthDesc='Growth · +0.8 ATK, +10 Max HP (restore 10 HP), +2 DEF.';
-  }else if(id==='nova'){
-    player.damage+=.8;
-    player.maxHp+=6;
-    player.hp=Math.min(player.maxHp,player.hp+6);
-    growthDesc='Growth · +0.8 ATK, +6 Max HP (restore 6 HP).';
-  }else if(id==='flash'){
-    player.damage+=.9;
-    player.maxHp+=7;
-    restoreHull(7);
-    growthDesc='Growth · +0.9 ATK, +7 Max HP (restore 7 HP).';
-  }else if(id==='remielle'){
-    player.damage+=.8;
-    player.maxHp+=7;
-    player.hp=Math.min(player.maxHp,player.hp+7);
-    growthDesc='Growth · +0.8 ATK, +7 Max HP (restore 7 HP).';
-  }else if(id==='vengeance'||id==='corvus'){
-    player.damage+=1;
-    player.maxHp+=7;
-    if(id==='vengeance')player.hp=Math.min(player.maxHp,player.hp+7);
-    growthDesc=id==='corvus'?'Growth · +1 ATK, +7 Max HP.':'Growth · +1 ATK, +7 Max HP (restore 7 HP).';
-  }else if(id==='elemental'){
-    player.damage*=1.055;
-    player.maxHp+=8;
-    restoreHull(8);
-    growthDesc='Growth · +5.5% ATK, +8 Max HP (restore 8 HP).';
-  }
+  const growthDesc=applyEvolutionGrowth(player,id,restoreHull);
   desc += ' ' + growthDesc;
   const evo={level:lv,name,desc,core:id,color:core?.color||'#fff',growth:growthDesc};
   player.evolutions.push(evo);
@@ -102,6 +62,50 @@ function applyCoreEvolution(lv){
   build.push('LV '+lv+' · '+name);
   burst(player.x,player.y,evo.color,22);
   return evo;
+}
+
+// Preview uses an isolated stat object and never triggers combat healing.
+function applyEvolutionGrowth(stats,id,heal=()=>{}){
+  let growthDesc='';
+  if(id==='ember'){
+    stats.damage+=1;
+    stats.maxHp+=8;
+    heal(8);
+    stats.armor=(stats.armor||0)+2;
+    growthDesc='Growth · +1 ATK, +8 Max HP (restore 8 HP), +2 DEF.';
+  }else if(id==='frost'){
+    stats.damage+=.8;
+    stats.maxHp+=10;
+    stats.hp=Math.min(stats.maxHp,stats.hp+10);
+    stats.armor=(stats.armor||0)+2;
+    growthDesc='Growth · +0.8 ATK, +10 Max HP (restore 10 HP), +2 DEF.';
+  }else if(id==='nova'){
+    stats.damage+=.8;
+    stats.maxHp+=6;
+    stats.hp=Math.min(stats.maxHp,stats.hp+6);
+    growthDesc='Growth · +0.8 ATK, +6 Max HP (restore 6 HP).';
+  }else if(id==='flash'){
+    stats.damage+=.9;
+    stats.maxHp+=7;
+    heal(7);
+    growthDesc='Growth · +0.9 ATK, +7 Max HP (restore 7 HP).';
+  }else if(id==='remielle'){
+    stats.damage+=.8;
+    stats.maxHp+=7;
+    stats.hp=Math.min(stats.maxHp,stats.hp+7);
+    growthDesc='Growth · +0.8 ATK, +7 Max HP (restore 7 HP).';
+  }else if(id==='vengeance'||id==='corvus'){
+    stats.damage+=1;
+    stats.maxHp+=7;
+    if(id==='vengeance')stats.hp=Math.min(stats.maxHp,stats.hp+7);
+    growthDesc=id==='corvus'?'Growth · +1 ATK, +7 Max HP.':'Growth · +1 ATK, +7 Max HP (restore 7 HP).';
+  }else if(id==='elemental'){
+    stats.damage*=1.055;
+    stats.maxHp+=8;
+    heal(8);
+    growthDesc='Growth · +5.5% ATK, +8 Max HP (restore 8 HP).';
+  }
+  return growthDesc;
 }
 
 // Old checkpoints keep every earned bonus. Grant only the new abilities

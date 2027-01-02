@@ -55,3 +55,27 @@ test('starting evolutions survive resume and do not repeat at normal milestones'
     if(rank<4)assert.ok(g.applyCoreEvolution((rank+1)*5));
   }
 });
+
+test('selection stats match deployment for all cores and ranks with gear and upgrades',async()=>{
+  const gear=await import('../src/systems/voidWeapons.js');
+  const {voidWeapons}=await import('../src/data/voidWeapons.js');
+  const idle=()=>{};
+  const g={...gear,W:800,H:600,combatVisuals:{reset:idle},nativeElementForCore:idle,
+    newPerks:[],coreRelics:[],coreEvolutionQueue:[],natureDrones:[],droneHull:()=>30,
+    restoreHull:idle,burst:idle,evolutionStep};
+  vm.runInNewContext(['progression/player','progression/leveling','ui/coreSelection'].map(runtimeFile).join('\n'),g);
+  for(const c of cores){
+    const weapon=voidWeapons.find(w=>w.signatureCoreId===c.id)||voidWeapons.find(w=>w.category==='general');
+    const loadout={...loadProfile(()=>null),coreUpgrades:{atk:3,hull:2,armor:1,rate:2},
+      voidWeaponInventory:{[weapon.id]:1},equippedVoidWeapons:{[c.id]:weapon.id}};
+    for(let rank=0;rank<=4;rank++){
+      g.player=g.newPlayer();
+      g.applyCoreDefaults(c,loadout);
+      g.applyStartingRank(rank);
+      const previous=JSON.stringify(g.player);
+      const preview=g.coreLaunchPreview(c,loadout,rank);
+      for(const key of ['damage','maxHp','armor','fireRate'])assert.equal(preview[key],g.player[key],c.id+' '+key);
+      assert.equal(JSON.stringify(g.player),previous);
+    }
+  }
+});

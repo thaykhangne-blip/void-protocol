@@ -7616,47 +7616,7 @@ function applyCoreEvolution(lv){
     }
     player.natureDrones=natureDrones;
   }
-  // Every evolution grants permanent core-specific stat growth as well as its unique mechanic.
-  // These are applied once because the milestone is recorded only after this block.
-  let growthDesc='';
-  if(id==='ember'){
-    player.damage+=1;
-    player.maxHp+=8;
-    restoreHull(8);
-    player.armor=(player.armor||0)+2;
-    growthDesc='Growth · +1 ATK, +8 Max HP (restore 8 HP), +2 DEF.';
-  }else if(id==='frost'){
-    player.damage+=.8;
-    player.maxHp+=10;
-    player.hp=Math.min(player.maxHp,player.hp+10);
-    player.armor=(player.armor||0)+2;
-    growthDesc='Growth · +0.8 ATK, +10 Max HP (restore 10 HP), +2 DEF.';
-  }else if(id==='nova'){
-    player.damage+=.8;
-    player.maxHp+=6;
-    player.hp=Math.min(player.maxHp,player.hp+6);
-    growthDesc='Growth · +0.8 ATK, +6 Max HP (restore 6 HP).';
-  }else if(id==='flash'){
-    player.damage+=.9;
-    player.maxHp+=7;
-    restoreHull(7);
-    growthDesc='Growth · +0.9 ATK, +7 Max HP (restore 7 HP).';
-  }else if(id==='remielle'){
-    player.damage+=.8;
-    player.maxHp+=7;
-    player.hp=Math.min(player.maxHp,player.hp+7);
-    growthDesc='Growth · +0.8 ATK, +7 Max HP (restore 7 HP).';
-  }else if(id==='vengeance'||id==='corvus'){
-    player.damage+=1;
-    player.maxHp+=7;
-    if(id==='vengeance')player.hp=Math.min(player.maxHp,player.hp+7);
-    growthDesc=id==='corvus'?'Growth · +1 ATK, +7 Max HP.':'Growth · +1 ATK, +7 Max HP (restore 7 HP).';
-  }else if(id==='elemental'){
-    player.damage*=1.055;
-    player.maxHp+=8;
-    restoreHull(8);
-    growthDesc='Growth · +5.5% ATK, +8 Max HP (restore 8 HP).';
-  }
+  const growthDesc=applyEvolutionGrowth(player,id,restoreHull);
   desc += ' ' + growthDesc;
   const evo={level:lv,name,desc,core:id,color:core?.color||'#fff',growth:growthDesc};
   player.evolutions.push(evo);
@@ -7665,6 +7625,50 @@ function applyCoreEvolution(lv){
   build.push('LV '+lv+' · '+name);
   burst(player.x,player.y,evo.color,22);
   return evo;
+}
+
+// Preview uses an isolated stat object and never triggers combat healing.
+function applyEvolutionGrowth(stats,id,heal=()=>{}){
+  let growthDesc='';
+  if(id==='ember'){
+    stats.damage+=1;
+    stats.maxHp+=8;
+    heal(8);
+    stats.armor=(stats.armor||0)+2;
+    growthDesc='Growth · +1 ATK, +8 Max HP (restore 8 HP), +2 DEF.';
+  }else if(id==='frost'){
+    stats.damage+=.8;
+    stats.maxHp+=10;
+    stats.hp=Math.min(stats.maxHp,stats.hp+10);
+    stats.armor=(stats.armor||0)+2;
+    growthDesc='Growth · +0.8 ATK, +10 Max HP (restore 10 HP), +2 DEF.';
+  }else if(id==='nova'){
+    stats.damage+=.8;
+    stats.maxHp+=6;
+    stats.hp=Math.min(stats.maxHp,stats.hp+6);
+    growthDesc='Growth · +0.8 ATK, +6 Max HP (restore 6 HP).';
+  }else if(id==='flash'){
+    stats.damage+=.9;
+    stats.maxHp+=7;
+    heal(7);
+    growthDesc='Growth · +0.9 ATK, +7 Max HP (restore 7 HP).';
+  }else if(id==='remielle'){
+    stats.damage+=.8;
+    stats.maxHp+=7;
+    stats.hp=Math.min(stats.maxHp,stats.hp+7);
+    growthDesc='Growth · +0.8 ATK, +7 Max HP (restore 7 HP).';
+  }else if(id==='vengeance'||id==='corvus'){
+    stats.damage+=1;
+    stats.maxHp+=7;
+    if(id==='vengeance')stats.hp=Math.min(stats.maxHp,stats.hp+7);
+    growthDesc=id==='corvus'?'Growth · +1 ATK, +7 Max HP.':'Growth · +1 ATK, +7 Max HP (restore 7 HP).';
+  }else if(id==='elemental'){
+    stats.damage*=1.055;
+    stats.maxHp+=8;
+    heal(8);
+    growthDesc='Growth · +5.5% ATK, +8 Max HP (restore 8 HP).';
+  }
+  return growthDesc;
 }
 
 // Old checkpoints keep every earned bonus. Grant only the new abilities
@@ -8730,35 +8734,7 @@ function applyCoreDefaults(o,loadout=saveData){
   player.secondWindCd=player.batteryCd=player.siphonCd=0;
   player.killEnergyReserve=30;
   player.emberAppetite=player.natureSeedling=player.flashStaticOverload=false;
-  player.damage=BASE_ATK*(o.dmg??1);
-  player.speed=190*(o.speed??1);
-  player.fireRate=1*(o.fireRate??1);
-  player.shots=Number.isFinite(o.shots)?o.shots:1;
-  player.baseShots=player.shots;
-  player.projectileDamagePenalty=.12;
-  player.r=o.r??8;
-  player.maxHp=o.maxHp??100;
-  player.hp=player.maxHp;
-  player.baseArmor=o.armor;
-  player.armor=player.baseArmor;
-  player.critChance=o.critChance??.12;
-  player.pierce=o.pierce??0;
-  player.critDamage=1.8;
-  player.shotSpeed=400;
-  player.dashPower=0;
-  player.magnet=55;
-  player.ultHaste=0;
-  // Shared permanent upgrades are applied to each core's canonical starting stats on every new run.
-  const perm=loadout.coreUpgrades||{};
-  const upgradeRank=id=>Math.max(0,Number(perm[id])||0);
-  player.damage+=.5*upgradeRank('atk');
-  player.critChance=Math.min(.75,player.critChance+.02*upgradeRank('crit'));
-  player.fireRate*=1+.04*upgradeRank('rate');
-  player.maxHp+=5*upgradeRank('hull');
-  player.hp=player.maxHp;
-  player.armor+=2*upgradeRank('armor');
-  player.speed*=1+.03*upgradeRank('speed');
-  applyVoidWeaponStats(player,getVoidWeaponBonuses(loadout,o.id));
+  applyLaunchStats(player,o,loadout);
   player.voidWeaponPassiveTimer=0;
   player.voidWeaponAutoCount=0;
   player.voidWeaponChargedAttack=false;
@@ -8890,6 +8866,38 @@ function applyCoreDefaults(o,loadout=saveData){
   shootCd=0;
 }
 
+function applyLaunchStats(stats,o,loadout){
+  stats.damage=BASE_ATK*(o.dmg??1);
+  stats.speed=190*(o.speed??1);
+  stats.fireRate=1*(o.fireRate??1);
+  stats.shots=Number.isFinite(o.shots)?o.shots:1;
+  stats.baseShots=stats.shots;
+  stats.projectileDamagePenalty=.12;
+  stats.r=o.r??8;
+  stats.maxHp=o.maxHp??100;
+  stats.hp=stats.maxHp;
+  stats.baseArmor=o.armor;
+  stats.armor=stats.baseArmor;
+  stats.critChance=o.critChance??.12;
+  stats.pierce=o.pierce??0;
+  stats.critDamage=1.8;
+  stats.shotSpeed=400;
+  stats.dashPower=0;
+  stats.magnet=55;
+  stats.ultHaste=0;
+  // Shared permanent upgrades are applied to each core's canonical starting stats on every new run.
+  const perm=loadout.coreUpgrades||{};
+  const upgradeRank=id=>Math.max(0,Number(perm[id])||0);
+  stats.damage+=.5*upgradeRank('atk');
+  stats.critChance=Math.min(.75,stats.critChance+.02*upgradeRank('crit'));
+  stats.fireRate*=1+.04*upgradeRank('rate');
+  stats.maxHp+=5*upgradeRank('hull');
+  stats.hp=stats.maxHp;
+  stats.armor+=2*upgradeRank('armor');
+  stats.speed*=1+.03*upgradeRank('speed');
+  applyVoidWeaponStats(stats,getVoidWeaponBonuses(loadout,o.id));
+}
+
 
 const coreUpgradeDefs=[
   {id:'atk',name:'ATTACK MATRIX',glyph:'⚔',desc:'+0.5 ATK per rank.',base:40,max:20},
@@ -8953,6 +8961,13 @@ function mountCorePortrait(host,c){
   ready.then(mount);
 }
 
+function coreLaunchPreview(c,loadout,rank){
+  const stats={};
+  applyLaunchStats(stats,c,loadout);
+  for(let i=0;i<rank;i++)applyEvolutionGrowth(stats,c.id);
+  return stats;
+}
+
 function showCoreSelection(previewCoreId=null){
   $('overlay').classList.remove('hidden','closing');
   // Backfill Companion access for existing saves that completed the campaign before this system was added.
@@ -8978,7 +8993,7 @@ function showCoreSelection(previewCoreId=null){
    ${galleryHero('coreHolo')}
    <div class="gallery-inspector">
     <section class="gallery-stats">
-     <h4>BASE STATS</h4>
+     <h4>STARTING STATS</h4>
      <dl>
       <div><dt>ATK</dt><dd id="coreHoloAttack"></dd></div>
       <div><dt>MAX HP</dt><dd id="coreHoloSpeed"></dd></div>
@@ -9002,11 +9017,15 @@ function showCoreSelection(previewCoreId=null){
   </div>
  </div>`;
   const desc=$('coreHoloDescription');
-  const statsFor=c=>{
-    const id=c.id,element=coreDetails[id].element;
-    const size=({ember:'Large',vengeance:'Large',frost:'Small',flash:'Small',remielle:'Small'})[id]||'Medium';
-    return [(BASE_ATK*c.dmg).toFixed(1),c.maxHp,c.armor,element,c.fireRate.toFixed(2)+'/s',size];
-  };
+  function displayStats(c,rank){
+    const stats=coreLaunchPreview(c,saveData,rank);
+    $('coreHoloAttack').textContent=stats.damage.toFixed(2);
+    $('coreHoloSpeed').textContent=stats.maxHp;
+    $('coreHoloHull').textContent=stats.armor;
+    $('coreHoloElement').innerHTML=elementLabel(coreDetails[c.id].element);
+    $('coreHoloFireRate').textContent=stats.fireRate.toFixed(2)+'/s';
+    $('coreHoloSize').textContent=({ember:'Large',vengeance:'Large',frost:'Small',flash:'Small',remielle:'Small'})[c.id]||'Medium';
+  }
 
   function celebrateRank(rank){
     if(reducedMotion.matches)return;
@@ -9026,6 +9045,7 @@ function showCoreSelection(previewCoreId=null){
   function refreshRank(){
     const c=cores[selected],rank=saveData.coreRanks[c.id]||0;
     const cost=rankCosts[rank],button=$('coreRankUp'),unlocked=isCoreUnlocked(c.id);
+    displayStats(c,rank);
     const position=rank*25+'% center';
     modal.querySelector('[data-holo-core="'+selected+'"] .roster-still').style.backgroundPosition=position;
     const fallback=$('coreHoloGlyph').querySelector('.roster-still');
@@ -9041,13 +9061,52 @@ function showCoreSelection(previewCoreId=null){
   $('coreRankUp').onclick=()=>{
     const c=cores[selected];
     if(!isCoreUnlocked(c.id)||$('coreRankUp').disabled)return;
+    const rank=saveData.coreRanks[c.id]||0,cost=rankCosts[rank];
+    const before=coreLaunchPreview(c,saveData,rank);
+    const after=coreLaunchPreview(c,saveData,rank+1);
+    const changes=[['ATK',before.damage,after.damage,2],['Max HP',before.maxHp,after.maxHp,0],
+      ['DEF',before.armor,after.armor,0]];
+    if(c.id==='nature'&&rank<2)changes.push(['Drones',2+rank,3+rank,0]);
+    if(rank===3)changes.push(['Energy',0,100,0]);
+    const rows=changes.filter(([,a,b])=>a!==b).map(([label,a,b,d])=>
+      `<div><span>${label}</span><span>${a.toFixed(d)} → <b>${b.toFixed(d)}</b></span><b>+${(b-a).toFixed(d)}</b></div>`).join('');
+    const [title,detail]=evolutionStep(c.id,(rank+1)*5);
+    const spec=ascensions[c.id];
+    const paths=rank===1||rank===2;
+    const unlock=paths?
+      `<div>${rank===1?'Choose one path at deployment.':'Your chosen path gains its matching effect.'}</div>`+
+      spec.paths.map(path=>`<div><b>${spec.pathLabels?.[path[0]]||path[0]}</b> · ${path[rank]}</div>`).join(''):
+      `<div>${detail}</div>`;
+    const dialog=document.createElement('dialog');
+    dialog.className='rank-confirm';
+    dialog.setAttribute('aria-labelledby','rankTitle');
+    dialog.innerHTML=`<div class="rank-heading">${universalShardIcon()}<div>${c.name}
+      <div id="rankTitle">Rank ${rank} → ${rank+1}</div></div></div>
+      <div class="rank-deltas">${rows||'Starting stats stay the same.'}</div>
+      <div class="rank-unlock"><strong>${title}</strong>${unlock}</div>
+      <div class="rank-price">Universal Shards · ${saveData.coreShards} → ${saveData.coreShards-cost}</div>
+      <footer><button type="button" autofocus>Cancel</button><button type="button">Rank Up · ${cost}</button></footer>`;
+    modal.append(dialog);
+    dialog.onkeydown=e=>e.stopPropagation();
+    dialog.onclose=()=>dialog.remove();
+    const [cancel,confirm]=dialog.querySelectorAll('button');
+    cancel.onclick=()=>dialog.close();
+    confirm.onclick=()=>{
+      if(!dialog.open)return;
+      dialog.close();
+      if(state==='coreselect'&&cores[selected]===c)commitRank(c,rank);
+    };
+    dialog.showModal();
+  };
+
+  function commitRank(c,rank){
     let profile=saveData;
     // Developer runs must never persist their temporary unlocks.
     if(developerMode){
       try{profile=JSON.parse(localStorage.getItem(SAVE_KEY));}
       catch{profile=null;}
     }
-    const next=Number.isFinite(profile?.coreCurrency)&&rankUp(profile,c.id);
+    const next=Number.isFinite(profile?.coreCurrency)&&(profile.coreRanks?.[c.id]||0)===rank&&rankUp(profile,c.id);
     if(!next||!writeProfile(next)){
       $('rankNotice').textContent='Save unavailable. No shards spent.';
       return;
@@ -9058,12 +9117,12 @@ function showCoreSelection(previewCoreId=null){
     refreshRank();
     celebrateRank(next.coreRanks[c.id]);
     sfx('forge');
-  };
+  }
 
   function selectCore(index,animate=true){
     modal.querySelector('.rank-bloom')?.remove();
     selected=(index+cores.length)%cores.length;
-    const c=cores[selected],unlocked=isCoreUnlocked(c.id),vals=statsFor(c);
+    const c=cores[selected],unlocked=isCoreUnlocked(c.id);
     dismissTooltips();
     modal.style.setProperty('--core-accent',c.color);
     modal.dataset.selectedCore=String(selected);
@@ -9084,12 +9143,6 @@ function showCoreSelection(previewCoreId=null){
     $('coreHoloEvolutions').innerHTML='<h4>EVOLUTIONS</h4>'+iconStrip(iconInfo.e);
     $('coreHoloKicker').textContent=c.reliquary.toUpperCase()+(unlocked?'':' · LOCKED');
     $('coreHoloName').textContent=c.name.toUpperCase();
-    $('coreHoloAttack').textContent=vals[0];
-    $('coreHoloSpeed').textContent=vals[1];
-    $('coreHoloHull').textContent=vals[2];
-    $('coreHoloElement').innerHTML=elementLabel(vals[3]);
-    $('coreHoloFireRate').textContent=vals[4];
-    $('coreHoloSize').textContent=vals[5];
     // Each slot keeps the equipment name, active bonus and the inventory action together.
     const gear=(id,glyph,category,name,detail,action,color,disabled=false)=>
     `<button type="button" id="${id}" style="--gear:${color}" ${disabled?'disabled':''}>

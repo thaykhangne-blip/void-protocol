@@ -18,6 +18,13 @@ function mountCorePortrait(host,c){
   ready.then(mount);
 }
 
+function coreLaunchPreview(c,loadout,rank){
+  const stats={};
+  applyLaunchStats(stats,c,loadout);
+  for(let i=0;i<rank;i++)applyEvolutionGrowth(stats,c.id);
+  return stats;
+}
+
 function showCoreSelection(previewCoreId=null){
   $('overlay').classList.remove('hidden','closing');
   // Backfill Companion access for existing saves that completed the campaign before this system was added.
@@ -43,7 +50,7 @@ function showCoreSelection(previewCoreId=null){
    ${galleryHero('coreHolo')}
    <div class="gallery-inspector">
     <section class="gallery-stats">
-     <h4>BASE STATS</h4>
+     <h4>STARTING STATS</h4>
      <dl>
       <div><dt>ATK</dt><dd id="coreHoloAttack"></dd></div>
       <div><dt>MAX HP</dt><dd id="coreHoloSpeed"></dd></div>
@@ -67,11 +74,15 @@ function showCoreSelection(previewCoreId=null){
   </div>
  </div>`;
   const desc=$('coreHoloDescription');
-  const statsFor=c=>{
-    const id=c.id,element=coreDetails[id].element;
-    const size=({ember:'Large',vengeance:'Large',frost:'Small',flash:'Small',remielle:'Small'})[id]||'Medium';
-    return [(BASE_ATK*c.dmg).toFixed(1),c.maxHp,c.armor,element,c.fireRate.toFixed(2)+'/s',size];
-  };
+  function displayStats(c,rank){
+    const stats=coreLaunchPreview(c,saveData,rank);
+    $('coreHoloAttack').textContent=stats.damage.toFixed(2);
+    $('coreHoloSpeed').textContent=stats.maxHp;
+    $('coreHoloHull').textContent=stats.armor;
+    $('coreHoloElement').innerHTML=elementLabel(coreDetails[c.id].element);
+    $('coreHoloFireRate').textContent=stats.fireRate.toFixed(2)+'/s';
+    $('coreHoloSize').textContent=({ember:'Large',vengeance:'Large',frost:'Small',flash:'Small',remielle:'Small'})[c.id]||'Medium';
+  }
 
   function celebrateRank(rank){
     if(reducedMotion.matches)return;
@@ -91,6 +102,7 @@ function showCoreSelection(previewCoreId=null){
   function refreshRank(){
     const c=cores[selected],rank=saveData.coreRanks[c.id]||0;
     const cost=rankCosts[rank],button=$('coreRankUp'),unlocked=isCoreUnlocked(c.id);
+    displayStats(c,rank);
     const position=rank*25+'% center';
     modal.querySelector('[data-holo-core="'+selected+'"] .roster-still').style.backgroundPosition=position;
     const fallback=$('coreHoloGlyph').querySelector('.roster-still');
@@ -106,13 +118,52 @@ function showCoreSelection(previewCoreId=null){
   $('coreRankUp').onclick=()=>{
     const c=cores[selected];
     if(!isCoreUnlocked(c.id)||$('coreRankUp').disabled)return;
+    const rank=saveData.coreRanks[c.id]||0,cost=rankCosts[rank];
+    const before=coreLaunchPreview(c,saveData,rank);
+    const after=coreLaunchPreview(c,saveData,rank+1);
+    const changes=[['ATK',before.damage,after.damage,2],['Max HP',before.maxHp,after.maxHp,0],
+      ['DEF',before.armor,after.armor,0]];
+    if(c.id==='nature'&&rank<2)changes.push(['Drones',2+rank,3+rank,0]);
+    if(rank===3)changes.push(['Energy',0,100,0]);
+    const rows=changes.filter(([,a,b])=>a!==b).map(([label,a,b,d])=>
+      `<div><span>${label}</span><span>${a.toFixed(d)} → <b>${b.toFixed(d)}</b></span><b>+${(b-a).toFixed(d)}</b></div>`).join('');
+    const [title,detail]=evolutionStep(c.id,(rank+1)*5);
+    const spec=ascensions[c.id];
+    const paths=rank===1||rank===2;
+    const unlock=paths?
+      `<div>${rank===1?'Choose one path at deployment.':'Your chosen path gains its matching effect.'}</div>`+
+      spec.paths.map(path=>`<div><b>${spec.pathLabels?.[path[0]]||path[0]}</b> · ${path[rank]}</div>`).join(''):
+      `<div>${detail}</div>`;
+    const dialog=document.createElement('dialog');
+    dialog.className='rank-confirm';
+    dialog.setAttribute('aria-labelledby','rankTitle');
+    dialog.innerHTML=`<div class="rank-heading">${universalShardIcon()}<div>${c.name}
+      <div id="rankTitle">Rank ${rank} → ${rank+1}</div></div></div>
+      <div class="rank-deltas">${rows||'Starting stats stay the same.'}</div>
+      <div class="rank-unlock"><strong>${title}</strong>${unlock}</div>
+      <div class="rank-price">Universal Shards · ${saveData.coreShards} → ${saveData.coreShards-cost}</div>
+      <footer><button type="button" autofocus>Cancel</button><button type="button">Rank Up · ${cost}</button></footer>`;
+    modal.append(dialog);
+    dialog.onkeydown=e=>e.stopPropagation();
+    dialog.onclose=()=>dialog.remove();
+    const [cancel,confirm]=dialog.querySelectorAll('button');
+    cancel.onclick=()=>dialog.close();
+    confirm.onclick=()=>{
+      if(!dialog.open)return;
+      dialog.close();
+      if(state==='coreselect'&&cores[selected]===c)commitRank(c,rank);
+    };
+    dialog.showModal();
+  };
+
+  function commitRank(c,rank){
     let profile=saveData;
     // Developer runs must never persist their temporary unlocks.
     if(developerMode){
       try{profile=JSON.parse(localStorage.getItem(SAVE_KEY));}
       catch{profile=null;}
     }
-    const next=Number.isFinite(profile?.coreCurrency)&&rankUp(profile,c.id);
+    const next=Number.isFinite(profile?.coreCurrency)&&(profile.coreRanks?.[c.id]||0)===rank&&rankUp(profile,c.id);
     if(!next||!writeProfile(next)){
       $('rankNotice').textContent='Save unavailable. No shards spent.';
       return;
@@ -123,12 +174,12 @@ function showCoreSelection(previewCoreId=null){
     refreshRank();
     celebrateRank(next.coreRanks[c.id]);
     sfx('forge');
-  };
+  }
 
   function selectCore(index,animate=true){
     modal.querySelector('.rank-bloom')?.remove();
     selected=(index+cores.length)%cores.length;
-    const c=cores[selected],unlocked=isCoreUnlocked(c.id),vals=statsFor(c);
+    const c=cores[selected],unlocked=isCoreUnlocked(c.id);
     dismissTooltips();
     modal.style.setProperty('--core-accent',c.color);
     modal.dataset.selectedCore=String(selected);
@@ -149,12 +200,6 @@ function showCoreSelection(previewCoreId=null){
     $('coreHoloEvolutions').innerHTML='<h4>EVOLUTIONS</h4>'+iconStrip(iconInfo.e);
     $('coreHoloKicker').textContent=c.reliquary.toUpperCase()+(unlocked?'':' · LOCKED');
     $('coreHoloName').textContent=c.name.toUpperCase();
-    $('coreHoloAttack').textContent=vals[0];
-    $('coreHoloSpeed').textContent=vals[1];
-    $('coreHoloHull').textContent=vals[2];
-    $('coreHoloElement').innerHTML=elementLabel(vals[3]);
-    $('coreHoloFireRate').textContent=vals[4];
-    $('coreHoloSize').textContent=vals[5];
     // Each slot keeps the equipment name, active bonus and the inventory action together.
     const gear=(id,glyph,category,name,detail,action,color,disabled=false)=>
     `<button type="button" id="${id}" style="--gear:${color}" ${disabled?'disabled':''}>
