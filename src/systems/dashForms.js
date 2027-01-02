@@ -5,7 +5,7 @@ export const dashForms={
  corvus:{name:'Riftstep',color:'#c794ff',radius:86,
   base:'For 1.2s, each enemy crossing your dash path takes 65% ATK once.',boost:'Gain 1 viper when you dash through an enemy, once per dash.'},
  ember:{name:'Firebrand',color:'#ff9454',radius:140,
-  base:'Burn up to 3 enemies for 8 DMG (≈59.3% of base ATK) per second for 3s.',boost:'Burning targets erupt for 55% ATK in 60 px.'},
+  base:'Burn up to 3 enemies for 8 DMG (≈59.3% of base ATK) per second for 3s.',boost:'Burning targets erupt for 55% ATK in a small radius.'},
  frost:{name:'Icebound',color:'#8cebff',radius:112,
   base:'Apply 2 Chill stacks nearby, slowing enemies by 45% for 1.6s. At 5 stacks, freeze for 1.2s.',boost:'Freeze chilled targets for 1.2s and prime Rime Plating if owned.'},
  flash:{name:'Arc Step',color:'#ffea78',radius:180,

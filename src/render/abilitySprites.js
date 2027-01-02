@@ -1,6 +1,6 @@
 import {drawDaybreakCast,drawFinaleWings} from './cores/auralis/auralisWings.js?v=16';
 import {drawDaybreakGuard} from './cores/auralis/daybreakFx.js?v=16';
-import {drawCorvusCast} from './cores/corvusFx.js?v=15';
+import {drawCorvusCast} from './cores/corvusFx.js?v=16';
 import {drawFrostCast} from './cores/frostFx.js?v=11';
 import {drawBloom,drawAccents,frostRadius} from './effects/castArts.js?v=17';
 import {makeRifts} from './cores/aether/aetherRifts.js';
@@ -174,7 +174,9 @@ export function abilityExtent(id,p,v,cinematic,fxs){
  if(cinematic||v.skillCast&&v.time-v.skillCast.start<skillDuration||
     v.ultimateCast&&v.time-v.ultimateCast.start<ultimateDuration)return Infinity;
  switch(id){
-  case 'corvus':return p.sovereign>0?350:p.crows||p.sideCannons||p.skillActive>0?100:p.siphonTime>0?54:0;
+  case 'corvus':
+   if(p.sovereign>0&&p.sideCannons)return 176;
+   return p.sovereign>0||p.crows||p.sideCannons||p.skillActive>0?100:p.siphonTime>0?54:0;
   case 'vengeance':return p.vengeanceUltTimer>0?100:0;
   case 'ember':return p.skillActive>0?emberRadius(p)+64:0;
   case 'frost':

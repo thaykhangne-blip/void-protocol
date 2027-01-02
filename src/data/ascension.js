@@ -15,7 +15,7 @@ export const ascensions = {
     awakening: ['Obsidian Scales','Retribution leaves a shadow field for 3s. Enemies inside move 30% slower.'],
     paths: [
       ['Dread Reaper','Edge hits deal an extra 45% ATK. An edge hit on the third swing grants 2 vipers instead of 1.','After 0.32s, the third swing repeats at 80% power on the original target and 60% on other enemies.'],
-      ['Raven Matriarch','Store up to 7 vipers. Each stored viper reduces incoming damage by 2%. Retribution triggers at 7.','Keep 2 vipers after Retribution. Striking vipers explode for 30% ATK within 52 px. Retribution and Nevermore waves add 8 px per Brand stack.']
+      ['Raven Matriarch','Store up to 7 vipers. Each stored viper reduces incoming damage by 2%. Retribution triggers at 7.','Keep 2 vipers after Retribution. Vipers explode on impact for 30% ATK in a small radius. Each Brand stack widens the blast during Retribution and Nevermore.']
     ],
     final: ['Sovereign of Nevermore','During Q, two spectral slashes strike nearby targets independently. Each deals 100% ATK every 1.2s.']
   },

@@ -203,12 +203,12 @@ function levelPerks(){
     {title:'CRITICAL PAYLOAD',glyph:'✹',color:'#ffe38a',desc:'Critical damage +25%.',action:()=>player.critDamage=perkStat(player.critDamage,.25,3.5)},
     {title:'SALVAGE PROTOCOL',glyph:'⬡',color:'#ffe38a',desc:'Gain 1 extra Void Shard per kill.',action:()=>player.shardBonus=(player.shardBonus||0)+1},
     {title:'CAPACITOR KILLCHAIN',glyph:'ϟ',color:'#c29aff',desc:survival?'Kills give 2 extra energy. The kill energy reserve refills 1 point faster per second.':'Kills give 2 extra energy.',action:()=>player.energyOnKill=(player.energyOnKill||0)+2},
-    {title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',desc:'XP pickup range +45 px.',action:()=>player.magnet=(player.magnet||55)+45},
+    {title:'MAGNETAR FIELD',glyph:'◎',color:'#ff79b8',desc:perkDescriptions.magnetarField,action:()=>player.magnet=(player.magnet||55)+45},
     {
       title:'PULSE REACTOR',
       glyph:'✺',
       color:'#72f6ff',
-      desc:'Every 2.25s, hit enemies within 90 px for 38% ATK. Each rank increases range and damage.',
+      desc:perkDescriptions.pulseReactor,
       action:()=>{
         player.pulseAura=Math.min(170,(player.pulseAura||0)+24);
         player.pulseTimer=Math.min(player.pulseTimer||2.25,1)
@@ -522,7 +522,7 @@ function levelPerks(){
       title:'EMBER: INFERNAL CONFLUX',
       glyph:'♨',
       color:'#ff9c65',
-      desc:'RARE · Each rank adds 22% ring damage, 4 Burn damage per second and 8 px of radius.',
+      desc:'RARE · '+perkDescriptions.infernalConflux,
       action:()=>{
         player.emberSkillRelic=Math.min(3,(player.emberSkillRelic||0)+1);
         build.push('Ember: Infernal Conflux '+player.emberSkillRelic)
@@ -532,7 +532,7 @@ function levelPerks(){
       title:'FROST: ABSOLUTE AEGIS',
       glyph:'❄',
       color:'#8cecff',
-      desc:`RARE · Crystal Ascendancy lasts 0.7s longer and its frost field reaches 8 px farther per rank.`,
+      desc:'RARE · '+perkDescriptions.absoluteAegis,
       action:()=>{
         player.frostSkillRelic=Math.min(3,(player.frostSkillRelic||0)+1);
         build.push('Frost: Absolute Aegis '+player.frostSkillRelic)

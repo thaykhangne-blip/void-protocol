@@ -252,7 +252,9 @@ export class CombatVisuals {
   if(ultimate)this.ultimateCast={start:this.time,range};
   else this.skillCast={start:this.time};
   this.kick=ultimate?1.8:1.2;
-  this.emit(id,player.x,player.y,id==='ember'?(ultimate?64:38):id==='elemental'||id==='vengeance'?40:ultimate?162:98,ultimate ? .54 : .38,ultimate?'ultimate':'skill');
+  const size=id==='ember'?(ultimate?64:38):id==='elemental'||id==='vengeance'?40:
+    id==='corvus'&&ultimate?82:ultimate?162:98;
+  this.emit(id,player.x,player.y,size,ultimate ? .54 : .38,ultimate?'ultimate':'skill');
  }
 
  emit(id,x,y,size,life,cast,element=null){

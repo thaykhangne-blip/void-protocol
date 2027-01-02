@@ -27,7 +27,7 @@ Choose one Legendary companion in Core Loadout. The same collection feeds the Co
 
 - False Orders selects a ship every 2.5 seconds, favoring ranged ships and elites. The ship turns on allies for 4 seconds and deals 150% damage. Elite control durations are halved. Three ships can be under ordinary orders at a time.
 - Each friendly-fire hit inflicts Paranoia for 5 seconds. Each stack reduces ATK by 5%. Three stacks can turn a ship for 3 seconds if a slot is free, with a 10-second lockout per victim.
-- With three hostile ships within 140 px, Misplaced Reality moves up to eight through paired rifts toward a distant cluster. The exit favors packs at least 320 px away, with an arena-edge fallback. These ships fight their allies for 3 seconds outside the normal limit. Siren waits through Corvus’s Perfect Counter window.
+- When three hostile ships close in on the pilot, Misplaced Reality moves up to eight through paired rifts toward a distant cluster. The exit favors distant packs and falls back to the edge of the arena. These ships fight their allies for 3 seconds outside the normal limit. Siren waits through Corvus’s Perfect Counter window.
 - Bosses and Singularities resist displacement and conversion. False Orders lowers their ATK by 12%. Without regular ships present, the rift returns up to eight incoming ordinary shots to their sources. Both rift modes share a 16-second cooldown.
 
 ## Mystery-box odds

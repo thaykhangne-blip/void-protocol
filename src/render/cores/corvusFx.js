@@ -66,77 +66,69 @@ function siphon(g,p,t,reduced){
  g.restore();
 }
 
-// A passing shadow bends around the rift as it opens, then dissolves.
-// Keep the sustained effect hollow so shots remain visible through it.
-function eclipse(g,t,opening,shadow){
- for(const s of [-1,1]){
-  g.save();g.scale(s,s);
-  const a=.34+.12*sin(t*1.4);
-  arc(g,59,a,a+2.25,'#6826a68a',3.8);
-  arc(g,59,a,a+2.25,'#dfab81',.85);
-  arc(g,63,a+.16,a+1.62,'#ab70dc',.65);
-  scaleShard(g,59*cos(a),59*sin(a),a,13,3,true);
-  const w=27+12*opening;
-  facet(g,'#170828bc',0,-69,w+4,-6,w-1,11,0,69,9,0);
-  facet(g,'#6931aa',0,-69,w+4,-6,w-1,11,w-5,-5);
-  facet(g,'#b191fa',0,-69,w+4,-6,w-5,-15);
-  facet(g,'#c14196',w-1,11,0,69,w-8,16);
-  facet(g,'#e398e6',w-1,11,0,69,w-6,16);
-  facet(g,'#60209c',1,-53,w-11,-8,w-20,-15);
-  scaleShard(g,w+9,0,PI/2,18,4);
-  if(shadow>0){
-   g.globalAlpha*=shadow;
-   const y=7*sin(t*3);
-   g.beginPath();g.moveTo(11,-56);
-   g.bezierCurveTo(77,-42,59,8+y,15,19+y);
-   g.bezierCurveTo(58,1+y,65,-34,11,-56);
-   g.fillStyle='#994de785';g.fill();
-   g.strokeStyle='#cca7ff9e';g.lineWidth=.8;g.stroke();
-  }
-  g.restore();
- }
- seam(g,0,0,.075,79,29,.5+.5*opening);
- facet(g,'#dc65e9',-58,0,0,-5,58,0,0,5);
- facet(g,white,-42,0,0,-2,42,0,0,2);
+// Nevermore leaves a small open crescent above the pilot. The center stays
+// clear for the ship, and the tips are visible above a full brood.
+function moon(g,t,focus,alpha){
+ const y=-61-7*focus-1.5*sin(t*2);
+ const w=17+8*focus;
+ g.save();
+ g.globalAlpha*=alpha;
+ g.translate(0,y);
+ g.beginPath();
+ g.moveTo(-w,-6);
+ g.bezierCurveTo(-w*.58,8,w*.58,8,w,-6);
+ g.bezierCurveTo(w*.55,14,-w*.55,14,-w,-6);
+ g.fillStyle=lilac;g.fill();
+ g.strokeStyle='#e8c7ff';g.lineWidth=1;g.stroke();
+ const light=6+3*focus;
+ facet(g,white,0,-4-light,1.5,-5.5,light,-4,1.5,-2.5,0,2,-1.5,-2.5,-light,-4,-1.5,-5.5);
+ for(const side of [-1,1])shine(g,side*(w+3),-8,2,'#ffce91');
+ g.restore();
 }
 
-function sovereign(g,t,scale,charge,cinematic,p,q,reduced){
- const drop=reduced||cinematic||!p.sovereign?0:ease(1-p.sovereign/.56);
- const focus=cinematic?ease(charge):1-ease(q);
- const opening=reduced?1:cinematic?ease(charge):1-drop;
- const size=scale*(reduced?1.12:1.28+.54*focus);
- const y=-(79+37*opening+(reduced?0:30*focus)-32*drop)*scale;
- g.save();g.translate(0,y);g.scale(size,size);
- g.globalAlpha*=reduced?.3:cinematic?.31+.66*focus:.26+.71*focus+.17*drop;
- const shadow=reduced?0:cinematic?ease(2*charge-1):1-ease(q*2);
- eclipse(g,t,opening,shadow);
- if(!reduced)for(let i=0;i<8;i++){
-  const u=(i*.618+t*.49)%1;
-  const x=(i%2?1:-1)*(35+20*sin(u*PI)+9*cos(i*7+t*1.8));
-  const y=52-u*104;
-  g.save();g.globalAlpha*=sin(PI*u);
-  scaleShard(g,x,y,1.2+u*1.6,7+3*cos(t+i),2,i%3===0);
-  g.restore();
+// Two light trails wind inward during the charge. On release they unwind
+// into the expanding sweep, leaving just the crescent until the finisher.
+function nevermore(g,s,v,p,cinematic,q,scale){
+ const {reduced}=v,t=reduced?0:v.time;
+ const charge=cinematic?clamp(1-cinematic.timer/cinematic.duration):1;
+ const release=cinematic?0:clamp(q);
+ const focus=reduced?0:charge*charge*(1-ease(release));
+ const fade=cinematic||!p.sovereign?1:clamp(p.sovereign/.45);
+ moon(g,t,focus,(.66+.34*focus)*fade);
+ if(!cinematic&&release>=1)return;
+ if(reduced){
+  stamp(g,s,false,0,-65,16,0,.65);
+  return;
+ }
+ const alpha=(.32+.68*charge)*(1-release)**2;
+ const r=(72+64*(1-charge)+80*ease(release))*scale;
+ const head=charge*3.8+ease(release)*1.7;
+ v.glow(g,'corvus',0,0,176*scale,176*scale,alpha*.32);
+ g.save();g.globalAlpha*=alpha;
+ for(let i=0;i<2;i++){
+  const a=head+i*PI;
+  slash(g,r,a-1.85,a,4+2*focus,false);
+  arc(g,r+5,a-1.48,a-.3,'#d3a2ff9e',1.3);
+  for(let j=0;j<3;j++){
+   const angle=a-j*.64,d=r+j*6;
+   stamp(g,s,false,d*cos(angle),d*sin(angle),16-j*4,0,1-j*.23);
+  }
  }
  g.restore();
 }
 
-function castSeams(g,s,v,time,scale,cinematic,charge,e,q){
- const high=cinematic||q<1;
- const radius=high?112*scale:41;
- const passage=cinematic?charge:high?q:e;
- const spread=cinematic?1.62-charge:.63+1.5*ease(passage);
- const alpha=cinematic?.5+charge*.32:1-passage;
- v.glow(g,'corvus',0,0,radius*3.3,radius*3.3,alpha*.45);
- const count=high?6:4;
+function veilSeams(g,s,v,time,e){
+ const alpha=1-e;
+ const glow=41*3.3;
+ v.glow(g,'corvus',0,0,glow,glow,alpha*.45);
  g.save();g.globalAlpha*=alpha*.86;
- for(let i=0;i<count;i++){
-  const a=tau*i/count+time*.86;
-  const d=radius*spread*(.9+.12*sin(i*13));
-  const h=(high?28:15)+3*cos(time*6+i);
+ for(let i=0;i<4;i++){
+  const a=tau*i/4+time*.86;
+  const d=41*(.63+1.5*ease(e))*(.9+.12*sin(i*13));
+  const h=15+3*cos(time*6+i);
   const x=cos(a)*d,y=sin(a)*d,tilt=a+.63;
   seam(g,x,y,tilt,h,7);
-  stamp(g,s,false,x+sin(tilt)*h,y-cos(tilt)*h,h*(high?.68:.86),tilt,.79);
+  stamp(g,s,false,x+sin(tilt)*h,y-cos(tilt)*h,h*.86,tilt,.79);
  }
  g.restore();
 }
@@ -145,13 +137,12 @@ function castSeams(g,s,v,time,scale,cinematic,charge,e,q){
 // Timers and orbit positions below come from the simulation.
 export function drawCorvusCast(g,s,p,v,cinematic,e,q,scale){
  const reduced=v.reduced,time=reduced?0:v.time;
- const charge=cinematic?clamp(1-cinematic.timer/cinematic.duration):0;
  const royal=p.sovereign>0;
- if(cinematic||e<1||q<1){
+ if(cinematic||royal||q<1)nevermore(g,s,v,p,cinematic,q,scale);
+ if(!cinematic&&q>=1&&e<1){
   if(reduced)stamp(g,s,false,0,-30,48,0,.74);
-  else castSeams(g,s,v,time,scale,cinematic,charge,e,q);
+  else veilSeams(g,s,v,time,e);
  }
- if(cinematic||royal||q<1)sovereign(g,time,scale,charge,cinematic,p,q,reduced);
  if(p.skillActive>0)veil(g,p,time,reduced);
  if(p.siphonTime>0)siphon(g,p,time,reduced);
  const count=2*(p.sideCannons||0);
@@ -285,14 +276,14 @@ function dive(g,f,u,reduced){
   g.beginPath();
   for(const s of [-1,1])for(let i=0;i<=10;i++){
    const m=s===1?i/10:1-i/10,k=u-m*Math.min(u,.54);
-   g.lineTo(k*length,wave(k)+s*(1-m)*(f.wave?7:5));
+   g.lineTo(k*length,wave(k)+s*(1-m)*(f.wave?4:5));
   }
   g.fillStyle='#200734cd';g.fill();
   g.strokeStyle=f.wave?'#fb87d2':'#a66aea';g.lineWidth=1.6;g.stroke();
   if(u<.42)seam(g,0,0,.23,19*(1-u/.42),6);
  }
  const heading=Math.atan2(bend*PI*(cos(PI*u)+.48*cos(tau*u)),length);
- riftShard(g,x,y,f.wave?57:43,reduced?0:u*9,heading);
+ riftShard(g,x,y,43,reduced?0:u*9,heading);
  g.restore();
 }
 
@@ -314,14 +305,14 @@ export function drawRavenBrand(g,t,well=false){
  g.restore();
 }
 
-function mark(g,r,u,reduced){
+function mark(g,r,u,reduced,wave){
  // The two crescents close on the marked hull. The open gap in the middle
  // leaves its health bar and the point of contact readable.
  const progress=reduced?.68:ease(u);
  const d=28+(r-28)*(1-progress);
  for(const side of [-1,1]){
   g.save();g.scale(side,1);
-  slash(g,d,-.97,1.13,8,false);
+  slash(g,d,-.97,1.13,wave?4:8,false);
   arc(g,d-10,-.85,.78,'#dba679',1.25);
   shard(g,d+6,0,0,8,3,true);
   g.restore();
@@ -352,15 +343,15 @@ function rise(g,r,u,reduced){
  if(reduced)g.globalAlpha*=.58;
  for(const side of [-1,1]){
   g.save();g.scale(side,side);
-  slash(g,d,angle-1.26,angle+1.16,12*(1-.5*u),false);
+  slash(g,d,angle-1.26,angle+1.16,7*(1-.5*u),false);
   arc(g,d*.94,angle-.59,angle+1.34,'#c094ff9c',1.5);
-  riftShard(g,d*cos(angle+1.16),d*sin(angle+1.16),54,angle*5,angle+1.16+PI/2);
+  riftShard(g,d*cos(angle+1.16),d*sin(angle+1.16),36,angle*5,angle+1.16+PI/2);
   g.restore();
  }
- if(!reduced)for(let i=0;i<14;i++){
+ if(!reduced)for(let i=0;i<8;i++){
   const a=i*goldenAngle+angle*.5,rad=d*(.69+.24*sin(i+u*2));
   const x=rad*cos(a),y=rad*sin(a);
-  scaleShard(g,x,y,a-1.04+u,22+5*cos(i),4,i%3===0);
+  scaleShard(g,x,y,a-1.04+u,13+4*cos(i),2.5,i%3===0);
   if(i%3===0)shine(g,x,y,4,white);
  }
 }
@@ -394,13 +385,13 @@ export function drawCorvusEffect(g,f,reduced){
   case 'reapingArc':reap(g,f,u,reduced);break;
   case 'counterCut':crossCut(g,r,u,reduced,1,22,f);break;
   case 'crowDive':dive(g,f,u,reduced);break;
-  case 'retribution':mark(g,r,u,reduced);break;
+  case 'retribution':mark(g,r,u,reduced,f.wave);break;
   case 'shadowField':shadowField(g,r,u,reduced);break;
   case 'ravenRise':rise(g,r,u,reduced);break;
   case 'hunterCut':crossCut(g,r,u,reduced,f.side||1,11);break;
   case 'greatScythe':
-   crossCut(g,r,u,reduced,1,25);
-   if(reduced||u>.13)crossCut(g,r,reduced?u:(u-.13)/.87,reduced,-1,16);
+   crossCut(g,r,u,reduced,1,f.wave?13:25);
+   if(reduced||u>.13)crossCut(g,r,reduced?u:(u-.13)/.87,reduced,-1,f.wave?8:16);
    break;
   case 'shadowCrescent':returningCrescent(g,f,u,reduced);break;
   case 'corvusTrail':

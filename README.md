@@ -30,6 +30,10 @@ The game is still in beta. Things will break, balance will change, and some idea
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
 
+### v0.8.55 — Crescent Moon
+
+Two violet arcs draw in as Corvus charges **Nevermore**. A small crescent stays above the ship until the final sweep. Watch the diamonds under your target turn white to line up an edge hit, even while Nevermore extends your reach.
+
 ### v0.8.55 — Split Amethyst
 
 Corvus’s split amethyst shines between two crescent blades. Watch for scale patterns along their edges and a curling shadow as **Nevermore** opens. All five forms and six Codex demos use the new artwork.
@@ -206,7 +210,7 @@ Enable **Developer Mode** in Settings to try every world, Hard Mode, core, compa
 
 ### v0.8.23 — Corvus at close range
 
-Each swing hits every enemy around Corvus in a brief violet flash. Stay 160–200 px from your target for the edge bonus, or up to 280 px during Nevermore.
+Each swing hits every enemy around Corvus in a brief violet flash. The outer fifth of your swing deals bonus damage. Nevermore extends that zone outward by 40% of your normal reach.
 
 ### v0.8.22 — Corvus counters and Funeral Eclipse
 
@@ -338,21 +342,21 @@ Your first exclusive perk unlocks a special dash. Three **different** exclusives
 ### v0.7.3 — Perks and combat balance
 
 - Level-ups and Relic Labs offer both a shared perk and a matching core exclusive whenever both pools have stock. One choice grants one rank. A full rank or an incompatible weapon removes the option from future rolls.
-- **Close Quarters** rewards fighting within 110 px. **Phase Battery** gives energy on dash. **Second Wind** heals after a nonlethal hit leaves you at 30% HP or less, once every 45 seconds.
+- **Close Quarters** rewards fighting at close range. **Phase Battery** gives energy on dash. **Second Wind** heals after a nonlethal hit leaves you at 30% HP or less, once every 45 seconds.
 - Ember moves and shoots faster. Flash gains HP, attack power and brief protection when Static Shock connects. Prism and Auralis hit harder. Attracted XP follows fast cores.
 - Frost can refresh Crystal Ascendancy without stacking its speed multiplier. Permanent attack speed upgrades survive the end of a skill. Black Sun pauses energy gains until it ends. Critical Battery and Void Siphon have 0.4s and 0.5s cooldowns.
 - In Survival, kill energy draws from a 30-point reserve. It refills at 6 points per second, plus 1 per Capacitor Killchain rank. Other energy sources work independently. After level 20, XP per enemy and automatic DEF gains stop increasing. Level-ups still grant perks, HP and ATK.
 
 | Core | Exclusive | Effect |
 | --- | --- | --- |
-| Ember | Backdraft | Burning kills ignite the nearest foe within 112 px and cut 0.6s from Ring of Fire’s cooldown. |
-| Frost | Cold Snap | Frozen kills chill foes within 90 px for 1.5s. Already chilled foes freeze for 0.8s. |
+| Ember | Backdraft | Killing a burning enemy ignites its closest neighbor. Once every 0.65s, this also cuts 0.6s from Ring of Fire’s cooldown. |
+| Frost | Cold Snap | Frozen kills chill nearby foes for 1.5s. Already chilled foes freeze for 0.8s. |
 | Flash | Static Recall | Primary crits cut 0.8s from Static Shock and arc to another foe for 55% ATK once per 0.8s. |
-| Nature | Thorn Weave | Bound targets take 18% more damage. Hits on them spray thorns for 50% ATK within 68 px once per second. |
+| Nature | Thorn Weave | Bound targets take 18% more damage. Once per second, hitting one sprays thorns for 50% ATK in a small radius. |
 | Prism | Crossfade | Deal 22% more damage at 2+ marks. A new element on a marked foe echoes to another for 55% ATK once per 0.9s. |
-| Crimson | Red Tide | Bleeding kills grant 3 Blood Shield and pass Bleed to the nearest foe within 122 px. |
-| Auralis | First Light | First Lumine hits add an extra stack and seed 1 stack on the nearest foe within 145 px if unmarked. |
-| Aether | Tidal Lock | At 5+ Rend, beams deal 25% more damage. Once per second, spread 1 Rend within 84 px and cut 0.5s from Event Horizon. |
+| Crimson | Red Tide | Killing a bleeding foe grants 3 Blood Shield and passes Bleed to its closest neighbor. |
+| Auralis | First Light | Your first Lumine hit adds an extra stack. The closest nearby foe also gains 1 stack if unmarked. |
+| Aether | Tidal Lock | At 5+ Rend, beams deal 25% more damage. Once per second, spread 1 Rend to nearby enemies and cut 0.5s from Event Horizon’s cooldown. |
 
 ## v0.6 — Void Weapon balance and combat update
 
@@ -481,7 +485,7 @@ Open **Settings** from the main menu or pause menu to adjust music and sound eff
 
 ## Controls
 
-Move with **WASD** or the on-screen joystick. In Auto mode, dragging on the arena also steers your core. Each core builds speed and carries momentum around corners. With WASD, Flash reaches 95% speed in 0.30 seconds and coasts 25 pixels from full speed. Aether takes 0.50 seconds and coasts 50 pixels. The other six cores fall between them. A dash immediately follows your current or last input direction.
+Move with **WASD** or the on-screen joystick. In Auto mode, dragging on the arena also steers your core. Each core builds speed and carries momentum around corners. With WASD, Flash reaches 95% speed in 0.30 seconds and stops after a short glide. Aether takes 0.50 seconds and coasts twice as far. The other cores fall between them. A dash immediately follows your current or last input direction.
 
 On touchscreens in portrait mode, tap **Skill** for E and **Ultimate** for Q. The circle around each action shows recharge progress. Filled diamonds beside an icon show available charges. Tap the radar or the arena to close the enlarged map. **Stats** opens and closes the live combat report. Combat continues while either panel is open.
 

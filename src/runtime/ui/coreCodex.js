@@ -12,6 +12,7 @@ function highlightEffectNumbers(value){
 
 function codexDemoUrl(file,extension){
   const url='assets/codex/'+file+'.'+extension;
+  if(file==='corvus-ultimate')return url+'?v=13';
   if(file==='corvus-forms')return url+'?v=6';
   if(file==='blood-dividend')return url+'?v=2';
   if(file.startsWith('corvus-')||file==='funeral-eclipse')return url+'?v=12';

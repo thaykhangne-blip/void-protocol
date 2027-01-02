@@ -201,7 +201,7 @@ export const companions = [
     signature: {
       id: 'misplaced-reality', name: 'Misplaced Reality',
       trigger: 3, radius: 140, capacity: 8, distance: 320, duration: 3, cooldown: 16,
-      description: 'When 3 hostiles close within 140 px, send up to 8 through a rift to a distant pack. Delude them for 3s outside the usual cap. Against a lone boss or Singularity, return up to 8 incoming shots instead. Cooldown 16s.'
+      description: 'When 3 hostiles close in on you, send up to 8 through a rift to a distant pack. Delude them for 3s outside the usual cap. Against a lone boss or Singularity, return up to 8 incoming shots instead. Cooldown 16s.'
     }
   },
 ];

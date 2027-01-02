@@ -1,4 +1,4 @@
-import {coreDetails} from '../data/coreGuide.js?v=25';
+import {coreDetails} from '../data/coreGuide.js?v=26';
 
 const courses={
  ember:{
