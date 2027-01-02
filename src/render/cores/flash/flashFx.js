@@ -58,9 +58,64 @@ function fork(g,x,y,dx,dy,side,u,large){
  stroke(g,large?'#c2f6ff':gold,1);
 }
 
+// Charged bolts leave a gold channel and a thinner blue strand. A white
+// spark runs along the recorded bends, then breaks into a cut-gem outline.
+function drawChargedBolt(g,arc,v){
+ const {pts,life,maxLife,delay=0}=arc,n=pts.length-1;
+ if(life<=0||n<1)return;
+ const primary=delay===0,age=maxLife-life;
+ const u=v.reduced?0:clamp((age-delay)/(maxLife-delay));
+ const fade=clamp(life*6),front=clamp(u*(primary?2.7:3.5))*n;
+ const a=pts[0],b=pts[n],dx=b.x-a.x,dy=b.y-a.y;
+ const span=Math.hypot(dx,dy)||1;
+ g.save();
+ g.lineJoin='round';g.lineCap='round';g.shadowBlur=0;
+ g.globalAlpha*=fade;
+ g.beginPath();g.moveTo(a.x,a.y);
+ for(let i=1;i<=n;i++)g.lineTo(pts[i].x,pts[i].y);
+ // Contact reads immediately, even while the pulse is on a previous link.
+ if(v.reduced||age<delay){
+  stroke(g,gold,v.reduced?3:1.5);
+  if(v.reduced)stroke(g,'#e0ffff',1.5);
+  g.restore();
+  return;
+ }
+ stroke(g,'#ffa22752',primary?10:6);
+ stroke(g,gold,primary?4.5:3);
+ stroke(g,white,primary?2.5:1.5);
+ g.beginPath();g.moveTo(a.x,a.y);
+ for(let i=1;i<n;i++){
+  const bend=Math.min(span*.09,primary?13:7)*Math.sin(i*2.4-u*10)*Math.sin(i*Math.PI/n);
+  g.lineTo(pts[i].x-dy/span*bend,pts[i].y+dx/span*bend);
+ }
+ g.lineTo(b.x,b.y);
+ stroke(g,'#60baff5e',3.5);
+ stroke(g,'#bcfaff',1);
+ if(front<n){
+  const i=Math.floor(front),k=front-i,p=pts[i],q=pts[i+1];
+  const x=p.x+(q.x-p.x)*k,y=p.y+(q.y-p.y)*k;
+  v.glow(g,'flash',x,y,64,64,.88);
+  spark(g,x,y,primary?10:6);
+ }else{
+  const r=(primary?34:15)*(1-(1-u)**3);
+  g.globalAlpha*=1-u;
+  v.glow(g,'flash',b.x,b.y,r*3,r*3,.75);
+  g.beginPath();
+  g.moveTo(b.x,b.y-r);g.lineTo(b.x+r*.76,b.y);
+  g.lineTo(b.x,b.y+r);g.lineTo(b.x-r*.76,b.y);g.closePath();
+  stroke(g,gold,primary?2:1);
+  if(primary){
+   spark(g,b.x,b.y-r,4);spark(g,b.x,b.y+r,4);
+   spark(g,b.x-r*.76,b.y,3);spark(g,b.x+r*.76,b.y,3);
+  }
+ }
+ g.restore();
+}
+
 // Follow the same segments as the basic attack's animated wake. The complete
 // thin channel marks instant contact, followed by a traveling return stroke.
 export function drawFlashArc(g,arc,v){
+ if(arc.kind==='charged')return drawChargedBolt(g,arc,v);
  const pts=arc.pts,n=pts.length-1;
  const sky=arc.kind==='thunder',chain=arc.kind==='chain';
  const u=clamp(1-arc.life/arc.maxLife);

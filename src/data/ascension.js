@@ -28,9 +28,9 @@ export const ascensions = {
     final: ['Absolute Zero','Snowstorm freezes the battlefield before its final shatter. Detonate early with Q or keep the storm active for more pulses.']
   },
   flash: {
-    awakening: ['Arc Conductor','Move to charge a 95% ATK discharge. Dash leaves a conductor for 6s. It relays your next 2 bolts for 95% ATK each without using a jump.'],
+    awakening: ['Arc Conductor','Move to charge an enhanced basic attack, dealing 40% more DMG and chaining to 2 additional enemies. Dash leaves a conductor for 6s. It relays your next 2 bolts for 95% ATK each without using a jump.'],
     paths: [
-      ['Stormrunner','Charge twice as fast. A full discharge cuts 1s off your dash cooldown.','Dash strikes the previous conductor for 140% ATK.'],
+      ['Stormrunner','Charge twice as fast. Charged bolts cut 1s off your dash cooldown.','Dash strikes the previous conductor for 140% ATK.'],
       ['Thunderlord','Each relay hits up to 2 enemies for 145% ATK each.','Connect up to three conductors and stun enemies when the first bolt lands a critical hit.']
     ],
     final: ['Thunderfield Overdrive','Each dash during Thunderfield deals 320% ATK where you land.']

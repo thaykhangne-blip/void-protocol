@@ -6,8 +6,12 @@ export function fireFlashAutoAttack(context,{target:first}){
  if(!first&&!objective)return;
  sfx('shoot_flash');
  const primary=first||objective;
- addLightningArc(player,primary);
- const dealt=applyDamage(primary,player.damage,'#ffe875',true,'LIGHTNING');
+ // Snapshot before the hit consumes the charge. Keep the normal hit tags for perks.
+ const charged=player.ascension>=5&&player.charge>=100&&!context.omegaEcho;
+ const power=charged?1.4:1;
+ const arcKind=charged?'charged':undefined;
+ addLightningArc(player,primary,arcKind);
+ const dealt=applyDamage(primary,player.damage*power,'#ffe875',true,'LIGHTNING');
  if(!first)return;
  const primaryWasCrit=!!first.lastHitWasCrit;
  if(player.voltageSpike&&first!==blackHole){
@@ -17,7 +21,8 @@ export function fireFlashAutoAttack(context,{target:first}){
  }
  burst(first.x,first.y,'#fff4a8',6);
  const hit=new Set([first]);
- const chainCount=Math.min(5,3+(player.flashChainBonus||0)+(primaryWasCrit?(player.flashCritChainTargets||0):0));
+ const regularJumps=Math.min(5,3+(player.flashChainBonus||0)+(primaryWasCrit?(player.flashCritChainTargets||0):0));
+ const chainCount=regularJumps+(charged?2:0);
  const chainDamage=player.damage*.72*(player.flashChainPower||1);
  const rank=Math.max(1,Math.min(5,player.voidWeaponRank||1));
  const surge=player.voidWeaponPassive==='thunderclap-protocol'?[.20,.25,.30,.35,.40][rank-1]:0;
@@ -48,8 +53,8 @@ export function fireFlashAutoAttack(context,{target:first}){
    if(landing!==from){from=landing;continue;}
   }
   if(!next)break;
-  addLightningArc(from,next);
-  const damage=chainDamage*(primaryWasCrit?1+(player.flashCritChainBonus||0):1)*(1+Math.min(3,n+1)*surge);
+  addLightningArc(from,next,arcKind,n+1);
+  const damage=chainDamage*power*(primaryWasCrit?1+(player.flashCritChainBonus||0):1)*(1+Math.min(3,n+1)*surge);
   applyDamage(next,damage,'#ffe875',true,next===blackHole?'CHAIN LIGHTNING · SINGULAR CORE':'CHAIN LIGHTNING');
   onJump(next);
   from=next;

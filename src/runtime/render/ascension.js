@@ -112,7 +112,13 @@ function drawEvolutionSignals(g){
     const value=core.id==='vengeance'?player.debt:core.id==='flash'?player.charge:core.id==='nova'?(player.mass||0)*100/6:0;
     if(value){
       g.fillStyle='#010819';g.fillRect(player.x-20,player.y+35,40,6);
-      g.fillStyle=core.color;g.fillRect(player.x-19,player.y+36,38*value/100,4);
+      const ready=core.id==='flash'&&value>=100;
+      g.fillStyle=ready?'#fffce2':core.color;g.fillRect(player.x-19,player.y+36,38*value/100,4);
+      if(ready)for(const side of [-1,1]){
+        const x=player.x+side*23,y=player.y+38;
+        g.fillStyle='#ffbf35';g.fillRect(x-3,y-1,6,2);g.fillRect(x-1,y-5,2,10);
+        g.fillStyle='#dbfcff';g.fillRect(x-2,y-2,4,4);
+      }
     }
     if(core.id==='ember'||core.id==='frost'){
       const draw=t=>{

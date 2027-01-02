@@ -35,7 +35,9 @@ function castExclusive(key){
         if(enhanced){
           const node=field('conductor',player,4,20);
           if(nearest){
-            dischargeBolt(nearest);
+            // Live Current keeps its immediate hit and primes the next basic.
+            spendFlashCharge();
+            areaStrike(nearest,82,.95,'DISCHARGE');
             relayBolt(nearest,{nodes:[node]});
           }
           player.charge=100;

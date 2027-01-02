@@ -725,7 +725,48 @@ test('Frost can end Snowstorm without a second energy cost',()=>{
  assert.ok(a.enemies[0].hp<940);
 });
 
-test('Flash discharge refunds dash and Thunderclap returns twice on a lone boss',()=>{
+test('Flash charges by moving, enhances one whole bolt and adds two jumps beyond the perk cap',()=>{
+ for(const rank of [0,2]){
+  const a=arena('flash',{ascension:5,flashChainBonus:rank,flashChainPower:1.2});
+  a.enemies=Array.from({length:9},(_,i)=>enemy(140+i*25));
+  Object.assign(a,{roamingSector:()=>false,dash:0});
+  a.movement.flight={move:()=>200};
+  runInNewContext(runtimeFile('loop/movement'),a);
+  a.updatePilotMovement(1);
+  assert.equal(a.player.charge,50);
+  a.updatePilotMovement(1);
+  assert.equal(a.player.charge,100);
+  a.fire();
+  assert.equal(a.player.charge,0);
+  near(a.enemies[0].hp,1000-20*1.4);
+  for(let i=1;i<a.enemies.length;i++)near(a.enemies[i].hp,1000-(i<=5+rank?20*.72*1.2*1.4:0));
+  assert.equal(a.lightningArcs.length,6+rank);
+  for(const [i,arc] of a.lightningArcs.entries()){
+   assert.equal(arc.kind,'charged');
+   assert.equal(arc.delay,i*.026);
+   assert.ok(arc.maxLife>arc.delay);
+  }
+  a.lightningArcs.length=0;
+  a.fire();
+  assert.equal(a.lightningArcs.length,4+rank);
+  assert.ok(a.lightningArcs.every(arc=>!arc.kind));
+  near(a.enemies[0].hp,1000-20*2.4);
+  near(a.enemies[1].hp,1000-20*.72*1.2*2.4);
+ }
+});
+
+test('Charged Flash has seven upgraded jumps plus a free relay at its own damage',()=>{
+ const a=arena('flash',{ascension:5,charge:100,flashChainBonus:2});
+ a.enemies=Array.from({length:9},(_,i)=>enemy(140+i*25));
+ a.performDash();
+ const node=a.skillFx.find(f=>f.type==='conductor');
+ a.fire();
+ assert.equal(node.charges,1);
+ assert.equal(a.lightningArcs.filter(arc=>arc.kind==='charged').length,8);
+ near(a.enemies[8].hp,1000-20*.95);
+});
+
+test('Charged Flash refunds dash and Thunderclap returns twice on a lone boss',()=>{
  const a=arena('flash',{ascension:20,path:'Stormrunner',charge:100,voidWeaponPassive:'thunderclap-protocol'});
  a.performDash();
  const cd=a.dashCooldown;

@@ -103,7 +103,9 @@ test('Live Current uses its own conductor and Stormrunner still redirects the ne
   assert.equal(node.charges,2);
   assert.equal(game.player.charge,100);
   shoot();
-  assert.deepEqual(hits.map(h=>h.tag),['LIGHTNING','DISCHARGE','RELAY']);
+  assert.deepEqual(hits.map(h=>h.tag),['LIGHTNING','RELAY']);
+  assert.deepEqual(hits.map(h=>h.amount),[140,95]);
+  assert.equal(game.player.charge,0);
   assert.equal(node.charges,1);
   assert.equal(game.dashCooldown,1);
   dash();

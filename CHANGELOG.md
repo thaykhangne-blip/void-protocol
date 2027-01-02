@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.57 — 2027-01-02 — Charged Bolt
+
+- Move to charge Flash’s next basic attack. At full charge, the bolt and its jumps deal 40% more damage. It can jump to 2 extra enemies, even with all chain upgrades.
+- Watch for the white bar and two gold sparks. A blue strand follows the charged bolt as it jumps. Dash conductors still give two free relays each.
+
 ## v0.8.56 — 2027-01-02 — Chain Lightning
 
 - From level 5, Flash leaves a conductor at the start of each dash for 6s. Each of its two lights gives a bolt a free relay. Bolts can cross a gap and keep their remaining jumps, or relay once they reach the jump limit.
