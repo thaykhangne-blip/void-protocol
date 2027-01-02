@@ -139,6 +139,11 @@ test('the chosen route actually starts the advertised room, including the four f
    seen.add(a.roomType);
    if(a.roomType==='miniboss')assert.ok(a.enemies.some(e=>e.type===gate.destination));
    if(a.roomType==='finalboss')assert.equal(a.blackHole.isFinalBoss,true);
+   if(a.roomType==='multiObjective'){
+    assert.equal(a.roomObjective.duration,3);
+    assert.equal(a.objectiveNodes.length,3);
+    assert.match(gate.desc,/3s each/);
+   }
    if(a.roomType==='cargo')assert.match(gate.desc,new RegExp(a.cargoRoute.total+' shipments'));
    if(a.roomObjective.hazard){
     assert.match(gate.desc,new RegExp(a.roomObjective.duration+'s'));

@@ -23,8 +23,10 @@ function updateObjectives(dt){
       if(node.captured)continue;
       const contested=enemies.some(e=>e.hp>0&&dist(e,node)<58);
       if(!contested&&dist(player,node)<68){
-        node.progress=Math.min(9,node.progress+dt);
-        if(node.progress>=9){
+        node.progress+=dt;
+        // Frame fractions can leave the timer just short at exactly three seconds.
+        if(node.progress>=roomObjective.duration-1e-9){
+          node.progress=roomObjective.duration;
           node.captured=true;
           sfx('objective');
           roomObjective.kills=(roomObjective.kills||0)+1;

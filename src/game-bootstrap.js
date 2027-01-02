@@ -66,7 +66,7 @@ import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=5';
 import {makeEventideShards} from './render/cores/aether/eventideArt.js?v=2';
 import {createRendLabels} from './render/cores/aether/rend.js';
 import {drawPortalBeam} from './render/cores/aether/aetherRifts.js';
-import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.js?v=5';
+import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.js?v=6';
 import {layoutStation,drawStation,stationDockAt,nearDock} from './render/world/stationArt.js?v=5';
 import {layoutRoutes,drawRoutePortals,routeHit} from './render/world/routeArt.js?v=6';
 import {survivalKey,waveSeconds,shopSeconds,firstMarketAt,waveAt,clockText,survivalScore,survivalFragments,eventNames,newSurvival,pressure,survivalVolley,creditKill,

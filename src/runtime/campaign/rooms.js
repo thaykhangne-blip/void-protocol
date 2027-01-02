@@ -290,8 +290,7 @@ function enterRoom(){
   }
   if(roomType==='cargo')cargoRoute=createCargoRoute(0,rules.deliveries);
   if(roomType==='multiObjective'){
-    objectiveNodes=Array.from({length:3},(_,i)=>({x:W*(.22+i*.28),y:H*(i===1?.72:.30),r:25,progress:0,captured:false,label:['A','B','C'][i],color:['#72f6ff','#ffe38a','#c29aff'][i]}));
-    roomObjective.target=3;
+    objectiveNodes=Array.from({length:roomObjective.target},(_,i)=>({x:W*(.22+i*.28),y:H*(i===1?.72:.30),r:25,progress:0,captured:false,label:['A','B','C'][i],color:['#72f6ff','#ffe38a','#c29aff'][i]}));
   }
   if(roomType==='lockdown'){keyMaze=createKeyMaze();keyNodes=keyMaze.keys;roomObjective.target=3;}
   if(roomType==='challenge'){
@@ -325,7 +324,7 @@ function enterRoom(){
   else if(roomObjective.hazard)notify(roomTypeName()+' · '+roomObjective.duration+'s');
   else if(roomType==='survival')notify(`SURVIVE FOR ${roomObjective.duration}s`);
   else if(roomType==='escort')notify(`ESCORT THE SHIP TO ALL ${escortRoute.points.length} WAYPOINTS`);
-  else if(roomType==='multiObjective')notify('CAPTURE 3 BEACONS');
+  else if(roomType==='multiObjective')notify(`CAPTURE ${roomObjective.target} BEACONS · ${roomObjective.duration}s EACH`);
   else if(roomType==='lockdown')notify('FIND 3 KEYS');
   else if(roomType==='challenge')notify(`ELITE CONTRACT · ${challengeModifier.name} · DEFEAT ${roomObjective.target} ENEMIES · +${challengeModifier.bonusShards} VOID SHARDS`);
   $('phase').textContent=`S${currentWorld+1} · RUN ${String(run).padStart(2,'0')} · ${String(room).padStart(2,'0')}/${world().rooms}`;
