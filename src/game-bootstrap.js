@@ -54,7 +54,7 @@ import { perkDescriptions, PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, 
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=6';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js?v=1';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=28';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=29';
 import { paintStoryShot } from './render/storyCinema.js?v=8';
 import { createRunBanter } from './systems/banter.js?v=3';
 import { createBanterHud } from './ui/banter.js?v=2';

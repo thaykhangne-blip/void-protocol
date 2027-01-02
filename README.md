@@ -5,7 +5,7 @@
 **A little light, a lot of things trying to kill it, and a company that would rather cut the budget than admit it was wrong.**
 
 [![Beta](https://img.shields.io/badge/status-beta-orange?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol)
-[![Version](https://img.shields.io/badge/version-v0.8.61-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
+[![Version](https://img.shields.io/badge/version-v0.8.62-blue?style=for-the-badge)](https://github.com/thaykhangne-blip/void-protocol/commits/main)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -18,17 +18,22 @@
 
 ## So, what is Void Protocol?
 
-V-Corp bet everything on instant calls and teleportation between worlds. Three years after launch, five black holes are still open. The flight crew got laid off. You’re the Cleaner, and they’ve offered you five times your usual pay.
+V-Corp bet everything on instant calls and teleportation between worlds. Three years after launch, five black holes are still open. The flight crew got laid off. A court keeps the automated services running. You’re the Cleaner, and they’ve offered you five times your usual pay.
 
 Void Protocol is a browser-based action roguelike. Pilot an unfinished elemental Core, fight through branching rooms and pick upgrades as your airship evolves.
 
 The game is still in beta. Things will break, balance will change, and some ideas will turn out to be less clever once they meet actual gameplay. That’s part of making a game.
 
-> **Current version:** Beta v0.8.61. Development is ongoing.
+> **Current version:** Beta v0.8.62. Development is ongoing.
 
 ## Recent changes
 
 Open **Patch Notes** beside **Codex** in the main menu to read recent updates. A gold dot marks a new entry. Expand any earlier update to see its details.
+
+### v0.8.62 — Nine Lives
+
+- Find out why V-Corp called the Cleaner today, what Dr. P wanted for the nine Cores and how I.D.G.A.F. learned to make choices.
+- Watch your chosen Core during the Cleaner’s break in Ashen Reach. Replay the revised scenes and records in Codex → Story with your existing unlocks.
 
 ### v0.8.61 — Other Duties
 
@@ -574,7 +579,7 @@ The code is split into separate files rather than packed into one enormous HTML 
 
 ## Where development stands
 
-The current beta is **v0.8.61**. Combat, enemy behaviour, room objectives, core balance, visuals, progression, and story are all still being worked on. Expect rough edges. If something is broken, unfair, confusing, or unexpectedly hilarious, a clear bug report with steps to reproduce it is useful.
+The current beta is **v0.8.62**. Combat, enemy behaviour, room objectives, core balance, visuals, progression, and story are all still being worked on. Expect rough edges. If something is broken, unfair, confusing, or unexpectedly hilarious, a clear bug report with steps to reproduce it is useful.
 
 - [Report a bug or suggest a feature](https://github.com/thaykhangne-blip/void-protocol/issues)
 - [Browse the source](https://github.com/thaykhangne-blip/void-protocol)
