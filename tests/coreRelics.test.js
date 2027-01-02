@@ -2135,3 +2135,15 @@ test('Nevermore finds newly branded arrivals without banking dives or repeating 
  closeValue(target.hp,1000-(14*2+48)*1.03);
  assert.equal(a.energy,12);
 });
+
+test('only hull damage starts the pilot hit accent',()=>{
+ const a=arena('frost',{skillActive:3,skillShield:3,skillShieldHp:15});
+ a.combatVisuals.time=2;
+ a.damagePlayer(8);
+ assert.equal(a.combatVisuals.hullHitStart,undefined);
+ a.damagePlayer(10);
+ assert.equal(a.combatVisuals.hullHitStart,2);
+ a.combatVisuals.time=2.05;
+ a.damagePlayer(10);
+ assert.equal(a.combatVisuals.hullHitStart,2);
+});

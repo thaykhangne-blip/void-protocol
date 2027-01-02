@@ -202,6 +202,7 @@ function damagePlayer(d,enemyHit=true,sourceId){
     if(d>0){
       recordCombatMetric('damageReceived',d);
       player.hp-=d;
+      combatVisuals.hullHitStart=combatVisuals.time;
       floatDamage(player.x,player.y,d,'#ff709d',false,'-');
       player.inv=.65;
       if(d>0&&player.emberLastSpark&&player.hp>0&&player.hp<=player.maxHp*.35&&player.skillCooldown>0&&!(relicState().lastSparkCd>0)){

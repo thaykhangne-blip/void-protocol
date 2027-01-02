@@ -1,6 +1,7 @@
 // The crow cast stencil is generated separately from the eight legacy cells.
 const buildAbilitySprites=(cores,atlas,lens,flame)=>buildSprites(cores,atlas,lens,flame,
   {createElement:()=>({getContext:()=>({fillRect(){}})})});
+import {finishShot,finishBolt,finishVine} from '../src/render/effects/evolvedArt.js';
 import {drawCoreLight,drawDash,drawConduit} from '../src/render/effects/elementFx.js';
 import {drawCorvusEffect,drawRavenBrand} from '../src/render/cores/corvusFx.js';
 import {drawFrostWard} from '../src/render/cores/frostFx.js';
@@ -1590,4 +1591,92 @@ test('Nevermore crows finish their flight when the opening burst clears the aren
   assert.ok(ops.some(([op,x])=>op==='translate'&&x>200));
   for(const [op,...args] of ops)assert.ok(args.every(x=>typeof x==='boolean'||Number.isFinite(x)),op);
  }
+});
+
+test('all nine cores have distinct dash, contact and signature art at each evolution',()=>{
+ const trail=Object.freeze({x:62,y:70,dx:1,dy:0,max:.26,life:.17,phase:.6});
+ function trace(id,tier,kind,reduced,time=.17){
+  const {v,g,fx,ops}=combatFixture(reduced);
+  v.effects=new Map([[id,{hit}]]);
+  v.time=time;
+  g.globalAlpha=1;
+  if(kind==='dash')drawDash(g,id,trail,v,tier);
+  if(kind==='hit'){
+   v.hit(id,trail,false);
+   v.advance(.07,player,reduced);
+   v.drawHits(g,player,tier);
+   assert.equal(v.count,1);
+  }
+  if(kind==='signature'){
+   fx.emit(id,trail,30);
+   fx.advance(.07);
+   fx.draw(g,tier);
+   assert.equal(fx.count,1);
+  }
+  assert.equal(ops.filter(([op])=>op==='save').length,ops.filter(([op])=>op==='restore').length);
+  for(const [op,...args] of ops)assert.ok(args.every(x=>typeof x!=='number'||Number.isFinite(x)),id+' '+op);
+  return JSON.stringify(ops);
+ }
+ for(const kind of ['dash','hit','signature']){
+  for(const reduced of [true,false]){
+   const shapes=new Set();
+   for(const {id} of cores){
+    const stages=[0,1,2,3,4].map(tier=>trace(id,tier,kind,reduced));
+    assert.equal(new Set(stages).size,5,id+' '+kind);
+    if(reduced)assert.equal(stages[4],trace(id,4,kind,true,.73));
+    shapes.add(stages[4]);
+   }
+   assert.equal(shapes.size,cores.length,kind);
+  }
+ }
+ assert.equal(trace('siren',4,'dash',false),trace('siren',0,'dash',false));
+});
+
+test('signature links wait for contact and cast bursts never double as hit fragments',()=>{
+ const {fx,g,ops,v}=combatFixture();
+ const target={x:156,y:32};
+ g.globalAlpha=1;
+ fx.emit('flash',target,28,player,.1);
+ const paint=(draw,tier)=>{
+  ops.length=0;g.globalAlpha=1;draw(tier);
+  return JSON.stringify(ops);
+ };
+ const link=tier=>fx.draw(g,tier);
+ fx.advance(.12);
+ assert.equal(paint(link,0),paint(link,4));
+ fx.advance(.07);
+ assert.notEqual(paint(link,0),paint(link,4));
+ fx.advance(1);
+ assert.equal(paint(link,4),'[]');
+ v.cast('ember',player,true);
+ const burst=tier=>v.drawHits(g,player,tier);
+ assert.equal(paint(burst,0),paint(burst,4));
+});
+
+test('each attack gains new geometry at all four milestones without changing the active projectile',()=>{
+ const shot=Object.freeze({x:100,y:60,vx:24,vy:-18,color:'#75eafe'});
+ const arc={pts:[player,{x:36,y:12},shot],life:.16,maxLife:.19};
+ const vine={x:2,y:25,tx:190,ty:100};
+ const scythe={type:'reapingArc',kind:'primary',angle:0,sign:-1,half:.85,radius:180,x:90,y:60,life:.19,max:.32};
+ const beam={x1:10,y1:10,x2:570,y2:180,max:.4,life:.34};
+ function trace(draw,tier){
+  const {g,ops}=combatFixture();
+  g.globalAlpha=1;
+  draw(g,tier);
+  return JSON.stringify(ops);
+ }
+ for(const {id} of cores){
+  function paint(g,tier){
+   if(id==='flash')finishBolt(g,arc,tier);
+   else if(id==='nature')finishVine(g,vine,tier,.6);
+   else if(id==='corvus')drawCorvusEffect(g,scythe,false,tier);
+   else if(id==='nova')drawPortalBeam(g,{},beam,false,tier);
+   else finishShot(g,id,shot,tier);
+  }
+  assert.equal(new Set([0,1,2,3,4].map(tier=>trace(paint,tier))).size,5,id);
+ }
+ const bolt=kind=>trace(g=>finishBolt(g,{...arc,kind},4));
+ assert.equal(bolt('charged'),bolt(undefined));
+ assert.equal(trace(g=>finishShot(g,'ember',{...shot,elementalSummon:true},4)),'[]');
+ assert.equal(trace(g=>finishVine(g,{x:0,y:0,tx:0,ty:0},4,1)),'[]');
 });

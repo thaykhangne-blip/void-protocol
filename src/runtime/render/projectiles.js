@@ -1,7 +1,7 @@
-function drawPlayerAttacks(ctx){
+function drawPlayerAttacks(ctx,tier){
   for(const arc of lightningArcs){
     drawFlashArc(ctx,arc,combatVisuals);
-    if(core?.id==='flash')finishBolt(ctx,arc,player);
+    if(core?.id==='flash')finishBolt(ctx,arc,tier,combatVisuals.reduced);
   }
   for(const beam of lasers){
     const fade=Math.max(0,beam.life/beam.maxLife);
@@ -20,7 +20,7 @@ function drawPlayerAttacks(ctx){
     combatVisuals.streak(ctx,'nova',beam.x,beam.y,x2,y2,fade);
   }
   for(const trail of dashTrails){
-    drawDash(ctx,core?.id,trail,combatVisuals);
+    drawDash(ctx,core?.id,trail,combatVisuals,tier);
   }
   for(let b of bullets){
     if(signatures.projectile(ctx,player,core?.id,b,camera))continue;
@@ -373,20 +373,22 @@ function drawPlayerAttacks(ctx){
     }
     ctx.restore()
   }
-  if(player?.ascension>=5){
+  if(tier){
     for(const b of bullets){
       const id=projectileCore(b);
-      if(id===core?.id)finishShot(ctx,id,b,player);
+      if(id===core?.id)finishShot(ctx,id,b,tier);
     }
   }
-  combatVisuals.drawHits(ctx,player);
+  combatVisuals.drawHits(ctx,player,tier);
   combatVisuals.drawSparks(ctx);
-  signatures.draw(ctx);
+  signatures.draw(ctx,tier);
   for(const m of skillMissiles){
-    if(signatures.projectile(ctx,player,core?.id,m,camera))continue;
     const id=m.lightFeather?'remielle':m.autoSalvo?'nova':'nature';
     const fade=m.coasting?Math.min(1,m.life*3):1;
-    if(combatVisuals.drawShot(ctx,id,m.x,m.y,m.vx,m.vy,38,fade))continue;
+    if(signatures.projectile(ctx,player,core?.id,m,camera)||combatVisuals.drawShot(ctx,id,m.x,m.y,m.vx,m.vy,38,fade)){
+      if(tier&&id===core?.id&&(m.lightFeather||m.voidWeaponSeed))finishShot(ctx,id,m,tier,fade);
+      continue;
+    }
     ctx.save();
     ctx.globalAlpha*=fade;
     ctx.translate(m.x,m.y);
@@ -403,14 +405,14 @@ function drawPlayerAttacks(ctx){
     ctx.fill();
     ctx.restore();
   }
-  drawSkillEffects(ctx);
-  drawEvolutionSignals(ctx);
+  drawSkillEffects(ctx,tier);
+  drawEvolutionSignals(ctx,tier);
 }
 
 // Long arcs, homing ribbons and chain links can span the arena. Ordinary
 // hits, dash trails and short volleys only need the area they occupy.
-function includeAttackEffects(){
-  if(player?.ascension>=5||player?.voidWeaponRefinementLevel===5){
+function includeAttackEffects(tier){
+  if(tier||player?.voidWeaponRefinementLevel===5){
     combatPixels.include(player.x,player.y,135);
     if(core.id==='ember'||core.id==='frost'){
       for(const e of enemies)if(e.heat||e.fracture)combatPixels.include(e.x,e.y,(e.r||10)+22);
@@ -481,12 +483,13 @@ function drawProjectiles(){
   }
   // Batch friendly effects on one grid. Hostile shots, pickups and
   // damage labels keep their native resolution and warning outlines.
-  includeAttackEffects();
-  combatPixels.draw(ctx,W,H,drawPlayerAttacks);
+  const tier=evolutionTier(core?.id,player);
+  includeAttackEffects(tier);
+  combatPixels.draw(ctx,W,H,drawPlayerAttacks,tier);
   // Portal mouths and lances already use a nearest-sampled pixel strip.
   // Preserve its fine bevels and avoid copying the span between distant gates.
   for(const fx of skillFx){
-    if(fx.type==='aetherTwinBeam')drawPortalBeam(ctx,abilitySprites.get('nova')?.rifts,fx,combatVisuals.reduced,player?.ascension);
+    if(fx.type==='aetherTwinBeam')drawPortalBeam(ctx,abilitySprites.get('nova')?.rifts,fx,combatVisuals.reduced,tier);
   }
   if(enemyShots.length){
     ctx.save();
