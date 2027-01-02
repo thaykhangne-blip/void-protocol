@@ -56,7 +56,7 @@ import { perkDescriptions, PERKCODEXDATA, PERK_MAX_RANK, PERK_RARITY, newPerks, 
 import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers, secondWindHeal, survivalXP, boostAttackRate, killEnergy, attractXP} from './systems/perkRules.js?v=6';
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js?v=1';
-import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=28';
+import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=29';
 import { paintStoryShot } from './render/storyCinema.js?v=8';
 import { createRunBanter } from './systems/banter.js?v=3';
 import { createBanterHud } from './ui/banter.js?v=2';
@@ -144,9 +144,18 @@ let station=null;
 let selectedPortal=null,hoveredPortal=null;
 let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing',player,bullets=[],lasers=[],lightningArcs=[],enemyShots=[],enemies=[],particles=[],damageTexts=[],xpDrops=[],stars=[],room=1,cleared=0,kills=0,energy=0,shards=0,roomTime=0,spawnTimer=0,collapseTimer=0,collapseAge=0,blackHole=null,portals=[],build=[],core=null,element=null,toastTimer=0,toastPriority=0,last=0,dash=0,dashCooldown=0,dashTrails=[],shootCd=0,run=1,shopVisits=0,ultFx=[],skillMissiles=[],natureDrones=[],elementalSummons=[],skillFx=[],featherTraps=[],remielleFeathersSpawnedThisRoom=0,ultLevel=0,level=1,xp=0,xpNext=30,levelUpsPending=0,coreEvolutionQueue=[],pendingPortalReveal=false,pendingWorldComplete=false,stageXpEarned=0,stageXpCap=24,roomPlan=[],roomType='singularity',roomObjective={},escortRoute=null,objectiveNodes=[],keyNodes=[],keyMaze=null,challengeModifier=null,environmentHazards=[],hazardSpawnTimer=3.5,hazardHitCooldown=0,roomKills=0,defenseShip=null,cargoRoute=null,objectiveClearing=false,pendingCoreSkill=false,clearFxType='singularity';let rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let roomCombatStats={damageDealt:0,healingReceived:0,damageReceived:0,companionDamageDealt:0,companionHealing:0,companionShieldAbsorbed:0,companionDamagePrevented:0,companionExecutions:0,companionBarrierGranted:0};let companionCombatState=createCompanionCombatState();
 
-const GAME_VERSION="0.8.61";
+const GAME_VERSION="0.8.62";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.62",
+    "date": "2027-01-03",
+    "title": "Nine Lives",
+    "changes": [
+      "Find out why V-Corp called the Cleaner today, what Dr. P wanted for the nine Cores and how I.D.G.A.F. learned to make choices.",
+      "Watch your chosen Core during the Cleaner’s break in Ashen Reach. Replay the revised scenes and records in Codex → Story with your existing unlocks."
+    ]
+  },
   {
     "version": "0.8.61",
     "date": "2027-01-03",
@@ -229,15 +238,6 @@ const PATCH_NOTES = [
       "A viper coils around the rift in Corvus’s amethyst. Each evolution adds gilded scales, orbiting fragments or a brighter crown.",
       "Watch the gold arc on Serpent’s Veil for the counter window. Violet fangs above a target show its Brand stacks. Nevermore calls a crowned serpent through the split.",
       "The Codex, training and story now follow the Rift Brood. Existing builds keep their perk ranks, paths and combat values."
-    ]
-  },
-  {
-    "version": "0.8.53",
-    "date": "2027-01-02",
-    "title": "Field Guide",
-    "changes": [
-      "Patrols and bosses now show their attack patterns, counters, locations and base defense together. Enemy icons stay in the roster, and attack previews are gone.",
-      "Long names have more room, and the roster uses the Codex scrollbar."
     ]
   }
 ];

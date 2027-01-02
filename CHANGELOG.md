@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.62 — 2027-01-03 — Nine Lives
+
+- Find out why V-Corp called the Cleaner today, what Dr. P wanted for the nine Cores and how I.D.G.A.F. learned to make choices.
+- Watch your chosen Core during the Cleaner’s break in Ashen Reach. Replay the revised scenes and records in Codex → Story with your existing unlocks.
+
 ## v0.8.61 — 2027-01-03 — Other Duties
 
 - Board a Totally Experimental Elemental Airship with I.D.G.A.F. and clean up the Singularity Initiative across five sectors.

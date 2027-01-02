@@ -113,6 +113,20 @@ test('the mandatory route exposes the experiment and board approval without opti
  assert.ok(allStoryScenes.flatMap(s=>s.lines).filter(l=>l.speaker==='V-CORP').every(l=>l.role==='PRERECORDED'));
 });
 
+test('the flight, launch and Core choices carry through to the escape and archive',()=>{
+ const at=(w,room)=>inRunCommsScenes.find(s=>s.worldIndex===w&&s.room===room);
+ const script=scene=>scene.lines.map(l=>l.text).join(' ');
+ assert.match(script(worldIntroScenes[0]),/nerve signals/);
+ assert.match(script(at(0,3)),/Maintenance Seven.*radio/);
+ assert.match(script(at(0,19)),/headquarters/);
+ const rest=at(0,13).lines.find(l=>l.byCore);
+ assert.ok(rest.text);
+ assert.deepEqual(Object.keys(rest.byCore).sort(),cores.map(c=>c.id).sort());
+ assert.match(script(at(3,10)),/detained.*hearing/);
+ assert.match(script(at(4,19)),/Seven’s radio/);
+ assert.match(script(worldOutroScenes[4]),/our Core/);
+});
+
 test('every evidence and distress call variant keeps the only payoff at the very end',()=>{
  const logs=corporateMemos.filter(m=>m.reply);
  const payoff='I don’t give a fuck.';
