@@ -8,29 +8,33 @@ import {loadProfile} from '../src/systems/profile.js';
 import {evolutionStep} from '../src/data/ascension.js';
 import {cores} from '../src/data/cores.js';
 
-test('targeted shard bonuses persist and rank costs are per core',()=>{
-  let profile=loadProfile(()=>JSON.stringify({coreCurrency:30000,shardTarget:'frost'}));
+test('universal shard drops persist and rank costs are per core',()=>{
+  let profile=loadProfile(()=>JSON.stringify({coreCurrency:30000}));
   assert.equal(rankUp(profile,'frost'),null);
   assert.equal(buyDeliveries({...profile,coreCurrency:0},1),null);
-  for(let i=0;i<5;i++)profile=buyDeliveries(profile,10,false,()=>.8).saveData;
-  assert.deepEqual(profile.coreShards,{frost:500});
-  assert.equal(rankUp(profile,'ember'),null);
+  profile=buyDeliveries({...profile,coreShards:450},10,false,()=>.999).saveData;
+  assert.deepEqual(profile.coreShards,500);
+  assert.equal(rankUp(profile,'ember').coreShards,450);
   for(const [i,cost] of [50,100,150,200].entries()){
     const before=profile;
     const upgraded=rankUp(profile,'frost');
     profile=loadProfile(()=>JSON.stringify(upgraded));
     assert.equal(profile.coreRanks.frost,i+1);
-    assert.equal(before.coreShards.frost-profile.coreShards.frost,cost);
+    assert.equal(before.coreShards-profile.coreShards,cost);
   }
-  assert.equal(profile.coreShards.frost,0);
-  assert.equal(rankUp({...profile,coreShards:{frost:500}},'frost'),null);
+  assert.equal(profile.coreShards,0);
+  assert.equal(rankUp({...profile,coreShards:500},'frost'),null);
 });
 
-test('legacy and malformed profiles start at zero with a valid target',()=>{
+test('legacy and malformed profiles discard obsolete shard targets',()=>{
   const profile=loadProfile(()=>JSON.stringify({coreRanks:{ember:5,frost:-1},coreShards:{nova:-1},shardTarget:'bad'}));
   assert.deepEqual(profile.coreRanks,{});
-  assert.deepEqual(profile.coreShards,{});
-  assert.equal(profile.shardTarget,cores[0].id);
+  assert.deepEqual(profile.coreShards,0);
+  assert.equal(profile.shardTarget,undefined);
+  const legacy=loadProfile(()=>JSON.stringify({coreShards:{ember:35,frost:65},shardTarget:'ember'}));
+  assert.equal(legacy.coreShards,100);
+  const upgraded=rankUp(rankUp(legacy,'flash'),'frost');
+  assert.equal(loadProfile(()=>JSON.stringify(upgraded)).coreShards,0);
 });
 
 test('starting evolutions survive resume and do not repeat at normal milestones',()=>{

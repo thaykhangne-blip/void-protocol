@@ -1,7 +1,7 @@
 import {worlds, restoreCampaign} from '../data/worlds.js?v=22';
 import {audioPreferences} from '../audio/audio.js?v=5';
-import {rankInventory} from './coreRanks.js?v=1';
-import {chartCourse} from './deliveries.js?v=25';
+import {rankInventory} from './coreRanks.js?v=2';
+import {chartCourse} from './deliveries.js?v=26';
 import {normalizeVoidWeaponSave} from './voidWeapons.js?v=31';
 
 export const SAVE_KEY = 'void_orb_save_v1';
@@ -61,6 +61,7 @@ export function loadProfile(read = () => localStorage.getItem(SAVE_KEY)) {
     ...saved
   };
   Object.assign(profile, rankInventory(profile));
+  delete profile.shardTarget;
   profile.coreCurrency = Math.max(0, Number(profile.coreCurrency) || 0);
   profile.coreUpgrades = sharedUpgrades(profile.coreUpgrades);
   if (saved) restoreCampaign(profile);

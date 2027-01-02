@@ -1,4 +1,4 @@
-import {rankInventory, shardsPerBox} from './coreRanks.js?v=1';
+import {rankInventory, rollShardCount} from './coreRanks.js?v=2';
 import {voidWeapons} from '../data/voidWeapons.js?v=11';
 import {companions} from '../data/companions.js?v=8';
 import {grantVoidWeapon} from './voidWeapons.js?v=31';
@@ -58,7 +58,7 @@ export function deliveryRates(save) {
     rates.push(['legendary', 'Legendary weapon', 2.5], ['companion', 'Legendary companion', 2.5]);
   }
   if (!pity) rates.push(['unique', 'Unique weapon', 12], ['rare', 'Rare weapon', 33],
-    ['fragments', '50 Nexus Fragments', 50]);
+    ['fragments', '50 Nexus Fragments', 25], ['shards', 'Universal Shards ×1–5', 25]);
   return rates;
 }
 
@@ -80,10 +80,7 @@ export function buyDeliveries(profile, count, free = false, rng = Math.random) {
   const cost = free ? 0 : deliveryCost[count];
   if (!(profile.coreCurrency >= cost)) return null;
   let save = {...profile, coreCurrency: profile.coreCurrency - cost};
-  const inventory = rankInventory(profile);
-  const {shardTarget, coreShards} = inventory;
-  coreShards[shardTarget] = (coreShards[shardTarget] || 0) + count * shardsPerBox;
-  Object.assign(save, inventory);
+  Object.assign(save, rankInventory(profile));
   const rewards = [];
   for (let i = 0; i < count; i++) {
     const pity = save.voidWeaponPity >= pityLimit - 1;
@@ -93,8 +90,14 @@ export function buyDeliveries(profile, count, free = false, rng = Math.random) {
       threshold += chance;
       return roll < threshold / 100;
     });
-    const item = tier === 'fragments' ? null : rollItem(save, tier, pity, rng);
+    const item = tier === 'fragments' || tier === 'shards' ? null : rollItem(save, tier, pity, rng);
     save.voidWeaponPity = item?.rarity === 'legendary' ? 0 : (save.voidWeaponPity || 0) + 1;
+    if (tier === 'shards') {
+      const amount = rollShardCount(rng);
+      save.coreShards += amount;
+      rewards.push({type: 'core-shards', amount});
+      continue;
+    }
     if (!item) {
       save.coreCurrency += 50;
       rewards.push({type: 'nexus-fragments', amount: 50});

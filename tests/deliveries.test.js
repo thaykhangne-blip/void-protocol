@@ -1,5 +1,3 @@
-import {cores} from '../src/data/cores.js';
-import {shardsPerBox} from '../src/systems/coreRanks.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -14,7 +12,7 @@ const rolls = (...values) => () => values.shift() ?? .99;
 
 test('shop odds match the pool edges, with no campaign claims', () => {
   const initial = fresh();
-  assert.deepEqual(deliveryRates(initial).map(r => r[2]), [2.5, 2.5, 12, 33, 50]);
+  assert.deepEqual(deliveryRates(initial).map(r => r[2]), [2.5, 2.5, 12, 33, 25, 25]);
   for (const [value, type, tier] of [
     [.02499, 'weapon', 'legendary'], [.025, 'companion', 'legendary'],
     [.05, 'weapon', 'unique'], [.17, 'weapon', 'rare'], [.50, 'nexus-fragments']
@@ -193,7 +191,7 @@ test('charged companion pity honors the course and saves the existing signature 
 
 test('one ten-pull can miss, guarantee, win and miss again in sequence',()=>{
   const save=charted('funeral-eclipse');
-  const draws=[.04,.8,.7, .99, .04, .01, .03,.4,.2];
+  const draws=[.04,.8,.7, .99,.2, .04, .01, .03,.4,.2];
   const batch=buyDeliveries(save,10,false,rolls(...draws));
   assert.deepEqual(batch.rewards.map(r=>r.courseResult).filter(Boolean),['miss','guaranteed','win','miss']);
   assert.equal(batch.rewards[2].weaponId,'funeral-eclipse');
@@ -223,7 +221,7 @@ test('invalid course IDs cannot force items and legacy profiles retain their odd
 test('the selector lists both catalogs, glows after a miss and clears on a guaranteed hit',()=>{
  const nodes={supplyDisplay:{style:{setProperty(){}}},supplyPrev:{remove(){this.removed=true;}},supplyNext:{remove(){this.removed=true;}}};
  const modal={querySelector:id=>nodes[id.slice(1)]};
- const env={cores,shardsPerBox,saveData:charted('solace'),courseItems,courseTarget,deliveryPreview,deliveryCost,deliveryRates,
+ const env={saveData:charted('solace'),courseItems,courseTarget,deliveryPreview,deliveryCost,deliveryRates,
    chartCourse,pityLimit,developerMode:false,companions:courseItems.filter(i=>!i.category),
    icon:()=>'',itemIcon:i=>i.id,$:id=>nodes[id]};
  vm.runInNewContext(runtimeFile('ui/deliveries'),env);
@@ -259,4 +257,25 @@ test('free pulls show FREE and only guaranteed rewards get a special course labe
     assert.equal(hit.rewards[0].courseResult,'guaranteed');
     assert.match(ui.deliveryCard(hit.rewards[0],0),/<span>GUARANTEED<\/span>/);
   }
+});
+
+test('shard stacks occupy one slot and use decreasing weights without a course target',()=>{
+  const save=fresh();
+  const counts=[0,0,0,0,0];
+  for(let i=0;i<100;i++){
+    const {rewards,saveData}=buyDeliveries(save,1,false,rolls(.75,i/100));
+    const amount=rewards[0].amount;
+    assert.deepEqual(rewards,[{type:'core-shards',amount}]);
+    assert.deepEqual(saveData.coreShards,amount);
+    assert.equal(saveData.coreCurrency,4500);
+    assert.equal(saveData.voidWeaponPity,1);
+    counts[amount-1]++;
+  }
+  assert.deepEqual(counts,[50,25,15,8,2]);
+  assert.deepEqual(save.coreShards,0);
+  const batch=buyDeliveries({...save,voidWeaponPity:58},10,false,rolls(.8,.98,.99,.3,.749));
+  assert.equal(batch.rewards.length,10);
+  assert.equal(batch.rewards[1].rarity,'legendary');
+  assert.equal(batch.rewards[2].type,'nexus-fragments');
+  assert.equal(batch.saveData.coreShards,40);
 });
