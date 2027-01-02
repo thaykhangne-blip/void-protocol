@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.55 — 2027-01-02 — Smoother Deployment
+
+- Your selected core now prepares its animation and combat effects while the sector loads. New forms can appear one pose at a time during a fight.
+- Finished titan encounters release their graphics, keeping less in memory during long Survival runs.
+- Large displays use a smaller drawing buffer while keeping the same field of view. On touchscreens, pulling down at the top of a menu no longer requests a page refresh in supported browsers.
+
 ## v0.8.55 — 2027-01-02 — Crescent Moon
 
 - Corvus charges Nevermore with two thin violet arcs. A small crescent above the ship fades just before the final sweep. Watch the new cast in the Codex.

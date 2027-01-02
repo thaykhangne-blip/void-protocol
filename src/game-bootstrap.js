@@ -22,27 +22,27 @@ import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, dra
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
 import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=11';
 import {elementLabel} from './ui/elementSymbols.js?v=3';
-import {createIconSet} from './ui/icons.js?v=66';
+import {createIconSet} from './ui/icons.js?v=67';
 import { createGameAudio } from './audio/audio.js?v=6';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=15';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=3';
-import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=58';
-import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=48';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=46';
-import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=29';
+import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=59';
+import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=49';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=47';
+import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=30';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
-import {paintFieldUnit,buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=8';
+import {paintFieldUnit,buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=9';
 import {drawSalvoCharge,drawPatrolAttack,drawHostileShot,drawHostileImpact} from './render/entities/hostileArt.js?v=2';
 import {drawTitanPlate} from './render/entities/titanArt.js?v=6';
 import {titans,campaignTitan,advanceTitan} from './modes/titans.js?v=5';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=11';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=58';
-import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=58';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=59';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=59';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects, drawDelusionTags, drawSirenFallback} from './render/entities/companionSprites.js?v=10';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=49';
-import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=50';
+import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=8';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=19';
 import { cores, elements } from './data/cores.js?v=19';
 import {signals,signalOptions,nextSignal,decideSignal,signalEnding} from './data/signals.js?v=2';
@@ -53,7 +53,7 @@ import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers,
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
 import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=24';
-import { paintStoryShot } from './render/storyCinema.js?v=6';
+import { paintStoryShot } from './render/storyCinema.js?v=7';
 import { createRunBanter } from './systems/banter.js?v=2';
 import { createBanterHud } from './ui/banter.js?v=1';
 import { createNarrativeSystem } from './systems/narrative.js?v=10';
@@ -64,7 +64,7 @@ import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectil
 import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=13';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=5';
 import {makeEventideShards} from './render/cores/aether/eventideArt.js?v=2';
-import {createRendLabels} from './render/cores/aether/rend.js';
+import {createRendLabels} from './render/cores/aether/rend.js?v=1';
 import {drawPortalBeam} from './render/cores/aether/aetherRifts.js';
 import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.js?v=5';
 import {layoutStation,drawStation,stationDockAt,nearDock} from './render/world/stationArt.js?v=5';
@@ -115,8 +115,8 @@ function resizeGameCanvas(){
  if(W===width&&H===height&&c.width===size.width&&c.height===size.height)return;
  W=width;
  H=height;
- c.width=size.width;
- c.height=size.height;
+ if(c.width!==size.width)c.width=size.width;
+ if(c.height!==size.height)c.height=size.height;
  restoreGameCanvas();
 }
 function restoreGameCanvas(){

@@ -4,7 +4,7 @@ import {drawReaction} from './weaponReactions.js?v=18';
 import {drawWake,shine} from './elementFx.js?v=10';
 import {drawCrimsonBlade} from '../cores/crimson/crimsonFx.js?v=7';
 import {voidWeapons} from '../../data/voidWeapons.js?v=11';
-import {drawFrame, frameNumber, effectFrames} from '../pixelSprites.js?v=49';
+import {drawFrame, frameNumber, effectFrames} from '../pixelSprites.js?v=50';
 
 const weapons=new Map(voidWeapons.filter(w=>w.signatureCoreId).map(w=>[w.signatureCoreId,w]));
 const spectrum=['#ff6075','#ffa53e','#fff988','#8aff8d','#54efff','#65a4ff','#b385ff','#ff87d4'];

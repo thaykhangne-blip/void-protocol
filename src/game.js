@@ -24,27 +24,27 @@ import {drawMinimap, drawHazard, drawSectorSky, drawHorizonRings, drawGlobe, dra
 import { createMovement, movementKey, flyToPortal } from './systems/controls.js?v=9';
 import {coreStatuses,paintStatusHud,statusPanel,resumeStatusClocks,createBossBuffs,createBossDebuffs,bossBuffEntries} from './ui/coreStatuses.js?v=11';
 import {elementLabel} from './ui/elementSymbols.js?v=3';
-import {createIconSet} from './ui/icons.js?v=66';
+import {createIconSet} from './ui/icons.js?v=67';
 import { createGameAudio } from './audio/audio.js?v=6';
 import { buildCrystalSprites, drawLightCrystals, drawFinaleCharge } from './render/cores/auralis/auralisArt.js?v=15';
 import {advanceCrystalFlight,trackAuralisTarget} from './abilities/auralisCrystal.js?v=3';
-import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=58';
-import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=48';
-import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=46';
-import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=29';
+import { preloadCoreMedia, coreCue } from './render/coreMedia.js?v=59';
+import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution } from './render/evolutionArt.js?v=49';
+import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=47';
+import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=30';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
-import {paintFieldUnit,buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=8';
+import {paintFieldUnit,buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=9';
 import {drawSalvoCharge,drawPatrolAttack,drawHostileShot,drawHostileImpact} from './render/entities/hostileArt.js?v=2';
 import {drawTitanPlate} from './render/entities/titanArt.js?v=6';
 import {titans,campaignTitan,advanceTitan} from './modes/titans.js?v=5';
 import {impactAngle,pushOnHit,stepImpact,shotContact,incomingShot} from './systems/impact.js?v=2';
 import {dashForms,drawDashEffect} from './systems/dashForms.js?v=11';
-import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=58';
-import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=58';
+import { CombatVisuals, buildGlows, arenaCursor } from './render/combatVisuals.js?v=59';
+import { buildAbilitySprites, abilityExtent, drawAbilities, drawSunFace, emberRadius } from './render/abilitySprites.js?v=59';
 import {buildNatureSummons,drawNatureSummons} from './render/cores/natureSummons.js';
 import {buildCompanionSprites, drawCompanionAura, drawCompanionEffects, drawDelusionTags, drawSirenFallback} from './render/entities/companionSprites.js?v=10';
-import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=49';
-import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=7';
+import {buildWell, combatStrip, drawFrame, frameNumber} from './render/pixelSprites.js?v=50';
+import { arenaSize, canvasSize, mazeCellSize, reflowArena, uiZoom, isCodexState, shouldSimulate, shouldPaint } from './systems/framePolicy.js?v=8';
 import { worlds, tutorialWorld, terminus } from './data/worlds.js?v=19';
 import { cores, elements } from './data/cores.js?v=19';
 import {signals,signalOptions,nextSignal,decideSignal,signalEnding} from './data/signals.js?v=2';
@@ -55,7 +55,7 @@ import {perkOwner, supportsPerk, drawPerks, grantPerk, perkStat, tickPerkTimers,
 import { pointSegmentDistance } from './utils/geometry.js';
 import { createRicochetSystem } from './systems/ricochet.js';
 import { worldIntroScenes, worldOutroScenes, inRunCommsScenes, allStoryScenes, corporateMemos, campaignInterludes, campaignConvergenceScene, withEvidence, bossArrival, loreRecovery, survivalEncounter } from './data/story.js?v=24';
-import { paintStoryShot } from './render/storyCinema.js?v=6';
+import { paintStoryShot } from './render/storyCinema.js?v=7';
 import { createRunBanter } from './systems/banter.js?v=2';
 import { createBanterHud } from './ui/banter.js?v=1';
 import { createNarrativeSystem } from './systems/narrative.js?v=10';
@@ -66,7 +66,7 @@ import { getProjectileDamageMultiplier } from './abilities/autoAttacks/projectil
 import { executeAutoAttack } from './abilities/autoAttacks/execute.js?v=13';
 import {nextAetherBeam,inAetherBeam} from './abilities/autoAttacks/nova.js?v=5';
 import {makeEventideShards} from './render/cores/aether/eventideArt.js?v=2';
-import {createRendLabels} from './render/cores/aether/rend.js';
+import {createRendLabels} from './render/cores/aether/rend.js?v=1';
 import {drawPortalBeam} from './render/cores/aether/aetherRifts.js';
 import {routeChoices,routeTier,threatNames,campaignRules} from './modes/routes.js?v=5';
 import {layoutStation,drawStation,stationDockAt,nearDock} from './render/world/stationArt.js?v=5';
@@ -117,8 +117,8 @@ function resizeGameCanvas(){
  if(W===width&&H===height&&c.width===size.width&&c.height===size.height)return;
  W=width;
  H=height;
- c.width=size.width;
- c.height=size.height;
+ if(c.width!==size.width)c.width=size.width;
+ if(c.height!==size.height)c.height=size.height;
  restoreGameCanvas();
 }
 function restoreGameCanvas(){
@@ -144,6 +144,16 @@ let state='start',portalTransition=null,roomTransition=null,pausedFrom='playing'
 const GAME_VERSION="0.8.55";
 
 const PATCH_NOTES = [
+  {
+    "version": "0.8.55",
+    "date": "2027-01-02",
+    "title": "Smoother Deployment",
+    "changes": [
+      "Your selected core now prepares its animation and combat effects while the sector loads. New forms can appear one pose at a time during a fight.",
+      "Finished titan encounters release their graphics, keeping less in memory during long Survival runs.",
+      "Large displays use a smaller drawing buffer while keeping the same field of view. On touchscreens, pulling down at the top of a menu no longer requests a page refresh in supported browsers."
+    ]
+  },
   {
     "version": "0.8.55",
     "date": "2027-01-02",
@@ -230,17 +240,6 @@ const PATCH_NOTES = [
       "Recruit Siren, a Legendary Aether companion, through Mystery Deliveries. You can chart a course for her and read her file in Codex → Companions.",
       "False Orders turns enemies against their fleet. Their attacks spread Paranoia, lowering ATK and drawing more ships into the fight.",
       "Misplaced Reality sends nearby packs through paired cyan rifts. Bosses and Singularities resist control, so Siren weakens them and sends incoming shots back instead."
-    ]
-  },
-  {
-    "version": "0.8.48",
-    "date": "2027-01-01",
-    "title": "Night Shift",
-    "changes": [
-      "Leeches drain energy, Mimics pose as first aid, Stalkers cloak, Collectors steal XP and Parasites revive fallen ships. Warden pulses now grant nearby allies +8 DEF for three seconds.",
-      "Watch for flashes on ordinary ships. Only bosses project attack lines. Expect faster volleys, shifting lanes and follow-up attacks at low health.",
-      "Pick up two random transmissions per Campaign sector. Your reply can earn supplies, start a hunt for a rare perk or bring trouble to a later room.",
-      "Open Codex → Enemies for animated portraits, counters, boss patterns and a log of your replies. You can replay a call there without changing your run."
     ]
   }
 ];
@@ -5082,7 +5081,7 @@ function saveSurvival(){
    environmentHazards,hazardSpawnTimer,hazardHitCooldown,companionCombatState,roomCombatStats,
    ultimateCinematic,clock:performance.now()
   });
-  const stored=storeSurvival({...survivalData,checkpoint:{version:1,coreId:core.id,level,time:roomTime,
+  const stored=storeSurvival({...survivalData,checkpoint:{version:1,coreId:core.id,tier:evolutionTier(core.id,player),level,time:roomTime,
    score:survivalScore(survival,roomTime),payload}});
   survivalSaved=stored&&bankSurvivalFragments();
   return survivalSaved;
@@ -5458,7 +5457,7 @@ function showSurvivalMenu(error=''){
   ${recent.length?`<details class="endless-history"><summary>Recent runs</summary>${recent.map(row=>
     `<div><b>${cores.find(c=>c.id===row.coreId)?.name||'CORE'}</b><span>${clockText(row.time)}${row.fragments!=null?" · "+row.fragments+" fragments":""}</span><strong>${metricFormat.format(row.score)} PTS</strong></div>`).join('')}</details>`:''}
   <div class="endless-note">${survivalSaved?'Separate save in this browser · Campaign progress stays intact':'Browser storage unavailable · Progress may not persist'}</div>`,showMainMenu);
- const launch=resume=>loadSectorGraphics('survival','Survival',()=>startSurvival(resume),resume&&check.coreId);
+ const launch=resume=>loadSectorGraphics('survival','Survival',()=>startSurvival(resume),resume&&check.coreId,check?.tier);
  if(resume)$('resumeSurvival').onclick=()=>launch(true);
  $('newSurvival').onclick=()=>{
   if(!check)return launch(false);
@@ -7213,7 +7212,7 @@ function renderStation(){
   const art=coreArtForTier(coreMedia,core.id,tier);
   const baseRadius=Math.min(25,Math.min(W,H)*.036);
   const radius=core.id==='nova'?baseRadius*aetherScale(tier):baseRadius+tier;
-  const sprite=combatStrip(art,radius*2*c.width/W);
+  const sprite=combatStrip(art,radius*2*c.width/W,combatVisuals);
   ctx.save();
   ctx.translate(p.x,p.y);
   ctx.scale(1-warp*.92,1-warp*.92);
@@ -9274,7 +9273,8 @@ function resumeCampaign(){
   currentWorld=Math.max(0,Math.min(worlds.length-1,Number(checkpoint.world)||0));
   saveData.lastWorld=currentWorld;
   persist();
-  loadSectorGraphics(currentWorld,world().name,()=>{run++;start(true);},checkpoint.runState?.coreId);
+  const saved=checkpoint.runState;
+  loadSectorGraphics(currentWorld,world().name,()=>{run++;start(true);},saved?.coreId,evolutionTier(saved?.coreId,saved?.player));
 }
 
 function latestPatchId(){
@@ -10587,7 +10587,7 @@ function beginSelectedWorld(idx){
 // Give a fast decode a chance to finish without flashing a loading page.
 // The backdrop has a procedural fallback, so slow or failed requests
 // cannot strand the player here. Each request owns its timers and input lock.
-function loadSectorGraphics(id,label,enter,pilotId){
+function loadSectorGraphics(id,label,enter,pilotId,tier=0){
   loadingSector?.cancel();
   state='worldloading';
   syncScreenGraphics();
@@ -10616,7 +10616,7 @@ function loadSectorGraphics(id,label,enter,pilotId){
     if(state==='worldloading')enter();
   }
   const sky=scenery.preload(id);
-  const pilot=pilotId&&coreMedia.art?.get(pilotId)?.prepare?.();
+  const pilot=pilotId&&warmFlightArt(pilotId,tier,()=>loadingSector===job&&state==='worldloading');
   (pilot?Promise.all([sky,pilot]):sky).then(finish,finish);
 }
 
@@ -11655,9 +11655,37 @@ function getRenderSprite(key, width, height, drawSprite) {
   return canvas;
 }
 const wellSprites=new Map();
-function prewarmRenderAssets(){
-  const w=world();
-  wellSprites.set(w.id,buildWell(w.accent));
+function wellSprite(w){
+  if(!wellSprites.has(w.id))wellSprites.set(w.id,buildWell(w.accent));
+  return wellSprites.get(w.id);
+}
+
+// Generate only this pilot's combat art. Reuse the normal sprite recipes so
+// a timed-out load can finish on demand without duplicating any frames.
+function* flightSprites(id,tier){
+  const art=coreArtForTier(coreMedia,id,tier);
+  if(reducedMotion.matches&&art)yield art.pose(0,true);
+  else if(art?.warmup)yield* art.warmup();
+  yield coreMedia.effects.get(id);
+  if(saveData.equippedVoidWeapons?.[id])yield coreMedia.signatures.get(id);
+  if(id==='ember')yield coreMedia.art?.get(id)?.flame;
+  if(currentWorld===-1)yield coreMedia.drones;
+}
+
+async function warmFlightArt(id,tier,current){
+  const pilot=coreMedia.art?.get(id);
+  if(pilot?.prepare)await pilot.prepare();
+  if(!current())return;
+  let start=performance.now();
+  const steps=flightSprites(id,tier);
+  while(!steps.next().done){
+    if(performance.now()-start<6)continue;
+    // Use a task boundary so input, painting and the load deadline can run.
+    if(window.scheduler?.yield)await window.scheduler.yield();
+    else await new Promise(resolve=>setTimeout(resolve,0));
+    if(!current())return;
+    start=performance.now();
+  }
 }
 
 
@@ -11754,6 +11782,7 @@ function syncScreenGraphics(){
   if(previous==='worldselect')paintChart=null;
   if(previous==='flight'){
     cancelFleetWork?.();
+    fleetArt?.retainBosses?.([]);
     combatVisuals.reset();
     signatures.reset();
     cancelFleetWork=null;
@@ -11764,7 +11793,10 @@ function syncScreenGraphics(){
     pausedPageNodes=null;
   }
   combatVisuals.glows.clear();
+  if(titleRings)titleRings.canvas.width=0;
+  if(weather)weather.canvas.width=0;
   titleRings=weather=null;
+  for(const sprite of renderSpriteCache.values())sprite.width=0;
   renderSpriteCache.clear();
   releaseSun();
 }
@@ -11791,7 +11823,7 @@ function prepareFlightGraphics(){
   crystalSprites=core?.id==='remielle'?buildCrystalSprites():null;
   natureSummonSprites=core?.id==='nature'?buildNatureSummons():null;
   companionSprites=buildCompanionSprites();
-  prewarmRenderAssets();
+  if(currentWorld>=0&&!survival)wellSprite(world());
 }
 
 
@@ -12587,6 +12619,7 @@ function draw(){
     drawBossWarning(ctx,blackHole,combatVisuals);
     drawSalvoCharge(ctx,blackHole,combatVisuals);
   }
+  fleetArt.retainBosses(enemies);
   const deluded=drawEnemyFleet();
   drawProjectiles();
   drawCombatEffects();
@@ -12614,7 +12647,7 @@ function drawObjectives(wc){
     ctx.setLineDash([]);
     ctx.globalAlpha=1;
     ctx.translate(b.x,b.y);
-    const well=wellSprites.get(wc.id);
+    const well=!b.isFinalBoss&&wc!==terminus&&wellSprite(wc);
     const boss=b.isFinalBoss&&wc.id>=0&&coreMedia.bosses?.[4+wc.id];
     if(wc===terminus){
       drawHollowSun(ctx,sunTexture(),0,0,b.r,reducedMotion.matches?0:combatVisuals.time,b.bossPhase);
@@ -14556,7 +14589,7 @@ function drawPilot(){
   const visualRadius=sun?drawSunFace(ctx,abilitySprites.get('nova'),sun,combatVisuals,player)+22:
   aether&&ultimateCinematic?70:stasis?32:bodyRadius*CORE_ART_SCALE*(tier&&core?.id!=='nova'?1.3:1);
   const playerArt=coreArtForTier(coreMedia,core?.id,tier);
-  const playerSprite=combatStrip(playerArt,bodyRadius*2*CORE_ART_SCALE*c.width/W);
+  const playerSprite=combatStrip(playerArt,bodyRadius*2*CORE_ART_SCALE*c.width/W,combatVisuals);
   if(!playerSprite&&player&&core?.id==='elemental'&&state==='playing'){
     const t=performance.now()*.001;
     ctx.save();

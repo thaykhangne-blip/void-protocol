@@ -1,7 +1,9 @@
 // The backing store is independent of world units and the user's menu zoom.
 export function canvasSize(width, height, pixelRatio = 1) {
- const scale = Math.max(1, Math.min(pixelRatio, 2, Math.sqrt(4_194_304 / (width * height))));
- return { width: Math.round(width * scale), height: Math.round(height * scale) };
+ // A native 4K buffer alone costs over 31 MiB before compositing. The
+ // pixel budget applies to the final surface even on large 1x displays.
+ const scale = Math.min(Math.max(1, pixelRatio), 2, Math.sqrt(4_194_304 / (width * height)));
+ return { width: Math.max(1, Math.floor(width * scale)), height: Math.max(1, Math.floor(height * scale)) };
 }
 
 // Keep desktop density familiar. Leave space for the 15 x 9 maze on

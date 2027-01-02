@@ -276,32 +276,56 @@ export function buildFleetArt(worlds,schedule){
  const fleet={ships};
  // Only an encountered boss needs its large strip. Start with one valid
  // pose, then finish the animation a frame at a time while idle.
- const queue=[];
+ const queue=[],resident=new Map();
+ let scheduled=false;
+ function scheduleBake(){
+  if(scheduled||!queue.length)return;
+  scheduled=true;
+  schedule(bake);
+ }
  function bake(){
+  scheduled=false;
   const job=queue[0];
+  if(!job)return; // The encounter ended before the callback ran.
   paintFrame(job.strip,job.frame++,titanFrames,job.paint);
   if(job.frame===titanFrames){
-   job.publish();
+   releaseHull(job.current);
+   job.current=job.strip;
    queue.shift();
   }
-  if(queue.length)schedule(bake);
+  scheduleBake();
  }
  function boss(name,side,paint){
-  let current;
   Object.defineProperty(fleet,name,{enumerable:true,get(){
-   if(current)return current;
-   if(!schedule)return current=sheet(side,titanFrames,paint);
-   current=sheet(side,1,paint);
-   const strip=canvas(side*titanFrames,side);
-   const job={strip,paint,frame:1,publish:()=>{current=strip;}};
-   paintSprite(strip,()=>{
-    for(let i=0;i<job.frame;i++)paintFrame(strip,i,titanFrames,paint);
-   });
-   queue.push(job);
-   if(queue.length===1)schedule(bake);
+   const existing=resident.get(name);
+   if(existing)return existing.current;
+   const current=sheet(side,schedule?1:titanFrames,paint);
+   const job={current,paint,frame:1};
+   resident.set(name,job);
+   if(schedule){
+    const strip=job.strip=canvas(side*titanFrames,side);
+    paintSprite(strip,()=>{
+     for(let i=0;i<job.frame;i++)paintFrame(strip,i,titanFrames,paint);
+    });
+    queue.push(job);
+    scheduleBake();
+   }
    return current;
   }});
  }
+ // Survival can cycle through every titan. Keep all concurrent encounters,
+ // including offscreen bosses, but never finish baking a departed one.
+ Object.defineProperty(fleet,'retainBosses',{value(enemies){
+  if(!resident.size)return;
+  for(const [name,job] of resident){
+   if(enemies.some(e=>e.pattern===name))continue;
+   resident.delete(name);
+   const index=queue.indexOf(job);
+   if(index!==-1)queue.splice(index,1);
+   releaseHull(job.current);
+   if(job.strip&&job.strip!==job.current)releaseHull(job.strip);
+  }
+ }});
  boss('wyrm',160,wyvern);
  boss('crab',160,leviathan);
  for(const [name,paint] of Object.entries(grandHulls))boss(name,grandFrame,paint);
@@ -334,6 +358,21 @@ function gradePale(g,w,h){
 
 // Lazily generate a matching white silhouette only for hulls that take a hit.
 const masks=new WeakMap();
+// Free the backing stores immediately, including any tint and hit masks.
+function releaseHull(image){
+ const pale=paleStrips.get(image);
+ if(pale){
+  paleStrips.delete(image);
+  releaseHull(pale);
+ }
+ const entry=masks.get(image);
+ if(entry){
+  entry.mask.width=0;
+  masks.delete(image);
+ }
+ image.width=0;
+}
+
 export function flashHull(ctx,image,frame,x,y,size,alpha){
  if(!alpha)return;
  // A hit only needs the current pose, even for 20-frame titan sheets.

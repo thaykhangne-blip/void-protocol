@@ -13,7 +13,7 @@ function drawObjectives(wc){
     ctx.setLineDash([]);
     ctx.globalAlpha=1;
     ctx.translate(b.x,b.y);
-    const well=wellSprites.get(wc.id);
+    const well=!b.isFinalBoss&&wc!==terminus&&wellSprite(wc);
     const boss=b.isFinalBoss&&wc.id>=0&&coreMedia.bosses?.[4+wc.id];
     if(wc===terminus){
       drawHollowSun(ctx,sunTexture(),0,0,b.r,reducedMotion.matches?0:combatVisuals.time,b.bossPhase);

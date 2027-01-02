@@ -1,5 +1,5 @@
 import {buildPrismCrystal} from './cores/prism/prismCrystal.js?v=2';
-import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=49';
+import {buildBosses, buildCore, buildDrones, buildEffects} from './pixelSprites.js?v=50';
 
 // Each set of eight sprites and the MP3 use the same row-major order,
 // with silence at each boundary so adjacent effects never bleed through.
@@ -117,6 +117,8 @@ export async function preloadCoreMedia(urls, onProgress = () => {}, timeout = 12
  let drones,bosses,prismCrystal;
  const bodies=new Set([...(art?.values()||[]),...(evolved?.values()||[])]);
  function releaseArt(){
+  // Relinquish the large pixel buffers now, even if the browser delays GC.
+  for(const {sheet} of previews.values())sheet.width=0;
   previews.clear();
   for(const body of bodies)body.release();
   effects.release();

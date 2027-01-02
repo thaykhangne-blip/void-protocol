@@ -8,7 +8,7 @@ function screens(overrides={}){
  const calls=[];
  const record=name=>()=>calls.push(name);
  const context={
-  document:new EventTarget(),reducedMotion:new EventTarget(),...overrides,
+  document:new EventTarget(),reducedMotion:new EventTarget(),titleRings:null,weather:null,...overrides,
   $:()=>null,isCodexState,scenery:{release:record('sky')},coreMedia:{releaseArt:record('art')},
   combatVisuals:{reset:record('combat'),glows:{clear:record('lights')}},
   signatures:{reset:record('signatures')},releaseSun:record('sun'),
@@ -170,4 +170,67 @@ test('a sector hands off to its destination, then inventory and menu transitions
  assert.ok(open('settings','start').includes('art'));
  assert.ok(open('start').includes('art'));
  assert.ok(open('codex').includes('art'));
+});
+
+function sectorLoader(){
+ const events=[],timers=new Map(),pending=[];
+ const panel={},status={};
+ let now=0;
+ const context={
+  state:'start',loadingSector:null,syncScreenGraphics(){},$:id=>id==='modal'?panel:status,
+  reducedMotion:{matches:false},currentWorld:0,saveData:{equippedVoidWeapons:{ember:'oath'}},
+  scenery:{preload:async()=>{}},performance:{now:()=>now},
+  setTimeout:(fn,ms)=>{timers.set(ms,fn);return ms;},clearTimeout:ms=>timers.delete(ms),
+  window:{scheduler:{yield:()=>new Promise(resume=>pending.push(resume))}},
+  coreArtForTier(media,id,tier){
+   return {
+    *warmup(){for(let i=0;i<2;i++){events.push([id,tier,i]);now+=7;yield;}},
+    pose(time,reduced){events.push([id,tier,time,reduced]);}
+   };
+  },
+  coreMedia:{
+   effects:{get:id=>events.push(['effect',id])},
+   signatures:{get:id=>events.push(['signature',id])}
+  }
+ };
+ runInNewContext(runtimeFile('render/assets')+'\n'+runtimeFile('ui/worldSelect'),context);
+ const launch=(id,tier)=>context.loadSectorGraphics(0,'sector',()=>events.push(['enter',id]),id,tier);
+ const resume=async()=>{pending.shift()();await new Promise(resolve=>setImmediate(resolve));};
+ return {launch,resume,events,timers,panel,context};
+}
+
+test('loading spreads only the selected form and equipped effects across tasks',async()=>{
+ const {launch,resume,events,timers,panel}=sectorLoader();
+ launch('ember',4);
+ assert.deepEqual(events,[['ember',4,0]]);
+ assert.ok(panel.inert);
+ await resume();
+ assert.deepEqual(events.at(-1),['ember',4,1]);
+ await resume();
+ assert.deepEqual(events.slice(2),[['effect','ember'],['signature','ember'],['enter','ember']]);
+ assert.equal(timers.size,0);
+ assert.equal(panel.inert,false);
+});
+
+test('replacement and deadline both stop queued poses without re-entering a sector',async()=>{
+ const {launch,resume,events,timers,panel}=sectorLoader();
+ launch('ember',3);
+ launch('corvus',2);
+ await resume();
+ assert.equal(panel.inert,true);
+ timers.get(650)();
+ await resume();
+ assert.deepEqual(events,[['ember',3,0],['corvus',2,0],['enter','corvus']]);
+ assert.equal(panel.inert,false);
+ assert.equal(timers.size,0);
+});
+
+test('reduced motion only prepares the still pose and a map visit skips combat art',async()=>{
+ const {launch,events,context}=sectorLoader();
+ context.reducedMotion.matches=true;
+ launch();
+ await new Promise(resolve=>setImmediate(resolve));
+ launch('corvus');
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(events,[['enter',undefined],['corvus',0,0,true],['effect','corvus'],['enter','corvus']]);
 });

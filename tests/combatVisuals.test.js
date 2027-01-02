@@ -1320,6 +1320,7 @@ test('Aether caches both sizes of Rend labels and reuses them across a wave',()=
  const g={drawImage(...args){copies.push(args);}};
  const p={x:100,y:200,r:10};
  render(g,p);
+ assert.equal(labels.length,0);
  assert.equal(copies.length,0);
  for(let frame=0;frame<5;frame++){
   for(let rank=1;rank<=10;rank++){

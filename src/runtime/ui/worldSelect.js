@@ -9,7 +9,7 @@ function beginSelectedWorld(idx){
 // Give a fast decode a chance to finish without flashing a loading page.
 // The backdrop has a procedural fallback, so slow or failed requests
 // cannot strand the player here. Each request owns its timers and input lock.
-function loadSectorGraphics(id,label,enter,pilotId){
+function loadSectorGraphics(id,label,enter,pilotId,tier=0){
   loadingSector?.cancel();
   state='worldloading';
   syncScreenGraphics();
@@ -38,7 +38,7 @@ function loadSectorGraphics(id,label,enter,pilotId){
     if(state==='worldloading')enter();
   }
   const sky=scenery.preload(id);
-  const pilot=pilotId&&coreMedia.art?.get(pilotId)?.prepare?.();
+  const pilot=pilotId&&warmFlightArt(pilotId,tier,()=>loadingSector===job&&state==='worldloading');
   (pilot?Promise.all([sky,pilot]):sky).then(finish,finish);
 }
 

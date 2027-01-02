@@ -91,6 +91,7 @@ function syncScreenGraphics(){
   if(previous==='worldselect')paintChart=null;
   if(previous==='flight'){
     cancelFleetWork?.();
+    fleetArt?.retainBosses?.([]);
     combatVisuals.reset();
     signatures.reset();
     cancelFleetWork=null;
@@ -101,7 +102,10 @@ function syncScreenGraphics(){
     pausedPageNodes=null;
   }
   combatVisuals.glows.clear();
+  if(titleRings)titleRings.canvas.width=0;
+  if(weather)weather.canvas.width=0;
   titleRings=weather=null;
+  for(const sprite of renderSpriteCache.values())sprite.width=0;
   renderSpriteCache.clear();
   releaseSun();
 }
@@ -128,5 +132,5 @@ function prepareFlightGraphics(){
   crystalSprites=core?.id==='remielle'?buildCrystalSprites():null;
   natureSummonSprites=core?.id==='nature'?buildNatureSummons():null;
   companionSprites=buildCompanionSprites();
-  prewarmRenderAssets();
+  if(currentWorld>=0&&!survival)wellSprite(world());
 }

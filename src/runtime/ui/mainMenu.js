@@ -56,7 +56,8 @@ function resumeCampaign(){
   currentWorld=Math.max(0,Math.min(worlds.length-1,Number(checkpoint.world)||0));
   saveData.lastWorld=currentWorld;
   persist();
-  loadSectorGraphics(currentWorld,world().name,()=>{run++;start(true);},checkpoint.runState?.coreId);
+  const saved=checkpoint.runState;
+  loadSectorGraphics(currentWorld,world().name,()=>{run++;start(true);},saved?.coreId,evolutionTier(saved?.coreId,saved?.player));
 }
 
 function latestPatchId(){

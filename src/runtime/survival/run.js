@@ -41,7 +41,7 @@ function saveSurvival(){
    environmentHazards,hazardSpawnTimer,hazardHitCooldown,companionCombatState,roomCombatStats,
    ultimateCinematic,clock:performance.now()
   });
-  const stored=storeSurvival({...survivalData,checkpoint:{version:1,coreId:core.id,level,time:roomTime,
+  const stored=storeSurvival({...survivalData,checkpoint:{version:1,coreId:core.id,tier:evolutionTier(core.id,player),level,time:roomTime,
    score:survivalScore(survival,roomTime),payload}});
   survivalSaved=stored&&bankSurvivalFragments();
   return survivalSaved;

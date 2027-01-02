@@ -81,6 +81,7 @@ function draw(){
     drawBossWarning(ctx,blackHole,combatVisuals);
     drawSalvoCharge(ctx,blackHole,combatVisuals);
   }
+  fleetArt.retainBosses(enemies);
   const deluded=drawEnemyFleet();
   drawProjectiles();
   drawCombatEffects();
