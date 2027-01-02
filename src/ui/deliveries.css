@@ -406,3 +406,71 @@
  #overlay #modal.supply-screen .course-button{--pad:.35em .7em}
  #modal .course-ring{width:34px}
 }
+
+/* The gate contracts into a horizontal flare as the trails converge. */
+#modal .supply-warp,#modal.supply-screen .supply-results{
+ --aura:color-mix(in srgb,var(--rarity) 22%,transparent);
+ background:radial-gradient(ellipse at center,var(--aura),transparent 68%),#030819c9;
+}
+#modal .delivery-gate{
+ position:absolute;width:100%;color:var(--rarity);filter:drop-shadow(0 0 4px currentColor);
+ animation:gateLock 1.35s both;
+}
+#modal .supply-warp>div::after{
+ content:"";position:absolute;width:160cqw;height:3px;
+ background:linear-gradient(90deg,transparent 12%,var(--rarity),white,var(--rarity),transparent 88%);
+ filter:drop-shadow(0 0 9px var(--rarity));animation:gateFlare 1.35s both;
+}
+@keyframes gateLock{
+ 0%{opacity:0;transform:scale(.45) rotate(140deg)}
+ 45%{opacity:1;transform:scale(1) rotate(45deg)}
+ 70%{transform:scale(.85) rotate(0)}
+ 84%,100%{opacity:0;transform:scale(.12) rotate(-45deg)}
+}
+@keyframes gateFlare{
+ 0%,69%{transform:scaleX(0);opacity:0}
+ 81%{transform:scale(1,1.6);opacity:1}
+ 100%{transform:scale(1,.1);opacity:0}
+}
+#modal .supply-card{
+ --edge:color-mix(in srgb,var(--rarity) 56%,#142038);
+ border:1px solid var(--edge);border-radius:5px;
+ background:
+ linear-gradient(90deg,transparent,var(--rarity),transparent) top/90% 2px no-repeat,
+ linear-gradient(0deg,#060d1efa 12%,#060d1ebb 33%,transparent 58%),
+ radial-gradient(ellipse at 50% 32%,var(--light),transparent 67%),#0c1529;
+ box-shadow:inset 0 -2px var(--edge),0 6px 18px #01051070;
+}
+#modal .supply-card[data-tier=legendary]{
+ border-color:var(--rarity);box-shadow:inset 0 0 26px #ffba402b,0 0 18px #ffbe4038;
+ background-color:#291d21;
+}
+#modal .supply-card::before{
+ top:35%;width:min(60%,16cqh);border:1px solid var(--light);
+ outline:1px solid var(--light);outline-offset:5px;box-shadow:inset 0 0 16px var(--light);
+}
+#modal .single .supply-card::before{width:min(62%,32cqh)}
+#modal .supply-card::after{
+ content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+ background:linear-gradient(115deg,transparent 36%,var(--light),transparent 64%);
+ animation:prizeGlint .62s ease-out calc(120ms + var(--order)*64ms);
+}
+@keyframes prizeGlint{
+ from{opacity:0;transform:translateX(-80%)}
+ 35%{opacity:1}
+ to{opacity:0;transform:translateX(80%)}
+}
+#modal .supply-card .supply-new{
+ top:0;left:0;z-index:1;padding:.32em 1.15em .32em .6em;letter-spacing:.08em;
+ clip-path:polygon(0 0,100% 0,82% 100%,0 100%);
+}
+#modal .supply-card .supply-stars{
+ display:flex;align-items:center;justify-content:center;gap:.5em;width:100%;
+ text-shadow:0 0 9px var(--light);
+}
+#modal .supply-card .supply-stars::before,#modal .supply-card .supply-stars::after{
+ content:"";width:17%;height:1px;background:linear-gradient(90deg,transparent,var(--edge));
+}
+#modal .supply-card .supply-stars::after{transform:rotate(180deg)}
+#modal .supply-card strong{color:white;text-shadow:0 2px 4px #030712}
+#modal .supply-card em{color:#d8e3f8;font-style:normal}

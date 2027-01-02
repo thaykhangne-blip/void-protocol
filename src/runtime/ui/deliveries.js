@@ -251,7 +251,7 @@ function deliveryCard(reward,index){
   const kind=reward.type==='companion'?'COMPANION':'VOID WEAPON';
   const detail=reward.courseResult==='guaranteed'?'GUARANTEED':
     item?reward.rarity.toUpperCase()+' '+kind:'+'+reward.amount+' FRAGMENTS';
-  return `<article class="supply-card" style="--rarity:${deliveryColor(reward)};--order:${index}">
+  return `<article class="supply-card" data-tier="${reward.rarity||'fragments'}" style="--rarity:${deliveryColor(reward)};--order:${index}">
     ${reward.isNew?'<span class="supply-new">NEW</span>':''}
     <div class="supply-item">${item?itemIcon(item):icon('fragments','✦')}</div>
     <div class="supply-stars">${item?'★'.repeat(stars):'◆'}</div>
@@ -288,7 +288,17 @@ function showDeliveryResults(rewards,onDone){
     `<i style="--angle:${36*i-40}deg;--order:${i};--trail:${deliveryColor(rewards[i])}"></i>`).join('');
   modal.innerHTML=`<section class="supply-warp" style="--rarity:${color}">
     <h2 id="menuHeading">MYSTERY DELIVERY</h2>
-    <div aria-hidden="true"><div class="supply-orbit"></div>${trails}<b>✦</b></div>
+    <div aria-hidden="true">
+      <div class="supply-orbit"></div>
+      <svg class="delivery-gate" viewBox="-100 -100 200 200" fill="none" stroke="currentColor">
+        <circle r="93" stroke-dasharray="1 3.058" stroke-width="3"/>
+        <circle r="84" stroke-dasharray="58 8" stroke-width=".6"/>
+        <path d="M0 -90 90 0 0 90 -90 0Z M-53 -53H53V53H-53Z" stroke-width=".45"/>
+        <circle r="53" stroke-dasharray="72 11.25" stroke-width="2"/>
+        <path fill="currentColor" d="M0 -96 5 -84 0 -72 -5 -84Z M96 0 84 5 72 0 84 -5Z M0 96 5 84 0 72 -5 84Z M-96 0 -84 5 -72 0 -84 -5Z"/>
+      </svg>
+      ${trails}<b>✦</b>
+    </div>
     <button type="button" class="supply-action cancel-action" id="skipDelivery">SKIP ›</button>
   </section>`;
   const skip=$('skipDelivery');
