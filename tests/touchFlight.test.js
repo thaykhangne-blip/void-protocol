@@ -48,6 +48,7 @@ function surface(){
   classList:{add:key=>classes.add(key),remove:key=>classes.delete(key),contains:key=>classes.has(key)},
   setPointerCapture:id=>captured.add(id),releasePointerCapture:id=>captured.delete(id),
   hasPointerCapture:id=>captured.has(id),
+  dispatch(type,event){listeners.get(type)(event);},
   click(target,detail){listeners.get('click')({target,detail});},
   send(type,pointerId=1,clientX=0,clientY=0,pointerType='touch'){
    listeners.get(type)({pointerId,clientX,clientY,pointerType,button:0,buttons:1,preventDefault(){}});
@@ -77,6 +78,25 @@ function game(width=390,height=844){
  const steer=(x,y,id=1,event='pointerdown')=>pad.send(event,id,rect.left+size/2+x*size/3,rect.top+size/2+y*size/3);
  return {context,win,doc,pad,thumb,button,input,steer,c};
 }
+
+test('right-click menus are suppressed in the game and left-click still fires in Manual mode',()=>{
+ const {context,c,doc,input}=game(1280,720);
+ function menuBlocked(target){
+  let blocked=false;
+  doc.dispatch('contextmenu',{target,button:2,preventDefault(){blocked=true;}});
+  return blocked;
+ }
+ assert.equal(menuBlocked(c),true);
+ assert.equal(menuBlocked({tagName:'BUTTON'}),true);
+ assert.equal(menuBlocked({tagName:'INPUT'}),false);
+ assert.equal(menuBlocked({tagName:'TEXTAREA'}),false);
+ assert.equal(menuBlocked({isContentEditable:true}),false);
+ context.saveData.attackMode='lmb';
+ c.dispatch('pointerdown',{pointerType:'mouse',button:2,pointerId:1,clientX:640,clientY:360});
+ assert.equal(input.takeAim(),null);
+ c.send('pointerdown',1,640,360,'mouse');
+ assert.deepEqual(input.takeAim(),{x:context.W/2,y:context.H/2});
+});
 
 test('mouse HUD clicks return focus to flight while keyboard activation keeps focus',()=>{
  const {context,c}=game(1280,720);
