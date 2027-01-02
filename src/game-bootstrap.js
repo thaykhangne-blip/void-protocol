@@ -31,7 +31,6 @@ import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution }
 import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=43';
 import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=27';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
-import {createAttackPreview} from './render/entities/attackPreview.js?v=2';
 import {paintFieldUnit,buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=8';
 import {drawSalvoCharge,drawPatrolAttack,drawHostileShot,drawHostileImpact} from './render/entities/hostileArt.js?v=2';
 import {drawTitanPlate} from './render/entities/titanArt.js?v=6';

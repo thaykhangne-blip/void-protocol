@@ -33,7 +33,6 @@ import { evolutionTier, aetherScale, coreArtForTier, drawCrest, paintEvolution }
 import { SignatureFx, drawSignatureWake } from './render/effects/signatureFx.js?v=43';
 import {drawPrismAllies} from './render/cores/prism/prismFx.js?v=27';
 import {paintSprite,spriteLost} from './render/spriteCache.js';
-import {createAttackPreview} from './render/entities/attackPreview.js?v=2';
 import {paintFieldUnit,buildFleetArt,flashHull,paleHull} from './render/entities/enemyArt.js?v=8';
 import {drawSalvoCharge,drawPatrolAttack,drawHostileShot,drawHostileImpact} from './render/entities/hostileArt.js?v=2';
 import {drawTitanPlate} from './render/entities/titanArt.js?v=6';
@@ -148,6 +147,15 @@ const PATCH_NOTES = [
   {
     "version": "0.8.53",
     "date": "2027-01-02",
+    "title": "Field Guide",
+    "changes": [
+      "Patrols and bosses now show their attack patterns, counters, locations and base defense together. Enemy icons stay in the roster, and attack previews are gone.",
+      "Long names have more room, and the roster uses the Codex scrollbar."
+    ]
+  },
+  {
+    "version": "0.8.53",
+    "date": "2027-01-02",
     "title": "Read the Volley",
     "changes": [
       "Each titan has a distinct charge and projectile. Watch venom gather at the Basilisk’s fangs, feathers ignite across the Seraph’s wings and ice form along the Monarch’s firing line.",
@@ -234,16 +242,6 @@ const PATCH_NOTES = [
       "A thumbs-up puts you on a solo shift in space. V-Corp keeps editing the job description. I.G.P.A. keeps the screenshots.",
       "Find new dialogue across all five sectors, from the first bite out of your hull to the last message from Dispatch. Your Core changes what you remember. The records you recover change what you can prove.",
       "Replay unlocked calls and recovered files in Codex → Story. Existing progress carries over."
-    ]
-  },
-  {
-    "version": "0.8.44",
-    "date": "2027-01-01",
-    "title": "Mandatory smiling",
-    "changes": [
-      "V-Corp has authorized six facial expressions. Watch the Explorer’s visor, the dispatch mask and I.G.P.A.’s face react as each line comes in. Reduced motion keeps each expression still.",
-      "All nine Cores and every enemy now have base DEF. Each point reduces incoming damage by 1%, up to 70% for Cores and 30% for enemies.",
-      "Boss bars show current DEF, including Raven’s Brand. Open Orbital Build while paused to compare your base and total DEF with the enemies in the room."
     ]
   }
 ];
@@ -9824,7 +9822,7 @@ function showStoryArchive(open='reports'){
 
 // Keep discovery, ranks and active bonuses tied to the saved collection.
 // Unknown entries contribute a numbered lock only, including in accessibility labels.
-function registryMarkup(title,items,owned,summary,intro,filters,describe,portrait=itemIcon){
+function registryMarkup(title,items,owned,summary,intro,filters,describe,{portrait=itemIcon,showArt=true}={}){
   const first=Math.max(0,items.findIndex(item=>owned[item.id]));
   const choices=items.map((item,i)=>{
     const entry=owned[item.id];
@@ -9836,13 +9834,15 @@ function registryMarkup(title,items,owned,summary,intro,filters,describe,portrai
   const cards=items.map((item,i)=>{
     const entry=owned[item.id];
     const [tag,info]=describe(item,entry);
+    const heading=`<div class="record-title"><small>${tag}</small><h3>${entry?item.name:'Undiscovered'}</h3></div>`;
+    const display=showArt?`<div class="record-display">
+      <div class="record-art" aria-hidden="true"><div class="guide-dial"><i></i><i></i></div>
+        <div class="guide-orbit"></div>${portrait(item,!entry)}</div>
+      ${heading}
+    </div>`:'';
     return `<article class="record ${entry?'is-discovered':'is-undiscovered'}" style="--tint:${entry?item.color:'#91a6c4'}" ${i===first?'':'hidden'}>
-      <div class="record-display">
-        <div class="record-art" aria-hidden="true"><div class="guide-dial"><i></i><i></i></div>
-          <div class="guide-orbit"></div>${portrait(item,!entry)}</div>
-        <div class="record-title"><small>${tag}</small><h3>${entry?item.name:'Undiscovered'}</h3></div>
-      </div>
-      <div class="record-copy" tabindex="0">${info}</div>
+      ${display}
+      <div class="record-copy" tabindex="0">${showArt?'':heading}${info}</div>
     </article>`;
   }).join('');
   return `<div class="archive registry">
@@ -9851,7 +9851,8 @@ function registryMarkup(title,items,owned,summary,intro,filters,describe,portrai
       <div class="registry-index">${filters}
         <div class="registry-choices" role="group" aria-label="Choose from ${title}">${choices}</div>
       </div>
-      <div class="registry-details"><div class="registry-lead">${intro}</div>
+      <div class="registry-details${showArt?'':' text-only'}">
+        ${intro?`<div class="registry-lead">${intro}</div>`:''}
         <div class="registry-pages" aria-live="polite">${cards||'<p>No matching entries.</p>'}</div>
       </div>
     </div></div>`;
@@ -10095,8 +10096,6 @@ function fieldRoster(){
     const hull=special||worlds[sector].enemies.find(e=>e.role===role);
     const [behavior,counter]=tactics[role];
     return {...hull,id:role,name:role,local:!special,sector,behavior,counter,
-      preview:true,special:!!special,
-      r:['warden','tank'].includes(role)?12:['shooter','artillery'].includes(role)?9:8,
       where:special?'Room '+special.room+'+  ·  Wave '+special.wave+'+':worlds.filter(w=>w.enemies.some(e=>e.role===role)).map(w=>w.name).join(' · ')};
   });
   const patterns={
@@ -10109,29 +10108,27 @@ function fieldRoster(){
   };
   const chiefs=titans.map(e=>{
     const locations=[];
-    let sector;
     for(const w of worlds)for(const n of [5,10,15]){
       const b=campaignTitan(w.id,n);
       if(b?.pattern===e.pattern&&!b.pale){
-        sector??=w.id;
         locations.push(w.name+' '+n);
       }
     }
-    return {...e,sector,name:e.type,behavior:patterns[e.pattern][0],counter:patterns[e.pattern][1],where:locations.join(' · ')+' · Survival'};
+    return {...e,name:e.type,behavior:patterns[e.pattern][0],counter:patterns[e.pattern][1],where:locations.join(' · ')+' · Survival'};
   });
   const sentinels=[5,10,15].map(n=>{
     const e=campaignTitan(4,n),[behavior,counter]=patterns[e.pattern];
-    return {...e,sector:4,name:e.type,behavior,counter,where:worlds[4].name+' · Room '+n};
+    return {...e,name:e.type,behavior,counter,where:worlds[4].name+' · Room '+n};
   });
   const sectors=worlds.slice(0,4);
   const captains=sectors.map(w=>({
-    name:campaignBossName(5,w.id),art:w.id,sector:w.id,color:w.accent,captain:true,r:23,pattern:'fan',
+    name:campaignBossName(5,w.id),art:w.id,color:w.accent,captain:true,
     where:w.name+' · Room 5',
     behavior:'Alternates a fan of bright darts with two groups of forked bolts. Watch the sparks along its rim.',
     counter:'Dodge the middle dart. At half HP a new shot fills the gap between the two groups.'
   }));
   const wells=sectors.map(w=>({
-    name:w.boss,art:4+w.id,sector:w.id,color:w.accent,well:true,r:43,where:w.name+' · Room 20',
+    name:w.boss,art:4+w.id,color:w.accent,well:true,where:w.name+' · Room 20',
     behavior:'The bright rim releases a fan of hollow cores. The next volley fires through the previous gaps.',
     counter:'Move between the marked lanes. At half HP the fans widen and the pause between them shortens.'
   }));
@@ -10140,8 +10137,8 @@ function fieldRoster(){
     {name:'Solar Tyrant',art:4,color:'#ffbf61',pattern:'nova',where:'Survival',behavior:'Launches a full circle of blazing coals.',counter:'Pull away to widen the gaps. Save a dash for the follow-up.'},
     {name:'Rift Reaper',art:5,color:'#91faff',pattern:'fork',where:'Survival',behavior:'Splits blue, forked shots across two angled fans.',counter:'Use the middle until half HP. Then watch for the center shot.'}
   ],wells,sentinels,[
-    {name:worlds[4].boss,sector:4,sun:true,where:'Pale Terminus · Room 20',behavior:'Gold rings leave two opposing openings. Twin jets then sweep the marked sectors. Each phase shortens the gap between attacks.',counter:'Slip through an opening in the ring. Leave the yellow sectors before the jets ignite.'}
-  ]).map((e,i)=>({color:'#ffe68d',r:34,...e,id:'boss'+i,isBoss:true,preview:true}));
+    {name:worlds[4].boss,sun:true,where:'Pale Terminus · Room 20',behavior:'Gold rings leave two opposing openings. Twin jets then sweep the marked sectors. Each phase shortens the gap between attacks.',counter:'Slip through an opening in the ring. Leave the yellow sectors before the jets ignite.'}
+  ]).map((e,i)=>({color:'#ffe68d',...e,id:'boss'+i,isBoss:true}));
   return {patrols,bosses,signals:signals.map(s=>({...s,signal:true,name:s.title}))};
 }
 
@@ -10149,11 +10146,8 @@ function showFieldGuide(group='patrols',focus=0){
   state='codex';
   const modal=$('modal'),groups=fieldRoster(),items=groups[group];
   const log=saveData.storyProgress?.signalLog||{};
-  const intro={
-    patrols:'Watch the hull lights. Only bosses project attack lanes.',
-    bosses:'Watch the lights gather. The dashed lines show where the next shots will travel.',
-    signals:'Two calls per sector. Gold marks identify hunt targets. Destroy both before clearing the room.'
-  };
+  const calls=group==='signals';
+  const intro=calls?'Two calls per sector. Gold marks identify hunt targets. Destroy both before clearing the room.':'';
   const index=items.map((e,i)=>({...e,slot:i}));
   const buttons=Object.keys(groups).map(key=>'<button data-field="'+key+'" aria-pressed="'+(group===key)+'">'+key+'</button>').join('');
   function describe(e){
@@ -10164,18 +10158,32 @@ function showFieldGuide(group='patrols',focus=0){
         '<p>Listen for this signal between Campaign rooms. Your decision will appear here.</p>')];
     }
     const def=e.sun||e.well?14:enemyArmor(e);
-    return [e.isBoss?'Boss pattern':'Fleet recognition','<div class="record-rank"><b>'+def+' DEF</b><span>Base defense</span></div>'+
-      '<p>'+e.behavior+'</p><h4>Counter</h4><p class="record-effect">'+e.counter+'</p><h4>Contact</h4><p>'+e.where+'</p>'];
+    return [e.isBoss?'Boss':'Patrol',`
+      <div class="field-defense"><small>Base defense</small><b>${def} DEF</b></div>
+      <section><h4>${e.isBoss?'Attack pattern':'Behavior'}</h4><p>${e.behavior}</p></section>
+      <section class="field-counter"><h4>Counter</h4><p>${e.counter}</p></section>
+      <section><h4>Found in</h4><p>${e.where}</p></section>`];
   }
   $('overlay').classList.remove('hidden','closing');
   modal.className='modal void-weapon-codex-modal field-guide';
   modal.innerHTML=registryMarkup('Field guide',index,Object.fromEntries(index.map(e=>[e.id,e])),
     [['Patrols',groups.patrols.length],['Bosses',groups.bosses.length],['Calls',signals.filter(s=>log[s.id]).length+'/'+signals.length]],
-    intro[group],'<div class="archive-switch">'+buttons+'</div>',describe,
-    e=>'<canvas width="1" height="1" aria-hidden="true" data-hull="'+e.slot+'"></canvas>');
+    intro,'<div class="archive-switch" role="group" aria-label="Field guide sections">'+buttons+'</div>',describe,{
+      showArt:calls,
+      portrait:e=>'<canvas width="1" height="1" aria-hidden="true" data-hull="'+e.slot+'"></canvas>'
+    });
   addUnifiedCodexTabs('enemies');
   const panel=modal.querySelector('.registry');
-  for(const b of panel.querySelectorAll('[data-field]'))b.onclick=()=>showFieldGuide(b.dataset.field);
+  for(const b of panel.querySelectorAll('[data-field]'))b.onclick=()=>{
+    if(b.dataset.field===group)return;
+    showFieldGuide(b.dataset.field);
+    modal.querySelector('[data-field="'+b.dataset.field+'"]').focus({preventScroll:true});
+  };
+  for(const canvas of panel.querySelectorAll('[data-hull]')){
+    paintFieldUnit(canvas,index[canvas.dataset.hull],0,coreMedia);
+  }
+  if(!calls)return;
+  if(focus)panel.querySelector('[data-record="'+focus+'"]').click();
   for(const b of panel.querySelectorAll('[data-call]'))b.onclick=()=>{
     const e=index[b.dataset.call],last=log[e.id];
     const lines=last.returning?e.returnLines:e.lines;
@@ -10185,52 +10193,20 @@ function showFieldGuide(group='patrols',focus=0){
     scene.worldIndex=last.world;scene.room=last.room;
     narrative.play(scene,{force:true,markSeen:false,onComplete:()=>showFieldGuide('signals',e.slot)});
   };
-  // Thumbnails stay still. Only the selected record runs a demonstration.
-  for(const canvas of panel.querySelectorAll('[data-hull]')){
-    const entry=index[canvas.dataset.hull];
-    if(entry.preview&&canvas.closest('.record-art'))canvas.remove();
-    else paintFieldUnit(canvas,entry,0,coreMedia);
-  }
-  let preview,entry,portrait,last=0,handle;
+  // Only the visible signal portrait animates. Enemy entries have static list icons.
+  if(reducedMotion.matches)return;
+  let last=-1;
   function animate(time){
     if(!panel.isConnected||reducedMotion.matches)return;
-    if(time-last>=49){
-      const dt=Math.min(.1,(time-last)/1000);
-      if(entry.preview)preview.draw(dt);
-      else if(Math.floor(time/100)!==Math.floor(last/100))paintFieldUnit(portrait,entry,Math.floor(time/100),coreMedia);
-      last=time;
+    const frame=Math.floor(time/100);
+    if(frame!==last){
+      const canvas=panel.querySelector('.record:not([hidden]) [data-hull]');
+      paintFieldUnit(canvas,index[canvas.dataset.hull],frame,coreMedia);
+      last=frame;
     }
-    handle=requestAnimationFrame(animate);
+    requestAnimationFrame(animate);
   }
-  function select(){
-    const active=panel.querySelector('[data-record][aria-pressed="true"]');
-    const next=index[active.dataset.record];
-    if(entry===next)return;
-    if(handle!=null)cancelAnimationFrame(handle);
-    entry=next;
-    const art=panel.querySelector('.record:not([hidden]) .record-art');
-    if(entry.preview){
-      preview??=createAttackPreview(coreMedia,cores,{lockSectorFan,fireSectorFan,sunTexture,drawFirstAid,drawPatrolCue});
-      art.classList.add('attack-stage');
-      art.append(preview.canvas);
-      preview.start(entry);
-      preview.draw(0,reducedMotion.matches);
-      if(entry.sun&&reducedMotion.matches){
-        const sun=sunTexture();
-        if(!sun.complete)sun.addEventListener('load',()=>{
-          if(panel.isConnected&&entry===next){preview.start(entry);preview.draw(0,true);}
-        },{once:true});
-      }
-    }else{
-      portrait=art.querySelector('canvas');
-      paintFieldUnit(portrait,entry,0,coreMedia);
-    }
-    last=performance.now();
-    if(!reducedMotion.matches)handle=requestAnimationFrame(animate);
-  }
-  panel.querySelector('.registry-choices').addEventListener('click',select);
-  if(focus)panel.querySelector('[data-record="'+focus+'"]').click();
-  select();
+  requestAnimationFrame(animate);
 }
 
 

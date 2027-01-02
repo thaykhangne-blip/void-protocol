@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.53 — 2027-01-02 — Field Guide
+
+- Patrols and bosses now show their attack patterns, counters, locations and base defense together. Enemy icons stay in the roster, and attack previews are gone.
+- Long names have more room, and the roster uses the Codex scrollbar.
+
 ## v0.8.53 — 2027-01-02 — Read the Volley
 
 - Each titan has a distinct charge and projectile. Watch venom gather at the Basilisk’s fangs, feathers ignite across the Seraph’s wings and ice form along the Monarch’s firing line.
